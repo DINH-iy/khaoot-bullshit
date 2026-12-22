@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mapStyle, DARK_PALETTE } from '../../src/minigames/where-in-the-world/map/map-style.js';
+import { mapStyle, paletteFrom, DARK_PALETTE } from '../../src/minigames/where-in-the-world/map/map-style.js';
 
 const style = mapStyle({ tiles: 'https://tiles.example.org/planet', glyphs: 'https://tiles.example.org/fonts/{fontstack}/{range}.pbf' }, DARK_PALETTE);
 /** The largest size a text-size value can take (a number, or the stops of a zoom interpolation). */
@@ -22,5 +22,16 @@ describe('the map style of Where in the world?', () => {
     expect(style.layers[0]).toMatchObject({ type: 'background', paint: { 'background-color': DARK_PALETTE.land } });
     expect(style.layers.find(layer => layer.id === 'sea')).toMatchObject({ paint: { 'fill-color': DARK_PALETTE.sea } });
     for (const id of ['streets', 'park', 'districts']) expect(style.layers.find(layer => layer.id === id)?.minzoom ?? 0, id).toBeGreaterThanOrEqual(8);
+  });
+
+  it('keeps land lighter than sea, whichever way round a look puts its backgrounds', () => {
+    const lightness = (css: string) => css.match(/\d+/g)!.slice(0, 3).map(Number).reduce((sum, part) => sum + part, 0);
+    const text = [246, 243, 255] as const, ok = [34, 197, 94] as const;
+    for (const [bg1, bg2] of [[[14, 14, 19], [39, 32, 67]], [[36, 26, 77], [15, 16, 34]]] as const) {
+      const palette = paletteFrom({ bg1, bg2, text, ok });
+      expect(lightness(palette.land)).toBeGreaterThan(lightness(palette.sea) + 60);
+      // Plain rgb()/rgba(): MapLibre cannot read the color(srgb …) form browsers give for mixed colours.
+      for (const colour of Object.values(palette)) expect(colour).toMatch(/^rgba?\(\d+, \d+, \d+(, [\d.]+)?\)$/);
+    }
   });
 });

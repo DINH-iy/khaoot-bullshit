@@ -22,6 +22,7 @@ import { DrawingAnimation } from '../relay-drawing/animation-relay.js';
 import { minigameResult, tenths } from './result-label.js';
 import { MinigameResults } from './shared-result.js';
 import { teamScored, useTeamResult } from './frame/team-frame.js';
+import { GeoPhoneResult } from '../where-in-the-world/phone-result.js';
 import './phone-result.css';
 import './frame/frame.css';
 
@@ -61,6 +62,8 @@ export function MinigamePhoneResult({ stage, state, answer, reveal, label, offse
   // In teams (board MgPhoneTeamResult): the team's outcome first, then your part in it.
   const inTeam = useTeamResult(state, stage, answer, reading => reading === null ? '—' : game === 'tap-race' ? kit('tapsN', { count: reading }) : minigameResult(game, reading, settings, true));
   const teamResult = teamScored(stage) ? inTeam : null;
+  // Where in the world?: the map with your pin, the answer and how far off you were (boards GG, GEO).
+  if (game === 'where-in-the-world') return <GeoPhoneResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} />;
   if (answer.dotCount !== undefined) {
     const result = <><DotPhoneResult count={answer.dotCount} guess={own?.dotGuess} points={points} label={text('results.title')} />{everyone}</>;
     return answer.dotReveal ? <DotReveal pattern={answer.dotReveal.pattern} startedAt={answer.dotReveal.startedAt} offset={offset}

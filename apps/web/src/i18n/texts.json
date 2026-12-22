@@ -22268,6 +22268,9 @@
       "de": "Dein Ergebnis: {result}",
       "ro": "Rezultatul tău: {result}"
     },
+    "game-texts.minigame.scoreHalve": {
+      "en": "{points} points for spot on, half that for every {distance} further off."
+    },
     "game-texts.minigame.scoreScale": {
       "en": "The closer, the more points: {points} for spot on, none from {distance} off.",
       "nl": "Hoe dichterbij, hoe meer punten: {points} voor precies goed, niets vanaf {distance} ernaast.",
@@ -42071,6 +42074,126 @@
       "nl": "Je geheime woord",
       "de": "Dein geheimes Wort",
       "ro": "Cuvântul tău secret"
+    },
+    "where-in-the-world.closePicture": {
+      "en": "Close the picture"
+    },
+    "where-in-the-world.closest": {
+      "en": "Closest"
+    },
+    "where-in-the-world.closestValue": {
+      "en": "{name} · {distance}"
+    },
+    "where-in-the-world.cluePicture": {
+      "en": "Tap the picture on top to see it big"
+    },
+    "where-in-the-world.dropFirst": {
+      "en": "Drop a pin first"
+    },
+    "where-in-the-world.flat": {
+      "en": "Flat map"
+    },
+    "where-in-the-world.globe": {
+      "en": "Globe"
+    },
+    "where-in-the-world.hintDrag": {
+      "en": "Drag, pinch, tap to drop"
+    },
+    "where-in-the-world.hintFine": {
+      "en": "Drag the pin to fine-tune"
+    },
+    "where-in-the-world.hintSpin": {
+      "en": "Spin, zoom in, tap to drop"
+    },
+    "where-in-the-world.hintTap": {
+      "en": "Tap to drop your pin"
+    },
+    "where-in-the-world.home": {
+      "en": "See the whole world"
+    },
+    "where-in-the-world.insideCity": {
+      "en": "Anywhere inside the city counts"
+    },
+    "where-in-the-world.insideCountry": {
+      "en": "Anywhere inside the country counts"
+    },
+    "where-in-the-world.insideOf": {
+      "en": "Your pin is inside {name}"
+    },
+    "where-in-the-world.insideRegion": {
+      "en": "Anywhere inside the region counts"
+    },
+    "where-in-the-world.km": {
+      "en": "{km} km"
+    },
+    "where-in-the-world.lockIn": {
+      "en": "Lock in"
+    },
+    "where-in-the-world.lockedCount": {
+      "en": "{count} of {total} locked in"
+    },
+    "where-in-the-world.lockedIn": {
+      "en": "Locked in"
+    },
+    "where-in-the-world.mapLabel": {
+      "en": "Map: drag to move, pinch to zoom, tap to drop your pin"
+    },
+    "where-in-the-world.movePin": {
+      "en": "Move my pin"
+    },
+    "where-in-the-world.noPin": {
+      "en": "No pin"
+    },
+    "where-in-the-world.noPinNote": {
+      "en": "You did not drop a pin this time."
+    },
+    "where-in-the-world.offBy": {
+      "en": "You were off by"
+    },
+    "where-in-the-world.outsideBy": {
+      "en": "You were outside by"
+    },
+    "where-in-the-world.pinsHidden": {
+      "en": "Pins stay hidden"
+    },
+    "where-in-the-world.place": {
+      "en": "Place"
+    },
+    "where-in-the-world.placeOf": {
+      "en": "{place} of {total}"
+    },
+    "where-in-the-world.screenHow": {
+      "en": "Drop a pin on the map on your phone. The closer you are, the more points."
+    },
+    "where-in-the-world.screenMapLabel": {
+      "en": "The answer on the map"
+    },
+    "where-in-the-world.sea": {
+      "en": "The sea"
+    },
+    "where-in-the-world.seePicture": {
+      "en": "See the picture big"
+    },
+    "where-in-the-world.spotOn": {
+      "en": "Spot on"
+    },
+    "where-in-the-world.theAnswer": {
+      "en": "The answer"
+    },
+    "where-in-the-world.timeUp": {
+      "en": "Time is up"
+    },
+    "where-in-the-world.waitingMore": {
+      "en": "{place} · waiting for {count} more"
+    },
+    "where-in-the-world.waitingNone": {
+      "en": "{place} · everyone is in"
+    },
+    "where-in-the-world.zoomIn": {
+      "en": "Zoom in"
+    },
+    "where-in-the-world.zoomOut": {
+      "en": "Zoom out"
     },
     "who-wrote.cardN": {
       "en": "Card {number}"

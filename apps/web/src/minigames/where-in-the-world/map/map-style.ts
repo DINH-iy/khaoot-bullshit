@@ -26,7 +26,7 @@ export function mapStyle(config: MapConfig, palette: MapPalette): StyleSpecifica
     projection: { type: 'globe' },
     glyphs: config.glyphs,
     sources: { osm: { type: 'vector', url: config.tiles, attribution: '© OpenStreetMap' } },
-    sky: { 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.55, 5, 0.25, 7, 0] as unknown as number },
+    sky: { 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.3, 5, 0.15, 7, 0] as unknown as number },
     layers: [
       // OpenMapTiles draws the seas as water over the land: the background is the land, the water layer the sea.
       { id: 'land', type: 'background', paint: { 'background-color': palette.land } },
@@ -59,22 +59,44 @@ export function mapStyle(config: MapConfig, palette: MapPalette): StyleSpecifica
   } as StyleSpecification;
 }
 
-/** Reads the room's colours (the game look's --r-* variables) into map colours, resolved to plain rgb by the browser. */
+export type Rgb = readonly [number, number, number];
+export interface LookColours { bg1: Rgb; bg2: Rgb; text: Rgb; ok: Rgb }
+
+const luminance = ([r, g, b]: Rgb) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+const mix = (a: Rgb, b: Rgb, share: number): Rgb => [0, 1, 2].map(i => Math.round(a[i]! * (1 - share) + b[i]! * share)) as unknown as Rgb;
+const rgba = ([r, g, b]: Rgb, alpha = 1) => alpha === 1 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${alpha})`;
+
+/**
+ * Map colours from a dark game look. Looks put their two backgrounds either way round, so the sea is the darker
+ * background with a little of the lighter one, and the land the lighter background lifted towards the text colour:
+ * land always reads lighter than sea, in the look's own hue (the accent would turn land brown in a yellow look).
+ */
+export function paletteFrom(look: LookColours): MapPalette {
+  const [deep, raised] = luminance(look.bg1) <= luminance(look.bg2) ? [look.bg1, look.bg2] : [look.bg2, look.bg1];
+  const land = mix(raised, look.text, 0.2);
+  return {
+    sea: rgba(mix(deep, raised, 0.3)), land: rgba(land), border: rgba(look.text, 0.16), water: rgba(mix(deep, raised, 0.55)),
+    park: rgba(mix(land, look.ok, 0.25)), urban: rgba(mix(raised, look.text, 0.28)), road: rgba(look.text, 0.18),
+    text: rgba(look.text, 0.62), halo: rgba(deep, 0.75),
+  };
+}
+
+/** Reads the room's colours (the game look's --r-* variables) into map colours. */
 export function readPalette(element: HTMLElement, light: boolean): MapPalette {
   if (light) return LIGHT_PALETTE;
   const probe = document.createElement('span'); probe.style.display = 'none'; element.append(probe);
-  const resolve = (css: string, fallback: string) => { probe.style.color = ''; probe.style.color = css; const value = probe.style.color ? getComputedStyle(probe).color : ''; return value || fallback; };
-  const palette: MapPalette = {
-    sea: resolve('color-mix(in srgb, var(--r-bg1, #0E0E13) 78%, var(--r-accent, #A796FF) 10%)', DARK_PALETTE.sea),
-    land: resolve('color-mix(in srgb, var(--r-accent, #A796FF) 30%, var(--r-bg2, #272043))', DARK_PALETTE.land),
-    border: resolve('color-mix(in srgb, var(--r-text, #F4F4F6) 16%, transparent)', DARK_PALETTE.border),
-    water: resolve('color-mix(in srgb, var(--r-accent, #A796FF) 14%, var(--r-bg1, #0E0E13))', DARK_PALETTE.water),
-    park: resolve('color-mix(in srgb, var(--r-ok, #22C55E) 28%, var(--r-bg2, #272043))', DARK_PALETTE.park),
-    urban: resolve('color-mix(in srgb, var(--r-accent, #A796FF) 38%, var(--r-bg2, #272043))', DARK_PALETTE.urban),
-    road: resolve('color-mix(in srgb, var(--r-text, #F4F4F6) 18%, transparent)', DARK_PALETTE.road),
-    text: resolve('color-mix(in srgb, var(--r-text, #F4F4F6) 62%, transparent)', DARK_PALETTE.text),
-    halo: resolve('color-mix(in srgb, var(--r-bg1, #0E0E13) 75%, transparent)', DARK_PALETTE.halo),
+  // Browsers may report colours as color(srgb …), which is awkward to parse: one painted pixel gives plain numbers.
+  const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const read = (css: string, fallback: Rgb): Rgb => {
+    probe.style.color = ''; probe.style.color = css;
+    const value = probe.style.color ? getComputedStyle(probe).color : '';
+    if (!value || !pixel) return fallback;
+    pixel.clearRect(0, 0, 1, 1); pixel.fillStyle = value; pixel.fillRect(0, 0, 1, 1);
+    const [r = 0, g = 0, b = 0] = pixel.getImageData(0, 0, 1, 1).data;
+    return [r, g, b];
   };
+  const palette = paletteFrom({ bg1: read('var(--r-bg1)', [14, 14, 19]), bg2: read('var(--r-bg2)', [39, 32, 67]), text: read('var(--r-text)', [244, 244, 246]),
+    ok: read('var(--r-ok)', [34, 197, 94]) });
   probe.remove();
   return palette;
 }

@@ -780,7 +780,7 @@ export function RoomScreen() {
       {host && !hostLayout && stage.kind === 'challenge' && stage.status === 'CLOSED' && !stage.revealed && running && <JudgePanel state={state} stage={stage} disabled={disabled} send={command} />}
       {stage.countdownUntil && role !== 'player' && <Countdown startsAt={stage.countdownUntil} offset={room.clockOffset}>{null}</Countdown>}
       {stage.kind === 'minigame' && !stage.revealed && (!mgMoment || mgMoment === 'play' || mgMoment === 'done') && <div ref={miniRef}><MinigameStage framed={Boolean(mgMoment)} state={state} stage={stage} offset={room.clockOffset}
-        disabled={disabled || (timeUp && (stage.minigame?.game === 'cut-the-line' || stage.minigame?.game === 'match-the-angle'
+        disabled={disabled || (timeUp && (stage.minigame?.game === 'cut-the-line' || stage.minigame?.game === 'match-the-angle' || stage.minigame?.game === 'where-in-the-world'
           || stage.minigame?.game === 'count-the-dots' || stage.minigame?.game === 'draw-the-graph' || isSharedPrediction(stage.minigame?.game ?? '')))}
         canPlay={role === 'player' && !answerBlock && stage.status === 'ACTIVE' && running}
         onResult={result => command('submission.submit', { stageRunId: stage.id, value: { kind: 'minigame', ...result } })}

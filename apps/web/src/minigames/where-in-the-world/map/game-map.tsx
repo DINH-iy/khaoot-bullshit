@@ -28,7 +28,7 @@ export interface MapApi {
   /** The camera that shows all these points (and outlines) inside the map, with room for the screen's own parts. */
   cameraFor: (points: GeoPoint[], padding: { top: number; right: number; bottom: number; left: number }, maxZoom?: number) => MapCamera | null;
 }
-export const WORLD_ZOOM = { phone: 0.6, screen: 1.35 } as const;
+export const WORLD_ZOOM = { phone: 0.9, screen: 1.35 } as const;
 
 interface Props {
   view: 'globe' | 'flat';
@@ -84,7 +84,7 @@ export function GameMap(props: Props) {
         addLayers(created);
         setMap({ map: created, lib });
       });
-      created.on('error', () => undefined); // a missing tile is no reason to stop; the land and sea stay
+      created.on('error', event => { if (import.meta.env.DEV) console.warn('map:', event.error); }); // a missing tile is no reason to stop; the land and sea stay
       created.on('click', event => { const { lng, lat } = event.lngLat; if (Number.isFinite(lng) && Number.isFinite(lat)) latest.current.onTap?.(pointOf(lng, lat)); });
       // Pins and the flag grow with the zoom, smoothly: one variable the CSS sizes them from.
       const grow = () => { const zoom = created!.getZoom(); host.current?.style.setProperty('--geo-grow', String(Math.max(0, Math.min(1, (zoom - 1.2) / 4)))); };

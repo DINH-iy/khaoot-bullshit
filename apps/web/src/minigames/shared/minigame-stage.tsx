@@ -27,6 +27,8 @@ import { AngleComparison, AngleTarget } from '../match-the-angle/match-angle.js'
 import { GraphChart } from '../draw-the-graph/graph-chart.js';
 import { DotBoard } from '../count-the-dots/count-dots.js';
 import { betSummary } from '../red-or-black-roulette/roulette.js';
+import { GeoPhone } from '../where-in-the-world/phone.js';
+import { GeoScreenGuessing } from '../where-in-the-world/screen.js';
 import './minigames.css';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -77,6 +79,10 @@ export function MinigameStage({ state, stage, offset, canPlay, disabled, onResul
     : <StepScreen state={state} stage={stage} offset={offset} />;
   // Heads or Tails: a guess can change until the guesses close, so the coins stay with the pick marked.
   const changeable = minigame.game === 'heads-or-tails' && stage.status === 'ACTIVE';
+  // Where in the world?: the map stays, locked in or not (Move my pin until time is up); the screen shows who is in, never the pins.
+  if (minigame.game === 'where-in-the-world') return state.role === 'player'
+    ? (state.view.status === 'PAUSED' ? <p className="mg-paused" role="status">{t('phase.paused')}</p> : <GeoPhone state={state} stage={stage} disabled={disabled} canPlay={canPlay && Boolean(minigame.startsAt)} onResult={send} />)
+    : <GeoScreenGuessing state={state} stage={stage} offset={offset} />;
   if (state.role === 'player' && framed && own?.success && !changeable) {
     // The kit's Done: “Done! 142 taps” for a game whose result reads as one line; the game's own picture stays under it.
     return <FramedContext.Provider value={{ state, stage, result: framedResult(own.data) }}>{side()}</FramedContext.Provider>;

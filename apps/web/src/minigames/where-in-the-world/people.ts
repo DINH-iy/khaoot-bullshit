@@ -1,0 +1,33 @@
+import { defaultLook, formatKm, LOOK_COLORS, type GeoAnswer, type RoomSnapshot } from '@party/contracts';
+import { translate } from '../../i18n/texts.js';
+
+type Stage = NonNullable<RoomSnapshot['view']['stage']>;
+
+/** A player's pin: their own colour and initial (the avatar's colour), and their name for the tags and the list. */
+export function playerPin(state: RoomSnapshot, playerId: string | null) {
+  const player = state.players.find(candidate => candidate.id === playerId);
+  const look = player?.look ?? defaultLook(playerId ?? 'former');
+  const name = player?.displayName ?? 'Former player';
+  return { color: LOOK_COLORS[look.color] ?? '#8B74FF', label: [...name][0]?.toLocaleUpperCase() ?? '?', name, look };
+}
+
+/** Whole points with thousands separators, as the boards: “+1,000”, “+741”, “0”. */
+export const geoPoints = (milli: string | bigint | number | undefined) => {
+  const points = Math.round(Number(milli ?? 0) / 1000);
+  return points > 0 ? `+${points.toLocaleString('en-US')}` : points.toLocaleString('en-US');
+};
+
+/** A result's distance in words: “647 km”, under 10 km one decimal. The value is in tenths of a km. */
+export const geoKm = (tenths: number) => translate('where-in-the-world', 'km', { km: formatKm(tenths / 10) });
+
+/** The line under the clue: how to see the picture, or that anywhere inside the area counts. */
+export function clueLine(stage: Stage): string | null {
+  const settings = stage.minigame?.settings ?? {};
+  const kind = settings['answerKind'] as GeoAnswer['kind'] | undefined;
+  // When inside does not count as spot on, the distance is still to the area's edge: no “anywhere inside” line.
+  if (settings['inside'] === false) return stage.media?.kind === 'image' ? translate('where-in-the-world', 'cluePicture') : null;
+  if (kind === 'city') return translate('where-in-the-world', 'insideCity');
+  if (kind === 'region') return translate('where-in-the-world', 'insideRegion');
+  if (kind === 'country') return translate('where-in-the-world', 'insideCountry');
+  return stage.media?.kind === 'image' ? translate('where-in-the-world', 'cluePicture') : null;
+}

@@ -75,7 +75,7 @@ export function minigameMoment(state: RoomSnapshot, stage: Stage, now: number): 
   if (stage.status === 'CLOSED') return 'done';
   const startsAt = stage.minigame?.startsAt ? Date.parse(stage.minigame.startsAt) : null;
   if (startsAt !== null && now < startsAt) return 'countdown';
-  // Heads or Tails: the guess can change until the guesses close, so the coins stay.
-  if (state.role === 'player' && state.view.ownSubmission && stage.minigame?.game !== 'heads-or-tails') return 'done';
+  // Heads or Tails: the guess can change until the guesses close, so the coins stay; Where in the world?: the pin can move until time is up.
+  if (state.role === 'player' && state.view.ownSubmission && stage.minigame?.game !== 'heads-or-tails' && stage.minigame?.game !== 'where-in-the-world') return 'done';
   return 'play';
 }
