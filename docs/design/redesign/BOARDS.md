@@ -691,3 +691,23 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 | Board | Size | Image | Source |
 |---|---|---|---|
 | Host room · the round’s own tools in a Round tab (judging, categories, photos, answers, checks, duel) | 4400×2912 | [HT_tools.jpg](boards/40-host-round-tools/HT_tools.jpg) | [HT_tools.dc.html](canvas-src/HT_tools.dc.html) |
+
+## Canvas part 2: “Party game redesign 2”
+
+A canvas holds at most 40 pages, so page 41 and later live in a second canvas: https://claude.ai/artifact/FkkMXLUrgW4vRsf32Hv511 (its index is `canvas-src/canvas-part2.json`). Same rules, tokens and components.
+
+## 41 Showing off
+
+| Board | Size | Image | Source |
+|---|---|---|---|
+| Showing off what players made: pictures, drawings, videos · one by one, all at once, voting, the gallery | 5880×2788 | [SO_board.jpg](boards/41-showing-off/SO_board.jpg) | [SO_board.dc.html](canvas-src/SO_board.dc.html) (views in [Showcase.dc.html](canvas-src/Showcase.dc.html)) |
+
+## 42 Where in the world
+
+| Board | Size | Image | Source |
+|---|---|---|---|
+| The globe · spin it, flip to a flat map, curved flight paths, answers that are a whole city or country, a city up close (top rows are live on the canvas: press Play) | 4400×3584 | [GG_board.jpg](boards/42-where-in-the-world/GG_board.jpg) | [GG_board.dc.html](canvas-src/GG_board.dc.html) (views in [GeoGlobe.dc.html](canvas-src/GeoGlobe.dc.html)) |
+| First version on a flat map (zoomed-in screens and the editor still hold) | 4400×1862 | [GEO_board.jpg](boards/42-where-in-the-world/GEO_board.jpg) | [GEO_board.dc.html](canvas-src/GEO_board.dc.html) (views in [Geo.dc.html](canvas-src/Geo.dc.html)) |
+
+The prototype globe is drawn with d3-geo and a bundled world (`assets/geo/`). The app builds it with MapLibre GL JS and OpenStreetMap tiles instead: see BUILD_PLAN 5.7.
+

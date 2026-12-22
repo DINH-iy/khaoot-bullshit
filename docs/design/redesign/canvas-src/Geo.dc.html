@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Where in the world · map guess</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.geo button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.geo svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.geo .av{display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:800;flex:none}
+.geo .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1)}
+.geo .press:active{transform:scale(.97)}
+.geo .pin{position:absolute;display:grid;place-items:center;border-radius:50% 50% 50% 0;rotate:-45deg;color:#fff;font-weight:800;box-shadow:0 0 0 2px #0E0E13,0 6px 14px rgb(0 0 0 / .45)}
+.geo .pin span{rotate:45deg}
+.geo .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes geo-drop{from{transform:translateY(-26px);opacity:0}to{transform:none;opacity:1}}
+.geo .drop{animation:geo-drop 420ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes geo-ping{from{transform:scale(.4);opacity:.9}to{transform:scale(2.2);opacity:0}}
+.geo .ping{animation:geo-ping 1.6s ease-out infinite}
+@media (prefers-reduced-motion: reduce){.geo .drop,.geo .ping{animation:none}}
+</style>
+</helmet>
+<div class="geo" style="{{ vars }}; width: {{ W }}px; height: {{ H }}px; position: relative; overflow: hidden; background: var(--bgCss); color: var(--text); font-family: Inter, system-ui, sans-serif">
+
+<sc-if value="{{ showMap }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: {{ box.l }}px; top: {{ box.t }}px; width: {{ box.w }}px; height: {{ box.h }}px; overflow: hidden; border-radius: {{ box.r }}px; background: var(--sea); box-shadow: {{ box.sh }}">
+  <img src="{{ mapSrc }}" alt="" style="position: absolute; left: {{ cam.l }}px; top: {{ cam.t }}px; width: {{ cam.w }}px; height: auto; max-width: none; opacity: {{ cam.op }}">
+  <sc-for list="{{ rings }}" as="r" hint-placeholder-count="0"><span style="position: absolute; left: {{ r.x }}px; top: {{ r.y }}px; width: {{ r.d }}px; height: {{ r.d }}px; margin: {{ r.m }}px 0 0 {{ r.m }}px; border-radius: 50%; border: 1.5px dashed rgb(255 197 61 / .55); background: rgb(255 197 61 / .06)"></span></sc-for>
+  <sc-for list="{{ lines }}" as="ln" hint-placeholder-count="0"><span style="position: absolute; left: {{ ln.x }}px; top: {{ ln.y }}px; width: {{ ln.len }}px; height: 0; border-top: 2px dashed {{ ln.c }}; transform-origin: 0 0; transform: rotate({{ ln.ang }}deg); opacity: .9"></span></sc-for>
+  <sc-for list="{{ pins }}" as="p" hint-placeholder-count="3"><span class="pin drop" style="left: {{ p.x }}px; top: {{ p.y }}px; width: {{ p.s }}px; height: {{ p.s }}px; margin: {{ p.mt }}px 0 0 {{ p.ml }}px; background: {{ p.c }}; font-size: {{ p.f }}px; opacity: {{ p.op }}; animation-delay: {{ p.delay }}ms"><span>{{ p.av }}</span></span></sc-for>
+  <sc-for list="{{ tags }}" as="t" hint-placeholder-count="0"><span style="position: absolute; left: {{ t.x }}px; top: {{ t.y }}px; display: flex; align-items: center; gap: 6px; height: {{ t.h }}px; padding: 0 {{ t.pad }}px; border-radius: 999px; background: rgb(14 14 19 / .86); color: #F4F4F6; font-size: {{ t.f }}px; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 12px rgb(0 0 0 / .35)">{{ t.text }}<span style="color: {{ t.pc }}">{{ t.pts }}</span></span></sc-for>
+  <sc-if value="{{ target.show }}" hint-placeholder-val="{{ false }}">
+    <span class="ping" style="position: absolute; left: {{ target.x }}px; top: {{ target.y }}px; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgb(255 197 61 / .5)"></span>
+    <span style="position: absolute; left: {{ target.x }}px; top: {{ target.y }}px; width: {{ target.s }}px; height: {{ target.s }}px; margin: {{ target.m }}px 0 0 {{ target.m }}px; display: grid; place-items: center; border-radius: 50%; background: #FFC53D; color: #1A1206; box-shadow: 0 0 0 3px #0E0E13, 0 8px 20px rgb(0 0 0 / .5)"><svg class="i" viewBox="0 0 24 24" style="width: {{ target.ic }}px; height: {{ target.ic }}px; stroke-width: 2.4" aria-hidden="true"><path d="{{ I.flag }}"></path></svg></span>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- ===== SHARED SCREEN ===== -->
+<sc-if value="{{ tv }}" hint-placeholder-val="{{ true }}">
+  <div style="position: absolute; left: 48px; top: 36px; display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 16px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 17px; height: 17px; color: var(--a1)" aria-hidden="true"><path d="{{ I.globe }}"></path></svg>Round 4 · Where in the world?</div>
+  <div style="position: absolute; right: 48px; top: 36px; display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--surface); font-size: 16px; font-weight: 700">{{ tvRight }}</div>
+</sc-if>
+
+<sc-if value="{{ tvClue }}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; left: 48px; top: 104px; width: 880px; height: 590px; border-radius: 20px; overflow: hidden; box-shadow: 0 30px 70px rgb(0 0 0 / .45)">
+    <svg viewBox="0 0 880 590" width="880" height="590" role="img" aria-label="Clue photo: a lake between steep mountains">
+      <defs><linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8EC5FF"></stop><stop offset="1" stop-color="#E8F3FF"></stop></linearGradient><linearGradient id="glake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2D6FA3"></stop><stop offset="1" stop-color="#173E66"></stop></linearGradient></defs>
+      <rect width="880" height="590" fill="url(#gsky)"></rect>
+      <path d="M0 330 L120 170 L200 250 L330 90 L430 220 L520 140 L640 260 L760 120 L880 240 L880 400 L0 400Z" fill="#7C8DA6"></path>
+      <path d="M330 90 L370 140 L350 150 L330 130 L305 150 L300 128Z M760 120 L800 170 L780 178 L760 158 L738 175 L735 150Z M520 140 L548 170 L522 176 L500 168Z" fill="#F6F8FB"></path>
+      <path d="M0 380 L90 300 L190 350 L290 280 L400 360 L520 300 L640 370 L760 300 L880 350 L880 420 L0 420Z" fill="#3F5B4A"></path>
+      <rect y="410" width="880" height="180" fill="url(#glake)"></rect>
+      <path d="M0 410 L880 410" stroke="#9CC8E8" stroke-width="3" opacity=".6"></path>
+      <path d="M520 470 l60 0 l-10 14 l-42 0z M548 470 l0 -34 l20 30z" fill="#F4F4F6"></path>
+      <path d="M0 540 Q150 500 300 560 L300 590 L0 590Z" fill="#2E4A3A"></path>
+    </svg>
+  </div>
+  <div style="position: absolute; left: 960px; top: 104px; width: 432px; display: flex; flex-direction: column; gap: 20px">
+    <div style="font-size: 44px; line-height: 1.08; font-weight: 800; letter-spacing: -0.02em">Where was this photo taken?</div>
+    <div style="font-size: 18px; line-height: 1.45; color: var(--muted)">Drop a pin on the map on your phone. The closer you are, the more points.</div>
+    <div style="display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 16px; background: var(--surface)">
+      <div style="display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 700"><span>6 of 9 locked in</span><span style="color: var(--muted)">Pins stay hidden</span></div>
+      <div style="height: 8px; border-radius: 99px; background: rgb(255 255 255 / .1); overflow: hidden"><div style="width: 67%; height: 100%; border-radius: 99px; background: var(--a1)"></div></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ faces }}" as="f" hint-placeholder-count="9"><span class="av" style="width: 34px; height: 34px; background: {{ f.c }}; font-size: 14px; opacity: {{ f.op }}">{{ f.av }}</span></sc-for></div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ tvReveal }}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; left: 48px; top: 96px; display: flex; align-items: baseline; gap: 14px"><span style="font-size: 34px; font-weight: 800; letter-spacing: -0.02em">Queenstown, New Zealand</span><span style="font-size: 17px; color: var(--muted)">was the answer</span></div>
+  <div style="position: absolute; left: 1100px; top: 160px; width: 292px; display: flex; flex-direction: column; gap: 6px">
+    <sc-for list="{{ ranks }}" as="r" hint-placeholder-count="9"><div style="display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 12px; border-radius: 12px; background: {{ r.bg }}"><span style="width: 18px; font-size: 14px; font-weight: 800; color: var(--muted)">{{ r.n }}</span><span class="av" style="width: 30px; height: 30px; background: {{ r.c }}; font-size: 13px">{{ r.av }}</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><span class="ell" style="font-size: 15px; font-weight: 700">{{ r.name }}</span><span class="ell" style="font-size: 12px; color: var(--muted)">{{ r.km }}</span></span><span style="font-size: 16px; font-weight: 800; color: {{ r.pc }}">{{ r.pts }}</span></div></sc-for>
+  </div>
+</sc-if>
+
+<sc-if value="{{ tvZoom }}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; left: 48px; top: 96px; display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 16px; border-radius: 12px; background: rgb(14 14 19 / .86); font-size: 18px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 18px; height: 18px; color: #FFC53D" aria-hidden="true"><path d="{{ I.zoom }}"></path></svg>Closest three</div>
+</sc-if>
+
+<!-- ===== PHONE ===== -->
+<sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; left: 12px; right: 12px; top: 12px; display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 16px; background: rgb(14 14 19 / .88); box-shadow: 0 8px 24px rgb(0 0 0 / .35)">
+    <span style="width: 56px; height: 40px; border-radius: 8px; overflow: hidden; flex: none; background: linear-gradient(180deg,#8EC5FF 0%,#8EC5FF 30%,#7C8DA6 30%,#3F5B4A 58%,#2D6FA3 58%)"></span>
+    <span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><span class="ell" style="font-size: 15px; font-weight: 700">Where was this photo taken?</span><span class="ell" style="font-size: 12px; color: var(--muted)">{{ phSub }}</span></span>
+    <span style="display: grid; place-items: center; min-width: 44px; height: 32px; padding: 0 8px; border-radius: 8px; background: rgb(255 255 255 / .1); font-size: 14px; font-weight: 800">{{ phTime }}</span>
+  </div>
+</sc-if>
+
+<sc-if value="{{ phGuess }}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; left: 0; right: 0; top: 86px; display: flex; justify-content: center"><span style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; background: rgb(14 14 19 / .86); font-size: 13px; font-weight: 600"><svg class="i" viewBox="0 0 24 24" style="width: 15px; height: 15px; color: var(--a1)" aria-hidden="true"><path d="{{ I.hand }}"></path></svg>{{ phHint }}</span></div>
+</sc-if>
+
+<sc-if value="{{ zoomBtns }}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; right: 12px; bottom: 112px; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: rgb(14 14 19 / .88)">
+    <button type="button" class="press" aria-label="Zoom in" style="display: grid; place-items: center; width: 44px; height: 44px"><svg class="i" viewBox="0 0 24 24" style="width: 18px; height: 18px"><path d="{{ I.plus }}"></path></svg></button>
+    <span style="height: 1px; background: rgb(255 255 255 / .1)"></span>
+    <button type="button" class="press" aria-label="Zoom out" style="display: grid; place-items: center; width: 44px; height: 44px"><svg class="i" viewBox="0 0 24 24" style="width: 18px; height: 18px"><path d="{{ I.minus }}"></path></svg></button>
+    <span style="height: 1px; background: rgb(255 255 255 / .1)"></span>
+    <button type="button" class="press" aria-label="Whole world" style="display: grid; place-items: center; width: 44px; height: 44px"><svg class="i" viewBox="0 0 24 24" style="width: 18px; height: 18px"><path d="{{ I.globe }}"></path></svg></button>
+  </div>
+</sc-if>
+
+<sc-if value="{{ phPlaced }}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; left: 12px; bottom: 112px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 12px; background: rgb(14 14 19 / .88); font-size: 14px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px; color: var(--a1)" aria-hidden="true"><path d="{{ I.pin }}"></path></svg>New Zealand</div>
+</sc-if>
+
+<sc-if value="{{ phBottom }}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 24px">
+    <button type="button" class="press" style="display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 60px; border-radius: 16px; background: {{ lock.bg }}; color: {{ lock.fg }}; font-size: 18px; font-weight: 800"><svg class="i" viewBox="0 0 24 24" style="width: 20px; height: 20px"><path d="{{ lock.icon }}"></path></svg>{{ lock.label }}</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{ phLocked }}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 24px; display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 20px; background: rgb(28 27 37 / .96); box-shadow: 0 -10px 40px rgb(0 0 0 / .4)">
+    <div style="display: flex; align-items: center; gap: 12px"><span style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--a1); color: var(--onA)"><svg class="i" viewBox="0 0 24 24" style="width: 20px; height: 20px; stroke-width: 2.6"><path d="{{ I.check }}"></path></svg></span><span style="display: flex; flex-direction: column"><span style="font-size: 18px; font-weight: 800">Locked in</span><span style="font-size: 13px; color: var(--muted)">New Zealand · waiting for 3 more</span></span></div>
+    <button type="button" class="press" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 12px; background: rgb(255 255 255 / .1); font-size: 15px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 17px; height: 17px"><path d="{{ I.move }}"></path></svg>Move my pin</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{ phResult }}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 24px; display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 20px; background: rgb(28 27 37 / .96); box-shadow: 0 -10px 40px rgb(0 0 0 / .4)">
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: var(--muted); font-weight: 600">You were off by</span><span style="font-size: 40px; line-height: 1; font-weight: 800; letter-spacing: -0.02em">647 km</span></span>
+      <span style="display: flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; background: rgb(255 197 61 / .16); color: #FFC53D; font-size: 18px; font-weight: 800">+741</span>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: rgb(255 255 255 / .06)"><span style="font-size: 12px; color: var(--muted)">Place</span><span style="font-size: 16px; font-weight: 800">2nd of 9</span></span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: rgb(255 255 255 / .06)"><span style="font-size: 12px; color: var(--muted)">Closest</span><span style="font-size: 16px; font-weight: 800">Eva · 358 km</span></span>
+    </div>
+  </div>
+</sc-if>
+
+<!-- ===== EDITOR (app colours) ===== -->
+<sc-if value="{{ editor }}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; inset: 0 0 auto 0; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 20px; background: var(--chrome); border-bottom: 1px solid var(--border)">
+    <span style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--accentSoft); color: var(--accentText)"><svg class="i" viewBox="0 0 24 24" style="width: 17px; height: 17px"><path d="{{ I.globe }}"></path></svg></span>
+    <span style="font-size: 15px; font-weight: 700">Where in the world?</span><span style="font-size: 13px; color: var(--muted)">Minigame · scene 4</span>
+    <span style="flex: 1"></span>
+    <button type="button" class="press" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); font-size: 14px; font-weight: 600"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ I.play }}"></path></svg>Try it</button>
+  </div>
+  <div style="position: absolute; left: 20px; top: 76px; display: flex; align-items: center; gap: 10px; width: {{ edSearchW }}px; height: 44px; padding: 0 14px; box-sizing: border-box; border-radius: 10px; border: 1px solid var(--accent); background: var(--panel); box-shadow: 0 0 0 3px var(--accentSoft); font-size: 15px"><svg class="i" viewBox="0 0 24 24" style="width: 17px; height: 17px; color: var(--muted)"><path d="{{ I.search }}"></path></svg><span style="flex: 1">Queenstown</span><span style="font-size: 13px; color: var(--muted)">-45.03, 168.66</span></div>
+  <div style="position: absolute; left: 20px; top: 128px; width: {{ edSearchW }}px; display: flex; flex-direction: column; padding: 6px; box-sizing: border-box; border-radius: 12px; background: var(--panel); border: 1px solid var(--border); box-shadow: 0 12px 40px rgb(24 24 27/.14), 0 2px 6px rgb(24 24 27/.06); z-index: 2">
+    <sc-for list="{{ edResults }}" as="er" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 10px; border-radius: 8px; background: {{ er.bg }}"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px; color: var(--muted)"><path d="{{ I.pin }}"></path></svg><span style="font-size: 14px; font-weight: 600">{{ er.name }}</span><span style="font-size: 13px; color: var(--muted)">{{ er.where }}</span></div></sc-for>
+  </div>
+  <div style="position: absolute; left: 20px; bottom: 20px; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 10px; background: rgb(255 255 255 / .92); color: #18181B; font-size: 13px; font-weight: 600; box-shadow: 0 2px 8px rgb(0 0 0 / .12)"><svg class="i" viewBox="0 0 24 24" style="width: 15px; height: 15px; color: #B45309"><path d="{{ I.flag }}"></path></svg>Drag the flag, or search a place</div>
+
+  <div style="position: absolute; right: 0; top: 56px; bottom: 0; width: 400px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; padding: 22px; background: var(--panel); border-left: 1px solid var(--border); overflow: hidden">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 13px; font-weight: 700; color: var(--muted)">Clue</span>
+      <div style="display: flex; padding: 3px; border-radius: 10px; background: var(--soft)"><sc-for list="{{ edClue }}" as="c" hint-placeholder-count="3"><span style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; border-radius: 8px; background: {{ c.bg }}; box-shadow: {{ c.sh }}; font-size: 13px; font-weight: 600; color: {{ c.fg }}"><svg class="i" viewBox="0 0 24 24" style="width: 15px; height: 15px"><path d="{{ c.icon }}"></path></svg>{{ c.label }}</span></sc-for></div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 12px; border: 1px solid var(--border)"><span style="width: 72px; height: 48px; border-radius: 8px; background: linear-gradient(180deg,#8EC5FF 0%,#8EC5FF 30%,#7C8DA6 30%,#3F5B4A 58%,#2D6FA3 58%)"></span><span style="display: flex; flex-direction: column; flex: 1; min-width: 0"><span class="ell" style="font-size: 14px; font-weight: 600">lake-mountains.jpg</span><span style="font-size: 12px; color: var(--muted)">Shown on the shared screen</span></span><button type="button" class="press" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; font-weight: 600">Replace</button></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 13px; font-weight: 700; color: var(--muted)">Map</span>
+      <div style="display: flex; padding: 3px; border-radius: 10px; background: var(--soft)"><sc-for list="{{ edArea }}" as="c" hint-placeholder-count="4"><span style="flex: 1; display: flex; align-items: center; justify-content: center; height: 34px; border-radius: 8px; background: {{ c.bg }}; box-shadow: {{ c.sh }}; font-size: 13px; font-weight: 600; color: {{ c.fg }}">{{ c.label }}</span></sc-for></div>
+      <span style="font-size: 12px; color: var(--muted)">Phones open on this area; the distance below follows it.</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 13px; font-weight: 700; color: var(--muted)">Points</span>
+      <div style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 6px 0 14px; border-radius: 12px; border: 1px solid var(--border)"><span style="flex: 1; font-size: 14px; font-weight: 600">Points halve every</span><button type="button" class="press" aria-label="Less" style="display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: var(--soft)"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ I.minus }}"></path></svg></button><span style="min-width: 76px; text-align: center; font-size: 15px; font-weight: 700">1,500 km</span><button type="button" class="press" aria-label="More" style="display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: var(--soft)"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ I.plus }}"></path></svg></button></div>
+      <div style="display: flex; gap: 6px"><sc-for list="{{ edCurve }}" as="cv" hint-placeholder-count="4"><span style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 8px; border-radius: 10px; background: var(--soft)"><span style="width: 100%; height: 44px; display: flex; align-items: flex-end; justify-content: center"><span style="width: 22px; height: {{ cv.h }}px; border-radius: 4px 4px 0 0; background: var(--accent)"></span></span><span style="font-size: 13px; font-weight: 800">{{ cv.pts }}</span><span style="font-size: 11px; color: var(--muted)">{{ cv.km }}</span></span></sc-for></div>
+      <span style="font-size: 12px; color: var(--muted)">Spot on is 1,000. Far guesses still get a little, so nobody ties at zero.</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 0; border-radius: 12px; border: 1px solid var(--border)">
+      <div style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 6px 0 14px; border-bottom: 1px solid var(--borderSoft)"><span style="flex: 1; font-size: 14px; font-weight: 600">Time</span><button type="button" class="press" aria-label="Less time" style="display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: var(--soft)"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ I.minus }}"></path></svg></button><span style="min-width: 56px; text-align: center; font-size: 15px; font-weight: 700">30 s</span><button type="button" class="press" aria-label="More time" style="display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: var(--soft)"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ I.plus }}"></path></svg></button></div>
+      <div style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px"><span style="flex: 1; font-size: 14px; font-weight: 600">Show the country under the pin</span><span style="width: 40px; height: 24px; border-radius: 99px; background: var(--accent); position: relative"><span style="position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff"></span></span></div>
+    </div>
+  </div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind":{"default":"tvClue"},"$preview":{"width":1440,"height":810}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.kind || 'tvClue';
+    const tv = v.indexOf('tv') === 0, phone = v.indexOf('ph') === 0, editor = v === 'editor';
+    const L = editor ? { bgCss: '#F6F6F7', chrome: '#FBFBFC', panel: '#FFFFFF', soft: '#F0F0F2', border: '#E4E4E8', borderSoft: '#EEEEF1', text: '#18181B', muted: '#63636D', accent: '#6D4FE0', accentSoft: '#EFEBFF', accentText: '#5638C9', sea: '#C9DDF0', surface: '#FFFFFF', a1: '#6D4FE0', onA: '#fff' }
+      : { bgCss: 'radial-gradient(90% 70% at 85% 0%, #272043 0%, #0E0E13 62%)', sea: '#14131D', surface: 'rgb(28 27 37 / .92)', text: '#F4F4F6', muted: '#9C9CAE', a1: '#A796FF', onA: '#0E0E13' };
+    const vars = Object.entries(L).map(([a, b]) => '--' + a + ':' + b).join(';');
+    const I = { globe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M2 12h20 M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20', flag: 'M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.33 2q2 0 3.07-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.53', pin: 'M20 10c0 5-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 15 4 10a8 8 0 0 1 16 0 M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', plus: 'M5 12h14 M12 5v14', minus: 'M5 12h14', check: 'M20 6 9 17l-5-5', lock: 'M5 11h14v10H5z M7 11V7a5 5 0 0 1 10 0v4', search: 'M21 21l-4.34-4.34 M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', play: 'M6 3l14 9-14 9z', image: 'M3 3h18v18H3z M9 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M21 15l-5-5L5 21', text: 'M4 7V4h16v3 M9 20h6 M12 4v16', type: 'M17 6.1H3 M21 12.1H3 M15.1 18H3', zoom: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.35-4.35 M11 8v6 M8 11h6', hand: 'M18 11V6a2 2 0 0 0-4 0v1 M14 10V4a2 2 0 0 0-4 0v2 M10 10.5V6a2 2 0 0 0-4 0v8 M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15', move: 'M5 9l-3 3 3 3 M9 5l3-3 3 3 M15 19l-3 3-3-3 M19 9l3 3-3 3 M2 12h20 M12 2v20', timer: 'M10 2h4 M12 14l3-3 M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z' };
+    const K = 318.30989, TY = 938.6004;
+    const proj = (lat, lon) => [1000 + K * lon * Math.PI / 180, TY - K * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360))];
+    const hav = (a, b) => { const r = Math.PI / 180, d = Math.sin((b[0] - a[0]) * r / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin((b[1] - a[1]) * r / 2) ** 2; return 6371 * 2 * Math.asin(Math.sqrt(d)); };
+    const pts = d => Math.round(1000 * Math.pow(0.5, d / 1500));
+    const fmt = n => n.toLocaleString('en-US');
+    const T = [-45.03, 168.66];
+    const PL = [['Eva', '#0EA5E9', -43.53, 172.64], ['Mila', '#F59E0B', -41.29, 174.78], ['Joris', '#22C55E', -42.88, 147.33], ['Noor', '#EC4899', -41.13, -71.31], ['Tom', '#DB2777', 51.18, -115.57], ['Daan', '#8B5CF6', 64.15, -21.94], ['Sam', '#3B82F6', 60.39, 5.32], ['Ahmed', '#EA580C', 46.69, 7.86], ['Lisa', '#14B8A6', 56.82, -5.11]]
+      .map(([n, c, la, lo]) => { const d = hav(T, [la, lo]); return { n, c, av: n[0], la, lo, d, p: pts(d) }; });
+    // camera: frame size + centre + scale
+    const mkCam = (bw, bh, lat, lon, s) => { const [cx, cy] = proj(lat, lon); return { s, l: Math.round(bw / 2 - cx * s), t: Math.round(bh / 2 - cy * s), w: Math.round(2000 * s), op: 1 }; };
+    const at = (cam, la, lo) => { const [x, y] = proj(la, lo); return [cam.l + x * cam.s, cam.t + y * cam.s]; };
+    let box = { l: 0, t: 0, w: 0, h: 0, r: 0, sh: 'none' }, cam = { l: 0, t: 0, w: 0, op: 1, s: 1 }, showMap = false, pins = [], lines = [], tags = [], rings = [], target = { show: false, x: 0, y: 0, s: 34, m: -17, ic: 18 };
+    const pinOf = (p, x, y, s, extra) => ({ x: Math.round(x), y: Math.round(y), s, ml: -Math.round(s / 2) + 2, mt: -s - 2, c: p.c, av: p.av, f: Math.round(s * .42), op: 1, delay: 0, ...(extra || {}) });
+    const lineOf = (x1, y1, x2, y2, c) => ({ x: Math.round(x1), y: Math.round(y1), len: Math.round(Math.hypot(x2 - x1, y2 - y1)), ang: (Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI).toFixed(1), c });
+    let tvRight = '', faces = [], ranks = [], phSub = '', phTime = '', phHint = '', lock = { bg: '', fg: '', icon: '', label: '' }, phGuess = false, phPlaced = false, phLocked = false, phResult = false, phBottom = false, zoomBtns = false;
+    let edSearchW = 0, edResults = [], edClue = [], edArea = [], edCurve = [];
+    const W = phone ? 390 : 1440, H = phone ? 844 : editor ? 900 : 810;
+    const mapSrc = editor ? '/_blob/bfa4e45ae855e8e92cf2fd96429cc13e' : '/_blob/97ece8555edf79f831cea87c3977c440';
+
+    if (v === 'tvClue') {
+      tvRight = '0:18';
+      faces = PL.slice().sort((a, b) => a.n.localeCompare(b.n)).map((p, i) => ({ ...p, op: [0, 2, 3, 5, 6, 8].indexOf(i) >= 0 ? 1 : .3 }));
+    }
+    if (v === 'tvReveal') {
+      tvRight = 'Points halve every 1,500 km';
+      showMap = true; box = { l: 48, t: 160, w: 1028, h: 602, r: 20, sh: '0 20px 50px rgb(0 0 0 / .35)' };
+      const s = 1028 / 2000; cam = { s, l: 0, t: -82, w: 1028, op: 1 };
+      const [tx, ty] = at(cam, T[0], T[1]); target = { show: true, x: Math.round(tx), y: Math.round(ty), s: 30, m: -15, ic: 16 };
+      PL.forEach((p, i) => { const [x, y] = at(cam, p.la, p.lo); pins.push(pinOf(p, x, y, 26, { delay: i * 90 })); if (i < 3) lines.push(lineOf(x, y, tx, ty, p.c)); });
+      ranks = PL.map((p, i) => ({ n: String(i + 1), av: p.av, c: p.c, name: p.n, km: fmt(Math.round(p.d)) + ' km off', pts: p.p ? '+' + p.p : '0', pc: i < 3 ? '#FFC53D' : 'var(--muted)', bg: i === 0 ? 'rgb(255 197 61 / .14)' : 'var(--surface)' }));
+    }
+    if (v === 'tvZoom') {
+      tvRight = 'Points halve every 1,500 km';
+      showMap = true; box = { l: 0, t: 0, w: 1440, h: 810, r: 0, sh: 'none' };
+      cam = mkCam(1440, 810, -42.6, 160.5, 4.6);
+      const [tx, ty] = at(cam, T[0], T[1]); target = { show: true, x: Math.round(tx), y: Math.round(ty), s: 40, m: -20, ic: 20 };
+      rings = [300, 1000].map(km => { const [, ry] = at(cam, T[0] - km / 111.2, T[1]); const d = Math.round(2 * (ry - ty)); return { x: Math.round(tx), y: Math.round(ty), d, m: -Math.round(d / 2), km }; });
+      rings.forEach(r => tags.push({ x: r.x - 34, y: r.y - Math.round(r.d / 2) - 14, h: 28, pad: 10, f: 13, text: fmt(r.km) + ' km', pts: '', pc: '' }));
+      PL.slice(0, 3).forEach((p, i) => { const [x, y] = at(cam, p.la, p.lo); pins.push(pinOf(p, x, y, 40, { delay: i * 150 })); lines.push(lineOf(x, y, tx, ty, p.c));
+        tags.push({ x: Math.round(x + (i === 2 ? -90 : 26)), y: Math.round(y - (i === 2 ? 100 : 44)), h: 36, pad: 14, f: 16, text: p.n + ' · ' + fmt(Math.round(p.d)) + ' km', pts: '+' + p.p, pc: '#FFC53D' }); });
+      tags.push({ x: Math.round(tx + 28), y: Math.round(ty - 18), h: 36, pad: 14, f: 16, text: 'Queenstown', pts: '', pc: '#FFC53D' });
+    }
+    if (phone) {
+      showMap = true; box = { l: 0, t: 0, w: 390, h: 844, r: 0, sh: 'none' };
+      phSub = v === 'phResult' ? 'Queenstown, New Zealand' : 'Tap the picture on top to see it big';
+      phTime = v === 'phResult' ? 'Done' : v === 'phLocked' ? '0:09' : '0:21';
+      const mila = PL[1];
+      if (v === 'phGuess') { cam = mkCam(390, 844, 12, 20, .78); phGuess = true; phHint = 'Drag to move, pinch to zoom, tap to drop'; zoomBtns = true; phBottom = true;
+        lock = { bg: 'rgb(255 255 255 / .1)', fg: 'rgb(244 244 246 / .55)', icon: I.pin, label: 'Drop a pin first' }; }
+      if (v === 'phPlaced' || v === 'phLocked') { cam = mkCam(390, 844, -41.5, 172.5, 5.2); const [x, y] = at(cam, mila.la, mila.lo); pins.push(pinOf(mila, x, y, 44));
+        if (v === 'phPlaced') { phPlaced = true; zoomBtns = true; phBottom = true; lock = { bg: '#A796FF', fg: '#0E0E13', icon: I.lock, label: 'Lock in' }; }
+        else { phLocked = true; cam.op = .55; } }
+      if (v === 'phResult') { cam = mkCam(390, 844, -40.2, 171.5, 4.2); const [x, y] = at(cam, mila.la, mila.lo); const [tx, ty] = at(cam, T[0], T[1]);
+        pins.push(pinOf(mila, x, y, 40)); lines.push(lineOf(x, y, tx, ty, mila.c)); target = { show: true, x: Math.round(tx), y: Math.round(ty), s: 36, m: -18, ic: 18 };
+        tags.push({ x: Math.round((x + tx) / 2 + 14), y: Math.round((y + ty) / 2 - 16), h: 30, pad: 12, f: 13, text: '647 km', pts: '', pc: '' }); phResult = true; }
+    }
+    if (editor) {
+      showMap = true; box = { l: 0, t: 56, w: 1040, h: 844, r: 0, sh: 'none' };
+      cam = mkCam(1040, 844, -42, 170, 3.4); edSearchW = 420;
+      const [tx, ty] = at(cam, T[0], T[1]); target = { show: true, x: Math.round(tx), y: Math.round(ty), s: 40, m: -20, ic: 20 };
+      edResults = [['Queenstown', 'Otago, New Zealand', true], ['Queenstown', 'Eastern Cape, South Africa', false], ['Queenstown', 'Tasmania, Australia', false]].map(([name, where, on]) => ({ name, where, bg: on ? 'var(--soft)' : 'transparent' }));
+      const seg = (labels, sel) => labels.map(([label, icon]) => ({ label, icon: icon || '', bg: label === sel ? 'var(--panel)' : 'transparent', sh: label === sel ? '0 1px 3px rgb(24 24 27 / .12)' : 'none', fg: label === sel ? 'var(--text)' : 'var(--muted)' }));
+      edClue = seg([['Picture', I.image], ['Place name', I.type], ['Text', I.text]], 'Picture');
+      edArea = seg([['World'], ['Europe'], ['A country'], ['A city']], 'World');
+      edCurve = [0, 500, 1500, 5000].map(km => { const p = pts(km); return { km: km === 0 ? 'spot on' : fmt(km) + ' km', pts: fmt(p), h: Math.max(3, Math.round(p / 1000 * 44)) }; });
+    }
+    return { vars, I, W, H, tv, phone, editor, tvClue: v === 'tvClue', tvReveal: v === 'tvReveal', tvZoom: v === 'tvZoom', showMap, mapSrc, box, cam, pins, lines, tags, rings, target, tvRight, faces, ranks,
+      phSub, phTime, phHint, lock, phGuess, phPlaced, phLocked, phResult, phBottom, zoomBtns, edSearchW, edResults, edClue, edArea, edCurve };
+  }
+}
+</script>
+</body>
+</html>

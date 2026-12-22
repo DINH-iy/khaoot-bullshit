@@ -1,0 +1,215 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-21T22:37:27Z"
+ },
+ "title": "Party game redesign 2",
+ "launch": {
+  "view": "canvas",
+  "page": "start"
+ },
+ "pages": [
+  {
+   "id": "start",
+   "name": "Start here"
+  },
+  {
+   "id": "components",
+   "name": "00 Shared components"
+  },
+  {
+   "id": "showoff",
+   "name": "41 Showing off"
+  },
+  {
+   "id": "geo",
+   "name": "42 Where in the world"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Start here · part 2",
+   "page": "start"
+  },
+  "UiButton.dc.html": {
+   "h": 56,
+   "page": "components",
+   "title": "Component · Button",
+   "w": 200,
+   "x": 0,
+   "y": 300
+  },
+  "UiDialog.dc.html": {
+   "h": 640,
+   "page": "components",
+   "title": "Component · Dialog / sheet shell",
+   "w": 960,
+   "x": 2980,
+   "y": 300
+  },
+  "UiFaces.dc.html": {
+   "h": 44,
+   "page": "components",
+   "title": "Component · Avatar stack",
+   "w": 300,
+   "x": 2600,
+   "y": 300
+  },
+  "UiRow.dc.html": {
+   "h": 56,
+   "page": "components",
+   "title": "Component · List row",
+   "w": 360,
+   "x": 1640,
+   "y": 300
+  },
+  "UiSeg.dc.html": {
+   "h": 70,
+   "page": "components",
+   "title": "Component · Segmented",
+   "w": 360,
+   "x": 740,
+   "y": 300
+  },
+  "UiStepper.dc.html": {
+   "h": 64,
+   "page": "components",
+   "title": "Component · Stepper row",
+   "w": 380,
+   "x": 1180,
+   "y": 300
+  },
+  "UiSwitch.dc.html": {
+   "h": 64,
+   "page": "components",
+   "title": "Component · Switch row",
+   "w": 380,
+   "x": 280,
+   "y": 300
+  },
+  "UiToast.dc.html": {
+   "h": 64,
+   "page": "components",
+   "title": "Component · Toast",
+   "w": 440,
+   "x": 2080,
+   "y": 300
+  },
+  "SO_board.dc.html": {
+   "h": 2788,
+   "is_interactive": true,
+   "title": "Showing off what players made: pictures, drawings, videos · one by one, all at once, voting, the gallery",
+   "w": 5880,
+   "x": 0,
+   "y": 0,
+   "page": "showoff"
+  },
+  "Showcase.dc.html": {
+   "x": 0,
+   "y": 2988,
+   "w": 1440,
+   "h": 810,
+   "page": "showoff",
+   "title": "Component · Showcase (used by the board above)"
+  },
+  "GEO_board.dc.html": {
+   "x": 0,
+   "y": 4044,
+   "w": 4400,
+   "h": 1862,
+   "page": "geo",
+   "title": "First version on a flat map (the zoomed-in screens still hold; the editor too)"
+  },
+  "Geo.dc.html": {
+   "x": 520,
+   "y": 6100,
+   "w": 1440,
+   "h": 810,
+   "page": "geo",
+   "title": "Component · Geo (all views, set by kind)"
+  },
+  "GG_board.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 4400,
+   "h": 3584,
+   "page": "geo",
+   "is_interactive": true,
+   "title": "The globe · spin it, flip to a flat map, curved flight paths, and answers that are a whole city or country (live boards: press Play)"
+  },
+  "GeoGlobe.dc.html": {
+   "x": 0,
+   "y": 6100,
+   "w": 390,
+   "h": 844,
+   "page": "geo",
+   "is_interactive": true,
+   "title": "Component · GeoGlobe (phone or shared screen)"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "UiButton.dc.html",
+  "UiDialog.dc.html",
+  "UiFaces.dc.html",
+  "UiRow.dc.html",
+  "UiSeg.dc.html",
+  "UiStepper.dc.html",
+  "UiSwitch.dc.html",
+  "UiToast.dc.html",
+  "Showcase.dc.html",
+  "SO_board.dc.html",
+  "Geo.dc.html",
+  "GEO_board.dc.html",
+  "GeoGlobe.dc.html",
+  "GG_board.dc.html"
+ ],
+ "notes": {
+  "compTitle": {
+   "x": 0,
+   "y": 0,
+   "text": "00 Shared components (copies from part 1)",
+   "kind": "title1",
+   "maxW": 3940,
+   "page": "components"
+  },
+  "soTitle": {
+   "kind": "title1",
+   "maxW": 6000,
+   "text": "41 · Showing off what players made · shared screen, phones, gallery",
+   "w": 240,
+   "x": 0,
+   "y": -300,
+   "page": "showoff"
+  },
+  "soNote": {
+   "text": "SHOWING OFF (picture, GIF, video and drawing rounds; the gallery)\n• One by one: the entry big, “Picture / Video / Drawn by” with the face and name, the caption if there is one, and the points or votes once known. Dots and “4 of 9” show where we are. Reactions from phones float up over the entry. The host moves on (board HT_tools on page 40).\n• Videos play once with sound on the shared screen, with a thin progress bar; the next starts when the host presses Next (or by itself in a timed show). A video that won’t load shows “… is loading” and skips after 8 s, so the room never waits.\n• All at once: a wall in rows of five; videos show their length, GIFs a badge; places 1–3 get a medal and the winner a gold ring.\n• Voting on pictures: the same wall numbered and without names, faces of who voted at the bottom; names come after the vote. The winner gets its own big slide.\n• Phones: when yours is on screen you see it with “On screen now” and what you got; otherwise the one on screen, small, and where yours is. A row of six reactions on both. Voting is a two-column grid; your own is greyed (“Yours”), the pick gets a ring and the button says “Vote for 6”.\n• Gallery (game-gallery/): filter chips All · Rounds · Player pictures · Chat photos · Results with counts; a section per round; drawings on white; written answers, team sounds and results as file rows. Hover a tile for its download; one opened picture fills the screen with ← →, Download and a filmstrip. Download all makes the ZIP in the browser with “Preparing 31 of 48…”. The head says when the files go away.\n• Players can’t hand in sound or music as an answer today (pictures, GIFs and videos only). The team celebration sound is the only player audio; it is in the gallery under Team sounds.",
+   "w": 780,
+   "x": 6040,
+   "y": 0,
+   "page": "showoff"
+  },
+  "geoTitle": {
+   "x": 0,
+   "y": -300,
+   "text": "42 · Where in the world? · the map-guess mechanic",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "geo"
+  },
+  "geoNote": {
+   "x": 4560,
+   "y": 0,
+   "w": 820,
+   "fill": "yellow",
+   "page": "geo",
+   "text": "THE CORE MECHANIC (everything else builds on this)\n• The clue is on the shared screen: a picture, a place name or a line of text. Phones get the map.\n• Phone: drag to move, pinch or + / − to zoom, the globe button goes back to the whole area. Tap to drop the pin, drag it to fine-tune. The country under the pin shows bottom left (a setting). Lock in. Until time is up, Move my pin unlocks it.\n• While guessing, the shared screen hides the pins and only shows who has locked in, so nobody copies.\n• The reveal, in three beats: every pin drops on the world map one by one, then the flag lands on the answer, then the camera zooms to the closest three with lines, km and points. Rings at 300 and 1,000 km show the scale. The list on the right is sorted by distance.\n• Distance: in a straight line over the globe (great circle), in km.\n• Points: 1,000 for spot on, halving every N km. World 1,500 km, Europe 300, a country 50, a city 2. Far guesses still get a little, so there is always an order. The same distance gets the same points. No pin: 0 and “No pin” in the list.\n• Globe, like Google Earth: zoomed out you see the whole Earth as a ball that you spin with a finger; pinch or scroll in and it flattens into a normal map, with no switch in between. The map library does this by itself (see HOW TO BUILD THE MAP), so the pin, the lines and the country label work the same at every zoom. The globe button flies back out.\n• The reveal is a fly-over: the globe turns past everyone’s pins, the flag lands, lines fly in along the curve of the Earth (great circles), then the camera dives to the closest three and the list slides in.\n• Globe or flat map: a switch at the top right of the phone (globe / map icons) flips between them at any time; the pin stays put. The host picks what the shared screen shows in the editor (Players see: Globe / Flat map). Both views use the same pins, paths, areas and points.\n• Flight paths, not rulers: lines follow the curve of the Earth and lift a little off the surface; zoomed in or on the flat map they keep a soft bow. They grow from each pin to the answer; pins on the far side of the globe are shown when the globe turns past them.\n• The answer can be a spot, a city, a region or a country. An area lights up gold on the reveal. A pin anywhere inside it is spot on (1,000); outside, the distance is measured to the nearest edge and the path goes to that edge. Points halve per area: a city every 10 km, a country every 500 km. The list says “inside” or “6 km outside”.\n• Up close to a city the map gains detail, fading in as you zoom: water (rivers, canals, lakes), parks, the ring road, main roads, a faint street grid and district names; closer still, smaller places (a station, a park). Far out it stays the clean globe. This works for every city in the world, because the detail comes from map data (below); the hand-drawn Amsterdam on the boards is only a stand-in.\n• Teams: everyone pins; the team scores its closest pin.\n\nFUNCTIONAL CHANGES\n1. A new minigame, “Where in the world?”, with a map answer (lat, lon) per player.\n2. A new scoring kind next to within and scale: halve (distance in km, points). Closeness gets the unit km.\n3. Areas: the answer stores its outline (GeoJSON) inside the game, so a round never needs the internet to score. The inside test and the distance to the edge run on the server.\n4. Editor: drag the flag, or search a place. Each result says what it is (spot, city, region, country); picking a city, region or country saves its outline with the game.\n\nHOW TO BUILD THE MAP (all free, no hand-drawn cities)\n• Map library: MapLibre GL JS (open source, version 5 or newer). Its globe view is a ball when zoomed out and becomes a normal street map as you zoom in, which is exactly the effect on the boards. The Globe / Flat map switch is one setting (globe or mercator). Pins, flight paths, the gold area and the rings are layers on top of it. The d3 globe on the boards is only the prototype for the look.\n• Map data (streets, water, parks, buildings, names for every city): vector tiles made from OpenStreetMap, recoloured to the game look (dark purple, gold highlights), as a MapLibre style.\n  · Start: OpenFreeMap. Free, no API key, no sign-up, no view limits; no uptime promise.\n  · Later, to own it: Protomaps. The whole world is one file (about 120 GB, or only the countries you need) on cheap storage such as Cloudflare R2 or S3, served with no tile server.\n  · Paid with a free tier, if a company should stand behind it: Mapbox, MapTiler or Stadia Maps (API key).\n• City, region and country outlines: Overture Maps “divisions” (free download, millions of countries, regions, cities and neighbourhoods with their outlines). Import once into our own database, so the editor search and the outlines come from our server.\n• Place search in the editor: our own search over that database, or Photon (made for search-as-you-type on OpenStreetMap; its public server is for fair use only, so run our own if it gets busy).\n• Nominatim (OpenStreetMap’s public search) only for an occasional lookup, never as the main search: at most 1 request per second, the app must identify itself, results must be cached, and search-as-you-type is not allowed. Usage policy: operations.osmfoundation.org/policies/nominatim\n• Credit: maps built on OpenStreetMap must show a small “© OpenStreetMap” on the map (the ODbL licence). Put it in the bottom corner of the phone map and the shared screen.\n• The design canvas can’t load outside map services, so the boards show the look with a stand-in map; the real map only appears in the app.\n\nLATER, ON THE SAME PIN, MAP AND POINTS\nPlace names (“Where is Timbuktu?”) · a flag or a country’s outline · clues that get easier every 10 s · Europe, country and city maps · several pins in one round (“find 3 capitals”) · a closest-wins duel."
+  }
+ },
+ "designSystems": []
+}
