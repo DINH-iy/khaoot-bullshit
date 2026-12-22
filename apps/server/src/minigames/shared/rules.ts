@@ -15,6 +15,7 @@ import { tapRace } from '../tap-race/judge.js';
 import { stopClock } from '../stop-clock/judge.js';
 import { brickRally } from '../brick-rally/judge.js';
 import { perfectCircle } from '../perfect-circle/judge.js';
+import { whereInTheWorld } from '../where-in-the-world/judge.js';
 import { drawHangmanWord } from '../hangman/rules.js';
 import { dealBus } from '../bus/rules.js';
 import { CLOCK_SLACK_MS, NO_FAIRNESS, type Fairness } from './fairness.js';
@@ -91,6 +92,7 @@ const judges: Partial<Record<MinigameKey, ResultJudge>> = {
   'stop-clock': stopClock,
   'perfect-circle': perfectCircle,
   'brick-rally': brickRally,
+  'where-in-the-world': whereInTheWorld,
 };
 
 /**

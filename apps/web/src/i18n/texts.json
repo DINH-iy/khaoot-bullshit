@@ -8679,6 +8679,15 @@
       "de": "Dein Handy zeigt dein geheimes Wort. Sag reihum laut einen Hinweis dazu, ohne das Wort zu nennen. Wählt dann raus, wer deiner Meinung nach ein anderes Wort hat. Die Bürger gewinnen, wenn alle Eindringlinge raus sind; die Eindringlinge, wenn sie so viele sind wie die Bürger. Ein rausgewählter Mr. White darf das Wort raten, um zu gewinnen.",
       "ro": "Telefonul îți arată cuvântul secret. Pe rând, spune cu voce tare un indiciu despre el, fără să spui cuvântul. Apoi votează afară pe cine crezi că are alt cuvânt. Civilii câștigă când toți impostorii sunt eliminați; impostorii, când sunt la fel de mulți ca civilii. Un Mr. White eliminat poate ghici cuvântul ca să câștige."
     },
+    "editor-catalog.where-in-the-world": {
+      "en": "Where in the world?"
+    },
+    "editor-catalog.where-in-the-world.d": {
+      "en": "Drop a pin on the map where you think the answer is."
+    },
+    "editor-catalog.where-in-the-world.h": {
+      "en": "Spin the globe or drag the map, pinch or use + and − to zoom, and tap to drop your pin. Drag it to fine-tune, then lock in. Until time is up, Move my pin unlocks it. The closer you are, the more points."
+    },
     "editor-controls.addColour": {
       "en": "Add a colour",
       "nl": "Een kleur toevoegen",

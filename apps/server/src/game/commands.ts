@@ -14,6 +14,7 @@ import { matchOutcome } from '../head-to-head/match.js';
 import { judgeResult, readMinigameRun, startMinigame, type MinigameRun } from '../minigames/shared/rules.js';
 import { CLOCK_SLACK_MS, NO_FAIRNESS } from '../minigames/shared/fairness.js';
 import { changeGraphPlayback } from '../minigames/draw-the-graph/playback.js';
+import { changeGeoReveal } from '../minigames/where-in-the-world/reveal.js';
 import { shiftDotWindow } from '../minigames/count-the-dots/dots.js';
 import { relayPlan, TURN_GRACE_MS } from '../minigames/relay-drawing/relay.js';
 import { stepDecide, stepMove } from '../minigames/shared/steps/engine.js';
@@ -234,7 +235,7 @@ function countdownPresentation(stage: StageDefinition, now: Date, playerIds: str
   return {};
 }
 function playableDuration(stage: StageDefinition, duration: number | null) {
-  if (stage.kind === 'minigame' && (stage.game === 'clap-beat' || stage.game === 'cut-the-line' || stage.game === 'match-the-angle') && duration !== null) {
+  if (stage.kind === 'minigame' && (stage.game === 'clap-beat' || stage.game === 'cut-the-line' || stage.game === 'match-the-angle' || stage.game === 'where-in-the-world') && duration !== null) {
     return duration + (stage.countdownSeconds === undefined ? MINIGAME_COUNTDOWN_MS : stage.countdownSeconds * 1000);
   }
   return duration === null || stage.kind === 'collect' ? duration : duration + ('countdownSeconds' in stage ? (stage.countdownSeconds ?? 0) * 1000 : 0);
@@ -786,6 +787,12 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...presentation, graphPlayback } } });
     return { ...empty, stageRunId: stage.id };
   }
+  if (command.type === 'stage.geoReveal') {
+    requireGame(stage.revealedAt && entry.stage.kind === 'minigame' && entry.stage.game === 'where-in-the-world', 'INVALID_STATE');
+    const presentation = stage.presentation as Record<string, unknown>;
+    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...presentation, geoReveal: changeGeoReveal(command.action, now) } } });
+    return { ...empty, stageRunId: stage.id };
+  }
   if (command.type === 'stage.replayGraphic') {
     // A Round scene in a round graphic (not an own design): every screen plays the entrance again.
     requireGame(stage.status === 'ACTIVE' && graphicReplayable(entry.stage), 'INVALID_STATE');
@@ -1135,8 +1142,9 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
         }
       }
       const prior = await tx.submission.findUnique({ where: { stageRunId_actorKey_slotKey: { stageRunId: stage.id, actorKey: by.actorKey, slotKey: 'answer' } } });
-      // Heads or Tails: a guess may change until the guesses close (the coin flips after); every other game takes one result.
-      if (prior && rules.game === 'heads-or-tails') {
+      // Heads or Tails: a guess may change until the guesses close (the coin flips after); Where in the world?: Move my pin
+      // moves it until time is up. Every other game takes one result.
+      if (prior && (rules.game === 'heads-or-tails' || rules.game === 'where-in-the-world')) {
         const changed = await tx.submission.update({ where: { id: prior.id }, data: { value, ...(rules.tiebreak === 'faster' ? { receivedAt: now } : {}) } });
         return { stageRunId: stage.id, submissionId: changed.id };
       }

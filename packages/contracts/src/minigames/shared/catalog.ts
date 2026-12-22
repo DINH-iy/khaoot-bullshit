@@ -5,6 +5,7 @@ import { DotGuessSchema, DotPatternSchema, DotSettingsSchema } from '../count-th
 import { GraphHueSchema, GraphLineSchema, GraphRoundViewSchema, GraphSettingsSchema, GraphDataSchema } from '../draw-the-graph/graph.js';
 import { CutGuessSchema, CutSettingsSchema, CutTargetSchema } from '../cut-the-line/target.js';
 import { MinigameScoringSchema, type Closeness, type MinigameScoring } from './scoring.js';
+import { GEO_DEFAULT_SETTINGS, GEO_FULL_POINTS_MILLI, GEO_HALVE_DEFAULT, GeoAnswerSchema, GeoPointSchema, GeoSettingsSchema } from '../where-in-the-world/geo.js';
 import { COURSE_HEIGHT, COURSE_WIDTH, raceCourseHasRoute } from '../speed-run/course.js';
 import { BrickSettingsSchema, BrickTraceSchema } from '../brick-rally/brick-rally.js';
 import { HangmanSettingsSchema } from '../hangman/hangman.js';
@@ -62,6 +63,8 @@ export const MinigameSettingsSchemas = {
   hangman: HangmanSettingsSchema,
   // Undercover / Mr. White: secret words, clues out loud, vote one player out each round (see undercover.ts).
   undercover: UndercoverSettingsSchema,
+  // Where in the world?: everyone drops a pin on the map; points halve with the distance to the answer (see geo.ts).
+  'where-in-the-world': GeoSettingsSchema,
 } as const;
 export type MinigameKey = keyof typeof MinigameSettingsSchemas;
 export type MinigameSettings<K extends MinigameKey = MinigameKey> = z.infer<typeof MinigameSettingsSchemas[K]>;
@@ -107,8 +110,15 @@ export type MinigameTiebreak = typeof MINIGAME_TIEBREAKS[number];
 /** The tie rule a scene plays with: its own choice when the game allows it, else the game's standard. */
 export const minigameTiebreak = (game: MinigameKey, chosen?: MinigameTiebreak): MinigameTiebreak =>
   MINIGAMES[game].tiebreak === 'faster' && chosen !== 'shared' ? 'faster' : 'shared';
-/** A scene's closeness scoring when it fits the game (a target game, a distance it can measure), else null: points by place. */
-export function minigameScoring(game: MinigameKey, scoring: unknown): MinigameScoring | null {
+/**
+ * A scene's closeness scoring when it fits the game (a target game, a distance it can measure), else null: points by place.
+ * Where in the world? always scores by closeness: without its own scoring, points halve at the standard distance for its answer.
+ */
+export function minigameScoring(game: MinigameKey, scoring: unknown, settings?: unknown): MinigameScoring | null {
+  if (game === 'where-in-the-world' && scoring === undefined) {
+    const kind = GeoSettingsSchema.safeParse(settings).data?.answer.kind ?? 'spot';
+    return { kind: 'halve', distance: GEO_HALVE_DEFAULT[kind], pointsMilli: GEO_FULL_POINTS_MILLI };
+  }
   const closeness = MINIGAMES[game].closeness; const parsed = MinigameScoringSchema.safeParse(scoring);
   return closeness && parsed.success && parsed.data.distance <= closeness.max ? parsed.data : null;
 }
@@ -164,6 +174,10 @@ export const MINIGAMES: { [K in MinigameKey]: MinigameInfo & { defaults: Minigam
   undercover: { name: 'Undercover', description: 'Everyone has a secret word, but someone’s is different, and Mr. White has none. Give clues, then vote them out.',
     howToPlay: 'Your phone shows your secret word. In turns, say one clue about it out loud, without saying the word. Then vote out who you think has another word. Civilians win when every impostor is out; impostors win when they are as many as the civilians. A voted-out Mr. White may guess the word to win.',
     better: 'none', defaults: { undercovers: 1, mrWhite: true, turnSeconds: 30, voteSeconds: 45, wordLanguage: 'en' }, defaultSeconds: 900 },
+  // The result is the distance in tenths of a km (0: spot on, inside the area).
+  'where-in-the-world': { name: 'Where in the world?', description: 'Drop a pin on the map where you think the answer is.',
+    howToPlay: 'Spin the globe or drag the map, pinch or use + and − to zoom, and tap to drop your pin. Drag it to fine-tune, then lock in. Until time is up, Move my pin unlocks it. The closer you are, the more points.',
+    better: 'lower', closeness: { unit: 'km', perUnit: 10, max: 20_016, within: 100, scale: 3000, halve: 1500 }, defaults: GEO_DEFAULT_SETTINGS, defaultSeconds: 30 },
 };
 /** Team games: played in teams unless the scene says otherwise (a new scene gets the game's teams, or teams of its own). */
 export const TEAM_MINIGAMES: readonly MinigameKey[] = ['relay-drawing', 'bus'];
@@ -172,7 +186,7 @@ export const TEAM_ONLY_MINIGAMES: readonly MinigameKey[] = ['relay-drawing'];
 /** Minigames always played alone, also in a team game (each player for themselves). */
 export const SOLO_MINIGAMES: readonly MinigameKey[] = ['draw-the-graph', 'heads-or-tails', 'red-or-black-roulette', 'undercover', 'brick-rally'];
 /** Games that require a host or shared display, unavailable in phone-only Arcade lobbies. */
-export const SHARED_SCREEN_MINIGAMES: readonly MinigameKey[] = ['count-the-dots', 'draw-the-graph', 'heads-or-tails', 'red-or-black-roulette'];
+export const SHARED_SCREEN_MINIGAMES: readonly MinigameKey[] = ['count-the-dots', 'draw-the-graph', 'heads-or-tails', 'red-or-black-roulette', 'where-in-the-world'];
 export const isSharedPrediction = (game: string) => game === 'heads-or-tails' || game === 'red-or-black-roulette';
 
 /** Settings for a minigame, or null when they do not fit it. */
@@ -181,6 +195,9 @@ export function parseMinigameSettings(game: string, settings: unknown): Minigame
   const parsed = MinigameSettingsSchemas[game].safeParse(settings ?? MINIGAMES[game].defaults);
   return parsed.success ? parsed.data : null;
 }
+
+/** A distance in whole km with thousands separators (“1,719”), under 10 km with one decimal (“6.4”). */
+export const formatKm = (km: number) => km < 10 && km > 0 ? km.toFixed(1).replace(/\.0$/, '') : Math.round(km).toLocaleString('en-US');
 
 /** A result in words, for screens: "231 ms", "57 taps", "0.12 s off", "Door 2". */
 export function formatMinigameResult(game: MinigameKey, value: number | null, settings: MinigameSettings): string {
@@ -201,6 +218,7 @@ export function formatMinigameResult(game: MinigameKey, value: number | null, se
   if (game === 'bus') return `${value} ${value === 1 ? 'sip' : 'sips'}`;
   if (game === 'majority') return value === 0 ? 'Left' : 'Right';
   if (game === 'hangman') return `${value} wrong`;
+  if (game === 'where-in-the-world') return value === 0 ? 'Spot on' : `${formatKm(value / 10)} km off`;
   if (game === 'undercover') return UNDERCOVER_ROLES[value] === 'white' ? 'Mr. White' : UNDERCOVER_ROLES[value] === 'undercover' ? 'Undercover' : 'Civilian';
   return `Door ${value + 1}`;
 }
@@ -285,7 +303,9 @@ export const MinigameValueSchema = z.object({ kind: z.literal('minigame'), value
   // Roulette: the bets (value holds their total stake).
   bets: RouletteTableBetsSchema.optional(),
   // Undercover: written by the server when the game ends; `value` is the role's place in UNDERCOVER_ROLES, `won` marks the winning side.
-  won: z.literal(true).optional(), brickTrace: BrickTraceSchema.optional() }).strict();
+  won: z.literal(true).optional(), brickTrace: BrickTraceSchema.optional(),
+  // Where in the world?: the pin (the server puts its distance from the answer in value, in tenths of a km).
+  pin: GeoPointSchema.optional() }).strict();
 
 /** The minigame as a screen sees it while it runs. Never contains secret parts (which door hides what). */
 export const PublicMinigameSchema = z.object({
@@ -302,6 +322,8 @@ export const PublicMinigameSchema = z.object({
   // Points by place (1st, 2nd, 3rd…, in thousandths) for the intro's chip (game kit); absent for games scored otherwise.
   placesMilli: z.array(z.string().regex(/^\d{1,15}$/)).max(12).optional(),
   angleTarget: AngleSchema.optional(),
+  // Where in the world?: the area while guessing, when the round shows it (the answer itself stays on the server).
+  geoArea: GeoAnswerSchema.optional(),
   graph: GraphRoundViewSchema.optional(),
   dots: z.object({ guessAt: z.string().datetime(), pattern: DotPatternSchema.optional() }).strict().optional(),
   // Pass the pencil: the turns, who draws when, each team's parts so far (everyone may watch), and when voting starts.
@@ -316,9 +338,11 @@ export const PublicMinigameSchema = z.object({
 export const MinigameRevealSchema = z.object({
   kind: z.literal('minigame'), game: z.enum(MINIGAME_KEYS as [MinigameKey, ...MinigameKey[]]),
   entries: z.array(z.object({ playerId: z.string().uuid().nullable(), teamId: z.string().uuid().nullable(), value: z.number().int().nullable(), place: z.number().int().min(1).nullable(),
-    stroke: z.array(z.number().int()).optional(), cut: CutGuessSchema.optional(), angle: AngleGuessSchema.optional(), dotGuess: DotGuessSchema.optional(), graphLine: GraphLineSchema.optional(), graphHue: GraphHueSchema.optional(), bets: RouletteTableBetsSchema.optional() }).strict()),
+    stroke: z.array(z.number().int()).optional(), cut: CutGuessSchema.optional(), angle: AngleGuessSchema.optional(), dotGuess: DotGuessSchema.optional(), graphLine: GraphLineSchema.optional(), graphHue: GraphHueSchema.optional(), bets: RouletteTableBetsSchema.optional(), pin: GeoPointSchema.optional() }).strict()),
   doorsMilli: z.array(Milli).nullable(), graph: GraphDataSchema.optional(), word: z.string().max(30).optional(), undercover: UndercoverRevealSchema.optional(), dotCount: z.number().int().positive().optional(), coin: CoinSideSchema.optional(), roulette: RoulettePocketSchema.optional(),
   // Roulette: this game's earlier spins, newest first (the shared screen's last numbers).
   recentPockets: z.array(RoulettePocketSchema).max(7).optional(),
   dotReveal: z.strictObject({ pattern: DotPatternSchema, startedAt: z.string().datetime() }).optional(),
+  // Where in the world?: the answer, once revealed.
+  geoAnswer: GeoAnswerSchema.optional(),
 }).strict();

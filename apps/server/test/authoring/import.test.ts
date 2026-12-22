@@ -109,7 +109,10 @@ describe('importing a game from text', () => {
     expect(stage('bricks')).toMatchObject({ game: 'brick-rally', durationMs: 60_000,
       settings: { map: expect.arrayContaining(['...........##+##5##.............', '.........##W######S##...........']) } });
     expect(stage('round-one')).toMatchObject({ kind: 'info', title: 'Round', prompt: 'Easy ones first', durationMs: 4000, newRound: { name: 'Warm-up', auto: true } });
-    expect(maxPathStages(inspectDefinition(definition).definition!)).toBe(22);
+    expect(stage('where')).toMatchObject({ kind: 'minigame', game: 'where-in-the-world', durationMs: 40_000,
+      settings: { answer: { kind: 'spot', at: { lat: -45.0312, lon: 168.6626 }, name: 'Queenstown, New Zealand' }, view: 'globe', showCountry: true },
+      scoring: { kind: 'halve', distance: 1500, pointsMilli: '1000000' } });
+    expect(maxPathStages(inspectDefinition(definition).definition!)).toBe(23);
   });
 
   it('gives writing, upload and drawing rounds host points with maxPoints (and places); without them they stay votable', () => {

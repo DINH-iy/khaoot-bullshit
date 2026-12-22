@@ -226,9 +226,10 @@ function stageOfType(raw: Json, key: string, type: string, prompt: string, durat
       const ready = raw['ready'] === false ? { ready: false } : {};
       // `tiebreak`: "faster" (who locked in first wins a tie) or "shared" (equal results share the place).
       const tiebreak = (MINIGAME_TIEBREAKS as readonly string[]).includes(text(raw['tiebreak'])) ? { tiebreak: text(raw['tiebreak']) } : {};
-      // `scoring`: { "kind": "within" or "scale", "distance": in the game's unit, "points": 10 } gives points by closeness instead of by place.
+      // `scoring`: { "kind": "within", "scale" or "halve", "distance": in the game's unit, "points": 10 } gives points by closeness instead of by place
+      // (Where in the world? starts from 1,000 points for spot on).
       const closeness = isObject(raw['scoring']) && (MINIGAME_SCORING_KINDS as readonly string[]).includes(text(raw['scoring']['kind'])) && typeof raw['scoring']['distance'] === 'number'
-        ? { scoring: { kind: text(raw['scoring']['kind']), distance: Math.round(raw['scoring']['distance']), pointsMilli: milli(raw['scoring']['points'] ?? 10) ?? '10000' } } : {};
+        ? { scoring: { kind: text(raw['scoring']['kind']), distance: Math.round(raw['scoring']['distance']), pointsMilli: milli(raw['scoring']['points'] ?? (game === 'where-in-the-world' ? 1000 : 10)) ?? '10000' } } : {};
       // A step game in a team round: how the team decides ("anyone", "vote", "captain") and the seconds per vote.
       const decide = ['anyone', 'vote', 'captain'].includes(text(raw['decide'])) ? { decide: text(raw['decide']) } : {};
       const voteSeconds = raw['voteSeconds'] !== undefined ? { voteSeconds: Math.round(Math.min(120, Math.max(5, Number(raw['voteSeconds']) || 20))) } : {};

@@ -1,4 +1,4 @@
-import type { MinigameSettings, RouletteBets } from '@party/contracts';
+import type { GeoPoint, MinigameSettings, RouletteBets } from '@party/contracts';
 import type { Fairness } from './fairness.js';
 import type { MinigameRun } from './rules.js';
 
@@ -10,6 +10,7 @@ export interface ClaimedResult {
   graphLine?: number[] | undefined;
   teamId?: string | undefined;
   bets?: RouletteBets | undefined;
+  pin?: GeoPoint | undefined;
 }
 
 export interface JudgedResult {
@@ -22,6 +23,7 @@ export interface JudgedResult {
   dotGuess?: number;
   graphLine?: number[];
   bets?: RouletteBets;
+  pin?: GeoPoint;
 }
 
 export type ResultJudge = (input: {

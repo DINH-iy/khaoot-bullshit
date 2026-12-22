@@ -16,6 +16,8 @@ const PATTERN: Record<MinigameKey, ControlPattern> = {
   'tap-race': 'pad', reaction: 'pad', 'clap-beat': 'pad', 'lucky-doors': 'choices', 'heads-or-tails': 'choices', majority: 'choices', bus: 'choices',
   'cut-the-line': 'aim', 'match-the-angle': 'aim', 'draw-the-graph': 'aim', 'count-the-dots': 'number', 'perfect-circle': 'draw', 'relay-drawing': 'draw',
   hangman: 'board', 'red-or-black-roulette': 'board', 'speed-run': 'board', 'brick-rally': 'board', 'stop-clock': 'stop', undercover: 'turns',
+  // Where in the world?: aim (drop and drag the pin), then Lock in.
+  'where-in-the-world': 'aim',
 };
 const PATTERN_ICON: Record<ControlPattern, IconName> = { pad: 'pointer', choices: 'split', aim: 'move', number: 'plus', draw: 'pencil', board: 'grid-3x3', stop: 'timer', turns: 'users' };
 export const controlPattern = (game: MinigameKey) => PATTERN[game];

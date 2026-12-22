@@ -25,6 +25,7 @@ export const GAME_COVERS: Record<ArcadeGame, { icon: IconName; glow: string; dar
   bus: { icon: 'bus', glow: '#f39d0c', dark: '#1e3a8a' },
   majority: { icon: 'arrow-left-right', glow: '#2662e9', dark: '#be123c' },
   undercover: { icon: 'venetian-mask', glow: '#465468', dark: '#0f172a' },
+  'where-in-the-world': { icon: 'earth', glow: '#8b74ff', dark: '#272043' },
   rps: { icon: 'grab', glow: '#f33e5d', dark: '#881337' },
   tictactoe: { icon: 'grid-3x3', glow: '#06b5d3', dark: '#164e63' },
   chess: { icon: 'crown', glow: '#a6a09d', dark: '#292524' },

@@ -6,6 +6,7 @@ import { DrawAnswerSchema, HeadToHeadKeySchema, HeadToHeadMoveSchema, HeadToHead
 import { TimerStyleSchema, ColorSchema, GAME_LANGUAGES, PresentationSchema, ThemeSchema, AnimationChoiceSchema, TranslatedTextsSchema } from './presentation.js';
 import { MINIGAME_KEYS, MinigameRevealSchema, MinigameValueSchema, PublicMinigameSchema, type MinigameKey } from './minigames/shared/catalog.js';
 import { GraphPlaybackActionSchema, GraphPlaybackSchema } from './minigames/draw-the-graph/graph.js';
+import { GeoRevealActionSchema, GeoRevealSchema } from './minigames/where-in-the-world/geo.js';
 import { PoolBallBehaviorSchema, PoolMatchSecondsSchema, PoolStartSchema } from './minigames/eight-ball/pool.js';
 import { PlayerLookSchema } from './players.js';
 import { DrawingSchema } from './drawing.js';
@@ -348,6 +349,8 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   // The host plays a Round scene's graphic entrance again on every screen (owner, 16 Dec 2026).
   z.object({ ...hostEnvelope, type: z.literal('stage.replayGraphic'), stageRunId: GameIdSchema }).strict(),
   z.object({ ...hostEnvelope, type: z.literal('stage.graphPlayback'), stageRunId: GameIdSchema, action: GraphPlaybackActionSchema }).strict(),
+  // Where in the world?: the reveal's step on the shared screen (1 everyone's pins, 2 the answer, 3 closest three), or Replay.
+  z.object({ ...hostEnvelope, type: z.literal('stage.geoReveal'), stageRunId: GameIdSchema, action: GeoRevealActionSchema }).strict(),
   // The next result card, or with `back` the one before (owner, 16 Dec 2026: back and forward through the cards).
   // `index` (page 40): straight to that card (a click on its tile); `back` and `index` are not sent together.
   z.object({ ...hostEnvelope, type: z.literal('stage.nextResult'), stageRunId: GameIdSchema, back: z.literal(true).optional(), index: z.number().int().min(0).max(MAX_RESULT_CARDS - 1).optional() }).strict()
@@ -754,6 +757,8 @@ export const PublicStageSchema = z.object({
   countdownUntil: z.string().datetime().optional(),
   voteMode: VotingModeSchema.optional(), voteLimit: z.number().int().min(1).max(MAX_BALLOT_SELECTIONS).optional(),
   graphPlayback: GraphPlaybackSchema.optional(),
+  // Where in the world?: the reveal's step (screens and the host, once revealed).
+  geoReveal: GeoRevealSchema.optional(),
   // `index`: the card on show among the cards this screen gets (the room never gets skipped or hidden ones, page 40).
   resultCards: z.object({ mode: ResultCardsSchema, revealedAt: z.string().datetime(), index: z.number().int().min(0) }).strict().optional(),
   // The host's marks per result card (page 40, stage.resultCard), one by one or all at once: `skipped` and `hidden` reach

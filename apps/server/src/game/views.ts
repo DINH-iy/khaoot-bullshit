@@ -18,6 +18,7 @@ import { isVoteSource, resultCardsMode, judging, minigameRules, parseDefinition,
 import { duelView } from './duel.js';
 import { readMinigameRun } from '../minigames/shared/rules.js';
 import { readGraphPlayback } from '../minigames/draw-the-graph/playback.js';
+import { readGeoReveal } from '../minigames/where-in-the-world/reveal.js';
 import { graphHue } from '../minigames/draw-the-graph/graph.js';
 import { readUndercover, undercoverOwn, undercoverView } from '../minigames/undercover/rules.js';
 import { relayPlan } from '../minigames/relay-drawing/relay.js';
@@ -179,11 +180,15 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       // Undercover: the table everyone sees, and only this viewer's own word.
       const undercoverTable = rules?.game === 'undercover' && current ? readUndercover(current.presentation) : null;
       const revealSettings = revealEasing === undefined ? {} : { revealEasing };
+      const geoSettings = rules?.game === 'where-in-the-world' ? rules.settings as MinigameSettings<'where-in-the-world'> : null;
+      const geoArea = geoSettings?.showArea && geoSettings.answer.kind !== 'spot' && !revealed ? geoSettings.answer : null;
       const minigame = rules ? { game: rules.game, settings: rules.game === 'draw-the-graph' ? revealSettings
         : rules.game === 'count-the-dots' ? { viewSeconds: (rules.settings as MinigameSettings<'count-the-dots'>).viewSeconds, ...revealSettings }
         // Galgje: never the author's word list (one of them is the answer).
         : rules.game === 'hangman' ? { lives: (rules.settings as MinigameSettings<'hangman'>).lives }
         : rules.game === 'undercover' ? (({ pairs: _pairs, ...shown }) => shown)(rules.settings as MinigameSettings<'undercover'>)
+        // Where in the world?: never the answer before the reveal (an area only when the round shows it, as geoArea).
+        : rules.game === 'where-in-the-world' ? (({ answer: _answer, ...shown }) => ({ ...shown, answerKind: _answer.kind }))(rules.settings as MinigameSettings<'where-in-the-world'>)
         : rules.settings, relay, steps, ...(undercoverTable ? { undercover: { view: undercoverView(undercoverTable), ...(viewer && undercoverOwn(undercoverTable, viewer) ? { own: undercoverOwn(undercoverTable, viewer)! } : {}) } } : {}), startsAt: current?.status === 'ACTIVE' ? run?.startsAt ?? null : null, // GO is never sent ahead of time, so a phone cannot tap at a known moment.
         ...(run?.cutTarget === undefined ? {} : { cutTarget: run.cutTarget }),
         ...(rules.tiebreak === 'faster' ? { tiebreak: 'faster' as const } : {}),
@@ -191,6 +196,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         ...(rules.scoring ? { scoring: rules.scoring } : {}),
         ...(context ? { teamResult: rules.teamResult } : {}),
         ...(run?.angleTarget === undefined ? {} : { angleTarget: run.angleTarget }),
+        ...(geoArea ? { geoArea } : {}),
         ...(graphChart ? { graph: { chart: graphChart, ...(ownGraphHue === undefined ? {} : { hue: ownGraphHue }) } } : {}),
         ...(dotRun ? { dots: { guessAt: dotRun.guessAt, ...(showPattern ? { pattern: dotRun.pattern } : {}) } } : {}),
         // A paused room shows no GO: continuing restarts the duel with a fresh countdown and a new GO.
@@ -207,6 +213,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         ...(run?.roulette === undefined ? {} : { recentPockets: (await tx.stageRun.findMany({ where: { sessionId: session.id, number: { lt: current!.number }, revealedAt: { not: null } },
           orderBy: { number: 'desc' }, take: 40, select: { presentation: true } })).flatMap(row => { const pocket = readMinigameRun(row.presentation)?.roulette; return pocket === undefined ? [] : [pocket]; }).slice(0, 7) }),
         ...(run?.hangmanWord ? { word: run.hangmanWord } : {}),
+        ...(geoSettings ? { geoAnswer: geoSettings.answer } : {}),
         ...(undercoverTable ? { undercover: { words: undercoverTable.words, roles: Object.entries(undercoverTable.roles).map(([playerId, role]) => ({ playerId, role })), winner: undercoverTable.winner, ...(undercoverTable.guess ? { guess: undercoverTable.guess } : {}) } } : {}),
         entries: minigameOutcome(rules, await tx.submission.findMany({ where: { stageRunId: current!.id, slotKey: 'answer' }, select: { playerId: true, teamId: true, value: true, receivedAt: true }, orderBy: { receivedAt: 'asc' } }), context, current!.id, run).entries.map(result => {
           const hue = result.playerId ? graphColors?.get(result.playerId) : undefined;
@@ -220,6 +227,10 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       if (!revealed && rules?.game === 'draw-the-graph' && ownValue?.kind === 'minigame') {
         // A score is feedback about the hidden line. Only the player's own drawing may be shown early.
         ownValue = { kind: 'minigame', value: 0, graphLine: ownValue.graphLine };
+      }
+      if (!revealed && rules?.game === 'where-in-the-world' && ownValue?.kind === 'minigame') {
+        // The distance would tell the player how close the pin is before the reveal: only the pin itself.
+        ownValue = { kind: 'minigame', value: 0, ...(ownValue.pin ? { pin: ownValue.pin } : {}) };
       }
       if (!revealed && rules?.game === 'relay-drawing' && (rules.settings as MinigameSettings<'relay-drawing'>).animation && own) {
         ownValue = { kind: 'minigame', value: 0 };
@@ -302,6 +313,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           ...(cardsView ? { resultCards: cardsView } : {}), ...(marksView ? { resultMarks: marksView } : {}), minigame, duel: entry.stage.kind === 'duel' ? await duelView(tx, current, entry.stage, viewer) : null, revealAfterVote: entry.stage.kind !== 'route' && isVoteSource(definition, current.nodeKey, current.stageKey),
           ...(allStages(definition).some(({ stage }) => (stage.kind === 'whowrote' || stage.kind === 'aboutplayer') && stage.sources.some(source => source.nodeKey === current.nodeKey && source.stageKey === current.stageKey)) ? { guessAfter: true as const } : {}),
           ...(graph && current.revealedAt && sharedScreen && revealEasing !== 'instant' ? { graphPlayback: readGraphPlayback(current.presentation, current.revealedAt) } : {}),
+          ...(geoSettings && current.revealedAt && sharedScreen ? { geoReveal: readGeoReveal(current.presentation, current.revealedAt) } : {}),
           revealed, reveal: revealed ? { answer: shownAnswer, awards: awards.map(row => ({ playerId: row.recipientPlayerId!, amountMilli: (row._sum.amountMilli ?? 0n).toString() })),
             teamAwards: teamAwards.map(row => ({ teamId: row.recipientTeamId!, amountMilli: (row._sum.amountMilli ?? 0n).toString() })),
             ...(checkable(entry.stage) ? { verdicts: await publicVerdicts(tx, session.id, current.id), ...(actor.data.role === 'host' && !actor.data.actingPlayerId ? { answers: await hostAnswers(tx, session.id, current.id, entry.stage) } : {}) } : {}) } : null } : null,

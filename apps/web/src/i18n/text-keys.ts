@@ -1997,7 +1997,10 @@ export interface TextKeys {
     | "tictactoe.h"
     | "undercover"
     | "undercover.d"
-    | "undercover.h";
+    | "undercover.h"
+    | "where-in-the-world"
+    | "where-in-the-world.d"
+    | "where-in-the-world.h";
   "editor-controls":
     | "addColour"
     | "all"

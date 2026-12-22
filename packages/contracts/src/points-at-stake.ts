@@ -33,9 +33,10 @@ export function pointsAtStake(stage: Record<string, unknown>): StakePoints | nul
   // The host gives up to the maximum, or the points of the place they give.
   if (stage['kind'] === 'challenge') return round(stage['places'] ? firstPlace(stage['places']) : milli(stage['maxAwardMilli']), true);
   if (stage['kind'] === 'minigame') {
-    // Closeness scoring: the most a result can earn.
-    const scoring = stage['scoring'] as Record<string, unknown> | undefined;
-    if (scoring?.['kind'] === 'within' || scoring?.['kind'] === 'scale') return round(milli(scoring['pointsMilli']), true);
+    // Closeness scoring: the most a result can earn (Where in the world? scores by closeness even without its own scoring).
+    const game = stage['game'];
+    const scoring = (typeof game === 'string' && isMinigameKey(game) ? minigameScoring(game, stage['scoring'], stage['settings']) : null) as Record<string, unknown> | null ?? stage['scoring'] as Record<string, unknown> | undefined;
+    if (scoring?.['kind'] === 'within' || scoring?.['kind'] === 'scale' || scoring?.['kind'] === 'halve') return round(milli(scoring['pointsMilli']), true);
     const list = Array.isArray(stage['placementMilli']) && stage['placementMilli'].length ? stage['placementMilli'] : STANDARD_PLACEMENT_MILLI;
     return round(stage['places'] ? firstPlace(stage['places']) : milli(list[0]), true);
   }
@@ -75,7 +76,7 @@ export function scenePlaceAwards(stage: Record<string, unknown>): ScenePlaceAwar
   const scoring = stage['scoring'] as Record<string, unknown> | undefined;
   const game = stage['game'];
   let amounts = configuredPlacePoints(stage);
-  if (kind === 'minigame' && typeof game === 'string' && isMinigameKey(game) && game !== 'lucky-doors' && game !== 'red-or-black-roulette' && !minigameScoring(game, stage['scoring'])) {
+  if (kind === 'minigame' && typeof game === 'string' && isMinigameKey(game) && game !== 'lucky-doors' && game !== 'red-or-black-roulette' && !minigameScoring(game, stage['scoring'], stage['settings'])) {
     const winnersOnly = game === 'undercover' || game === 'majority' || isSharedPrediction(game);
     const list = minigamePlacePoints(stage);
     amounts = winnersOnly ? list.slice(0, 1) : list;
@@ -101,14 +102,15 @@ export function scoreChip(stage: Record<string, unknown>): ScoreChip | undefined
     if (stake.perVoteMilli === '0') return places.length ? { kind: 'places', amounts: places } : undefined;
     return { kind: 'perVote', milli: stake.perVoteMilli, ...(places.length ? { bonus: places } : {}) };
   }
-  const scoring = stage['scoring'] as Record<string, unknown> | undefined;
+  const game = stage['game'];
+  const scoring = (stage['kind'] === 'minigame' && typeof game === 'string' && isMinigameKey(game) ? minigameScoring(game, stage['scoring'], stage['settings']) : null) as Record<string, unknown> | null ?? stage['scoring'] as Record<string, unknown> | undefined;
   if (stage['kind'] === 'collect' && (scoring?.['kind'] === 'correct-choice' || scoring?.['kind'] === 'correct-order')) {
     const right = milli(scoring['awardMilli']);
     if (right === 0n) return places.length ? { kind: 'places', amounts: places } : undefined;
     return { kind: 'right', milli: String(right), ...(places.length ? { fastest: places } : {}) };
   }
   // A place list (a challenge, a judged round or a minigame with places): its points by place.
-  const ranked = stage['kind'] === 'minigame' ? !['within', 'scale'].includes(String(scoring?.['kind'])) : stage['kind'] === 'challenge' || scoring?.['kind'] === 'judged';
+  const ranked = stage['kind'] === 'minigame' ? !['within', 'scale', 'halve'].includes(String(scoring?.['kind'])) : stage['kind'] === 'challenge' || scoring?.['kind'] === 'judged';
   const placed = ranked && (stage['places'] || scoring?.['places'] || stage['kind'] === 'minigame');
   if (placed && places.length > 1) return { kind: 'places', amounts: places };
   return stake.upTo ? { kind: 'upTo', milli: stake.milli } : { kind: 'right', milli: stake.milli };

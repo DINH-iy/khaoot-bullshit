@@ -349,6 +349,48 @@ describe('minigames', () => {
     expect((await view(display)).standings).toEqual(result.standings);
   });
 
+  it('Where in the world?: keeps the answer secret, lets a pin move until time is up and scores the last pin by halving', async () => {
+    const w = world();
+    const outline = { type: 'Polygon', coordinates: [[[4.84, 52.31], [4.96, 52.31], [4.96, 52.43], [4.84, 52.43], [4.84, 52.31]]] };
+    const answer = { kind: 'city', at: { lat: 52.37, lon: 4.9 }, name: 'Amsterdam', outline };
+    const f = await fixture(3, game({ game: 'where-in-the-world', durationMs: 30_000, settings: { answer }, scoring: { kind: 'halve', distance: 10, pointsMilli: '1000000' } }));
+    const stageRunId = (await host(w, f, 'session.start')).stageRunId!;
+    const pin = (index: number, lat: number, lon: number) => w.service.execute({ role: 'player', playerId: f.players[index]!.id },
+      { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, type: 'submission.submit', stageRunId, value: { kind: 'minigame', value: 0, pin: { lat, lon } } });
+    const asPlayer = (index: number) => readSessionView(prisma, { role: 'player', playerId: f.players[index]!.id }, f.sessionId);
+    const display = () => readSessionView(prisma, { role: 'display', sessionId: f.sessionId }, f.sessionId);
+    // The answer never reaches a screen while guessing: no outline, no name, no point.
+    const before = await asPlayer(0);
+    expect(JSON.stringify(before)).not.toContain('Amsterdam');
+    expect(JSON.stringify(await display())).not.toContain('52.37');
+    expect(before.stage!.minigame!.settings).toMatchObject({ answerKind: 'city' });
+    w.advance(3000);
+    await expect(pin(0, 91, 0)).rejects.toMatchObject({ code: 'INVALID_COMMAND' }); // not on the globe
+    await pin(0, 52.6, 4.9); // far outside
+    // Before the reveal the phone gets its own pin back, never its distance.
+    expect((await asPlayer(0)).ownSubmission?.value).toEqual({ kind: 'minigame', value: 0, pin: { lat: 52.6, lon: 4.9 } });
+    await pin(0, 52.38, 4.9); // Move my pin: inside now
+    await pin(1, 52.5, 4.9); // 7.8 km north of the edge
+    expect(await prisma.submission.count({ where: { stageRunId } })).toBe(2);
+    await host(w, f, 'stage.close', { stageRunId });
+    await expect(pin(0, 52.6, 4.9)).rejects.toBeTruthy(); // time is up: the pin stays
+    await expect(host(w, f, 'stage.geoReveal', { stageRunId, action: '2' })).rejects.toMatchObject({ code: 'INVALID_STATE' });
+    await host(w, f, 'stage.reveal', { stageRunId });
+    const revealed = await display();
+    expect(revealed.stage!.reveal!.answer).toMatchObject({ game: 'where-in-the-world', geoAnswer: { name: 'Amsterdam' }, entries: [
+      { playerId: f.players[0]!.id, value: 0, place: 1, pin: { lat: 52.38, lon: 4.9 } },
+      { playerId: f.players[1]!.id, value: expect.any(Number), place: 2, pin: { lat: 52.5, lon: 4.9 } },
+    ] });
+    // Spot on inside the city; 7.8 km outside with points halving every 10 km is 582; no pin, nothing.
+    expect(revealed.standings).toEqual(expect.arrayContaining([{ playerId: f.players[0]!.id, amountMilli: '1000000' }, { playerId: f.players[1]!.id, amountMilli: '582000' }]));
+    expect(revealed.standings.find(row => row.playerId === f.players[2]!.id)?.amountMilli ?? '0').toBe('0');
+    // The reveal starts at step 1; the host moves it on.
+    expect(revealed.stage!.geoReveal).toMatchObject({ step: 1 });
+    await host(w, f, 'stage.geoReveal', { stageRunId, action: '3' });
+    expect((await display()).stage!.geoReveal).toMatchObject({ step: 3 });
+    await expect(w.service.execute({ role: 'player', playerId: f.players[0]!.id }, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, type: 'stage.geoReveal', stageRunId, action: '1' })).rejects.toBeTruthy();
+  });
+
   it('ranks Match the Angle by circular error, then by the server receipt time', async () => {
     const w = world();
     const f = await fixture(5, game({ game: 'match-the-angle', durationMs: 20_000 }));

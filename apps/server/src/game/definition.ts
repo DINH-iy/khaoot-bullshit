@@ -396,7 +396,7 @@ export function minigameRules(stage: MinigameStage): { game: MinigameKey; settin
   const settings = parseMinigameSettings(stage.game, stage.settings);
   if (!settings) throw new GameError('INVALID_DEFINITION');
   // Closeness scoring gives equal results equal points, so the tie rule (which settles places) applies to points by place only.
-  const scoring = minigameScoring(stage.game, stage.scoring);
+  const scoring = minigameScoring(stage.game, stage.scoring, settings);
   return { game: stage.game, settings, placementMilli: minigamePlacePoints(stage), teamResult: stage.teamResult ?? 'average',
     scoring, tiebreak: scoring ? 'shared' : minigameTiebreak(stage.game, stage.tiebreak),
     decide: stage.decide ?? 'anyone', voteSeconds: stage.voteSeconds ?? 20 };
