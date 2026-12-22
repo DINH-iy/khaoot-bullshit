@@ -1,7 +1,0 @@
-[
- {"board":"MU_picker","name":"MU_picker-many","frame":[0,36,1440,900],"on":"main","view":"scene","scene":2,"do":["tab:Music","css:.mixer-open >> nth=0","label:Add a track","css:.lib-picker .cue-library-play >> nth=2"]},
- {"board":"MU_picker","name":"MU_picker-loading","frame":[1480,36,1440,900],"on":"main","view":"scene","scene":2,"do":["tab:Music","css:.mixer-open >> nth=0","stall:**/api/host/media","label:Add a track"]},
- {"board":"MU_picker","name":"MU_picker-failed","frame":[2960,36,1440,900],"on":"main","view":"scene","scene":2,"do":["tab:Music","css:.mixer-open >> nth=0","block:**/api/host/media","label:Add a track"]},
- {"board":"MU_picker","name":"MU_picker-none","frame":[4440,36,1440,900],"on":"main","view":"scene","scene":2,"do":["tab:Music","css:.mixer-open >> nth=0","label:Add a track","label:Search songs and sounds","type:kazoo"]},
- {"board":"MU_picker","name":"MU_picker-phone","frame":[5920,36,390,844],"on":"main","view":"scene","scene":2,"do":["tab:Music","css:.mixer-open >> nth=0","label:Add a track","css:.lib-picker .cue-library-play >> nth=0"]}
-]

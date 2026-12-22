@@ -1,8 +1,0 @@
-[
- {"board": "MU_mixer", "name": "MU_mixer-select", "frame": [0, 36, 1440, 900], "on": "main", "view": "scene", "scene": 2, "do": ["tab:Music", "css:.mixer-open >> nth=0", "wait:600"]},
- {"board": "MU_mixer", "name": "MU_mixer-drag", "frame": [1480, 36, 1440, 900], "on": "main", "view": "scene", "scene": 2, "do": ["tab:Music", "css:.mixer-open >> nth=0", "wait:600", "drag:.mixer-lane[data-tone=\"purple\"] .mixer-clip[data-selected] .mixer-point >> nth=2|20|-6"]},
- {"board": "MU_mixer", "name": "MU_mixer-solo", "frame": [2960, 36, 1440, 900], "on": "main", "view": "scene", "scene": 2, "do": ["tab:Music", "css:.mixer-open >> nth=0", "wait:600", "css:.mixer-head[aria-label=\"Drumroll\"] .mixer-ms >> nth=0", "css:.mixer-head[aria-label=\"Applause\"] .mixer-ms >> nth=1"]},
- {"board": "MU_mixer", "name": "MU_mixer-sounds", "frame": [4440, 36, 1440, 900], "on": "main", "view": "scene", "scene": 2, "do": ["tab:Music", "css:.mixer-open >> nth=0", "tab:Sounds", "wait:600"]},
- {"board": "MU_mixer", "name": "MU_mixer-dark", "frame": [5920, 36, 1440, 900], "dark": true, "on": "main", "view": "scene", "scene": 2, "do": ["tab:Music", "css:.mixer-open >> nth=0", "wait:600"]},
- {"board": "MU_mixer", "name": "MU_mixer-phone", "frame": [7400, 36, 390, 844], "on": "main", "view": "scene", "scene": 2, "do": ["tab:Music", "css:.mixer-open >> nth=0", "wait:600"]}
-]

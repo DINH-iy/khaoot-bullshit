@@ -1,9 +1,0 @@
-[
- {"board": "MU_page", "name": "MU_page-many", "frame": [0, 36, 1440, 900], "on": "main", "view": "flow", "do": ["click:Game menu", "item:Music & sounds", "wait:800", "label:Play September.wav", "wait:900"]},
- {"board": "MU_page", "name": "MU_page-loading", "frame": [1480, 36, 1440, 900], "on": "main", "view": "flow", "do": ["click:Game menu", "stall:**/api/host/media", "item:Music & sounds", "wait:800"]},
- {"board": "MU_page", "name": "MU_page-empty", "frame": [2960, 36, 1440, 900], "on": "types", "view": "flow", "do": ["click:Game menu", "item:Music & sounds", "wait:800"]},
- {"board": "MU_page", "name": "MU_page-dark", "frame": [4440, 36, 1440, 900], "dark": true, "on": "main", "view": "flow", "do": ["click:Game menu", "item:Music & sounds", "wait:800"]},
- {"board": "MU_page", "name": "MU_page-phone-music", "frame": [5920, 36, 390, 844], "on": "main", "view": "flow", "do": ["click:Game menu", "text:Music & sounds", "wait:800", "label:Play September.wav", "wait:600"]},
- {"board": "MU_page", "name": "MU_page-phone-moments", "frame": [6350, 36, 390, 844], "on": "main", "view": "flow", "do": ["click:Game menu", "text:Music & sounds", "wait:800", "tab:Moments", "wait:400"]},
- {"board": "MU_page", "name": "MU_page-phone-sets", "frame": [6780, 36, 390, 844], "on": "main", "view": "flow", "do": ["click:Game menu", "text:Music & sounds", "wait:800", "tab:Sets", "wait:400"]}
-]
