@@ -61,3 +61,4 @@ Things the redesign shows that the app doesn’t do yet, or does differently. Sc
 - **Territory (44, 46, 48).** Teams win countries during the whole game; taking another team’s country is a battle with questions about that country until one team is better.
 - **The map follows the game’s style (47).** Sea, land, borders and glow come from the style, or are picked in Look › Map.
 - **Map rounds that keep going (48).** Big groups, late joiners, no pin, no connection, and swap or skip a place as the host.
+- **Map games in the arcade (49).** Photo, map and answer on your own phone without a host, Territory as one game of ten turns, a country duel, and perhaps Today’s five: the same five places a day for everyone.

@@ -1,6 +1,6 @@
-# Map rounds · build spec (pages 42 to 48, canvas part 2)
+# Map rounds · build spec (pages 42 to 49, canvas part 2)
 
-Canvas: https://claude.ai/artifact/FkkMXLUrgW4vRsf32Hv511. Boards: `BOARDS.md`, sections 42 to 48. Every screen is also a picture at its real size in `boards/<page>/views/`.
+Canvas: https://claude.ai/artifact/FkkMXLUrgW4vRsf32Hv511. Boards: `BOARDS.md`, sections 42 to 49. Every screen is also a picture at its real size in `boards/<page>/views/`.
 
 ## Read this first
 
@@ -12,11 +12,13 @@ Canvas: https://claude.ai/artifact/FkkMXLUrgW4vRsf32Hv511. Boards: `BOARDS.md`, 
 - Any text that still calls a battle "the next question" is old. A battle has its own questions about the country (44, 46).
 - The purple map is only the Studio style. Colours follow the game's style (47).
 
-**The editor and host boards were redrawn from the running app at f7f04ab.** Everything without a green "New" label exists already: reuse those parts, do not rebuild them. The app may have changed since; where today's app differs from the board outside the new parts, keep the app.
+- **In a hosted room the phone keeps its round bar and dock (Menu, React, Break).** The phone boards on pages 42 to 48 leave them out to show the map; page 49 shows how the map fits between them. The Lock in button and the cards always sit above the dock.
+
+**The editor, host and arcade boards were redrawn from the running app at f7f04ab.** Everything without a green "New" label exists already: reuse those parts, do not rebuild them. The app may have changed since; where today's app differs from the board outside the new parts, keep the app.
 
 The map on the boards is a drawn stand-in, and so is the street. Match layout, colours, type and states, not the coastline pixel by pixel.
 
-## Order (BUILD_PLAN 5.8, 5.7, 5.9 to 5.14)
+## Order (BUILD_PLAN 5.8, 5.7, 5.9 to 5.15)
 
 One step at a time, each playable on its own and approved by the owner before the next. 5.8 comes first because everything stands on it.
 
@@ -50,6 +52,7 @@ One step at a time, each playable on its own and approved by the owner before th
 
 ## Not decided or not checked
 
+- Today's five (page 49) was the designer's idea. Ask the owner before building it.
 - No Dutch government text was found on Northern Cyprus or Somaliland; they follow the map data.
 - The free services' terms and limits were read in December 2026. Check them again when a step starts.
 - How the map runs on the Raspberry Pi and on older phones has not been measured.
@@ -255,3 +258,51 @@ FUNCTIONAL CHANGES
 4. Host commands: swap place, skip place, photo for everyone, another battle question, decide a battle.
 5. Territory guesses, and the way back for a team without land.
 6. A country list with what it is called, who it belongs to and whether it can be an answer.
+
+## Page 49 · the arcade
+
+THE ARCADE AS IT IS NOW stays: the lobby, the leader, Choose a game, Game settings, Alone or In teams, How it works with Got it, the round bar with the Leader menu, the dock and the result page (copied from the running app). New is marked New or listed below.
+
+WHAT IS DIFFERENT WITHOUT A HOST
+1. Nobody may know the answers. The leader plays along, so places can’t be picked by hand and the coming places are never shown. The leader chooses a pack, an area and how hard; the server draws the places.
+2. Everything is on the phone. First the photo fills the screen, then the map with the photo small in the bar (tap it to see it big again). The answer flies in on every phone at the same moment: pins, lines, the star, your distance and points.
+3. Nothing waits for a person. Every step has a time and something that happens when it runs out:
+   · guessing: a dropped pin counts, no pin is 0
+   · the answer: 8 seconds, then the next place. The leader can tap Next.
+   · picking a country: a free neighbour is drawn for you; with none left, nothing happens
+   · a battle: the rules of page 44
+4. When everyone has locked in, the answer comes at once.
+5. If the leader’s phone is gone, the round goes on by itself; the lobby’s existing rule gives a new leader.
+
+SETTINGS (Game settings, the sheet we have, with − and + and choice buttons)
+Places · Where · How hard · The clue (photo, name, street view) · The map (full, coastlines, fog, blind) · One tap clears (only with fog) · How many places · Time per place. Standard: World cities, the world, medium, photo, full map, 5 places, 30 s. The row in the lobby shows what differs. Each other map game shows its own three or four from page 46, board 14.
+
+THE RESULT
+· The result page we have: place, points for the round, lobby total. Under each name the total of all places (“4,120 of 5,000”).
+· New: your places, each with distance and points.
+· In teams: the average or the best pin, as on page 48. Best results on the leaderboards count only when played alone with the standard settings, so they can be compared.
+
+TERRITORY AS ONE GAME
+· In a hosted game Territory runs around the other rounds. Here it is a game of its own: a number of turns (standard 10).
+· One turn: everyone plays one short map question (flag, place, shape, direction). The best team picks a country. Someone else’s country is a battle. Then the next turn.
+· Picking goes round: every turn another player of the team picks, and sees what the others would take.
+· Alone with 2 to 6 players, everyone is their own colour.
+· Most countries wins; level is decided by the last battle question about the whole map. The lobby gives points for the place, as for other games.
+· Someone who joins later watches, as now, and plays in the next round.
+
+COUNTRY DUEL (head-to-head)
+Two players get the battle questions; the first to 3 wins. The others vote for the winner first, as in the other duels.
+
+ON YOUR OWN
+· Play alone: every map game except Territory.
+· TODAY’S FIVE IS AN EXTRA IDEA, not something that was asked for. Five places a day, the same for everyone, standard settings, one go. New places at midnight, Amsterdam time. People with a personal key are in the day’s list; without one you see only your own score. Days in a row count when you play before midnight. Share my score sends five blocks and the total, never the places.
+
+FUNCTIONAL CHANGES
+1. ArcadeGameSchema gets the map games and Territory (minigames) and the country duel (head-to-head), with covers.
+2. Settings that are a choice instead of a number in the arcade’s settings sheet.
+3. A round with several places that moves on by itself; the leader’s Next and Another place (the place is replaced for everyone and its points are dropped).
+4. The reveal on phones, started by the server so everyone sees it together.
+5. A list per place on the result page.
+6. Territory without a host: turns, time limits, picking in turn.
+7. If you want it: Today’s five, with its places drawn by the server and stored per day.
+8. On a laptop the map fills the window with the photo beside it.

@@ -873,4 +873,38 @@ Every screen at its real size, for `npm run design:compare -- 48-map-rounds-what
 - [23-western-sahara](boards/48-map-rounds-what-if/views/23-western-sahara.jpg) · 792×446
 - [24-taiwan](boards/48-map-rounds-what-if/views/24-taiwan.jpg) · 792×446
 
+## 49 Arcade · map games
+
+| Board | Size | Picture | Source |
+|---|---|---|---|
+| Map games without a host: lobby, a round, alone, Territory as one game, a duel, a laptop | 2970×5106 | [AR_board.jpg](boards/49-arcade-map-games/AR_board.jpg) | [AR_board.dc.html](canvas-src/AR_board.dc.html) (views in [ArcMap.dc.html](canvas-src/ArcMap.dc.html)) |
+
+Every screen at its real size, for `npm run design:compare -- 49-arcade-map-games/<view> "<url>"`:
+
+- [01-choose-a-game-maps](boards/49-arcade-map-games/views/01-choose-a-game-maps.jpg) · 390×844
+- [02-the-leader-next-round](boards/49-arcade-map-games/views/02-the-leader-next-round.jpg) · 390×844
+- [03-game-settings](boards/49-arcade-map-games/views/03-game-settings.jpg) · 390×844
+- [04-everyone-else](boards/49-arcade-map-games/views/04-everyone-else.jpg) · 390×844
+- [05-how-it-works](boards/49-arcade-map-games/views/05-how-it-works.jpg) · 390×844
+- [06-first-the-photo-big](boards/49-arcade-map-games/views/06-first-the-photo-big.jpg) · 390×844
+- [07-then-your-pin](boards/49-arcade-map-games/views/07-then-your-pin.jpg) · 390×844
+- [08-waiting-for-the-others](boards/49-arcade-map-games/views/08-waiting-for-the-others.jpg) · 390×844
+- [09-the-answer-flies-in-on-the-phone](boards/49-arcade-map-games/views/09-the-answer-flies-in-on-the-phone.jpg) · 390×844
+- [10-the-leader-s-menu](boards/49-arcade-map-games/views/10-the-leader-s-menu.jpg) · 390×844
+- [11-the-result-page](boards/49-arcade-map-games/views/11-the-result-page.jpg) · 390×844
+- [12-arcade-today-s-five](boards/49-arcade-map-games/views/12-arcade-today-s-five.jpg) · 390×844
+- [13-the-last-place](boards/49-arcade-map-games/views/13-the-last-place.jpg) · 390×844
+- [14-your-day-against-everyone](boards/49-arcade-map-games/views/14-your-day-against-everyone.jpg) · 390×844
+- [15-play-alone](boards/49-arcade-map-games/views/15-play-alone.jpg) · 390×844
+- [16-lobby-what-a-turn-is](boards/49-arcade-map-games/views/16-lobby-what-a-turn-is.jpg) · 390×844
+- [17-settings](boards/49-arcade-map-games/views/17-settings.jpg) · 390×844
+- [18-a-turn-everyone-plays](boards/49-arcade-map-games/views/18-a-turn-everyone-plays.jpg) · 390×844
+- [19-the-best-team-picks-taking-turns](boards/49-arcade-map-games/views/19-the-best-team-picks-taking-turns.jpg) · 390×844
+- [20-a-battle](boards/49-arcade-map-games/views/20-a-battle.jpg) · 390×844
+- [21-the-other-teams-guess](boards/49-arcade-map-games/views/21-the-other-teams-guess.jpg) · 390×844
+- [22-the-end](boards/49-arcade-map-games/views/22-the-end.jpg) · 390×844
+- [23-country-duel-first-to-3](boards/49-arcade-map-games/views/23-country-duel-first-to-3.jpg) · 390×844
+- [24-everyone-else-voted-for-a-winner](boards/49-arcade-map-games/views/24-everyone-else-voted-for-a-winner.jpg) · 390×844
+- [25-playing-on-a-laptop-the-photo-beside-the-map](boards/49-arcade-map-games/views/25-playing-on-a-laptop-the-photo-beside-the-map.jpg) · 1440×900
+
 The boards draw the map with d3-geo and a bundled world (`assets/geo/`, see its README). The app builds it with MapLibre GL JS: see [prompts/map-rounds.md](prompts/map-rounds.md).

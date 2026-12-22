@@ -1,0 +1,127 @@
+{
+ "01-choose-a-game-maps": {
+  "title": "Choose a game: Maps",
+  "w": 390,
+  "h": 844
+ },
+ "02-the-leader-next-round": {
+  "title": "The leader: next round",
+  "w": 390,
+  "h": 844
+ },
+ "03-game-settings": {
+  "title": "Game settings",
+  "w": 390,
+  "h": 844
+ },
+ "04-everyone-else": {
+  "title": "Everyone else",
+  "w": 390,
+  "h": 844
+ },
+ "05-how-it-works": {
+  "title": "How it works",
+  "w": 390,
+  "h": 844
+ },
+ "06-first-the-photo-big": {
+  "title": "First the photo, big",
+  "w": 390,
+  "h": 844
+ },
+ "07-then-your-pin": {
+  "title": "Then your pin",
+  "w": 390,
+  "h": 844
+ },
+ "08-waiting-for-the-others": {
+  "title": "Waiting for the others",
+  "w": 390,
+  "h": 844
+ },
+ "09-the-answer-flies-in-on-the-phone": {
+  "title": "The answer flies in on the phone",
+  "w": 390,
+  "h": 844
+ },
+ "10-the-leader-s-menu": {
+  "title": "The leader’s menu",
+  "w": 390,
+  "h": 844
+ },
+ "11-the-result-page": {
+  "title": "The result page",
+  "w": 390,
+  "h": 844
+ },
+ "12-arcade-today-s-five": {
+  "title": "Arcade: Today’s five",
+  "w": 390,
+  "h": 844
+ },
+ "13-the-last-place": {
+  "title": "The last place",
+  "w": 390,
+  "h": 844
+ },
+ "14-your-day-against-everyone": {
+  "title": "Your day, against everyone",
+  "w": 390,
+  "h": 844
+ },
+ "15-play-alone": {
+  "title": "Play alone",
+  "w": 390,
+  "h": 844
+ },
+ "16-lobby-what-a-turn-is": {
+  "title": "Lobby: what a turn is",
+  "w": 390,
+  "h": 844
+ },
+ "17-settings": {
+  "title": "Settings",
+  "w": 390,
+  "h": 844
+ },
+ "18-a-turn-everyone-plays": {
+  "title": "A turn: everyone plays",
+  "w": 390,
+  "h": 844
+ },
+ "19-the-best-team-picks-taking-turns": {
+  "title": "The best team picks, taking turns",
+  "w": 390,
+  "h": 844
+ },
+ "20-a-battle": {
+  "title": "A battle",
+  "w": 390,
+  "h": 844
+ },
+ "21-the-other-teams-guess": {
+  "title": "The other teams guess",
+  "w": 390,
+  "h": 844
+ },
+ "22-the-end": {
+  "title": "The end",
+  "w": 390,
+  "h": 844
+ },
+ "23-country-duel-first-to-3": {
+  "title": "Country duel: first to 3",
+  "w": 390,
+  "h": 844
+ },
+ "24-everyone-else-voted-for-a-winner": {
+  "title": "Everyone else voted for a winner",
+  "w": 390,
+  "h": 844
+ },
+ "25-playing-on-a-laptop-the-photo-beside-the-map": {
+  "title": "Playing on a laptop: the photo beside the map",
+  "w": 1440,
+  "h": 900
+ }
+}
