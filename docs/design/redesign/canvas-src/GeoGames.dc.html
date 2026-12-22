@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Map games · flag, compass and more on the same globe</title>
+<script src="./support.js"></script>
+<script src="/_blob/f472e5a3c3b6d9290919a17d7b0699a4"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Nunito:wght@600;800&amp;family=Roboto+Slab:wght@600;800&amp;family=JetBrains+Mono:wght@500;700;800&amp;family=Roboto+Condensed:wght@500;700;800&amp;family=Comic+Neue:wght@400;700&amp;family=Playfair+Display:wght@600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mg button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.mg svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mg .av{display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:800;flex:none}
+.mg .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1)}
+.mg .press:active{transform:scale(.97)}
+.mg .pin{position:absolute;display:grid;place-items:center;border-radius:50% 50% 50% 0;rotate:-45deg;color:#fff;font-weight:800;box-shadow:0 0 0 2px var(--edge),0 6px 14px rgb(0 0 0 / .45);pointer-events:none}
+.mg .pin span{rotate:45deg}
+@keyframes mg-ping{from{transform:scale(.4);opacity:.9}to{transform:scale(2.4);opacity:0}}
+.mg .ping{animation:mg-ping 1.6s ease-out infinite}
+@media (prefers-reduced-motion: reduce){.mg .ping{animation:none}}
+</style>
+</helmet>
+<div class="mg" onClick="{{ tap }}" style="--a1: {{ L_.a }}; --a-ink: {{ L_.ai }}; --muted: {{ L_.muted }}; --text: {{ L_.text }}; --panel: {{ L_.panel }}; --surface: color-mix(in srgb, {{ L_.panel }} 92%, transparent); --chip: {{ L_.chip }}; --edge: {{ L_.edge }}; --sea1: {{ L_.sea1 }}; --sea2: {{ L_.sea2 }}; --land: {{ L_.land }}; --line: {{ L_.line }}; --hit: {{ L_.hit }}; --hit-ink: {{ L_.hitInk }}; --cloud: {{ L_.cloud }}; --fog: {{ L_.fog }}; --head: {{ L_.head }}; width: {{ W }}px; height: {{ H }}px; position: relative; overflow: hidden; background: {{ L_.bg }}; color: {{ L_.text }}; font-family: {{ L_.font }}">
+
+  <svg width="{{ W }}" height="{{ H }}" viewBox="0 0 {{ W }} {{ H }}" aria-hidden="true" style="position: absolute; inset: 0">
+    <defs><radialGradient id="mg-sea-{{ L_.key }}" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="var(--sea1)"></stop><stop offset="1" stop-color="var(--sea2)"></stop></radialGradient></defs>
+    <circle cx="{{ glow.x }}" cy="{{ glow.y }}" r="{{ glow.r }}" fill="none" stroke="var(--a1)" stroke-width="14" opacity="{{ glow.op }}" style="filter: blur(14px)"></circle>
+    <path d="{{ seaD }}" fill="url(#mg-sea-{{ L_.key }})"></path>
+    <path d="{{ gratD }}" fill="none" stroke="color-mix(in srgb, var(--line) 6%, transparent)" stroke-width="1"></path>
+    <path d="{{ landD }}" fill="{{ landFill }}"></path>
+    <sc-for list="{{ fills }}" as="f" hint-placeholder-count="0"><path d="{{ f.d }}" fill="{{ f.fill }}" stroke="{{ f.stroke }}" stroke-width="{{ f.sw }}" stroke-linejoin="round" stroke-dasharray="{{ f.dash }}"></path></sc-for>
+    <path d="{{ bordD }}" fill="none" stroke="color-mix(in srgb, var(--line) 16%, transparent)" stroke-width="0.8" stroke-linejoin="round"></path>
+    <path d="{{ openD }}" fill="none" stroke="color-mix(in srgb, var(--line) 34%, transparent)" stroke-width="1.4" stroke-dasharray="5 4"></path>
+    <sc-for list="{{ strokes }}" as="s" hint-placeholder-count="0"><path d="{{ s.d }}" fill="none" stroke="{{ s.c }}" stroke-width="{{ s.w }}" stroke-linecap="round" stroke-linejoin="round" opacity="{{ s.op }}" stroke-dasharray="{{ s.dash }}"></path></sc-for>
+    <sc-for list="{{ rings }}" as="r" hint-placeholder-count="0"><circle cx="{{ r.x }}" cy="{{ r.y }}" r="{{ r.r }}" fill="{{ r.fill }}" stroke="{{ r.c }}" stroke-width="2"></circle></sc-for>
+    <sc-for list="{{ heads }}" as="h" hint-placeholder-count="0"><path d="M0 0 L-14 -7 L-14 7 Z" fill="{{ h.c }}" transform="translate({{ h.x }} {{ h.y }}) rotate({{ h.a }})"></path></sc-for>
+  </svg>
+
+  <sc-if value="{{ fog }}" hint-placeholder-val="{{ false }}">
+  <svg width="{{ W }}" height="{{ H }}" viewBox="0 0 {{ W }} {{ H }}" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none">
+    <defs>
+      <filter id="mg-soft-{{ L_.id }}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="{{ fog.blur }}"></feGaussianBlur></filter>
+      <mask id="mg-fog-{{ L_.id }}"><rect width="{{ W }}" height="{{ H }}" fill="#fff"></rect><g filter="url(#mg-soft-{{ L_.id }})"><sc-for list="{{ fog.holes }}" as="hl" hint-placeholder-count="2"><circle cx="{{ hl.x }}" cy="{{ hl.y }}" r="{{ hl.r }}" fill="#000"></circle></sc-for></g></mask>
+      <radialGradient id="mg-cloud-{{ L_.id }}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="var(--cloud)" stop-opacity=".55"></stop><stop offset="1" stop-color="var(--cloud)" stop-opacity="0"></stop></radialGradient>
+    </defs>
+    <g mask="url(#mg-fog-{{ L_.id }})">
+      <rect width="{{ W }}" height="{{ H }}" fill="var(--fog)" opacity="{{ fog.op }}"></rect>
+      <sc-for list="{{ fog.clouds }}" as="cl" hint-placeholder-count="6"><ellipse cx="{{ cl.x }}" cy="{{ cl.y }}" rx="{{ cl.rx }}" ry="{{ cl.ry }}" fill="url(#mg-cloud-{{ L_.id }})"></ellipse></sc-for>
+    </g>
+  </svg>
+  </sc-if>
+  <sc-if value="{{ compass }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: {{ compass.x }}px; top: {{ compass.y }}px; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--chip) 80%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--line) 20%, transparent)"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><path d="M32 8 L38 32 L32 28 L26 32 Z" fill="#EF4444"></path><path d="M32 56 L26 32 L32 36 L38 32 Z" fill="var(--text)"></path></svg><span style="position: absolute; top: 2px; font-size: 10px; font-weight: 800; color: #EF4444">N</span></div></sc-if>
+  <sc-if value="{{ mode }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; right: 12px; top: 86px; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; background: color-mix(in srgb, var(--chip) 86%, transparent); font-size: 12px; font-weight: 700; color: var(--muted)"><svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px"><path d="{{ mode.icon }}"></path></svg>{{ mode.label }}</div></sc-if>
+  <sc-for list="{{ dots }}" as="d" hint-placeholder-count="0"><span style="position: absolute; left: {{ d.x }}px; top: {{ d.y }}px; width: {{ d.s }}px; height: {{ d.s }}px; margin: {{ d.m }}px 0 0 {{ d.m }}px; display: grid; place-items: center; border-radius: 50%; background: {{ d.c }}; color: {{ d.fg }}; font-size: {{ d.f }}px; font-weight: 800; box-shadow: 0 0 0 2px var(--edge), 0 4px 10px rgb(0 0 0 / .4)">{{ d.t }}</span></sc-for>
+  <sc-for list="{{ pins }}" as="p" hint-placeholder-count="0"><span class="pin" style="left: {{ p.x }}px; top: {{ p.y }}px; width: {{ p.s }}px; height: {{ p.s }}px; margin: {{ p.mt }}px 0 0 {{ p.ml }}px; background: {{ p.c }}; font-size: {{ p.f }}px"><span>{{ p.av }}</span></span></sc-for>
+  <sc-for list="{{ stacks }}" as="st" hint-placeholder-count="0"><span style="position: absolute; left: {{ st.x }}px; top: {{ st.y }}px; translate: -50% -50%; display: flex; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--chip) 80%, transparent)"><sc-for list="{{ st.faces }}" as="f" hint-placeholder-count="2"><span class="av" style="width: {{ st.s }}px; height: {{ st.s }}px; margin-right: -6px; background: {{ f.c }}; font-size: {{ st.f }}px; box-shadow: 0 0 0 2px var(--edge)">{{ f.av }}</span></sc-for><span style="width: 6px"></span></span></sc-for>
+  <sc-for list="{{ tags }}" as="t" hint-placeholder-count="0"><span style="position: absolute; left: {{ t.x }}px; top: {{ t.y }}px; display: flex; align-items: center; gap: 6px; height: {{ t.h }}px; padding: 0 {{ t.pad }}px; border-radius: 999px; background: {{ t.bg }}; color: {{ t.fg }}; font-size: {{ t.f }}px; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 12px rgb(0 0 0 / .35); translate: {{ t.tr }}">{{ t.text }}<span style="color: var(--hit)">{{ t.pts }}</span></span></sc-for>
+
+
+  <!-- ===== STREET VIEW (a drawn stand-in for a Mapillary / Google panorama) ===== -->
+  <sc-if value="{{ pano }}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; left: {{ pano.x }}px; top: {{ pano.y }}px; width: {{ pano.w }}px; height: {{ pano.h }}px; overflow: hidden; border-radius: {{ pano.r }}px; cursor: grab" role="img" aria-label="Street view: a steep street with a yellow tram">
+    <svg viewBox="{{ pano.vb }}" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true">
+      <defs><linearGradient id="sv-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8EC5F2"></stop><stop offset="1" stop-color="#E4F1FB"></stop></linearGradient><pattern id="sv-win" width="44" height="58" patternUnits="userSpaceOnUse"><rect x="10" y="10" width="22" height="32" rx="2" fill="#2E3A4A" opacity=".55"></rect><rect x="8" y="42" width="26" height="4" fill="#fff" opacity=".7"></rect></pattern><pattern id="sv-tile" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#E9F0F7"></rect><path d="M9 2 L16 9 L9 16 L2 9Z" fill="#3D6FB6" opacity=".55"></path></pattern><pattern id="sv-cob" width="26" height="14" patternUnits="userSpaceOnUse"><rect width="26" height="14" fill="#8C8A86"></rect><rect x="1" y="1" width="11" height="5" rx="2" fill="#9C9A95"></rect><rect x="14" y="1" width="11" height="5" rx="2" fill="#9A9893"></rect><rect x="7" y="8" width="11" height="5" rx="2" fill="#A3A19C"></rect></pattern></defs>
+      <rect width="2400" height="900" fill="url(#sv-sky)"></rect>
+      <path d="M0 520 L600 300 L900 380 L1200 260 L1500 360 L1800 290 L2400 470 L2400 640 L0 640Z" fill="#C9B79C" opacity=".55"></path>
+      <rect x="0" y="180" width="380" height="560" fill="#F2C14E"></rect><rect x="20" y="210" width="340" height="420" fill="url(#sv-win)"></rect><path d="M-10 180 L190 120 L390 180Z" fill="#C0583A"></path>
+      <rect x="380" y="240" width="300" height="500" fill="url(#sv-tile)"></rect><rect x="400" y="270" width="260" height="330" fill="url(#sv-win)"></rect><path d="M370 240 L530 190 L690 240Z" fill="#B24E33"></path>
+      <rect x="680" y="300" width="230" height="440" fill="#E8A598"></rect><rect x="696" y="330" width="200" height="260" fill="url(#sv-win)"></rect>
+      <rect x="430" y="610" width="200" height="56" rx="6" fill="#2D4E7A"></rect><text x="530" y="646" text-anchor="middle" font-family="Inter, sans-serif" font-size="30" font-weight="800" fill="#FFF6DC" letter-spacing="3">PADARIA</text>
+      <rect x="1490" y="300" width="260" height="440" fill="#9EC3E6"></rect><rect x="1506" y="330" width="230" height="260" fill="url(#sv-win)"></rect>
+      <rect x="1750" y="230" width="300" height="510" fill="#F4E9D8"></rect><rect x="1770" y="260" width="260" height="360" fill="url(#sv-win)"></rect><path d="M1740 230 L1900 180 L2060 230Z" fill="#C0583A"></path>
+      <rect x="2050" y="170" width="350" height="570" fill="#E3B23C"></rect><rect x="2070" y="200" width="310" height="430" fill="url(#sv-win)"></rect>
+      <rect x="1780" y="630" width="160" height="40" rx="5" fill="#1F2937"></rect><text x="1860" y="657" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FDE68A">FARMÁCIA</text>
+      <path d="M0 740 L900 600 L1500 600 L2400 740 L2400 900 L0 900Z" fill="url(#sv-cob)"></path>
+      <path d="M1060 600 L860 900 M1340 600 L1540 900 M1130 600 L1020 900 M1270 600 L1380 900" stroke="#5B5955" stroke-width="7"></path>
+      <rect x="1050" y="430" width="300" height="190" rx="18" fill="#F6C33B"></rect><rect x="1050" y="590" width="300" height="24" fill="#E5A50A"></rect><rect x="1075" y="460" width="60" height="70" rx="6" fill="#2E3A4A"></rect><rect x="1145" y="460" width="110" height="70" rx="6" fill="#2E3A4A"></rect><rect x="1265" y="460" width="60" height="70" rx="6" fill="#2E3A4A"></rect><rect x="1160" y="442" width="80" height="14" rx="3" fill="#1F2937"></rect><text x="1200" y="453" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#FDE68A">28</text>
+      <path d="M1200 430 L1200 330 M1120 330 L1280 330" stroke="#3F3F46" stroke-width="4"></path>
+    </svg>
+    <sc-for list="{{ pano.arrows }}" as="ar" hint-placeholder-count="2"><span style="position: absolute; left: {{ ar.x }}%; top: {{ ar.y }}%; translate: -50% -50%; display: grid; place-items: center; width: {{ ar.s }}px; height: {{ ar.s }}px; border-radius: 50%; background: rgb(255 255 255 / .85); color: #18181B; box-shadow: 0 4px 12px rgb(0 0 0 / .3); transform: rotate({{ ar.rot }}deg) scaleY(.7)"><svg class="i" viewBox="0 0 24 24" style="width: 60%; height: 60%; stroke-width: 3"><path d="M5 15l7-7 7 7"></path></svg></span></sc-for>
+    <div style="position: absolute; left: 50%; top: {{ pano.cy }}px; translate: -50% 0; display: flex; align-items: center; gap: {{ pano.cg }}px; height: {{ pano.ch }}px; padding: 0 14px; border-radius: 999px; background: color-mix(in srgb, var(--chip) 72%, transparent); color: color-mix(in srgb, var(--text) 60%, transparent); font-size: {{ pano.cf }}px; font-weight: 800"><sc-for list="{{ pano.dirs }}" as="dr" hint-placeholder-count="5"><span style="color: {{ dr.c }}">{{ dr.t }}</span></sc-for></div>
+    <span style="position: absolute; left: 12px; bottom: {{ pano.cb }}px; display: flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px; background: rgb(0 0 0 / .6); color: #fff; font-size: 11px; font-weight: 600">Mapillary · CC BY-SA · @lisboa_walks</span>
+  </div>
+  </sc-if>
+  <!-- ===== shared-screen chrome ===== -->
+  <sc-if value="{{ tv }}" hint-placeholder-val="{{ true }}">
+    <sc-if value="{{ head }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; left: 0; top: 0; width: 1000px; height: 330px; background: radial-gradient(100% 100% at 0 0, color-mix(in srgb, var(--chip) 92%, transparent) 30%, transparent 100%); pointer-events: none"></div></sc-if>
+    <div style="position: absolute; left: 48px; top: 36px; display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 16px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 17px; height: 17px; color: var(--a1)"><path d="{{ I.globe }}"></path></svg>{{ chip }}</div>
+    <div style="position: absolute; right: 48px; top: 36px; display: flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--surface); font-size: 16px; font-weight: 700">{{ chipRight }}</div>
+    <sc-if value="{{ head }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; left: 48px; top: 92px; max-width: 900px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: {{ headF }}px; line-height: 1.08; font-weight: 800; letter-spacing: -0.02em">{{ head }}</span><span style="font-size: 17px; color: var(--muted)">{{ headSub }}</span></div></sc-if>
+    <sc-if value="{{ ranks.length }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; right: 48px; top: 104px; width: 300px; display: flex; flex-direction: column; gap: 6px">
+      <sc-for list="{{ ranks }}" as="r" hint-placeholder-count="6"><div style="display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 12px; border-radius: 12px; background: {{ r.bg }}"><span style="width: 18px; font-size: 14px; font-weight: 800; color: var(--muted)">{{ r.n }}</span><span class="av" style="width: 30px; height: 30px; background: {{ r.c }}; font-size: 13px">{{ r.av }}</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><span class="ell" style="font-size: 15px; font-weight: 700">{{ r.name }}</span><span class="ell" style="font-size: 12px; color: var(--muted)">{{ r.sub }}</span></span><span style="font-size: 16px; font-weight: 800; color: {{ r.pc }}">{{ r.pts }}</span></div></sc-for>
+      <sc-if value="{{ more }}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 12px; background: var(--surface); font-size: 14px; font-weight: 700; color: var(--muted)">{{ more }}</div></sc-if>
+    </div></sc-if>
+    <sc-if value="{{ foot }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 48px; bottom: 32px; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px; border-radius: 999px; background: var(--surface); font-size: 15px; font-weight: 700">{{ foot }}</div></sc-if>
+  </sc-if>
+
+  <!-- flag card (flag game) -->
+  <sc-if value="{{ flagCard }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: {{ flagCard.x }}px; top: {{ flagCard.y }}px; width: {{ flagCard.w }}px; height: {{ flagCard.h }}px; display: flex; flex-direction: column; border-radius: {{ flagCard.r }}px; overflow: hidden; box-shadow: 0 30px 70px rgb(0 0 0 / .5), 0 0 0 {{ flagCard.ring }}px rgb(255 255 255 / .9)" role="img" aria-label="The flag to guess"><span style="flex: 2; background: #FCD116"></span><span style="flex: 1; background: #003893"></span><span style="flex: 1; background: #CE1126"></span></div>
+  </sc-if>
+  <!-- country outline (outline game) -->
+  <sc-if value="{{ outline }}" hint-placeholder-val="{{ false }}"><svg width="{{ W }}" height="{{ H }}" aria-hidden="true" style="position: absolute; inset: 0"><path d="{{ outline }}" fill="var(--text)" stroke="var(--a1)" stroke-width="4"></path></svg></sc-if>
+
+  <!-- ===== phone chrome ===== -->
+  <sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 12px; right: 12px; top: 12px; display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 16px; background: color-mix(in srgb, var(--chip) 88%, transparent); box-shadow: 0 8px 24px rgb(0 0 0 / .35)">
+      <span style="width: 56px; height: 40px; border-radius: 8px; flex: none; overflow: hidden; display: grid; place-items: center; background: {{ q.thumbBg }}; font-size: 20px">{{ q.thumb }}</span>
+      <span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><span class="ell" style="font-size: 15px; font-weight: 700">{{ q.title }}</span><span class="ell" style="font-size: 12px; color: var(--muted)">{{ q.sub }}</span></span>
+      <span style="display: grid; place-items: center; min-width: 44px; height: 32px; padding: 0 8px; border-radius: 8px; background: color-mix(in srgb, var(--line) 10%, transparent); font-size: 14px; font-weight: 800">{{ q.clock }}</span>
+    </div>
+    <sc-if value="{{ svTabs }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 12px; right: 12px; top: 84px; display: flex; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--chip) 88%, transparent)"><sc-for list="{{ svTabs }}" as="tb" hint-placeholder-count="2"><span style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 38px; border-radius: 9px; background: {{ tb.bg }}; color: {{ tb.fg }}; font-size: 14px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ tb.icon }}"></path></svg>{{ tb.label }}</span></sc-for></div></sc-if>
+    <sc-if value="{{ hint }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; left: 12px; right: 12px; top: 86px; display: flex; pointer-events: none"><span style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; background: color-mix(in srgb, var(--chip) 86%, transparent); font-size: 13px; font-weight: 600"><svg class="i" viewBox="0 0 24 24" style="width: 15px; height: 15px; color: var(--a1)"><path d="{{ I.hand }}"></path></svg>{{ hint }}</span></div></sc-if>
+    <sc-if value="{{ readout }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 12px; right: 12px; bottom: 100px; display: flex; justify-content: center"><span style="display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 18px; border-radius: 16px; background: color-mix(in srgb, var(--chip) 92%, transparent); box-shadow: 0 8px 24px rgb(0 0 0 / .4)"><span style="font-size: 22px; font-weight: 800">{{ readout.km }}</span><span style="width: 1px; height: 24px; background: color-mix(in srgb, var(--line) 15%, transparent)"></span><span style="display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; color: var(--a1)"><svg class="i" viewBox="0 0 24 24" style="width: 18px; height: 18px; transform: rotate({{ readout.rot }}deg)"><path d="{{ I.arrowUp }}"></path></svg>{{ readout.dir }}</span></span></div></sc-if>
+    <sc-if value="{{ chipBL }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 12px; bottom: 100px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 12px; background: color-mix(in srgb, var(--chip) 88%, transparent); font-size: 14px; font-weight: 700"><span style="width: 12px; height: 12px; border-radius: 3px; background: {{ chipBLc }}"></span>{{ chipBL }}</div></sc-if>
+    <sc-if value="{{ tools }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 12px; right: 12px; bottom: 100px; display: flex; justify-content: center; gap: 6px"><sc-for list="{{ tools }}" as="tl" hint-placeholder-count="4"><button type="button" class="press" aria-label="{{ tl.label }}" style="display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: {{ tl.bg }}; color: {{ tl.fg }}"><sc-if value="{{ tl.size }}" hint-placeholder-val="{{ false }}"><span style="width: {{ tl.size }}px; height: {{ tl.size }}px; border-radius: 50%; background: currentColor"></span></sc-if><sc-if value="{{ tl.icon }}" hint-placeholder-val="{{ true }}"><svg class="i" viewBox="0 0 24 24" style="width: 20px; height: 20px"><path d="{{ tl.icon }}"></path></svg></sc-if></button></sc-for></div></sc-if>
+    <sc-if value="{{ found }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 12px; right: 12px; bottom: 100px; display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ found }}" as="fd" hint-placeholder-count="5"><span style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 999px; background: {{ fd.bg }}; color: {{ fd.fg }}; font-size: 13px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px; stroke-width: 2.6"><path d="{{ fd.icon }}"></path></svg>{{ fd.name }}</span></sc-for></div></sc-if>
+    <sc-if value="{{ heat }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 12px; right: 12px; bottom: 100px; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--chip) 92%, transparent)"><sc-for list="{{ heat }}" as="ht" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 10px; height: 26px"><span style="display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: {{ ht.c }}; color: var(--a-ink); font-size: 12px; font-weight: 800">{{ ht.n }}</span><span style="flex: 1; font-size: 14px; font-weight: 700; color: {{ ht.c }}">{{ ht.word }}</span><span style="font-size: 13px; color: var(--muted)">{{ ht.km }}</span></div></sc-for></div></sc-if>
+    <sc-if value="{{ btn.label }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; left: 12px; right: 12px; bottom: 24px"><button type="button" class="press" style="display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 60px; border-radius: 16px; background: {{ btn.bg }}; color: {{ btn.fg }}; font-size: 18px; font-weight: 800"><svg class="i" viewBox="0 0 24 24" style="width: 20px; height: 20px"><path d="{{ btn.icon }}"></path></svg>{{ btn.label }}</button></div></sc-if>
+  </sc-if>
+
+  <sc-if value="{{ warn }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 12px; right: 12px; top: 80px; display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 14px; background: color-mix(in srgb, var(--chip) 94%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, {{ warn.c }} 55%, transparent), 0 8px 24px rgb(0 0 0 / .3)"><svg class="i" viewBox="0 0 24 24" style="width: 18px; height: 18px; color: {{ warn.c }}"><path d="{{ warn.icon }}"></path></svg><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1"><b style="font-size: 14px; font-weight: 700">{{ warn.title }}</b><span style="font-size: 12px; line-height: 1.35; color: var(--muted)">{{ warn.sub }}</span></span><sc-if value="{{ warn.act }}" hint-placeholder-val="{{ false }}"><button type="button" class="press" style="display: flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 10px; background: color-mix(in srgb, var(--line) 12%, transparent); font-size: 13px; font-weight: 700; white-space: nowrap">{{ warn.act }}</button></sc-if></div></sc-if>
+  <sc-if value="{{ sheet }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 12px; right: 12px; bottom: {{ sheet.b }}px; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px; background: color-mix(in srgb, var(--panel) 97%, transparent); box-shadow: 0 -8px 36px rgb(0 0 0 / .4)">
+    <div style="display: flex; align-items: center; gap: 12px"><sc-if value="{{ sheet.icon }}" hint-placeholder-val="{{ true }}"><span style="display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 50%; background: {{ sheet.ibg }}; color: {{ sheet.ifg }}"><svg class="i" viewBox="0 0 24 24" style="width: 20px; height: 20px; stroke-width: 2.4"><path d="{{ sheet.icon }}"></path></svg></span></sc-if><span style="display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1"><b style="font-size: 18px; line-height: 1.2; font-weight: 800">{{ sheet.title }}</b><span style="font-size: 13px; line-height: 1.4; color: var(--muted)">{{ sheet.sub }}</span></span></div>
+    <sc-for list="{{ sheet.rows }}" as="r" hint-placeholder-count="0"><div style="display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 12px; margin-top: -4px; border-radius: 12px; background: {{ r.bg }}; box-shadow: inset 0 0 0 1.5px {{ r.bd }}"><sc-if value="{{ r.n }}" hint-placeholder-val="{{ false }}"><span style="min-width: 18px; font-size: 13px; font-weight: 800; color: var(--muted)">{{ r.n }}</span></sc-if><span class="av" style="width: 28px; height: 28px; background: {{ r.c }}; font-size: 12px">{{ r.av }}</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><span class="ell" style="font-size: 14px; font-weight: 700">{{ r.name }}</span><sc-if value="{{ r.sub }}" hint-placeholder-val="{{ true }}"><span class="ell" style="font-size: 12px; color: var(--muted)">{{ r.sub }}</span></sc-if></span><span style="font-size: 14px; font-weight: 800; color: {{ r.fg }}">{{ r.right }}</span></div></sc-for>
+    <sc-if value="{{ sheet.note }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; line-height: 1.45; color: var(--muted)">{{ sheet.note }}</span></sc-if>
+  </div></sc-if>
+  <sc-if value="{{ num }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: {{ num.x }}px; top: {{ num.y }}px; width: {{ num.w }}px; display: flex; flex-direction: column; gap: {{ num.gap }}px; padding: {{ num.pad }}px; box-sizing: border-box; border-radius: 20px; background: color-mix(in srgb, var(--panel) 96%, transparent); box-shadow: 0 -10px 40px rgb(0 0 0 / .4)">
+      <span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--muted)"><span style="display: flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px; background: color-mix(in srgb, var(--a1) 18%, transparent); color: var(--a1)">{{ num.step }}</span>{{ num.kicker }}</span>
+      <span style="font-size: {{ num.qf }}px; line-height: 1.15; font-weight: 800">{{ num.q }}</span>
+      <sc-if value="{{ num.big }}" hint-placeholder-val="{{ true }}"><span style="font-size: 40px; font-weight: 800; letter-spacing: -0.02em; color: var(--a1)">{{ num.big }}</span></sc-if>
+      <div style="position: relative; height: {{ num.lineH }}px; margin-top: 4px">
+        <span style="position: absolute; left: 0; right: 0; top: {{ num.trackY }}px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--line) 12%, transparent)"></span>
+        <sc-if value="{{ num.fill }}" hint-placeholder-val="{{ true }}"><span style="position: absolute; left: 0; width: {{ num.fill }}%; top: {{ num.trackY }}px; height: 6px; border-radius: 3px; background: var(--a1)"></span></sc-if>
+        <sc-for list="{{ num.ticks }}" as="tk" hint-placeholder-count="4"><span style="position: absolute; left: {{ tk.x }}%; top: {{ num.tickY }}px; translate: -50% 0; font-size: 11px; font-weight: 600; color: var(--muted)">{{ tk.t }}</span></sc-for>
+        <sc-for list="{{ num.marks }}" as="mk" hint-placeholder-count="0"><span style="position: absolute; left: {{ mk.x }}%; top: {{ mk.y }}px; translate: -50% -50%; display: grid; place-items: center; width: {{ mk.s }}px; height: {{ mk.s }}px; border-radius: 50%; background: {{ mk.c }}; color: {{ mk.fg }}; font-size: 12px; font-weight: 800; box-shadow: 0 0 0 {{ mk.ring }}px var(--text), 0 4px 10px rgb(0 0 0 / .4)">{{ mk.t }}</span></sc-for>
+        <sc-for list="{{ num.labels }}" as="lb" hint-placeholder-count="0"><span style="position: absolute; left: {{ lb.x }}%; top: {{ lb.y }}px; translate: -50% 0; display: flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: {{ lb.bg }}; color: {{ lb.fg }}; font-size: 13px; font-weight: 800; white-space: nowrap">{{ lb.t }}</span></sc-for>
+      </div>
+      <sc-if value="{{ num.src }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: var(--muted)">{{ num.src }}</span></sc-if>
+    </div>
+  </sc-if>
+  <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; font-weight: 600">Loading the map…</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"look":{"editor":"enum","options":["studio","party","neon","pub","clean","retro","terminal","kids","elegant","space","mars","saturn","neptune","ocean","christmas","birthday","mbou"],"default":"studio"},"kind":{"editor":"enum","options":["terrAskPick","terrAskPhone","terrAskPlace","terrWatch","terrAskTv","terrTieTv","lastSec","missed","lateJoin","bigPhone","teamPhone","mapSimple","svFail","offline","terrWait","terrDefend","terrStuck","terrNone","missReveal","bigReveal","bigZoomReveal","teamReveal","terrMarksTv","nlEastTv","nlAfricaTv","nlAsiaTv","nlLevantTv","terrPick","terrBattleTv","terrResultTv","terrEndTv","svTv","svHostTv","svLook","svMap","comboPhone","comboReveal","visFull","visCoast","visFog","visBlind","fogReveal","flagTv","flagPhone","flagReveal","outlineTv","compassTv","compassPhone","compassReveal","neighPhone","neighReveal","hotPhone","hotTv","paintPhone","paintReveal","territoryTv"],"default":"flagPhone"},"fogkm":{"default":"700"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { pick: null }; }
+  componentDidMount() {
+    const go = () => {
+      if (!window.d3 || !window.topojson) { this.retry = setTimeout(go, 120); return; }
+      fetch('/_blob/da167918249850e2d7a5e7902a4dfe59').then(r => r.json()).then(d => {
+        const T = window.topojson; const DS = ['W. Sahara', 'Palestine'], OPEN = (a, b) => a !== b && [a, b].some(g => DS.includes(g.properties.name)) && [a, b].some(g => ['Morocco', 'Israel'].includes(g.properties.name));
+        this.geo = { land: T.merge(d.hi, d.hi.objects.countries.geometries), landLo: T.merge(d.lo, d.lo.objects.countries.geometries), bord: T.mesh(d.hi, d.hi.objects.countries, (a, b) => a !== b && !OPEN(a, b)), open: T.mesh(d.hi, d.hi.objects.countries, OPEN), countries: T.feature(d.hi, d.hi.objects.countries).features };
+        this.setState({ ready: true });
+      });
+    };
+    go();
+  }
+  componentWillUnmount() { clearTimeout(this.retry); }
+  renderVals() {
+    // ---- colours follow the game's look (packages/contracts/src/presentation.ts THEME_PRESETS); Studio is the look the other boards are drawn in ----
+    const LOOKS = {"studio":["Studio","#231d3d","#0e0e13","#1c1b25","#f4f4f6","#9c9cae","#a796ff","#0e0e13","gradient","system","system"],"party":["Party","#241a4d","#0f1022","#2a2547","#f6f3ff","#c3bce0","#ffcf4a","#2a1d00","glow","system","system"],"neon":["Neon night","#05010f","#120025","#120a24","#f2fbff","#9fb3c8","#00f0ff","#001417","grid","condensed","condensed"],"pub":["Pub quiz","#2b1a10","#140b06","#3a2416","#fbf1e1","#d7c2a5","#e8b04a","#2b1a10","stripes","serif","slab"],"clean":["Clean","#f5f6f8","#e9ebf0","#ffffff","#16181d","#5b6070","#2251d1","#ffffff","solid","system","system"],"retro":["Retro arcade","#1b1b3a","#0b0b1f","#26264f","#fffbe6","#c8c3a3","#ff5c8a","#1b1b3a","dots","mono","mono"],"terminal":["ASCII Terminal","#0b1510","#050b07","#13221a","#dbffe6","#a3c9b0","#8cffa8","#08170e","grid","mono","mono"],"kids":["Bright & playful","#fff7e0","#ffe2ef","#ffffff","#2a2140","#6a5f80","#ff6f3c","#2a1300","dots","playful","rounded"],"elegant":["Gala","#11131a","#05060a","#1b1e28","#f4efe4","#b9b1a0","#d4b26a","#15120a","gradient","serif","elegant"],"space":["Space","#0a1024","#21113e","#18213c","#f5f4ff","#bec9e8","#a3e6ff","#081827","glow","system","condensed"],"mars":["Mars","#250f16","#471c1a","#391e25","#fff4eb","#e2bdb7","#ffae85","#32150f","glow","system","condensed"],"saturn":["Saturn","#211927","#43281e","#352934","#fff7e8","#dfc8b6","#ffd697","#301c12","glow","system","condensed"],"neptune":["Neptune","#071830","#153760","#102948","#eff9ff","#b4cbe3","#91d8ff","#0a2339","glow","system","condensed"],"ocean":["Ocean","#023e5a","#011627","#0b3a52","#eefaff","#a9d3e3","#5ce1e6","#012030","gradient","rounded","rounded"],"christmas":["Christmas","#0f3b2a","#071f16","#16503a","#fffaf0","#d4e6d8","#f2c14e","#2a1d00","dots","rounded","serif"],"birthday":["Birthday","#fff0f6","#fff7d6","#ffffff","#2b1740","#6b5a7d","#d61f6f","#ffffff","dots","rounded","playful"],"mbou":["MBO Utrecht","#006aa6","#003a63","#0a4a75","#ffffff","#d4edfc","#ffde00","#000000","solid","system","condensed"]};
+    const L_ = (() => {
+      const FN = { system: 'Inter, system-ui, sans-serif', rounded: 'Nunito, system-ui, sans-serif', serif: 'Georgia, serif', slab: '"Roboto Slab", Georgia, serif', mono: '"JetBrains Mono", ui-monospace, monospace', condensed: '"Roboto Condensed", "Arial Narrow", sans-serif', playful: '"Comic Neue", cursive', elegant: '"Playfair Display", Georgia, serif' };
+      const key = LOOKS[this.props.look] ? this.props.look : 'studio', stars = 'radial-gradient(1.5px 1.5px at 12% 18%, rgb(255 255 255 / .5) 50%, transparent 51%), radial-gradient(1px 1px at 78% 12%, rgb(255 255 255 / .45) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 88% 64%, rgb(255 255 255 / .35) 50%, transparent 51%), radial-gradient(1px 1px at 22% 82%, rgb(255 255 255 / .4) 50%, transparent 51%), ';
+      if (key === 'studio') return { key, bg: stars + 'radial-gradient(90% 70% at 85% 0%, #272043 0%, #0E0E13 62%)', text: '#F4F4F6', muted: '#9C9CAE', panel: '#1C1B25', chip: '#0E0E13', edge: '#0E0E13', a: '#A796FF', ai: '#0E0E13', sea1: '#25223D', sea2: '#14131F', land: '#46406A', line: '#FFFFFF', hit: '#FFC53D', hitInk: '#1A1206', cloud: '#3A3458', fog: '#15131F', font: FN.system, head: FN.system };
+      const [, bg, b2, s, t, m, a, ai, kind, f, hf] = LOOKS[key];
+      const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (x, y, k) => { const p = rgb(x), q = rgb(y); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+      const lum = h => { const [r, g, b] = rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+      const cr = (x, y) => { const p = lum(x), q = lum(y); return (Math.max(p, q) + .05) / (Math.min(p, q) + .05); };
+      const light = lum(bg) > .4;
+      // Sea: the background with a little of the accent. Land: the surface, moved towards the text until it stands 1.6 : 1 off the sea.
+      const sea1 = light ? mix(bg, a, .24) : mix(s, b2, .25), sea2 = light ? mix(bg, a, .36) : mix(b2, '#000000', .15);
+      let land = light ? mix(s, t, .06) : s, k = 0; if (!light) while (cr(land, sea1) < 1.6 && k < .6) { k += .03; land = mix(mix(s, a, .18), t, k); }
+      return { key, bg: (/space|mars|saturn|neptune|party/.test(key) ? stars : '') + (kind === 'dots' ? 'radial-gradient(circle, ' + mix(bg, t, .1) + ' 1.5px, transparent 2px) 0 0 / 26px 26px, ' : kind === 'grid' ? 'linear-gradient(' + mix(b2, a, .12) + ' 1px, transparent 1px) 0 0 / 48px 48px, linear-gradient(90deg, ' + mix(b2, a, .12) + ' 1px, transparent 1px) 0 0 / 48px 48px, ' : '') + 'linear-gradient(160deg, ' + bg + ', ' + (kind === 'solid' ? bg : b2) + ')',
+        text: t, muted: m, panel: s, chip: light ? '#FFFFFF' : mix(b2, '#000000', .2), edge: light ? '#FFFFFF' : mix(b2, '#000000', .2), a, ai, sea1, sea2, land, line: t, hit: light ? '#E58A00' : '#FFC53D', hitInk: '#1A1206', cloud: mix(s, a, .2), fog: light ? mix(bg, a, .34) : mix(b2, s, .5), font: FN[f] || FN.system, head: FN[hf] || FN.system };
+    })();
+    L_.id = L_.key + (this.props.kind || "");
+    const k = this.props.kind || 'flagPhone', d3 = window.d3, geo = this.geo;
+    const tv = /Tv$|Reveal$/.test(k), phone = !tv;
+    const W = phone ? 390 : 1440, H = phone ? 844 : 810;
+    const I = { wifi: 'M12 20h.01 M8.5 16.4a5 5 0 0 1 7 0 M5 12.9a10 10 0 0 1 5.2-2.7 M19 12.9a10 10 0 0 0-2-1.5 M2 8.8a15 15 0 0 1 4.2-2.6 M22 8.8a15 15 0 0 0-11.3-3.8 M2 2l20 20', clock: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 6v6l4 2', shield: 'M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.500 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.500-1.200 6.200-2.700a1.200 1.200 0 0 1 1.600 0C14.500 3.800 17 5 19 5a1 1 0 0 1 1 1z', image: 'M3 3h18v18H3z M9 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M21 15l-5-5L5 21', swords: 'M14.500 17.500 3 6V3h3l11.500 11.500 M13 19l6-6 M16 16l4 4 M19 21l2-2 M14.500 6.500 18 3h3v3l-3.500 3.500 M5 14l4 4 M7 17l-3 3 M3 19l2 2', users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-3.900 M16 3.100a4 4 0 0 1 0 7.800', globe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M2 12h20 M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20', hand: 'M18 11V6a2 2 0 0 0-4 0v1 M14 10V4a2 2 0 0 0-4 0v2 M10 10.5V6a2 2 0 0 0-4 0v8 M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15', lock: 'M5 11h14v10H5z M7 11V7a5 5 0 0 1 10 0v4', arrowUp: 'M12 19V5 M5 12l7-7 7 7', check: 'M20 6 9 17l-5-5', x: 'M18 6 6 18 M6 6l12 12', undo: 'M3 7v6h6 M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13', eraser: 'M7 21l-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 21 M22 21H7 M5 11l9 9', pin: 'M20 10c0 5-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 15 4 10a8 8 0 0 1 16 0 M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', flag: 'M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.33 2q2 0 3.07-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.53', send: 'M14.5 21.5 22 2 2.5 9.5l8 3.5z M22 2 10.5 13', eye: 'M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', map: 'M14.1 5.9 9.9 3.9a2 2 0 0 0-1.8 0L3.6 6.1A1 1 0 0 0 3 7v12.4a1 1 0 0 0 1.4.9l3.7-1.8a2 2 0 0 1 1.8 0l4.2 2a2 2 0 0 0 1.8 0l4.5-2.2a1 1 0 0 0 .6-.9V4.6a1 1 0 0 0-1.4-.9l-3.7 1.8a2 2 0 0 1-1.8 0z M15 5.8v15 M9 3.2v15', waves: 'M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1', cloud: 'M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z', eyeOff: 'M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68 M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61 M2 2l20 20 M14.12 14.12a3 3 0 1 1-4.24-4.24' };
+    const PL = [['Eva', '#0EA5E9'], ['Mila', '#F59E0B'], ['Joris', '#22C55E'], ['Noor', '#EC4899'], ['Tom', '#DB2777'], ['Daan', '#8B5CF6'], ['Sam', '#3B82F6'], ['Ahmed', '#EA580C'], ['Lisa', '#14B8A6']].map(([n, c]) => ({ n, c, av: n[0] }));
+    const empty = { pano: null, svTabs: null, num: null, fog: null, compass: null, mode: null, L_, landFill: 'var(--land)', W, H, I, tv, phone, loading: true, glow: { x: 0, y: 0, r: 0, op: 0 }, seaD: '', gratD: '', landD: '', bordD: '', openD: '', sheet: null, warn: null, more: '', fills: [], strokes: [], rings: [], heads: [], dots: [], pins: [], stacks: [], tags: [], chip: 'Round 6 · Map games', chipRight: '', head: '', headF: 40, headSub: '', ranks: [], foot: '', flagCard: null, outline: '', q: {}, hint: '', readout: null, chipBL: '', chipBLc: '', tools: null, found: null, heat: null, btn: {}, tap: null };
+    if (!d3 || !geo) return empty;
+    const fmt = n => Math.round(n).toLocaleString('en-US');
+    const km = (a, b) => d3.geoDistance(a, b) * 6371;
+    const C = name => geo.countries.find(f => f.properties.name === name);
+    const cam = { lastSec: [1, 45, 1000, 195, 330], missed: [-5, 41, 1500, 195, 300], lateJoin: [1, 45, 1000, 195, 330], bigPhone: [-5, 41, 1300, 195, 300], teamPhone: [1, 45, 1000, 195, 330], mapSimple: [1, 45, 1000, 195, 330], svFail: [1, 45, 1000, 195, 330], offline: [1, 45, 1000, 195, 330], terrWait: [14, 49, 1250, 195, 290], terrDefend: [8, 47, 2300, 195, 300], terrAskPick: [8.2, 47, 3300, 195, 240], terrAskPhone: [8.2, 47, 3300, 195, 240], terrAskPlace: [8.2, 46.8, 7000, 195, 400], terrWatch: [8.2, 47, 2600, 195, 290], terrAskTv: [13.500, 45, 3600, 720, 400], terrTieTv: [13.500, 45, 3600, 720, 400], terrStuck: [17, 56, 1150, 195, 320], terrNone: [14, 52, 1100, 195, 310], missReveal: [2, 42, 1750, 560, 450], bigReveal: [-16, 14, 350, 700, 440], bigZoomReveal: [-4, 40, 3700, 560, 460], teamReveal: [4, 43, 1900, 560, 450], terrMarksTv: [14, 52, 1650, 600, 470], nlEastTv: [32, 42, 2100, 720, 430], nlAfricaTv: [-9, 26, 2500, 720, 420], nlAsiaTv: [118, 27, 2300, 720, 420], nlLevantTv: [35.4, 33.2, 6500, 720, 420], flagTv: [-62, -14, 330, 1000, 430], flagPhone: [-73, 2, 1100, 195, 430], flagReveal: [-70, 0, 1150, 560, 470], outlineTv: [10, 20, 330, 1050, 440], compassTv: [16, 47, 1500, 1000, 470], compassPhone: [15, 46, 950, 205, 440], compassReveal: [16, 47, 1900, 560, 480], neighPhone: [12, 50.5, 2000, 195, 400], neighReveal: [11, 51, 2700, 560, 450], hotPhone: [30, 14, 520, 195, 430], hotTv: [30, 10, 330, 560, 450], paintPhone: [8, 23, 640, 195, 410], paintReveal: [12, 23, 1250, 560, 470], territoryTv: [14, 52, 1650, 600, 470], visFull: [2, 44, 700, 195, 430], visCoast: [2, 44, 700, 195, 430], visFog: [2, 44, 700, 195, 430], visBlind: [2, 44, 700, 195, 430], comboPhone: [135.77, 35.01, 2600, 195, 190], terrPick: [16, 50, 1500, 195, 430], terrBattleTv: [16, 50, 1750, 560, 470], terrEndTv: [14, 52, 1650, 600, 470], terrResultTv: [8, 47, 2600, 380, 470], svTv: [-9, 39, 1400, 560, 450], svHostTv: [-9, 39, 1400, 560, 450], svLook: [-9, 39, 1400, 195, 430], svMap: [-6, 40, 1300, 195, 470], comboReveal: [137, 36, 2200, 330, 470], fogReveal: [150, -35, 520, 560, 450] }[k];
+    const [lon, lat, s, cx, cy] = cam;
+    const proj = d3.geoOrthographic().rotate([-lon, -lat]).scale(s).translate([cx, cy]).clipAngle(90).precision(0.3);
+    const path = d3.geoPath(proj);
+    const vals = Object.assign({}, empty, { loading: false, glow: { x: cx, y: cy, r: s + 6, op: s < 600 ? .5 : 0 }, seaD: path({ type: 'Sphere' }), gratD: s < 900 ? path(d3.geoGraticule10()) : '', landD: path(geo.land), bordD: path(geo.bord), openD: path(geo.open) });
+    const P = p => { const q = proj(p); return [Math.round(q[0]), Math.round(q[1])]; };
+    const pinAt = (pl, p, size) => { const [x, y] = P(p); return { x, y, s: size, ml: -Math.round(size / 2) + 2, mt: -size - 2, c: pl.c, av: pl.av, f: Math.round(size * .42) }; };
+    const line = (a, b, c, w, op, dash) => { const ip = d3.geoInterpolate(a, b), pts = []; for (let i = 0; i <= 40; i++) pts.push(ip(i / 40)); return { d: path({ type: 'LineString', coordinates: pts }) || '', c, w: w || 3, op: op == null ? .95 : op, dash: dash || '' }; };
+    const head = (a, b, c) => { const p1 = proj(d3.geoInterpolate(a, b)(0.97)), p2 = proj(b); return { x: p2[0].toFixed(1), y: p2[1].toFixed(1), a: (Math.atan2(p2[1] - p1[1], p2[0] - p1[0]) * 180 / Math.PI).toFixed(1), c }; };
+    const bearing = (a, b) => { const r = Math.PI / 180, y = Math.sin((b[0] - a[0]) * r) * Math.cos(b[1] * r), x = Math.cos(a[1] * r) * Math.sin(b[1] * r) - Math.sin(a[1] * r) * Math.cos(b[1] * r) * Math.cos((b[0] - a[0]) * r); return (Math.atan2(y, x) / r + 360) % 360; };
+    const dirWord = b => ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'][Math.round(b / 45) % 8];
+    const halve = (d, h) => Math.round(1000 * Math.pow(0.5, d / h));
+    const rank = (rows, subOf, ptsOf) => rows.map((r, i) => ({ n: String(i + 1), av: r.av, c: r.c, name: r.n, sub: subOf(r), pts: ptsOf(r) ? '+' + fmt(ptsOf(r)) : '0', pc: i < 3 ? 'var(--hit)' : 'var(--muted)', bg: i === 0 ? 'color-mix(in srgb, var(--hit) 14%, transparent)' : 'var(--surface)' }));
+    const tag = (x, y, text, pts, o) => Object.assign({ x, y, text, pts: pts || '', h: 34, pad: 13, f: 15, bg: 'color-mix(in srgb, var(--chip) 88%, transparent)', fg: 'var(--text)', tr: '0 0' }, o || {});
+    const phoneQ = (title, sub, clock, thumb, thumbBg) => ({ title, sub, clock, thumb: thumb || '', thumbBg: thumbBg || 'color-mix(in srgb, var(--line) 10%, transparent)' });
+    const lockBtn = on => on ? { bg: 'var(--a1)', fg: 'var(--a-ink)', icon: I.lock, label: 'Lock in' } : { bg: 'color-mix(in srgb, var(--line) 10%, transparent)', fg: 'color-mix(in srgb, var(--text) 55%, transparent)', icon: I.pin, label: 'Tap a country first' };
+    const flagThumb = 'linear-gradient(180deg,#FCD116 0 50%,#003893 50% 75%,#CE1126 75%)';
+
+    // ---------- 1 FLAG → COUNTRY ----------
+    if (k === 'flagTv') {
+      vals.chip = 'Round 6 · Flags'; vals.chipRight = '0:14'; vals.head = 'Which country has this flag?'; vals.headSub = 'Tap the country on your phone. Next door still scores.';
+      vals.flagCard = { x: 48, y: 210, w: 540, h: 360, r: 18, ring: 0 };
+      vals.foot = '7 of 9 picked a country';
+    }
+    if (k === 'flagPhone') {
+      const pick = this.state.pick || 'Venezuela', f = C(pick);
+      vals.fills = [{ d: path(f), fill: 'color-mix(in srgb, var(--a1) 55%, transparent)', stroke: 'var(--a1)', sw: 2.5, dash: '' }];
+      vals.q = phoneQ('Which country has this flag?', 'Tap a country, tap again to change', '0:11', '', flagThumb);
+      vals.chipBL = pick; vals.chipBLc = 'var(--a1)'; vals.btn = lockBtn(true);
+      vals.tap = e => { const r = e.currentTarget.getBoundingClientRect(), z = r.width / W, p = proj.invert([(e.clientX - r.left) / z, (e.clientY - r.top) / z]); if (!p) return; const c = geo.countries.find(c2 => d3.geoContains(c2, p)); if (c) this.setState({ pick: c.properties.name }); };
+    }
+    if (k === 'flagReveal') {
+      const right = C('Colombia'), picks = { Colombia: [0, 2, 5, 8], Venezuela: [1, 4], Ecuador: [3, 6], Peru: [7] };
+      vals.fills = [{ d: path(right), fill: 'color-mix(in srgb, var(--hit) 30%, transparent)', stroke: 'var(--hit)', sw: 3, dash: '' }].concat(['Venezuela', 'Ecuador', 'Peru'].map(n => ({ d: path(C(n)), fill: 'color-mix(in srgb, var(--a1) 22%, transparent)', stroke: 'color-mix(in srgb, var(--a1) 70%, transparent)', sw: 1.5, dash: '5 4' })));
+      vals.stacks = Object.entries(picks).map(([n, ids]) => { const [x, y] = P(d3.geoCentroid(C(n))); return { x, y, s: 30, f: 13, faces: ids.map(i => PL[i]) }; });
+      vals.flagCard = { x: 48, y: 170, w: 180, h: 120, r: 12, ring: 3 };
+      vals.head = 'Colombia'; vals.headF = 34; vals.chip = 'Round 6 · Flags'; vals.chipRight = 'Next door still scores';
+      vals.headSub = 'was the answer';
+      const who = [[0, 'Colombia'], [2, 'Colombia'], [5, 'Colombia'], [8, 'Colombia'], [1, 'Venezuela'], [4, 'Venezuela'], [3, 'Ecuador'], [6, 'Ecuador'], [7, 'Peru']];
+      vals.ranks = who.map(([i, n], j) => { const right = n === 'Colombia'; return { n: String(j + 1), av: PL[i].av, c: PL[i].c, name: PL[i].n, sub: n + (right ? ' · right' : ' · next door'), pts: right ? '+1,000' : '+700', pc: right ? 'var(--hit)' : 'var(--muted)', bg: right ? 'color-mix(in srgb, var(--hit) 14%, transparent)' : 'var(--surface)' }; });
+      vals.foot = 'Right: 1,000 · a neighbour: 700 · two countries away: 500 · further: less';
+    }
+    // outline variant
+    if (k === 'outlineTv') {
+      vals.chip = 'Round 7 · Shapes'; vals.chipRight = '0:12'; vals.head = 'Which country is this?'; vals.headSub = 'The shape only. Tap it on the map on your phone.';
+      const it = C('Italy'), op = d3.geoMercator().fitExtent([[120, 220], [600, 720]], it); vals.outline = d3.geoPath(op)(it);
+      vals.foot = 'Same game as the flag, with the country’s shape as the clue';
+    }
+
+    // ---------- 2 COMPASS: direction & distance ----------
+    const AMS = [4.9, 52.37], IST = [28.98, 41.01];
+    if (k === 'compassTv') {
+      vals.chip = 'Round 3 · Compass'; vals.chipRight = '0:20'; vals.head = 'From Amsterdam, which way is Istanbul, and how far?'; vals.headF = 40;
+      vals.headSub = 'Drag an arrow from Amsterdam on your phone. Its tip is your guess.';
+      const [x, y] = P(AMS); vals.dots = [{ x, y, s: 22, m: -11, c: 'var(--hit)', fg: 'var(--hit-ink)', f: 11, t: '' }]; vals.tags = [tag(x + 18, y - 17, 'Amsterdam')];
+      vals.rings = [500, 1000, 2000].map(r => { const p2 = P(d3.geoDestination ? AMS : AMS); return null; }).filter(Boolean);
+      vals.strokes = [500, 1000, 2000].map(r => ({ d: path(d3.geoCircle().center(AMS).radius(r / 111.2)()), c: 'color-mix(in srgb, var(--line) 25%, transparent)', w: 1.5, op: 1, dash: '4 6' }));
+      vals.foot = '8 of 9 have an arrow';
+    }
+    if (k === 'compassPhone') {
+      const tip = [31.2, 44.2], d = km(AMS, tip), b = bearing(AMS, tip);
+      const [x, y] = P(AMS); vals.dots = [{ x, y, s: 18, m: -9, c: 'var(--hit)', fg: 'var(--hit-ink)', f: 10, t: '' }]; vals.tags = [tag(x - 6, y - 44, 'Amsterdam', '', { h: 30, f: 13, pad: 11, tr: '-50% 0' })];
+      vals.strokes = [500, 1000, 2000].map(r => ({ d: path(d3.geoCircle().center(AMS).radius(r / 111.2)()), c: 'color-mix(in srgb, var(--line) 22%, transparent)', w: 1.2, op: 1, dash: '3 6' })).concat([line(AMS, tip, '#F59E0B', 4)]);
+      vals.heads = [head(AMS, tip, '#F59E0B')];
+      const [tx, ty] = P(tip); vals.dots.push({ x: tx, y: ty, s: 34, m: -17, c: 'rgb(245 158 11 / .25)', fg: '#fff', f: 10, t: '' });
+      vals.q = phoneQ('Istanbul from Amsterdam', 'Drag from Amsterdam: the tip is your guess', '0:12', '🧭');
+      vals.readout = { km: fmt(d) + ' km', dir: dirWord(b), rot: b.toFixed(0) };
+      vals.btn = lockBtn(true);
+    }
+    if (k === 'compassReveal') {
+      vals.chip = 'Round 3 · Compass'; vals.chipRight = 'Points halve every 500 km'; vals.head = 'Istanbul'; vals.headF = 34; vals.headSub = '2,210 km southeast of Amsterdam';
+      const tips = [[27.5, 41.6], [31.2, 44.2], [24.0, 38.5], [33.0, 39.5], [20.5, 44.8], [36.0, 41.0], [14.5, 41.9], [41.0, 44.0], [19.0, 47.5]];
+      const rows = PL.map((p, i) => Object.assign({}, p, { tip: tips[i], d: km(tips[i], IST) })).sort((a, b) => a.d - b.d);
+      vals.strokes = rows.map(r => line(AMS, r.tip, r.c, 2.5, .8)).concat([line(AMS, IST, 'var(--hit)', 5, 1)]);
+      vals.heads = rows.map(r => head(AMS, r.tip, r.c)).concat([head(AMS, IST, 'var(--hit)')]);
+      const [ax, ay] = P(AMS), [ix, iy] = P(IST); vals.dots = [{ x: ax, y: ay, s: 18, m: -9, c: 'var(--hit)', fg: 'var(--hit-ink)', f: 10, t: '' }];
+      vals.tags = [tag(ax - 120, ay - 16, 'Amsterdam'), tag(ix + 14, iy + 8, 'Istanbul', '', { bg: 'var(--hit)', fg: 'var(--hit-ink)' })];
+      vals.ranks = rank(rows, r => fmt(r.d) + ' km from Istanbul', r => halve(r.d, 500));
+      vals.foot = 'The tip counts: direction and distance in one';
+    }
+
+    // ---------- 3 NEIGHBOURS RUSH ----------
+    const NB = ['Netherlands', 'Belgium', 'Luxembourg', 'France', 'Switzerland', 'Austria', 'Czechia', 'Poland', 'Denmark'];
+    if (k === 'neighPhone') {
+      const got = ['Netherlands', 'Belgium', 'France', 'Poland', 'Austria'], wrong = ['Hungary'];
+      vals.fills = [{ d: path(C('Germany')), fill: 'color-mix(in srgb, var(--hit) 35%, transparent)', stroke: 'var(--hit)', sw: 2.5, dash: '' }].concat(got.map(n => ({ d: path(C(n)), fill: 'rgb(34 197 94 / .45)', stroke: '#22C55E', sw: 1.5, dash: '' })), wrong.map(n => ({ d: path(C(n)), fill: 'rgb(239 68 68 / .4)', stroke: '#EF4444', sw: 1.5, dash: '' })));
+      vals.q = phoneQ('Tap every neighbour of Germany', '5 of 9 found · a wrong tap costs 2 seconds', '0:18', '🇩🇪'.length ? '' : '', 'linear-gradient(180deg,#000 0 33%,#DD0000 33% 66%,#FFCE00 66%)');
+      vals.found = got.map(n => ({ name: n, bg: 'rgb(34 197 94 / .18)', fg: '#4ADE80', icon: I.check })).concat(wrong.map(n => ({ name: n, bg: 'rgb(239 68 68 / .18)', fg: '#F87171', icon: I.x })));
+      vals.btn = { bg: 'color-mix(in srgb, var(--line) 10%, transparent)', fg: 'var(--text)', icon: I.check, label: 'I’m done' };
+    }
+    if (k === 'neighReveal') {
+      vals.chip = 'Round 8 · Neighbours'; vals.chipRight = '9 countries'; vals.head = 'Germany’s neighbours'; vals.headF = 34; vals.headSub = 'one point for each, fastest first on a tie';
+      vals.fills = [{ d: path(C('Germany')), fill: 'color-mix(in srgb, var(--hit) 35%, transparent)', stroke: 'var(--hit)', sw: 3, dash: '' }].concat(NB.map(n => ({ d: path(C(n)), fill: 'rgb(34 197 94 / .3)', stroke: '#22C55E', sw: 1.5, dash: '' })));
+      const counts = { Netherlands: 9, Belgium: 8, Luxembourg: 3, France: 9, Switzerland: 7, Austria: 8, Czechia: 6, Poland: 9, Denmark: 5 };
+      vals.tags = NB.map(n => { const [x, y] = P(d3.geoCentroid(C(n))); return tag(x, y, n, counts[n] + '/9', { h: 28, f: 13, pad: 10, tr: '-50% -50%' }); });
+      const sc = [9, 8, 8, 7, 7, 6, 5, 4, 3];
+      vals.ranks = PL.map((p, i) => ({ n: String(i + 1), av: p.av, c: p.c, name: p.n, sub: sc[i] + ' of 9' + (i === 2 ? ' · 1 wrong' : ''), pts: '+' + sc[i] * 100, pc: i < 3 ? 'var(--hit)' : 'var(--muted)', bg: i === 0 ? 'color-mix(in srgb, var(--hit) 14%, transparent)' : 'var(--surface)' }));
+      vals.foot = 'Luxembourg was the one most people missed';
+    }
+
+    // ---------- 4 HOT & COLD ----------
+    const NBO = [36.82, -1.29];
+    const taps = [[-3.7, 40.4], [31.2, 30.0], [38.7, 9.0], [37.6, -2.6]];
+    if (k === 'hotPhone') {
+      const col = d => d > 5000 ? '#60A5FA' : d > 2500 ? '#A5B4FC' : d > 800 ? '#FDBA74' : '#F87171';
+      const word = (d, prev) => d < 300 ? 'Hot!' : prev && d < prev ? 'Warmer' : 'Cold';
+      let prev = null;
+      const hs = taps.map((t, i) => { const d = km(t, NBO), w = word(d, prev); prev = d; return { t, d, c: col(d), w, n: String(i + 1) }; });
+      vals.dots = hs.map(h => { const [x, y] = P(h.t); return { x, y, s: 26, m: -13, c: h.c, fg: 'var(--a-ink)', f: 12, t: h.n }; });
+      vals.strokes = hs.map(h => ({ d: path(d3.geoCircle().center(h.t).radius(h.d / 111.2)()), c: h.c, w: 1.5, op: .45, dash: '4 5' }));
+      vals.heat = hs.map(h => ({ n: h.n, word: h.w, km: fmt(h.d) + ' km', c: h.c }));
+      vals.q = phoneQ('Find the hidden city', 'Every tap says warmer or colder', '0:31', '🔥');
+      vals.btn = { bg: 'color-mix(in srgb, var(--line) 10%, transparent)', fg: 'var(--text)', icon: I.hand, label: 'Tap the map to try' };
+    }
+    if (k === 'hotTv') {
+      vals.chip = 'Round 9 · Hot & cold'; vals.chipRight = '0:31'; vals.head = 'Find the hidden city'; vals.headF = 34; vals.headSub = 'Fewest taps to get within 300 km wins';
+      const tries = [3, 4, 4, 5, 6, 6, 7, 8, 0];
+      vals.ranks = PL.map((p, i) => ({ n: String(i + 1), av: p.av, c: p.c, name: p.n, sub: tries[i] ? (i < 3 ? 'Found it in ' + tries[i] + ' taps' : tries[i] + ' taps · ' + ['warm', 'warmer', 'cold', 'warm', 'cold', 'cold'][i - 3]) : 'No taps yet', pts: i < 3 ? 'Found' : '', pc: '#4ADE80', bg: i < 3 ? 'rgb(34 197 94 / .12)' : 'var(--surface)' }));
+      vals.dots = PL.slice(0, 8).map((p, i) => { const t = [[-3, 40], [30, 30], [38, 9], [15, 10], [45, 20], [20, -10], [0, 15], [50, 0]][i]; const [x, y] = P(t); return { x, y, s: 26, m: -13, c: p.c, fg: '#fff', f: 12, t: p.av }; });
+      vals.foot = 'The shared screen shows everyone’s last tap, never the warm words';
+    }
+
+    // ---------- 5 PAINT THE AREA ----------
+    const SAH = [[-17, 21], [-13, 27.5], [-6, 30.5], [2, 32.5], [10, 31.5], [20, 30.5], [30, 31], [33, 26], [33, 20], [30, 16], [22, 15.5], [15, 15.5], [10, 16.5], [2, 16], [-5, 16.5], [-12, 17], [-17, 19], [-17, 21]];
+    const sahara = { type: 'Polygon', coordinates: [SAH.slice().reverse()] };
+    const fixA = g => d3.geoArea(g) > 2 * Math.PI ? { type: 'Polygon', coordinates: g.coordinates.map(r => r.slice().reverse()) } : g;
+    const brush = [[-10, 24], [-4, 27], [4, 28], [12, 26], [20, 25], [26, 23], [24, 19], [14, 20], [4, 21], [-4, 21], [-10, 22], [-6, 25], [4, 24.5], [14, 23], [22, 22]];
+    if (k === 'paintPhone') {
+      vals.strokes = [{ d: path({ type: 'LineString', coordinates: brush }), c: 'rgb(245 158 11 / .55)', w: 34, op: 1, dash: '' }];
+      vals.q = phoneQ('Paint the Sahara', 'Cover it all, and as little else as you can', '0:16', '🖌️');
+      vals.tools = [{ label: 'Small brush', size: 10, bg: 'color-mix(in srgb, var(--chip) 88%, transparent)', fg: 'var(--text)' }, { label: 'Big brush', size: 20, bg: 'var(--a1)', fg: 'var(--a-ink)' }, { label: 'Rubber', icon: I.eraser, bg: 'color-mix(in srgb, var(--chip) 88%, transparent)', fg: 'var(--text)' }, { label: 'Undo', icon: I.undo, bg: 'color-mix(in srgb, var(--chip) 88%, transparent)', fg: 'var(--text)' }].map(t => Object.assign({ size: 0, icon: '' }, t));
+      vals.hint = 'One finger paints, two fingers move the map';
+      vals.btn = lockBtn(true);
+    }
+    if (k === 'paintReveal') {
+      vals.chip = 'Round 10 · Paint it'; vals.chipRight = 'Score = how much you got right'; vals.head = 'The Sahara'; vals.headF = 34; vals.headSub = 'Gold is the real desert';
+      vals.strokes = [{ d: path({ type: 'LineString', coordinates: brush }), c: 'rgb(245 158 11 / .5)', w: 46, op: 1, dash: '' }];
+      vals.fills = [{ d: path(fixA(sahara)), fill: 'color-mix(in srgb, var(--hit) 12%, transparent)', stroke: 'var(--hit)', sw: 3, dash: '' }];
+      const sc = [82, 77, 71, 66, 58, 51, 44, 37, 20];
+      vals.ranks = PL.map((p, i) => ({ n: String(i + 1), av: p.av, c: p.c, name: p.n, sub: sc[i] + '% right' + (i === 1 ? ' · this one' : ''), pts: '+' + sc[i] * 10, pc: i < 3 ? 'var(--hit)' : 'var(--muted)', bg: i === 1 ? 'rgb(245 158 11 / .18)' : i === 0 ? 'color-mix(in srgb, var(--hit) 14%, transparent)' : 'var(--surface)' }));
+      vals.foot = 'Showing Mila’s painting · the host flips through them';
+    }
+
+    // ---------- 6 TEAM TERRITORY ----------
+    if (k === 'territoryTv') {
+      vals.chip = 'Between rounds · Territory'; vals.chipRight = 'Round 4 of 10';
+      const T1 = ['France', 'Spain', 'Portugal', 'Belgium', 'Switzerland', 'Italy'], T2 = ['Germany', 'Netherlands', 'Denmark', 'Poland', 'Czechia', 'Austria', 'Slovakia'], T3 = ['Sweden', 'Norway', 'Finland', 'Estonia', 'Latvia'];
+      const team = (ns, c) => ns.map(n => ({ d: path(C(n)), fill: c + '99', stroke: c, sw: 1.5, dash: '' }));
+      vals.fills = team(T1, '#3B82F6').concat(team(T2, '#EF4444'), team(T3, '#22C55E'), [{ d: path(C('Hungary')), fill: 'color-mix(in srgb, var(--hit) 25%, transparent)', stroke: 'var(--hit)', sw: 3, dash: '6 4' }]);
+      const [hx, hy] = P(d3.geoCentroid(C('Hungary'))); vals.tags = [tag(hx, hy - 40, 'Red picks Hungary', '', { bg: 'var(--hit)', fg: 'var(--hit-ink)', tr: '-50% 0' })];
+      vals.head = 'Team Red won the round'; vals.headF = 34; vals.headSub = 'They pick a country next to theirs. A free one is theirs at once.';
+      vals.ranks = [['Team Red', '#EF4444', '7 countries', 7], ['Team Blue', '#3B82F6', '6 countries', 6], ['Team Green', '#22C55E', '5 countries', 5]].map(([name, c, sub, n], i) => ({ n: String(i + 1), av: name[5], c, name, sub, pts: String(n), pc: c, bg: 'var(--surface)' }));
+      vals.foot = 'Most land after 10 rounds wins';
+    }
+    // ---------- MAP VISIBILITY: full, coast only, fog of war, blind ----------
+    if (/^vis/.test(k)) {
+      const tapsV = [[2.3, 48.9], [-3.7, 40.4], [13.4, 52.5]], my = [-9.14, 38.72];
+      vals.q = phoneQ('Where was this photo taken?', 'Drop your pin', '0:17', '🚋', 'linear-gradient(180deg,#FFE3A3,#E9B44C)');
+      vals.pins = [pinAt(PL[1], my, 40)]; vals.btn = lockBtn(true); vals.chipBL = 'Pin dropped'; vals.chipBLc = 'var(--a1)';
+      const modes = { visFull: ['Full map', I.globe], visCoast: ['Coastlines only', I.waves], visFog: ['Fog of war', I.cloud], visBlind: ['Blind', I.eyeOff] };
+      vals.mode = { label: modes[k][0], icon: modes[k][1] };
+      if (k === 'visCoast') { vals.bordD = ''; vals.openD = ''; }
+      if (k === 'visFog') {
+        const holes = tapsV.concat([my]).map(p => { const [x, y] = P(p); return { x, y, r: Math.round((Number(this.props.fogkm) || 700) / 6371 * s) }; });
+        vals.fog = { holes, blur: Math.max(3, Math.min(14, (Number(this.props.fogkm) || 700) / 50)), op: .96, clouds: [[60, 200, 140, 90], [300, 300, 160, 110], [120, 520, 170, 100], [320, 620, 150, 90], [200, 380, 120, 80], [40, 700, 140, 80]].map(([x, y, rx, ry]) => ({ x, y, rx, ry })) };
+        vals.dots = tapsV.map((p, i) => { const [x, y] = P(p); return { x, y, s: 10, m: -5, c: 'color-mix(in srgb, var(--a1) 90%, transparent)', fg: '#fff', f: 8, t: '' }; });
+        vals.hint = 'Each tap clears the fog around it';
+      }
+      if (k === 'visBlind') { vals.landD = ''; vals.bordD = ''; vals.openD = ''; vals.gratD = path(d3.geoGraticule().step([15, 15])()); vals.compass = { x: 310, y: 640 }; vals.hint = 'No map: only the grid. Equator and 0° are brighter';
+        vals.strokes = [{ d: path({ type: 'LineString', coordinates: d3.range(-180, 181, 5).map(x => [x, 0]) }), c: 'rgb(255 255 255 / .35)', w: 1.5, op: 1, dash: '' }, { d: path({ type: 'LineString', coordinates: d3.range(-80, 81, 5).map(y => [0, y]) }), c: 'rgb(255 255 255 / .35)', w: 1.5, op: 1, dash: '' }]; }
+    }
+    // ---------- PLACE + NUMBER: where is it, and how many? ----------
+    const KY = [135.77, 35.01];
+    if (k === 'comboPhone') {
+      vals.q = phoneQ('Kyoto', 'Step 2 of 2 · your pin is locked in', '0:14', '⛩️', 'linear-gradient(180deg,#F9D9C4,#E9A178)');
+      vals.pins = [pinAt(PL[1], [135.2, 34.7], 36)];
+      const lg = v => (Math.log10(v) - 4) / 4 * 100;
+      vals.num = { x: 12, y: 380, w: 366, pad: 18, gap: 10, step: '2 of 2', kicker: 'Real data · Wikidata', q: 'How many people live in Kyoto?', qf: 22, big: '1.2 million', lineH: 70, trackY: 22, tickY: 40, fill: lg(1200000).toFixed(1),
+        ticks: [[1e4, '10k'], [1e5, '100k'], [1e6, '1M'], [1e7, '10M'], [1e8, '100M']].map(([v, t]) => ({ x: lg(v).toFixed(1), t })),
+        marks: [{ x: lg(1200000).toFixed(1), y: 25, s: 30, c: 'var(--a1)', fg: 'var(--a-ink)', t: '', ring: 3 }], labels: [], src: 'The slider jumps ×10 per step: you only need the right size.' };
+      vals.btn = lockBtn(true);
+    }
+    if (k === 'comboReveal') {
+      vals.chip = 'Round 2 · Where & how many'; vals.chipRight = 'Map + number = your points'; vals.head = 'Kyoto · 1.46 million people'; vals.headF = 34; vals.headSub = 'Map: points halve every 500 km · Number: points halve every time you are 2× off';
+      const tKy = P(KY); vals.dots = [{ x: tKy[0], y: tKy[1], s: 26, m: -13, c: 'var(--hit)', fg: 'var(--hit-ink)', f: 12, t: '★' }];
+      const G = [[0, [135.5, 34.9], 1500000], [1, [135.2, 34.7], 1200000], [2, [139.7, 35.7], 3000000], [3, [135.8, 35.0], 600000], [5, [132.5, 34.4], 900000], [6, [130.4, 33.6], 5000000]];
+      vals.pins = G.map(([i, p]) => pinAt(PL[i], p, 30));
+      vals.strokes = G.map(([i, p]) => line(p, KY, PL[i].c, 2.5, .9));
+      const lg = v => (Math.log10(v) - 4) / 4 * 100;
+      vals.num = { x: 700, y: 520, w: 680, pad: 22, gap: 8, step: 'Number', kicker: 'How many people live in Kyoto?', q: '', qf: 1, big: '', lineH: 96, trackY: 44, tickY: 62, fill: '',
+        ticks: [[1e4, '10k'], [1e5, '100k'], [1e6, '1M'], [1e7, '10M'], [1e8, '100M']].map(([v, t]) => ({ x: lg(v).toFixed(1), t })),
+        marks: G.map(([i, , v], j) => ({ x: lg(v).toFixed(1), y: 47 + (j % 2 ? 12 : -12), s: 26, c: PL[i].c, fg: '#fff', t: PL[i].av, ring: 0 })),
+        labels: [{ x: lg(1460000).toFixed(1), y: 0, t: '1.46M', bg: 'var(--hit)', fg: 'var(--hit-ink)' }], src: 'Source: Wikidata, population of Kyoto (city), 2020 census' };
+      vals.strokes.push({ d: '', c: '#fff', w: 0, op: 0, dash: '' });
+      const rows = [['Eva', '#0EA5E9', '72 km · said 1.5M', '+930 +970'], ['Mila', '#F59E0B', '66 km · said 1.2M', '+910 +870'], ['Noor', '#EC4899', '3 km · said 600k', '+996 +550'], ['Daan', '#8B5CF6', '330 km · said 900k', '+630 +700'], ['Joris', '#22C55E', '370 km · said 3M', '+600 +500'], ['Sam', '#3B82F6', '560 km · said 5M', '+460 +310']];
+      vals.ranks = rows.map(([n, c, sub, pp], i) => { const [a, b] = pp.split(' ').map(x => Number(x.replace('+', ''))); return { n: String(i + 1), av: n[0], c, name: n, sub, pts: '+' + fmt(a + b), pc: i < 3 ? 'var(--hit)' : 'var(--muted)', bg: i === 0 ? 'color-mix(in srgb, var(--hit) 14%, transparent)' : 'var(--surface)' }; });
+      vals.foot = 'Two parts, one round: the pin first, then the number';
+    }
+    // ---------- TERRITORY, more screens ----------
+    if (/^terr/.test(k)) {
+      const RED = ['Germany', 'Netherlands', 'Denmark', 'Poland', 'Czechia', 'Austria', 'Slovakia'], BLUE = ['France', 'Spain', 'Portugal', 'Belgium', 'Switzerland', 'Italy'], GREEN = ['Sweden', 'Norway', 'Finland', 'Estonia', 'Latvia'];
+      const team = (ns, c, a) => ns.map(n => ({ d: path(C(n)), fill: c + (a || '99'), stroke: c, sw: 1.5, dash: '' }));
+      if (k === 'terrPick') {
+        const can = ['Hungary', 'Lithuania', 'Slovenia', 'Luxembourg', 'Switzerland'];
+        vals.fills = team(RED, '#EF4444').concat(team(BLUE, '#3B82F6', '55'), team(GREEN, '#22C55E', '55'), can.map(n => ({ d: path(C(n)), fill: n === 'Hungary' ? 'color-mix(in srgb, var(--hit) 45%, transparent)' : 'color-mix(in srgb, var(--hit) 12%, transparent)', stroke: 'var(--hit)', sw: n === 'Hungary' ? 3 : 1.5, dash: n === 'Hungary' ? '' : '5 4' })));
+        vals.q = phoneQ('Your team’s move', 'You won the round. Pick a country next to yours', '0:15', '', 'linear-gradient(135deg,#EF4444,#B91C1C)');
+        vals.hint = 'Gold: you can take it';
+        vals.chipBL = 'Hungary · free country'; vals.chipBLc = 'var(--hit)';
+        vals.btn = { bg: 'var(--hit)', fg: 'var(--hit-ink)', icon: I.flag, label: 'Take Hungary' };
+      }
+      if (k === 'terrBattleTv') {
+        vals.fills = team(RED, '#EF4444').concat(team(BLUE, '#3B82F6'), team(GREEN, '#22C55E'), [{ d: path(C('Switzerland')), fill: 'rgb(59 130 246 / .6)', stroke: 'var(--hit)', sw: 4, dash: '8 5' }]);
+        const [x, y] = P(d3.geoCentroid(C('Switzerland')));
+        vals.tags = [tag(x, y - 52, 'Battle for Switzerland', '', { bg: 'var(--hit)', fg: 'var(--hit-ink)', tr: '-50% 0', h: 40, f: 17, pad: 16 })];
+        vals.chip = 'Territory · battle'; vals.chipRight = 'Round 6 of 10'; vals.head = 'Team Red attacks Team Blue'; vals.headF = 34; vals.headSub = 'Everyone plays the next question as normal. Then Red’s points in that question are added up against Blue’s: more points wins Switzerland';
+        vals.ranks = [['Team Red', '#EF4444', 'attacks · 7 countries', ''], ['Team Blue', '#3B82F6', 'defends · 6 countries', ''], ['Team Green', '#22C55E', 'plays for points only', '']].map(([name, c, sub], i) => ({ n: i < 2 ? '⚔' : '·', av: name[5], c, name, sub, pts: '', pc: c, bg: i < 2 ? 'var(--surface)' : 'color-mix(in srgb, var(--panel) 50%, transparent)' }));
+        vals.foot = 'A tie goes to the defender';
+      }
+      if (k === 'terrResultTv') {
+        vals.fills = team(RED, '#EF4444').concat(team(BLUE, '#3B82F6'), [{ d: path(C('Switzerland')), fill: 'rgb(239 68 68 / .75)', stroke: 'var(--hit)', sw: 4, dash: '' }]);
+        const [x, y] = P(d3.geoCentroid(C('Switzerland')));
+        vals.tags = [tag(x, y - 52, 'Switzerland is now Red', '', { bg: '#EF4444', fg: '#fff', tr: '-50% 0', h: 40, f: 17, pad: 16 })];
+        vals.chip = 'Territory · battle result'; vals.chipRight = 'Round 7 of 10'; vals.head = 'Team Red takes Switzerland'; vals.headF = 34; vals.headSub = 'Points in the last question, all players of each team added up';
+        vals.ranks = [['Team Red', '#EF4444', 'Mila 900 · Eva 820 · Tom 590', '2,310'], ['Team Blue', '#3B82F6', 'Noor 1,000 · Sam 980 · Lisa 0', '1,980']].map(([name, c, sub, pts], i) => ({ n: i ? '' : '★', av: name[5], c, name, sub, pts, pc: c, bg: i ? 'var(--surface)' : 'rgb(239 68 68 / .18)' }));
+        vals.foot = 'Had Blue scored more, Switzerland would have stayed Blue and Red’s move was lost';
+      }
+      if (k === 'terrEndTv') {
+        const R2 = RED.concat(['Hungary', 'Switzerland', 'Slovenia', 'Lithuania']);
+        const B2 = BLUE.filter(n => n !== 'Switzerland').concat(['Luxembourg', 'Croatia']);
+        vals.fills = team(R2, '#EF4444').concat(team(B2, '#3B82F6'), team(GREEN, '#22C55E'));
+        vals.chip = 'Territory · the end'; vals.chipRight = 'After 10 rounds';
+        vals.head = 'Team Red wins the map'; vals.headF = 40; vals.headSub = '11 countries · 100 points per country goes to every player in the team';
+        vals.ranks = [['Team Red', '#EF4444', '11 countries · +1,100', '1st'], ['Team Blue', '#3B82F6', '7 countries · +700', '2nd'], ['Team Green', '#22C55E', '5 countries · +500, Nordic bonus +300', '3rd']].map(([name, c, sub, pl], i) => ({ n: String(i + 1), av: name[5], c, name, sub, pts: pl, pc: c, bg: i === 0 ? 'rgb(239 68 68 / .18)' : 'var(--surface)' }));
+        vals.foot = 'Owning a whole region (all of the Nordics) gives a bonus';
+      }
+    }
+    // ---------- STREET VIEW ROUND ----------
+    if (/^sv/.test(k)) {
+      const dirs = h => ['W', 'NW', 'N', 'NE', 'E'].map((t, i) => ({ t, c: i === 2 ? 'var(--text)' : 'color-mix(in srgb, var(--text) 55%, transparent)' }));
+      const arrows = big => big ? [{ x: 50, y: 88, s: 64, rot: 0 }, { x: 50, y: 97, s: 54, rot: 180 }] : [{ x: 50, y: 72, s: 50, rot: 0 }];
+      vals.landD = vals.landD;
+      if (k === 'svTv' || k === 'svHostTv') {
+        vals.landD = ''; vals.bordD = ''; vals.openD = ''; vals.seaD = ''; vals.gratD = ''; vals.glow = { x: 0, y: 0, r: 0, op: 0 };
+        vals.pano = { x: 0, y: 0, w: 1440, h: 810, r: 0, vb: '420 0 1600 900', arrows: k === 'svHostTv' ? arrows(true) : [], dirs: dirs(), cy: 96, cg: 22, ch: 34, cf: 14, cb: 12 };
+        vals.chip = 'Round 5 · Street view'; vals.chipRight = '0:42';
+        vals.foot = k === 'svHostTv' ? 'Only the host looks around: drag on the host’s phone or screen, tap ▲ to walk' : '6 of 9 locked in · everyone looks around on their own phone';
+      }
+      if (k === 'svLook') {
+        vals.landD = ''; vals.bordD = ''; vals.openD = ''; vals.seaD = ''; vals.gratD = ''; vals.glow = { x: 0, y: 0, r: 0, op: 0 };
+        vals.pano = { x: 0, y: 0, w: 390, h: 844, r: 0, vb: '880 0 700 900', arrows: arrows(false), dirs: dirs(), cy: 136, cg: 12, ch: 28, cf: 11, cb: 154 };
+        vals.q = phoneQ('Where are you?', 'Look around, then drop your pin on the map', '0:38', '🧭');
+        vals.svTabs = [['Look around', I.eye, true], ['Map', I.map, false]].map(([label, icon, on]) => ({ label, icon, bg: on ? 'var(--a1)' : 'transparent', fg: on ? 'var(--edge)' : 'var(--text)' }));
+        vals.hint = ''; vals.chipBL = 'Drag to look · ▲ walks'; vals.chipBLc = 'var(--a1)';
+        vals.btn = { bg: 'color-mix(in srgb, var(--chip) 92%, transparent)', fg: 'var(--text)', icon: I.map, label: 'Go to the map' };
+      }
+      if (k === 'svMap') {
+        vals.q = phoneQ('Where are you?', 'Look around, then drop your pin on the map', '0:21', '🧭');
+        vals.svTabs = [['Look around', I.eye, false], ['Map', I.map, true]].map(([label, icon, on]) => ({ label, icon, bg: on ? 'var(--a1)' : 'transparent', fg: on ? 'var(--edge)' : 'var(--text)' }));
+        vals.pins = [pinAt(PL[1], [-8.6, 41.15], 40)]; vals.chipBL = 'Portugal'; vals.chipBLc = 'var(--a1)'; vals.btn = lockBtn(true);
+        vals.pano = { x: 232, y: 560, w: 146, h: 96, r: 12, vb: '880 300 700 460', arrows: [], dirs: [], cy: -99, cg: 0, ch: 0, cf: 1, cb: -99 };
+      }
+    }
+    if (k === 'fogReveal') {
+      const NZ2 = [168.66, -45.03];
+      vals.chip = 'Round 4 · Where in the world?'; vals.chipRight = 'Fog of war'; vals.head = 'The fog lifts…'; vals.headF = 34; vals.headSub = 'from the answer outward: the closest pins appear first';
+      const [fx, fy] = P(NZ2);
+      vals.fog = { holes: [{ x: fx, y: fy, r: 250 }], blur: 30, op: .97, clouds: [[200, 250, 260, 150], [900, 250, 240, 140], [300, 650, 280, 140], [850, 650, 260, 150], [560, 120, 300, 110], [1000, 460, 200, 160]].map(([x, y, rx, ry]) => ({ x, y, rx, ry })) };
+      vals.pins = [[0, [172.64, -43.53]], [1, [174.78, -41.29]], [2, [147.33, -42.88]]].map(([i, p]) => pinAt(PL[i], p, 30));
+      const [tx, ty] = P(NZ2); vals.dots = [{ x: tx, y: ty, s: 32, m: -16, c: 'var(--hit)', fg: 'var(--hit-ink)', f: 14, t: '★' }];
+      vals.ranks = [['Eva', '#0EA5E9', '358 km', '+848'], ['Mila', '#F59E0B', '647 km', '+741'], ['Joris', '#22C55E', '1,719 km', '+452'], ['…', '#3F3F46', 'still in the fog', '']].map(([n, c, sub, pts], i) => ({ n: String(i + 1), av: n[0], c, name: n, sub, pts, pc: 'var(--hit)', bg: i === 0 ? 'color-mix(in srgb, var(--hit) 14%, transparent)' : 'var(--surface)' }));
+      vals.foot = 'The fog burns away from the answer; pins pop in as it reaches them';
+    }
+    // ---------- PAGE 48: WHEN THINGS GO DIFFERENTLY ----------
+    const LIS = [-9.14, 38.72], mutedBtn = (icon, label) => ({ bg: 'color-mix(in srgb, var(--line) 10%, transparent)', fg: 'color-mix(in srgb, var(--text) 60%, transparent)', icon, label });
+    const row = (o) => Object.assign({ n: '', av: '', c: '#3F3F46', name: '', sub: '', right: '', fg: 'var(--text)', bg: 'color-mix(in srgb, var(--line) 6%, transparent)', bd: 'transparent' }, o);
+    const star = p => { const [x, y] = P(p); return { x, y, s: tv ? 32 : 28, m: tv ? -16 : -14, c: 'var(--hit)', fg: 'var(--hit-ink)', f: 14, t: '★' }; };
+    const AMBER = '#F59E0B', NOPIN = { c: '#52525B', pc: 'var(--muted)', bg: 'color-mix(in srgb, var(--panel) 60%, transparent)' };
+    const clue = (t, s2, c) => phoneQ(t || 'Where was this photo taken?', s2 || 'Drop your pin', c || '0:17', '🚋', 'linear-gradient(180deg,#FDE68A,#F2C14E)');
+    if (k === 'lastSec') { vals.q = clue('', 'No pin yet', '0:05'); vals.warn = { c: '#F87171', icon: I.clock, title: '5 seconds left', sub: 'Tap anywhere. A rough guess still scores.', act: '' }; vals.btn = mutedBtn(I.pin, 'Tap the map first'); }
+    if (k === 'missed') { vals.q = clue('Lisbon, Portugal', 'was the answer', '3 / 8'); vals.dots = [star(LIS)]; vals.pins = [pinAt(PL[0], [-8.6, 41.1], 26), pinAt(PL[2], [-3.7, 40.4], 26), pinAt(PL[3], [2.2, 41.4], 26)]; vals.btn = { label: '' };
+      vals.sheet = { b: 24, icon: I.clock, ibg: 'color-mix(in srgb, var(--line) 12%, transparent)', ifg: 'var(--muted)', title: 'No pin this time', sub: 'You get 0 points for this place.', rows: [row({ n: '7', av: 'M', c: AMBER, name: 'You', sub: '5 places still to come', right: '1,240', bd: AMBER })], note: 'Next time, a dropped pin counts even if you don’t press Lock in.' }; }
+    if (k === 'lateJoin') { vals.q = clue('', 'Place 5 of 8', '0:21'); vals.warn = { c: '#4ADE80', icon: I.check, title: 'You’re in, Lisa!', sub: 'Place 5 of 8 is being played. You can still drop a pin.', act: '' }; vals.btn = mutedBtn(I.pin, 'Tap the map first'); }
+    if (k === 'mapSimple') { vals.q = clue(); vals.warn = { c: AMBER, icon: I.map, title: 'Simple map for now', sub: 'Your pin works just the same.', act: '' }; vals.pins = [pinAt(PL[1], LIS, 40)]; vals.chipBL = 'Pin dropped'; vals.chipBLc = 'var(--a1)'; vals.btn = lockBtn(true); }
+    if (k === 'svFail') { vals.q = phoneQ('Where are you?', 'Look at the photo, then drop your pin', '0:33', '🧭'); vals.warn = { c: AMBER, icon: I.image, title: 'A photo this time', sub: 'Street view isn’t loading.', act: 'Try again' }; vals.pano = { x: 12, y: 150, w: 366, h: 226, r: 16, vb: '830 230 800 494', arrows: [], dirs: [], cy: -99, cg: 0, ch: 0, cf: 1, cb: -99 }; vals.btn = mutedBtn(I.pin, 'Tap the map first'); }
+    if (k === 'offline') { vals.q = clue('', 'Locked in on this phone', '0:09'); vals.pins = [pinAt(PL[1], LIS, 40)]; vals.btn = { label: '' };
+      vals.sheet = { b: 24, icon: I.wifi, ibg: 'rgb(245 158 11 / .18)', ifg: AMBER, title: 'No connection', sub: 'Your pin is kept on this phone and is sent as soon as you’re back.', rows: [], note: 'Locked in at 0:12. If the time runs out first, it still counts when it arrives before the answer is shown.' }; }
+    if (k === 'missReveal') { vals.chip = 'Round 4 · Where in the world?'; vals.chipRight = 'Place 5 of 8'; vals.head = 'Lisbon, Portugal'; vals.headF = 34; vals.headSub = 'was the answer'; vals.dots = [star(LIS)];
+      const g = [[0, [-8.6, 41.1]], [2, [-3.7, 40.4]], [3, [2.2, 41.4]], [1, [9.2, 45.5]], [6, [12.5, 41.9]], [5, [2.3, 48.9]]].map(([i, p]) => Object.assign({}, PL[i], { p, d: km(p, LIS) })).sort((a, b) => a.d - b.d);
+      vals.strokes = g.map(q => line(q.p, LIS, q.c, 3, .8)); vals.pins = g.map(q => pinAt(q, q.p, 32));
+      vals.ranks = rank(g, q => fmt(q.d) + ' km', q => halve(q.d, 1500)).concat([['Tom', 'no pin'], ['Ahmed', 'no pin'], ['Lisa', 'joined just now']].map(([n, sub]) => Object.assign({ n: '–', av: n[0], name: n, sub, pts: '0' }, NOPIN))); vals.foot = 'No pin: 0 points and no line on the map'; }
+    // big groups
+    const CITY = [['Lisbon', LIS, 6], ['Porto', [-8.6, 41.15], 4], ['Madrid', [-3.7, 40.4], 7], ['Barcelona', [2.2, 41.4], 3], ['Rome', [12.5, 41.9], 4], ['Athens', [23.7, 38], 3], ['Rio', [-43.2, -22.9], 5]];
+    const blob = (p, n, big) => { const [x, y] = P(p), s2 = Math.round((big ? 40 : 28) + Math.sqrt(n) * (big ? 11 : 7)); return { x, y, s: s2, m: -Math.round(s2 / 2), c: 'color-mix(in srgb, var(--a1) 88%, #fff)', fg: 'var(--a-ink)', f: Math.round(s2 * .4), t: String(n) }; };
+    if (k === 'bigReveal') { vals.chip = 'Round 4 · Where in the world?'; vals.chipRight = '32 players'; vals.head = 'Where everyone went'; vals.headF = 34; vals.headSub = 'pins close together become one circle with a number'; vals.dots = [[[-4, 40.3], 20], [[12.5, 41.9], 4], [[26, 37], 3], [[-43.2, -22.9], 5]].map(c => blob(c[0], c[1], true)); vals.foot = '1 · everyone  ·  next: the answer'; }
+    if (k === 'bigZoomReveal') { vals.chip = 'Round 4 · Where in the world?'; vals.chipRight = '32 players'; vals.head = 'Lisbon, Portugal'; vals.headF = 34; vals.headSub = 'was the answer · 17 of 32 within 510 km';
+      const near = [[0, -60, -40], [1, 0, -74], [2, 60, -40], [4, 66, 26], [6, 22, 70], [3, -66, 26]], [lx, ly] = P(LIS); vals.pins = near.map(([i, dx, dy]) => ({ x: lx + dx, y: ly + dy, s: 34, ml: -15, mt: -36, c: PL[i].c, av: PL[i].av, f: 14 })); vals.dots = [star(LIS), blob(CITY[1][1], 4, true), blob(CITY[2][1], 7, true), blob(CITY[3][1], 3, true)]; vals.tags = [['Porto', CITY[1]], ['Madrid', CITY[2]], ['Barcelona', CITY[3]]].map(([t, c]) => { const [x, y] = P(c[1]); return tag(x, t === 'Porto' ? y - 62 : y + 40, t, fmt(km(c[1], LIS)) + ' km', { tr: '-50% 0' }); });
+      const top = [[0, '2 km', '+999'], [1, '4 km', '+998'], [2, '9 km', '+996'], [4, '12 km', '+994'], [6, '15 km', '+993'], [3, '21 km', '+990'], [7, '274 km', '+881'], [8, '280 km', '+878']]; vals.ranks = top.map(([i, d, p], j) => ({ n: String(j + 1), av: PL[i].av, c: PL[i].c, name: PL[i].n, sub: d, pts: p, pc: j < 3 ? 'var(--hit)' : 'var(--muted)', bg: j === 0 ? 'color-mix(in srgb, var(--hit) 14%, transparent)' : 'var(--surface)' })); vals.more = 'and 24 more · on your phone'; vals.foot = 'The closest circle opens; the others stay circles'; }
+    if (k === 'bigPhone') { const me = [-3.7, 40.4]; vals.q = clue('Lisbon, Portugal', 'was the answer', '5 / 8'); vals.strokes = [line(me, LIS, AMBER, 4)]; vals.dots = [star(LIS), blob(CITY[1][1], 4), blob(CITY[3][1], 3)]; vals.pins = [pinAt(PL[1], me, 38)]; vals.btn = { label: '' };
+      vals.sheet = { b: 24, icon: '', title: '502 km off · +793', sub: '14th of 32 for this place', rows: [row({ n: '13', av: 'K', c: '#0D9488', name: 'Kim', sub: '498 km', right: '+794', fg: 'var(--muted)' }), row({ n: '14', av: 'M', c: AMBER, name: 'You', sub: '502 km', right: '+793', fg: 'var(--hit)', bd: AMBER }), row({ n: '15', av: 'B', c: '#7C3AED', name: 'Bas', sub: '503 km', right: '+792', fg: 'var(--muted)' })], note: '' }; }
+    // teams
+    const TM = [[4, [2.3, 48.9]], [0, [-8.6, 41.1]], [7, [-5.98, 37.4]]];
+    if (k === 'teamPhone') { vals.q = clue('', 'Team Red · 3 of 4 have a pin', '0:17'); vals.pins = TM.map(([i, p]) => Object.assign(pinAt(PL[i], p, 28), {})).concat([pinAt(PL[1], [-3.7, 40.4], 44)]); vals.tags = TM.map(([i, p]) => { const [x, y] = P(p); return tag(x, y + 6, PL[i].n, '', { h: 24, f: 12, pad: 9, tr: '-50% 0' }); });
+      vals.rings = [-1].map(() => { const [x, y] = P([-9.14, 38.72]); return { x, y, r: 30, fill: 'rgb(14 165 233 / .2)', c: '#0EA5E9' }; }); vals.hint = 'Hold the map to point at a spot'; vals.chipBL = 'Eva points here'; vals.chipBLc = '#0EA5E9'; vals.btn = lockBtn(true); }
+    if (k === 'teamReveal') { vals.chip = 'Round 4 · Where in the world?'; vals.chipRight = 'Teams · best pin counts'; vals.head = 'Lisbon, Portugal'; vals.headF = 34; vals.headSub = 'was the answer'; vals.dots = [star(LIS)];
+      const R1 = '#EF4444', B1 = '#3B82F6', G1 = '#22C55E', T = [[R1, 'E', [-8.6, 41.1], 1], [R1, 'M', [-3.7, 40.4]], [R1, 'T', [2.3, 48.9]], [B1, 'S', [2.2, 41.4], 1], [B1, 'N', [9.2, 45.5]], [B1, 'L', [4.4, 50.8]], [G1, 'D', [-1.5, 47.2], 1], [G1, 'J', [12.5, 41.9]], [G1, 'A', [16.4, 48.2]]];
+      vals.strokes = T.filter(t => t[3]).map(t => line(t[2], LIS, t[0], 4)); vals.pins = T.map(t => pinAt({ c: t[3] ? t[0] : t[0] + '66', av: t[1] }, t[2], t[3] ? 42 : 24));
+      vals.ranks = [['Team Red', R1, 'Eva · 274 km', '+881'], ['Team Blue', B1, 'Sam · 1,005 km', '+629'], ['Team Green', G1, 'Daan · 1,136 km', '+592']].map(([name, c, sub, pts], i) => ({ n: String(i + 1), av: name[5], c, name, sub, pts, pc: 'var(--text)', bg: i ? 'var(--surface)' : 'color-mix(in srgb, var(--hit) 14%, transparent)' })); vals.foot = 'Big pin: the team’s best. Small pins: the rest of the team'; }
+    // territory, the other teams
+    if (/^terr(Wait|Defend|Stuck|None|MarksTv|AskPick|AskPhone|AskPlace|Watch|AskTv|TieTv|ResultTv|BattleTv)$/.test(k)) {
+      const own = { R: ['Germany', 'Netherlands', 'Denmark', 'Poland', 'Czechia', 'Austria', 'Slovakia'], B: ['France', 'Spain', 'Portugal', 'Belgium', 'Switzerland', 'Italy'], G: ['Sweden', 'Norway', 'Finland', 'Estonia', 'Latvia'] }, COL = { R: '#EF4444', B: '#3B82F6', G: '#22C55E' };
+      const paint = (me, skip) => Object.entries(own).flatMap(([t, ns]) => t === skip ? [] : ns.map(n => ({ d: path(C(n)), fill: COL[t] + (me && t !== me ? '55' : '99'), stroke: COL[t], sw: 1.5, dash: '' }))), gold = (n, on) => ({ d: path(C(n)), fill: 'color-mix(in srgb, var(--hit) ' + (on ? 45 : 14) + '%, transparent)', stroke: 'var(--hit)', sw: on ? 3 : 2, dash: on ? '' : '5 4' });
+      const thumb = c => 'linear-gradient(135deg,' + c + ',' + c + 'AA)', opt = (av, c, name, sub, on, right) => row({ av, c, name, sub, right: right || '', bd: on ? 'var(--hit)' : 'transparent', fg: 'var(--hit)' });
+      const badge = (n, t) => { const [x, y] = P(n === 'Norway' ? [9, 61] : n === 'France' ? [2.5, 46.7] : d3.geoCentroid(C(n))), s2 = tv ? 26 : 20; return { x, y, s: s2, m: -s2 / 2, c: COL[t], fg: '#fff', f: tv ? 13 : 11, t }; };
+      if (k === 'terrWait') { vals.fills = paint('B').concat(['Hungary', 'Lithuania', 'Slovenia'].map(n => gold(n))); vals.q = phoneQ('Team Red is choosing', 'They were the best team', '0:14', 'B', thumb(COL.B)); vals.btn = { label: '' };
+        vals.sheet = { b: 24, icon: I.eye, ibg: 'color-mix(in srgb, var(--a1) 20%, transparent)', ifg: 'var(--a1)', title: 'Where will they go?', sub: 'Guess with your team. Right: +50 each.', rows: [opt('–', '#71717A', 'Hungary', 'free', true, '2 votes'), opt('B', COL.B, 'Switzerland', 'yours: a battle', false, '1 vote'), opt('–', '#71717A', 'Slovenia', 'free', false)], note: '' }; }
+      const SW = P(d3.geoCentroid(C('Switzerland'))), lg = v => (Math.log10(v) - 5) / 3 * 100, TICKS = [[1e5, '100k'], [1e6, '1M'], [1e7, '10M'], [1e8, '100M']].map(([v, t]) => ({ x: lg(v).toFixed(1), t }));
+      const duel = (r1, r2, x) => [['Team Red', COL.R, r1], ['Team Blue', COL.B, r2]].map(([name, c, d], i) => ({ n: x === i ? '★' : '', av: name[5], c, name, sub: d[0], pts: d[1] || '', pc: d[2] || 'var(--muted)', bg: x === i ? 'color-mix(in srgb, var(--hit) 14%, transparent)' : 'var(--surface)' }));
+      if (/^terr(AskPick|AskPhone|AskPlace|Watch|AskTv|TieTv|ResultTv|BattleTv)$/.test(k)) { vals.fills = paint('').concat([gold('Switzerland', true)]); vals.tags = []; vals.dots = []; }
+      if (k === 'terrBattleTv') { vals.tags = [tag(SW[0], SW[1] - 62, 'Battle for Switzerland', '', { bg: 'var(--hit)', fg: 'var(--hit-ink)', tr: '-50% 0', h: 40, f: 17, pad: 16 })]; vals.chip = 'Territory · battle'; vals.chipRight = 'First question in 3'; vals.head = 'Red wants Switzerland'; vals.headSub = 'It is Blue’s. Both teams now get the same questions about Switzerland'; vals.ranks = duel(['attacks · 7 countries'], ['defends · 6 countries']); vals.foot = 'Right beats wrong. A number: closest wins. Level? Next question'; }
+      if (k === 'terrTieTv') { vals.chip = 'Battle for Switzerland · question 1'; vals.chipRight = 'Next in 3'; vals.head = 'Both right: next question'; vals.headF = 34; vals.headSub = 'Which of these bridges is in Switzerland?'; const L = P([8.31, 47.05]); vals.dots = [{ x: L[0], y: L[1], s: 28, m: -14, c: 'var(--hit)', fg: 'var(--hit-ink)', f: 13, t: '★' }]; vals.tags = [tag(L[0], L[1] + 22, 'Chapel Bridge, Lucerne', '', { tr: '-50% 0' })]; vals.ranks = duel(['Chapel Bridge', 'right', '#4ADE80'], ['Chapel Bridge', 'right', '#4ADE80']); vals.foot = 'Level: 1 – 1. It goes on until one team is better'; }
+      if (k === 'terrAskTv') { vals.chip = 'Battle for Switzerland · question 2'; vals.chipRight = '0:12'; vals.head = 'How many people live in Switzerland?'; vals.headF = 40; vals.headSub = 'The closest team takes the country'; vals.ranks = duel(['answer is in', '✓', '#4ADE80'], ['3 of 4 have a guess', '…']); vals.foot = 'Team Green is guessing who wins'; }
+      if (k === 'terrResultTv') { vals.fills = paint('').concat([{ d: path(C('Switzerland')), fill: 'rgb(239 68 68 / .8)', stroke: 'var(--hit)', sw: 4, dash: '' }]); vals.tags = [tag(SW[0], SW[1] - 62, 'Switzerland is now Red', '', { bg: '#EF4444', fg: '#fff', tr: '-50% 0', h: 40, f: 17, pad: 16 })]; vals.chip = 'Battle for Switzerland · question 2'; vals.chipRight = 'Round 6 of 10'; vals.head = '9 million people'; vals.headSub = 'live in Switzerland · Red was closest'; vals.ranks = duel(['8.2 million', 'closest', 'var(--hit)'], ['5.5 million', '']).map((q, i) => Object.assign(q, i === 0 ? { n: '★', bg: 'color-mix(in srgb, var(--hit) 14%, transparent)' } : {}));
+        vals.num = { x: 700, y: 560, w: 692, pad: 20, gap: 6, step: 'Number', kicker: 'World Bank, 2024', q: '', qf: 1, big: '', lineH: 88, trackY: 40, tickY: 58, fill: '', ticks: [[5e6, '5M'], [6e6, '6M'], [7e6, '7M'], [8e6, '8M'], [9e6, '9M'], [1e7, '10M']].map(([v, t]) => ({ x: (v - 5e6) / 5e4, t })), marks: [[5.5e6, COL.B, 'B'], [8.2e6, COL.R, 'R'], [9e6, 'var(--hit)', '★']].map(([v, c, t]) => ({ x: (v - 5e6) / 5e4, y: 43, s: 30, c, fg: t === '★' ? 'var(--hit-ink)' : '#fff', t, ring: 0 })), labels: [], src: '' }; vals.foot = ''; }
+      if (k === 'terrAskPick') { vals.q = phoneQ('Battle for Switzerland', 'Question 1 · Team Blue', '0:16', 'B', thumb(COL.B)); vals.btn = { bg: 'var(--a1)', fg: 'var(--a-ink)', icon: I.lock, label: 'Lock in for the team' }; vals.sheet = { b: 100, icon: '', title: 'Which of these bridges is in Switzerland?', sub: 'You’re the captain. Your team’s picks show here.', rows: [['A', 'Charles Bridge', ''], ['B', 'Chapel Bridge', 'Noor, Sam'], ['C', 'Rialto Bridge', ''], ['D', 'Chain Bridge', 'Lisa']].map(([av, name, who], i) => row({ av, c: i === 1 ? '#8B74FF' : '#52525B', name, right: who, fg: 'var(--muted)', bd: i === 1 ? 'var(--a1)' : 'transparent' })), note: '' }; }
+      if (k === 'terrAskPhone') { vals.q = phoneQ('Battle for Switzerland', 'Question 2 · Team Blue', '0:12', 'B', thumb(COL.B)); vals.num = { x: 12, y: 408, w: 366, pad: 18, gap: 10, step: 'Closest wins', kicker: 'World Bank, 2024', q: 'How many people live in Switzerland?', qf: 21, big: '5.5 million', lineH: 70, trackY: 22, tickY: 40, fill: lg(5.5e6).toFixed(1), ticks: TICKS, marks: [[2e6, '#3B82F6', 'S', 0], [1.4e7, '#EC4899', 'N', 0], [5.5e6, 'var(--a1)', '', 3]].map(([v, c, t, ring]) => ({ x: lg(v).toFixed(1), y: 25, s: 28, c, fg: '#fff', t, ring })), labels: [], src: 'Noor and Sam show where they would put it. The captain decides.' }; vals.btn = { bg: 'var(--a1)', fg: 'var(--a-ink)', icon: I.lock, label: 'Lock in for the team' }; }
+      if (k === 'terrAskPlace') { vals.bordD = ''; vals.fills = [gold('Switzerland')]; vals.q = phoneQ('Where is the Chapel Bridge?', 'Question 3 · the closest pin wins', '0:18', 'B', thumb(COL.B)); vals.pins = [pinAt(PL[1], [8.0, 46.9], 42), pinAt(PL[3], [7.4, 46.95], 26), pinAt(PL[6], [8.6, 47.3], 26)]; vals.hint = 'Small pins: your team'; vals.btn = { bg: 'var(--a1)', fg: 'var(--a-ink)', icon: I.lock, label: 'Lock in for the team' }; }
+      if (k === 'terrWatch') { vals.q = phoneQ('Battle for Switzerland', 'Not your fight, but you can win on it', '0:12', 'G', thumb(COL.G)); vals.btn = { label: '' }; vals.sheet = { b: 24, icon: I.swords, ibg: 'color-mix(in srgb, var(--hit) 20%, transparent)', ifg: 'var(--hit)', title: 'Who wins this one?', sub: 'Guess right: +50 for you.', rows: [opt('R', COL.R, 'Team Red', 'attacks', true, '2 votes'), opt('B', COL.B, 'Team Blue', 'defends', false, '1 vote')], note: '' }; }
+      if (k === 'terrDefend') { vals.fills = paint('').concat([gold('Switzerland')]); vals.q = phoneQ('Red wants Switzerland', 'It is yours: defend it', '0:03', 'B', thumb(COL.B)); vals.btn = { label: '' };
+        vals.sheet = { b: 24, icon: I.shield, ibg: 'rgb(59 130 246 / .2)', ifg: '#60A5FA', title: 'Questions about Switzerland', sub: 'Red gets the same ones. Be right, or be closer.', rows: [opt('B', COL.B, 'Team Blue', 'you defend it', false), opt('R', COL.R, 'Team Red', 'wants it', false)], note: 'Nobody on your team answers twice in a row? Then Red takes it.' }; }
+      if (k === 'terrStuck') { own.R.push('Lithuania'); vals.fills = paint('G').concat([gold('Denmark'), gold('Lithuania', true)]); vals.q = phoneQ('Your team’s move', 'No free country next to yours', '0:15', 'G', thumb(COL.G)); vals.sheet = { b: 100, icon: I.swords, ibg: 'color-mix(in srgb, var(--hit) 20%, transparent)', ifg: 'var(--hit)', title: 'Then it’s a battle', sub: 'Pick a neighbour to attack.', rows: [opt('R', COL.R, 'Lithuania', 'Team Red', true), opt('R', COL.R, 'Denmark', 'Team Red', false)], note: '' }; vals.btn = { bg: 'var(--hit)', fg: 'var(--hit-ink)', icon: I.swords, label: 'Attack Lithuania' }; }
+      if (k === 'terrNone') { own.R = own.R.concat(['Sweden', 'Norway', 'Finland', 'Estonia', 'Latvia']); vals.fills = paint('', 'G'); vals.q = phoneQ('Team Green has no land left', 'You’re still in the game', '', 'G', thumb(COL.G)); vals.q.clock = '0'; vals.btn = { label: '' };
+        vals.sheet = { b: 24, icon: I.flag, ibg: 'rgb(34 197 94 / .2)', ifg: '#4ADE80', title: 'Win a round to come back', sub: 'Be the best team once and pick any country on the map, free or not.', rows: [opt('G', COL.G, 'Team Green', 'points still count as normal', false, '2,410')], note: '' }; }
+      if (k === 'terrMarksTv') { vals.fills = paint('').concat([gold('Hungary')]); vals.dots = Object.entries(own).flatMap(([t, ns]) => ns.map(n => badge(n, t))); vals.chip = 'Between rounds · Territory'; vals.chipRight = 'Round 4 of 10'; vals.head = 'Team Red is choosing'; vals.headF = 34; vals.headSub = 'every country carries its team’s letter, not only its colour'; vals.ranks = [['Team Red', COL.R, '7 countries', 7], ['Team Blue', COL.B, '6 countries', 6], ['Team Green', COL.G, '5 countries', 5]].map(([name, c, sub, n], i) => ({ n: String(i + 1), av: name[5], c, name, sub, pts: String(n), pc: c, bg: 'var(--surface)' })); vals.foot = 'Blue and Green are guessing where Red goes'; }
+    }
+    // the map as the Dutch government sees it
+    if (/^nl/.test(k)) { vals.chip = 'Map check'; const lab2 = (t, p, sub) => { const [x, y] = P(p); return tag(x, y, t, sub || '', { tr: '-50% -50%', h: 32, f: 15, pad: 12 }); }, tint = n => ({ d: path(C(n)), fill: 'color-mix(in srgb, var(--a1) 34%, transparent)', stroke: 'var(--a1)', sw: 1.5, dash: '' }), dashT = n => ({ d: path(C(n)), fill: 'color-mix(in srgb, var(--hit) 22%, transparent)', stroke: 'var(--hit)', sw: 2, dash: '6 5' }); vals.chipRight = 'Gold, dashed: never an answer';
+      if (k === 'nlEastTv') { vals.fills = ['Ukraine', 'Georgia', 'Kosovo', 'Cyprus'].map(tint); vals.tags = [lab2('Crimea is Ukraine', [34.2, 45.3]), lab2('Kosovo is a country', [21, 41.4]), lab2('One Cyprus', [33.2, 34]), lab2('Georgia, all of it', [43.4, 43.6])]; }
+      if (k === 'nlAfricaTv') { vals.fills = [dashT('W. Sahara'), tint('Morocco')]; vals.tags = [lab2('Western Sahara', [-13, 24.6]), lab2('Morocco', [-6.3, 31.6])]; }
+      if (k === 'nlAsiaTv') { vals.fills = [dashT('Taiwan')]; vals.tags = [lab2('Taiwan', [121, 21.6])]; }
+      if (k === 'nlLevantTv') { vals.fills = [dashT('Palestine'), tint('Syria'), tint('Israel')]; vals.tags = [lab2('Palestinian Territories', [36.9, 31.9]), lab2('Golan is Syria', [37.1, 33.1]), lab2('Israel', [34.6, 30.7])]; } }
+    return vals;
+  }
+}
+</script>
+</body>
+</html>

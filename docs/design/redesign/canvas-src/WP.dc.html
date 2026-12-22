@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Where in the world · where the places come from</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.wp button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+.wp svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wp .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wp .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1)}
+.wp .press:active{transform:scale(.97)}
+.wp .thumb{position:relative;overflow:hidden;flex:none;border-radius:8px;background:#CFE0F1}
+.wp .thumb img{position:absolute;max-width:none}
+.wp .dot{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#E5A50A;box-shadow:0 0 0 2px #fff}
+.wp .ph{display:grid;place-items:center;flex:none;overflow:hidden}
+@keyframes wp-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.wp .grow{animation:wp-in 220ms cubic-bezier(.2,.8,.2,1) both;transform-origin:top right}
+@media (prefers-reduced-motion: reduce){.wp .grow{animation:none}}
+</style>
+</helmet>
+<div class="wp" style="width: {{ W }}px; height: {{ H }}px; position: relative; overflow: hidden; background: #F6F6F7; color: #18181B; font-family: Inter, system-ui, sans-serif">
+
+<!-- ================= DESKTOP EDITOR ================= -->
+<sc-if value="{{ desk }}" hint-placeholder-val="{{ true }}">
+  <div style="position: absolute; inset: 0 0 auto 0; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 20px; background: #FBFBFC; border-bottom: 1px solid #E4E4E8">
+    <span style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #EFEBFF; color: #5638C9"><svg class="i" viewBox="0 0 24 24" style="width: 17px; height: 17px"><path d="{{ I.globe }}"></path></svg></span>
+    <span style="font-size: 15px; font-weight: 700">Where in the world?</span><span style="font-size: 13px; color: #63636D">Minigame · scene 4</span>
+    <span style="flex: 1"></span>
+    <div style="display: flex; padding: 3px; border-radius: 10px; background: #F0F0F2"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><span style="display: flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 8px; background: {{ t.bg }}; box-shadow: {{ t.sh }}; font-size: 13px; font-weight: 600; color: {{ t.fg }}">{{ t.label }}</span></sc-for></div>
+    <span style="flex: 1"></span>
+    <button type="button" class="press" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid #E4E4E8; background: #FFFFFF; font-size: 14px; font-weight: 600"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ I.play }}"></path></svg>Try it</button>
+  </div>
+
+  <sc-if value="{{ notMap }}" hint-placeholder-val="{{ true }}">
+  <!-- rounds list -->
+  <div style="position: absolute; left: 24px; top: 80px; width: 852px; bottom: 24px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 12px; min-height: 40px">
+      <span style="display: flex; flex-direction: column; flex: 1; min-width: 0"><span style="font-size: 18px; font-weight: 800">{{ listTitle }}</span><span class="ell" style="font-size: 13px; color: #63636D">{{ listSub }}</span></span>
+      <sc-for list="{{ listBtns }}" as="b" hint-placeholder-count="2"><button type="button" class="press" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid {{ b.bd }}; background: {{ b.bg }}; color: {{ b.fg }}; font-size: 14px; font-weight: 600; white-space: nowrap"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ b.icon }}"></path></svg>{{ b.label }}</button></sc-for>
+    </div>
+
+    <sc-if value="{{ drop }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 14px; border: 1.5px dashed #B9A8FF; background: #FBFAFF">
+        <span style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #EFEBFF; color: #5638C9"><svg class="i" viewBox="0 0 24 24" style="width: 22px; height: 22px"><path d="{{ I.upload }}"></path></svg></span>
+        <span style="display: flex; flex-direction: column; flex: 1"><span style="font-size: 15px; font-weight: 700">Drop holiday photos here</span><span style="font-size: 13px; color: #63636D">Photos with a location fill in the place by themselves. The location is removed before anyone sees the photo.</span></span>
+        <button type="button" class="press" style="height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid #E4E4E8; background: #FFFFFF; font-size: 14px; font-weight: 600; white-space: nowrap">Choose photos</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ liveBox }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 14px; background: #EFEBFF; color: #3B2A8C">
+        <svg class="i" viewBox="0 0 24 24" style="width: 22px; height: 22px"><path d="{{ I.dice }}"></path></svg>
+        <span style="display: flex; flex-direction: column; flex: 1"><span style="font-size: 15px; font-weight: 700">Drawn live in the room</span><span style="font-size: 13px; color: #5638C9">Every room gets new places, and a place is never used twice in the same room. Here are a few the pack could give.</span></span>
+      </div>
+    </sc-if>
+
+    <div style="display: flex; flex-direction: column; border-radius: 14px; background: #FFFFFF; border: 1px solid #E4E4E8; overflow: hidden">
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+        <div style="display: flex; align-items: center; gap: 14px; height: {{ r.h }}px; padding: 0 12px 0 16px; border-bottom: 1px solid #EEEEF1; opacity: {{ r.op }}; background: {{ r.bg }}">
+          <span style="width: 18px; font-size: 13px; font-weight: 700; color: #63636D">{{ r.n }}</span>
+          <sc-if value="{{ r.photo }}" hint-placeholder-val="{{ false }}"><span class="ph" style="width: 72px; height: 48px; border-radius: 8px; background: {{ r.photoBg }}; font-size: 24px">{{ r.photo }}</span></sc-if>
+          <span class="thumb" style="width: 72px; height: 48px"><img src="/_blob/c0d637433ac76a90f76e98989a0f6e52" alt="" style="left: {{ r.mx }}px; top: {{ r.my }}px; width: 1100px"><sc-if value="{{ r.hasPin }}" hint-placeholder-val="{{ true }}"><span class="dot" style="left: 36px; top: 24px"></span></sc-if><sc-if value="{{ r.noPin }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; inset: 0; display: grid; place-items: center; background: rgb(255 255 255 / .6); color: #B45309"><svg class="i" viewBox="0 0 24 24" style="width: 18px; height: 18px"><path d="{{ I.pinOff }}"></path></svg></span></sc-if></span>
+          <span style="display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 2px">
+            <span class="ell" style="font-size: 15px; font-weight: 700">{{ r.name }}</span>
+            <span class="ell" style="font-size: 12px; color: {{ r.subC }}">{{ r.sub }}</span>
+          </span>
+          <sc-if value="{{ r.chip }}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px; background: {{ r.chipBg }}; color: {{ r.chipFg }}; font-size: 12px; font-weight: 600; white-space: nowrap">{{ r.chip }}</span></sc-if>
+          <sc-if value="{{ r.action }}" hint-placeholder-val="{{ false }}"><button type="button" class="press" style="display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 8px; background: #6D4FE0; color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap"><svg class="i" viewBox="0 0 24 24" style="width: 15px; height: 15px"><path d="{{ I.pin }}"></path></svg>{{ r.action }}</button></sc-if>
+          <sc-if value="{{ r.tools }}" hint-placeholder-val="{{ true }}">
+            <button type="button" class="press" aria-label="Draw another place" style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: #63636D"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ I.dice }}"></path></svg></button>
+            <button type="button" class="press" aria-label="{{ r.lockLabel }}" style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: {{ r.lockBg }}; color: {{ r.lockFg }}"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ r.lockIcon }}"></path></svg></button>
+          </sc-if>
+          <button type="button" class="press" aria-label="Remove this round" style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: #DC2626"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ I.trash }}"></path></svg></button>
+        </div>
+      </sc-for>
+    </div>
+    <sc-if value="{{ foot }}" hint-placeholder-val="{{ true }}"><div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #63636D"><svg class="i" viewBox="0 0 24 24" style="width: 15px; height: 15px"><path d="{{ I.info }}"></path></svg>{{ foot }}</div></sc-if>
+  </div>
+
+  <!-- right panel -->
+  <div style="position: absolute; right: 0; top: 56px; bottom: 0; width: 540px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; padding: 24px; background: #FFFFFF; border-left: 1px solid #E4E4E8; overflow: hidden">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 13px; font-weight: 700; color: #63636D">Where do the places come from?</span>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ sources }}" as="s" hint-placeholder-count="4"><div style="display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 12px; border: 1px solid {{ s.bd }}; background: {{ s.bg }}; box-shadow: {{ s.sh }}"><span style="display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: {{ s.ibg }}; color: {{ s.ifg }}; flex: none"><svg class="i" viewBox="0 0 24 24" style="width: 17px; height: 17px"><path d="{{ s.icon }}"></path></svg></span><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px; font-weight: 700">{{ s.title }}</span><span style="font-size: 12px; line-height: 1.35; color: #63636D">{{ s.sub }}</span></span></div></sc-for>
+      </div>
+    </div>
+
+    <sc-if value="{{ pCombo }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 700; color: #63636D">After the pin, also ask</span>
+        <sc-for list="{{ asks }}" as="a" hint-placeholder-count="7"><div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid {{ a.bd }}; background: {{ a.bg }}"><span style="width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 {{ a.dot }}px #6D4FE0, inset 0 0 0 1.5px {{ a.rim }}; flex: none"></span><span style="display: flex; flex-direction: column; flex: 1; min-width: 0"><span class="ell" style="font-size: 14px; font-weight: 700">{{ a.q }}</span><span class="ell" style="font-size: 12px; color: #63636D">{{ a.src }}</span></span><sc-if value="{{ a.live }}" hint-placeholder-val="{{ false }}"><span style="height: 22px; padding: 0 8px; display: flex; align-items: center; border-radius: 6px; background: #DCFCE7; color: #15803D; font-size: 11px; font-weight: 700">Live</span></sc-if></div></sc-for>
+        <div style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px dashed #CFCFD6; color: #63636D; font-size: 13px; font-weight: 600"><svg class="i" viewBox="0 0 24 24" style="width: 15px; height: 15px"><path d="{{ I.plus }}"></path></svg>Your own question with your own numbers</div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid #E4E4E8"><span style="flex: 1; font-size: 14px; font-weight: 600">Points</span><div style="display: flex; padding: 3px; border-radius: 9px; background: #F0F0F2"><sc-for list="{{ split }}" as="c" hint-placeholder-count="3"><span style="display: flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 7px; background: {{ c.bg }}; box-shadow: {{ c.sh }}; font-size: 12px; font-weight: 600; color: {{ c.fg }}">{{ c.label }}</span></sc-for></div></div>
+    </sc-if>
+    <sc-if value="{{ pPack }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 700; color: #63636D">Pack</span>
+        <div style="display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; border: 1px solid #E4E4E8">
+          <span class="ph" style="width: 64px; height: 44px; border-radius: 8px; background: linear-gradient(135deg,#6D4FE0,#0EA5E9); font-size: 22px">🌍</span>
+          <span style="display: flex; flex-direction: column; flex: 1"><span style="font-size: 14px; font-weight: 700">World cities</span><span style="font-size: 12px; color: #63636D">25,184 places · GeoNames</span></span>
+          <button type="button" class="press" style="display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #E4E4E8; font-size: 13px; font-weight: 600">Change<svg class="i" viewBox="0 0 24 24" style="width: 14px; height: 14px"><path d="{{ I.down }}"></path></svg></button>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 700; color: #63636D">Area</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ areas }}" as="a" hint-placeholder-count="6"><span style="display: flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid {{ a.bd }}; background: {{ a.bg }}; color: {{ a.fg }}; font-size: 13px; font-weight: 600">{{ a.label }}</span></sc-for></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 700; color: #63636D">How hard</span>
+        <div style="display: flex; padding: 3px; border-radius: 10px; background: #F0F0F2"><sc-for list="{{ levels }}" as="c" hint-placeholder-count="4"><span style="flex: 1; display: flex; align-items: center; justify-content: center; height: 32px; border-radius: 8px; background: {{ c.bg }}; box-shadow: {{ c.sh }}; font-size: 13px; font-weight: 600; color: {{ c.fg }}">{{ c.label }}</span></sc-for></div>
+        <span style="font-size: 12px; color: #63636D">{{ levelHint }}</span>
+      </div>
+      <div style="display: flex; flex-direction: column; border-radius: 12px; border: 1px solid #E4E4E8">
+        <div style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 6px 0 14px; border-bottom: 1px solid #EEEEF1"><span style="flex: 1; font-size: 14px; font-weight: 600">Rounds</span><button type="button" class="press" aria-label="Fewer" style="display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: #F0F0F2"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ I.minus }}"></path></svg></button><span style="min-width: 40px; text-align: center; font-size: 15px; font-weight: 700">8</span><button type="button" class="press" aria-label="More" style="display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: #F0F0F2"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ I.plus }}"></path></svg></button></div>
+        <div style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px; border-bottom: 1px solid #EEEEF1"><span style="flex: 1; font-size: 14px; font-weight: 600">The clue</span><div style="display: flex; padding: 3px; border-radius: 9px; background: #F0F0F2"><sc-for list="{{ clues }}" as="c" hint-placeholder-count="3"><span style="display: flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 7px; background: {{ c.bg }}; box-shadow: {{ c.sh }}; font-size: 12px; font-weight: 600; color: {{ c.fg }}">{{ c.label }}</span></sc-for></div></div>
+        <div style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px"><span style="flex: 1; font-size: 14px; font-weight: 600">Draw the places</span><div style="display: flex; padding: 3px; border-radius: 9px; background: #F0F0F2"><sc-for list="{{ when }}" as="c" hint-placeholder-count="2"><span style="display: flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 7px; background: {{ c.bg }}; box-shadow: {{ c.sh }}; font-size: 12px; font-weight: 600; color: {{ c.fg }}">{{ c.label }}</span></sc-for></div></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ pAuto }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 700; color: #63636D">Find photos from</span>
+        <sc-for list="{{ photoSrc }}" as="p" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid #E4E4E8; opacity: {{ p.op }}"><span style="display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 2px"><span style="font-size: 14px; font-weight: 700">{{ p.title }}</span><span style="font-size: 12px; color: #63636D">{{ p.sub }}</span></span><sc-if value="{{ p.note }}" hint-placeholder-val="{{ false }}"><span style="height: 24px; padding: 0 8px; display: flex; align-items: center; border-radius: 6px; background: #FEF3C7; color: #B45309; font-size: 12px; font-weight: 600; white-space: nowrap">{{ p.note }}</span></sc-if><span style="width: 40px; height: 24px; border-radius: 99px; background: {{ p.sw }}; position: relative; flex: none"><span style="position: absolute; top: 3px; left: {{ p.knob }}px; width: 18px; height: 18px; border-radius: 50%; background: #fff"></span></span></div></sc-for>
+        <span style="font-size: 12px; color: #63636D">The pack and how hard are set as for a pack. A place with no photo nearby is swapped for another.</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 700; color: #63636D">On the shared screen</span>
+        <div style="position: relative; height: 176px; border-radius: 12px; overflow: hidden; background: linear-gradient(180deg,#9CC9F5 0%,#CFE3F7 45%,#8A7B6B 45%,#5E5246 100%)">
+          <span style="position: absolute; left: 0; right: 0; top: 34px; display: flex; justify-content: center; gap: 18px; font-size: 54px">⛩️🏯</span>
+          <span style="position: absolute; left: 10px; bottom: 10px; display: flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px; background: rgb(0 0 0 / .6); color: #fff; font-size: 11px; font-weight: 600">Mapillary · CC BY-SA · @kenji_t</span>
+        </div>
+        <span style="font-size: 12px; color: #63636D">The photo’s credit stays on screen while it shows: the licence asks for it.</span>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ pPhotos }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; border-radius: 12px; border: 1px solid #E4E4E8">
+        <div style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px; border-bottom: 1px solid #EEEEF1"><span style="flex: 1; font-size: 14px; font-weight: 600">Say whose photo it is</span><div style="display: flex; padding: 3px; border-radius: 9px; background: #F0F0F2"><sc-for list="{{ whose }}" as="c" hint-placeholder-count="3"><span style="display: flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 7px; background: {{ c.bg }}; box-shadow: {{ c.sh }}; font-size: 12px; font-weight: 600; color: {{ c.fg }}">{{ c.label }}</span></sc-for></div></div>
+        <div style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px; border-bottom: 1px solid #EEEEF1"><span style="flex: 1; font-size: 14px; font-weight: 600">The answer is</span><div style="display: flex; padding: 3px; border-radius: 9px; background: #F0F0F2"><sc-for list="{{ ansKind }}" as="c" hint-placeholder-count="2"><span style="display: flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 7px; background: {{ c.bg }}; box-shadow: {{ c.sh }}; font-size: 12px; font-weight: 600; color: {{ c.fg }}">{{ c.label }}</span></sc-for></div></div>
+        <div style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px"><span style="flex: 1; font-size: 14px; font-weight: 600">Players can add photos from their phone</span><span style="width: 40px; height: 24px; border-radius: 99px; background: #6D4FE0; position: relative"><span style="position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff"></span></span></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; background: #F0F0F2">
+        <span style="font-size: 13px; font-weight: 700">On the shared screen</span>
+        <span style="font-size: 20px; font-weight: 800">Where was Mila’s photo taken?</span>
+        <span style="font-size: 12px; color: #63636D">The photo’s own location data is removed when it is uploaded; only the answer pin is kept.</span>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ pHand }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 12px; background: #F0F0F2">
+        <span style="font-size: 14px; font-weight: 700">You choose every place</span>
+        <span style="font-size: 13px; color: #63636D">Open a round to search a place or drag the flag, and add a photo, a name or a line of text as the clue.</span>
+      </div>
+    </sc-if>
+  </div>
+
+  </sc-if>
+
+  <!-- map tab: what players see -->
+  <sc-if value="{{ mapTab }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 24px; top: 80px; width: 852px; display: flex; flex-direction: column; gap: 14px">
+      <span style="display: flex; flex-direction: column"><span style="font-size: 18px; font-weight: 800">What players see on the map</span><span style="font-size: 13px; color: #63636D">Harder maps make even easy places hard. The shared screen and the reveal always show the full map.</span></span>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+        <sc-for list="{{ vis }}" as="v" hint-placeholder-count="4">
+          <div style="display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: #FFFFFF; border: 1px solid {{ v.bd }}; box-shadow: {{ v.sh }}">
+            <div style="position: relative; height: 230px; overflow: hidden; background: {{ v.sea }}">
+              <sc-if value="{{ v.img }}" hint-placeholder-val="{{ true }}"><img src="{{ v.img }}" alt="" style="position: absolute; left: -710px; top: -426px; width: 1700px; max-width: none"></sc-if>
+              <sc-if value="{{ v.grid }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 37px, rgb(24 24 27 / .08) 37px 38px), repeating-linear-gradient(90deg, transparent 0 37px, rgb(24 24 27 / .08) 37px 38px)"></span><span style="position: absolute; left: 0; right: 0; top: 152px; height: 2px; background: rgb(24 24 27 / .22)"></span><span style="position: absolute; top: 0; bottom: 0; left: 196px; width: 2px; background: rgb(24 24 27 / .22)"></span><span style="position: absolute; right: 14px; bottom: 14px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 4px rgb(0 0 0 / .15); color: #DC2626; font-size: 12px; font-weight: 800">N</span></sc-if>
+              <sc-if value="{{ v.fog }}" hint-placeholder-val="{{ false }}"><svg width="420" height="230" viewBox="0 0 420 230" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><defs><filter id="wp-soft"><feGaussianBlur stdDeviation="10"></feGaussianBlur></filter><mask id="wp-fog"><rect width="420" height="230" fill="#fff"></rect><g filter="url(#wp-soft)"><circle cx="120" cy="90" r="44" fill="#000"></circle><circle cx="205" cy="70" r="40" fill="#000"></circle><circle cx="150" cy="160" r="38" fill="#000"></circle></g></mask></defs><rect width="420" height="230" fill="#3B3654" opacity=".93" mask="url(#wp-fog)"></rect></svg><span style="position: absolute; left: 112px; top: 82px; width: 12px; height: 12px; border-radius: 50%; background: #6D4FE0; box-shadow: 0 0 0 2px #fff"></span><span style="position: absolute; left: 199px; top: 64px; width: 10px; height: 10px; border-radius: 50%; background: #B9A8FF; box-shadow: 0 0 0 2px #fff"></span><span style="position: absolute; left: 144px; top: 154px; width: 10px; height: 10px; border-radius: 50%; background: #B9A8FF; box-shadow: 0 0 0 2px #fff"></span></sc-if>
+              <sc-if value="{{ v.on }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: 12px; top: 12px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #6D4FE0; color: #fff"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px; stroke-width: 2.6"><path d="{{ I.check }}"></path></svg></span></sc-if>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px"><span style="display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: {{ v.ibg }}; color: {{ v.ifg }}; flex: none"><svg class="i" viewBox="0 0 24 24" style="width: 18px; height: 18px"><path d="{{ v.icon }}"></path></svg></span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 15px; font-weight: 700">{{ v.title }}</span><span style="font-size: 12px; color: #63636D">{{ v.sub }}</span></span></div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="position: absolute; right: 0; top: 56px; bottom: 0; width: 540px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; padding: 24px; background: #FFFFFF; border-left: 1px solid #E4E4E8">
+      <span style="font-size: 13px; font-weight: 700; color: #63636D">Fog of war</span>
+      <div style="display: flex; flex-direction: column; border-radius: 12px; border: 1px solid #E4E4E8">
+        <div style="display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 14px; border-bottom: 1px solid #EEEEF1"><span style="flex: 1; font-size: 14px; font-weight: 600">Each tap clears</span><div style="display: flex; padding: 3px; border-radius: 9px; background: #F0F0F2"><sc-for list="{{ fogSize }}" as="c" hint-placeholder-count="3"><span style="display: flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 7px; background: {{ c.bg }}; box-shadow: {{ c.sh }}; font-size: 12px; font-weight: 600; color: {{ c.fg }}">{{ c.label }}</span></sc-for></div></div>
+        <div style="display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 14px; border-bottom: 1px solid #EEEEF1"><span style="display: flex; flex-direction: column; flex: 1"><span style="font-size: 14px; font-weight: 600">The fog lifts by itself</span><span style="font-size: 12px; color: #63636D">Slowly, from the edges in. Gone 5 s before the end</span></span><span style="width: 40px; height: 24px; border-radius: 99px; background: #6D4FE0; position: relative"><span style="position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff"></span></span></div>
+        <div style="display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 14px"><span style="display: flex; flex-direction: column; flex: 1"><span style="font-size: 14px; font-weight: 600">Taps cost points</span><span style="font-size: 12px; color: #63636D">−20 for every tap after the third</span></span><span style="width: 40px; height: 24px; border-radius: 99px; background: #CFCFD6; position: relative"><span style="position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff"></span></span></div>
+      </div>
+      <span style="font-size: 13px; font-weight: 700; color: #63636D">For every map</span>
+      <div style="display: flex; flex-direction: column; border-radius: 12px; border: 1px solid #E4E4E8">
+        <div style="display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 14px; border-bottom: 1px solid #EEEEF1"><span style="flex: 1; font-size: 14px; font-weight: 600">Shared screen while guessing</span><div style="display: flex; padding: 3px; border-radius: 9px; background: #F0F0F2"><sc-for list="{{ tvShows }}" as="c" hint-placeholder-count="2"><span style="display: flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 7px; background: {{ c.bg }}; box-shadow: {{ c.sh }}; font-size: 12px; font-weight: 600; color: {{ c.fg }}">{{ c.label }}</span></sc-for></div></div>
+        <div style="display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 14px; border-bottom: 1px solid #EEEEF1"><span style="flex: 1; font-size: 14px; font-weight: 600">Place names on the map</span><span style="width: 40px; height: 24px; border-radius: 99px; background: #CFCFD6; position: relative"><span style="position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff"></span></span></div>
+        <div style="display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 14px"><span style="flex: 1; font-size: 14px; font-weight: 600">Players can switch globe and flat map</span><span style="width: 40px; height: 24px; border-radius: 99px; background: #6D4FE0; position: relative"><span style="position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff"></span></span></div>
+      </div>
+      <div style="display: flex; gap: 10px; padding: 14px; border-radius: 12px; background: #F0F0F2"><svg class="i" viewBox="0 0 24 24" style="width: 18px; height: 18px; color: #63636D"><path d="{{ I.info }}"></path></svg><span style="font-size: 13px; color: #3F3F46">On the reveal the fog lifts from the answer outward, so the closest pins appear first.</span></div>
+    </div>
+  </sc-if>
+
+  <!-- pack picker popover -->
+  <sc-if value="{{ picker }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 56px 0 0 0; background: rgb(24 24 27 / .18)"></div>
+    <div class="grow" style="position: absolute; right: 24px; top: 236px; width: 660px; display: flex; flex-direction: column; gap: 14px; padding: 18px; box-sizing: border-box; border-radius: 16px; background: #FFFFFF; border: 1px solid #E4E4E8; box-shadow: 0 12px 40px rgb(24 24 27/.14), 0 2px 6px rgb(24 24 27/.06)">
+      <div style="display: flex; align-items: center; gap: 10px"><span style="font-size: 16px; font-weight: 800; flex: 1">Choose a pack</span><div style="display: flex; align-items: center; gap: 8px; width: 240px; height: 36px; padding: 0 12px; box-sizing: border-box; border-radius: 10px; border: 1px solid #E4E4E8; color: #63636D; font-size: 13px"><svg class="i" viewBox="0 0 24 24" style="width: 15px; height: 15px"><path d="{{ I.search }}"></path></svg>Search packs</div></div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{ packs }}" as="p" hint-placeholder-count="9"><div style="display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 12px; border: 1px solid {{ p.bd }}; box-shadow: {{ p.sh }}"><span class="ph" style="height: 72px; border-radius: 8px; background: {{ p.bg }}; font-size: 30px">{{ p.e }}</span><span style="display: flex; flex-direction: column; gap: 1px; padding: 0 4px 2px"><span class="ell" style="font-size: 14px; font-weight: 700">{{ p.name }}</span><span class="ell" style="font-size: 12px; color: #63636D">{{ p.sub }}</span></span></div></sc-for>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; padding-top: 4px"><svg class="i" viewBox="0 0 24 24" style="width: 15px; height: 15px; color: #63636D"><path d="{{ I.info }}"></path></svg><span style="flex: 1; font-size: 12px; color: #63636D">Your own pack: save any list of rounds from a game as a pack.</span><button type="button" class="press" style="display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid #E4E4E8; font-size: 13px; font-weight: 600"><svg class="i" viewBox="0 0 24 24" style="width: 15px; height: 15px"><path d="{{ I.plus }}"></path></svg>New pack</button></div>
+    </div>
+  </sc-if>
+
+  <!-- drop a pin dialog for a photo without location -->
+  <sc-if value="{{ pinDlg }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 56px 0 0 0; background: rgb(24 24 27 / .18)"></div>
+    <div class="grow" style="position: absolute; left: 50%; top: 110px; translate: -50% 0; width: 760px; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: #FFFFFF; box-shadow: 0 12px 40px rgb(24 24 27/.14), 0 2px 6px rgb(24 24 27/.06)">
+      <div style="display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-bottom: 1px solid #EEEEF1"><span class="ph" style="width: 64px; height: 44px; border-radius: 8px; background: linear-gradient(180deg,#F8C291,#E58E73 55%,#6A89CC 55%); font-size: 22px">⛵</span><span style="display: flex; flex-direction: column; flex: 1"><span style="font-size: 16px; font-weight: 800">Where was Joris’s photo taken?</span><span style="font-size: 12px; color: #63636D">This photo has no location. Search or drop the pin; only you see this.</span></span></div>
+      <div style="position: relative; height: 420px; background: #CFE0F1; overflow: hidden">
+        <img src="/_blob/c0d637433ac76a90f76e98989a0f6e52" alt="" style="position: absolute; left: {{ dlgMap.l }}px; top: {{ dlgMap.t }}px; width: {{ dlgMap.w }}px; max-width: none">
+        <div style="position: absolute; left: 16px; top: 16px; display: flex; align-items: center; gap: 10px; width: 360px; height: 42px; padding: 0 12px; box-sizing: border-box; border-radius: 10px; border: 1px solid #6D4FE0; background: #FFFFFF; box-shadow: 0 0 0 3px #EFEBFF; font-size: 14px"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px; color: #63636D"><path d="{{ I.search }}"></path></svg>Hvar</div>
+        <span style="position: absolute; left: {{ dlgMap.px }}px; top: {{ dlgMap.py }}px; translate: -50% -100%; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50% 50% 50% 0; rotate: -45deg; background: #6D4FE0; box-shadow: 0 0 0 3px #fff, 0 6px 14px rgb(0 0 0 / .25)"></span>
+        <span style="position: absolute; left: {{ dlgMap.px }}px; top: {{ dlgMap.ly }}px; translate: -50% 0; display: flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; background: #18181B; color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap">Hvar, Croatia</span>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 14px 18px"><button type="button" class="press" style="height: 38px; padding: 0 16px; border-radius: 10px; border: 1px solid #E4E4E8; font-size: 14px; font-weight: 600">Cancel</button><button type="button" class="press" style="height: 38px; padding: 0 16px; border-radius: 10px; background: #6D4FE0; color: #fff; font-size: 14px; font-weight: 600">Use this place</button></div>
+    </div>
+  </sc-if>
+</sc-if>
+
+<!-- ================= PHONE EDITOR ================= -->
+<sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; inset: 0 0 auto 0; height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: #FBFBFC; border-bottom: 1px solid #E4E4E8">
+    <button type="button" class="press" aria-label="Back" style="display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px"><svg class="i" viewBox="0 0 24 24" style="width: 20px; height: 20px"><path d="{{ I.left }}"></path></svg></button>
+    <span style="display: flex; flex-direction: column; flex: 1; min-width: 0"><span class="ell" style="font-size: 15px; font-weight: 700">Where in the world?</span><span style="font-size: 12px; color: #63636D">Places</span></span>
+  </div>
+  <div style="position: absolute; left: 12px; right: 12px; top: 68px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E4E4E8"><span class="ph" style="width: 40px; height: 32px; border-radius: 7px; background: linear-gradient(135deg,#6D4FE0,#0EA5E9); font-size: 16px">🌍</span><span style="display: flex; flex-direction: column; flex: 1; min-width: 0"><span class="ell" style="font-size: 14px; font-weight: 700">From a pack: World cities</span><span class="ell" style="font-size: 12px; color: #63636D">Everywhere · Medium · 8 rounds</span></span><button type="button" class="press" style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #E4E4E8; font-size: 13px; font-weight: 600">Change</button></div>
+    <div style="display: flex; flex-direction: column; border-radius: 12px; background: #FFFFFF; border: 1px solid #E4E4E8; overflow: hidden">
+      <sc-for list="{{ prow }}" as="r" hint-placeholder-count="8"><div style="display: flex; align-items: center; gap: 10px; height: 58px; padding: 0 6px 0 12px; border-bottom: 1px solid #EEEEF1"><span class="thumb" style="width: 52px; height: 38px"><img src="/_blob/c0d637433ac76a90f76e98989a0f6e52" alt="" style="left: {{ r.mx }}px; top: {{ r.my }}px; width: 800px"><span class="dot" style="left: 26px; top: 19px"></span></span><span style="display: flex; flex-direction: column; flex: 1; min-width: 0"><span class="ell" style="font-size: 14px; font-weight: 700">{{ r.name }}</span><span class="ell" style="font-size: 12px; color: #63636D">{{ r.sub }}</span></span><button type="button" class="press" aria-label="Draw another place" style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: #63636D"><svg class="i" viewBox="0 0 24 24" style="width: 18px; height: 18px"><path d="{{ I.dice }}"></path></svg></button></div></sc-for>
+    </div>
+  </div>
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 20px; display: flex; gap: 8px"><button type="button" class="press" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 12px; border: 1px solid #E4E4E8; background: #FFFFFF; font-size: 15px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 17px; height: 17px"><path d="{{ I.dice }}"></path></svg>Draw all again</button><button type="button" class="press" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 12px; background: #6D4FE0; color: #fff; font-size: 15px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 17px; height: 17px"><path d="{{ I.plus }}"></path></svg>Add a round</button></div>
+</sc-if>
+
+<!-- ================= HOST: next place (live draw) ================= -->
+<sc-if value="{{ host }}" hint-placeholder-val="{{ false }}">
+  <div style="position: absolute; inset: 0; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; background: #FFFFFF">
+    <div style="display: flex; align-items: center; gap: 8px"><span style="display: flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 8px; background: #EFEBFF; color: #5638C9; font-size: 13px; font-weight: 700">Round</span><span style="font-size: 13px; color: #63636D">Only you see this</span></div>
+    <span style="font-size: 13px; font-weight: 700; color: #63636D">Next place · round 5 of 8</span>
+    <div style="display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; border: 1px solid #E4E4E8">
+      <div class="thumb" style="height: 150px; border-radius: 0"><img src="/_blob/c0d637433ac76a90f76e98989a0f6e52" alt="" style="left: {{ hostMap.l }}px; top: {{ hostMap.t }}px; width: 1400px"><span class="dot" style="left: 50%; top: 75px; width: 14px; height: 14px; margin: -7px 0 0 -7px"></span></div>
+      <div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px"><span style="display: flex; flex-direction: column; flex: 1"><span style="font-size: 16px; font-weight: 800">Tbilisi, Georgia</span><span style="font-size: 12px; color: #63636D">City · drawn from World cities · Medium</span></span></div>
+    </div>
+    <div style="display: flex; gap: 8px"><button type="button" class="press" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 10px; border: 1px solid #E4E4E8; font-size: 14px; font-weight: 600"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ I.dice }}"></path></svg>Draw another</button><button type="button" class="press" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 10px; background: #6D4FE0; color: #fff; font-size: 14px; font-weight: 600"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ I.play }}"></path></svg>Start round 5</button></div>
+    <span style="font-size: 12px; color: #63636D">Used in this room: Kyoto, Valparaíso, Cape Town, Reykjavík. They won’t come again tonight.</span>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind":{"editor":"enum","options":["pack","picker","live","combo","auto","photos","pin","map","phone","host"],"default":"pack"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const k = this.props.kind || 'pack';
+    const phone = k === 'phone', host = k === 'host', desk = !phone && !host, mapTab = k === 'map';
+    const W = phone ? 390 : host ? 420 : 1440, H = phone ? 844 : host ? 430 : 900;
+    const I = { globe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M2 12h20 M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20', play: 'M6 3l14 9-14 9z', pin: 'M20 10c0 5-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 15 4 10a8 8 0 0 1 16 0 M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', pinOff: 'M12.75 7.09a3 3 0 0 1 2.16 2.16 M17.07 17.07c-1.3 1.68-2.9 3.3-3.67 4.03a1 1 0 0 1-1.2 0C9.54 20.19 4 15 4 10a8 8 0 0 1 1.3-4.37 M2 2l20 20 M8.47 2.82A8 8 0 0 1 20 10c0 1.18-.31 2.37-.83 3.53', dice: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M8 8h.01 M16 8h.01 M12 12h.01 M8 16h.01 M16 16h.01', lock: 'M5 11h14v10H5z M7 11V7a5 5 0 0 1 10 0v4', unlock: 'M5 11h14v10H5z M7 11V7a5 5 0 0 1 9.9-1', trash: 'M3 6h18 M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6 M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2', plus: 'M5 12h14 M12 5v14', minus: 'M5 12h14', info: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 16v-4 M12 8h.01', search: 'M21 21l-4.34-4.34 M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', down: 'M6 9l6 6 6-6', upload: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M17 8l-5-5-5 5 M12 3v12', hand: 'M9 11V6a2 2 0 1 1 4 0v5 M13 10V5a2 2 0 1 1 4 0v6 M17 9a2 2 0 1 1 4 0v5a8 8 0 0 1-8 8h-1a8 8 0 0 1-6.3-3.1L3 15.3a2 2 0 0 1 3-2.6L9 15V8', box: 'M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z M3.3 7 12 12l8.7-5 M12 22V12', camera: 'M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z M12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', image: 'M3 3h18v18H3z M9 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M21 15l-5-5L5 21', left: 'M15 18l-6-6 6-6', check: 'M20 6 9 17l-5-5', waves: 'M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1', cloud: 'M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z', eyeOff: 'M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68 M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61 M2 2l20 20 M14.12 14.12a3 3 0 1 1-4.24-4.24' };
+    // mini map: world-light is 2000 wide, Mercator
+    const K = 318.30989, TY = 938.6004;
+    const xy = (lat, lon, w) => { const s = w / 2000; return [(1000 + K * lon * Math.PI / 180) * s, (TY - K * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360))) * s]; };
+    const mini = (lat, lon, w, bw, bh) => { const [x, y] = xy(lat, lon, w); return { mx: Math.round(bw / 2 - x), my: Math.round(bh / 2 - y) }; };
+    const seg = (labels, sel) => labels.map(label => ({ label, bg: label === sel ? '#FFFFFF' : 'transparent', sh: label === sel ? '0 1px 3px rgb(24 24 27 / .12)' : 'none', fg: label === sel ? '#18181B' : '#63636D' }));
+    const combo = k === 'combo', src = k === 'auto' ? 'auto' : k === 'photos' || k === 'pin' ? 'photos' : 'pack';
+    const sources = [['hand', 'Pick them myself', 'Search a place or drop the flag', I.hand], ['pack', 'From a pack', 'Cities, capitals, landmarks…', I.box], ['auto', 'Surprise me', 'A place from a pack with a real photo', I.camera], ['photos', 'Players’ photos', 'Holiday photos, place found in the photo', I.image]]
+      .map(([id, title, sub, icon]) => { const on = id === src; return { title, sub, icon, bd: on ? '#6D4FE0' : '#E4E4E8', bg: on ? '#FBFAFF' : '#FFFFFF', sh: on ? '0 0 0 3px #EFEBFF' : 'none', ibg: on ? '#6D4FE0' : '#F0F0F2', ifg: on ? '#FFFFFF' : '#63636D' }; });
+    const P = [['Kyoto', 'Japan', 35.01, 135.77, '1.46 million people', '⛩️', 'linear-gradient(180deg,#F9D9C4,#E9A178)', 'Mapillary · @kenji_t'], ['Valparaíso', 'Chile', -33.05, -71.62, '296,000 people', '🏘️', 'linear-gradient(180deg,#9AD0F5,#F2B880)', 'Mapillary · @vina_walks'], ['Tbilisi', 'Georgia', 41.72, 44.79, '1.2 million people', '⛪', 'linear-gradient(180deg,#BBD7EE,#C9A27E)', 'Mapillary · @gio.k'], ['Cape Town', 'South Africa', -33.92, 18.42, '4.7 million people', '⛰️', 'linear-gradient(180deg,#8EC5FF,#6A8F5A)', 'Mapillary · @capelens'], ['Reykjavík', 'Iceland', 64.15, -21.94, '139,000 people', '⛪', 'linear-gradient(180deg,#C9D6E3,#7E8C99)', 'Wikimedia Commons · Hallgrímskirkja · CC BY-SA'], ['Hanoi', 'Vietnam', 21.03, 105.85, '8 million people', '🛵', 'linear-gradient(180deg,#F4E1B5,#B98B5E)', 'Mapillary · @hn_streets'], ['Marrakesh', 'Morocco', 31.63, -8.01, '928,000 people', '🕌', 'linear-gradient(180deg,#F7C99B,#C8643B)', 'Mapillary · @atlasroads'], ['Québec City', 'Canada', 46.81, -71.21, '549,000 people', '🏰', 'linear-gradient(180deg,#CFE3F7,#8E9AAF)', 'Mapillary · @qc_photo']];
+    let rows = [], listTitle = '', listSub = '', listBtns = [], foot = '', drop = false, liveBox = false;
+    const btn = (label, icon, primary) => ({ label, icon, bg: primary ? '#6D4FE0' : '#FFFFFF', fg: primary ? '#FFFFFF' : '#18181B', bd: primary ? '#6D4FE0' : '#E4E4E8' });
+    const base = (p, i, extra) => Object.assign({ n: String(i + 1), name: p[0] + ', ' + p[1], sub: 'City · ' + p[4], subC: '#63636D', chip: 'Medium', chipBg: '#F0F0F2', chipFg: '#63636D', tools: true, lockLabel: 'Keep this place', lockIcon: I.unlock, lockBg: 'transparent', lockFg: '#63636D', photo: '', photoBg: '', hasPin: true, noPin: false, action: '', h: 68, op: 1, bg: '#FFFFFF' }, mini(p[2], p[3], 1100, 72, 48), extra || {});
+    if (src === 'pack') {
+      listTitle = '8 rounds'; listSub = 'Drawn from World cities · Everywhere · Medium · the place name is the clue';
+      listBtns = [btn('Draw all again', I.dice), btn('Add a round', I.plus)];
+      rows = P.map((p, i) => base(p, i, i === 0 || i === 3 ? { lockLabel: 'Kept: won’t be drawn again', lockIcon: I.lock, lockBg: '#EFEBFF', lockFg: '#5638C9' } : {}));
+      foot = 'Kept places stay when you draw again. Each round can still be opened and changed by hand.';
+      if (combo) { listTitle = '8 rounds · where, then how many'; listSub = 'World cities · Medium · after the pin: How many people live there?';
+        rows = P.map((p, i) => base(p, i, { sub: 'Answer 2: ' + p[4] + ' · Wikidata', chip: '', tools: true }));
+        rows[3].sub = 'Answer 2: 4.7 million people (metro) · Wikidata'; rows[3].chip = 'Check'; rows[3].chipBg = '#FEF3C7'; rows[3].chipFg = '#B45309';
+        foot = 'Numbers come with the pack and are checked when it is built. “Check” marks places where sources disagree (city or metro).'; }
+      if (k === 'live') { liveBox = true; listTitle = '8 rounds, drawn in the room'; listSub = 'World cities · Everywhere · Medium · the place name is the clue'; listBtns = [btn('Show other examples', I.dice)];
+        rows = P.slice(0, 4).map((p, i) => base(p, i, { n: '·', tools: false, chip: 'Example', op: .6 })); foot = 'The host sees the next place first and can draw another before the round starts.'; }
+    }
+    if (src === 'auto') {
+      listTitle = '8 rounds with photos'; listSub = 'World cities · Everywhere · Medium · a real photo near each place is the clue';
+      listBtns = [btn('Draw all again', I.dice), btn('Add a round', I.plus)];
+      rows = P.map((p, i) => base(p, i, { photo: p[5], photoBg: p[6], sub: 'Photo: ' + p[7], h: 72 }));
+      rows[4].chip = 'Landmark photo'; rows[4].chipBg = '#FEF3C7'; rows[4].chipFg = '#B45309'; rows[4].sub = 'No street photo nearby, so a landmark photo: Wikimedia Commons';
+      foot = 'Every photo keeps its credit (Mapillary or Wikimedia Commons, CC BY-SA, and the photographer).';
+    }
+    if (src === 'photos') {
+      drop = true; listTitle = '5 photos'; listSub = 'Players’ photos · the place comes from the photo’s location';
+      listBtns = [btn('Add photos', I.plus, true)];
+      const Q = [['Lisbon', 'Portugal', 38.71, -9.14, 'Mila', '🚋', 'linear-gradient(180deg,#FFE3A3,#E9B44C)'], ['', '', 43.17, 16.44, 'Joris', '⛵', 'linear-gradient(180deg,#F8C291,#E58E73 55%,#6A89CC 55%)'], ['Paris', 'France', 48.86, 2.35, 'Noor', '🗼', 'linear-gradient(180deg,#D6E4F0,#9BB0C9)'], ['Chamonix', 'France', 45.92, 6.87, 'Sam', '🏔️', 'linear-gradient(180deg,#BFE3FF,#E8F2FA)'], ['', '', 0, 0, 'Lisa', '🏖️', 'linear-gradient(180deg,#9FE2F5,#F5DEA3)']];
+      rows = Q.map((q, i) => Object.assign(base([q[0], q[1], q[2], q[3], ''], i), { photo: q[5], photoBg: q[6], name: q[4] + '’s photo', tools: false, chip: '', h: 72,
+        sub: q[0] ? 'Found in the photo: ' + q[0] + ', ' + q[1] : '', subC: '#15803D' }));
+      Object.assign(rows[1], { sub: 'No location in this photo', subC: '#B45309', hasPin: false, noPin: true, action: 'Drop a pin' });
+      Object.assign(rows[4], { sub: 'Reading the location…', subC: '#63636D', hasPin: false, op: .7 });
+      foot = 'Photos from players’ phones arrive here too, before the game starts. Only the host sees where each was taken.';
+    }
+    const areas = ['Everywhere', 'Europe', 'Asia', 'Africa', 'Americas', 'Oceania', 'A country…'].map((label, i) => ({ label, bd: i === 0 ? '#6D4FE0' : '#E4E4E8', bg: i === 0 ? '#EFEBFF' : '#FFFFFF', fg: i === 0 ? '#5638C9' : '#18181B' }));
+    const levels = seg(['Easy', 'Medium', 'Hard', 'Mixed'], 'Medium');
+    const clues = seg(['Place name', 'Flag', 'Outline'], 'Place name');
+    const when = seg(['Now', 'Live in the room'], k === 'live' ? 'Live in the room' : 'Now');
+    const packs = [['World cities', '25,184 places', '🌍', 'linear-gradient(135deg,#6D4FE0,#0EA5E9)', true], ['Capitals', '197 places', '🏛️', 'linear-gradient(135deg,#F59E0B,#EF4444)'], ['Famous landmarks', '420 places', '🗽', 'linear-gradient(135deg,#14B8A6,#0EA5E9)'], ['Islands', '310 places', '🏝️', 'linear-gradient(135deg,#22C55E,#0EA5E9)'], ['Netherlands', '342 places', '🌷', 'linear-gradient(135deg,#F97316,#EC4899)'], ['Mountains & volcanoes', '260 places', '🌋', 'linear-gradient(135deg,#7C3AED,#DB2777)'], ['Countries', '197 areas', '🗺️', 'linear-gradient(135deg,#3B82F6,#22C55E)'], ['Stadiums', '180 places', '🏟️', 'linear-gradient(135deg,#0EA5E9,#6366F1)'], ['Our trips (your pack)', '24 places', '🧳', 'linear-gradient(135deg,#A16207,#F59E0B)']]
+      .map(([name, sub, e, bg, on]) => ({ name, sub, e, bg, bd: on ? '#6D4FE0' : '#E4E4E8', sh: on ? '0 0 0 3px #EFEBFF' : 'none' }));
+    const photoSrc = [['Mapillary street photos', 'Free · 3 billion photos · credit shown on screen', '', '#6D4FE0', 19, 1], ['Wikimedia Commons', 'Free · landmarks, when no street photo is near', '', '#6D4FE0', 19, 1], ['Google Street View', 'Best coverage · the owner adds a Google key in Admin', 'Needs a key', '#CFCFD6', 3, .6]]
+      .map(([title, sub, note, sw, knob, op]) => ({ title, sub, note, sw, knob, op }));
+    const whose = seg(['After the reveal', 'Right away', 'Never'], 'After the reveal');
+    const ansKind = seg(['The spot', 'The city'], 'The city');
+    const tabs = seg(['Places', 'Map', 'Points & time', 'Look'], k === 'map' ? 'Map' : 'Places');
+    const vis = [['Full map', 'Land, borders and the sea', '/_blob/c0d637433ac76a90f76e98989a0f6e52', false, false, I.globe], ['Coastlines only', 'No borders: guess the country yourself', '/_blob/e0cecfc447f0c1574b558c769a932b0c', false, false, I.waves], ['Fog of war', 'Dark until you tap: each tap clears a spot', '/_blob/c0d637433ac76a90f76e98989a0f6e52', true, false, I.cloud], ['Blind', 'Only a grid and north: pure knowledge', '', false, true, I.eyeOff]]
+      .map(([title, sub, img, fog, grid, icon], i) => { const on = i === 2; return { title, sub, img, fog, grid, icon, on, sea: grid ? '#F6F6F7' : '#CFE0F1', bd: on ? '#6D4FE0' : '#E4E4E8', sh: on ? '0 0 0 3px #EFEBFF' : 'none', ibg: on ? '#6D4FE0' : '#F0F0F2', ifg: on ? '#FFFFFF' : '#63636D' }; });
+    const fogSize = seg(['Small', 'Medium', 'Large'], 'Medium'), tvShows = seg(['The clue only', 'The same map'], 'The clue only');
+    const [hx, hy] = xy(41.72, 44.79, 1400); const hostMap = { l: Math.round(190 - hx), t: Math.round(75 - hy) };
+    const dw = 9000, [dx, dy] = xy(43.17, 16.44, dw); const dlgMap = { w: dw, l: Math.round(380 - dx), t: Math.round(230 - dy), px: 380, py: 230, ly: 238 };
+    const prow = P.map(p => Object.assign({ name: p[0] + ', ' + p[1], sub: 'City · Medium' }, mini(p[2], p[3], 800, 52, 38)));
+    const asks = [['How many people live there?', 'Wikidata · every city', false, true], ['How high is it above the sea?', 'Wikidata · cities, mountains, landmarks', false], ['In which year was it founded?', 'Wikidata · cities, buildings', false], ['How many bridges / windmills / cafés?', 'OpenStreetMap · counted inside the city', false], ['How warm is it there right now?', 'Open-Meteo weather', true], ['What time is it there now?', 'From the place’s time zone', true], ['How many share bikes are free right now?', 'The city’s bike share feed', true]]
+      .map(([q, src2, live, on]) => ({ q, src: src2, live, bd: on ? '#6D4FE0' : '#E4E4E8', bg: on ? '#FBFAFF' : '#FFFFFF', dot: on ? 5 : 0, rim: on ? '#6D4FE0' : '#CFCFD6' }));
+    const split = seg(['Equal', 'Map more', 'Number more'], 'Equal');
+    return { pCombo: combo, asks, split, mapTab, notMap: !mapTab, vis, fogSize, tvShows, W, H, I, desk, phone, host, tabs, sources, rows, listTitle, listSub, listBtns, foot, drop, liveBox, pPack: src === 'pack' && !combo, pAuto: src === 'auto', pPhotos: src === 'photos', pHand: false,
+      areas, levels, levelHint: 'Medium: cities from 250,000 people. Easy: big cities and capitals. Hard: towns from 15,000.', clues, when, picker: k === 'picker', packs, photoSrc, whose, ansKind, pinDlg: k === 'pin', hostMap, dlgMap, prow };
+  }
+}
+</script>
+</body>
+</html>

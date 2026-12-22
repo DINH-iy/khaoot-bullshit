@@ -2,7 +2,8 @@
 // Usage: npm run design:compare -- <board> <app url> [--wait ms] [--dark] [--signed-in]
 //    or: npm run design:compare -- <manifest.json> [Board…]   boards that need a sign-in, a room or a menu opened, on the check copy
 //        (npm run design:check -- start, then setup; manifests in scripts/design/manifests, see check/batch.mjs)
-//   <board>    a board name from docs/design/redesign/BOARDS.md, e.g. DockRound (folder optional: 21-phone-dock/DockRound)
+//   <board>    a board name from docs/design/redesign/BOARDS.md, e.g. DockRound (folder optional: 21-phone-dock/DockRound),
+//              or one screen of a big board: 46-editor-map-games/06-configure-minigame-settings
 //   <app url>  the screen in the running app, e.g. "http://127.0.0.1:5173/?room=…" (start it with npm run dev)
 // Writes test-results/design-compare/<board>.png: board | app | difference, and prints the share of pixels that differ.
 import { chromium } from '@playwright/test';
@@ -26,9 +27,13 @@ if (!boardArg || !url) { console.error('Usage: npm run design:compare -- <board>
 
 const name = boardArg.split('/').pop().replace(/\.(jpg|dc\.html)$/, '');
 const canvas = JSON.parse(readFileSync(join(root, 'canvas-src/canvas.json'), 'utf8'));
-const board = canvas.boards[name + '.dc.html'];
+// A single screen of a big board, such as 46-editor-map-games/02-the-scene…: its size is in the page's views.json.
+const page = boardArg.includes('/') ? boardArg.split('/')[0] : '';
+const viewList = page && join(root, 'boards', page, 'views.json');
+const view = viewList && existsSync(viewList) ? JSON.parse(readFileSync(viewList, 'utf8'))[name] : undefined;
+const board = view ?? canvas.boards[name + '.dc.html'];
 if (!board) { console.error(`No board called ${name}. See docs/design/redesign/BOARDS.md.`); process.exit(1); }
-const folder = readdirSync(join(root, 'boards')).find(dir => existsSync(join(root, 'boards', dir, name + '.jpg')));
+const folder = view ? join(page, 'views') : readdirSync(join(root, 'boards')).find(dir => existsSync(join(root, 'boards', dir, name + '.jpg')));
 const image = readFileSync(join(root, 'boards', folder, name + '.jpg')).toString('base64');
 const { w, h } = board;
 
