@@ -27,6 +27,10 @@ const EnvironmentSchema = z.object({
   AUTH_AUDIENCE: z.string().min(1).optional(),
   AUTH_JWKS_URL: httpsUrl.optional(),
   OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: z.url().optional(),
+  // Where in the world?: the map's vector tiles (a TileJSON address) and label fonts. OpenFreeMap to start (no key);
+  // switch to self-hosted tiles (Protomaps) by changing these two.
+  MAP_TILES_URL: httpsUrl.default('https://tiles.openfreemap.org/planet'),
+  MAP_GLYPHS_URL: z.string().regex(/^https:\/\/[^\s]+\{fontstack\}[^\s]*\{range\}[^\s]*$/, 'An HTTPS address with {fontstack} and {range}').default('https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf'),
 }).superRefine((env, ctx) => {
   const configured = [env.AUTH_ISSUER, env.AUTH_AUDIENCE, env.AUTH_JWKS_URL].filter(Boolean).length;
   if (configured !== 0 && configured !== 3) ctx.addIssue({ code: 'custom', message: 'Configure all three AUTH settings together', path: ['AUTH_ISSUER'] });

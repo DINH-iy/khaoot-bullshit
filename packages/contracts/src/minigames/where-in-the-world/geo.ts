@@ -187,3 +187,41 @@ export function geoRevealTime(reveal: GeoReveal, now: number): number {
 }
 /** The step a reveal time falls in (Replay moves through all three). */
 export const geoStepAt = (time: number): 1 | 2 | 3 => time < GEO_STEP_START_S[2] ? 1 : time < GEO_STEP_START_S[3] ? 2 : 3;
+
+/** Where the map's tiles (a TileJSON address) and label fonts come from: the server's configuration. */
+export const MapConfigSchema = z.strictObject({ tiles: z.url(), glyphs: z.string().min(1) });
+export type MapConfig = z.infer<typeof MapConfigSchema>;
+
+// ---------- shapes the screens draw ----------
+/** A circle of `km` around a point on the globe, as a closed ring of [lon, lat] (the 300 and 1,000 km rings). */
+export function geoCircle(center: GeoPoint, km: number, steps = 96): [number, number][] {
+  const distance = km / EARTH_RADIUS_KM; const lat = radians(center.lat); const lon = radians(center.lon);
+  return Array.from({ length: steps + 1 }, (_, index) => {
+    const bearing = 2 * Math.PI * (index % steps) / steps;
+    const lat2 = Math.asin(Math.sin(lat) * Math.cos(distance) + Math.cos(lat) * Math.sin(distance) * Math.cos(bearing));
+    const lon2 = lon + Math.atan2(Math.sin(bearing) * Math.sin(distance) * Math.cos(lat), Math.cos(distance) - Math.sin(lat) * Math.sin(lat2));
+    return [((lon2 * 180 / Math.PI + 540) % 360) - 180, lat2 * 180 / Math.PI] as [number, number];
+  });
+}
+
+/**
+ * A flight path from `from` to `to` along the great circle, bowed a little to one side so it reads as a flight and
+ * not a ruler (page 42), cut at `progress` (0–1) while it grows. [lon, lat] positions with continuous longitudes
+ * (no jump at the date line), ready for a map line.
+ */
+export function flightPath(from: GeoPoint, to: GeoPoint, progress = 1, steps = 64): [number, number][] {
+  const a = vector(from); const b = vector(to); const total = angle(a, b);
+  if (total < 1e-9 || progress <= 0) return [[from.lon, from.lat]];
+  const normal = unit(cross(a, b)); const bow = Math.min(0.12, total * 0.16);
+  const count = Math.max(1, Math.round(steps * Math.min(1, progress)));
+  const points: [number, number][] = [];
+  for (let index = 0; index <= count; index++) {
+    const fraction = index / steps; const on = vector(geoInterpolate(from, to, Math.min(1, fraction)));
+    const lift = Math.sin(Math.PI * Math.min(1, fraction)) * bow;
+    const point = pointOf(unit([on[0] + normal[0] * lift, on[1] + normal[1] * lift, on[2] + normal[2] * lift]));
+    const previous = points.at(-1); let lon = point.lon;
+    if (previous) { while (lon - previous[0] > 180) lon -= 360; while (previous[0] - lon > 180) lon += 360; }
+    points.push([lon, point.lat]);
+  }
+  return points;
+}

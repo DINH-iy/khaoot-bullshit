@@ -23,6 +23,7 @@ import { registerAdminRoutes } from './admin/routes.js';
 import { registerSideGames } from './side-games/routes.js';
 import { registerPackAdminRoutes } from './side-games/pack-admin-routes.js';
 import { registerSiteLook } from './site/look.js';
+import { mapOrigins, registerMapConfig } from './geo/map-config.js';
 import { registerMinigameCovers } from './site/covers.js';
 import { registerKlipyKeys } from './site/klipy-keys.js';
 import { registerArcade } from './arcade/routes.js';
@@ -72,7 +73,8 @@ export function buildApp(config: Config, options: { verifyToken?: TokenVerifier;
     'img-src': ["'self'", 'data:', 'blob:', 'https://*.klipy.com'],
     'media-src': ["'self'", 'blob:', 'https://*.klipy.com'],
     'frame-src': ["'self'", 'https://www.youtube-nocookie.com'],
-    'connect-src': ["'self'", config.PUBLIC_ORIGIN.replace(/^http/, 'ws'), 'https://api.klipy.com'],
+    // Where in the world?: the map loads its tiles and fonts from the configured map server (geo/map-config.ts).
+    'connect-src': ["'self'", config.PUBLIC_ORIGIN.replace(/^http/, 'ws'), 'https://api.klipy.com', ...mapOrigins(config)],
   } } });
 
   app.addHook('onRequest', async (request, reply) => {
@@ -100,6 +102,7 @@ export function buildApp(config: Config, options: { verifyToken?: TokenVerifier;
     request.log.info({ event: 'request_completed', route: request.routeOptions.url ?? 'unmatched', statusCode: reply.statusCode, durationMs }, 'Request completed');
   });
   app.addHook('onClose', async () => { metrics.close(); await options.database?.close(); });
+  registerMapConfig(app, config);
 
   const problem = (request: FastifyRequest, reply: FastifyReply, status: number, code: string, message: string) => reply.code(status).send({ error: { code, message, requestId: request.id } });
   app.setErrorHandler((error, request, reply) => {
