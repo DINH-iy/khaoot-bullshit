@@ -49,32 +49,32 @@ export function Leaderboard({ personHref, onOpen }: { personHref: (id: string) =
     void roomApi<unknown>(`/api/host/people/stats?sort=${sort}&page=${page}`).then(result => { if (live) { setBoard(LeaderboardSchema.parse(result)); setFailed(false); } }).catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [sort, page]);
-  if (failed) return <p role="alert" className="ad-error">{t('boardFailed')}</p>;
-  if (!board) return <p role="status" className="ad-sub">{t('loading')}</p>;
-  if (!board.played) return <p className="ad-sub">{t('boardEmpty')}</p>;
+  if (failed) return <p role="alert" className="aui-error">{t('boardFailed')}</p>;
+  if (!board) return <p role="status" className="aui-sub">{t('loading')}</p>;
+  if (!board.played) return <p className="aui-sub">{t('boardEmpty')}</p>;
   const columns = COLUMNS.filter(column => more || !column.more || column.key === sort);
   const titles = ORDER.map(key => board.titles.find(title => title.key === key)).filter(title => title !== undefined);
   const from = page * board.pageSize + 1;
-  return <div className="ad-section-gap">
+  return <div className="aui-section-gap">
     <ul className="board-titles" aria-label={t('titles')}>{titles.map(({ key, top }) => {
       const title = TITLES[key]!; const value = (number: number) => t(title.value, { value: number.toLocaleString() });
-      return <li key={key} className="ad-card board-title">
+      return <li key={key} className="aui-card board-title">
         <span className="board-title-icon" aria-hidden="true"><Icon name={title.icon} size={19} /></span>
-        <span className="board-title-text"><span className="ad-sub">{t(title.title)}</span>
-          {top[0] ? <span className="board-title-who ad-ell">{top[0].name}<span className="ad-muted"> · {value(top[0].value)}</span></span> : <span className="ad-muted">{t('nobodyYetShort')}</span>}
-          {more && top.slice(1).map((row, index) => <span key={row.personId} className="ad-sub ad-ell">{index + 2}. {row.name} · {value(row.value)}</span>)}</span>
+        <span className="board-title-text"><span className="aui-sub">{t(title.title)}</span>
+          {top[0] ? <span className="board-title-who aui-ell">{top[0].name}<span className="aui-muted"> · {value(top[0].value)}</span></span> : <span className="aui-muted">{t('nobodyYetShort')}</span>}
+          {more && top.slice(1).map((row, index) => <span key={row.personId} className="aui-sub aui-ell">{index + 2}. {row.name} · {value(row.value)}</span>)}</span>
       </li>;
     })}</ul>
-    <div className="ad-card ad-table board-table" role="table" aria-label={t('leaderboard')}>
-      <div className="ad-th" role="row"><span role="columnheader" className="bc-place">#</span><span role="columnheader" className="bc-name">{t('colName')}</span>
+    <div className="aui-card aui-table board-table" role="table" aria-label={t('leaderboard')}>
+      <div className="aui-th" role="row"><span role="columnheader" className="bc-place">#</span><span role="columnheader" className="bc-name">{t('colName')}</span>
         {columns.map(column => <span key={column.key} role="columnheader" className="bc-num num" aria-sort={column.key === sort ? 'descending' : 'none'}>
           <button type="button" className={`board-sort${column.key === sort ? ' on' : ''}`} onClick={() => { setSort(column.key); setPage(0); }}>{t(column.label)}</button></span>)}</div>
       {board.rows.map((row, index) => {
         // A shared place is shown once, on its first row.
         const shared = index > 0 && board.rows[index - 1]!.place === row.place;
-        return <div key={row.stats.personId} role="row" className="ad-row ad-link-row">
+        return <div key={row.stats.personId} role="row" className="aui-row aui-link-row">
           <span role="cell" className={`bc-place place-${row.place}`}>{shared ? '' : row.place.toLocaleString()}</span>
-          <span role="cell" className="bc-name"><Face name={row.name} size={24} /><a className="ad-ell board-name ad-row-link" href={personHref(row.stats.personId)} onClick={event => onOpen(row.stats.personId, event)}>{row.name}</a></span>
+          <span role="cell" className="bc-name"><Face name={row.name} size={24} /><a className="aui-ell board-name aui-row-link" href={personHref(row.stats.personId)} onClick={event => onOpen(row.stats.personId, event)}>{row.name}</a></span>
           {columns.map(column => <span key={column.key} role="cell" className="bc-num num">{column.show(row.stats)}</span>)}
         </div>;
       })}

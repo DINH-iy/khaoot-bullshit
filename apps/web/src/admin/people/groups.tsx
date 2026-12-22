@@ -24,18 +24,18 @@ export function GroupsPanel() {
   const shown = groups?.find(group => group.id === open) ?? groups?.[0];
   const saved = (group: PersonGroup) => setGroups(current => current?.map(entry => entry.id === group.id ? group : entry));
 
-  return <div className="ad-section-gap">
+  return <div className="aui-section-gap">
     <AdminHeaderActions><Button icon="plus" label={t('makeGroup')} onClick={() => setAsk({ kind: 'make' })} /></AdminHeaderActions>
-    <span className="ad-sub">{t('groupsIntro')}</span>
-    {error && <p role="alert" className="ad-error">{error}</p>}
-    {!groups && !error && <p role="status" className="ad-sub">{t('loading')}</p>}
-    {groups && !groups.length && <p className="ad-sub">{t('noGroups')}</p>}
+    <span className="aui-sub">{t('groupsIntro')}</span>
+    {error && <p role="alert" className="aui-error">{error}</p>}
+    {!groups && !error && <p role="status" className="aui-sub">{t('loading')}</p>}
+    {groups && !groups.length && <p className="aui-sub">{t('noGroups')}</p>}
     {groups && shown && <div className="groups-grid">
-      <nav className="ad-card ad-table" aria-label={t('groups')}>{groups.map(group =>
-        <button key={group.id} type="button" className={`ad-row group-line${group.id === shown.id ? ' on' : ''}`} aria-current={group.id === shown.id ? 'true' : undefined} onClick={() => setOpen(group.id)}>
-          <span className="group-line-text"><span className="group-line-name ad-ell">{group.name}</span>
-            <span className="ad-sub">{t(group.personIds.length === 1 ? 'peopleOne' : 'peopleMany', { count: group.personIds.length })}</span></span>
-          <Icon name="chevron-right" size={14} className="ad-muted" />
+      <nav className="aui-card aui-table" aria-label={t('groups')}>{groups.map(group =>
+        <button key={group.id} type="button" className={`aui-row group-line${group.id === shown.id ? ' on' : ''}`} aria-current={group.id === shown.id ? 'true' : undefined} onClick={() => setOpen(group.id)}>
+          <span className="group-line-text"><span className="group-line-name aui-ell">{group.name}</span>
+            <span className="aui-sub">{t(group.personIds.length === 1 ? 'peopleOne' : 'peopleMany', { count: group.personIds.length })}</span></span>
+          <Icon name="chevron-right" size={14} className="aui-muted" />
         </button>)}</nav>
       <GroupMembers key={shown.id} group={shown} onSaved={saved} onError={setError}
         onRename={() => setAsk({ kind: 'rename', group: shown })} onDelete={() => setAsk({ kind: 'delete', group: shown })} />
@@ -63,9 +63,9 @@ function GroupMembers({ group, onSaved, onError, onRename, onDelete }: {
     void roomApi(path, body, method).then(result => onSaved(PersonGroupSchema.parse(result))).catch(cause => onError(explainPeople(t, cause))).finally(() => setBusy(false));
   };
   const chosen = new Set(group.personIds);
-  return <section className="ad-card group-detail" aria-labelledby="group-name">
-    <div className="group-detail-head"><h2 id="group-name" className="group-detail-name ad-ell">{group.name}</h2>
-      <span className="ad-sub">{t('savesItself')}</span>
+  return <section className="aui-card group-detail" aria-labelledby="group-name">
+    <div className="group-detail-head"><h2 id="group-name" className="group-detail-name aui-ell">{group.name}</h2>
+      <span className="aui-sub">{t('savesItself')}</span>
       <Button kind="ghost" label={t('renameShort')} onClick={onRename} /><Button kind="ghost" className="person-delete" label={t('delete')} onClick={onDelete} /></div>
     <div className="group-search">
       <SearchField value={search} onChange={setSearch} placeholder={t('searchToAdd')} />
@@ -75,14 +75,14 @@ function GroupMembers({ group, onSaved, onError, onRename, onDelete }: {
         <Button kind="ghost" size="sm" className="person-delete" disabled={busy || !group.personIds.length} label={query ? t('removeFound') : t('removeEveryone')}
           onClick={() => change(`/api/host/groups/${group.id}/matches`, { search: query, add: false })} /></>}
     </div>
-    {paging.failed && <p role="alert" className="ad-error group-pad">{t('errorServer')}</p>}
-    {!data && !paging.failed && <p role="status" className="ad-sub group-pad">{t('loading')}</p>}
-    {data && !data.total && <p className="ad-sub group-pad">{query ? t('nobodyFound', { query }) : t('noPeopleForGroup')}</p>}
+    {paging.failed && <p role="alert" className="aui-error group-pad">{t('errorServer')}</p>}
+    {!data && !paging.failed && <p role="status" className="aui-sub group-pad">{t('loading')}</p>}
+    {data && !data.total && <p className="aui-sub group-pad">{query ? t('nobodyFound', { query }) : t('noPeopleForGroup')}</p>}
     {data && data.total > 0 && <div className="group-ticks" role="group" aria-label={t('whoIsIn', { name: group.name })}>{data.people.map(person => {
       const on = chosen.has(person.id);
       return <button key={person.id} type="button" role="checkbox" aria-checked={on} className="group-tick ui-press" disabled={busy}
         onClick={() => change(`/api/host/groups/${group.id}`, { personIds: on ? group.personIds.filter(id => id !== person.id) : [...group.personIds, person.id] }, 'PUT')}>
-        <Tick on={on} /><Face name={person.name} size={22} /><span className="ad-ell">{person.name}</span></button>;
+        <Tick on={on} /><Face name={person.name} size={22} /><span className="aui-ell">{person.name}</span></button>;
     })}</div>}
     {data && data.total > data.pageSize && <div className="group-pad"><PeoplePager paging={paging} /></div>}
   </section>;

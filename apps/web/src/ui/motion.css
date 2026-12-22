@@ -33,9 +33,36 @@
 @keyframes ui-shake { 25% { translate: calc(var(--ui-shake) * -1) 0; } 75% { translate: var(--ui-shake) 0; } }
 .ui-count { font-variant-numeric: tabular-nums; }
 
+/* Every icon, everywhere (this file is loaded globally from style.css): turns are animated, a changed icon pops in,
+   and icons that show an open state turn by themselves: a chevron-down 180° and a + 45° into ✕ inside an expanded
+   control or an open <details>. Screens only set aria-expanded (or open) and get the motion for free. */
+.app-icon { transition: rotate var(--ui-dur-pop) var(--ui-ease), transform var(--ui-dur-pop) var(--ui-ease); }
+.app-icon-swap { animation: ui-icon-in var(--ui-dur-pop) var(--ui-ease) both; }
+@keyframes ui-icon-in { from { opacity: 0; scale: .6; rotate: -45deg; } }
+:is([aria-expanded=true], details[open] > summary) > .app-icon[data-icon=chevron-down] { rotate: 180deg; }
+:is([aria-expanded=true], details[open] > summary) > .app-icon[data-icon=plus] { rotate: 45deg; }
+/* An error line shakes once when it appears (3 px; none with reduced motion, see --ui-shake). */
+p[role=alert] { animation: ui-shake 300ms var(--ui-ease) 1; }
+/* Something new (a dot on Menu, a count of open feedback): pops in once when it appears or changes, never loops. */
+.dock-dot, .ui-nudge { animation: ui-nudge 420ms var(--ui-ease-bounce) both; }
+@keyframes ui-nudge { 0% { scale: 0; } 60% { scale: 1.35; } 100% { scale: 1; } }
+/* A checkbox that gets ticked pops a little (focus: only the one just clicked, not every ticked box on load). */
+input[type=checkbox]:focus:checked { animation: ui-tick 200ms var(--ui-ease-bounce); }
+@keyframes ui-tick { 50% { scale: 1.18; } }
+/* useSlidingChoice: the selected background of a choice row slides; each row sets --seg-fill, --seg-radius, --seg-shadow. */
+[data-seg-slide] { position: relative; isolation: isolate; }
+[data-seg-slide]::before { content: ""; position: absolute; top: 0; left: 0; z-index: -1; width: var(--seg-w); height: var(--seg-h); translate: var(--seg-x) var(--seg-y);
+  border-radius: var(--seg-radius, 8px); background: var(--seg-fill); box-shadow: var(--seg-shadow, none); pointer-events: none;
+  transition: translate var(--ui-dur-panel, 220ms) var(--ui-ease), width var(--ui-dur-panel, 220ms) var(--ui-ease); }
+
 @media (prefers-reduced-motion: reduce) {
+  [data-seg-slide]::before { transition: none; }
+  .dock-dot, .ui-nudge, input[type=checkbox]:focus:checked { animation: none; }
   .ui-turn, .ui-swap > .app-icon { transition-property: opacity; }
   .ui-swap > .ui-swap-to, .ui-swap.on > .ui-swap-off { rotate: 0deg; }
   .ui-spinning { animation-duration: 2.4s; }
   .ui-copied .app-icon { animation: none; }
+  .app-icon { transition-property: opacity; }
+  .app-icon-swap { animation: ui-icon-fade 120ms ease-out both; }
 }
+@keyframes ui-icon-fade { from { opacity: 0; } }

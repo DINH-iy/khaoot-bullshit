@@ -61,7 +61,7 @@ export function CoversPage() {
           options={[{ value: 'all', label: t('all', { count: GAMES.length }) }, { value: 'own', label: t('own') }, { value: 'default', label: t('default') }]} />
         <p className="cv-where">{t('where')}</p>
       </div>
-      {shown.length === 0 ? <p className="ad-sub cv-none">{filter === 'own' ? t('noneOwn') : t('noneDefault')}</p>
+      {shown.length === 0 ? <p className="aui-sub cv-none">{filter === 'own' ? t('noneOwn') : t('noneDefault')}</p>
         : <div className="cv-grid" role="list">{shown.map(game => <div role="listitem" key={game}>
           <button type="button" className={`cv-tile${game === chosen ? ' on' : ''}`} aria-pressed={game === chosen} onClick={() => {
             setChosen(game);
@@ -69,7 +69,7 @@ export function CoversPage() {
             if (matchMedia('(max-width: 900px)').matches) document.querySelector('.cv-detail')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
           }}>
             <GameCover game={game} />
-            <span className="cv-tile-foot"><span className="cv-tile-name ad-ell">{gameName(game)}</span>{own(game) && <span className="cv-own">{t('yourPicture')}</span>}</span>
+            <span className="cv-tile-foot"><span className="cv-tile-name aui-ell">{gameName(game)}</span>{own(game) && <span className="cv-own">{t('yourPicture')}</span>}</span>
           </button></div>)}</div>}
     </div>
     <CoverDetail key={chosen} game={chosen} cover={covers[chosen]} busy={busy} error={error} onFile={file => void upload(file)}
@@ -93,7 +93,7 @@ function CoverDetail({ game, cover, busy, error, onFile, onFocus, onDefault }: {
     setPoint({ x: clamp(start.from.x - (event.clientX - start.x) / box.width * 100), y: clamp(start.from.y - (event.clientY - start.y) / box.height * 100) });
   };
   const keys: Record<string, [number, number]> = { ArrowLeft: [5, 0], ArrowRight: [-5, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] };
-  return <aside className="ad-card cv-detail" aria-label={t('detail', { name })}>
+  return <aside className="aui-card cv-detail" aria-label={t('detail', { name })}>
     <div className="cv-detail-head"><h2>{name}</h2><span className={`cv-badge${cover ? ' own' : ''}`}>{cover ? t('yourPicture') : t('defaultBadge')}</span></div>
     {picture
       ? <div ref={frame} className="cv-focus" role="application" tabIndex={0} aria-label={t('dragLabel', { x: point.x, y: point.y })}
@@ -114,8 +114,8 @@ function CoverDetail({ game, cover, busy, error, onFile, onFocus, onDefault }: {
       {!busy && <Button kind="ghost" size="sm" label={t('chooseFile')} onClick={() => file.current?.click()} />}
     </div>
     <p className="cv-hint">{t('hint')}</p>
-    {error && <p role="alert" className="ad-error">{error}</p>}
-    <h3 className="ad-lbl">{t('whereShows')}</h3>
+    {error && <p role="alert" className="aui-error">{error}</p>}
+    <h3 className="aui-lbl">{t('whereShows')}</h3>
     <div className="cv-places">
       <figure><GameCover game={game} picture={picture} focus={point} className="cv-small" /><figcaption>{t('gamePicker')}</figcaption></figure>
       <figure><span className="cv-chip"><GameCover game={game} picture={picture} focus={point} className="cv-chip-cover" /><span>{name}</span></span><figcaption>{t('roundHeader')}</figcaption></figure>

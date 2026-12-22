@@ -19,8 +19,8 @@ export function useCountUp(value: number, duration = 800): number {
   }, [value, duration]);
   return shown;
 }
-export function CountUp({ value, duration }: { value: number; duration?: number }) {
-  return <span className="ui-count">{useCountUp(value, duration)}</span>;
+export function CountUp({ value, duration, format = String }: { value: number; duration?: number; format?: (value: number) => string }) {
+  return <span className="ui-count">{format(useCountUp(value, duration))}</span>;
 }
 
 /**
@@ -31,7 +31,7 @@ export function CountUp({ value, duration }: { value: number; duration?: number 
 export function useListMotion(container: RefObject<HTMLElement | null>, version: unknown) {
   const places = useRef(new Map<string, { left: number; top: number }>());
   useLayoutEffect(() => {
-    const root = container.current; if (!root) return;
+    const root = container.current; if (!root) { places.current = new Map(); return; }
     const rows = [...root.querySelectorAll<HTMLElement>('[data-flip-key]')];
     const now = new Map(rows.map(row => { const box = row.getBoundingClientRect(); return [row.dataset['flipKey']!, { left: box.left, top: box.top }] as const; }));
     if (places.current.size && !prefersReducedMotion()) {
@@ -47,4 +47,25 @@ export function useListMotion(container: RefObject<HTMLElement | null>, version:
     }
     places.current = now;
   }, [container, version]);
+}
+
+/**
+ * A row of toggle buttons whose selected background slides to the new choice (admin tabs, arcade choices). The
+ * container gets `data-seg-slide` and the selected button's box as `--seg-x/y/w/h`; its CSS paints the background
+ * as `::before` (see motion.css) and drops the selected button's own. Re-measures when the row resizes.
+ */
+export function useSlidingChoice(container: RefObject<HTMLElement | null>, value: unknown) {
+  useLayoutEffect(() => {
+    const root = container.current; if (!root) return;
+    const place = () => {
+      const on = root.querySelector<HTMLElement>(':scope > :is([aria-pressed=true], [aria-selected=true], [aria-checked=true])');
+      if (!on) { delete root.dataset['segSlide']; return; }
+      root.style.setProperty('--seg-x', `${on.offsetLeft}px`); root.style.setProperty('--seg-y', `${on.offsetTop}px`);
+      root.style.setProperty('--seg-w', `${on.offsetWidth}px`); root.style.setProperty('--seg-h', `${on.offsetHeight}px`);
+      root.dataset['segSlide'] = '';
+    };
+    place();
+    const watch = new ResizeObserver(place); watch.observe(root);
+    return () => watch.disconnect();
+  }, [container, value]);
 }

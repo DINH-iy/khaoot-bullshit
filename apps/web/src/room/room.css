@@ -110,7 +110,7 @@
 .host-notes { min-width: 0; border: 1px solid var(--r-line); border-radius: 12px; }
 .host-notes summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; font-weight: 700; list-style: none; cursor: pointer; }
 .host-notes summary::-webkit-details-marker { display: none; }
-.host-notes[open] summary svg { transform: rotate(180deg); }
+.host-notes[open] summary svg { rotate: 180deg; }
 .host-notes p { max-height: 12rem; overflow: auto; margin: 0; padding: 0 12px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .room-controls h3 { margin: 0; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; color: var(--r-muted); }
 .room-controls .join-qr img { width: 140px; background: #fff; padding: 6px; border-radius: 10px; }
@@ -946,12 +946,17 @@
 .round-awards > li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; margin: 0; border-radius: 10px; background: color-mix(in srgb, var(--r-text) 6%, transparent); overflow-wrap: anywhere; }
 .round-awards strong { color: var(--r-text); font-variant-numeric: tabular-nums; }
 
+@keyframes room-sheet-rise { from { transform: translateY(100%); } }
+@keyframes room-scrim-in { from { opacity: 0; } }
 @keyframes room-panel-enter {
   from { opacity: 0; transform: translateY(.35rem); }
   to { opacity: 1; transform: translateY(0); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .room :is(.bottom-sheet, .host-dialog) { animation: room-panel-enter 150ms ease-out backwards; }
+  /* Phone sheets rise from the bottom with the sheet curve; the scrim fades in (docs/design/style.md › Motion). */
+  .room .bottom-sheet { animation: room-sheet-rise var(--ui-dur-sheet, 400ms) var(--ui-ease-sheet, cubic-bezier(.32, .72, 0, 1)) backwards; }
+  .room .sheet-backdrop { animation: room-scrim-in 160ms ease-out backwards; }
+  .room .host-dialog { animation: room-panel-enter 150ms ease-out backwards; }
   .room button { transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
 }
 

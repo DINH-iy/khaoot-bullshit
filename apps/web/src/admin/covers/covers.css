@@ -14,7 +14,7 @@
 .cv-own, .cv-badge { flex: none; padding: 2px 7px; border-radius: 6px; background: var(--ui-accent-soft, #ede9fe); color: var(--ui-accent); font-size: .6875rem; font-weight: 600; }
 .cv-badge:not(.own) { background: var(--ui-subtle, #f4f4f5); color: var(--ui-muted); }
 .cv-none { margin: 24px 0; }
-.ad-card.cv-detail { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 14px; padding: 16px; }
+.aui-card.cv-detail { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 14px; padding: 16px; }
 .cv-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cv-detail-head h2 { margin: 0; font-size: 1rem; font-weight: 700; }
 .cv-detail .cv-big { width: 100%; border-radius: 6px; }
@@ -29,7 +29,7 @@
 .cv-drop.over { box-shadow: inset 0 0 0 2px var(--ui-accent); color: var(--ui-text); }
 .cv-drop .ui-button { color: var(--ui-accent); font-weight: 600; }
 .cv-hint { margin: -4px 0 0; font-size: .75rem; color: var(--ui-muted); line-height: 1.4; }
-.cv-detail h3.ad-lbl { margin: 0; }
+.cv-detail h3.aui-lbl { margin: 0; }
 .cv-places { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .cv-places figure { display: flex; flex-direction: column; gap: 6px; margin: 0; }
 .cv-places figcaption { font-size: .75rem; color: var(--ui-muted); }

@@ -50,6 +50,8 @@
 .room.al .al-seg button { min-width: 36px; height: 36px; min-height: 36px; margin: 0; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: var(--r-muted);
   font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: none; opacity: 1; }
 .room.al .al-seg button[aria-pressed=true] { background: color-mix(in srgb, var(--r-surface) 80%, var(--r-text) 10%); color: var(--r-text); }
+.al-seg { --seg-fill: color-mix(in srgb, var(--r-surface) 80%, var(--r-text) 10%); --seg-radius: 9px; }
+.room.al .al-seg[data-seg-slide] button[aria-pressed=true] { background: transparent; }
 .al-note { display: flex; align-items: center; gap: 5px; margin: 0; font-size: 13px; color: var(--r-muted); }
 .al-note .text-icon { width: 14px; height: 14px; flex: none; }
 .room.al .al-graph { display: flex; align-items: center; gap: 8px; min-width: 0; height: 40px; min-height: 40px; margin: 0; padding: 0 4px 0 12px; border: 0; border-radius: 10px;

@@ -29,20 +29,20 @@ export function ActionsPage() {
   return <div className="sy-page">
     <div className="sy-bar">
       <AdminSeg label={t('actionTabs')} mode="filter" value={tab} onChange={setTab} options={TABS.map(value => ({ value, label: t(TAB_TEXT[value]) }))} />
-      <span className="ad-sub sy-right">{t('keptDays', { count: ACTION_LOG_DAYS })}</span>
+      <span className="aui-sub sy-right">{t('keptDays', { count: ACTION_LOG_DAYS })}</span>
     </div>
-    {error && <p role="alert" className="ad-error">{error}</p>}
-    {!data && !error && <p role="status" className="ad-sub">{t('loading')}</p>}
-    {data && <ol className="ad-card sy-actions-list">
+    {error && <p role="alert" className="aui-error">{error}</p>}
+    {!data && !error && <p role="status" className="aui-sub">{t('loading')}</p>}
+    {data && <ol className="aui-card sy-actions-list">
       {shown.map(row => { const when = whenWords(row.at); const who = row.byOwner ? t('you') : row.actor;
-        return <li key={row.id} className="ad-row sy-action">
-          <time className="ad-muted sy-action-when" dateTime={row.at} title={new Date(row.at).toLocaleString()}>{tp(when.key, when.vars)}</time>
+        return <li key={row.id} className="aui-row sy-action">
+          <time className="aui-muted sy-action-when" dateTime={row.at} title={new Date(row.at).toLocaleString()}>{tp(when.key, when.vars)}</time>
           <Face name={who} size={24} />
-          <span className="sy-action-who ad-ell">{who}</span>
-          <span className="sy-grow ad-ell">{words(row.action)}{row.subject && <b> {row.subject}</b>}</span>
-          <span className="ad-badge">{t(AREA_TEXT[areaOf(row.action)])}</span>
+          <span className="sy-action-who aui-ell">{who}</span>
+          <span className="sy-grow aui-ell">{words(row.action)}{row.subject && <b> {row.subject}</b>}</span>
+          <span className="aui-badge">{t(AREA_TEXT[areaOf(row.action)])}</span>
         </li>; })}
-      {!shown.length && <li className="sy-empty ad-sub">{data.actions.length ? t('noActionsHere') : t('noActions')}</li>}
+      {!shown.length && <li className="sy-empty aui-sub">{data.actions.length ? t('noActionsHere') : t('noActions')}</li>}
     </ol>}
   </div>;
 }

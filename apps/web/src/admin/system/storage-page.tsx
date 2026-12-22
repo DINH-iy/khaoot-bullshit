@@ -24,21 +24,21 @@ export function StoragePage() {
   const canGo = data?.canGo; const anything = Boolean(canGo && (canGo.files || canGo.updates));
 
   return <div className="sy-page">
-    {error && <p role="alert" className="ad-error">{error}</p>}
-    {!data && !error && <p role="status" className="ad-sub">{t('loading')}</p>}
+    {error && <p role="alert" className="aui-error">{error}</p>}
+    {!data && !error && <p role="status" className="aui-sub">{t('loading')}</p>}
     {data && <>
-      <section className="ad-card sy-store" aria-label={t('storageParts')}>
-        <p className="sy-store-total"><strong>{bytes(total)}</strong><span className="ad-sub">{t('usedOnServer')}{data.disk && <> · {t('diskFree', { free: bytes(data.disk.free), total: bytes(data.disk.total) })}</>}</span></p>
+      <section className="aui-card sy-store" aria-label={t('storageParts')}>
+        <p className="sy-store-total"><strong>{bytes(total)}</strong><span className="aui-sub">{t('usedOnServer')}{data.disk && <> · {t('diskFree', { free: bytes(data.disk.free), total: bytes(data.disk.total) })}</>}</span></p>
         <div className="sy-store-bar" aria-hidden="true">{STORAGE_PARTS.map(part => data.parts[part] > 0 &&
           <span key={part} className={`part-${part}`} style={{ flexGrow: data.parts[part], minWidth: 3 }} />)}</div>
-        <ul className="sy-store-legend">{STORAGE_PARTS.map(part => <li key={part}><span className={`ad-dot part-${part}`} aria-hidden="true" />{t(NAMES[part])} <span className="ad-muted">{bytes(data.parts[part])}</span></li>)}</ul>
+        <ul className="sy-store-legend">{STORAGE_PARTS.map(part => <li key={part}><span className={`aui-dot part-${part}`} aria-hidden="true" />{t(NAMES[part])} <span className="aui-muted">{bytes(data.parts[part])}</span></li>)}</ul>
       </section>
-      <section className="ad-card sy-clean" aria-labelledby="sy-clean-title">
+      <section className="aui-card sy-clean" aria-labelledby="sy-clean-title">
         <span className="sy-two sy-grow">
           <strong id="sy-clean-title">{t('cleanUp')}</strong>
-          <span className="ad-sub">{t('cleanUpSub', { days: data.retentionDays })} {!anything ? t('nothingToClean')
+          <span className="aui-sub">{t('cleanUpSub', { days: data.retentionDays })} {!anything ? t('nothingToClean')
             : canGo!.updates ? t('canGoUpdates', { size: bytes(canGo!.bytes), count: canGo!.updates.toLocaleString('en') }) : t('canGo', { size: bytes(canGo!.bytes) })}</span>
-          <span className="ad-sub">{t('cleanUpAuto')}</span>
+          <span className="aui-sub">{t('cleanUpAuto')}</span>
           {done && <span role="status" className="sy-clean-done">{done.removed || done.updates
             ? [done.removed ? t('cleanedFiles', { count: done.removed, size: bytes(done.bytes) }) : '', done.updates ? t('cleanedUpdates', { count: done.updates }) : ''].filter(Boolean).join(' ')
             : t('cleanedNothing')}</span>}

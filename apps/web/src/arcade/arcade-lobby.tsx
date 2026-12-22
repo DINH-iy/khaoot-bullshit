@@ -1,3 +1,4 @@
+import { CountUp, useListMotion, useSlidingChoice } from '../ui/motion-hooks.js';
 import { useEffect, useRef, useState } from 'react';
 import { ARCADE_PASSWORD_MIN, ARCADE_PASSWORD_MAX, ARCADE_MAX_TEAMS, ArcadeLobbyViewSchema, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, SHARED_SCREEN_MINIGAMES, SOLO_MINIGAMES, TEAM_MINIGAMES, isHeadToHeadKey, isMinigameKey, type ArcadeGame, type ArcadeGameSettings, type ArcadeLobbyView, type ArcadePick, type ArcadeTeams, type GraphLibraryEntry, ArcadeGraphsSchema } from '@party/contracts';
 import { newId, roomApi } from '../room/api.js';
@@ -31,6 +32,8 @@ export function ArcadeLobby({ lobbyId }: { lobbyId: string }) {
   const [lobby, setLobby] = useState<ArcadeLobbyView | null>(null); const [error, setError] = useState(''); const [gone, setGone] = useState(false);
   const [tick, setTick] = useState(0); const refresh = () => setTick(value => value + 1);
   const [sheet, setSheet] = useState<Sheet | null>(null);
+  const memberList = useRef<HTMLUListElement>(null);
+  useListMotion(memberList, (lobby?.members ?? []).map(member => member.id).join());
   const [roundIndex, setRoundIndex] = useState(0);
   const entering = useRef(false);
   useEffect(() => {
@@ -108,7 +111,7 @@ export function ArcadeLobby({ lobbyId }: { lobbyId: string }) {
     </div>}
 
     {sheet === 'players' && <BottomSheet title={t('playersTitle', { count: lobby.members.length })} onClose={close}>
-      <ul className="al-members">{lobby.members.map(member => <li key={member.id} className={member.connected ? undefined : 'away'}>
+      <ul ref={memberList} className="al-members">{lobby.members.map(member => <li key={member.id} data-flip-key={member.id} className={member.connected ? undefined : 'away'}>
         <span className="al-member-face"><Avatar look={member.look} size={40} /><span className={`al-dot${member.connected ? '' : ' off'}`} role="img" aria-label={member.connected ? t('online') : t('away')} /></span>
         <span className="al-member-name">{member.id === me.memberId ? t('youName', { name: member.displayName }) : member.displayName}</span>
         {member.leader && <span className="al-tag">{t('leader')}</span>}{member.playing && <span className="al-tag">{t('playing')}</span>}
@@ -141,13 +144,15 @@ type RoundResults = ArcadeLobbyView['rounds'][number];
  */
 function ScoresSheet({ lobby, shown, me, t }: { lobby: ArcadeLobbyView; shown: RoundResults | undefined; me: string; t: Words }) {
   const roundCount = Math.max(0, ...lobby.rounds.map(round => round.number), lobby.lastRound?.number ?? 0);
+  const table = useRef<HTMLOListElement>(null);
+  useListMotion(table, lobby.totals.map(row => row.memberId).join());
   return <div className="al-scores">
     {lobby.totals.length > 0 && <section aria-label={t('totalIn')}>
       <p className="al-meta">{t('totalIn')} · {roundCount === 1 ? t('roundOne') : t('roundsN', { count: roundCount })}</p>
-      <ol className="al-table">{lobby.totals.map((row, index) => <li key={row.memberId} className={row.memberId === me ? 'mine' : undefined}>
+      <ol ref={table} className="al-table">{lobby.totals.map((row, index) => <li key={row.memberId} data-flip-key={row.memberId} className={row.memberId === me ? 'mine' : undefined}>
         <span className={`al-place p${index + 1}`}>{index + 1}</span><Avatar look={row.look} size={32} />
         <span className="al-row-name"><strong>{row.memberId === me ? t('youName', { name: row.displayName }) : row.displayName}</strong></span>
-        <span className="al-row-value"><strong>{t('pts', { count: whole(row.pointsMilli) })}</strong><small>{row.wins === 1 ? t('winOne') : t('wins', { count: row.wins })}</small></span></li>)}</ol>
+        <span className="al-row-value"><strong><CountUp value={Number(row.pointsMilli)} format={milli => t('pts', { count: whole(String(milli)) })} /></strong><small>{row.wins === 1 ? t('winOne') : t('wins', { count: row.wins })}</small></span></li>)}</ol>
     </section>}
     {shown && <section aria-label={t('roundOf', { number: shown.number, game: gameName(shown.game) })}>
       <p className="al-meta">{t('roundOf', { number: shown.number, game: gameName(shown.game) })}</p>
@@ -235,8 +240,10 @@ function RoundCard({ round, me, newest, hidden }: { round: RoundResults; me: str
 function Segments<T extends string | number>({ label, value, options, disabled, onChange }: {
   label: string; value: T; options: { value: T; text: string; name: string }[]; disabled: boolean; onChange: (value: T) => void;
 }) {
+  const row = useRef<HTMLDivElement>(null);
+  useSlidingChoice(row, value);
   return <div className="al-row"><span className="al-row-label" aria-hidden="true">{label}</span>
-    <div className="al-seg" role="group" aria-label={label}>{options.map(option =>
+    <div ref={row} className="al-seg" role="group" aria-label={label}>{options.map(option =>
       <button key={option.value} type="button" aria-pressed={option.value === value} aria-label={option.name} disabled={disabled} onClick={() => onChange(option.value)}>{option.text}</button>)}</div></div>;
 }
 

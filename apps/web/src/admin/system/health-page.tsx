@@ -56,26 +56,26 @@ export function HealthPage() {
   };
   const run = (action: 'retry-updates' | 'review-problems') => { setBusy(true); void recover(action).catch(cause => setError(explain(t, cause))).finally(() => setBusy(false)); };
 
-  if (!data) return <div className="sy-page">{error ? <p role="alert" className="ad-error">{error}</p> : <p role="status" className="ad-sub">{t('checking')}</p>}</div>;
+  if (!data) return <div className="sy-page">{error ? <p role="alert" className="aui-error">{error}</p> : <p role="status" className="aui-sub">{t('checking')}</p>}</div>;
   const attention = data.parts.filter(part => part.level !== 'ok').length; const total = data.parts.length;
   const seconds = Math.max(0, Math.round((Date.now() - Date.parse(data.checkedAt)) / 1000));
   const shown = data.parts.find(part => part.key === open);
   return <div className="sy-page">
-    <section className={`ad-card sy-verdict level-${data.level}`} aria-live="polite">
+    <section className={`aui-card sy-verdict level-${data.level}`} aria-live="polite">
       <Icon name={BANNER_ICON[data.level]} size={22} />
       <span className="sy-two sy-grow"><strong>{t(SUMMARY[data.level])}</strong>
-        <span className="ad-sub">{t('checkedAgo', { time: agoWords(t, seconds) })} · {attention ? t(attention === 1 ? 'needAttention' : 'needAttentionMany', { count: attention, total }) : t('allFine', { total })}</span></span>
+        <span className="aui-sub">{t('checkedAgo', { time: agoWords(t, seconds) })} · {attention ? t(attention === 1 ? 'needAttention' : 'needAttentionMany', { count: attention, total }) : t('allFine', { total })}</span></span>
       <Button kind="secondary" icon="refresh-cw" label={t('checkAgain')} busy={busy} onClick={() => void load()} />
     </section>
-    {error && <p role="alert" className="ad-error">{error}</p>}
-    {note && <p role="status" className="ad-sub">{note}</p>}
+    {error && <p role="alert" className="aui-error">{error}</p>}
+    {note && <p role="status" className="aui-sub">{note}</p>}
     <div className="sy-checks">{data.parts.map(part => { const { value, note: words } = figure(t, part, data);
-      return <button key={part.key} type="button" className={`ad-card sy-check ui-press level-${part.level}${open === part.key ? ' on' : ''}`} aria-expanded={open === part.key}
+      return <button key={part.key} type="button" className={`aui-card sy-check ui-press level-${part.level}${open === part.key ? ' on' : ''}`} aria-expanded={open === part.key}
         aria-controls="sy-check-details" onClick={() => setOpen(open === part.key ? null : part.key)}>
-        <span className="sy-check-head"><span className="ad-dot" aria-hidden="true" /><span className="sy-grow sy-check-name">{t(NAMES[part.key])}</span><span className="ad-sub">{t(LEVELS[part.level])}</span></span>
-        <span className="sy-check-value">{value}</span><span className="ad-sub">{words}</span>
+        <span className="sy-check-head"><span className="aui-dot" aria-hidden="true" /><span className="sy-grow sy-check-name">{t(NAMES[part.key])}</span><span className="aui-sub">{t(LEVELS[part.level])}</span></span>
+        <span className="sy-check-value">{value}</span><span className="aui-sub">{words}</span>
       </button>; })}</div>
-    {shown && <section id="sy-check-details" className="ad-card sy-details" aria-label={t('detailsOf', { name: t(NAMES[shown.key]) })}>
+    {shown && <section id="sy-check-details" className="aui-card sy-details" aria-label={t('detailsOf', { name: t(NAMES[shown.key]) })}>
       <dl>{shown.facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
       {shown.key === 'rooms' && <div className="sy-actions">
         <Button kind="secondary" size="sm" label={t('viewRooms')} onClick={() => navigate('/?admin=rooms')} />

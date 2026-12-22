@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Icon } from '../controls/icons.js';
 import type { FullTheme } from '@party/contracts';
 import { translate, type TextKeyOf } from '../../i18n/texts.js';
 const t = (key: TextKeyOf<'editor-look'>, values?: Record<string, string | number>) => translate('editor-look', key, values);
@@ -57,7 +58,7 @@ export function ExportPalette({ colors, title, onClose }: { colors: Colors; titl
   return <Popup title={t('exportTitle')} onClose={onClose}>
     <Swatches colors={namedColors(colors).map(color => color.hex)} />
     <div className="palette-exports">
-      <button type="button" onClick={copy}><strong>{t('copyHex')}</strong><small>{t('copyHexFor')}</small></button>
+      <button type="button" onClick={copy}><strong><Icon name={copied === t('copiedPaste') ? 'check' : 'copy'} size={14} /> {t('copyHex')}</strong><small>{t('copyHexFor')}</small></button>
       <button type="button" onClick={() => download(toTokens(colors, title), 'application/json', 'json')}><strong>{t('tokens')}</strong><small>{t('tokensFor')}</small></button>
       <button type="button" onClick={() => download(toAse(namedColors(colors)), 'application/octet-stream', 'ase')}><strong>{t('ase')}</strong><small>{t('aseFor')}</small></button>
     </div>

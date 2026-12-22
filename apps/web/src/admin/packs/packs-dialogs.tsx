@@ -28,18 +28,18 @@ export function SetSettingsDialog({ set, send, onClose }: { set: PackSetAdmin; s
     onConfirm={() => send(`/sets/${set.id}/delete`, {}, t('setRemoved', { name: set.name })).then(saved => { if (saved) onClose(); })} />;
   return <Dialog title={t('settingsOf', { name: set.name })} onClose={onClose} width={480} secondary={{ label: t('cancel'), onClick: onClose }}
     primary={{ label: t('save'), onClick: () => void save(), busy, disabled: total !== 100 || !draft.name.trim() }}>
-    <div className="ad-form">
-      <label className="ad-field">{t('name')}<input value={draft.name} maxLength={60} onChange={event => setDraft({ ...draft, name: event.target.value })} /></label>
-      <div className="pk-dialog-block"><span className="ad-lbl">{t('rarityChances')}</span>
+    <div className="aui-form">
+      <label className="aui-field">{t('name')}<input value={draft.name} maxLength={60} onChange={event => setDraft({ ...draft, name: event.target.value })} /></label>
+      <div className="pk-dialog-block"><span className="aui-lbl">{t('rarityChances')}</span>
         <div className="pk-chances">{RARITY_KEYS.map(key => <NumberBox key={key} label={t(RARITY_TEXT[key])} value={draft.chances[key]} onChange={value => chance(key, value)} width={64} suffix="%" />)}</div>
         <span className={`pk-check${total === 100 ? '' : ' warn'}`} aria-live="polite"><Icon name={total === 100 ? 'check' : 'triangle-alert'} size={14} />
           {total === 100 ? t('chancesOk') : t('chancesOff', { total })}</span></div>
-      <div className="ad-soft-row"><SwitchRow label={t('onSale')} hint={t('onSaleHint')} on={draft.onSale} onChange={onSale => setDraft({ ...draft, onSale })} /></div>
+      <div className="aui-soft-row"><SwitchRow label={t('onSale')} hint={t('onSaleHint')} on={draft.onSale} onChange={onSale => setDraft({ ...draft, onSale })} /></div>
       <div className="pk-dialog-pair">
         <NumberBox label={t('salePercent')} value={draft.salePercent} onChange={salePercent => setDraft({ ...draft, salePercent: Math.min(99, Math.max(1, salePercent)) })} width={70} suffix="%" />
         <NumberBox label={t('godPack')} value={draft.godPackOdds} onChange={godPackOdds => setDraft({ ...draft, godPackOdds })} width={90} />
       </div>
-      <span className="ad-sub">{t('godPackHint')}</span>
+      <span className="aui-sub">{t('godPackHint')}</span>
       <Button kind="ghost" className="pk-remove" icon="trash-2" label={t('removeSet')} onClick={() => setRemoving(true)} />
     </div>
   </Dialog>;
@@ -68,23 +68,23 @@ export function ItemDialog({ set, item, send, upload, onClose }: { set: PackSetA
   };
   return <Dialog title={item ? t('editCardTitle', { name: item.name }) : t('addCardTitle', { name: set.name })} onClose={onClose} width={460}
     secondary={{ label: t('cancel'), onClick: onClose }} primary={{ label: item ? t('save') : t('addCard'), onClick: () => void save(), busy, disabled: !draft.name.trim() }}>
-    <div className="ad-form">
+    <div className="aui-form">
       <div className="pk-card-top">
         <span className="pk-card-face">{image ? <img src={image} alt={t('pictureOf', { name: draft.name || t('thisCard') })} /> : <span aria-hidden="true">{draft.emoji || '🙂'}</span>}</span>
         <div className="pk-card-face-tools">
-          {!image && <label className="ad-field">{t('emoji')}<input value={draft.emoji} maxLength={16} placeholder="🙂" onChange={event => setDraft({ ...draft, emoji: event.target.value })} /></label>}
+          {!image && <label className="aui-field">{t('emoji')}<input value={draft.emoji} maxLength={16} placeholder="🙂" onChange={event => setDraft({ ...draft, emoji: event.target.value })} /></label>}
           {item ? <span className="pk-card-pictures">
             <input ref={file} type="file" accept="image/*" className="visually-hidden" aria-label={t('choosePicture')} tabIndex={-1}
               onChange={event => { const chosen = event.target.files?.[0]; event.target.value = ''; if (chosen) void picked(chosen); }} />
             <Button kind="secondary" size="sm" icon="image-up" label={image ? t('otherPicture') : t('usePicture')} disabled={busy} onClick={() => file.current?.click()} />
             {image && <Button kind="ghost" size="sm" className="pk-remove" label={t('removePicture')} disabled={busy} onClick={() => void dropPicture()} />}
-          </span> : <span className="ad-sub">{t('pictureLater')}</span>}
+          </span> : <span className="aui-sub">{t('pictureLater')}</span>}
         </div>
       </div>
-      <label className="ad-field">{t('name')}<input autoFocus value={draft.name} maxLength={40} onChange={event => setDraft({ ...draft, name: event.target.value })} /></label>
-      <div className="ad-field">{t('rarity')}<Dropdown label={t('rarity')} value={draft.rarity} onChange={value => setDraft({ ...draft, rarity: value as RarityKey })}
+      <label className="aui-field">{t('name')}<input autoFocus value={draft.name} maxLength={40} onChange={event => setDraft({ ...draft, name: event.target.value })} /></label>
+      <div className="aui-field">{t('rarity')}<Dropdown label={t('rarity')} value={draft.rarity} onChange={value => setDraft({ ...draft, rarity: value as RarityKey })}
         options={RARITY_KEYS.map(value => ({ value, label: t(RARITY_TEXT[value]) }))} /></div>
-      <label className="ad-field">{t('flavor')}<input value={draft.flavor} maxLength={120} placeholder={t('flavorPlaceholder')} onChange={event => setDraft({ ...draft, flavor: event.target.value })} /></label>
+      <label className="aui-field">{t('flavor')}<input value={draft.flavor} maxLength={120} placeholder={t('flavorPlaceholder')} onChange={event => setDraft({ ...draft, flavor: event.target.value })} /></label>
     </div>
   </Dialog>;
 }

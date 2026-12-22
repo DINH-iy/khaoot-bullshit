@@ -39,14 +39,14 @@ export function FeedbackDetail({ item, copied, onUpdate, onCopy, onRemoved, onBa
   return <div className="fb-read">
     <button type="button" className="fb-back ui-press" onClick={onBack}><Icon name="chevron-left" size={14} />{t('allReports')}</button>
     <h2 className="fb-title"><KindBadge kind={item.kind} /><span>{item.title}</span></h2>
-    <p className="ad-sub fb-meta" title={fullMoment(item.createdAt)}>{meta}</p>
+    <p className="aui-sub fb-meta" title={fullMoment(item.createdAt)}>{meta}</p>
     {item.details && <p className="fb-details">{item.details}</p>}
     {item.attachmentType && <Attachment id={item.id} video={item.attachmentType.startsWith('video/')} />}
     <div className="fb-row"><span className="fb-label">{t('status')}</span>
       <AdminSeg mode="filter" label={t('statusOf', { title: item.title })} value={item.status} onChange={status => void onUpdate({ status })}
         options={FEEDBACK_STATUSES.map(value => ({ value, label: t(STATUS_KEYS[value]) }))} /></div>
     <div className="fb-row"><span className="fb-label">{t('deviceLog')}</span>
-      {item.hasLog ? <Button kind="secondary" label={t('openLog')} onClick={() => navigate(logHref)} /> : <span className="ad-sub">{t('noLog')}</span>}
+      {item.hasLog ? <Button kind="secondary" label={t('openLog')} onClick={() => navigate(logHref)} /> : <span className="aui-sub">{t('noLog')}</span>}
       <Button kind="ghost" {...(copied ? { icon: 'check' as const } : {})} label={copied ? t('copied') : t('copyText')} onClick={onCopy} />
       <span className="fb-gap" />
       <Button kind="ghost" className="fb-delete" label={t('delete')} onClick={() => setAsking(true)} /></div>
@@ -57,13 +57,13 @@ export function FeedbackDetail({ item, copied, onUpdate, onCopy, onRemoved, onBa
       {item.context.elements.length > 0 && <div className="fb-block"><span className="fb-label">{t('pointedAt')}</span>
         <ul className="fb-elements">{item.context.elements.map((element, index) => <li key={index}>
           <strong>{element.label || element.text || `<${element.tag}>`}</strong>
-          {element.source ? <code>{sourcePath(element.source)}</code> : <span className="ad-sub">{t('noSource')}</span>}
-          {element.sources.length > 0 && <span className="ad-sub">{t('inside', { path: element.sources.map(sourcePath).join(' → ') })}</span>}
+          {element.source ? <code>{sourcePath(element.source)}</code> : <span className="aui-sub">{t('noSource')}</span>}
+          {element.sources.length > 0 && <span className="aui-sub">{t('inside', { path: element.sources.map(sourcePath).join(' → ') })}</span>}
         </li>)}</ul></div>}
       <label className="fb-block"><span className="fb-label">{t('note')}</span>
         <textarea className="fb-note" defaultValue={item.ownerNote ?? ''} maxLength={2000} rows={2} placeholder={t('notePlaceholder')}
           onBlur={event => { if (event.target.value.trim() !== (item.ownerNote ?? '')) void onUpdate({ ownerNote: event.target.value }); }} /></label>
-      <p className="ad-sub fb-id">{t('reportId')} <code>{item.id}</code></p>
+      <p className="aui-sub fb-id">{t('reportId')} <code>{item.id}</code></p>
     </div>
     {asking && <ConfirmDialog title={t('deleteAsk', { title: item.title })} sub={t('deleteAskSub')} action={t('deleteAction')} onClose={() => setAsking(false)}
       onConfirm={() => roomApi(`/api/host/feedback/${item.id}/delete`, {}).then(onRemoved)} />}
@@ -88,7 +88,7 @@ function AttachmentPreview({ id, video }: { id: string; video: boolean }) {
       .catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => { controller.abort(); if (url) URL.revokeObjectURL(url); };
   }, [id]);
-  if (failed) return <p role="alert" className="ad-error">{t('attachmentFailed')}</p>;
+  if (failed) return <p role="alert" className="aui-error">{t('attachmentFailed')}</p>;
   if (!src) return <p role="status" className="fb-attachment">{t('attachmentLoading')}</p>;
   return <figure className="fb-shown">
     {video ? <video src={src} controls playsInline aria-label={t('attachedVideo')} /> : <img src={src} alt={t('attachedPicture')} />}

@@ -13,15 +13,15 @@ export function LogDetailView({ id }: { id: string }) {
   const t = useTexts('admin-system');
   const [detail, setDetail] = useState<LogDetail>(); const [failed, setFailed] = useState(false); const [copied, setCopied] = useState('');
   useEffect(() => { void roomApi<unknown>(`/api/host/logs/${id}`).then(data => setDetail(LogDetailSchema.parse(data))).catch(() => setFailed(true)); }, [id]);
-  if (failed) return <div className="sy-log-detail"><p role="alert" className="ad-error">{t('logLoadFailed')}</p></div>;
-  if (!detail) return <div className="sy-log-detail"><p role="status" className="ad-sub">{t('loading')}</p></div>;
+  if (failed) return <div className="sy-log-detail"><p role="alert" className="aui-error">{t('logLoadFailed')}</p></div>;
+  if (!detail) return <div className="sy-log-detail"><p role="status" className="aui-sub">{t('loading')}</p></div>;
   const copy = async () => { setCopied(await copyText(logText(detail)) ? t('copied') : t('copyBlocked')); setTimeout(() => setCopied(''), 2000); };
   return <div className="sy-log-detail">
     {detail.server && <ServerError t={t} problem={detail.server} />}
     {detail.stats && <Stats t={t} detail={detail} />}
     {detail.related.length > 0 && <section className="sy-log-related" aria-label={t('logNearby')}>
-      <h3 className="ad-lbl">{t('logNearby')}</h3>
-      {detail.related.map(related => <div key={related.id}><p className="ad-sub">{new Date(related.createdAt).toLocaleTimeString()}{related.requestId && <> · <code>{related.requestId.slice(0, 8)}</code></>}</p><ServerError t={t} problem={related.server} /></div>)}
+      <h3 className="aui-lbl">{t('logNearby')}</h3>
+      {detail.related.map(related => <div key={related.id}><p className="aui-sub">{new Date(related.createdAt).toLocaleTimeString()}{related.requestId && <> · <code>{related.requestId.slice(0, 8)}</code></>}</p><ServerError t={t} problem={related.server} /></div>)}
     </section>}
     {detail.events.length > 0 && <Timeline t={t} events={detail.events} />}
     <div className="sy-actions"><Button kind="secondary" size="sm" icon={copied === t('copied') ? 'check' : 'copy'} label={copied || t('copyLog')} onClick={() => void copy()} /></div>
@@ -31,7 +31,7 @@ export function LogDetailView({ id }: { id: string }) {
 function ServerError({ t, problem }: { t: SystemT; problem: NonNullable<LogDetail['server']> }) {
   return <div className="sy-log-server">
     <p><strong>{problem.message}</strong></p>
-    <p className="ad-sub">{t('logAskedBy', { where: problem.where, actor: problem.actor })}</p>
+    <p className="aui-sub">{t('logAskedBy', { where: problem.where, actor: problem.actor })}</p>
     {problem.stack.length > 0 && <pre>{problem.stack.join('\n')}</pre>}
   </div>;
 }
@@ -46,8 +46,8 @@ function Stats({ t, detail }: { t: SystemT; detail: LogDetail }) {
     [t('statReconnects'), String(stats.reconnects), device ? `${device.viewport.width}×${device.viewport.height} · ${device.id}` : ''],
   ];
   return <>
-    <ul className="sy-log-stats">{figures.map(([label, value, note]) => <li key={label} className="ad-card"><span className="ad-sub">{label}</span><strong>{value}</strong><small className="ad-sub">{note}</small></li>)}</ul>
-    {device && <p className="ad-sub sy-log-agent">{device.userAgent}</p>}
+    <ul className="sy-log-stats">{figures.map(([label, value, note]) => <li key={label} className="aui-card"><span className="aui-sub">{label}</span><strong>{value}</strong><small className="aui-sub">{note}</small></li>)}</ul>
+    {device && <p className="aui-sub sy-log-agent">{device.userAgent}</p>}
   </>;
 }
 

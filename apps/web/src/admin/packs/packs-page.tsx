@@ -62,16 +62,16 @@ export function PacksPage() {
   const set = data?.sets.find(entry => entry.id === chosen) ?? data?.sets[0];
   return <div className="pk-page">
     <AdminHeaderActions><Button icon="plus" label={t('newSet')} onClick={() => void addSet()} /></AdminHeaderActions>
-    {error && <p role="alert" className="ad-error">{error}</p>}
-    {!data && !error && <p role="status" className="ad-sub">{t('loading')}</p>}
+    {error && <p role="alert" className="aui-error">{error}</p>}
+    {!data && !error && <p role="status" className="aui-sub">{t('loading')}</p>}
     {data && <>
       <Amounts key={JSON.stringify(data.economy)} economy={data.economy} onSave={economy => void send('/economy', economy, t('amountsSaved'))} />
-      {data.sets.length === 0 ? <p className="ad-sub">{t('noSets')}</p> : <div className="pk-grid">
-        <nav className="ad-card ad-table pk-sets" aria-label={t('sets')}>{data.sets.map(entry =>
-          <button key={entry.id} type="button" className={`ad-row pk-set-line${entry.id === set?.id ? ' on' : ''}`} aria-current={entry.id === set?.id ? 'true' : undefined} onClick={() => setChosen(entry.id)}>
+      {data.sets.length === 0 ? <p className="aui-sub">{t('noSets')}</p> : <div className="pk-grid">
+        <nav className="aui-card aui-table pk-sets" aria-label={t('sets')}>{data.sets.map(entry =>
+          <button key={entry.id} type="button" className={`aui-row pk-set-line${entry.id === set?.id ? ' on' : ''}`} aria-current={entry.id === set?.id ? 'true' : undefined} onClick={() => setChosen(entry.id)}>
             <SetIcon set={entry} />
-            <span className="pk-set-text"><span className="pk-set-name ad-ell">{entry.name}</span>
-              <span className="ad-sub ad-ell">{t('setLine', { cards: inPacks(entry).length, price: packPrice(entry).toLocaleString() })}{entry.onSale ? ` · ${t('onSaleShort', { percent: entry.salePercent })}` : ''}</span></span>
+            <span className="pk-set-text"><span className="pk-set-name aui-ell">{entry.name}</span>
+              <span className="aui-sub aui-ell">{t('setLine', { cards: inPacks(entry).length, price: packPrice(entry).toLocaleString() })}{entry.onSale ? ` · ${t('onSaleShort', { percent: entry.salePercent })}` : ''}</span></span>
             <span className={`pk-state${entry.active ? ' on' : ''}`}>{entry.active ? t('active') : t('hidden')}</span>
           </button>)}</nav>
         {set && <SetCard key={set.id} set={set} send={send} upload={upload} />}
@@ -92,7 +92,7 @@ function Amounts({ economy, onSave }: { economy: Economy; onSave: (economy: Econ
   const earn = (change: Partial<Economy['earn']>) => setDraft({ ...draft, earn: { ...draft.earn, ...change } });
   const place = (index: 0 | 1 | 2, value: number) => { const next = [...draft.earn.place] as Economy['earn']['place']; next[index] = value; earn({ place: next }); };
   const changed = JSON.stringify(draft) !== JSON.stringify(economy);
-  return <section className="ad-card pk-amounts" aria-labelledby="pk-chips">
+  return <section className="aui-card pk-amounts" aria-labelledby="pk-chips">
     <div className="pk-amounts-row">
       <h2 id="pk-chips" className="pk-amounts-title">{t('chips')}</h2>
       <NumberBox label={t('startWith')} value={draft.startChips} onChange={startChips => setDraft({ ...draft, startChips })} width={110} />
@@ -109,7 +109,7 @@ function Amounts({ economy, onSave }: { economy: Economy; onSave: (economy: Econ
       <NumberBox label={t('place3')} value={draft.earn.place[2]} onChange={value => place(2, value)} width={80} />
       <NumberBox label={t('minigameWon')} value={draft.earn.roundWin} onChange={roundWin => earn({ roundWin })} width={80} />
       <NumberBox label={t('arcadeWon')} value={draft.earn.arcadeWin} onChange={arcadeWin => earn({ arcadeWin })} width={80} />
-      <span className="ad-sub pk-more-note">{t('amountsNote')}</span>
+      <span className="aui-sub pk-more-note">{t('amountsNote')}</span>
     </div>}
   </section>;
 }
@@ -118,7 +118,7 @@ function Amounts({ economy, onSave }: { economy: Economy; onSave: (economy: Econ
 export function NumberBox({ label, value, onChange, width, disabled = false, suffix }: { label: string; value: number; onChange?: (value: number) => void; width: number; disabled?: boolean; suffix?: string }) {
   return <label className="pk-number"><span>{label}</span>
     <span className="pk-number-box" style={{ width }}><input inputMode="numeric" value={value.toLocaleString()} disabled={disabled} readOnly={!onChange}
-      onChange={event => onChange?.(toNumber(event.target.value))} />{suffix && <span className="ad-muted">{suffix}</span>}</span></label>;
+      onChange={event => onChange?.(toNumber(event.target.value))} />{suffix && <span className="aui-muted">{suffix}</span>}</span></label>;
 }
 
 /** The chosen set (board Adm_packs' right side): price, cards per pack, Active/Hidden, then its cards with their chances. */
@@ -130,10 +130,10 @@ function SetCard({ set, send, upload }: { set: PackSetAdmin; send: Send; upload:
   const input = { name: set.name, price: set.price, active: set.active, onSale: set.onSale, salePercent: set.salePercent, chances: set.chances, godPackOdds: set.godPackOdds };
   const missing = RARITY_KEYS.filter(key => set.chances[key] > 0 && !items.some(item => item.rarity === key));
   const savePrice = () => { if (price !== set.price) void send(`/sets/${set.id}`, { ...input, price }, t('priceSaved', { name: set.name })); };
-  return <section className="ad-card pk-set" aria-labelledby="pk-set-name">
+  return <section className="aui-card pk-set" aria-labelledby="pk-set-name">
     <div className="pk-set-head">
-      <SetIcon set={set} /><h2 id="pk-set-name" className="pk-set-title ad-ell">{set.name}</h2>
-      {set.onSale && <span className="ad-badge accent">{t('onSaleShort', { percent: set.salePercent })}</span>}
+      <SetIcon set={set} /><h2 id="pk-set-name" className="pk-set-title aui-ell">{set.name}</h2>
+      {set.onSale && <span className="aui-badge accent">{t('onSaleShort', { percent: set.salePercent })}</span>}
       <span className="pk-gap" />
       <span onBlur={savePrice} onKeyDown={event => { if (event.key === 'Enter') savePrice(); }}><NumberBox label={t('price')} value={price} onChange={setPrice} width={90} /></span>
       <NumberBox label={t('cardsPerPack')} value={PACK_SIZE} width={70} disabled />
@@ -143,12 +143,12 @@ function SetCard({ set, send, upload }: { set: PackSetAdmin; send: Send; upload:
       <Button kind="secondary" icon="sliders-horizontal" label={t('setSettings')} onClick={() => setSettings(true)} />
     </div>
     <div className="pk-cards" role="table" aria-label={t('cardsIn', { name: set.name })}>
-      <div className="ad-th" role="row"><span role="columnheader" className="pk-c-icon"><span className="visually-hidden">{t('picture')}</span></span>
+      <div className="aui-th" role="row"><span role="columnheader" className="pk-c-icon"><span className="visually-hidden">{t('picture')}</span></span>
         <span role="columnheader" className="pk-c-name">{t('card')}</span><span role="columnheader" className="pk-c-rarity">{t('rarity')}</span>
         <span role="columnheader" className="pk-c-chance num">{t('chance')}</span><span className="pk-c-more" /></div>
-      {items.map(item => <div key={item.key} className="ad-row pk-card" role="row">
+      {items.map(item => <div key={item.key} className="aui-row pk-card" role="row">
         <span role="cell" className="pk-c-icon">{item.image ? <img src={item.image} alt="" /> : <span aria-hidden="true">{item.emoji}</span>}</span>
-        <span role="cell" className="pk-c-name"><span className="ad-ell">{item.name}</span>{item.flavor && <span className="ad-sub ad-ell">{item.flavor}</span>}</span>
+        <span role="cell" className="pk-c-name"><span className="aui-ell">{item.name}</span>{item.flavor && <span className="aui-sub aui-ell">{item.flavor}</span>}</span>
         <span role="cell" className="pk-c-rarity"><span className={`pk-rarity ${item.rarity}`}>{t(RARITY_TEXT[item.rarity])}</span></span>
         <span role="cell" className="pk-c-chance num">{formatChance(cardChance(set, item))}</span>
         <span role="cell" className="pk-c-more"><MoreMenu label={t('moreFor', { name: item.name })} items={[
@@ -156,7 +156,7 @@ function SetCard({ set, send, upload }: { set: PackSetAdmin; send: Send; upload:
           { label: t('removeCard'), danger: true, run: () => setRemoving(item) },
         ]} /></span>
       </div>)}
-      {!items.length && <p className="ad-sub pk-none">{t('noCards')}</p>}
+      {!items.length && <p className="aui-sub pk-none">{t('noCards')}</p>}
     </div>
     <div className="pk-foot">
       <Button kind="secondary" icon="plus" label={t('addCard')} onClick={() => setEditing('new')} />

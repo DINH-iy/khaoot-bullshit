@@ -73,6 +73,8 @@
 .ah-seg { align-self: flex-start; display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--r-bg2); }
 .room.ah .ah-seg button { height: 36px; min-height: 36px; margin: 0; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; color: var(--r-muted); font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: none; }
 .room.ah .ah-seg button[aria-pressed=true] { background: color-mix(in srgb, var(--r-surface) 80%, var(--r-text) 8%); color: var(--r-text); box-shadow: 0 1px 2px rgb(0 0 0 / .3); }
+.ah-seg { --seg-fill: color-mix(in srgb, var(--r-surface) 80%, var(--r-text) 8%); --seg-radius: 9px; --seg-shadow: 0 1px 2px rgb(0 0 0 / .3); }
+.room.ah .ah-seg[data-seg-slide] button[aria-pressed=true] { background: transparent; box-shadow: none; }
 .ah-games { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
 .ah-games::-webkit-scrollbar { display: none; }
 .room.ah .ah-games button { flex: none; display: flex; align-items: center; gap: 6px; height: 36px; min-height: 36px; margin: 0; padding: 0 12px; border: 0; border-radius: 999px;

@@ -1,3 +1,4 @@
+import { CountUp } from '../ui/motion-hooks.js';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { BETS, HEAD_TO_HEAD_GAMES, packPrice, REFILL_CHIPS, type HeadToHeadKey, type PhoneMenuAction, type PhoneMenuIcons, type Wallet } from '@party/contracts';
 import { GameSymbol } from '../presentation/game-symbol.js';
@@ -75,7 +76,7 @@ export function SideGamesSheet({ title, onClose, sessionId, selfId, selected, on
     }}>
       {showingPicker && withChips && wallet && <div className="side-top">
         
-        {withChips && wallet && <p className="chip-pill" title={chips(wallet.balance)}><Icon name="coins" size={18} /> <strong><span className="visually-hidden">{st('chipsLabel')}</span>{wallet.balance.toLocaleString()}</strong>{wallet.account === 'guest' && <span className="visually-hidden">{st('roomOnly')}</span>}</p>}
+        {withChips && wallet && <p className="chip-pill" title={chips(wallet.balance)}><Icon name="coins" size={18} /> <strong><span className="visually-hidden">{st('chipsLabel')}</span><CountUp value={wallet.balance} format={count => count.toLocaleString()} /></strong>{wallet.account === 'guest' && <span className="visually-hidden">{st('roomOnly')}</span>}</p>}
       </div>}
       {withChips && wallet?.canRefill && <button type="button" className="small-button refill" onClick={refill}>{st('refill', { count: REFILL_CHIPS })}</button>}
       {info && wallet && <SideInfo wallet={wallet} tab={showingPicker ? undefined : tab} />}
@@ -111,7 +112,7 @@ export function SideGamesSheet({ title, onClose, sessionId, selfId, selected, on
       <button ref={switcher} type="button" className="sheet-back" aria-label={`${st(current.label)}${st('chooseOther')}`} title={st('chooseOther').replace(/[()]/g, '').trim()} onClick={() => { moveFocus.current = true; setPicking(true); setInfo(false); }}>
         <Icon name="chevron-left" size={22} /><span hidden><PhoneMenuIcon action={current.icon} icons={icons} /></span></button>
       <h2>{st(current.label)}</h2>
-      {withChips && wallet && <p className="chip-pill" title={chips(wallet.balance)}><Icon name="coins" size={16} /><strong>{wallet.balance.toLocaleString()}</strong></p>}
+      {withChips && wallet && <p className="chip-pill" title={chips(wallet.balance)}><Icon name="coins" size={16} /><strong><CountUp value={wallet.balance} format={count => count.toLocaleString()} /></strong></p>}
       {about}
       <button type="button" className="sheet-close" aria-label={st('closeGames')} onClick={onClose}><Icon name="x" size={20} /></button>
     </header>
@@ -172,7 +173,7 @@ function SideInfo({ wallet, tab }: { wallet: Wallet; tab: SideGame | undefined }
     <span>{label}{note && <small>{note}</small>}</span><strong>{value}</strong></li>;
   return <div id="side-info" className="side-info">
     {forChips && <p className="info-wallet"><small>{st(wallet.account === 'guest' ? 'yourChipsRoom' : 'yourChips')}</small>
-      <strong><Icon name="coins" size={34} />{wallet.balance.toLocaleString()}</strong>
+      <strong><Icon name="coins" size={34} /><CountUp value={wallet.balance} format={count => count.toLocaleString()} /></strong>
       {wallet.refills > 0 && <small>{st('broke', { count: wallet.refills }).replace(/^\s*·\s*/, '')}</small>}</p>}
     {tab === 'slots' && <section aria-label={st('whatPays')}><h3>{st('whatPays')}</h3><SlotPays /></section>}
     {forChips ? <>

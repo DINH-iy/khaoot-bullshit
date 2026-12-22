@@ -73,7 +73,7 @@ export function JoinPage() {
     try { const look = SiteLookSchema.parse(await roomApi('/api/host/site-look', { ...rest, ...(welcome ? { welcome } : {}) })); setStored(look); setDraft(look); showToast({ id: 'join-look', tone: 'ok', text: t('saved') }); }
     catch (cause) { problem(cause); } finally { setBusy(null); }
   };
-  if (!stored) return error ? <p role="alert" className="ad-error">{error}</p> : <p role="status" className="ad-sub">{t('loading')}</p>;
+  if (!stored) return error ? <p role="alert" className="aui-error">{error}</p> : <p role="status" className="aui-sub">{t('loading')}</p>;
   const changed = JSON.stringify(draft) !== JSON.stringify(stored);
   const picker = (ref: React.RefObject<HTMLInputElement | null>, which: 'background' | 'logo', label: string) =>
     <input ref={ref} type="file" hidden accept="image/jpeg,image/png,image/gif,image/webp" aria-label={label}
@@ -81,10 +81,10 @@ export function JoinPage() {
   return <div className="jn-page">
     {changed && <AdminHeaderActions><Button kind="secondary" label={t('undo')} onClick={() => setDraft(stored)} /></AdminHeaderActions>}
     <div className="jn-side">
-      <section className="ad-card jn-card" aria-label={t('form')}>
+      <section className="aui-card jn-card" aria-label={t('form')}>
         <p className="jn-intro">{t('intro')}</p>
-        {error && <p role="alert" className="ad-error">{error}</p>}
-        <h2 className="ad-lbl">{t('background')}</h2>
+        {error && <p role="alert" className="aui-error">{error}</p>}
+        <h2 className="aui-lbl">{t('background')}</h2>
         {draft.backgroundId
           ? <div className="jn-picture" style={{ backgroundImage: `url(/api/media/${draft.backgroundId})` }} role="img" aria-label={t('backgroundAlt')}>
             {background && <span className="jn-picture-name">{background.name ? t('pictureLine', { name: background.name, width: background.width, height: background.height }) : t('pictureSize', { width: background.width, height: background.height })}</span>}
@@ -95,7 +95,7 @@ export function JoinPage() {
           <Button kind="secondary" busy={busy === 'background'} busyLabel={t('uploading')} label={draft.backgroundId ? t('chooseAnother') : t('choosePicture')} onClick={() => backgroundFile.current?.click()} />
           {draft.backgroundId && <Button kind="danger" label={t('remove')} onClick={() => change({ backgroundId: undefined })} />}
         </div>
-        <h2 className="ad-lbl">{t('logo')}</h2>
+        <h2 className="aui-lbl">{t('logo')}</h2>
         <div className="jn-logo-row">
           {picker(logoFile, 'logo', t('logo'))}
           {draft.logoId
@@ -106,14 +106,14 @@ export function JoinPage() {
               onChange={event => change({ logoEmoji: event.target.value.trim() })} />
               <Button kind="secondary" busy={busy === 'logo'} busyLabel={t('uploading')} label={t('usePicture')} onClick={() => logoFile.current?.click()} /></>}
         </div>
-        <label className="ad-field jn-welcome"><span className="ad-lbl">{t('welcome')}</span>
+        <label className="aui-field jn-welcome"><span className="aui-lbl">{t('welcome')}</span>
           <input value={draft.welcome ?? ''} maxLength={SITE_WELCOME_MAX} placeholder={standardTitle} onChange={event => change({ welcome: event.target.value })} /></label>
         <div className="jn-foot">
           <Button kind="secondary" icon={moreStyle ? 'chevron-up' : 'chevron-down'} label={moreStyle ? t('fewerStyle') : t('moreStyle')} onClick={() => setMoreStyle(open => !open)} />
           <Button label={t('save')} disabled={!changed} busy={busy === 'save'} onClick={() => void save()} />
         </div>
       </section>
-      {moreStyle && <section className="ad-card jn-style editor" aria-label={t('moreStyle')}>
+      {moreStyle && <section className="aui-card jn-style editor" aria-label={t('moreStyle')}>
         <ThemePanel noAnswers theme={draft.theme} below={[]} title={t('styleTitle')} onChange={(next: Theme | undefined) => change({ theme: next })} />
       </section>}
     </div>

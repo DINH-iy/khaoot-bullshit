@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Icon } from '../controls/icons.js';
 import { GameStyleFileSchema } from '@party/contracts';
 import type { Definition } from '../model.js';
 import { layerOf } from './layer.js';
@@ -66,7 +67,7 @@ export function StyleTransfer({ definition, readOnly, apply }: { definition: Def
   return <details><summary>{t('title')}</summary><p className="hint">{t('hint')}</p>
     <div className="actions">
       <button type="button" onClick={download}>{t('download')}</button>
-      <button type="button" onClick={copy}>{t('copy')}</button>
+      <button type="button" onClick={copy}><Icon name={status === 'copied' ? 'check' : 'copy'} size={14} /> {t('copy')}</button>
     </div>
     {!readOnly && <><label>{t('upload')}<input type="file" accept=".json,application/json" onChange={async event => {
       const file = event.currentTarget.files?.[0];

@@ -316,7 +316,7 @@ function ExportPanel({ text, outline, title, scenes, onCopyGame, onClose }: { te
           <span className="export-facts">{b(scenes === 1 ? 'exportFactsOne' : 'exportFacts', { count: scenes, size })}</span></div>
         <div className="export-actions"><button type="button" className="export-quiet ui-press" onClick={() => download(outline(), 'text/plain;charset=utf-8', 'txt')}>{b('downloadText')}</button>
           <button type="button" className="export-quiet ui-press" onClick={() => download(text, 'application/json', 'json')}>{b('downloadFile')}</button>
-          <button type="button" className="export-main ui-press" onClick={() => { void navigator.clipboard.writeText(text).then(() => setCopied(true)); }}>{copied ? t('copied') : b('copyAll')}</button></div>
+          <button type="button" className="export-main ui-press" onClick={() => { void navigator.clipboard.writeText(text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }); }}><Icon name={copied ? 'check' : 'copy'} size={14} />{copied ? t('copied') : b('copyAll')}</button></div>
       </> : <>
         <p className="hint">{b('makeCopyIntro')}</p>
         <div className="export-actions"><button type="button" className="export-main ui-press" onClick={onCopyGame ?? undefined}><Icon name="copy" size={14} />{t('copyGame')}</button></div>

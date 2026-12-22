@@ -38,14 +38,14 @@ export function PersonView({ id, roles, listHref, onOpen, onRemoved }: {
   useEffect(() => { if (person === null) replaceWithHome(); }, [person]);
   useAdminHead({ title: person?.name ?? '', back: { label: t('allPeople'), href: listHref }, badge: null });
 
-  if (failed) return <p role="alert" className="ad-error">{t('errorServer')}</p>;
+  if (failed) return <p role="alert" className="aui-error">{t('errorServer')}</p>;
   if (!person) return person === undefined ? <Loader label={t('loading')} /> : null;
   const changed = () => { setVersion(current => current + 1); refreshCounts(); };
   const run = (work: Promise<unknown>) => { setBusy(true); setError(''); void work.then(changed).catch(cause => setError(explainPeople(t, cause))).finally(() => setBusy(false)); };
   const seen = seenWords(person.lastSeenAt);
   const roleName = person.roleName ?? t('playerOnly');
   const visibleKey = person.key ? (showKey ? person.key : `••••-••••-${person.key.slice(-4)}`) : null;
-  const copyLink = () => { if (person.key) void navigator.clipboard.writeText(personalLink(person.key)).then(() => setCopied(true)).catch(() => setCopied(false)); };
+  const copyLink = () => { if (person.key) void navigator.clipboard.writeText(personalLink(person.key)).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => setCopied(false)); };
   const pickRole = (value: string) => { const roleId = value || null; if (roleId !== (person.roleId ?? null)) setAsk({ kind: 'role', roleId }); };
   const newRole = ask?.kind === 'role' ? roles?.find(role => role.id === ask.roleId) : undefined;
 
@@ -53,26 +53,26 @@ export function PersonView({ id, roles, listHref, onOpen, onRemoved }: {
     <header className="person-head">
       <Face name={person.name} size={52} />
       <span className="person-head-text"><span className="person-head-name">{person.name}</span>
-        <span className="ad-sub">{[roleName, t('lastSeenLine', { seen: t(seen.key, seen.vars) }), t(person.devices === 1 ? 'phonesOne' : 'phonesMany', { count: person.devices })].join(' · ')}</span></span>
+        <span className="aui-sub">{[roleName, t('lastSeenLine', { seen: t(seen.key, seen.vars) }), t(person.devices === 1 ? 'phonesOne' : 'phonesMany', { count: person.devices })].join(' · ')}</span></span>
     </header>
-    {error && <p role="alert" className="ad-error">{error}</p>}
+    {error && <p role="alert" className="aui-error">{error}</p>}
     <div className="person-grid">
-      <section className="ad-card person-account" aria-labelledby="person-account">
-        <span id="person-account" className="ad-lbl person-card-label">{t('account')}</span>
-        <div className="ad-row person-line"><span className="person-line-label">{t('role')}</span>
+      <section className="aui-card person-account" aria-labelledby="person-account">
+        <span id="person-account" className="aui-lbl person-card-label">{t('account')}</span>
+        <div className="aui-row person-line"><span className="person-line-label">{t('role')}</span>
           <Dropdown className="person-role" label={t('roleOf', { name: person.name })} value={person.roleId ?? ''} options={roleOptions(roles, t('playerOnly'))} disabled={busy || !roles} onChange={pickRole} /></div>
-        {person.roleId && <div className={`ad-row person-line tall${person.simpleEditor ? ' on' : ''}`}>
-          <span className="person-line-label"><strong>{t('simpleEditor')}</strong><span className="ad-sub">{t('simpleHint')}</span></span>
+        {person.roleId && <div className={`aui-row person-line tall${person.simpleEditor ? ' on' : ''}`}>
+          <span className="person-line-label"><strong>{t('simpleEditor')}</strong><span className="aui-sub">{t('simpleHint')}</span></span>
           <button type="button" role="switch" className="ui-switch ui-press" aria-checked={person.simpleEditor === true} aria-label={t('simpleFor', { name: person.name })} disabled={busy}
             onClick={() => run(roomApi(`/api/host/people/${person.id}/simple-editor`, { simpleEditor: !person.simpleEditor }))} /></div>}
-        <div className="ad-row person-line"><span className="person-line-label">{t('personalKey')}</span>
+        <div className="aui-row person-line"><span className="person-line-label">{t('personalKey')}</span>
           {visibleKey ? <><span className="person-key">{visibleKey}</span><Button kind="ghost" label={showKey ? t('hideKey') : t('showKey')} onClick={() => setShowKey(!showKey)} /></>
-            : <span className="ad-sub">{t('keyHidden')}</span>}</div>
-        <div className="ad-row person-line"><span className="person-line-label">{t('signInLink')}</span>
-          <Button kind="secondary" label={copied ? t('linkCopied') : t('copyLink')} disabled={!person.key} onClick={copyLink} />
+            : <span className="aui-sub">{t('keyHidden')}</span>}</div>
+        <div className="aui-row person-line"><span className="person-line-label">{t('signInLink')}</span>
+          <Button kind="secondary" icon={copied ? 'check' : 'copy'} label={copied ? t('linkCopied') : t('copyLink')} disabled={!person.key} onClick={copyLink} />
           <Button kind="ghost" label={t('newKey')} disabled={busy} onClick={() => setAsk({ kind: 'newKey' })} /></div>
-        <div className="ad-row person-line"><span className="person-line-label">{t('phones')}</span>
-          <span className="ad-muted">{t('signedIn', { count: person.devices })}</span>
+        <div className="aui-row person-line"><span className="person-line-label">{t('phones')}</span>
+          <span className="aui-muted">{t('signedIn', { count: person.devices })}</span>
           <Button kind="ghost" label={t('signOutPhones')} disabled={busy || !person.devices} onClick={() => setAsk({ kind: 'signOut' })} /></div>
         <div className="person-foot">
           <Button kind="secondary" label={t('rename')} disabled={busy} onClick={() => setAsk({ kind: 'rename' })} />
@@ -123,11 +123,11 @@ function PersonStats({ person, standing, onOpen }: { person: PersonRow; standing
       ...(stats.rival ? [[t('statRivalTimes'), t('rivalLine', { times: stats.rival.times, won: stats.rival.won, lost: stats.rival.lost })] as [string, ReactNode]] : []),
     ] as [string, ReactNode, (string | undefined)?][] : []),
   ] : [];
-  return <section className="ad-card person-stats" aria-labelledby="person-stats">
-    <div className="person-stats-head"><span id="person-stats" className="ad-lbl">{t('stats')}</span><span className="ad-sub">{t('statsNote')}</span></div>
-    {!stats ? <p className="ad-sub">{t('loadingStats')}</p> : <div className="person-tiles">
-      {tiles.map(([label, value, rank]) => <div key={label} className="person-tile"><span className="ad-sub ad-ell">{label}</span>
-        <span className="person-tile-value ad-ell">{value}</span>{rank && <span className="ad-sub">{rank}</span>}</div>)}
+  return <section className="aui-card person-stats" aria-labelledby="person-stats">
+    <div className="person-stats-head"><span id="person-stats" className="aui-lbl">{t('stats')}</span><span className="aui-sub">{t('statsNote')}</span></div>
+    {!stats ? <p className="aui-sub">{t('loadingStats')}</p> : <div className="person-tiles">
+      {tiles.map(([label, value, rank]) => <div key={label} className="person-tile"><span className="aui-sub aui-ell">{label}</span>
+        <span className="person-tile-value aui-ell">{value}</span>{rank && <span className="aui-sub">{rank}</span>}</div>)}
     </div>}
     {stats && <Button kind="ghost" size="sm" className="person-more" icon={more ? 'chevron-up' : 'chevron-down'} label={more ? t('fewerNumbers') : t('moreNumbers')} onClick={() => setMore(!more)} />}
   </section>;

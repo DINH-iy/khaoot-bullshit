@@ -64,35 +64,38 @@ export function RoomsPage() {
   const shown = (data?.rooms ?? []).filter(room => tab === 'all' || tabOf(room) === tab);
   const now = Date.now();
 
+  // Refresh spins while it loads (docs/design/style.md › Icons show the state they control).
+  const [refreshing, setRefreshing] = useState(false);
   return <div className="sy-page">
-    <AdminHeaderActions><Button kind="secondary" icon="refresh-cw" label={t('refresh')} onClick={() => { void load(); refreshCounts(); }} /></AdminHeaderActions>
+    <AdminHeaderActions><Button kind="secondary" icon="refresh-cw" label={t('refresh')} busy={refreshing}
+      onClick={() => { setRefreshing(true); refreshCounts(); void load().finally(() => setRefreshing(false)); }} /></AdminHeaderActions>
     <div className="sy-bar">
       <AdminSeg label={t('roomsTabs')} mode="filter" value={tab} onChange={setTab} options={TABS.map(value => ({ value, label: t(TAB_TEXT[value]) }))} />
-      <span className="ad-sub sy-right">{t('roomsUpdates')}</span>
+      <span className="aui-sub sy-right">{t('roomsUpdates')}</span>
     </div>
-    {error && <p role="alert" className="ad-error">{error}</p>}
-    {!data && !error && <p role="status" className="ad-sub">{t('loading')}</p>}
-    {data && <div className="ad-card sy-table sy-rooms" role="table" aria-label={t('tabAll')}>
-      <div className="ad-th" role="row">
+    {error && <p role="alert" className="aui-error">{error}</p>}
+    {!data && !error && <p role="status" className="aui-sub">{t('loading')}</p>}
+    {data && <div className="aui-card sy-table sy-rooms" role="table" aria-label={t('tabAll')}>
+      <div className="aui-th" role="row">
         <span role="columnheader" className="sy-code">{t('colRoom')}</span><span role="columnheader" className="sy-grow">{t('colGame')}</span>
         <span role="columnheader" className="sy-host">{t('colHost')}</span><span role="columnheader" className="sy-state">{t('colState')}</span>
         <span role="columnheader" className="sy-players num">{t('colPlayers')}</span><span role="columnheader" className="sy-open num">{t('colOpenFor')}</span>
         <span role="columnheader" className="sy-acts"><span className="visually-hidden">{t('closeAction')}</span></span>
       </div>
       {shown.map(room => { const code = room.roomCode ? formatRoomCode(room.roomCode) : '—'; const st = state(t, room);
-        return <div key={room.sessionId} className="ad-row sy-room" role="row">
+        return <div key={room.sessionId} className="aui-row sy-room" role="row">
           <span role="cell" className="sy-code">{code}</span>
-          <span role="cell" className="sy-grow sy-two"><span className="ad-ell sy-title">{room.title}</span><span className="ad-sub ad-ell">{line(t, room)}</span></span>
-          <span role="cell" className="sy-host ad-ell">{room.host === null ? t('you') : room.kind === 'arcade' ? t('leader', { name: room.host }) : room.host}</span>
-          <span role="cell" className="sy-state"><span className={`ad-dot tone-${st.tone}`} aria-hidden="true" />{st.text}</span>
+          <span role="cell" className="sy-grow sy-two"><span className="aui-ell sy-title">{room.title}</span><span className="aui-sub aui-ell">{line(t, room)}</span></span>
+          <span role="cell" className="sy-host aui-ell">{room.host === null ? t('you') : room.kind === 'arcade' ? t('leader', { name: room.host }) : room.host}</span>
+          <span role="cell" className="sy-state"><span className={`aui-dot tone-${st.tone}`} aria-hidden="true" />{st.text}</span>
           <span role="cell" className="sy-players num">{room.players}</span>
-          <span role="cell" className="sy-open num ad-muted">{openFor(t, room.openedAt, now)}</span>
+          <span role="cell" className="sy-open num aui-muted">{openFor(t, room.openedAt, now)}</span>
           <span role="cell" className="sy-acts">
             {room.yours && room.kind === 'game' && <Button kind="secondary" size="sm" label={t('openAsHost')} busy={entering === room.sessionId} onClick={() => enter(room)} />}
             <Button kind="ghost" size="sm" className="sy-danger" label={t('closeRoom')} onClick={() => setClosing(room)} />
           </span>
         </div>; })}
-      {!shown.length && <p className="sy-empty ad-sub">{data.rooms.length ? t('noRoomsHere') : t('noRooms')}</p>}
+      {!shown.length && <p className="sy-empty aui-sub">{data.rooms.length ? t('noRoomsHere') : t('noRooms')}</p>}
     </div>}
     {closing && <ConfirmDialog title={t('closeAsk', { code: closing.roomCode ? formatRoomCode(closing.roomCode) : closing.title })} sub={t('closeAskSub')} action={t('closeAction')}
       onClose={() => setClosing(null)} onConfirm={() => roomApi(`/api/host/admin/rooms/${closing.sessionId}/close`, {}).then(() => { refreshCounts(); return load(); })} />}

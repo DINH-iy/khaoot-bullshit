@@ -154,7 +154,7 @@ export function PhoneDock({ state, scores, canSeeScores, onChangeLook, onReact, 
         Between rounds the full bar; while this phone is needed (answering, playing) the slim one: Menu, React, Break. */}
     <nav className={`phone-dock-bar${needed ? ' slim' : ''}`} aria-label={x('dockLabel')}>
       <button type="button" className="dock-item dock-menu" aria-haspopup="dialog" aria-expanded={sheet === 'menu'} onClick={() => setSheet(sheet === 'menu' ? null : 'menu')}>
-        <span className="dock-icon"><Icon name="menu" size={20} />{news && <span className="dock-dot" aria-label={x('news')} />}</span><small>{x('menu')}</small>
+        <span className="dock-icon"><Icon name={sheet === 'menu' ? 'x' : 'menu'} size={20} />{news && <span className="dock-dot" aria-label={x('news')} />}</span><small>{x('menu')}</small>
       </button>
       {!needed && canSeeScores && <button type="button" className="dock-item" aria-haspopup="dialog" aria-expanded={sheet === 'scores'} onClick={() => setSheet(sheet === 'scores' ? null : 'scores')}>
         <span className="dock-icon">{icon('scores')}</span><small>{x('dockScores')}</small></button>}

@@ -251,7 +251,7 @@
   background: var(--step-before); color: #fff; font-size: 11px; font-weight: 800; box-shadow: 0 0 0 2px var(--ui-bg, var(--ui-panel)); }
 .stepbar-pile.is-after .stepbar-count { background: var(--step-after); }
 .stepbar-more { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--ui-muted); white-space: nowrap; }
-.stepbar-pile[aria-expanded="true"] .stepbar-more svg, .stepbar-chip[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.stepbar-pile[aria-expanded="true"] .stepbar-more svg, .stepbar-chip[aria-expanded="true"] > svg { rotate: 180deg; }
 .stepbar-none { font-size: 11px; color: var(--ui-muted); }
 /* Very narrow: each side a chip “Before 3 ▾”, and the scene without its title. */
 .stepbar .stepbar-chip { display: flex; align-items: center; gap: 7px; height: 36px; min-height: 0; padding: 0 10px 0 12px; border: 0; border-radius: 999px; background: var(--ui-panel);

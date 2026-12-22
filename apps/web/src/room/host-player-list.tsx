@@ -1,4 +1,5 @@
 import { Dropdown } from '../ui/dropdown.js';
+import { useListMotion } from '../ui/motion-hooks.js';
 import { useEffect, useRef, useState, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import type { RoomSnapshot } from '@party/contracts';
@@ -31,6 +32,9 @@ export function HostPlayerList({ state, disabled, send, onError, listRef }: {
     if (ban && !confirm(t('banAsk', { name: player.displayName }))) return;
     void roomApi(`/api/rooms/${sessionId}/revoke`, { playerId: player.id, ban }).catch(() => onError(h('revokeFailed')));
   };
+  const rows = useRef<HTMLUListElement | null>(null);
+  useListMotion(rows, shown.map(player => player.id).join());
+  const setList = (node: HTMLUListElement | null) => { rows.current = node; if (typeof listRef === 'function') listRef(node); else if (listRef) (listRef as { current: HTMLUListElement | null }).current = node; };
   return <><HostPhonePicker state={state} disabled={disabled} onError={onError} />
   {searchable && <div className="host-player-search">
     <input type="search" aria-label={g('findPlayer')} placeholder={g('findPlayer')} value={query} onChange={event => setQuery(event.target.value)} />
@@ -40,7 +44,7 @@ export function HostPlayerList({ state, disabled, send, onError, listRef }: {
     </div>
   </div>}
   {searchable && !shown.length && <p role="status">{g('noMatch', { query })}</p>}
-  <ul ref={listRef} className="host-player-list">{shown.map(player => <li key={player.id} className={player.connected ? 'online' : 'offline'}>
+  <ul ref={setList} className="host-player-list">{shown.map(player => <li key={player.id} data-flip-key={player.id} className={player.connected ? 'online' : 'offline'}>
     <div className="host-player-row">
       <div className="host-player-identity">
         <span className="dot" aria-hidden="true" /><Avatar look={player.look} size={28} />

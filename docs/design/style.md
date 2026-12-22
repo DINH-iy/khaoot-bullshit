@@ -198,6 +198,20 @@ Use these instead of writing motion per screen; they follow the tokens and reduc
 - Switches slide their knob; checkboxes draw their tick; stars, hearts and bookmarks fill with a small pop.
 - Notification-style icons (feedback, challenges, chat) get a short nudge when something new arrives, once, not looping.
 
+**Built in, so screens get it for free** ([ui/motion.css](../../apps/web/src/ui/motion.css), loaded globally; [presentation/icons.tsx](../../apps/web/src/presentation/icons.tsx)):
+- An `Icon` whose `name` changes (`playing ? 'pause' : 'play'`, `copied ? 'check' : 'copy'`) pops in as the new icon; the first icon renders still. With reduced motion it only fades.
+- A `chevron-down` that is a direct child of an element with `aria-expanded="true"`, or of an open `<details>`'s `<summary>`, turns 180°; a `plus` there turns 45° into ✕. Set `aria-expanded` and it turns: no extra CSS. Write any own turn rule with `rotate`, never `transform: rotate()`, or the two add up.
+- Every icon turn is animated (`rotate` and `transform` on `.app-icon`).
+- An error line (`<p role="alert">`) shakes once when it appears.
+- Room sheets (`room-extras/bottom-sheet.tsx`) rise from the bottom with the sheet curve over a fading scrim.
+- A refresh button that reloads shows `busy` while it loads.
+- A copy button shows a `copy` icon that turns into a `check` for about 1.5 s, then back.
+- A menu button shows `x` while its menu is open (phone dock Menu, admin menu on a phone).
+- A changing number counts to its new value with `CountUp` ([ui/motion-hooks.tsx](../../apps/web/src/ui/motion-hooks.tsx)): admin number tiles, chip balances, arcade totals. It renders the value as-is first; only changes count.
+- A list whose rows come, go or reorder gets `useListMotion(ref, version)` and `data-flip-key` on each row: the host player list, chat, the arcade lobby's players and totals.
+- A row of toggle buttons gets `useSlidingChoice(ref, value)`: the selected background slides to the new choice. The row's CSS sets `--seg-fill`, `--seg-radius` and `--seg-shadow` and drops the selected button's own background under `[data-seg-slide]` (admin `AdminSeg`, arcade `.ah-seg`, `.al-seg`). `ui/segmented.tsx` already slides.
+- Something new pops in once, never loops: the Menu dot (`.dock-dot`) and a warning count in the admin sidebar (`.ui-nudge`, re-keyed on its text so it pops again only when the count changes). A checkbox pops a little when ticked.
+
 ### Small things that make it feel alive
 
 - Lists: new rows slide in (staggered 30 ms, at most 6), removed rows collapse; reordering (scores, playlists, scenes) animates rows to their new place instead of jumping.

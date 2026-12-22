@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useListMotion } from '../ui/motion-hooks.js';
 import { ChatViewSchema, defaultLook, type ChatSend, type RoomSnapshot } from '@party/contracts';
 import { roomApi } from '../room/api.js';
 import { useTexts } from '../i18n/texts.js';
@@ -61,9 +62,11 @@ export function RoomChat({ state, onGifs }: { state: RoomSnapshot; onGifs?: () =
     document.addEventListener('visibilitychange', request);
     return () => { mounted = false; clearInterval(timer); document.removeEventListener('visibilitychange', request); };
   }, [path]);
+  const log = useRef<HTMLUListElement>(null);
   const active = channel === 'team' && !view?.canTeam ? 'room' : channel;
   const list = (view?.messages ?? []).filter(message => host || (message.channel === active && (active !== 'private'
     || (message.from === me ? message.recipientId : message.from) === recipient)));
+  useListMotion(log, list.map(message => message.id).join());
   const blocked = Boolean(me && view?.muted.includes(me));
   const submit = async (url: string, data: unknown, onSuccess: () => void) => {
     setPending(true);
@@ -101,7 +104,7 @@ export function RoomChat({ state, onGifs }: { state: RoomSnapshot; onGifs?: () =
     </button>}
     <div className="chat-log" role="log" aria-label={t('title')} tabIndex={0}>
       {list.length === 0 && <p className="hint">{t('empty')}</p>}
-      <ul>{list.map(message => <li key={message.id} className={!host && message.from === me ? 'mine' : 'theirs'}>
+      <ul ref={log}>{list.map(message => <li key={message.id} data-flip-key={message.id} className={!host && message.from === me ? 'mine' : 'theirs'}>
         {!host && message.from !== me && <Avatar look={look(message.from)} size={26} className="chat-face" />}
         <div className="chat-bubble">
         {(host || message.from !== me) && <strong>{message.name}</strong>}{host && message.reported && <small>{t('reported')} · {t(message.channel)}</small>}

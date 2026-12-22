@@ -57,8 +57,8 @@
   .fb-list, .fb-detail { overflow: visible; }
   .fb-grid:not(.reading) .fb-detail, .fb-grid.reading .fb-list { display: none; }
   .admin-page .fb-back { display: inline-flex; }
-  .fb-tools .ad-search { flex-basis: 100%; width: auto !important; }
+  .fb-tools .aui-search { flex-basis: 100%; width: auto !important; }
   .fb-tools .fb-gap { display: none; }
-  .fb-row .ad-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-  .fb-row .ad-seg button { flex: none; }
+  .fb-row .aui-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .fb-row .aui-seg button { flex: none; }
 }

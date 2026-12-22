@@ -124,7 +124,7 @@ export function AdminShell({ section, children }: { section: AdminSection; child
           const count = badge(t, item.key, counts);
           return <a key={item.key} href={adminHref(item.key)} className="admin-nav ui-press" aria-current={item.key === section ? 'page' : undefined} onClick={goTo(adminHref(item.key), close)}>
             <Icon name={item.icon} size={14} /><span className="admin-nav-label">{sectionLabel(t, item.key)}</span>
-            {count && <span className={`admin-count ${count.tone}`}>{count.text}</span>}
+            {count && <span key={count.text} className={`admin-count ${count.tone}${count.tone === 'warn' ? ' ui-nudge' : ''}`}>{count.text}</span>}
           </a>;
         })}
       </nav>)}
@@ -134,8 +134,8 @@ export function AdminShell({ section, children }: { section: AdminSection; child
     </aside>
     <div className="admin-main">
       <header className="admin-top">
-        <button ref={menuButton} type="button" className="admin-menu-button ui-press" aria-label={t('adminOpenMenu')} aria-expanded={sheet} aria-controls="admin-side" onClick={() => setSheet(true)}>
-          <Icon name="menu" size={20} /></button>
+        <button ref={menuButton} type="button" className="admin-menu-button ui-press" aria-label={t('adminOpenMenu')} aria-expanded={sheet} aria-controls="admin-side" onClick={() => setSheet(!sheet)}>
+          <Icon name={sheet ? 'x' : 'menu'} size={20} /></button>
         <span className="admin-top-p" aria-hidden="true">p.</span>
         {head.back && <><a className="admin-back ui-press" href={head.back.href} onClick={goTo(head.back.href)}><Icon name="chevron-left" size={14} />{head.back.label}</a><span className="admin-crumb-gap" aria-hidden="true">/</span></>}
         <h1 className="admin-title">{head.title ?? sectionLabel(t, section)}</h1>

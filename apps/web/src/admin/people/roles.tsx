@@ -40,10 +40,10 @@ export function RolesPanel() {
   useEffect(() => { void roomApi<unknown>('/api/host/people/summary').then(data => { const summary = PeopleSummarySchema.parse(data); setPlayers(summary.people - summary.editors); }).catch(() => undefined); }, [roles]);
   const save = (role: Role, body: { name?: string; permissions?: readonly Permission[] }) =>
     roomApi(`/api/host/roles/${role.id}`, { name: body.name ?? role.name, permissions: body.permissions ?? role.permissions }, 'PUT').then(reload);
-  return <div className="ad-section-gap">
+  return <div className="aui-section-gap">
     <AdminHeaderActions><Button icon="plus" label={t('newRoleButton')} onClick={() => setAsk({ kind: 'make' })} /></AdminHeaderActions>
-    {(error || failed !== undefined) && <p role="alert" className="ad-error">{error || explainPeople(t, failed)}</p>}
-    {!roles && failed === undefined && <p role="status" className="ad-sub">{t('loading')}</p>}
+    {(error || failed !== undefined) && <p role="alert" className="aui-error">{error || explainPeople(t, failed)}</p>}
+    {!roles && failed === undefined && <p role="status" className="aui-sub">{t('loading')}</p>}
     {roles && <div className="role-cards">
       {roles.map(role => <RoleCard key={`${role.id}:${role.permissions.join(',')}`} role={role} onError={setError} onSave={permissions => save(role, { permissions })}
         onRename={() => setAsk({ kind: 'rename', role })} onDelete={() => setAsk({ kind: 'delete', role })} />)}
@@ -75,25 +75,25 @@ function RoleCard({ role, players, onSave, onError, onRename, onDelete }: {
   };
   const name = role?.name ?? t('playerOnly'); const count = role ? role.people : players;
   const inUse = role ? role.people > 0 || role.shares > 0 : true;
-  return <section className="ad-card role-card" aria-label={t('roleCard', { name })}>
-    <div className="role-card-head"><h2 className="role-card-name ad-ell">{name}</h2>
-      {count !== undefined && <span className="ad-badge" title={role?.shares ? t('sharedGames', { count: role.shares }) : undefined}>{t(count === 1 ? 'peopleOne' : 'peopleMany', { count })}</span>}
+  return <section className="aui-card role-card" aria-label={t('roleCard', { name })}>
+    <div className="role-card-head"><h2 className="role-card-name aui-ell">{name}</h2>
+      {count !== undefined && <span className="aui-badge" title={role?.shares ? t('sharedGames', { count: role.shares }) : undefined}>{t(count === 1 ? 'peopleOne' : 'peopleMany', { count })}</span>}
       {role && <MoreMenu label={t('moreFor', { name })} items={[
         { label: t('rename'), run: () => onRename?.() },
         { label: t('deleteRole'), danger: true, disabled: role.builtIn || inUse, title: role.builtIn ? t('builtInRole') : inUse ? t('roleInUse') : undefined, run: () => onDelete?.() },
       ]} />}</div>
-    <span className="ad-lbl role-card-label">{t('inTheApp')}</span>
+    <span className="aui-lbl role-card-label">{t('inTheApp')}</span>
     {APP_PERMISSIONS.map(permission => {
       const on = permissions.includes(permission);
       return <button key={permission} type="button" role="checkbox" aria-checked={on} className="role-permission" disabled={!role || busy} onClick={() => toggle(permission)}>
-        <Tick on={on} /><span className="role-permission-text"><span className="role-permission-name">{t(NAMES[permission])}</span><span className="ad-sub">{t(HINTS[permission])}</span></span></button>;
+        <Tick on={on} /><span className="role-permission-text"><span className="role-permission-name">{t(NAMES[permission])}</span><span className="aui-sub">{t(HINTS[permission])}</span></span></button>;
     })}
-    <span className="ad-lbl role-card-label second">{t('onSharedGame')}</span>
+    <span className="aui-lbl role-card-label second">{t('onSharedGame')}</span>
     <div className="role-chips">{GAME_PERMISSIONS.map(permission => {
       const on = permissions.includes(permission);
       return <button key={permission} type="button" aria-pressed={on} className={`role-chip${on ? ' on' : ''}`} title={t(HINTS[permission])} disabled={!role || busy} onClick={() => toggle(permission)}>
         {on && <Icon name="check" size={11} />}{t(NAMES[permission])}</button>;
     })}</div>
-    {!role && <span className="ad-sub role-card-note">{t('playerOnlyNote')}</span>}
+    {!role && <span className="aui-sub role-card-note">{t('playerOnlyNote')}</span>}
   </section>;
 }

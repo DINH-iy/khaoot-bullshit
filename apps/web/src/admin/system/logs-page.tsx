@@ -57,21 +57,21 @@ export function LogsPage() {
       <AdminSeg label={t('logFilter')} mode="filter" value={filter} onChange={setFilter} options={(['all', 'problems', 'reconnects'] as const).map(value => ({ value, label: t(FILTER_TEXT[value]) }))} />
       <span className="sy-right"><Button kind="ghost" {...copied === t('copied') ? { icon: 'check' as const } : {}} label={copied || t('copyText')} disabled={!shown.length} onClick={() => void copyAll()} /></span>
     </div>
-    {error && <p role="alert" className="ad-error">{error}</p>}
-    {!items && !error && <p role="status" className="ad-sub">{t('loading')}</p>}
-    {items && <div className="ad-card sy-logs" role="list" aria-label={t('logList')}>
+    {error && <p role="alert" className="aui-error">{error}</p>}
+    {!items && !error && <p role="status" className="aui-sub">{t('loading')}</p>}
+    {items && <div className="aui-card sy-logs" role="list" aria-label={t('logList')}>
       {shown.map(item => { const level = levelOf(item);
         return <div key={item.id} role="listitem" className="sy-log-item">
-          <button type="button" className={`ad-row sy-log${open === item.id ? ' on' : ''}`} aria-expanded={open === item.id} onClick={() => setOpen(open === item.id ? null : item.id)}>
-            <time className="ad-muted sy-log-time" dateTime={item.createdAt} title={new Date(item.createdAt).toLocaleString()}>{timeWords(item.createdAt)}</time>
+          <button type="button" className={`aui-row sy-log${open === item.id ? ' on' : ''}`} aria-expanded={open === item.id} onClick={() => setOpen(open === item.id ? null : item.id)}>
+            <time className="aui-muted sy-log-time" dateTime={item.createdAt} title={new Date(item.createdAt).toLocaleString()}>{timeWords(item.createdAt)}</time>
             <span className={`sy-log-level level-${level.toLowerCase()}`}>{level}</span>
-            <span className="sy-log-who ad-ell">{whoWords(t, item)}</span>
-            <span className="sy-log-room ad-muted ad-ell">{placeWords(item)}</span>
-            <span className="sy-grow ad-ell">{message(t, item)}</span>
+            <span className="sy-log-who aui-ell">{whoWords(t, item)}</span>
+            <span className="sy-log-room aui-muted aui-ell">{placeWords(item)}</span>
+            <span className="sy-grow aui-ell">{message(t, item)}</span>
           </button>
           {open === item.id && <LogDetailView id={item.id} />}
         </div>; })}
-      {!shown.length && <p className="sy-empty ad-sub">{items.length ? t('noLogsHere') : t('noLogs')}</p>}
+      {!shown.length && <p className="sy-empty aui-sub">{items.length ? t('noLogsHere') : t('noLogs')}</p>}
     </div>}
   </div>;
 }

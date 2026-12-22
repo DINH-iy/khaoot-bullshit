@@ -48,8 +48,11 @@ export function FeedbackPage() {
   const copy = async (key: string, text: string) => { setCopied(await copyText(text) ? key : 'failed'); setTimeout(() => setCopied(''), 2000); };
   const open = (id: string) => { setChosen(id); setReading(true); };
 
+  // Refresh spins while it loads (docs/design/style.md › Icons show the state they control).
+  const [refreshing, setRefreshing] = useState(false);
   return <div className="fb-page">
-    <AdminHeaderActions><Button kind="secondary" icon="refresh-cw" label={t('refresh')} onClick={() => { void load(); refreshCounts(); }} /></AdminHeaderActions>
+    <AdminHeaderActions><Button kind="secondary" icon="refresh-cw" label={t('refresh')} busy={refreshing}
+      onClick={() => { setRefreshing(true); refreshCounts(); void load().finally(() => setRefreshing(false)); }} /></AdminHeaderActions>
     <div className="fb-tools">
       <AdminSeg mode="filter" label={t('statusFilter')} value={status} onChange={setStatus}
         options={[{ value: 'open', label: t('filterOpen') }, { value: 'done', label: t('filterDone') }, { value: 'all', label: t('filterAll') }]} />
@@ -63,18 +66,18 @@ export function FeedbackPage() {
       <span className="fb-gap" />
       <SearchField value={search} onChange={setSearch} placeholder={t('search')} width={260} />
     </div>
-    {error && <p role="alert" className="ad-error">{error}</p>}
-    {copied === 'failed' && <p role="alert" className="ad-error">{t('copyBlocked')}</p>}
-    {!items && !error && <p role="status" className="ad-sub">{t('loading')}</p>}
+    {error && <p role="alert" className="aui-error">{error}</p>}
+    {copied === 'failed' && <p role="alert" className="aui-error">{t('copyBlocked')}</p>}
+    {!items && !error && <p role="status" className="aui-sub">{t('loading')}</p>}
     {items && <div className={`fb-grid${reading && report ? ' reading' : ''}`}>
-      <section className="ad-card fb-list" aria-label={t('reports')}>
+      <section className="aui-card fb-list" aria-label={t('reports')}>
         {shown.length ? <ul>{shown.map(item => <ReportLine key={item.id} item={item} on={item.id === report?.id} onOpen={() => open(item.id)} />)}</ul>
-          : <p className="fb-empty ad-sub">{items.length ? t('emptyFilter') : t('empty')}</p>}
+          : <p className="fb-empty aui-sub">{items.length ? t('emptyFilter') : t('empty')}</p>}
       </section>
-      <section className="ad-card fb-detail" aria-label={report ? report.title : t('reports')}>
+      <section className="aui-card fb-detail" aria-label={report ? report.title : t('reports')}>
         {report ? <FeedbackDetail key={report.id} item={report} copied={copied === report.id} onBack={() => setReading(false)}
           onUpdate={change => update(report.id, change)} onCopy={() => void copy(report.id, feedbackText(report))} onRemoved={() => removed(report.id)} />
-          : <p className="fb-empty ad-sub">{t('pickReport')}</p>}
+          : <p className="fb-empty aui-sub">{t('pickReport')}</p>}
       </section>
     </div>}
     {ask === 'done' && <ConfirmDialog danger={false} title={t(notDone.length === 1 ? 'markAskOne' : 'markAsk', { count: notDone.length })} sub={t('markAskSub')} action={t('markAction')}
@@ -86,9 +89,9 @@ export function FeedbackPage() {
 function ReportLine({ item, on, onOpen }: { item: FeedbackItem; on: boolean; onOpen: () => void }) {
   const t = useTexts('admin-feedback'); const tp = useTexts('admin-people'); const when = whenWords(item.createdAt);
   const meta = [item.reporterName ?? t('someone'), shortDevice(item.context.userAgent), tp(when.key, when.vars), item.attachmentType ? t('attachment') : null].filter(Boolean).join(' · ');
-  return <li><button type="button" className={`ad-row fb-line${on ? ' on' : ''}`} aria-current={on ? 'true' : undefined} onClick={onOpen}>
-    <span className="fb-line-text"><span className="fb-line-title"><KindBadge kind={item.kind} /><span className="ad-ell">{item.title}</span></span>
-      <span className="ad-sub ad-ell">{meta}</span></span>
-    <span className="ad-badge">{t(STATUS_KEYS[item.status])}</span>
+  return <li><button type="button" className={`aui-row fb-line${on ? ' on' : ''}`} aria-current={on ? 'true' : undefined} onClick={onOpen}>
+    <span className="fb-line-text"><span className="fb-line-title"><KindBadge kind={item.kind} /><span className="aui-ell">{item.title}</span></span>
+      <span className="aui-sub aui-ell">{meta}</span></span>
+    <span className="aui-badge">{t(STATUS_KEYS[item.status])}</span>
   </button></li>;
 }

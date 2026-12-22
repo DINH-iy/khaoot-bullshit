@@ -22,7 +22,7 @@ test('a person’s phone joins as them, plays side games, and the game pauses th
     await expect(shown).toBeVisible();
     await host.waitForFunction(() => document.getAnimations().every(animation => animation.playState !== 'running'));
     expect((await new AxeBuilder({ page: host }).include('.ui-dialog').analyze()).violations).toEqual([]);
-    const keyText = (await shown.locator('.ad-key').textContent())!;
+    const keyText = (await shown.locator('.aui-key').textContent())!;
     expect(keyText).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/);
     const link = `${baseURL}/#person=${keyText}`;
     await shown.getByRole('button', { name: 'Done' }).click();

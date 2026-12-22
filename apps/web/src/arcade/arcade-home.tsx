@@ -1,4 +1,5 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { useSlidingChoice } from '../ui/motion-hooks.js';
 import { ARCADE_PASSWORD_MAX, ARCADE_PASSWORD_MIN, defaultLook, ArcadeLeaderboardSchema, ArcadeListSchema, MINIGAME_KEYS, TEAM_ONLY_MINIGAMES, UNDERCOVER_MIN_PLAYERS,
   type ArcadeLeaderboard, type ArcadeList, type MinigameKey, type PlayerLook } from '@party/contracts';
 import { BrickRallySolo } from '../minigames/brick-rally/solo.js';
@@ -181,6 +182,7 @@ function Leaderboards({ signedIn }: { signedIn: boolean }) {
   const t = useTexts('arcade-home');
   const [board, setBoard] = useState<ArcadeLeaderboard | null>(null); const [error, setError] = useState('');
   const [tab, setTab] = useState<'wins' | 'best'>('wins'); const [game, setGame] = useState<MinigameKey | null>(null);
+  const tabRow = useRef<HTMLDivElement>(null); useSlidingChoice(tabRow, tab);
   useEffect(() => {
     let mounted = true;
     const load = () => { void roomApi('/api/arcade/leaderboard').then(data => { if (mounted) setBoard(ArcadeLeaderboardSchema.parse(data)); }).catch(cause => { if (mounted) setError(arcadeProblem(cause)); }); };
@@ -193,7 +195,7 @@ function Leaderboards({ signedIn }: { signedIn: boolean }) {
   return <div className="ah-page ah-boards">
     <div className="ah-boards-head"><button type="button" className="ah-back" aria-label={t('back')} onClick={() => navigate('/?arcade')}><Icon name="chevron-left" /></button><h1>{t('leaderboards')}</h1></div>
     <p className="ah-note"><Icon name="key-round" />{signedIn ? t('onBoards') : t('notOnBoards')}</p>
-    <div className="ah-seg" role="group" aria-label={t('leaderboards')}>
+    <div ref={tabRow} className="ah-seg" role="group" aria-label={t('leaderboards')}>
       <button type="button" aria-pressed={tab === 'wins'} onClick={() => setTab('wins')}>{t('mostWins')}</button>
       <button type="button" aria-pressed={tab === 'best'} onClick={() => setTab('best')}>{t('bestResults')}</button>
     </div>

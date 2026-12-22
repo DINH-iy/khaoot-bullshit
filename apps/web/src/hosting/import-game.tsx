@@ -16,7 +16,7 @@ export const aiInstructions = (() => {
 export function ImportGame({ onGuide }: { onGuide?: () => void } = {}) {
   const t = useTexts('hosting');
   const [text, setText] = useState(''); const [busy, setBusy] = useState(false); const [message, setMessage] = useState(''); const [copied, setCopied] = useState(false);
-  const copy = () => { void navigator.clipboard.writeText(aiInstructions).then(() => setCopied(true), () => setMessage(t('copyBlocked'))); };
+  const copy = () => { void navigator.clipboard.writeText(aiInstructions).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }, () => setMessage(t('copyBlocked'))); };
   const submit = () => {
     setBusy(true); setMessage('');
     void roomApi('/api/host/games/import', { gameId: newId(), text }).then(data => location.assign(`/?edit=${DraftSchema.parse(data).gameId}`))
@@ -31,7 +31,7 @@ export function ImportGame({ onGuide }: { onGuide?: () => void } = {}) {
       <p>{t('importIntro')}</p>
       <ol className="steps">
         <li>{rich(t('step1'), { copy: <strong>{t('copyInstructions')}</strong> })}
-          <div className="actions"><button type="button" onClick={copy}>{t(copied ? 'instructionsCopied' : 'copyInstructions')}</button></div></li>
+          <div className="actions"><button type="button" onClick={copy}><Icon name={copied ? 'check' : 'copy'} size={16} /> {t(copied ? 'instructionsCopied' : 'copyInstructions')}</button></div></li>
         <li>{t('step2')}</li>
         <li>{rich(t('step3'), { import: <strong>{t('import')}</strong> })}</li>
         <li>{t('step4')}</li>

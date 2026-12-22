@@ -27,13 +27,13 @@ export function AddPersonDialog({ roles, onClose, onAdded }: { roles: Role[] | u
   };
   return <Dialog title={t('addTitle')} onClose={onClose} width={460} secondary={{ label: t('cancel'), onClick: onClose }}
     primary={{ label: t('addPerson'), onClick: add, busy, disabled: !name.trim() }}>
-    <form className="ad-form" onSubmit={event => { event.preventDefault(); add(); }}>
-      <label className="ad-field">{t('name')}<input autoFocus value={name} maxLength={40} required onChange={event => setName(event.target.value)} /></label>
-      <div className="ad-field"><span id="add-person-role">{t('newRole')}</span>
+    <form className="aui-form" onSubmit={event => { event.preventDefault(); add(); }}>
+      <label className="aui-field">{t('name')}<input autoFocus value={name} maxLength={40} required onChange={event => setName(event.target.value)} /></label>
+      <div className="aui-field"><span id="add-person-role">{t('newRole')}</span>
         <Dropdown label={t('newRole')} value={roleId} options={roleOptions(roles, t('playerOnly'))} onChange={setRoleId} /></div>
-      <div className="ad-soft-row"><SwitchRow label={t('simpleEditor')} hint={t('simpleHint')} on={simple} onChange={setSimple} /></div>
-      <span className="ad-sub">{t('addNote')}</span>
-      {error && <p role="alert" className="ad-error">{error}</p>}
+      <div className="aui-soft-row"><SwitchRow label={t('simpleEditor')} hint={t('simpleHint')} on={simple} onChange={setSimple} /></div>
+      <span className="aui-sub">{t('addNote')}</span>
+      {error && <p role="alert" className="aui-error">{error}</p>}
       <button type="submit" hidden />
     </form>
   </Dialog>;
@@ -45,14 +45,14 @@ export function KeyDialog({ view, onDone }: { view: PersonKeyView; onDone: () =>
   const image = useMemo(() => { try { const qr = qrcode(0, 'M'); qr.addData(url, 'Byte'); qr.make(); return qr.createDataURL(4, 8); } catch { return null; } }, [url]);
   const copy = (what: string, value: string) => { void navigator.clipboard.writeText(value).then(() => setCopied(what)).catch(() => setCopied('')); };
   return <Dialog title={t('keyTitle', { name: view.name })} sub={t('keySub', { name: view.name })} onClose={onDone} width={480} primary={{ label: t('done'), onClick: onDone }}>
-    <div className="ad-key-dialog">
-      <p className="ad-key">{view.key}</p>
-      <div className="ad-key-buttons">
+    <div className="aui-key-dialog">
+      <p className="aui-key">{view.key}</p>
+      <div className="aui-key-buttons">
         <Button kind="secondary" icon={copied === 'key' ? 'check' : 'copy'} label={copied === 'key' ? t('keyCopied') : t('copyKey')} onClick={() => copy('key', view.key)} />
         <Button kind="secondary" icon={copied === 'link' ? 'check' : 'globe'} label={copied === 'link' ? t('linkCopied') : t('copyLink')} onClick={() => copy('link', url)} />
       </div>
-      {image && <div className="ad-qr"><img src={image} alt={t('qrAlt', { name: view.name })} width={72} height={72} /><span>{t('qrHint')}</span></div>}
-      <p className="ad-note"><Icon name="key-round" size={14} />{t('keyLost', { name: view.name })}</p>
+      {image && <div className="aui-qr"><img src={image} alt={t('qrAlt', { name: view.name })} width={72} height={72} /><span>{t('qrHint')}</span></div>}
+      <p className="aui-note"><Icon name="key-round" size={14} />{t('keyLost', { name: view.name })}</p>
     </div>
   </Dialog>;
 }
@@ -67,9 +67,9 @@ export function NameDialog({ title, label, start = '', action, onClose, onSave }
     setBusy(true); setError(''); void onSave(next).then(onClose).catch(cause => { setError(explainPeople(t, cause)); setBusy(false); });
   };
   return <Dialog title={title} onClose={onClose} width={420} secondary={{ label: t('cancel'), onClick: onClose }} primary={{ label: action, onClick: save, busy, disabled: !name.trim() }}>
-    <form className="ad-form" onSubmit={event => { event.preventDefault(); save(); }}>
-      <label className="ad-field">{label}<input autoFocus value={name} maxLength={40} onChange={event => setName(event.target.value)} /></label>
-      {error && <p role="alert" className="ad-error">{error}</p>}
+    <form className="aui-form" onSubmit={event => { event.preventDefault(); save(); }}>
+      <label className="aui-field">{label}<input autoFocus value={name} maxLength={40} onChange={event => setName(event.target.value)} /></label>
+      {error && <p role="alert" className="aui-error">{error}</p>}
       <button type="submit" hidden />
     </form>
   </Dialog>;
@@ -83,6 +83,6 @@ export function ConfirmDialog({ title, sub, action, danger = true, onClose, onCo
   const run = () => { setBusy(true); setError(''); void onConfirm().then(onClose).catch(cause => { setError(explainPeople(t, cause)); setBusy(false); }); };
   return <Dialog title={title} sub={sub} onClose={onClose} width={440} danger={danger} secondary={{ label: t('cancel'), onClick: onClose }}
     primary={{ label: action, onClick: run, busy }}>
-    {error ? <p role="alert" className="ad-error">{error}</p> : null}
+    {error ? <p role="alert" className="aui-error">{error}</p> : null}
   </Dialog>;
 }

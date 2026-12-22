@@ -2,6 +2,7 @@ import { SettingRow, SettingToggle, Stepper } from './setting-toggle.js';
 import { RoomChat } from './chat.js';
 import { RoomWords } from './room-words.js';
 import { BeforeAnswers } from './before-answers.js';
+import { Icon } from '../presentation/icons.js';
 import { useState, type ReactNode } from 'react';
 import { GET_READY_MAX, MAX_OPEN_INVITES, REACTIONS, formatRoomCode, musicMixDefaults, type MusicMix, type PublicMusic, type RoomSnapshot } from '@party/contracts';
 import { MixLevels, RoundSoundControls } from './audio-controls.js';
@@ -138,7 +139,7 @@ const quickTime = (seconds: number) => seconds < 60 ? `${seconds} s` : seconds %
 function CopyAction({ text, label, done }: { text: string; label: string; done: string }) {
   const [copied, setCopied] = useState(false);
   return <button type="button" className="room-action is-primary" onClick={() => { void navigator.clipboard.writeText(text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }).catch(() => undefined); }}>
-    {copied ? done : label}</button>;
+    <Icon name={copied ? 'check' : 'copy'} size={16} />{copied ? done : label}</button>;
 }
 
 function LiveMusicMix({ music, current, busy, onChange }: {
