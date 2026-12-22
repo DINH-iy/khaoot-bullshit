@@ -732,3 +732,20 @@ Compared with `scripts/design/check/tryout.mjs` (a tryout on the check copy as i
 | Two phones, 8-ball | — | *Free play* next to *Play selected* | Free play on one of two phones was there before. |
 | Phone model | *iPhone 15 · 393 × 852* | *iPhone 16 / 15 · 393 × 852* | The app's model list. |
 | Shared screen, 8-ball | The pool TV board (players, the room's picks) | 8-ball's own shared screen; its bottom row is cut off in the 16:9 frame | The duel's shared screen belongs to 5.5 (open point). |
+
+## 42 Where in the world? (5.7)
+
+Compared on the check copy's minigame tryout (two phones, iPhone 16) and in the editor, against GG_board and GEO_board.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Phone, clue bar | The clock (0:21) in the clue bar | The game kit's phone head keeps the time; the clue bar has the clue only | Every minigame shows its time in the kit's head (page 22); two clocks would disagree for a moment. |
+| Phone, result | *Try again* under the result card | No button | In a room a round is played once; trying again belongs to the editor's *Try alone*. |
+| Globe | A graticule (latitude and longitude lines) | No graticule | MapLibre's globe has none built in; the borders already show the shape. |
+| Shared screen, step 1 | The globe turns from over the pins to the answer during step 1 | Step 1 turns slowly past the pins and holds there; the turn to the answer starts step 2 (4.2–5.1 s, as the flag lands) | Held at step 1, the prototype's globe faced the answer and hid every pin far from it. |
+| Shared screen, steps | The step buttons on the TV picture | Buttons on the host's screen; the TV shows the same pills as a status (not pressable) | Nobody presses a TV; the room's step drives every screen. |
+| Shared screen, tags | *Queenstown* | The answer's full name (*Queenstown, New Zealand*) | A game saves one name for the answer. |
+| Shared screen, step 3 | The camera frames the answer and the closest three | It frames the answer's 1,000 km ring and those of the closest three within 4,000 km | Pins across the globe cannot share one view with the answer. |
+| Editor, answer card | *City · Netherlands · 219 km²* | The kind only (*City*), or the spot's coordinates | A game saves the outline and name, not the country or area. |
+| Editor, map | The light map as a globe | A flat light map | Easier to place a flag precisely; players still see the globe or flat map the author picks. |
+| Colours | Land #46406A on a #14131F–#25223D sea | Land and sea from the look's two backgrounds (the darker is the sea, the lighter lifted towards the text colour is the land) | The map takes the room's game look; in the standard look it comes out close to the board. |

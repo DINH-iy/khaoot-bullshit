@@ -137,6 +137,13 @@ None open. The owner answered all 19 on 11 December 2026 and the duel tie on 21 
 - Board icons spot by spot: not yet compared in Game settings parts, Look parts, host and room screens and the phone dock (the boards' `data-i` emoji each stand for a Lucide icon; style.md says how). Emoji still used as UI icons in admin (leaderboard titles, with 9.x), game symbols, a few editor spots and the minigames' own marks (undercover's speaker, the bus game's drinks, with step 5).
 - Language pass, in `apps/web/src/i18n/texts.json` (since 11 Dec every app text is in that one file): texts from step 3.7 on are English only (nl/de/ro hold the English words; `npm run texts:missing nl` lists them, about 1,700 per language); steps 2.1–3.6 have real translations to review. Game settings part names are English in every language.
 
+- *Where in the world? (5.7, built 22 Dec):* kept differences in DIFFERENCES.md (42).
+  - The place search needs an Overture import (docs/guides/where-in-the-world-places.md); only small test files have been imported. Run a full export once and measure its time and table size on the Pi.
+  - The Brazil board (country answer) shows points halving every 500 km; a country answer's standard is 300 km (the *Europe* preset). Owner to confirm.
+  - Map tiles come from OpenFreeMap (`MAP_TILES_URL`); self-hosted Protomaps tiles are for later.
+  - Not tried on real phones yet: pinch and drag on the globe, dragging the pin, the reveal's frame rate on a TV browser.
+  - Texts are English only (the language pass).
+
 ## 3. Not compared with their boards yet
 
 KeySignIn, LookChar, FbPanel; JoinPhoneTaken, …Asking, …Linked; LobbyTv30 / 120, LobbyHost30, LobbyHostPhonePlayers, LobbyPhoneClean, LobbyPhoneGames; HostClose, HostBar, HostPhoneGame, HostPhoneImport; DockChat, DockGifs, DockPicture, DockMic, DockLanguage, Rm_break*; SPhone_duelist (the phone of a duelist), SPhone_route and SPhone_teams saved states, the vote with a choice made; RTv_cards with a drawing or upload or as a timed show; SceneCanvasPicture, MinigameGraph, GraphLibraryEdit, MinigameSpec; DlgWheelTest, DlgVersionsBack, DlgTeamsAdd; challenges in their states.
