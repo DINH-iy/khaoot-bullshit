@@ -100,6 +100,7 @@ Every game and every style that exists now must keep working and look the way it
 | 5.12 | ★ **Street view** as the clue (Mapillary; Google only with the owner’s own key). | 45, 46, 48 | admin keys, minigame |
 | 5.13 | ★ **The other map games**, one at a time: whose flag, whose shape, which way, neighbours, hot and cold, paint it, where and how many. | 44, 46 | minigames/* |
 | 5.14 | ★ **Territory**: the team mode, its step after the reveal, battles with questions about the country, the question file and its script, the other teams’ phones, the host’s battle panel. | 44, 46, 48 | contracts AFTER_STEPS, team mode |
+| 5.15 | ★ **Map games in the arcade**: the lobby pick and settings, a round of several places that moves on by itself, the reveal on every phone, places on the result page, Territory as one game, the country duel, the laptop layout. Today’s five only if the owner says yes. | 49 | arcade/*, contracts/arcade.ts |
 
 ## 6. Host
 
