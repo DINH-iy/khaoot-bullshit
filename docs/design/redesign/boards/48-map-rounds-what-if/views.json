@@ -1,0 +1,122 @@
+{
+ "01-five-seconds-left": {
+  "title": "Five seconds left",
+  "w": 390,
+  "h": 844
+ },
+ "02-time-s-up-without-a-pin": {
+  "title": "Time’s up without a pin",
+  "w": 390,
+  "h": 844
+ },
+ "03-joining-halfway": {
+  "title": "Joining halfway",
+  "w": 390,
+  "h": 844
+ },
+ "04-the-reveal-no-pin-no-line": {
+  "title": "The reveal: no pin, no line",
+  "w": 1440,
+  "h": 810
+ },
+ "05-reveal-everyone": {
+  "title": "Reveal: everyone",
+  "w": 1440,
+  "h": 810
+ },
+ "06-reveal-the-closest-circle-opens": {
+  "title": "Reveal: the closest circle opens",
+  "w": 1440,
+  "h": 810
+ },
+ "07-your-own-place-on-your-phone": {
+  "title": "Your own place, on your phone",
+  "w": 390,
+  "h": 844
+ },
+ "08-your-team-s-pins": {
+  "title": "Your team’s pins",
+  "w": 390,
+  "h": 844
+ },
+ "09-reveal-the-best-pin-of-each-team": {
+  "title": "Reveal: the best pin of each team",
+  "w": 1440,
+  "h": 810
+ },
+ "10-the-map-is-slow": {
+  "title": "The map is slow",
+  "w": 390,
+  "h": 844
+ },
+ "11-street-view-fails": {
+  "title": "Street view fails",
+  "w": 390,
+  "h": 844
+ },
+ "12-no-connection": {
+  "title": "No connection",
+  "w": 390,
+  "h": 844
+ },
+ "13-during-a-place-swap-it-skip-it-or-look-ahead": {
+  "title": "During a place: swap it, skip it, or look ahead",
+  "w": 1440,
+  "h": 900
+ },
+ "14-street-view-fails-for-some-players": {
+  "title": "Street view fails for some players",
+  "w": 1440,
+  "h": 900
+ },
+ "15-while-another-team-picks": {
+  "title": "While another team picks",
+  "w": 390,
+  "h": 844
+ },
+ "16-no-free-neighbour-left": {
+  "title": "No free neighbour left",
+  "w": 390,
+  "h": 844
+ },
+ "17-no-land-left": {
+  "title": "No land left",
+  "w": 390,
+  "h": 844
+ },
+ "18-letters-as-well-as-colours": {
+  "title": "Letters as well as colours",
+  "w": 1440,
+  "h": 810
+ },
+ "19-a-battle": {
+  "title": "A battle",
+  "w": 1440,
+  "h": 900
+ },
+ "20-a-battle-p-friday-game-nightconnected-playing-room-kx7-q2mop": {
+  "title": "A battle\n\n\n\n\n\np.Friday game nightConnected · playing\nRoom KX7-Q2MOpen the screenPausePRoom settings\nRUNNING ORDERMake teamsPick teamsWhich year did “Thriller” come out?Quiz3Where in the world?now4Which country has this flag?Minigame5Largest ocean on Earth?Quiz\nWhere in the world? · TerritoryRed against Blue for SwitzerlandSame as the shared screen\n\n\n\n\n  \n    \n    \n    \n    \n    \n    \n    \n    \n    \n    \n    \n  \n\n  \n  \n  \n  \n  \n  \n  \n\n\n  \n  \n  \n  \n    \n    Battle for Switzerland · question 2\n    0:12\n    How many people live in Switzerland?The closest team takes the country\n    \n      RTeam Redanswer is in✓BTeam Blue3 of 4 have a guess…\n      \n    \n    Team Green is guessing who wins\n  \n\n  \n  \n  \n  \n\n  \n  \n\n  \n  \n  \n  \n\n\nRevealWho got it rightPoints this roundScoreboardTerritory\n1 of 2 teams answeredBBlue’s captain: Noor\n0:12+30 sSet…MoreAnother questionShow the answerR\nRoundScoresPlayersMusicSettingsBattlequestion 2 · level 1 – 1How many people live there?9 million· World Bank, 2024R8.2 millionTeam Red · Mila locked inBNot yetTeam Blue · 3 of 4 have a guess0:12You decide insteadRed gets itBlue keeps itFor when the room disagrees with an answer. Undo shows for a few seconds.",
+  "w": 1880,
+  "h": 579
+ },
+ "21-ukraine-kosovo-cyprus-georgia": {
+  "title": "Ukraine, Kosovo, Cyprus, Georgia",
+  "w": 792,
+  "h": 446
+ },
+ "22-israel-the-palestinian-territories-syria": {
+  "title": "Israel, the Palestinian Territories, Syria",
+  "w": 792,
+  "h": 446
+ },
+ "23-western-sahara": {
+  "title": "Western Sahara",
+  "w": 792,
+  "h": 446
+ },
+ "24-taiwan": {
+  "title": "Taiwan",
+  "w": 792,
+  "h": 446
+ }
+}

@@ -1,5 +1,7 @@
 # Where in the world? · build spec (page 42, canvas part 2)
 
+> Newer decisions are in [map-rounds.md](map-rounds.md). Where the two disagree, that file wins.
+
 Boards: `boards/42-where-in-the-world/GG_board.jpg` (the globe: live versions on the canvas, press Play) and `GEO_board.jpg` (first flat version; the zoomed-in screens and the editor still hold). Sources: `canvas-src/GeoGlobe.dc.html`, `canvas-src/Geo.dc.html`. Canvas: https://claude.ai/artifact/FkkMXLUrgW4vRsf32Hv511 (page 42).
 
 The text below is the design note from the canvas, word for word.

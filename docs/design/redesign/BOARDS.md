@@ -704,10 +704,173 @@ A canvas holds at most 40 pages, so page 41 and later live in a second canvas: h
 
 ## 42 Where in the world
 
-| Board | Size | Image | Source |
+| Board | Size | Picture | Source |
 |---|---|---|---|
-| The globe · spin it, flip to a flat map, curved flight paths, answers that are a whole city or country, a city up close (top rows are live on the canvas: press Play) | 4400×3584 | [GG_board.jpg](boards/42-where-in-the-world/GG_board.jpg) | [GG_board.dc.html](canvas-src/GG_board.dc.html) (views in [GeoGlobe.dc.html](canvas-src/GeoGlobe.dc.html)) |
-| First version on a flat map (zoomed-in screens and the editor still hold) | 4400×1862 | [GEO_board.jpg](boards/42-where-in-the-world/GEO_board.jpg) | [GEO_board.dc.html](canvas-src/GEO_board.dc.html) (views in [Geo.dc.html](canvas-src/Geo.dc.html)) |
+| The globe: spin it, flat map, curved flight paths, a city or country as the answer | 4400×3584 | [GG_board.jpg](boards/42-where-in-the-world/GG_board.jpg) | [GG_board.dc.html](canvas-src/GG_board.dc.html) (views in [GeoGlobe.dc.html](canvas-src/GeoGlobe.dc.html)) |
+| First flat version (the editor on it is replaced by page 46) | 4400×1862 | [GEO_board.jpg](boards/42-where-in-the-world/GEO_board.jpg) | [GEO_board.dc.html](canvas-src/GEO_board.dc.html) (views in [Geo.dc.html](canvas-src/Geo.dc.html)) |
 
-The prototype globe is drawn with d3-geo and a bundled world (`assets/geo/`). The app builds it with MapLibre GL JS and OpenStreetMap tiles instead: see BUILD_PLAN 5.7.
+## 43 Where in the world · places
 
+| Board | Size | Picture | Source |
+|---|---|---|---|
+| Where the places come from: by hand, packs, surprise, players’ photos (its editor look is replaced by page 46, board 5) | 4400×3928 | [WP_board.jpg](boards/43-map-places/WP_board.jpg) | [WP_board.dc.html](canvas-src/WP_board.dc.html) (views in [WP.dc.html](canvas-src/WP.dc.html)) |
+
+Every screen at its real size, for `npm run design:compare -- 43-map-places/<view> "<url>"`:
+
+- [01-from-a-pack-8-places-drawn-keep-or-draw-again-per-round](boards/43-map-places/views/01-from-a-pack-8-places-drawn-keep-or-draw-again-per-round.jpg) · 1440×900
+- [02-choose-a-pack](boards/43-map-places/views/02-choose-a-pack.jpg) · 1440×900
+- [03-drawn-live-in-the-room-new-places-every-room](boards/43-map-places/views/03-drawn-live-in-the-room-new-places-every-room.jpg) · 1440×900
+- [04-where-then-how-many-a-second-question-with-real-data](boards/43-map-places/views/04-where-then-how-many-a-second-question-with-real-data.jpg) · 1440×900
+- [05-surprise-me-a-real-photo-near-each-place-with-its-credit](boards/43-map-places/views/05-surprise-me-a-real-photo-near-each-place-with-its-credit.jpg) · 1440×900
+- [06-players-photos-the-place-comes-from-the-photo](boards/43-map-places/views/06-players-photos-the-place-comes-from-the-photo.jpg) · 1440×900
+- [07-a-photo-without-a-location-the-host-drops-the-pin](boards/43-map-places/views/07-a-photo-without-a-location-the-host-drops-the-pin.jpg) · 1440×900
+- [08-map-tab-what-players-see-full-coastlines-fog-of-war-blind](boards/43-map-places/views/08-map-tab-what-players-see-full-coastlines-fog-of-war-blind.jpg) · 1440×900
+- [09-phone-editor-the-places](boards/43-map-places/views/09-phone-editor-the-places.jpg) · 390×844
+- [10-host-room-next-place-when-drawn-live](boards/43-map-places/views/10-host-room-next-place-when-drawn-live.jpg) · 420×430
+
+## 44 Map games
+
+| Board | Size | Picture | Source |
+|---|---|---|---|
+| The other map games, map visibility and fog, Territory with battles (12 numbered boards) | 4830×8450 | [GM_board.jpg](boards/44-map-games/GM_board.jpg) | [GM_board.dc.html](canvas-src/GM_board.dc.html) (views in [GeoGames.dc.html](canvas-src/GeoGames.dc.html)) |
+
+Every screen at its real size, for `npm run design:compare -- 44-map-games/<view> "<url>"`:
+
+- [01-flag-shared-screen-the-flag](boards/44-map-games/views/01-flag-shared-screen-the-flag.jpg) · 1440×810
+- [02-flag-phone-tap-a-country-live-tap-to-change](boards/44-map-games/views/02-flag-phone-tap-a-country-live-tap-to-change.jpg) · 390×844
+- [03-flag-reveal-the-right-country-everyone-s-picks](boards/44-map-games/views/03-flag-reveal-the-right-country-everyone-s-picks.jpg) · 1440×810
+- [04-shape-same-game-with-the-country-s-outline](boards/44-map-games/views/04-shape-same-game-with-the-country-s-outline.jpg) · 1416×810
+- [05-compass-shared-screen-from-city-a-to-city-b](boards/44-map-games/views/05-compass-shared-screen-from-city-a-to-city-b.jpg) · 1440×810
+- [06-compass-phone-drag-an-arrow-km-and-direction](boards/44-map-games/views/06-compass-phone-drag-an-arrow-km-and-direction.jpg) · 390×844
+- [07-compass-reveal-every-arrow-against-the-real-one](boards/44-map-games/views/07-compass-reveal-every-arrow-against-the-real-one.jpg) · 1440×810
+- [08-neighbours-phone-tap-every-neighbour](boards/44-map-games/views/08-neighbours-phone-tap-every-neighbour.jpg) · 390×844
+- [09-neighbours-reveal](boards/44-map-games/views/09-neighbours-reveal.jpg) · 1440×810
+- [10-hot-cold-phone-warmer-colder](boards/44-map-games/views/10-hot-cold-phone-warmer-colder.jpg) · 390×844
+- [11-hot-cold-shared-screen](boards/44-map-games/views/11-hot-cold-shared-screen.jpg) · 1440×810
+- [12-paint-it-phone-paint-the-area](boards/44-map-games/views/12-paint-it-phone-paint-the-area.jpg) · 390×844
+- [13-paint-it-reveal-how-much-was-right](boards/44-map-games/views/13-paint-it-reveal-how-much-was-right.jpg) · 1440×810
+- [14-territory-1-the-best-team-picks-a-country](boards/44-map-games/views/14-territory-1-the-best-team-picks-a-country.jpg) · 390×844
+- [15-territory-2-a-free-country-is-theirs-at-once](boards/44-map-games/views/15-territory-2-a-free-country-is-theirs-at-once.jpg) · 1440×810
+- [16-territory-3-someone-s-country-a-battle](boards/44-map-games/views/16-territory-3-someone-s-country-a-battle.jpg) · 1440×810
+- [17-the-defenders-phones](boards/44-map-games/views/17-the-defenders-phones.jpg) · 390×844
+- [18-question-1-a-choice](boards/44-map-games/views/18-question-1-a-choice.jpg) · 390×844
+- [19-both-right-or-both-wrong-the-next-question](boards/44-map-games/views/19-both-right-or-both-wrong-the-next-question.jpg) · 1440×810
+- [20-question-2-a-number](boards/44-map-games/views/20-question-2-a-number.jpg) · 390×844
+- [21-the-shared-screen-meanwhile](boards/44-map-games/views/21-the-shared-screen-meanwhile.jpg) · 1440×810
+- [22-or-on-the-map](boards/44-map-games/views/22-or-on-the-map.jpg) · 390×844
+- [23-the-closest-team-takes-it](boards/44-map-games/views/23-the-closest-team-takes-it.jpg) · 1440×810
+- [24-the-other-teams-phones](boards/44-map-games/views/24-the-other-teams-phones.jpg) · 390×844
+- [25-the-end-most-countries-wins](boards/44-map-games/views/25-the-end-most-countries-wins.jpg) · 1440×810
+- [26-map-full](boards/44-map-games/views/26-map-full.jpg) · 390×844
+- [27-map-coastlines-only](boards/44-map-games/views/27-map-coastlines-only.jpg) · 390×844
+- [28-map-fog-of-war-taps-clear-it](boards/44-map-games/views/28-map-fog-of-war-taps-clear-it.jpg) · 390×844
+- [29-map-blind-grid-and-north](boards/44-map-games/views/29-map-blind-grid-and-north.jpg) · 390×844
+- [30-fog-of-war-the-fog-lifts-from-the-answer](boards/44-map-games/views/30-fog-of-war-the-fog-lifts-from-the-answer.jpg) · 1440×810
+- [31-where-how-many-step-2-on-the-phone](boards/44-map-games/views/31-where-how-many-step-2-on-the-phone.jpg) · 390×734
+- [32-where-how-many-reveal-map-and-number](boards/44-map-games/views/32-where-how-many-reveal-map-and-number.jpg) · 1440×734
+
+## 45 Street view round
+
+| Board | Size | Picture | Source |
+|---|---|---|---|
+| Street view as the clue | 3780×880 | [SV_board.jpg](boards/45-street-view/SV_board.jpg) | [SV_board.dc.html](canvas-src/SV_board.dc.html) (views in [GeoGames.dc.html](canvas-src/GeoGames.dc.html)) |
+
+Every screen at its real size, for `npm run design:compare -- 45-street-view/<view> "<url>"`:
+
+- [01-shared-screen-everyone-looks-around-on-their-own-phone](boards/45-street-view/views/01-shared-screen-everyone-looks-around-on-their-own-phone.jpg) · 1440×810
+- [02-shared-screen-only-the-host-looks-around-drag-walks](boards/45-street-view/views/02-shared-screen-only-the-host-looks-around-drag-walks.jpg) · 1440×810
+- [03-phone-look-around](boards/45-street-view/views/03-phone-look-around.jpg) · 390×844
+- [04-phone-map-the-street-stays-small-in-the-corner](boards/45-street-view/views/04-phone-map-the-street-stays-small-in-the-corner.jpg) · 390×844
+
+## 46 Editor · map games
+
+| Board | Size | Picture | Source |
+|---|---|---|---|
+| Map games in the editor as it is now: scene, steps, reveal, places, Configure minigame, Points, Territory, battle questions | 2920×7370 | [ED_board.jpg](boards/46-editor-map-games/ED_board.jpg) | [ED_board.dc.html](canvas-src/ED_board.dc.html) (views in [MapEd.dc.html](canvas-src/MapEd.dc.html)) |
+
+Every screen at its real size, for `npm run design:compare -- 46-editor-map-games/<view> "<url>"`:
+
+- [01-add-scene-games-minigame-a-new-maps-group](boards/46-editor-map-games/views/01-add-scene-games-minigame-a-new-maps-group.jpg) · 1440×900
+- [02-the-scene-steps-before-and-after-the-game-tab-place-1-of-8](boards/46-editor-map-games/views/02-the-scene-steps-before-and-after-the-game-tab-place-1-of-8.jpg) · 1440×900
+- [03-reveal-the-globe-s-own-reveal-settings](boards/46-editor-map-games/views/03-reveal-the-globe-s-own-reveal-settings.jpg) · 1440×900
+- [04-steps-after-the-reveal-what-they-show-for-a-map-and-territor](boards/46-editor-map-games/views/04-steps-after-the-reveal-what-they-show-for-a-map-and-territor.jpg) · 1440×900
+- [05-choose-places-opens-like-customize-course-does](boards/46-editor-map-games/views/05-choose-places-opens-like-customize-course-does.jpg) · 1440×900
+- [06-configure-minigame-settings](boards/46-editor-map-games/views/06-configure-minigame-settings.jpg) · 1440×900
+- [07-configure-minigame-map-new-how-far-a-tap-clears-the-fog-drag](boards/46-editor-map-games/views/07-configure-minigame-map-new-how-far-a-tap-clears-the-fog-drag.jpg) · 1440×900
+- [08-configure-minigame-text-timing](boards/46-editor-map-games/views/08-configure-minigame-text-timing.jpg) · 1440×900
+- [09-points-by-distance](boards/46-editor-map-games/views/09-points-by-distance.jpg) · 1440×900
+- [10-change-game-the-maps-chip](boards/46-editor-map-games/views/10-change-game-the-maps-chip.jpg) · 1440×900
+- [11-game-settings-teams-territory](boards/46-editor-map-games/views/11-game-settings-teams-territory.jpg) · 1440×900
+- [12-territory-is-a-step-after-the-reveal](boards/46-editor-map-games/views/12-territory-is-a-step-after-the-reveal.jpg) · 1440×900
+- [13-battle-questions-look-through-them-switch-one-off-add-your-o](boards/46-editor-map-games/views/13-battle-questions-look-through-them-switch-one-off-add-your-o.jpg) · 1440×900
+- [14-game-tab-rules-of-the-other-eight-map-games](boards/46-editor-map-games/views/14-game-tab-rules-of-the-other-eight-map-games.jpg) · 2920×334
+- [15-where-battle-questions-come-from](boards/46-editor-map-games/views/15-where-battle-questions-come-from.jpg) · 1440×900
+
+## 47 Map colours
+
+| Board | Size | Picture | Source |
+|---|---|---|---|
+| The map in every style, and Look › Map | 2920×3045 | [LK_board.jpg](boards/47-map-colours/LK_board.jpg) | [LK_board.dc.html](canvas-src/LK_board.dc.html) (views in [GeoGlobe.dc.html](canvas-src/GeoGlobe.dc.html)) |
+
+Every screen at its real size, for `npm run design:compare -- 47-map-colours/<view> "<url>"`:
+
+- [01-look-map-new-follows-the-style-by-itself-or-your-own-colours](boards/47-map-colours/views/01-look-map-new-follows-the-style-by-itself-or-your-own-colours.jpg) · 1440×900
+- [02-clean-whose-flag](boards/47-map-colours/views/02-clean-whose-flag.jpg) · 700×394
+- [03-mbo-utrecht-which-way](boards/47-map-colours/views/03-mbo-utrecht-which-way.jpg) · 700×394
+- [04-clean-whose-flag-round-6-flags-0-14-which-country-has-this-f](boards/47-map-colours/views/04-clean-whose-flag-round-6-flags-0-14-which-country-has-this-f.jpg) · 1440×427
+- [05-studio](boards/47-map-colours/views/05-studio.jpg) · 560×315
+- [06-party](boards/47-map-colours/views/06-party.jpg) · 560×315
+- [07-clean](boards/47-map-colours/views/07-clean.jpg) · 560×315
+- [08-bright-playful](boards/47-map-colours/views/08-bright-playful.jpg) · 560×315
+- [09-pub-quiz](boards/47-map-colours/views/09-pub-quiz.jpg) · 560×315
+- [10-retro-arcade](boards/47-map-colours/views/10-retro-arcade.jpg) · 560×315
+- [11-ascii-terminal](boards/47-map-colours/views/11-ascii-terminal.jpg) · 560×315
+- [12-neon-night](boards/47-map-colours/views/12-neon-night.jpg) · 560×315
+- [13-gala](boards/47-map-colours/views/13-gala.jpg) · 560×315
+- [14-ocean](boards/47-map-colours/views/14-ocean.jpg) · 560×315
+- [15-mars](boards/47-map-colours/views/15-mars.jpg) · 560×315
+- [16-neptune](boards/47-map-colours/views/16-neptune.jpg) · 560×315
+- [17-christmas](boards/47-map-colours/views/17-christmas.jpg) · 560×315
+- [18-birthday](boards/47-map-colours/views/18-birthday.jpg) · 560×315
+- [19-mbo-utrecht](boards/47-map-colours/views/19-mbo-utrecht.jpg) · 560×315
+- [20-clean-fog-of-war](boards/47-map-colours/views/20-clean-fog-of-war.jpg) · 390×844
+- [21-bright-playful-flags](boards/47-map-colours/views/21-bright-playful-flags.jpg) · 390×844
+- [22-pub-quiz-hot-and-cold](boards/47-map-colours/views/22-pub-quiz-hot-and-cold.jpg) · 390×844
+- [23-retro-arcade-neighbours](boards/47-map-colours/views/23-retro-arcade-neighbours.jpg) · 390×844
+- [24-neon-night-which-way](boards/47-map-colours/views/24-neon-night-which-way.jpg) · 390×844
+- [25-mbo-utrecht-paint-it](boards/47-map-colours/views/25-mbo-utrecht-paint-it.jpg) · 390×844
+
+## 48 Map rounds · when things go differently
+
+| Board | Size | Picture | Source |
+|---|---|---|---|
+| No pin, big groups, teams, loading problems, the host, the other teams in Territory, borders | 3400×6758 | [WD_board.jpg](boards/48-map-rounds-what-if/WD_board.jpg) | [WD_board.dc.html](canvas-src/WD_board.dc.html) (views in [GeoGames.dc.html](canvas-src/GeoGames.dc.html), [HostMap.dc.html](canvas-src/HostMap.dc.html)) |
+
+Every screen at its real size, for `npm run design:compare -- 48-map-rounds-what-if/<view> "<url>"`:
+
+- [01-five-seconds-left](boards/48-map-rounds-what-if/views/01-five-seconds-left.jpg) · 390×844
+- [02-time-s-up-without-a-pin](boards/48-map-rounds-what-if/views/02-time-s-up-without-a-pin.jpg) · 390×844
+- [03-joining-halfway](boards/48-map-rounds-what-if/views/03-joining-halfway.jpg) · 390×844
+- [04-the-reveal-no-pin-no-line](boards/48-map-rounds-what-if/views/04-the-reveal-no-pin-no-line.jpg) · 1440×810
+- [05-reveal-everyone](boards/48-map-rounds-what-if/views/05-reveal-everyone.jpg) · 1440×810
+- [06-reveal-the-closest-circle-opens](boards/48-map-rounds-what-if/views/06-reveal-the-closest-circle-opens.jpg) · 1440×810
+- [07-your-own-place-on-your-phone](boards/48-map-rounds-what-if/views/07-your-own-place-on-your-phone.jpg) · 390×844
+- [08-your-team-s-pins](boards/48-map-rounds-what-if/views/08-your-team-s-pins.jpg) · 390×844
+- [09-reveal-the-best-pin-of-each-team](boards/48-map-rounds-what-if/views/09-reveal-the-best-pin-of-each-team.jpg) · 1440×810
+- [10-the-map-is-slow](boards/48-map-rounds-what-if/views/10-the-map-is-slow.jpg) · 390×844
+- [11-street-view-fails](boards/48-map-rounds-what-if/views/11-street-view-fails.jpg) · 390×844
+- [12-no-connection](boards/48-map-rounds-what-if/views/12-no-connection.jpg) · 390×844
+- [13-during-a-place-swap-it-skip-it-or-look-ahead](boards/48-map-rounds-what-if/views/13-during-a-place-swap-it-skip-it-or-look-ahead.jpg) · 1440×900
+- [14-street-view-fails-for-some-players](boards/48-map-rounds-what-if/views/14-street-view-fails-for-some-players.jpg) · 1440×900
+- [15-while-another-team-picks](boards/48-map-rounds-what-if/views/15-while-another-team-picks.jpg) · 390×844
+- [16-no-free-neighbour-left](boards/48-map-rounds-what-if/views/16-no-free-neighbour-left.jpg) · 390×844
+- [17-no-land-left](boards/48-map-rounds-what-if/views/17-no-land-left.jpg) · 390×844
+- [18-letters-as-well-as-colours](boards/48-map-rounds-what-if/views/18-letters-as-well-as-colours.jpg) · 1440×810
+- [19-a-battle](boards/48-map-rounds-what-if/views/19-a-battle.jpg) · 1440×900
+- [20-a-battle-p-friday-game-nightconnected-playing-room-kx7-q2mop](boards/48-map-rounds-what-if/views/20-a-battle-p-friday-game-nightconnected-playing-room-kx7-q2mop.jpg) · 1880×579
+- [21-ukraine-kosovo-cyprus-georgia](boards/48-map-rounds-what-if/views/21-ukraine-kosovo-cyprus-georgia.jpg) · 792×446
+- [22-israel-the-palestinian-territories-syria](boards/48-map-rounds-what-if/views/22-israel-the-palestinian-territories-syria.jpg) · 792×446
+- [23-western-sahara](boards/48-map-rounds-what-if/views/23-western-sahara.jpg) · 792×446
+- [24-taiwan](boards/48-map-rounds-what-if/views/24-taiwan.jpg) · 792×446
+
+The boards draw the map with d3-geo and a bundled world (`assets/geo/`, see its README). The app builds it with MapLibre GL JS: see [prompts/map-rounds.md](prompts/map-rounds.md).

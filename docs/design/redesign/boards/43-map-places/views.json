@@ -1,0 +1,52 @@
+{
+ "01-from-a-pack-8-places-drawn-keep-or-draw-again-per-round": {
+  "title": "From a pack: 8 places drawn, keep or draw again per round",
+  "w": 1440,
+  "h": 900
+ },
+ "02-choose-a-pack": {
+  "title": "Choose a pack",
+  "w": 1440,
+  "h": 900
+ },
+ "03-drawn-live-in-the-room-new-places-every-room": {
+  "title": "Drawn live in the room: new places every room",
+  "w": 1440,
+  "h": 900
+ },
+ "04-where-then-how-many-a-second-question-with-real-data": {
+  "title": "Where, then how many: a second question with real data",
+  "w": 1440,
+  "h": 900
+ },
+ "05-surprise-me-a-real-photo-near-each-place-with-its-credit": {
+  "title": "Surprise me: a real photo near each place, with its credit",
+  "w": 1440,
+  "h": 900
+ },
+ "06-players-photos-the-place-comes-from-the-photo": {
+  "title": "Players’ photos: the place comes from the photo",
+  "w": 1440,
+  "h": 900
+ },
+ "07-a-photo-without-a-location-the-host-drops-the-pin": {
+  "title": "A photo without a location: the host drops the pin",
+  "w": 1440,
+  "h": 900
+ },
+ "08-map-tab-what-players-see-full-coastlines-fog-of-war-blind": {
+  "title": "Map tab: what players see (full, coastlines, fog of war, blind)",
+  "w": 1440,
+  "h": 900
+ },
+ "09-phone-editor-the-places": {
+  "title": "Phone editor · the places",
+  "w": 390,
+  "h": 844
+ },
+ "10-host-room-next-place-when-drawn-live": {
+  "title": "Host room · next place when drawn live",
+  "w": 420,
+  "h": 430
+ }
+}

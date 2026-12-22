@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Where in the world · where the places come from</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 4400px; height: 3928px; font-family: Inter, system-ui, sans-serif">
+<div style="display: flex; flex-direction: column; gap: 80px; background: #FAFAFA"><div style="display: flex; gap: 40px; align-items: flex-start"><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">From a pack: 8 places drawn, keep or draw again per round</div><div style="width: 1440px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="WP" kind="pack" hint-size="1440px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Choose a pack</div><div style="width: 1440px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="WP" kind="picker" hint-size="1440px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Drawn live in the room: new places every room</div><div style="width: 1440px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="WP" kind="live" hint-size="1440px,900px"></dc-import></div></div></div><div style="display: flex; gap: 40px; align-items: flex-start"><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Where, then how many: a second question with real data</div><div style="width: 1440px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="WP" kind="combo" hint-size="1440px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Surprise me: a real photo near each place, with its credit</div><div style="width: 1440px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="WP" kind="auto" hint-size="1440px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Players’ photos: the place comes from the photo</div><div style="width: 1440px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="WP" kind="photos" hint-size="1440px,900px"></dc-import></div></div></div><div style="display: flex; gap: 40px; align-items: flex-start"><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">A photo without a location: the host drops the pin</div><div style="width: 1440px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="WP" kind="pin" hint-size="1440px,900px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Map tab: what players see (full, coastlines, fog of war, blind)</div><div style="width: 1440px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="WP" kind="map" hint-size="1440px,900px"></dc-import></div></div></div><div style="display: flex; gap: 40px; align-items: flex-start"><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Phone editor · the places</div><div style="width: 390px; height: 844px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="WP" kind="phone" hint-size="390px,844px"></dc-import></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 12px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Host room · next place when drawn live</div><div style="width: 420px; height: 430px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="WP" kind="host" hint-size="420px,430px"></dc-import></div></div></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":4400,"height":3928}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

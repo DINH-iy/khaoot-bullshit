@@ -1,0 +1,22 @@
+{
+ "01-shared-screen-everyone-looks-around-on-their-own-phone": {
+  "title": "Shared screen · everyone looks around on their own phone",
+  "w": 1440,
+  "h": 810
+ },
+ "02-shared-screen-only-the-host-looks-around-drag-walks": {
+  "title": "Shared screen · only the host looks around (drag, ▲ walks)",
+  "w": 1440,
+  "h": 810
+ },
+ "03-phone-look-around": {
+  "title": "Phone · Look around",
+  "w": 390,
+  "h": 844
+ },
+ "04-phone-map-the-street-stays-small-in-the-corner": {
+  "title": "Phone · Map (the street stays small in the corner)",
+  "w": 390,
+  "h": 844
+ }
+}

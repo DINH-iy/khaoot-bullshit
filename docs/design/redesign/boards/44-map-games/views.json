@@ -1,0 +1,162 @@
+{
+ "01-flag-shared-screen-the-flag": {
+  "title": "Flag · shared screen: the flag",
+  "w": 1440,
+  "h": 810
+ },
+ "02-flag-phone-tap-a-country-live-tap-to-change": {
+  "title": "Flag · phone: tap a country (live: tap to change)",
+  "w": 390,
+  "h": 844
+ },
+ "03-flag-reveal-the-right-country-everyone-s-picks": {
+  "title": "Flag · reveal: the right country, everyone’s picks",
+  "w": 1440,
+  "h": 810
+ },
+ "04-shape-same-game-with-the-country-s-outline": {
+  "title": "Shape · same game with the country’s outline",
+  "w": 1416,
+  "h": 810
+ },
+ "05-compass-shared-screen-from-city-a-to-city-b": {
+  "title": "Compass · shared screen: from city A to city B",
+  "w": 1440,
+  "h": 810
+ },
+ "06-compass-phone-drag-an-arrow-km-and-direction": {
+  "title": "Compass · phone: drag an arrow, km and direction",
+  "w": 390,
+  "h": 844
+ },
+ "07-compass-reveal-every-arrow-against-the-real-one": {
+  "title": "Compass · reveal: every arrow against the real one",
+  "w": 1440,
+  "h": 810
+ },
+ "08-neighbours-phone-tap-every-neighbour": {
+  "title": "Neighbours · phone: tap every neighbour",
+  "w": 390,
+  "h": 844
+ },
+ "09-neighbours-reveal": {
+  "title": "Neighbours · reveal",
+  "w": 1440,
+  "h": 810
+ },
+ "10-hot-cold-phone-warmer-colder": {
+  "title": "Hot & cold · phone: warmer, colder",
+  "w": 390,
+  "h": 844
+ },
+ "11-hot-cold-shared-screen": {
+  "title": "Hot & cold · shared screen",
+  "w": 1440,
+  "h": 810
+ },
+ "12-paint-it-phone-paint-the-area": {
+  "title": "Paint it · phone: paint the area",
+  "w": 390,
+  "h": 844
+ },
+ "13-paint-it-reveal-how-much-was-right": {
+  "title": "Paint it · reveal: how much was right",
+  "w": 1440,
+  "h": 810
+ },
+ "14-territory-1-the-best-team-picks-a-country": {
+  "title": "Territory 1 · the best team picks a country",
+  "w": 390,
+  "h": 844
+ },
+ "15-territory-2-a-free-country-is-theirs-at-once": {
+  "title": "Territory 2 · a free country is theirs at once",
+  "w": 1440,
+  "h": 810
+ },
+ "16-territory-3-someone-s-country-a-battle": {
+  "title": "Territory 3 · someone’s country: a battle",
+  "w": 1440,
+  "h": 810
+ },
+ "17-the-defenders-phones": {
+  "title": "4 · the defenders’ phones",
+  "w": 390,
+  "h": 844
+ },
+ "18-question-1-a-choice": {
+  "title": "5 · question 1: a choice",
+  "w": 390,
+  "h": 844
+ },
+ "19-both-right-or-both-wrong-the-next-question": {
+  "title": "6 · both right (or both wrong): the next question",
+  "w": 1440,
+  "h": 810
+ },
+ "20-question-2-a-number": {
+  "title": "7 · question 2: a number",
+  "w": 390,
+  "h": 844
+ },
+ "21-the-shared-screen-meanwhile": {
+  "title": "8 · the shared screen meanwhile",
+  "w": 1440,
+  "h": 810
+ },
+ "22-or-on-the-map": {
+  "title": "9 · or on the map",
+  "w": 390,
+  "h": 844
+ },
+ "23-the-closest-team-takes-it": {
+  "title": "10 · the closest team takes it",
+  "w": 1440,
+  "h": 810
+ },
+ "24-the-other-teams-phones": {
+  "title": "11 · the other teams’ phones",
+  "w": 390,
+  "h": 844
+ },
+ "25-the-end-most-countries-wins": {
+  "title": "12 · the end: most countries wins",
+  "w": 1440,
+  "h": 810
+ },
+ "26-map-full": {
+  "title": "Map: full",
+  "w": 390,
+  "h": 844
+ },
+ "27-map-coastlines-only": {
+  "title": "Map: coastlines only",
+  "w": 390,
+  "h": 844
+ },
+ "28-map-fog-of-war-taps-clear-it": {
+  "title": "Map: fog of war (taps clear it)",
+  "w": 390,
+  "h": 844
+ },
+ "29-map-blind-grid-and-north": {
+  "title": "Map: blind (grid and north)",
+  "w": 390,
+  "h": 844
+ },
+ "30-fog-of-war-the-fog-lifts-from-the-answer": {
+  "title": "Fog of war · the fog lifts from the answer",
+  "w": 1440,
+  "h": 810
+ },
+ "31-where-how-many-step-2-on-the-phone": {
+  "title": "Where & how many · step 2 on the phone",
+  "w": 390,
+  "h": 734
+ },
+ "32-where-how-many-reveal-map-and-number": {
+  "title": "Where & how many · reveal: map and number",
+  "w": 1440,
+  "h": 734
+ }
+}

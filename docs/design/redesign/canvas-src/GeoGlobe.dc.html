@@ -9,7 +9,7 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Nunito:wght@600;800&amp;family=Roboto+Slab:wght@600;800&amp;family=JetBrains+Mono:wght@500;700;800&amp;family=Roboto+Condensed:wght@500;700;800&amp;family=Comic+Neue:wght@400;700&amp;family=Playfair+Display:wght@600;800&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
 .gg button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
@@ -17,7 +17,7 @@ body{margin:0}
 .gg .av{display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:800;flex:none}
 .gg .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1)}
 .gg .press:active{transform:scale(.96)}
-.gg .pin{position:absolute;display:grid;place-items:center;border-radius:50% 50% 50% 0;rotate:-45deg;color:#fff;font-weight:800;box-shadow:0 0 0 2px #0E0E13,0 6px 14px rgb(0 0 0 / .45);pointer-events:none}
+.gg .pin{position:absolute;display:grid;place-items:center;border-radius:50% 50% 50% 0;rotate:-45deg;color:#fff;font-weight:800;box-shadow:0 0 0 2px var(--edge),0 6px 14px rgb(0 0 0 / .45);pointer-events:none}
 .gg .pin span{rotate:45deg}
 .gg .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gg .fade{transition:opacity 300ms ease, transform 300ms cubic-bezier(.2,.8,.2,1)}
@@ -26,80 +26,81 @@ body{margin:0}
 @media (prefers-reduced-motion: reduce){.gg .ping{animation:none}.gg .fade{transition:none}}
 </style>
 </helmet>
-<div class="gg" role="application" aria-label="{{ ariaLabel }}" onPointerDown="{{ down }}" onPointerMove="{{ move }}" onPointerUp="{{ up }}" onPointerCancel="{{ up }}" onWheel="{{ wheel }}" style="--a1:#A796FF; --muted:#9C9CAE; --surface:rgb(28 27 37 / .92); width: {{ W }}px; height: {{ H }}px; position: relative; overflow: hidden; background: {{ col.bg }}; color: {{ col.text }}; font-family: Inter, system-ui, sans-serif; touch-action: none; user-select: none; cursor: {{ cursor }}">
+<div class="gg" role="application" aria-label="{{ ariaLabel }}" onPointerDown="{{ down }}" onPointerMove="{{ move }}" onPointerUp="{{ up }}" onPointerCancel="{{ up }}" onWheel="{{ wheel }}" style="--a1: {{ L_.a }}; --a-ink: {{ L_.ai }}; --muted: {{ L_.muted }}; --text: {{ L_.text }}; --panel: {{ L_.panel }}; --surface: color-mix(in srgb, {{ L_.panel }} 92%, transparent); --chip: {{ L_.chip }}; --edge: {{ L_.edge }}; --sea1: {{ L_.sea1 }}; --sea2: {{ L_.sea2 }}; --land: {{ L_.land }}; --line: {{ L_.line }}; --hit: {{ L_.hit }}; --hit-ink: {{ L_.hitInk }}; --cloud: {{ L_.cloud }}; --fog: {{ L_.fog }}; --head: {{ L_.head }}; width: {{ W }}px; height: {{ H }}px; position: relative; overflow: hidden; background: {{ col.bg }}; color: {{ col.text }}; font-family: {{ L_.font }}; touch-action: none; user-select: none; cursor: {{ cursor }}">
 
   <svg width="{{ W }}" height="{{ H }}" viewBox="0 0 {{ W }} {{ H }}" aria-hidden="true" style="position: absolute; inset: 0">
     <defs>
-      <radialGradient id="gg-sea" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#25223D"></stop><stop offset="1" stop-color="#14131F"></stop></radialGradient>
+      <radialGradient id="gg-sea-{{ L_.key }}" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="var(--sea1)"></stop><stop offset="1" stop-color="var(--sea2)"></stop></radialGradient>
     </defs>
-    <circle cx="{{ glow.x }}" cy="{{ glow.y }}" r="{{ glow.r }}" fill="none" stroke="#A796FF" stroke-width="{{ glow.w }}" opacity="{{ glow.op }}" style="filter: blur(14px)"></circle>
+    <circle cx="{{ glow.x }}" cy="{{ glow.y }}" r="{{ glow.r }}" fill="none" stroke="var(--a1)" stroke-width="{{ glow.w }}" opacity="{{ glow.op }}" style="filter: blur(14px)"></circle>
     <path d="{{ seaD }}" fill="{{ col.sea }}"></path>
     <path d="{{ gratD }}" fill="none" stroke="{{ col.grat }}" stroke-width="1" opacity="{{ gratOp }}"></path>
     <path d="{{ landD }}" fill="{{ col.land }}"></path>
     <path d="{{ bordD }}" fill="none" stroke="{{ col.bord }}" stroke-width="0.8" stroke-linejoin="round"></path>
+    <path d="{{ openD }}" fill="none" stroke="{{ col.bord }}" stroke-width="1.4" stroke-dasharray="5 4"></path>
     <g opacity="{{ cityOp }}">
       <sc-for list="{{ cityFills }}" as="cf" hint-placeholder-count="0"><path d="{{ cf.d }}" fill="{{ cf.c }}"></path></sc-for>
       <sc-for list="{{ cityLines }}" as="cl" hint-placeholder-count="0"><path d="{{ cl.d }}" fill="none" stroke="{{ cl.c }}" stroke-width="{{ cl.w }}" stroke-linecap="round" stroke-linejoin="round"></path></sc-for>
     </g>
-    <path d="{{ areaD }}" fill="none" stroke="#FFC53D" stroke-width="12" stroke-linejoin="round" opacity=".22"></path>
-    <path d="{{ areaD }}" fill="rgb(255 197 61 / .24)" stroke="#FFC53D" stroke-width="2.5" stroke-linejoin="round"></path>
-    <path d="{{ ringD }}" fill="rgb(255 197 61 / .07)" stroke="rgb(255 197 61 / .6)" stroke-width="1.5" stroke-dasharray="5 5"></path>
+    <path d="{{ areaD }}" fill="none" stroke="var(--hit)" stroke-width="12" stroke-linejoin="round" opacity=".22"></path>
+    <path d="{{ areaD }}" fill="color-mix(in srgb, var(--hit) 24%, transparent)" stroke="var(--hit)" stroke-width="2.5" stroke-linejoin="round"></path>
+    <path d="{{ ringD }}" fill="color-mix(in srgb, var(--hit) 7%, transparent)" stroke="color-mix(in srgb, var(--hit) 60%, transparent)" stroke-width="1.5" stroke-dasharray="5 5"></path>
     <sc-for list="{{ arcs }}" as="a" hint-placeholder-count="0"><path d="{{ a.d }}" fill="none" stroke="{{ a.c }}" opacity="{{ a.glow }}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{ a.d }}" fill="none" stroke="{{ a.c }}" opacity="{{ a.op }}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="{{ a.hx }}" cy="{{ a.hy }}" r="{{ a.hr }}" fill="{{ a.c }}"></circle></sc-for>
   </svg>
 
   <sc-for list="{{ places }}" as="pl" hint-placeholder-count="0"><span style="position: absolute; left: {{ pl.x }}px; top: {{ pl.y }}px; translate: -50% -50%; font-size: {{ pl.f }}px; font-weight: {{ pl.fw }}; letter-spacing: {{ pl.ls }}; text-transform: {{ pl.tt }}; color: {{ pl.c }}; white-space: nowrap; opacity: {{ pl.op }}; pointer-events: none; text-shadow: {{ pl.sh }}">{{ pl.text }}</span></sc-for>
   <sc-for list="{{ pins }}" as="p" hint-placeholder-count="0"><span class="pin" style="left: {{ p.x }}px; top: {{ p.y }}px; width: {{ p.s }}px; height: {{ p.s }}px; margin: {{ p.mt }}px 0 0 {{ p.ml }}px; background: {{ p.c }}; font-size: {{ p.f }}px; transform: scale({{ p.k }})"><span>{{ p.av }}</span></span></sc-for>
   <sc-if value="{{ flag.show }}" hint-placeholder-val="{{ false }}">
-    <span class="ping" style="position: absolute; left: {{ flag.x }}px; top: {{ flag.y }}px; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgb(255 197 61 / .5); pointer-events: none"></span>
-    <span style="position: absolute; left: {{ flag.x }}px; top: {{ flag.y }}px; width: {{ flag.s }}px; height: {{ flag.s }}px; margin: {{ flag.m }}px 0 0 {{ flag.m }}px; display: grid; place-items: center; border-radius: 50%; background: #FFC53D; color: #1A1206; box-shadow: 0 0 0 3px #0E0E13, 0 8px 20px rgb(0 0 0 / .5); transform: scale({{ flag.k }}); pointer-events: none"><svg class="i" viewBox="0 0 24 24" style="width: 55%; height: 55%; stroke-width: 2.4"><path d="{{ I.flag }}"></path></svg></span>
+    <span class="ping" style="position: absolute; left: {{ flag.x }}px; top: {{ flag.y }}px; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: color-mix(in srgb, var(--hit) 50%, transparent); pointer-events: none"></span>
+    <span style="position: absolute; left: {{ flag.x }}px; top: {{ flag.y }}px; width: {{ flag.s }}px; height: {{ flag.s }}px; margin: {{ flag.m }}px 0 0 {{ flag.m }}px; display: grid; place-items: center; border-radius: 50%; background: var(--hit); color: var(--hit-ink); box-shadow: 0 0 0 3px var(--edge), 0 8px 20px rgb(0 0 0 / .5); transform: scale({{ flag.k }}); pointer-events: none"><svg class="i" viewBox="0 0 24 24" style="width: 55%; height: 55%; stroke-width: 2.4"><path d="{{ I.flag }}"></path></svg></span>
   </sc-if>
-  <sc-for list="{{ tags }}" as="t" hint-placeholder-count="0"><span class="fade" style="position: absolute; left: {{ t.x }}px; top: {{ t.y }}px; display: flex; align-items: center; gap: 6px; height: {{ t.h }}px; padding: 0 {{ t.pad }}px; border-radius: 999px; background: rgb(14 14 19 / .88); font-size: {{ t.f }}px; font-weight: 700; white-space: nowrap; opacity: {{ t.op }}; box-shadow: 0 4px 12px rgb(0 0 0 / .35); pointer-events: none">{{ t.text }}<span style="color: #FFC53D">{{ t.pts }}</span></span></sc-for>
+  <sc-for list="{{ tags }}" as="t" hint-placeholder-count="0"><span class="fade" style="position: absolute; left: {{ t.x }}px; top: {{ t.y }}px; display: flex; align-items: center; gap: 6px; height: {{ t.h }}px; padding: 0 {{ t.pad }}px; border-radius: 999px; background: color-mix(in srgb, var(--chip) 88%, transparent); font-size: {{ t.f }}px; font-weight: 700; white-space: nowrap; opacity: {{ t.op }}; box-shadow: 0 4px 12px rgb(0 0 0 / .35); pointer-events: none">{{ t.text }}<span style="color: var(--hit)">{{ t.pts }}</span></span></sc-for>
 
   <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; font-weight: 600">Loading the globe…</div></sc-if>
 
   <!-- ===== PHONE ===== -->
   <sc-if value="{{ phone }}" hint-placeholder-val="{{ true }}">
-    <div data-ui="1" style="position: absolute; left: 12px; right: 12px; top: 12px; display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 16px; background: rgb(14 14 19 / .88); box-shadow: 0 8px 24px rgb(0 0 0 / .35)">
+    <div data-ui="1" style="position: absolute; left: 12px; right: 12px; top: 12px; display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 16px; background: color-mix(in srgb, var(--chip) 88%, transparent); box-shadow: 0 8px 24px rgb(0 0 0 / .35)">
       <span style="width: 56px; height: 40px; border-radius: 8px; flex: none; background: linear-gradient(180deg,#8EC5FF 0%,#8EC5FF 30%,#7C8DA6 30%,#3F5B4A 58%,#2D6FA3 58%)"></span>
       <span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><span class="ell" style="font-size: 15px; font-weight: 700">{{ q }}</span><span class="ell" style="font-size: 12px; color: var(--muted)">{{ sub }}</span></span>
-      <span style="display: grid; place-items: center; min-width: 44px; height: 32px; padding: 0 8px; border-radius: 8px; background: rgb(255 255 255 / .1); font-size: 14px; font-weight: 800">{{ clock }}</span>
+      <span style="display: grid; place-items: center; min-width: 44px; height: 32px; padding: 0 8px; border-radius: 8px; background: color-mix(in srgb, var(--line) 10%, transparent); font-size: 14px; font-weight: 800">{{ clock }}</span>
     </div>
-    <sc-if value="{{ hint }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; left: 12px; right: 110px; top: 86px; display: flex; justify-content: flex-start; pointer-events: none"><span class="fade" style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; background: rgb(14 14 19 / .86); font-size: 13px; font-weight: 600"><svg class="i" viewBox="0 0 24 24" style="width: 15px; height: 15px; color: var(--a1)"><path d="{{ I.hand }}"></path></svg>{{ hint }}</span></div></sc-if>
+    <sc-if value="{{ hint }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; left: 12px; right: 110px; top: 86px; display: flex; justify-content: flex-start; pointer-events: none"><span class="fade" style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; background: color-mix(in srgb, var(--chip) 86%, transparent); font-size: 13px; font-weight: 600"><svg class="i" viewBox="0 0 24 24" style="width: 15px; height: 15px; color: var(--a1)"><path d="{{ I.hand }}"></path></svg>{{ hint }}</span></div></sc-if>
     <sc-if value="{{ showToggle }}" hint-placeholder-val="{{ true }}">
-      <div data-ui="1" style="position: absolute; right: 12px; top: 84px; display: flex; padding: 3px; border-radius: 12px; background: rgb(14 14 19 / .88)">
+      <div data-ui="1" style="position: absolute; right: 12px; top: 84px; display: flex; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--chip) 88%, transparent)">
         <button type="button" class="press" aria-label="Globe" aria-pressed="{{ tg.globeOn }}" onClick="{{ setGlobe }}" style="display: grid; place-items: center; width: 42px; height: 34px; border-radius: 9px; background: {{ tg.globeBg }}; color: {{ tg.globeFg }}"><svg class="i" viewBox="0 0 24 24" style="width: 18px; height: 18px"><path d="{{ I.globe }}"></path></svg></button>
         <button type="button" class="press" aria-label="Flat map" aria-pressed="{{ tg.flatOn }}" onClick="{{ setFlat }}" style="display: grid; place-items: center; width: 42px; height: 34px; border-radius: 9px; background: {{ tg.flatBg }}; color: {{ tg.flatFg }}"><svg class="i" viewBox="0 0 24 24" style="width: 18px; height: 18px"><path d="{{ I.map }}"></path></svg></button>
       </div>
     </sc-if>
     <sc-if value="{{ showZoom }}" hint-placeholder-val="{{ true }}">
-      <div data-ui="1" style="position: absolute; right: 12px; bottom: 112px; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: rgb(14 14 19 / .88)">
+      <div data-ui="1" style="position: absolute; right: 12px; bottom: 112px; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--chip) 88%, transparent)">
         <button type="button" class="press" aria-label="Zoom in" onClick="{{ zoomIn }}" style="display: grid; place-items: center; width: 44px; height: 44px"><svg class="i" viewBox="0 0 24 24" style="width: 18px; height: 18px"><path d="{{ I.plus }}"></path></svg></button>
-        <span style="height: 1px; background: rgb(255 255 255 / .1)"></span>
+        <span style="height: 1px; background: color-mix(in srgb, var(--line) 10%, transparent)"></span>
         <button type="button" class="press" aria-label="Zoom out" onClick="{{ zoomOut }}" style="display: grid; place-items: center; width: 44px; height: 44px"><svg class="i" viewBox="0 0 24 24" style="width: 18px; height: 18px"><path d="{{ I.minus }}"></path></svg></button>
-        <span style="height: 1px; background: rgb(255 255 255 / .1)"></span>
+        <span style="height: 1px; background: color-mix(in srgb, var(--line) 10%, transparent)"></span>
         <button type="button" class="press" aria-label="See everything" onClick="{{ toGlobe }}" style="display: grid; place-items: center; width: 44px; height: 44px"><svg class="i" viewBox="0 0 24 24" style="width: 18px; height: 18px"><path d="{{ I.home }}"></path></svg></button>
       </div>
     </sc-if>
-    <sc-if value="{{ country }}" hint-placeholder-val="{{ false }}"><div data-ui="1" style="position: absolute; left: 12px; bottom: 112px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 12px; background: rgb(14 14 19 / .88); font-size: 14px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px; color: var(--a1)"><path d="{{ I.pin }}"></path></svg>{{ country }}</div></sc-if>
+    <sc-if value="{{ country }}" hint-placeholder-val="{{ false }}"><div data-ui="1" style="position: absolute; left: 12px; bottom: 112px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 12px; background: color-mix(in srgb, var(--chip) 88%, transparent); font-size: 14px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px; color: var(--a1)"><path d="{{ I.pin }}"></path></svg>{{ country }}</div></sc-if>
     <sc-if value="{{ stGuess }}" hint-placeholder-val="{{ true }}">
       <div data-ui="1" style="position: absolute; left: 12px; right: 12px; bottom: 24px"><button type="button" class="press" onClick="{{ lockIn }}" style="display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 60px; border-radius: 16px; background: {{ lock.bg }}; color: {{ lock.fg }}; font-size: 18px; font-weight: 800"><svg class="i" viewBox="0 0 24 24" style="width: 20px; height: 20px"><path d="{{ lock.icon }}"></path></svg>{{ lock.label }}</button></div>
     </sc-if>
     <sc-if value="{{ stLocked }}" hint-placeholder-val="{{ false }}">
-      <div data-ui="1" style="position: absolute; left: 12px; right: 12px; bottom: 24px; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; background: rgb(28 27 37 / .96); box-shadow: 0 -10px 40px rgb(0 0 0 / .4)">
-        <div style="display: flex; align-items: center; gap: 12px"><span style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--a1); color: #0E0E13"><svg class="i" viewBox="0 0 24 24" style="width: 20px; height: 20px; stroke-width: 2.6"><path d="{{ I.check }}"></path></svg></span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 18px; font-weight: 800">Locked in</span><span class="ell" style="font-size: 13px; color: var(--muted)">{{ lockedSub }}</span></span></div>
+      <div data-ui="1" style="position: absolute; left: 12px; right: 12px; bottom: 24px; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; background: color-mix(in srgb, var(--panel) 96%, transparent); box-shadow: 0 -10px 40px rgb(0 0 0 / .4)">
+        <div style="display: flex; align-items: center; gap: 12px"><span style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--a1); color: var(--a-ink)"><svg class="i" viewBox="0 0 24 24" style="width: 20px; height: 20px; stroke-width: 2.6"><path d="{{ I.check }}"></path></svg></span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 18px; font-weight: 800">Locked in</span><span class="ell" style="font-size: 13px; color: var(--muted)">{{ lockedSub }}</span></span></div>
         <div style="display: flex; gap: 8px">
-          <button type="button" class="press" onClick="{{ unlock }}" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 12px; background: rgb(255 255 255 / .1); font-size: 15px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 17px; height: 17px"><path d="{{ I.move }}"></path></svg>Move my pin</button>
-          <button type="button" class="press" onClick="{{ timeUp }}" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 12px; border: 1px dashed rgb(255 255 255 / .25); color: var(--muted); font-size: 14px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ I.timer }}"></path></svg>Time’s up (demo)</button>
+          <button type="button" class="press" onClick="{{ unlock }}" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 12px; background: color-mix(in srgb, var(--line) 10%, transparent); font-size: 15px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 17px; height: 17px"><path d="{{ I.move }}"></path></svg>Move my pin</button>
+          <button type="button" class="press" onClick="{{ timeUp }}" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--line) 25%, transparent); color: var(--muted); font-size: 14px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ I.timer }}"></path></svg>Time’s up (demo)</button>
         </div>
       </div>
     </sc-if>
     <sc-if value="{{ stResult }}" hint-placeholder-val="{{ false }}">
-      <div data-ui="1" style="position: absolute; left: 12px; right: 12px; bottom: 24px; display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 20px; background: rgb(28 27 37 / .96); box-shadow: 0 -10px 40px rgb(0 0 0 / .4)">
+      <div data-ui="1" style="position: absolute; left: 12px; right: 12px; bottom: 24px; display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 20px; background: color-mix(in srgb, var(--panel) 96%, transparent); box-shadow: 0 -10px 40px rgb(0 0 0 / .4)">
         <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
           <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: var(--muted); font-weight: 600">{{ res.label }}</span><span style="font-size: 40px; line-height: 1; font-weight: 800; letter-spacing: -0.02em">{{ res.km }}</span></span>
-          <span style="display: flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; background: rgb(255 197 61 / .16); color: #FFC53D; font-size: 18px; font-weight: 800">{{ res.pts }}</span>
+          <span style="display: flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; background: color-mix(in srgb, var(--hit) 16%, transparent); color: var(--hit); font-size: 18px; font-weight: 800">{{ res.pts }}</span>
         </div>
-        <button type="button" class="press" onClick="{{ again }}" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 12px; background: rgb(255 255 255 / .1); font-size: 15px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 17px; height: 17px"><path d="{{ I.replay }}"></path></svg>Try again</button>
+        <button type="button" class="press" onClick="{{ again }}" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 12px; background: color-mix(in srgb, var(--line) 10%, transparent); font-size: 15px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 17px; height: 17px"><path d="{{ I.replay }}"></path></svg>Try again</button>
       </div>
     </sc-if>
   </sc-if>
@@ -111,11 +112,11 @@ body{margin:0}
     <div class="fade" style="position: absolute; right: 48px; top: 104px; width: 292px; display: flex; flex-direction: column; gap: 6px; opacity: {{ ranksOp }}; transform: translateX({{ ranksX }}px)">
       <sc-for list="{{ ranks }}" as="r" hint-placeholder-count="9"><div style="display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 12px; border-radius: 12px; background: {{ r.bg }}"><span style="width: 18px; font-size: 14px; font-weight: 800; color: var(--muted)">{{ r.n }}</span><span class="av" style="width: 30px; height: 30px; background: {{ r.c }}; font-size: 13px">{{ r.av }}</span><span style="display: flex; flex-direction: column; min-width: 0; flex: 1"><span class="ell" style="font-size: 15px; font-weight: 700">{{ r.name }}</span><span class="ell" style="font-size: 12px; color: var(--muted)">{{ r.km }}</span></span><span style="font-size: 16px; font-weight: 800; color: {{ r.pc }}">{{ r.pts }}</span></div></sc-for>
     </div>
-    <sc-if value="{{ areaChip }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 48px; bottom: 32px; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px; border-radius: 999px; background: var(--surface); font-size: 15px; font-weight: 700"><span style="width: 14px; height: 14px; border-radius: 4px; background: rgb(255 197 61 / .35); box-shadow: inset 0 0 0 2px #FFC53D"></span>{{ areaChip }}</div></sc-if>
+    <sc-if value="{{ areaChip }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 48px; bottom: 32px; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px; border-radius: 999px; background: var(--surface); font-size: 15px; font-weight: 700"><span style="width: 14px; height: 14px; border-radius: 4px; background: color-mix(in srgb, var(--hit) 35%, transparent); box-shadow: inset 0 0 0 2px var(--hit)"></span>{{ areaChip }}</div></sc-if>
     <sc-if value="{{ timeline }}" hint-placeholder-val="{{ true }}">
     <div data-ui="1" style="position: absolute; left: 48px; bottom: 32px; display: flex; align-items: center; gap: 8px">
       <sc-for list="{{ steps }}" as="s" hint-placeholder-count="3"><button type="button" class="press" onClick="{{ s.go }}" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; background: {{ s.bg }}; color: {{ s.fg }}; font-size: 14px; font-weight: 700"><span style="display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: {{ s.nbg }}; font-size: 11px; font-weight: 800">{{ s.n }}</span>{{ s.label }}</button></sc-for>
-      <button type="button" class="press" onClick="{{ replay }}" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; background: rgb(255 255 255 / .1); font-size: 14px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ I.replay }}"></path></svg>Replay</button>
+      <button type="button" class="press" onClick="{{ replay }}" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; background: color-mix(in srgb, var(--line) 10%, transparent); font-size: 14px; font-weight: 700"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px"><path d="{{ I.replay }}"></path></svg>Replay</button>
     </div>
     </sc-if>
   </sc-if>
@@ -134,7 +135,7 @@ body{margin:0}
         <sc-for list="{{ edResults }}" as="er" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 10px; border-radius: 8px; background: {{ er.bg }}"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px; color: #63636D"><path d="{{ er.icon }}"></path></svg><span style="font-size: 14px; font-weight: 600">{{ er.name }}</span><span style="font-size: 13px; color: #63636D; flex: 1">{{ er.where }}</span><span style="height: 24px; padding: 0 8px; display: flex; align-items: center; border-radius: 6px; background: #F0F0F2; font-size: 12px; font-weight: 600; color: #63636D">{{ er.kind }}</span></div></sc-for>
       </div>
     </div>
-    <div data-ui="1" style="position: absolute; left: 20px; bottom: 20px; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 10px; background: rgb(255 255 255 / .94); color: #18181B; font-size: 13px; font-weight: 600; box-shadow: 0 2px 8px rgb(0 0 0 / .12)"><span style="width: 14px; height: 14px; border-radius: 4px; background: rgb(255 197 61 / .35); box-shadow: inset 0 0 0 2px #E5A50A"></span>The answer is this whole area</div>
+    <div data-ui="1" style="position: absolute; left: 20px; bottom: 20px; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 10px; background: rgb(255 255 255 / .94); color: #18181B; font-size: 13px; font-weight: 600; box-shadow: 0 2px 8px rgb(0 0 0 / .12)"><span style="width: 14px; height: 14px; border-radius: 4px; background: color-mix(in srgb, var(--hit) 35%, transparent); box-shadow: inset 0 0 0 2px #E5A50A"></span>The answer is this whole area</div>
     <div data-ui="1" style="position: absolute; right: 0; top: 56px; bottom: 0; width: 400px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; padding: 22px; background: #FFFFFF; border-left: 1px solid #E4E4E8; color: #18181B; overflow: hidden">
       <div style="display: flex; flex-direction: column; gap: 10px">
         <span style="font-size: 13px; font-weight: 700; color: #63636D">The answer is</span>
@@ -156,7 +157,7 @@ body{margin:0}
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"surface":{"editor":"enum","options":["phone","tv","editor"],"default":"phone"},"view":{"editor":"enum","options":["globe","flat"],"default":"globe"},"round":{"editor":"enum","options":["spot","amsterdam","brazil"],"default":"spot"},"demo":{"editor":"enum","options":["globe","zoomed","placed","locked","result","city","street"],"default":"globe"},"at":{"editor":null,"default":""},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"look":{"editor":"enum","options":["studio","party","neon","pub","clean","retro","terminal","kids","elegant","space","mars","saturn","neptune","ocean","christmas","birthday","mbou"],"default":"studio"},"surface":{"editor":"enum","options":["phone","tv","editor"],"default":"phone"},"view":{"editor":"enum","options":["globe","flat"],"default":"globe"},"round":{"editor":"enum","options":["spot","amsterdam","brazil"],"default":"spot"},"demo":{"editor":"enum","options":["globe","zoomed","placed","locked","result","city","street"],"default":"globe"},"at":{"editor":null,"default":""},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -177,8 +178,8 @@ class Component extends DCLogic {
   componentDidMount() {
     const go = () => {
       if (!window.d3 || !window.topojson) { this.retry = setTimeout(go, 120); return; }
-      fetch('/_blob/c747aef76afcc578fa5b0aa85de3c03e').then(r => r.json()).then(d => {
-        const T = window.topojson, mk = t => ({ land: T.merge(t, t.objects.countries.geometries), bord: T.mesh(t, t.objects.countries, (a, b) => a !== b) });
+      fetch('/_blob/da167918249850e2d7a5e7902a4dfe59').then(r => r.json()).then(d => {
+        const T = window.topojson; const DS = ['W. Sahara', 'Palestine'], OPEN = (a, b) => a !== b && [a, b].some(g => DS.includes(g.properties.name)) && [a, b].some(g => ['Morocco', 'Israel'].includes(g.properties.name)); const mk = t => ({ land: T.merge(t, t.objects.countries.geometries), bord: T.mesh(t, t.objects.countries, (a, b) => a !== b && !OPEN(a, b)), open: T.mesh(t, t.objects.countries, OPEN) });
         this.geo = { lo: mk(d.lo), hi: mk(d.hi), countries: T.feature(d.hi, d.hi.objects.countries).features };
         this.setState({ ready: true });
         if (this.props.surface === 'tv' && !this.still && this.round() === 'spot') this.play(0);
@@ -215,9 +216,26 @@ class Component extends DCLogic {
     const I = { globe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M2 12h20 M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20', map: 'M14.1 5.9 9.9 3.9a2 2 0 0 0-1.8 0L3.6 6.1A1 1 0 0 0 3 7v12.4a1 1 0 0 0 1.4.9l3.7-1.8a2 2 0 0 1 1.8 0l4.2 2a2 2 0 0 0 1.8 0l4.5-2.2a1 1 0 0 0 .6-.9V4.6a1 1 0 0 0-1.4-.9l-3.7 1.8a2 2 0 0 1-1.8 0z M15 5.8v15 M9 3.2v15', home: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8 M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', flag: 'M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.33 2q2 0 3.07-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.53', pin: 'M20 10c0 5-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 15 4 10a8 8 0 0 1 16 0 M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', plus: 'M5 12h14 M12 5v14', minus: 'M5 12h14', check: 'M20 6 9 17l-5-5', lock: 'M5 11h14v10H5z M7 11V7a5 5 0 0 1 10 0v4', hand: 'M18 11V6a2 2 0 0 0-4 0v1 M14 10V4a2 2 0 0 0-4 0v2 M10 10.5V6a2 2 0 0 0-4 0v8 M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15', move: 'M5 9l-3 3 3 3 M9 5l3-3 3 3 M15 19l-3 3-3-3 M19 9l3 3-3 3 M2 12h20 M12 2v20', timer: 'M10 2h4 M12 14l3-3 M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', replay: 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5', search: 'M21 21l-4.34-4.34 M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', play: 'M6 3l14 9-14 9z', city: 'M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2 M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2 M10 6h4 M10 10h4 M10 14h4 M10 18h4', region: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z', country: 'M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.33 2q2 0 3.07-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.53' };
     const fmt = n => Math.round(n).toLocaleString('en-US');
     const light = editor;
+    // ---- colours follow the game's look (packages/contracts/src/presentation.ts THEME_PRESETS); Studio is the look the other boards are drawn in ----
+    const LOOKS = {"studio":["Studio","#231d3d","#0e0e13","#1c1b25","#f4f4f6","#9c9cae","#a796ff","#0e0e13","gradient","system","system"],"party":["Party","#241a4d","#0f1022","#2a2547","#f6f3ff","#c3bce0","#ffcf4a","#2a1d00","glow","system","system"],"neon":["Neon night","#05010f","#120025","#120a24","#f2fbff","#9fb3c8","#00f0ff","#001417","grid","condensed","condensed"],"pub":["Pub quiz","#2b1a10","#140b06","#3a2416","#fbf1e1","#d7c2a5","#e8b04a","#2b1a10","stripes","serif","slab"],"clean":["Clean","#f5f6f8","#e9ebf0","#ffffff","#16181d","#5b6070","#2251d1","#ffffff","solid","system","system"],"retro":["Retro arcade","#1b1b3a","#0b0b1f","#26264f","#fffbe6","#c8c3a3","#ff5c8a","#1b1b3a","dots","mono","mono"],"terminal":["ASCII Terminal","#0b1510","#050b07","#13221a","#dbffe6","#a3c9b0","#8cffa8","#08170e","grid","mono","mono"],"kids":["Bright & playful","#fff7e0","#ffe2ef","#ffffff","#2a2140","#6a5f80","#ff6f3c","#2a1300","dots","playful","rounded"],"elegant":["Gala","#11131a","#05060a","#1b1e28","#f4efe4","#b9b1a0","#d4b26a","#15120a","gradient","serif","elegant"],"space":["Space","#0a1024","#21113e","#18213c","#f5f4ff","#bec9e8","#a3e6ff","#081827","glow","system","condensed"],"mars":["Mars","#250f16","#471c1a","#391e25","#fff4eb","#e2bdb7","#ffae85","#32150f","glow","system","condensed"],"saturn":["Saturn","#211927","#43281e","#352934","#fff7e8","#dfc8b6","#ffd697","#301c12","glow","system","condensed"],"neptune":["Neptune","#071830","#153760","#102948","#eff9ff","#b4cbe3","#91d8ff","#0a2339","glow","system","condensed"],"ocean":["Ocean","#023e5a","#011627","#0b3a52","#eefaff","#a9d3e3","#5ce1e6","#012030","gradient","rounded","rounded"],"christmas":["Christmas","#0f3b2a","#071f16","#16503a","#fffaf0","#d4e6d8","#f2c14e","#2a1d00","dots","rounded","serif"],"birthday":["Birthday","#fff0f6","#fff7d6","#ffffff","#2b1740","#6b5a7d","#d61f6f","#ffffff","dots","rounded","playful"],"mbou":["MBO Utrecht","#006aa6","#003a63","#0a4a75","#ffffff","#d4edfc","#ffde00","#000000","solid","system","condensed"]};
+    const L_ = (() => {
+      const FN = { system: 'Inter, system-ui, sans-serif', rounded: 'Nunito, system-ui, sans-serif', serif: 'Georgia, serif', slab: '"Roboto Slab", Georgia, serif', mono: '"JetBrains Mono", ui-monospace, monospace', condensed: '"Roboto Condensed", "Arial Narrow", sans-serif', playful: '"Comic Neue", cursive', elegant: '"Playfair Display", Georgia, serif' };
+      const key = LOOKS[this.props.look] ? this.props.look : 'studio', stars = 'radial-gradient(1.5px 1.5px at 12% 18%, rgb(255 255 255 / .5) 50%, transparent 51%), radial-gradient(1px 1px at 78% 12%, rgb(255 255 255 / .45) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 88% 64%, rgb(255 255 255 / .35) 50%, transparent 51%), radial-gradient(1px 1px at 22% 82%, rgb(255 255 255 / .4) 50%, transparent 51%), ';
+      if (key === 'studio') return { key, bg: stars + 'radial-gradient(90% 70% at 85% 0%, #272043 0%, #0E0E13 62%)', text: '#F4F4F6', muted: '#9C9CAE', panel: '#1C1B25', chip: '#0E0E13', edge: '#0E0E13', a: '#A796FF', ai: '#0E0E13', sea1: '#25223D', sea2: '#14131F', land: '#46406A', line: '#FFFFFF', hit: '#FFC53D', hitInk: '#1A1206', cloud: '#3A3458', fog: '#15131F', font: FN.system, head: FN.system };
+      const [, bg, b2, s, t, m, a, ai, kind, f, hf] = LOOKS[key];
+      const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (x, y, k) => { const p = rgb(x), q = rgb(y); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+      const lum = h => { const [r, g, b] = rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+      const cr = (x, y) => { const p = lum(x), q = lum(y); return (Math.max(p, q) + .05) / (Math.min(p, q) + .05); };
+      const light = lum(bg) > .4;
+      // Sea: the background with a little of the accent. Land: the surface, moved towards the text until it stands 1.6 : 1 off the sea.
+      const sea1 = light ? mix(bg, a, .24) : mix(s, b2, .25), sea2 = light ? mix(bg, a, .36) : mix(b2, '#000000', .15);
+      let land = light ? mix(s, t, .06) : s, k = 0; if (!light) while (cr(land, sea1) < 1.6 && k < .6) { k += .03; land = mix(mix(s, a, .18), t, k); }
+      return { key, bg: (/space|mars|saturn|neptune|party/.test(key) ? stars : '') + (kind === 'dots' ? 'radial-gradient(circle, ' + mix(bg, t, .1) + ' 1.5px, transparent 2px) 0 0 / 26px 26px, ' : kind === 'grid' ? 'linear-gradient(' + mix(b2, a, .12) + ' 1px, transparent 1px) 0 0 / 48px 48px, linear-gradient(90deg, ' + mix(b2, a, .12) + ' 1px, transparent 1px) 0 0 / 48px 48px, ' : '') + 'linear-gradient(160deg, ' + bg + ', ' + (kind === 'solid' ? bg : b2) + ')',
+        text: t, muted: m, panel: s, chip: light ? '#FFFFFF' : mix(b2, '#000000', .2), edge: light ? '#FFFFFF' : mix(b2, '#000000', .2), a, ai, sea1, sea2, land, line: t, hit: light ? '#E58A00' : '#FFC53D', hitInk: '#1A1206', cloud: mix(s, a, .2), fog: light ? mix(bg, a, .34) : mix(b2, s, .5), font: FN[f] || FN.system, head: FN[hf] || FN.system };
+    })();
     const col = light ? { bg: '#F6F6F7', text: '#18181B', sea: '#CFE0F1', land: '#FBFBFC', bord: 'rgb(24 24 27 / .22)', grat: 'rgb(24 24 27 / .05)' }
-      : { bg: 'radial-gradient(1.5px 1.5px at 12% 18%, rgb(255 255 255 / .5) 50%, transparent 51%), radial-gradient(1px 1px at 78% 12%, rgb(255 255 255 / .45) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 88% 64%, rgb(255 255 255 / .35) 50%, transparent 51%), radial-gradient(1px 1px at 22% 82%, rgb(255 255 255 / .4) 50%, transparent 51%), radial-gradient(90% 70% at 85% 0%, #272043 0%, #0E0E13 62%)', text: '#F4F4F6', sea: 'url(#gg-sea)', land: '#46406A', bord: 'rgb(255 255 255 / .14)', grat: 'rgb(255 255 255 / .07)' };
-    const empty = { q: '', I, W, H, tv, phone, editor, col, loading: true, ariaLabel: tv ? 'Shared screen: the answer on the globe' : 'Map: drag to move, pinch to zoom, tap to drop your pin', cursor: 'default', glow: { x: 0, y: 0, r: 0, w: 0, op: 0 }, seaD: '', gratD: '', gratOp: 0, landD: '', bordD: '', areaD: '', ringD: '', arcs: [], pins: [], cityOp: 0, cityFills: [], cityLines: [], places: [], flag: { show: false, x: 0, y: 0, s: 0, m: 0, k: 1 }, tags: [],
+      : { bg: L_.bg, text: L_.text, sea: 'url(#gg-sea-' + L_.key + ')', land: L_.land, bord: 'color-mix(in srgb, var(--line) 18%, transparent)', grat: 'color-mix(in srgb, var(--line) 7%, transparent)' };
+    const empty = { L_, q: '', I, W, H, tv, phone, editor, col, loading: true, ariaLabel: tv ? 'Shared screen: the answer on the globe' : 'Map: drag to move, pinch to zoom, tap to drop your pin', cursor: 'default', glow: { x: 0, y: 0, r: 0, w: 0, op: 0 }, seaD: '', gratD: '', gratOp: 0, landD: '', bordD: '', openD: '', areaD: '', ringD: '', arcs: [], pins: [], cityOp: 0, cityFills: [], cityLines: [], places: [], flag: { show: false, x: 0, y: 0, s: 0, m: 0, k: 1 }, tags: [],
       sub: '', clock: '', hint: '', showZoom: false, showToggle: false, tg: {}, country: '', stGuess: false, stLocked: false, stResult: false, lock: {}, lockedSub: '', res: {}, answerOp: 0, ansName: '', ansSub: '', areaChip: '', timeline: false, ranksOp: 0, ranksX: 0, ranks: [], steps: [], edResults: [], edKind: [], edView: [],
       down: null, move: null, up: null, wheel: null, zoomIn: null, zoomOut: null, toGlobe: null, setGlobe: null, setFlat: null, lockIn: null, unlock: null, timeUp: null, again: null, replay: null };
     if (!d3 || !geo) return empty;
@@ -285,7 +303,7 @@ class Component extends DCLogic {
     const vals = Object.assign({}, empty, { loading: false, ansName, ansSub, q: round === 'amsterdam' ? 'Where is Amsterdam?' : round === 'brazil' ? 'Which country is this flag from?' : 'Where was this photo taken?',
       glow: { x: cx, y: cy, r: R + 6, w: 14, op: flat || light ? 0 : (0.55 * vis).toFixed(2) },
       seaD: path({ type: 'Sphere' }), gratD: vis > 0 ? path(d3.geoGraticule10()) : '', gratOp: vis.toFixed(2),
-      landD: path(L.land), bordD: path(L.bord), areaD: area ? path(area) : '' });
+      landD: path(L.land), bordD: path(L.bord), openD: path(L.open), areaD: area ? path(area) : '' });
 
     // ---- a city up close: water, canals, parks, the ring road and district names fade in (Amsterdam for the mock-up) ----
     const cityOp = Math.max(0, Math.min(1, (R - 25000) / 60000));
@@ -315,21 +333,21 @@ class Component extends DCLogic {
         };
       })());
       const lightMap = light;
-      const water = lightMap ? '#CFE0F1' : '#2A2850', park = lightMap ? '#D6EBD2' : '#3C5A55', urban = lightMap ? '#F1EFF7' : '#524A7C', road = lightMap ? 'rgb(24 24 27 / .16)' : 'rgb(255 255 255 / .16)', ringC = lightMap ? 'rgb(229 165 10 / .7)' : 'rgb(255 197 61 / .45)';
+      const water = lightMap ? '#CFE0F1' : '#2A2850', park = lightMap ? '#D6EBD2' : '#3C5A55', urban = lightMap ? '#F1EFF7' : '#524A7C', road = lightMap ? 'rgb(24 24 27 / .16)' : 'color-mix(in srgb, var(--line) 16%, transparent)', ringC = lightMap ? 'rgb(229 165 10 / .7)' : 'color-mix(in srgb, var(--hit) 45%, transparent)';
       vals.cityOp = cityOp.toFixed(2);
       vals.cityFills = [{ d: path(C.urban), c: urban }].concat(C.parks.map(g => ({ d: path(g), c: park })), C.lakes.map(g => ({ d: path(g), c: water })));
       vals.cityLines = C.rivers.map(r => ({ d: path({ type: 'LineString', coordinates: r.c }), c: water, w: Math.max(1.5, m2px(r.w)).toFixed(1) }))
-        .concat([{ d: path(C.grid), c: lightMap ? 'rgb(24 24 27 / .05)' : 'rgb(255 255 255 / .05)', w: Math.max(0.6, m2px(9)).toFixed(1) }])
+        .concat([{ d: path(C.grid), c: lightMap ? 'rgb(24 24 27 / .05)' : 'color-mix(in srgb, var(--line) 5%, transparent)', w: Math.max(0.6, m2px(9)).toFixed(1) }])
         .concat(C.roads.map(r => ({ d: path({ type: 'LineString', coordinates: r }), c: road, w: Math.max(1, m2px(26)).toFixed(1) })))
         .concat([{ d: path({ type: 'LineString', coordinates: C.ring }), c: ringC, w: Math.max(2, m2px(45)).toFixed(1) }]);
       const big = R > 700000;
       if (R > 150000) vals.places = C.places.filter(([, a, b, k]) => k === 0 || big || k === 2).map(([text, a, b, k]) => { const [x, y] = proj([a, b]); const district = k === 0;
-        return { text, x: Math.round(x), y: Math.round(y), f: district ? 11 : 10, fw: district ? 700 : 600, ls: district ? '0.08em' : '0', tt: district ? 'uppercase' : 'none', c: lightMap ? (k === 2 ? '#3B6EA8' : '#63636D') : (k === 2 ? '#9FB4E8' : 'rgb(244 244 246 / .55)'), op: cityOp.toFixed(2), sh: lightMap ? '0 0 3px #fff' : '0 1px 3px rgb(0 0 0 / .6)' }; })
+        return { text, x: Math.round(x), y: Math.round(y), f: district ? 11 : 10, fw: district ? 700 : 600, ls: district ? '0.08em' : '0', tt: district ? 'uppercase' : 'none', c: lightMap ? (k === 2 ? '#3B6EA8' : '#63636D') : (k === 2 ? '#9FB4E8' : 'color-mix(in srgb, var(--text) 55%, transparent)'), op: cityOp.toFixed(2), sh: lightMap ? '0 0 3px #fff' : '0 1px 3px rgb(0 0 0 / .6)' }; })
         .filter(pl => pl.x > -50 && pl.x < W + 50 && pl.y > -20 && pl.y < H + 20);
     }
     const clampTags = () => { vals.tags.forEach(t2 => { t2.x = Math.max(12, Math.min(W - 320, t2.x)); }); };
     const pinOf = (p, size, extra) => { const [x, y] = proj(p.at); return Object.assign({ x: Math.round(x), y: Math.round(y), s: size, ml: -Math.round(size / 2) + 2, mt: -size - 2, c: p.c, av: p.av, f: Math.round(size * .42), k: 1 }, extra || {}); };
-    const rankRows = () => players.map((p, i) => ({ n: String(i + 1), av: p.av, c: p.c, name: p.n, km: p.inside ? 'inside' : fmt(p.d) + (area ? ' km outside' : ' km off'), pts: p.p ? '+' + fmt(p.p) : '0', pc: i < 3 ? '#FFC53D' : 'var(--muted)', bg: i === 0 ? 'rgb(255 197 61 / .14)' : 'var(--surface)' }));
+    const rankRows = () => players.map((p, i) => ({ n: String(i + 1), av: p.av, c: p.c, name: p.n, km: p.inside ? 'inside' : fmt(p.d) + (area ? ' km outside' : ' km off'), pts: p.p ? '+' + fmt(p.p) : '0', pc: i < 3 ? 'var(--hit)' : 'var(--muted)', bg: i === 0 ? 'color-mix(in srgb, var(--hit) 14%, transparent)' : 'var(--surface)' }));
 
     if (editor) {
       vals.edResults = [['Amsterdam', 'Netherlands', 'City', I.city, true], ['Amsterdam', 'Dam Square', 'Spot', I.pin, false], ['Noord-Holland', 'Netherlands', 'Region', I.region, false], ['Amsterdam', 'New York, USA', 'City', I.city, false]].map(([name, where, kind, icon, on]) => ({ name, where, kind, icon, bg: on ? '#F0F0F2' : 'transparent' }));
@@ -368,7 +386,7 @@ class Component extends DCLogic {
       const rk = ease((t - 8) / 1); vals.ranksOp = rk.toFixed(2); vals.ranksX = Math.round(40 * (1 - rk));
       vals.ranks = rankRows();
       const phase = t < 4.2 ? 0 : t < 7.4 ? 1 : 2;
-      vals.steps = [['Everyone’s pins', 0], ['The answer', 4.2], ['Closest three', 7.4]].map(([label, at], i) => ({ label, n: String(i + 1), go: () => this.play(at), bg: i === phase ? '#A796FF' : 'rgb(255 255 255 / .1)', fg: i === phase ? '#0E0E13' : '#F4F4F6', nbg: i === phase ? 'rgb(14 14 19 / .15)' : 'rgb(255 255 255 / .12)' }));
+      vals.steps = [['Everyone’s pins', 0], ['The answer', 4.2], ['Closest three', 7.4]].map(([label, at], i) => ({ label, n: String(i + 1), go: () => this.play(at), bg: i === phase ? 'var(--a1)' : 'color-mix(in srgb, var(--line) 10%, transparent)', fg: i === phase ? 'var(--edge)' : 'var(--text)', nbg: i === phase ? 'color-mix(in srgb, var(--chip) 15%, transparent)' : 'color-mix(in srgb, var(--line) 12%, transparent)' }));
       vals.replay = () => this.play(0);
       return vals;
     }
@@ -382,10 +400,10 @@ class Component extends DCLogic {
     vals.clock = stage === 'result' ? 'Done' : stage === 'locked' ? '0:09' : '0:21';
     vals.hint = stage !== 'guess' ? '' : st.pin ? 'Drag the pin to fine-tune' : flat ? 'Drag, pinch, tap to drop' : zoomedOut ? 'Spin, zoom in, tap to drop' : 'Tap to drop your pin';
     vals.showZoom = stage === 'guess'; vals.showToggle = stage !== 'locked';
-    vals.tg = { globeOn: String(!flat), flatOn: String(flat), globeBg: flat ? 'transparent' : '#A796FF', globeFg: flat ? '#F4F4F6' : '#0E0E13', flatBg: flat ? '#A796FF' : 'transparent', flatFg: flat ? '#0E0E13' : '#F4F4F6' };
+    vals.tg = { globeOn: String(!flat), flatOn: String(flat), globeBg: flat ? 'transparent' : 'var(--a1)', globeFg: flat ? 'var(--text)' : 'var(--edge)', flatBg: flat ? 'var(--a1)' : 'transparent', flatFg: flat ? 'var(--edge)' : 'var(--text)' };
     vals.country = stage === 'guess' && st.pin ? (st.country || 'The sea') : '';
     vals.stGuess = stage === 'guess'; vals.stLocked = stage === 'locked'; vals.stResult = stage === 'result';
-    vals.lock = st.pin ? { bg: '#A796FF', fg: '#0E0E13', icon: I.lock, label: 'Lock in' } : { bg: 'rgb(255 255 255 / .1)', fg: 'rgb(244 244 246 / .55)', icon: I.pin, label: 'Drop a pin first' };
+    vals.lock = st.pin ? { bg: 'var(--a1)', fg: 'var(--a-ink)', icon: I.lock, label: 'Lock in' } : { bg: 'color-mix(in srgb, var(--line) 10%, transparent)', fg: 'color-mix(in srgb, var(--text) 55%, transparent)', icon: I.pin, label: 'Drop a pin first' };
     vals.lockedSub = (st.country || 'The sea') + ' · waiting for 3 more';
     if (stage !== 'result') vals.areaD = '';
     if (stage === 'result' && st.pin) {

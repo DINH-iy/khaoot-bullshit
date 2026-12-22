@@ -1,0 +1,77 @@
+{
+ "01-add-scene-games-minigame-a-new-maps-group": {
+  "title": "1 · Add scene › Games › Minigame: a new Maps group",
+  "w": 1440,
+  "h": 900
+ },
+ "02-the-scene-steps-before-and-after-the-game-tab-place-1-of-8": {
+  "title": "2 · The scene: steps before and after, the Game tab, Place 1 of 8",
+  "w": 1440,
+  "h": 900
+ },
+ "03-reveal-the-globe-s-own-reveal-settings": {
+  "title": "3 · Reveal: the globe’s own reveal settings",
+  "w": 1440,
+  "h": 900
+ },
+ "04-steps-after-the-reveal-what-they-show-for-a-map-and-territor": {
+  "title": "4 · Steps after the reveal: what they show for a map, and Territory",
+  "w": 1440,
+  "h": 900
+ },
+ "05-choose-places-opens-like-customize-course-does": {
+  "title": "5 · Choose places: opens like Customize course does",
+  "w": 1440,
+  "h": 900
+ },
+ "06-configure-minigame-settings": {
+  "title": "6 · Configure minigame › Settings",
+  "w": 1440,
+  "h": 900
+ },
+ "07-configure-minigame-map-new-how-far-a-tap-clears-the-fog-drag": {
+  "title": "7 · Configure minigame › Map (new): how far a tap clears the fog (drag the slider)",
+  "w": 1440,
+  "h": 900
+ },
+ "08-configure-minigame-text-timing": {
+  "title": "8 · Configure minigame › Text & timing",
+  "w": 1440,
+  "h": 900
+ },
+ "09-points-by-distance": {
+  "title": "9 · Points: by distance",
+  "w": 1440,
+  "h": 900
+ },
+ "10-change-game-the-maps-chip": {
+  "title": "10 · Change game…: the Maps chip",
+  "w": 1440,
+  "h": 900
+ },
+ "11-game-settings-teams-territory": {
+  "title": "11 · Game settings › Teams: Territory",
+  "w": 1440,
+  "h": 900
+ },
+ "12-territory-is-a-step-after-the-reveal": {
+  "title": "12 · Territory is a step after the reveal",
+  "w": 1440,
+  "h": 900
+ },
+ "13-battle-questions-look-through-them-switch-one-off-add-your-o": {
+  "title": "13 · Battle questions: look through them, switch one off, add your own",
+  "w": 1440,
+  "h": 900
+ },
+ "14-game-tab-rules-of-the-other-eight-map-games": {
+  "title": "14 · The Game tab’s Rules for the other eight map games",
+  "w": 2920,
+  "h": 334
+ },
+ "15-where-battle-questions-come-from": {
+  "title": "Where battle questions come from (explanation, not a screen)",
+  "w": 1440,
+  "h": 900
+ }
+}
