@@ -1147,3 +1147,30 @@ model MinigameBest {
   @@id([personId, game])
   @@map("minigame_bests")
 }
+
+// Where in the world?: the places the editor searches (countries, regions, cities and districts), imported from
+// Overture Maps divisions by `npm run geo:import` (never fetched live). `searchKey` is the name in lower case without
+// accents, for prefix search; the box (south…east) finds the country under a pin before the outline is tested.
+// `outline` is GeoJSON simplified to at most 4,000 points, as a game saves it; `rank` orders results (population, area).
+model GeoPlace {
+  id          String @id @db.VarChar(64)
+  kind        String @db.VarChar(8)
+  name        String @db.VarChar(200)
+  searchKey   String @db.VarChar(200)
+  country     String @db.VarChar(200)
+  countryCode String @db.VarChar(2)
+  region      String @db.VarChar(200)
+  lat         Float
+  lon         Float
+  south       Float
+  north       Float
+  west        Float
+  east        Float
+  rank        BigInt
+  areaKm2     Int?
+  outline     Json?
+
+  @@index([searchKey(ops: raw("text_pattern_ops"))])
+  @@index([kind, south, north])
+  @@map("geo_places")
+}

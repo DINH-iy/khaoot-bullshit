@@ -229,3 +229,18 @@ export function flightPath(from: GeoPoint, to: GeoPoint, progress = 1, steps = 6
   }
   return points;
 }
+
+// ---------- places the editor searches (our own database, imported from Overture Maps divisions) ----------
+export const GEO_PLACE_KINDS = ['country', 'region', 'city', 'spot'] as const;
+export type GeoPlaceKind = (typeof GEO_PLACE_KINDS)[number];
+/** A search result: what the editor lists (tagged City, Spot, Region or Country) before one is picked. */
+export const GeoPlaceHitSchema = z.strictObject({
+  id: z.string().min(1).max(64), kind: z.enum(GEO_PLACE_KINDS), name: z.string().min(1).max(200),
+  country: z.string().max(200), region: z.string().max(200), at: GeoPointSchema, areaKm2: z.number().int().nonnegative().nullable(),
+});
+export type GeoPlaceHit = z.infer<typeof GeoPlaceHitSchema>;
+/** A picked place: its outline too (simplified to fit a game), when it has one. */
+export const GeoPlaceSchema = GeoPlaceHitSchema.extend({ outline: GeoOutlineSchema.nullable() });
+export type GeoPlace = z.infer<typeof GeoPlaceSchema>;
+/** The search box's question: at least two letters. */
+export const GeoPlaceQuerySchema = z.strictObject({ q: z.string().trim().min(2).max(80) });

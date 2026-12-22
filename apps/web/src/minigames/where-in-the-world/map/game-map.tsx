@@ -48,6 +48,8 @@ interface Props {
   /** The pin that may be dragged to fine-tune it (the phone's own). */
   dragPin?: string | null;
   onPinMove?: (at: GeoPoint) => void;
+  /** The editor's flag: dragged to set the answer (called when it is let go). */
+  onFlagMove?: (at: GeoPoint) => void;
   onReady?: (api: MapApi) => void;
   /** The pin size at the whole-world zoom and when zoomed in (board: 28 → 40 on the screen, 44 on the phone). */
   pinSize?: [number, number];
@@ -125,7 +127,8 @@ export function GameMap(props: Props) {
 
   const pinMove = usePins(map, pins, props.dragPin ?? null);
   pinMove.current = props.onPinMove ?? null;
-  useFlag(map, flag);
+  const flagMove = useFlag(map, flag, Boolean(props.onFlagMove));
+  flagMove.current = props.onFlagMove ?? null;
   useTags(map, tags);
   useEffect(() => { if (map) source(map.map, 'area').setData(area ? { type: 'Feature', properties: {}, geometry: area } : EMPTY); }, [map, area]);
   useEffect(() => {
@@ -200,8 +203,9 @@ function usePins(map: { map: MapLibreMap; lib: MapLibre } | null, pins: MapPin[]
   return latestMove;
 }
 
-function useFlag(map: { map: MapLibreMap; lib: MapLibre } | null, flag: { at: GeoPoint; scale: number } | null) {
+function useFlag(map: { map: MapLibreMap; lib: MapLibre } | null, flag: { at: GeoPoint; scale: number } | null, draggable: boolean) {
   const marker = useRef<Marker | null>(null);
+  const latestMove = useRef<((at: GeoPoint) => void) | null>(null);
   useEffect(() => {
     if (!map) return;
     if (!flag) { marker.current?.remove(); marker.current = null; return; }
@@ -209,11 +213,16 @@ function useFlag(map: { map: MapLibreMap; lib: MapLibre } | null, flag: { at: Ge
       const element = document.createElement('div'); element.className = 'geo-flag-anchor';
       element.innerHTML = '<span class="geo-flag-ping"></span><span class="geo-flag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z M4 22L4 15"/></svg></span>';
       marker.current = new map.lib.Marker({ element, anchor: 'center', opacityWhenCovered: '0' }).setLngLat(lngLat(flag.at)).addTo(map.map);
+      const placed = marker.current;
+      placed.on('dragend', () => { const { lng, lat } = placed.getLngLat(); latestMove.current?.(pointOf(lng, lat)); });
     }
+    marker.current.setDraggable(draggable);
+    marker.current.getElement().classList.toggle('is-draggable', draggable);
     marker.current.setLngLat(lngLat(flag.at));
     (marker.current.getElement().lastElementChild as HTMLElement).style.setProperty('--geo-drop', String(flag.scale));
   });
   useEffect(() => () => { marker.current?.remove(); marker.current = null; }, [map]);
+  return latestMove;
 }
 
 /** Name tags next to the closest pins and the answer: “Eva · 358 km +848”. */

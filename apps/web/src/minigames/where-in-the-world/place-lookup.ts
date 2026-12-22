@@ -9,8 +9,8 @@ export function countryAt(at: GeoPoint): Promise<string | null> {
   let found = cache.get(key);
   if (!found) {
     found = fetch(`/api/geo/country?lat=${at.lat.toFixed(4)}&lon=${at.lon.toFixed(4)}`, { headers: { 'x-party-request': '1' } })
-      .then(response => response.ok ? response.json() as Promise<{ data?: { name?: unknown } | null }> : null)
-      .then(body => typeof body?.data?.name === 'string' ? body.data.name : null)
+      .then(response => response.ok ? response.json() as Promise<{ data?: { country?: unknown } | null }> : null)
+      .then(body => typeof body?.data?.country === 'string' ? body.data.country : null)
       .catch(() => null);
     if (cache.size > 300) cache.delete(cache.keys().next().value!);
     cache.set(key, found);

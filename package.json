@@ -18,6 +18,7 @@
     "check": "npm run typecheck && vitest run && npm run build -w @party/server && npm run bundle -w @party/web",
     "design:compare": "node scripts/design/compare.mjs",
     "design:check": "node scripts/design/check/cli.mjs",
+    "geo:import": "node --env-file-if-exists=.env --import tsx apps/server/src/geo/import/cli.ts",
     "texts:keys": "node scripts/i18n/text-keys.mjs",
     "texts:missing": "node scripts/i18n/missing.mjs",
     "db:env": "node scripts/database/init-env.mjs",

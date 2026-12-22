@@ -21,6 +21,7 @@ import { gameDescription, gameName } from '../../../presentation/game-names.js';
 const t = (key: TextKeyOf<'editor-fields'>, values?: Record<string, string | number>) => translate('editor-fields', key, values);
 import { InfoTip } from '../../controls/info-tip.js';
 import { MinigameDrawFields } from './minigame-draw-fields.js';
+import { GeoEditorFields } from '../../../minigames/where-in-the-world/editor-fields.js';
 
 const rainbow = () => t('rainbow');
 type Change = (next: Definition, group?: string) => void;
@@ -198,6 +199,9 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
         {t('rainbowRule')}</label><span id="bus-rainbow-hint" hidden>{rainbow()}</span><InfoTip label={t('aboutRainbow')}>{rainbow()}</InfoTip></div>
       <p className="hint">{t('busHint')}</p>
     </div>; })()}
+    {game === 'where-in-the-world' && settings && <GeoEditorFields settings={settings as MinigameSettings<'where-in-the-world'>} scoring={stage['scoring']}
+      onSettings={(next, field) => setSettings(next, field)}
+      onScoring={next => edit(current => { const copy: Stage = { ...current }; if (next) copy['scoring'] = next; else delete copy['scoring']; return copy; }, 'scoring')} />}
     {game === 'majority' && <p className="hint">{t('majorityHint')}</p>}
     {game === 'undercover' && settings && <UndercoverFields settings={settings as MinigameSettings<'undercover'>} onChange={(next, field) => setSettings(next, field)} />}
     {game === 'hangman' && settings && <HangmanFields settings={settings as MinigameSettings<'hangman'>} onChange={(next, field) => setSettings(next, field)} />}
@@ -219,30 +223,34 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
  */
 function ClosenessFields({ game, stage, placement, edit, places }: { game: MinigameKey; stage: Stage; placement: string[]; places: ReactNode;
   edit: (change: (current: Stage) => Stage, field: string) => void }) {
-  const closeness = MINIGAMES[game].closeness!; const scoring = minigameScoring(game, stage['scoring']);
+  const closeness = MINIGAMES[game].closeness!; const scoring = minigameScoring(game, stage['scoring'], stage['settings']);
   const seconds = closeness.unit === 'ms';
-  const unit = closeness.unit === 'degrees' ? '°' : closeness.unit === 'dots' ? t('unitDots') : seconds ? t('unitSeconds') : '%';
+  const unit = closeness.unit === 'degrees' ? '°' : closeness.unit === 'dots' ? t('unitDots') : seconds ? t('unitSeconds') : closeness.unit === 'km' ? ' km' : '%';
   const choose = (kind: string) => edit(current => {
     const copy: Stage = { ...current };
     if (kind === 'within' || kind === 'scale') copy['scoring'] = { kind, distance: closeness[kind], pointsMilli: scoring?.pointsMilli ?? placement[0] ?? '10000' };
+    else if (kind === 'halve' && closeness.halve) copy['scoring'] = { kind, distance: closeness.halve, pointsMilli: scoring?.pointsMilli ?? placement[0] ?? '10000' };
     else delete copy['scoring'];
     return copy;
   }, 'scoring');
   const change = (next: Partial<NonNullable<typeof scoring>>) => edit(current => ({ ...current, scoring: { ...scoring!, ...next } }), 'scoring');
-  const lowest = scoring?.kind === 'scale' ? 1 : 0;
+  const lowest = scoring?.kind === 'scale' || scoring?.kind === 'halve' ? 1 : 0;
   return <>
     <Segmented label={t('scoring')} value={scoring?.kind ?? 'places'} onChange={choose}
-      choices={[{ value: 'places', label: t('byPlaceChoice') }, { value: 'within', label: t('closeEnough') }, { value: 'scale', label: t('slidingScale') }]} />
+      choices={[
+        // Where in the world? always scores by distance (no scoring set means halving): no “by place” there.
+        ...(game === 'where-in-the-world' ? [] : [{ value: 'places', label: t('byPlaceChoice') }]),
+        { value: 'within', label: t('closeEnough') }, { value: 'scale', label: t('slidingScale') }, ...(closeness.halve ? [{ value: 'halve', label: t('halving') }] : [])]} />
     {scoring ? <>
-      <label className="ed-inline">{t(scoring.kind === 'within' ? 'withinPoints' : 'scalePoints')}<span className="ed-unit">
+      <label className="ed-inline">{t(scoring.kind === 'within' ? 'withinPoints' : scoring.kind === 'halve' ? 'halvePoints' : 'scalePoints')}<span className="ed-unit">
         <input type="number" min={0} value={toPoints(scoring.pointsMilli)} onChange={event => change({ pointsMilli: toMilli(event.currentTarget.value) })} />{t('pts')}
       </span></label>
-      <label className="ed-inline">{t(scoring.kind === 'within' ? 'withinDistance' : 'scaleDistance')}<span className="ed-unit">
+      <label className="ed-inline">{t(scoring.kind === 'within' ? 'withinDistance' : scoring.kind === 'halve' ? 'halveDistance' : 'scaleDistance')}<span className="ed-unit">
         <input type="number" min={seconds ? lowest / 1000 : lowest} max={seconds ? closeness.max / 1000 : closeness.max} step={seconds ? 0.05 : 1} value={seconds ? scoring.distance / 1000 : scoring.distance}
           aria-describedby="closeness-hint"
           onChange={event => { const typed = Number(event.currentTarget.value); if (Number.isFinite(typed)) change({ distance: Math.min(closeness.max, Math.max(lowest, Math.round(seconds ? typed * 1000 : typed))) }); }} />{unit}
       </span></label>
-      <p className="hint" id="closeness-hint">{t(scoring.kind === 'within' ? 'withinHint' : 'scaleHint')}</p>
+      <p className="hint" id="closeness-hint">{t(scoring.kind === 'within' ? 'withinHint' : scoring.kind === 'halve' ? 'halveHint' : 'scaleHint')}</p>
     </> : places}
   </>;
 }

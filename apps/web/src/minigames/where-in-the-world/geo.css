@@ -29,6 +29,8 @@
 
 /* The answer's flag: a gold disc with the flag icon and a soft ping. */
 .geo-flag-anchor { position: relative; width: 0; height: 0; pointer-events: none; }
+.geo-flag-anchor.is-draggable .geo-flag { pointer-events: auto; cursor: grab; }
+.geo-flag-anchor.is-draggable .geo-flag-ping { display: none; }
 .geo-flag, .geo-flag-ping { position: absolute; left: 0; top: 0; border-radius: 50%; }
 .geo-flag { --size: calc(32px + 8px * var(--geo-grow, 0)); display: grid; place-items: center; width: var(--size); height: var(--size); margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
   background: var(--geo-gold); color: #1A1206; box-shadow: 0 0 0 3px var(--r-bg1, #0E0E13), 0 8px 20px rgb(0 0 0 / .5); transform: scale(var(--geo-drop, 1)); }
@@ -162,3 +164,29 @@
   background: var(--r-surface, #1C1B2A); font-size: calc(15 * var(--qf, 1px)); font-weight: 700; }
 .geo-area-chip > span { width: calc(14 * var(--qu, 1px)); height: calc(14 * var(--qu, 1px)); border-radius: 4px; background: rgb(255 197 61 / .35); box-shadow: inset 0 0 0 2px #FFC53D; }
 @media (prefers-reduced-motion: reduce) { .geo-reveal-title { transition: none; } }
+
+/* ── Editor (GG “Editor · the answer is a spot, a city, a region or a country”): app colours, a light map. */
+.geo-editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.geo-editor-search { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+/* The editor's own input, with the search icon inside it. */
+.geo-editor-search-box { position: relative; display: block; }
+.geo-editor-search-box > .app-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ui-muted); pointer-events: none; }
+.scene-props .geo-editor .geo-editor-search-box input, .geo-editor .geo-editor-search-box input { padding-left: 36px; }
+.geo-editor-hits { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin: 0; padding: 4px; list-style: none; border: 1px solid var(--ui-border); border-radius: 12px; background: var(--ui-panel); box-shadow: var(--ui-shadow); }
+.geo-editor .geo-editor-hit { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 0; margin: 0; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--ui-text); text-align: left; font: var(--ui-text-body); cursor: pointer; box-shadow: none; }
+.geo-editor .geo-editor-hit:hover, .geo-editor .geo-editor-hit:focus-visible { background: var(--ui-hover); }
+.geo-editor-hit > .app-icon { flex: none; color: var(--ui-muted); }
+.geo-editor-hit-name { display: flex; align-items: baseline; gap: 8px; flex: 1; min-width: 0; }
+.geo-editor-hit-name strong { font-weight: 650; white-space: nowrap; }
+.geo-editor-hit-name span { overflow: hidden; color: var(--ui-muted); font: var(--ui-text-hint); white-space: nowrap; text-overflow: ellipsis; }
+.geo-editor-tag { flex: none; padding: 2px 8px; border-radius: 6px; background: var(--ui-soft); color: var(--ui-muted); font: 600 .6875rem/1.4 var(--ui-font); }
+.geo-editor-map.geo-map { height: 260px; border: 1px solid var(--ui-border); border-radius: 12px; }
+.geo-editor-answer { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--ui-border); border-radius: 12px; background: var(--ui-panel); }
+.geo-editor-answer-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: light-dark(#FFF4D6, #3a2c0c); color: light-dark(#A16207, #fbbf24); }
+.geo-editor-answer-name { display: flex; flex-direction: column; min-width: 0; }
+.geo-editor-answer-name strong { overflow: hidden; font: 650 .875rem/1.35 var(--ui-font); white-space: nowrap; text-overflow: ellipsis; }
+.geo-editor-answer-name span { color: var(--ui-muted); font: var(--ui-text-hint); }
+.geo-editor-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.geo-editor .geo-editor-presets button { width: auto; min-height: 0; height: 30px; margin: 0; padding: 0 10px; border: 1px solid var(--ui-border); border-radius: 999px; background: var(--ui-panel); color: var(--ui-text); font: 600 .75rem/1 var(--ui-font); box-shadow: none; cursor: pointer; }
+.geo-editor .geo-editor-presets button:hover { background: var(--ui-hover); }
+.geo-editor .geo-editor-presets button[aria-pressed="true"] { border-color: var(--ui-accent); background: var(--ui-accent-soft); color: var(--ui-accent-text); }

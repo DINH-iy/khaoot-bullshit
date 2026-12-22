@@ -9558,6 +9558,18 @@
       "de": "Punkte werden vergeben als",
       "ro": "Punctele se dau ca"
     },
+    "editor-fields.halveDistance": {
+      "en": "Points halve every"
+    },
+    "editor-fields.halveHint": {
+      "en": "Full points for spot on, half for every step this far off. Where in the world? sets the step under Game."
+    },
+    "editor-fields.halvePoints": {
+      "en": "Spot on"
+    },
+    "editor-fields.halving": {
+      "en": "Halving"
+    },
     "editor-fields.hangmanHint": {
       "en": "Everyone (or every team) guesses the same word. Fewest wrong letters wins; on a tie the fastest. Only a side’s own phones see its letters.",
       "nl": "Iedereen (of elk team) raadt hetzelfde woord. De minste foute letters wint; bij gelijkspel de snelste. Alleen de eigen telefoons zien de letters van een speler of team.",
@@ -42098,6 +42110,99 @@
     },
     "where-in-the-world.dropFirst": {
       "en": "Drop a pin first"
+    },
+    "where-in-the-world.edAnswerIs": {
+      "en": "The answer is"
+    },
+    "where-in-the-world.edCity": {
+      "en": "A city"
+    },
+    "where-in-the-world.edCountry": {
+      "en": "A country"
+    },
+    "where-in-the-world.edDragArea": {
+      "en": "The gold outline is the answer. Drag the flag to move where its name sits."
+    },
+    "where-in-the-world.edDragFlag": {
+      "en": "Drag the flag, or tap the map, to put the spot exactly where it is."
+    },
+    "where-in-the-world.edHalve": {
+      "en": "Points halve every"
+    },
+    "where-in-the-world.edHalveEdgeHint": {
+      "en": "Inside scores full points; outside, every step this far from the edge halves them."
+    },
+    "where-in-the-world.edHalveHint": {
+      "en": "Spot on scores full points; every step this far off halves them."
+    },
+    "where-in-the-world.edInside": {
+      "en": "Inside counts as spot on"
+    },
+    "where-in-the-world.edInsideHint": {
+      "en": "Outside the area, the distance is measured to its edge."
+    },
+    "where-in-the-world.edKm": {
+      "en": "km"
+    },
+    "where-in-the-world.edMapLabel": {
+      "en": "The answer on the map: drag the flag, or tap the map, to move it"
+    },
+    "where-in-the-world.edNoPlaces": {
+      "en": "No places found. Drag the flag on the map instead."
+    },
+    "where-in-the-world.edPickArea": {
+      "en": "Search for a place and pick it: its outline becomes the answer."
+    },
+    "where-in-the-world.edPlayersSee": {
+      "en": "Players see"
+    },
+    "where-in-the-world.edPresetCity": {
+      "en": "City · {km} km"
+    },
+    "where-in-the-world.edPresetCountry": {
+      "en": "Country · {km} km"
+    },
+    "where-in-the-world.edPresetEurope": {
+      "en": "Europe · {km} km"
+    },
+    "where-in-the-world.edPresetWorld": {
+      "en": "World · {km} km"
+    },
+    "where-in-the-world.edRegion": {
+      "en": "A region"
+    },
+    "where-in-the-world.edSearch": {
+      "en": "Search places"
+    },
+    "where-in-the-world.edSearchFailed": {
+      "en": "Search is not available right now. Drag the flag on the map instead."
+    },
+    "where-in-the-world.edSearchPlaceholder": {
+      "en": "Search a city, region or country"
+    },
+    "where-in-the-world.edShowArea": {
+      "en": "Show the area while guessing"
+    },
+    "where-in-the-world.edSpot": {
+      "en": "A spot"
+    },
+    "where-in-the-world.edTagCity": {
+      "en": "City"
+    },
+    "where-in-the-world.edTagCountry": {
+      "en": "Country"
+    },
+    "where-in-the-world.edTagRegion": {
+      "en": "Region"
+    },
+    "where-in-the-world.edTagSpot": {
+      "en": "Spot"
+    },
+    "where-in-the-world.edUnnamedSpot": {
+      "en": "A spot on the map"
+    },
+    "where-in-the-world.edViewHint": {
+      "en": "Players can switch on their phone; the shared screen shows this one."
     },
     "where-in-the-world.flat": {
       "en": "Flat map"
