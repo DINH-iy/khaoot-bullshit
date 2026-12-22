@@ -1,4 +1,5 @@
 import { defaultLook, type RoomSnapshot } from '@party/contracts';
+import { translate } from '../../i18n/texts.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 
@@ -56,4 +57,28 @@ export function sampleRoom({ title, prompt, options, role, moment }: {
     break: { active: false, startedAt: null, votes: 0, needed: 1, voted: false },
     seatRequests: [], nextRoom: null,
   };
+}
+
+/**
+ * The same room during a round of Where in the world? (Look › Map, board LK “Look › Map”): on the shared screen the
+ * reveal held at its second step (the answer lands, the paths fly in), on a phone the map while guessing. Made-up
+ * pins around Queenstown, as on the board.
+ */
+export function sampleMapRoom({ title, role }: { title: string; role: 'display' | 'player' }): RoomSnapshot {
+  const room = sampleRoom({ title, prompt: '', options: ['a', 'b'], role, moment: role === 'display' ? 'results' : 'question' });
+  const base = room.view.stage!;
+  const pins = [{ lat: -44.6, lon: 165.4 }, { lat: -43.2, lon: 170.9 }, { lat: -61.5, lon: -171.5 }, null];
+  const answer = { kind: 'spot' as const, at: { lat: -45.0312, lon: 168.6626 }, name: 'Queenstown, New Zealand' };
+  const long = new Date(Date.now() - 60_000).toISOString();
+  const stage: Stage = { ...base, kind: 'collect', prompt: translate('editor-look', 'mapSamplePrompt'), input: null,
+    // As the server sends it: the settings without the answer, which only comes with the reveal.
+    minigame: { game: 'where-in-the-world', settings: { view: 'globe' }, startsAt: long, goAt: null, relay: null, scoring: { kind: 'halve', distance: 1500, pointsMilli: '1000000' } },
+    ...(role === 'display' ? {
+      status: 'CLOSED' as const, revealed: true, geoReveal: { step: 2 as const, since: long },
+      reveal: { answer: { kind: 'minigame', game: 'where-in-the-world', doorsMilli: null,
+        entries: PLAYERS.map(([playerId], index) => ({ playerId, teamId: null, value: pins[index] ? [2510, 2280, 16120][index]! : null, place: pins[index] ? index + 1 : null, ...(pins[index] ? { pin: pins[index]! } : {}) })),
+        geoAnswer: answer } as never,
+      awards: PLAYERS.map(([playerId], index) => ({ playerId, amountMilli: ['316000', '348000', '1000', '0'][index]! })), teamAwards: [] },
+    } : { status: 'ACTIVE' as const, revealed: false, reveal: null }) };
+  return { ...room, view: { ...room.view, stage } };
 }

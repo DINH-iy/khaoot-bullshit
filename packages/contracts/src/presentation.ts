@@ -94,6 +94,11 @@ export const TIMER_TURNS = ['clockwise', 'counterclockwise'] as const;
 /** The clock's own colours (left out: the look's text, accent and danger colours): its rim and hub, the time left, and the last seconds. */
 export const TimerColorsSchema = z.object({ face: Color.optional(), time: Color.optional(), ending: Color.optional() }).strict();
 /**
+ * The map's own colours (Look › Map, page 47; left out: worked out from the style's colours): the sea, the land, the
+ * borders and the glow around the globe. The answer's gold and the players' colours never change.
+ */
+export const MapColorsSchema = z.object({ sea: Color.optional(), land: Color.optional(), line: Color.optional(), glow: Color.optional() }).strict();
+/**
  * A text type of the look (owner, 15 Dec 2026): headings, body text and small text each with their own font, size (a
  * share of the standard size, in percent), colour and weight, for every slide's texts of that type that do not set their own.
  */
@@ -110,6 +115,8 @@ export const ThemeSchema = z.object({
   // `sliderStyle`: legacy, still read in older games and imports but used by nothing since Cut the Line got its scissors bar (owner, 14 Dec 2026).
   sliderStyle: z.enum(SLIDER_STYLES).optional(), timerStyle: TimerStyleSchema.optional(), timerTurn: z.enum(TIMER_TURNS).optional(),
   timerColors: TimerColorsSchema.optional(), timerShowNumbers: z.boolean().optional(),
+  // The map (Look › Map): own colours, and the glow around the globe and the stars behind it (left out: as the style has them).
+  mapColors: MapColorsSchema.optional(), mapGlow: z.boolean().optional(), mapStars: z.boolean().optional(),
   background: z.enum(['gradient', 'solid', 'dots', 'stripes', 'glow', 'grid']).optional(), tiles: z.enum(['filled', 'outline', 'glass', 'flat']).optional(),
   backgroundMotion: z.enum(['none', 'starlight', 'light-lines']).optional(),
   // A shine and glow on answer tiles and main buttons; off unless chosen.
@@ -126,9 +133,9 @@ export const ThemeSchema = z.object({
 export type Theme = z.infer<typeof ThemeSchema>;
 /** Theme settings kept only so older games still load: not offered in the editor, not in the AI instructions. */
 export const LEGACY_THEME_FIELDS = ['sliderStyle'] as const;
-export type FullTheme = { [K in Exclude<keyof Theme, 'preset' | 'colors' | 'timerShowNumbers' | typeof LEGACY_THEME_FIELDS[number]>]-?: NonNullable<Theme[K]> } & { colors: z.infer<typeof FullColorsSchema> } & Pick<Theme, 'timerShowNumbers'>;
+export type FullTheme = { [K in Exclude<keyof Theme, 'preset' | 'colors' | 'timerShowNumbers' | 'mapGlow' | 'mapStars' | typeof LEGACY_THEME_FIELDS[number]>]-?: NonNullable<Theme[K]> } & { colors: z.infer<typeof FullColorsSchema> } & Pick<Theme, 'timerShowNumbers' | 'mapGlow' | 'mapStars'>;
 // Defaults shared by the built-in styles. The timer is the ring, in the style's own accent (owner, 11 Dec 2026).
-const PRESET_DEFAULTS = { textTypes: {} as z.infer<typeof TextTypesSchema>, markers: 'letters' as const, customMarks: [] as string[], markerShape: 'circle' as const, markerPlace: 'start' as const, routeMarkers: 'arrows' as const, backgroundMotion: 'none' as const, timerStyle: 'ring' as const, timerTurn: 'clockwise' as const, timerColors: {} as z.infer<typeof TimerColorsSchema> };
+const PRESET_DEFAULTS = { textTypes: {} as z.infer<typeof TextTypesSchema>, markers: 'letters' as const, customMarks: [] as string[], markerShape: 'circle' as const, markerPlace: 'start' as const, routeMarkers: 'arrows' as const, backgroundMotion: 'none' as const, timerStyle: 'ring' as const, timerTurn: 'clockwise' as const, timerColors: {} as z.infer<typeof TimerColorsSchema>, mapColors: {} as z.infer<typeof MapColorsSchema> };
 const SPACE: FullTheme = { ...PRESET_DEFAULTS, font: 'system', headingFont: 'condensed', radius: 14, textScale: 1, background: 'glow', backgroundMotion: 'starlight', tiles: 'glass', uppercaseHeadings: true, gradients: false,
     colors: { background: '#0a1024', background2: '#21113e', surface: '#18213c', text: '#f5f4ff', muted: '#bec9e8', accent: '#a3e6ff', accentText: '#081827', success: '#97f0ba', danger: '#ffa8bd',
       answers: ['#8c275c', '#23508e', '#795324', '#206754', '#584097', '#8c422e'], answerText: '#ffffff' } };
@@ -205,13 +212,15 @@ export function resolveTheme(...layers: (Theme | undefined)[]): FullTheme {
   for (const layer of layers) {
     if (!layer) continue;
     const base = layer.preset && THEME_PRESETS[layer.preset] ? THEME_PRESETS[layer.preset]!.theme : result;
-    const { preset: _preset, colors, font: nextFont, headingFont: nextHeadingFont, timerColors, textTypes, ...rest } = layer;
+    const { preset: _preset, colors, font: nextFont, headingFont: nextHeadingFont, timerColors, mapColors, textTypes, ...rest } = layer;
     font = nextFont ?? font;
     headingFont = nextHeadingFont ?? headingFont;
     result = { ...base, ...Object.fromEntries(Object.entries(rest).filter(([, value]) => value !== undefined)),
       font: font ?? base.font, headingFont: headingFont ?? base.headingFont, colors: { ...base.colors, ...(colors ?? {}) },
       // A scene can change one clock colour and keep the game's others.
       timerColors: { ...base.timerColors, ...(timerColors ?? {}) },
+      // The same for the map's colours (a preset from before Look › Map has none).
+      mapColors: { ...(base.mapColors ?? {}), ...(mapColors ?? {}) },
       // A scene can change one text type and keep the game's others.
       textTypes: { ...base.textTypes, ...(textTypes ?? {}) } } as FullTheme;
   }
@@ -302,6 +311,7 @@ export function resolveAnimation(choice: AnimationChoice | undefined, moment: Mo
 // ---------- everything together ----------
 const TextsSchema = z.record(z.string(), z.string().max(400)).refine(texts => Object.keys(texts).every(key => key in TEXT_DEFAULTS), 'Unknown text');
 export const GAME_LANGUAGES = ['en', 'nl', 'de', 'ro'] as const;
+export type GameLanguage = typeof GAME_LANGUAGES[number];
 export const TranslatedTextsSchema = z.partialRecord(z.enum(GAME_LANGUAGES), TextsSchema);
 export type TranslatedTexts = z.infer<typeof TranslatedTextsSchema>;
 const AnimationsSchema = z.record(z.string(), AnimationChoiceSchema).refine(animations => Object.keys(animations).every(key => key in MOMENTS), 'Unknown moment');

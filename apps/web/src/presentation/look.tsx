@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, type CSSProperties, type RefObject } from 'react';
+import { mapColourVars, mapColours } from './map-colours.js';
 import { currentLanguage, useLanguage, type Language } from '../i18n/language.js';
 import { asGameLanguage, type GameLanguage } from '../i18n/game-language.js';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
@@ -47,6 +48,8 @@ export function themeStyle(theme: ReturnType<typeof resolveTheme>): CSSPropertie
   vars['--r-clock-face'] = theme.timerColors.face ?? clock.face;
   vars['--r-clock-time'] = theme.timerColors.time ?? clock.time;
   vars['--r-clock-ending'] = theme.timerColors.ending ?? clock.ending;
+  // The map's colours (page 47): from the style, or Look › Map's own.
+  Object.assign(vars, mapColourVars(mapColours(theme)));
   colors.answers.forEach((color, index) => { vars[`--a${index + 1}`] = color; });
   for (let index = colors.answers.length; index < 8; index++) vars[`--a${index + 1}`] = colors.answers[index % colors.answers.length]!;
   return vars as CSSProperties;

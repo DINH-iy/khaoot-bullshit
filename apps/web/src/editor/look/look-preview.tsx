@@ -5,7 +5,7 @@ import { play, useLook } from '../../presentation/look.js';
 import type { Definition, Stage } from '../model.js';
 import type { Scope } from './layer.js';
 import { answerFit } from '../../room/answer-fit.js';
-import { LookMoment } from './look-moments.js';
+import { LookMapMoment, LookMoment } from './look-moments.js';
 import { translate, type TextKeyOf } from '../../i18n/texts.js';
 const tx = (key: TextKeyOf<'editor-look'>, values?: Record<string, string | number>) => translate('editor-look', key, values);
 import { Mark } from '../../presentation/mark-icons.js';
@@ -34,7 +34,8 @@ function sampleStage(definition: Definition, scope: Scope): { prompt: string; op
 const VIEW_ONLY_CANVAS = { readOnly: true, edit: () => {}, selectText: () => {}, selectedText: undefined, selectedImage: undefined, selectImage: () => {}, selectedAnswer: undefined, selectAnswer: () => {}, selectedMedia: false, selectMedia: () => {}, editMedia: () => {} };
 
 /** The shared screen and a phone, drawn with the real room styles and the chosen look. */
-export function LookPreview({ definition, scope, style, className, shownScene, ownLook, scenePicker, sceneLabel, markKind = null }: { definition: Definition;
+export function LookPreview({ definition, scope, style, className, shownScene, ownLook, scenePicker, sceneLabel, markKind = null, map = false }: { definition: Definition;
+  /** Look › Map is open: the scene moment shows a round of Where in the world? in this look (board LK). */ map?: boolean;
   /** Fonts: the kind of text whose card is open; the stage outlines that text, with a label (board LookDesktopFonts). */ markKind?: TextType | null; scope: Scope; style: CSSProperties; className: string; shownScene?: { nodeKey: string; stageIndex: number } | undefined; scenePicker?: ReactNode; sceneLabel?: (nodeKey: string, stageIndex: number) => string;
   ownLook?: { edit: (nodeKey: string, stageIndex: number) => void; follow: (nodeKey: string, stageIndex: number) => void } | undefined }) {
   // “This scene” first: the scene being styled (or the one selected in the editor, or the first), as it really looks.
@@ -69,7 +70,8 @@ export function LookPreview({ definition, scope, style, className, shownScene, o
     </div>}
     <div ref={stageRef} className="look-stage" data-mark-kind={markKind ?? undefined}>
     {markKind && <KindLabel stage={stageRef} kind={markKind} key={`${markKind}:${device}:${shown}`} />}
-    {shown === 'scene' || (shown === 'question' && questionScene) ? <div ref={tvRef} className="look-scene">{shownNode ? <ScenePreview key={`${shownNode.node.key}:${shownNode.index}:${device}:${shown}`} definition={definition} node={shownNode.node} index={shownNode.index} device={device === 'tv' ? 'sharedScreen' : 'phone'}
+    {map && shown === 'scene' ? <div ref={tvRef} className="look-devices"><LookMapMoment device={device} title={definition.title} className={className} style={style} /></div>
+    : shown === 'scene' || (shown === 'question' && questionScene) ? <div ref={tvRef} className="look-scene">{shownNode ? <ScenePreview key={`${shownNode.node.key}:${shownNode.index}:${device}:${shown}`} definition={definition} node={shownNode.node} index={shownNode.index} device={device === 'tv' ? 'sharedScreen' : 'phone'}
       canvas={device === 'tv' ? VIEW_ONLY_CANVAS : undefined} /> : <p className="hint">{tx('sceneFallback')}</p>}</div>
     : shown !== 'join' && shown !== 'question' ? <div ref={device === 'tv' ? tvRef : phoneRef} className="look-devices">
       <LookMoment device={device} moment={shown} title={definition.title} prompt={sample.prompt} options={sample.options} className={className} style={style} /></div>

@@ -1,10 +1,10 @@
-import { GeoOutlineSchema, outlineContains, type GeoPlace, type GeoPlaceHit, type GeoPlaceKind, type GeoPoint } from '@party/contracts';
+import { GeoOutlineSchema, type GeoPlace, type GeoPlaceHit, type GeoPlaceKind } from '@party/contracts';
 import type { PrismaClient } from '../generated/prisma/client.js';
 
 /**
  * Where in the world?'s places: countries, regions, cities and districts in our own database (imported from Overture
- * Maps divisions by `npm run geo:import`). The editor searches them as you type; phones ask which country a pin is in.
- * Nothing here calls an outside service (the public Nominatim server forbids search-as-you-type).
+ * Maps divisions by `npm run geo:import`). The editor searches them as you type. (The country under a phone's pin
+ * comes from the app's own shapes, on the phone.) Nothing here calls an outside service (the public Nominatim server forbids search-as-you-type).
  */
 
 /** A name as the search compares it: lower case, without accents or punctuation, single spaces. */
@@ -30,19 +30,4 @@ export async function findPlace(client: PrismaClient, id: string): Promise<GeoPl
   const row = await client.geoPlace.findUnique({ where: { id }, select: { ...HIT, outline: true } });
   if (!row) return null;
   return { ...hit(row), outline: GeoOutlineSchema.safeParse(row.outline).data ?? null };
-}
-
-/** The country a point is in (its box first, then its outline), or null at sea. */
-export async function countryAt(client: PrismaClient, point: GeoPoint): Promise<string | null> {
-  const rows = await client.geoPlace.findMany({
-    where: { kind: 'country', south: { lte: point.lat }, north: { gte: point.lat },
-      // A box across the date line has west > east.
-      OR: [{ west: { lte: point.lon }, east: { gte: point.lon } }, { west: { gt: client.geoPlace.fields.east }, OR: [{ west: { lte: point.lon } }, { east: { gte: point.lon } }] }] },
-    orderBy: { areaKm2: 'asc' }, take: 12, select: { name: true, outline: true },
-  });
-  for (const row of rows) {
-    const outline = GeoOutlineSchema.safeParse(row.outline).data;
-    if (outline && outlineContains(outline, point)) return row.name;
-  }
-  return null;
 }

@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import './geo.css';
 import { MinigameValueSchema, type GeoPoint, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { Icon } from '../../presentation/icons.js';
 import type { Result } from '../shared/countdown.js';
-import { GameMap, WORLD_ZOOM, type MapApi } from './map/game-map.js';
+import { GameMap, WORLD_ZOOM, type MapApi, type MapDetail } from '../../maps/game-map.js';
+import { useLanguage } from '../../i18n/language.js';
+import { asGameLanguage } from '../../i18n/game-language.js';
 import { clueLine, playerPin } from './people.js';
 import { countryAt } from './place-lookup.js';
 
@@ -26,6 +29,10 @@ export function GeoPhone({ state, stage, disabled, canPlay, onResult }: { state:
   const [zoom, setZoom] = useState<number>(WORLD_ZOOM.phone);
   const [country, setCountry] = useState<string | null>(null);
   const api = useRef<MapApi | null>(null);
+  const language = asGameLanguage(useLanguage()) ?? 'en';
+  // The detail did not come (or this phone has the simple map): say so once, the pin works the same (board WD “The map is slow”).
+  const [detail, setDetail] = useState<MapDetail>('idle');
+  const m = useTexts('maps');
   const me = playerPin(state, state.selfPlayerId);
   const open = canPlay && stage.status === 'ACTIVE' && !disabled;
 
@@ -33,9 +40,9 @@ export function GeoPhone({ state, stage, disabled, canPlay, onResult }: { state:
   // The country under the pin (a setting, on by default), from our own server; the sea when there is none.
   useEffect(() => {
     if (!pin || settings.showCountry === false) { setCountry(null); return; }
-    let current = true; const timer = setTimeout(() => void countryAt(pin).then(name => { if (current) setCountry(name); }), 180);
+    let current = true; const timer = setTimeout(() => void countryAt(pin, language).then(name => { if (current) setCountry(name); }), 180);
     return () => { current = false; clearTimeout(timer); };
-  }, [pin?.lat, pin?.lon, settings.showCountry]);
+  }, [pin?.lat, pin?.lon, settings.showCountry, language]);
 
   const zoomedOut = zoom < 3.2;
   const hint = locked ? null : pin ? g('hintFine') : view === 'flat' ? g('hintDrag') : zoomedOut ? g('hintSpin') : g('hintTap');
@@ -48,9 +55,10 @@ export function GeoPhone({ state, stage, disabled, canPlay, onResult }: { state:
       initial={{ center: { lat: 22, lon: 10 }, zoom: WORLD_ZOOM.phone }} interactive={!locked}
       pins={pin ? [{ id: 'own', at: pin, color: me.color, label: me.label, own: !locked }] : []} dragPin={open && !locked ? 'own' : null}
       onTap={at => { if (open && !locked) setPin(at); }} onPinMove={at => setPin(at)}
-      onReady={ready => { api.current = ready; ready.map.on('zoom', () => setZoom(ready.map.getZoom())); }}>
+      onReady={ready => { api.current = ready; ready.onZoom(setZoom); }} onDetail={setDetail}>
       <GeoClue stage={stage} />
-      {hint && <p className="geo-hint" role="status"><Icon name="hand" />{hint}</p>}
+      {(detail === 'slow' || detail === 'none') && !locked ? <p className="geo-notice" role="status"><Icon name="map" /><span className="geo-notice-text"><strong>{m('simpleTitle')}</strong><span>{m('simpleText')}</span></span></p>
+        : hint && <p className="geo-hint" role="status"><Icon name="hand" />{hint}</p>}
       {!locked && <div className="geo-switch" role="group" aria-label={g('globe')}>
         <button type="button" className="geo-switch-option" aria-pressed={view === 'globe'} aria-label={g('globe')} title={g('globe')} onClick={() => setView('globe')}><Icon name="globe" /></button>
         <button type="button" className="geo-switch-option" aria-pressed={view === 'flat'} aria-label={g('flat')} title={g('flat')} onClick={() => setView('flat')}><Icon name="map" /></button>

@@ -13365,6 +13365,12 @@
       "de": "The phone menu is the same in every scene.",
       "ro": "The phone menu is the same in every scene."
     },
+    "editor-look-nav.map": {
+      "en": "Map",
+      "nl": "Kaart",
+      "de": "Karte",
+      "ro": "Hartă"
+    },
     "editor-look-nav.marks": {
       "en": "Answer marks",
       "nl": "Answer marks",
@@ -14719,6 +14725,132 @@
       "nl": "Er verschijnt een stemformulier",
       "de": "Ein Stimmzettel erscheint",
       "ro": "Apare un buletin de vot"
+    },
+    "editor-look.mapBorders": {
+      "en": "Borders",
+      "nl": "Grenzen",
+      "de": "Grenzen",
+      "ro": "Granițe"
+    },
+    "editor-look.mapFollow": {
+      "en": "Follow the style",
+      "nl": "Volg de stijl",
+      "de": "Dem Stil folgen",
+      "ro": "Urmează stilul"
+    },
+    "editor-look.mapFollowNow": {
+      "en": "Now: {style}",
+      "nl": "Nu: {style}",
+      "de": "Jetzt: {style}",
+      "ro": "Acum: {style}"
+    },
+    "editor-look.mapFromGlow": {
+      "en": "from Accent",
+      "nl": "uit Accent",
+      "de": "aus Akzent",
+      "ro": "din Accent"
+    },
+    "editor-look.mapFromLand": {
+      "en": "from Surface + Accent",
+      "nl": "uit Vlak + Accent",
+      "de": "aus Fläche + Akzent",
+      "ro": "din Suprafață + Accent"
+    },
+    "editor-look.mapFromLine": {
+      "en": "from Text",
+      "nl": "uit Tekst",
+      "de": "aus Text",
+      "ro": "din Text"
+    },
+    "editor-look.mapFromSea": {
+      "en": "from Background",
+      "nl": "uit Achtergrond",
+      "de": "aus Hintergrund",
+      "ro": "din Fundal"
+    },
+    "editor-look.mapGlow": {
+      "en": "Glow",
+      "nl": "Gloed",
+      "de": "Leuchten",
+      "ro": "Strălucire"
+    },
+    "editor-look.mapGlowHint": {
+      "en": "In the style's accent colour.",
+      "nl": "In de accentkleur van de stijl.",
+      "de": "In der Akzentfarbe des Stils.",
+      "ro": "În culoarea de accent a stilului."
+    },
+    "editor-look.mapGlowSwitch": {
+      "en": "Glow around the globe",
+      "nl": "Gloed rond de wereldbol",
+      "de": "Leuchten um den Globus",
+      "ro": "Strălucire în jurul globului"
+    },
+    "editor-look.mapLand": {
+      "en": "Land",
+      "nl": "Land",
+      "de": "Land",
+      "ro": "Uscat"
+    },
+    "editor-look.mapNote": {
+      "en": "The players' pins and the gold answer keep their colour in every style, so nobody has to look twice.",
+      "nl": "De spelden van de spelers en het gouden antwoord houden in elke stijl hun kleur, zodat niemand twee keer hoeft te kijken.",
+      "de": "Die Stecknadeln der Spieler und die goldene Antwort behalten in jedem Stil ihre Farbe, damit niemand zweimal hinsehen muss.",
+      "ro": "Pinii jucătorilor și răspunsul auriu își păstrează culoarea în orice stil, ca nimeni să nu fie nevoit să se uite de două ori."
+    },
+    "editor-look.mapOwn": {
+      "en": "Your own",
+      "nl": "Je eigen",
+      "de": "Eigene",
+      "ro": "Ale tale"
+    },
+    "editor-look.mapOwnHint": {
+      "en": "Pick each colour",
+      "nl": "Kies elke kleur",
+      "de": "Jede Farbe wählen",
+      "ro": "Alege fiecare culoare"
+    },
+    "editor-look.mapSamplePrompt": {
+      "en": "Where is Queenstown?",
+      "nl": "Waar ligt Queenstown?",
+      "de": "Wo liegt Queenstown?",
+      "ro": "Unde se află Queenstown?"
+    },
+    "editor-look.mapSea": {
+      "en": "Sea",
+      "nl": "Zee",
+      "de": "Meer",
+      "ro": "Mare"
+    },
+    "editor-look.mapStars": {
+      "en": "Stars",
+      "nl": "Sterren",
+      "de": "Sterne",
+      "ro": "Stele"
+    },
+    "editor-look.mapStarsHint": {
+      "en": "Only on dark styles.",
+      "nl": "Alleen bij donkere stijlen.",
+      "de": "Nur bei dunklen Stilen.",
+      "ro": "Doar la stilurile întunecate."
+    },
+    "editor-look.mapSummaryFollow": {
+      "en": "Follows the style",
+      "nl": "Volgt de stijl",
+      "de": "Folgt dem Stil",
+      "ro": "Urmează stilul"
+    },
+    "editor-look.mapSummaryOwn": {
+      "en": "Your own colours",
+      "nl": "Je eigen kleuren",
+      "de": "Eigene Farben",
+      "ro": "Culorile tale"
+    },
+    "editor-look.mapTitle": {
+      "en": "Map",
+      "nl": "Kaart",
+      "de": "Karte",
+      "ro": "Hartă"
     },
     "editor-look.markNone": {
       "en": "None",
@@ -28342,6 +28474,24 @@
     },
     "majority.rule": {
       "en": "Pick what most people pick. A tie: nobody wins."
+    },
+    "maps.failed": {
+      "en": "The map could not load.",
+      "nl": "De kaart kon niet laden.",
+      "de": "Die Karte konnte nicht geladen werden.",
+      "ro": "Harta nu s-a putut încărca."
+    },
+    "maps.simpleText": {
+      "en": "Your pin works just the same.",
+      "nl": "Je speld werkt precies hetzelfde.",
+      "de": "Deine Stecknadel zählt genauso.",
+      "ro": "Pinul tău contează la fel."
+    },
+    "maps.simpleTitle": {
+      "en": "Simple map for now",
+      "nl": "Voorlopig een eenvoudige kaart",
+      "de": "Vorerst eine einfache Karte",
+      "ro": "Deocamdată o hartă simplă"
     },
     "media-control.controls": {
       "en": "On the shared screen",

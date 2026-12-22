@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
+import './geo.css';
 import { measurePin, type GeoAnswer, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { ordinal } from '../../i18n/ordinal.js';
-import { GameMap, type MapApi } from './map/game-map.js';
+import { GameMap, type MapApi } from '../../maps/game-map.js';
 import { geoKm, geoPoints, playerPin } from './people.js';
 import { GeoClue } from './phone.js';
 

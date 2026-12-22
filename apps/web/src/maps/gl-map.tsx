@@ -1,0 +1,295 @@
+import { useEffect, useRef, useState } from 'react';
+import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
+import { flightPath, geoCircle, type GeoPoint } from '@party/contracts';
+import { loadMapConfig, loadMapLibrary, type MapLibre } from './load-map.js';
+import { splitAtDateLine } from './date-line.js';
+import { DETAIL_LAYERS, DETAIL_ZOOM, mapStyle, paintFor } from './map-style.js';
+import { groupPins, groupSize, type PinGroup } from './clusters.js';
+import { FLAG_HTML, lngLat, pointOf, reducedMotion, WORLD_ZOOM, type MapApi, type MapDetail, type MapPin, type MapTag, type RendererProps } from './types.js';
+
+/**
+ * The detailed map: MapLibre GL JS with the globe projection (a ball far out that becomes a street map as you zoom
+ * in) or a flat map (mercator). Our own land and borders are drawn by MapLibre from the start; OpenStreetMap's detail
+ * joins when it loads (map-style.ts). Pins, the flag, flight paths, the gold area, the rings and the group circles sit
+ * on top. If WebGL or the library fails, the wrapper switches to the simple map.
+ */
+type Ready = { map: MapLibreMap; lib: MapLibre };
+const EMPTY = { type: 'FeatureCollection', features: [] } as const;
+/** Detail asked for this long without a tile: the phone says “Simple map for now” (page 48). */
+const SLOW_MS = 5000;
+
+export function GlMap(props: RendererProps) {
+  const { view, pins = [], flag = null, area = null, rings = null, paths = [], tags = [], interactive = true, colours } = props;
+  const host = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState<Ready | null>(null);
+  const latest = useRef(props); latest.current = props;
+
+  useEffect(() => {
+    let stopped = false; let created: MapLibreMap | null = null;
+    let detail: MapDetail = 'idle'; let slow: ReturnType<typeof setTimeout> | undefined; let errors = 0;
+    const setDetail = (next: MapDetail) => { if (detail === next) return; detail = next; latest.current.onDetail?.(next); credit(); };
+    const credit = () => { if (created) latest.current.onCredit(detail === 'shown' && created.getZoom() >= 5); };
+    void Promise.all([loadMapLibrary(), loadMapConfig()]).then(([lib, config]) => {
+      if (stopped || !host.current) return;
+      const start = latest.current.initial ?? { center: { lat: 22, lon: 10 }, zoom: WORLD_ZOOM.phone };
+      try {
+        created = new lib.Map({ container: host.current, style: mapStyle({ config, colours: latest.current.colours, language: latest.current.language, shapes: latest.current.shapes.hi, globe: latest.current.view === 'globe' }),
+          center: lngLat(start.center), zoom: start.zoom, bearing: start.bearing ?? 0, attributionControl: false, interactive: latest.current.interactive !== false,
+          dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false, maxPitch: 0, minZoom: 0, maxZoom: 18, fadeDuration: 150 });
+      } catch { latest.current.onFallback(); return; } // no WebGL after all
+      const map = created;
+      map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
+      map.on('load', () => { if (stopped) return; addLayers(map); setReady({ map, lib }); });
+      map.on('webglcontextlost', () => { if (!stopped) latest.current.onFallback(); });
+      // The detail: asked for once the map is close enough; shown when its first tile comes; given up if tiles keep failing.
+      const want = () => {
+        if (!config || detail === 'none' || detail === 'shown' || map.getZoom() < DETAIL_ZOOM - 0.5) return;
+        if (detail === 'idle') { setDetail('loading'); slow = setTimeout(() => { if (detail === 'loading') setDetail('slow'); }, SLOW_MS); }
+      };
+      map.on('sourcedata', event => {
+        if (event.sourceId !== 'osm' || !event.tile || detail === 'none' || detail === 'shown') return;
+        clearTimeout(slow); setDetail('shown'); map.setLayoutProperty('detail-land', 'visibility', 'visible');
+      });
+      map.on('error', event => {
+        const source = (event as { sourceId?: string }).sourceId;
+        if (source !== 'osm') { if (import.meta.env.DEV) console.warn('map:', event.error); return; }
+        // A few missing tiles are no reason to stop; many mean the detail is not there: back to our own land and sea.
+        if (++errors < 4) return;
+        clearTimeout(slow); setDetail('none');
+        for (const layer of DETAIL_LAYERS) if (map.getLayer(layer)) map.setLayoutProperty(layer, 'visibility', 'none');
+      });
+      map.on('click', event => { const { lng, lat } = event.lngLat; if (Number.isFinite(lng) && Number.isFinite(lat)) latest.current.onTap?.(pointOf(lng, lat)); });
+      // Pins and the flag grow with the zoom, smoothly: one variable the CSS sizes them from.
+      const grow = () => { host.current?.parentElement?.style.setProperty('--geo-grow', String(Math.max(0, Math.min(1, (map.getZoom() - 1.2) / 4)))); };
+      const globe = () => latest.current.onGlobe(latest.current.view === 'globe' && map.getZoom() < 7 ? globeOnScreen(map) : null);
+      map.on('move', () => { grow(); globe(); credit(); want(); });
+      map.on('resize', globe);
+      grow(); globe(); want();
+    }).catch(() => { if (!stopped) latest.current.onFallback(); });
+    return () => { stopped = true; clearTimeout(slow); created?.remove(); };
+  }, []);
+
+  // The Globe / Flat map switch: one setting, the pins stay put. On the globe the sea behind the map shows (a soft gradient).
+  useEffect(() => {
+    if (!ready) return;
+    ready.map.setProjection({ type: view === 'globe' ? 'globe' : 'mercator' });
+    ready.map.setPaintProperty('sea', 'background-opacity', view === 'globe' ? 0 : 1);
+    latest.current.onGlobe(view === 'globe' && ready.map.getZoom() < 7 ? globeOnScreen(ready.map) : null);
+  }, [ready, view]);
+  // The style's colours, changed in place (Look › Map, another style, a scene with its own look).
+  const colourKey = JSON.stringify(colours);
+  useEffect(() => {
+    if (!ready) return;
+    for (const [layer, paint] of Object.entries(paintFor(colours))) if (ready.map.getLayer(layer)) for (const [property, value] of Object.entries(paint)) ready.map.setPaintProperty(layer, property as never, value as never);
+    for (const layer of ['rings-fill', 'rings-line', 'area-glow', 'area-fill', 'area-line']) ready.map.setPaintProperty(layer, layer.endsWith('fill') ? 'fill-color' : 'line-color', colours.hit);
+  }, [ready, colourKey]);
+  // Not interactive (locked in, the shared screen): the map moves only when the game moves it.
+  useEffect(() => {
+    if (!ready) return;
+    for (const handler of [ready.map.dragPan, ready.map.scrollZoom, ready.map.touchZoomRotate, ready.map.doubleClickZoom]) handler[interactive ? 'enable' : 'disable']();
+  }, [ready, interactive]);
+  useEffect(() => {
+    if (!ready) return;
+    const { map, lib } = ready;
+    const api: MapApi = {
+      zoomBy: delta => map.easeTo({ zoom: map.getZoom() + delta, duration: reducedMotion() ? 0 : 380 }),
+      home: (ms = 900) => map.flyTo({ center: map.getCenter(), zoom: map.getContainer().clientWidth > 700 ? WORLD_ZOOM.screen : WORLD_ZOOM.phone, duration: reducedMotion() ? 0 : ms }),
+      flyTo: (camera, ms = 1200) => map.flyTo({ center: lngLat(camera.center), zoom: camera.zoom, bearing: camera.bearing ?? 0, duration: reducedMotion() ? 0 : ms }),
+      jumpTo: camera => map.jumpTo({ center: lngLat(camera.center), zoom: camera.zoom, bearing: camera.bearing ?? 0 }),
+      camera: () => { const center = map.getCenter(); return { center: pointOf(center.lng, center.lat), zoom: map.getZoom() }; },
+      cameraFor: (points, padding, maxZoom = 12) => {
+        if (!points.length) return null;
+        const bounds = new lib.LngLatBounds();
+        for (const point of points) bounds.extend(lngLat(point));
+        const found = map.cameraForBounds(bounds, { padding, maxZoom });
+        if (!found?.center) return null;
+        const center = lib.LngLat.convert(found.center);
+        return { center: pointOf(center.lng, center.lat), zoom: found.zoom ?? maxZoom };
+      },
+      size: () => ({ width: map.getContainer().clientWidth, height: map.getContainer().clientHeight }),
+      onZoom: listener => { const handler = () => listener(map.getZoom()); map.on('zoom', handler); return () => { map.off('zoom', handler); }; },
+    };
+    latest.current.onReady?.(api);
+  }, [ready]);
+
+  const groups = useGroups(ready, pins, props.cluster, (props.pinSize ?? [28, 40])[0] * 0.9);
+  const grouped = new Set(groups.filter(group => group.ids.length > 1).flatMap(group => group.ids));
+  const pinMove = usePins(ready, pins.filter(pin => !grouped.has(pin.id)), props.dragPin ?? null);
+  pinMove.current = props.onPinMove ?? null;
+  useGroupMarkers(ready, groups.filter(group => group.ids.length > 1), pins, (props.pinSize ?? [28, 40])[1] >= 40 && !pins.some(pin => pin.own));
+  const flagMove = useFlag(ready, flag, Boolean(props.onFlagMove));
+  flagMove.current = props.onFlagMove ?? null;
+  useTags(ready, tags);
+  useEffect(() => { if (ready) source(ready.map, 'area').setData(area ? { type: 'Feature', properties: {}, geometry: area } : EMPTY); }, [ready, area]);
+  useEffect(() => {
+    if (!ready) return;
+    const circles = rings ? [300, 1000].map(km => splitAtDateLine(geoCircle(rings.center, km))) : [];
+    const properties = { opacity: rings?.opacity ?? 0 };
+    source(ready.map, 'rings').setData({ type: 'FeatureCollection', features: circles.map(circle => ({ type: 'Feature', properties, geometry: { type: 'MultiPolygon', coordinates: circle.polygons } })) });
+    source(ready.map, 'ring-lines').setData({ type: 'FeatureCollection', features: circles.map(circle => ({ type: 'Feature', properties, geometry: { type: 'MultiLineString', coordinates: circle.lines } })) });
+  }, [ready, rings?.center.lat, rings?.center.lon, rings?.opacity]);
+  const pathKey = paths.map(path => `${path.id}:${path.progress.toFixed(3)}:${path.opacity.toFixed(2)}:${path.to.lat},${path.to.lon}`).join('|');
+  useEffect(() => {
+    if (!ready) return;
+    const lines = paths.filter(path => path.progress > 0).map(path => ({ path, coordinates: flightPath(path.from, path.to, path.progress) }));
+    source(ready.map, 'paths').setData({ type: 'FeatureCollection', features: lines.map(({ path, coordinates }) => ({ type: 'Feature', properties: { color: path.color, opacity: path.opacity }, geometry: { type: 'LineString', coordinates } })) });
+    // The growing tip of each path, until it lands.
+    source(ready.map, 'path-heads').setData({ type: 'FeatureCollection', features: lines.filter(({ path }) => path.progress < 1).map(({ path, coordinates }) => ({ type: 'Feature', properties: { color: path.color }, geometry: { type: 'Point', coordinates: coordinates.at(-1)! } })) });
+  }, [ready, pathKey]);
+
+  return <div ref={host} className="geo-map-canvas" role="application" aria-label={props.label} />;
+}
+
+const source = (map: MapLibreMap, id: string) => map.getSource(id) as GeoJSONSource;
+
+/** Where the globe's edge is on screen: the farthest a point near the horizon projects from the centre. */
+function globeOnScreen(map: MapLibreMap): { x: number; y: number; r: number } {
+  const center = map.getCenter(); const middle = map.project(center); let r = 0;
+  const lat = center.lat * Math.PI / 180; const lon = center.lng * Math.PI / 180;
+  for (let degrees = 70; degrees <= 96; degrees += 2) {
+    const d = degrees * Math.PI / 180; // due east of the centre, `degrees` along the great circle
+    const lat2 = Math.asin(Math.sin(lat) * Math.cos(d)); const lon2 = lon + Math.atan2(Math.sin(d) * Math.cos(lat), Math.cos(d) - Math.sin(lat) * Math.sin(lat2));
+    const point = map.project([lon2 * 180 / Math.PI, lat2 * 180 / Math.PI]);
+    if (Number.isFinite(point.x)) r = Math.max(r, Math.hypot(point.x - middle.x, point.y - middle.y));
+  }
+  return { x: middle.x, y: middle.y, r };
+}
+
+function addLayers(map: MapLibreMap) {
+  for (const id of ['area', 'rings', 'ring-lines', 'paths', 'path-heads']) map.addSource(id, { type: 'geojson', data: EMPTY });
+  const gold = '#FFC53D';
+  map.addLayer({ id: 'rings-fill', type: 'fill', source: 'rings', paint: { 'fill-color': gold, 'fill-opacity': ['*', 0.05, ['get', 'opacity']] } });
+  map.addLayer({ id: 'rings-line', type: 'line', source: 'ring-lines', paint: { 'line-color': gold, 'line-width': 1.5, 'line-dasharray': [3, 3], 'line-opacity': ['*', 0.6, ['get', 'opacity']] } });
+  map.addLayer({ id: 'area-glow', type: 'line', source: 'area', paint: { 'line-color': gold, 'line-width': 12, 'line-opacity': 0.22, 'line-blur': 4 } });
+  map.addLayer({ id: 'area-fill', type: 'fill', source: 'area', paint: { 'fill-color': gold, 'fill-opacity': 0.24 } });
+  map.addLayer({ id: 'area-line', type: 'line', source: 'area', paint: { 'line-color': gold, 'line-width': 2.5 }, layout: { 'line-join': 'round' } });
+  map.addLayer({ id: 'paths-glow', type: 'line', source: 'paths', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': 9, 'line-opacity': ['*', 0.22, ['get', 'opacity']] } });
+  map.addLayer({ id: 'paths-line', type: 'line', source: 'paths', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': 3, 'line-opacity': ['get', 'opacity'] } });
+  map.addLayer({ id: 'path-heads', type: 'circle', source: 'path-heads', paint: { 'circle-color': ['get', 'color'], 'circle-radius': 4.5 } });
+}
+
+/** The pins as groups on screen, worked out again whenever the map moves (one frame at a time). */
+function useGroups(ready: Ready | null, pins: MapPin[], cluster: RendererProps['cluster'], touch: number): PinGroup[] {
+  const [groups, setGroups] = useState<PinGroup[]>([]);
+  const key = cluster ? pins.map(pin => `${pin.id}:${pin.at.lat.toFixed(4)},${pin.at.lon.toFixed(4)}`).join('|') + `|${cluster.open ?? ''}` : '';
+  useEffect(() => {
+    if (!ready || !cluster) { setGroups([]); return; }
+    let frame = 0;
+    const update = () => { frame = 0;
+      const screen = pins.map(pin => { const point = ready.map.project(lngLat(pin.at)); return { id: pin.id, x: point.x, y: point.y }; });
+      const next = groupPins(screen, touch, cluster.open ?? null);
+      setGroups(previous => sameGroups(previous, next) ? previous : next); };
+    const later = () => { frame ||= requestAnimationFrame(update); };
+    update(); ready.map.on('move', later);
+    return () => { ready.map.off('move', later); cancelAnimationFrame(frame); };
+  }, [ready, key, touch]);
+  return groups;
+}
+const sameGroups = (a: PinGroup[], b: PinGroup[]) => a.length === b.length && a.every((group, index) => group.ids.join() === b[index]!.ids.join());
+
+/** One HTML marker per pin (a teardrop with the player's initial), moved and restyled in place, never recreated. */
+function usePins(ready: Ready | null, pins: MapPin[], dragPin: string | null) {
+  const markers = useRef(new Map<string, Marker>());
+  const latestMove = useRef<((at: GeoPoint) => void) | null>(null);
+  useEffect(() => {
+    if (!ready) return;
+    const seen = new Set<string>();
+    for (const pin of pins) {
+      seen.add(pin.id);
+      let marker = markers.current.get(pin.id);
+      if (!marker) {
+        const element = document.createElement('div'); element.className = 'geo-pin-anchor';
+        element.innerHTML = '<span class="geo-pin"><span class="geo-pin-body"><span class="geo-pin-label"></span></span></span>';
+        const made = new ready.lib.Marker({ element, anchor: 'bottom', opacityWhenCovered: '0' }).setLngLat(lngLat(pin.at)).addTo(ready.map);
+        made.on('drag', () => { const { lng, lat } = made.getLngLat(); latestMove.current?.(pointOf(lng, lat)); });
+        markers.current.set(pin.id, made); marker = made;
+      }
+      const shape = marker.getElement().firstElementChild as HTMLElement;
+      if (!marker.isDraggable() || dragPin !== pin.id) marker.setLngLat(lngLat(pin.at));
+      marker.setDraggable(dragPin === pin.id);
+      shape.style.setProperty('--geo-pin-color', pin.color);
+      shape.style.setProperty('--geo-drop', String(pin.drop ?? 1));
+      shape.classList.toggle('is-own', Boolean(pin.own));
+      shape.querySelector('.geo-pin-label')!.textContent = pin.label;
+    }
+    for (const [id, marker] of markers.current) if (!seen.has(id)) { marker.remove(); markers.current.delete(id); }
+  });
+  useEffect(() => () => { for (const marker of markers.current.values()) marker.remove(); markers.current.clear(); }, [ready]);
+  return latestMove;
+}
+
+/** A circle with a number for each group of pins (board WD “Reveal: everyone”). */
+function useGroupMarkers(ready: Ready | null, groups: PinGroup[], pins: MapPin[], big: boolean) {
+  const markers = useRef(new Map<string, Marker>());
+  useEffect(() => {
+    if (!ready) return;
+    const seen = new Set<string>();
+    for (const group of groups) {
+      const id = group.ids.join('|'); seen.add(id);
+      const at = ready.map.unproject([group.x, group.y]);
+      let marker = markers.current.get(id);
+      if (!marker) {
+        const element = document.createElement('div'); element.className = 'geo-group-anchor';
+        element.innerHTML = '<span class="geo-group"></span>';
+        marker = new ready.lib.Marker({ element, anchor: 'center', opacityWhenCovered: '0' }).setLngLat(at).addTo(ready.map);
+        markers.current.set(id, marker);
+      }
+      marker.setLngLat(at);
+      const shape = marker.getElement().firstElementChild as HTMLElement;
+      const drop = Math.min(...group.ids.map(member => pins.find(pin => pin.id === member)?.drop ?? 1));
+      shape.style.setProperty('--geo-group-size', `${groupSize(group.ids.length, big)}px`);
+      shape.style.setProperty('--geo-drop', String(drop));
+      shape.textContent = String(group.ids.length);
+    }
+    for (const [id, marker] of markers.current) if (!seen.has(id)) { marker.remove(); markers.current.delete(id); }
+  });
+  useEffect(() => () => { for (const marker of markers.current.values()) marker.remove(); markers.current.clear(); }, [ready]);
+}
+
+function useFlag(ready: Ready | null, flag: { at: GeoPoint; scale: number } | null, draggable: boolean) {
+  const marker = useRef<Marker | null>(null);
+  const latestMove = useRef<((at: GeoPoint) => void) | null>(null);
+  useEffect(() => {
+    if (!ready) return;
+    if (!flag) { marker.current?.remove(); marker.current = null; return; }
+    if (!marker.current) {
+      const element = document.createElement('div'); element.className = 'geo-flag-anchor';
+      element.innerHTML = FLAG_HTML;
+      marker.current = new ready.lib.Marker({ element, anchor: 'center', opacityWhenCovered: '0' }).setLngLat(lngLat(flag.at)).addTo(ready.map);
+      const placed = marker.current;
+      placed.on('dragend', () => { const { lng, lat } = placed.getLngLat(); latestMove.current?.(pointOf(lng, lat)); });
+    }
+    marker.current.setDraggable(draggable);
+    marker.current.getElement().classList.toggle('is-draggable', draggable);
+    marker.current.setLngLat(lngLat(flag.at));
+    (marker.current.getElement().lastElementChild as HTMLElement).style.setProperty('--geo-drop', String(flag.scale));
+  });
+  useEffect(() => () => { marker.current?.remove(); marker.current = null; }, [ready]);
+  return latestMove;
+}
+
+/** Name tags next to the closest pins and the answer: “Eva · 358 km +848”. */
+function useTags(ready: Ready | null, tags: MapTag[]) {
+  const markers = useRef(new Map<string, Marker>());
+  useEffect(() => {
+    if (!ready) return;
+    const seen = new Set<string>();
+    for (const tag of tags) {
+      seen.add(tag.id);
+      let marker = markers.current.get(tag.id);
+      if (!marker) {
+        const element = document.createElement('div'); element.className = 'geo-tag-anchor';
+        element.innerHTML = '<span class="geo-tag"><span class="geo-tag-text"></span><span class="geo-tag-points"></span></span>';
+        marker = new ready.lib.Marker({ element, anchor: 'left', offset: [22, -26], opacityWhenCovered: '0' }).setLngLat(lngLat(tag.at)).addTo(ready.map);
+        markers.current.set(tag.id, marker);
+      }
+      marker.setLngLat(lngLat(tag.at));
+      const shape = marker.getElement().firstElementChild as HTMLElement;
+      shape.style.opacity = String(tag.opacity);
+      (shape.children[0] as HTMLElement).textContent = tag.text;
+      (shape.children[1] as HTMLElement).textContent = tag.points ?? '';
+    }
+    for (const [id, marker] of markers.current) if (!seen.has(id)) { marker.remove(); markers.current.delete(id); }
+  });
+  useEffect(() => () => { for (const marker of markers.current.values()) marker.remove(); markers.current.clear(); }, [ready]);
+}

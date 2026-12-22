@@ -1,102 +1,113 @@
 import type { StyleSpecification } from 'maplibre-gl';
-import type { MapConfig } from '@party/contracts';
+import type { GameLanguage, MapConfig } from '@party/contracts';
+import { mixHex, type MapColours } from '../presentation/map-colours.js';
+import { countryLabels, graticule, type MapShapes } from './countries.js';
 
 /**
- * The map in the game's look (page 42): OpenStreetMap vector tiles (OpenMapTiles layers) recoloured to the room's
- * colours, dark purple land and sea on the boards. Far out it stays a clean globe of land, sea and borders; zooming
- * in, water, parks, roads, a faint street grid and place names fade in. Labels stay small: never bigger than the
- * game's own text. The editor uses the app's light colours.
+ * The map's style (pages 42, 47, 48). Two layers of map:
+ * - Ours, always: the sea, a faint grid, the land and the borders from our own country shapes (the Dutch government's
+ *   view), and the country names in the game's language. It needs nothing from outside, so the round always plays.
+ * - The detail, when it loads: OpenStreetMap vector tiles (OpenFreeMap to start) fade in as you zoom: the exact
+ *   coastline, water, parks, roads, street grid and place names. Its own country borders and disputed lines are never
+ *   drawn; ours stay on top. “© OpenStreetMap” shows while it does (game-map.tsx).
+ * All colours come from the style (map-colours.ts) and change without loading the map again (paintFor).
  */
-export interface MapPalette { sea: string; land: string; border: string; water: string; park: string; urban: string; road: string; text: string; halo: string }
-
-/** The boards' colours (GeoGlobe.dc.html): the stand-in until the room's look is read. */
-export const DARK_PALETTE: MapPalette = { sea: '#1B1A2C', land: '#46406A', border: 'rgba(255,255,255,0.16)', water: '#2A2850', park: '#3C5A55', urban: '#524A7C', road: 'rgba(255,255,255,0.18)', text: 'rgba(244,244,246,0.62)', halo: 'rgba(14,14,19,0.75)' };
-export const LIGHT_PALETTE: MapPalette = { sea: '#CFE0F1', land: '#FBFBFC', border: 'rgba(24,24,27,0.22)', water: '#CFE0F1', park: '#D6EBD2', urban: '#F1EFF7', road: 'rgba(24,24,27,0.16)', text: '#63636D', halo: '#FFFFFF' };
 
 const FONT = ['Noto Sans Regular']; const BOLD = ['Noto Sans Bold'];
-/** Fades a layer in between two zoom levels. */
-const fadeIn = (from: number, to: number, most = 1) => ['interpolate', ['linear'], ['zoom'], from, 0, to, most] as const;
+const fadeIn = (from: number, to: number, most = 1) => ['interpolate', ['linear'], ['zoom'], from, 0, to, most] as unknown as number;
+const fadeOut = (from: number, to: number, most = 1) => ['interpolate', ['linear'], ['zoom'], from, most, to, 0] as unknown as number;
 const sizeBy = (stops: [number, number][]) => ['interpolate', ['linear'], ['zoom'], ...stops.flat()] as unknown as number;
+const alpha = (colour: string, share: number) => { const [r, g, b] = [1, 3, 5].map(index => parseInt(colour.slice(index, index + 2), 16)); return `rgba(${r}, ${g}, ${b}, ${share})`; };
+/** The detail's land and sea take over from ours from this zoom (our coastline is generalised; theirs is exact). */
+export const DETAIL_ZOOM = 5.5;
+/** The editor's map: the app's own light colours, whatever the game's style. */
+export const EDITOR_COLOURS: MapColours = { light: true, sea1: '#cfe0f1', sea2: '#c3d6eb', land: '#fbfbfc', line: '#18181b', glow: '#8b74ff', hit: '#e58a00', hitInk: '#1a1206', fog: '#e4e4e7', glowOn: false, stars: false };
 
-export function mapStyle(config: MapConfig, palette: MapPalette): StyleSpecification {
-  const text = { 'text-color': palette.text, 'text-halo-color': palette.halo, 'text-halo-width': 1.2 };
+const name = (language: GameLanguage) => ['coalesce', ['get', `name:${language}`], ['get', 'name:latin'], ['get', 'name']];
+
+/** Every colour of the style, per layer: used to build it and to recolour it in place. */
+export function paintFor(colours: MapColours): Record<string, Record<string, unknown>> {
+  const water = mixHex(colours.sea1, colours.land, .18); const park = mixHex(colours.land, '#22c55e', colours.light ? .16 : .2);
+  const text = { 'text-color': alpha(colours.line, .62), 'text-halo-color': alpha(colours.sea2, .75) };
+  return {
+    // The sea: see-through on the globe, where a soft gradient behind the canvas shows (game-map.tsx), solid on the flat map.
+    sea: { 'background-color': colours.sea1 },
+    grid: { 'line-color': alpha(colours.line, .07) },
+    land: { 'fill-color': colours.land },
+    'detail-land': { 'fill-color': colours.land },
+    'detail-sea': { 'fill-color': colours.sea1 },
+    'detail-water': { 'fill-color': water },
+    waterway: { 'line-color': water },
+    landuse: { 'fill-color': mixHex(colours.land, colours.line, .06) },
+    park: { 'fill-color': park }, green: { 'fill-color': park },
+    streets: { 'line-color': alpha(colours.line, .18) }, roads: { 'line-color': alpha(colours.line, .18) },
+    regions: { 'line-color': alpha(colours.line, .12) },
+    borders: { 'line-color': alpha(colours.line, .18) },
+    'borders-dashed': { 'line-color': alpha(colours.line, .4) },
+    'water-names': text, districts: text, towns: text, 'country-names': text, 'country-names-4': text, 'country-names-5': text, 'country-names-6': text,
+  };
+}
+
+export interface StyleInput { config: MapConfig | null; colours: MapColours; language: GameLanguage; shapes: MapShapes; globe: boolean }
+
+export function mapStyle({ config, colours, language, shapes, globe }: StyleInput): StyleSpecification {
+  const paint = paintFor(colours);
+  const detail = Boolean(config);
+  // OpenStreetMap's layers draw nothing until their tiles come (they are only asked for from DETAIL_ZOOM, game-map).
+  const osm = (layer: Record<string, unknown>) => detail ? [{ ...layer, source: 'osm' }] : [];
   return {
     version: 8,
-    // Globe far out, a normal map closer in (MapLibre does the change by itself, no switch in between).
-    projection: { type: 'globe' },
-    glyphs: config.glyphs,
-    sources: { osm: { type: 'vector', url: config.tiles, attribution: '© OpenStreetMap' } },
-    sky: { 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.3, 5, 0.15, 7, 0] as unknown as number },
+    projection: { type: globe ? 'globe' : 'mercator' },
+    // Fonts for the names; without them (offline) the map simply shows no names.
+    glyphs: config?.glyphs ?? 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+    sky: { 'atmosphere-blend': 0 },
+    sources: {
+      land: { type: 'geojson', data: shapes.land as never, tolerance: 0.3 },
+      borders: { type: 'geojson', data: shapes.borders as never, tolerance: 0.3 },
+      grid: { type: 'geojson', data: graticule() as never },
+      'country-names': { type: 'geojson', data: countryLabels(language, shapes.shapes) as never },
+      'detail-land': { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]]] } } as never },
+      ...(config ? { osm: { type: 'vector' as const, url: config.tiles, attribution: '© OpenStreetMap' } } : {}),
+    },
     layers: [
-      // OpenMapTiles draws the seas as water over the land: the background is the land, the water layer the sea.
-      { id: 'land', type: 'background', paint: { 'background-color': palette.land } },
-      { id: 'sea', type: 'fill', source: 'osm', 'source-layer': 'water', filter: ['==', ['get', 'class'], 'ocean'], paint: { 'fill-color': palette.sea } },
-      { id: 'landuse', type: 'fill', source: 'osm', 'source-layer': 'landuse', minzoom: 9, filter: ['in', ['get', 'class'], ['literal', ['residential', 'suburb', 'neighbourhood', 'commercial', 'industrial', 'retail']]],
-        paint: { 'fill-color': palette.urban, 'fill-opacity': fadeIn(9, 11, 0.8) as unknown as number } },
-      { id: 'park', type: 'fill', source: 'osm', 'source-layer': 'park', minzoom: 8, paint: { 'fill-color': palette.park, 'fill-opacity': fadeIn(8, 10, 0.9) as unknown as number } },
-      { id: 'green', type: 'fill', source: 'osm', 'source-layer': 'landcover', minzoom: 9, filter: ['in', ['get', 'class'], ['literal', ['grass', 'wood']]],
-        paint: { 'fill-color': palette.park, 'fill-opacity': fadeIn(9, 11, 0.5) as unknown as number } },
-      { id: 'inland-water', type: 'fill', source: 'osm', 'source-layer': 'water', minzoom: 6, filter: ['!=', ['get', 'class'], 'ocean'], paint: { 'fill-color': palette.water, 'fill-opacity': fadeIn(6, 8) as unknown as number } },
-      { id: 'waterway', type: 'line', source: 'osm', 'source-layer': 'waterway', minzoom: 9, paint: { 'line-color': palette.water, 'line-width': sizeBy([[9, 0.6], [14, 2.5], [17, 6]]), 'line-opacity': fadeIn(9, 11) as unknown as number } },
-      { id: 'streets', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 12, filter: ['in', ['get', 'class'], ['literal', ['minor', 'service', 'tertiary']]],
-        paint: { 'line-color': palette.road, 'line-width': sizeBy([[12, 0.3], [16, 2]]), 'line-opacity': fadeIn(12, 14, 0.5) as unknown as number } },
-      { id: 'roads', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 7, filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary', 'secondary']]],
-        paint: { 'line-color': palette.road, 'line-width': sizeBy([[7, 0.4], [12, 1.4], [16, 4]]), 'line-opacity': fadeIn(7, 9) as unknown as number } },
-      { id: 'regions', type: 'line', source: 'osm', 'source-layer': 'boundary', minzoom: 4, filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]],
-        paint: { 'line-color': palette.border, 'line-width': 0.6, 'line-dasharray': [3, 2], 'line-opacity': fadeIn(4, 6, 0.7) as unknown as number } },
-      { id: 'borders', type: 'line', source: 'osm', 'source-layer': 'boundary', filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1], ['!=', ['get', 'disputed'], 1]],
-        paint: { 'line-color': palette.border, 'line-width': sizeBy([[0, 0.5], [6, 1], [12, 1.5]]) } },
-      // Names: small (10–12 px), countries only from a little closer, districts and places only up close.
-      { id: 'water-names', type: 'symbol', source: 'osm', 'source-layer': 'water_name', minzoom: 10,
-        layout: { 'text-field': ['get', 'name:latin'], 'text-font': FONT, 'text-size': 10, 'text-max-width': 8 }, paint: { ...text, 'text-opacity': fadeIn(10, 11) as unknown as number } },
-      { id: 'districts', type: 'symbol', source: 'osm', 'source-layer': 'place', minzoom: 11, filter: ['in', ['get', 'class'], ['literal', ['suburb', 'quarter', 'neighbourhood']]],
-        layout: { 'text-field': ['get', 'name:latin'], 'text-font': BOLD, 'text-size': 10, 'text-transform': 'uppercase', 'text-letter-spacing': 0.08, 'text-max-width': 8 }, paint: { ...text, 'text-opacity': fadeIn(11, 12) as unknown as number } },
-      { id: 'towns', type: 'symbol', source: 'osm', 'source-layer': 'place', minzoom: 6, filter: ['in', ['get', 'class'], ['literal', ['city', 'town']]],
-        layout: { 'text-field': ['get', 'name:latin'], 'text-font': FONT, 'text-size': sizeBy([[6, 10], [12, 12]]), 'text-max-width': 8 }, paint: { ...text, 'text-opacity': fadeIn(6, 7) as unknown as number } },
-      { id: 'countries', type: 'symbol', source: 'osm', 'source-layer': 'place', minzoom: 3, maxzoom: 8, filter: ['==', ['get', 'class'], 'country'],
-        layout: { 'text-field': ['get', 'name:latin'], 'text-font': BOLD, 'text-size': 11, 'text-transform': 'uppercase', 'text-letter-spacing': 0.06, 'text-max-width': 7 }, paint: { ...text, 'text-opacity': fadeIn(3, 4) as unknown as number } },
+      { id: 'sea', type: 'background', paint: { ...paint['sea'], 'background-opacity': globe ? 0 : 1 } },
+      { id: 'grid', type: 'line', source: 'grid', maxzoom: 6, paint: { ...paint['grid'], 'line-width': 1, 'line-opacity': fadeOut(3, 5) } },
+      { id: 'land', type: 'fill', source: 'land', paint: { ...paint['land'], 'fill-antialias': true } },
+      // The detail: OpenStreetMap's own land and sea up close. This land covers the world, so it shows only once the
+      // detail's sea has come (gl-map.tsx): without it, our own coastline stays.
+      { id: 'detail-land', type: 'fill', source: 'detail-land', minzoom: DETAIL_ZOOM, layout: { visibility: 'none' }, paint: { ...paint['detail-land'], 'fill-opacity': fadeIn(DETAIL_ZOOM, DETAIL_ZOOM + 1) } },
+      ...osm({ id: 'detail-sea', type: 'fill', 'source-layer': 'water', minzoom: DETAIL_ZOOM, filter: ['==', ['get', 'class'], 'ocean'], paint: { ...paint['detail-sea'], 'fill-opacity': fadeIn(DETAIL_ZOOM, DETAIL_ZOOM + 1) } }),
+      ...osm({ id: 'landuse', type: 'fill', 'source-layer': 'landuse', minzoom: 9, filter: ['in', ['get', 'class'], ['literal', ['residential', 'suburb', 'neighbourhood', 'commercial', 'industrial', 'retail']]],
+        paint: { ...paint['landuse'], 'fill-opacity': fadeIn(9, 11, 0.8) } }),
+      ...osm({ id: 'park', type: 'fill', 'source-layer': 'park', minzoom: 8, paint: { ...paint['park'], 'fill-opacity': fadeIn(8, 10, 0.9) } }),
+      ...osm({ id: 'green', type: 'fill', 'source-layer': 'landcover', minzoom: 9, filter: ['in', ['get', 'class'], ['literal', ['grass', 'wood']]], paint: { ...paint['green'], 'fill-opacity': fadeIn(9, 11, 0.5) } }),
+      ...osm({ id: 'detail-water', type: 'fill', 'source-layer': 'water', minzoom: 6, filter: ['!=', ['get', 'class'], 'ocean'], paint: { ...paint['detail-water'], 'fill-opacity': fadeIn(6, 8) } }),
+      ...osm({ id: 'waterway', type: 'line', 'source-layer': 'waterway', minzoom: 9, paint: { ...paint['waterway'], 'line-width': sizeBy([[9, 0.6], [14, 2.5], [17, 6]]), 'line-opacity': fadeIn(9, 11) } }),
+      ...osm({ id: 'streets', type: 'line', 'source-layer': 'transportation', minzoom: 12, filter: ['in', ['get', 'class'], ['literal', ['minor', 'service', 'tertiary']]],
+        paint: { ...paint['streets'], 'line-width': sizeBy([[12, 0.3], [16, 2]]), 'line-opacity': fadeIn(12, 14, 0.5) } }),
+      ...osm({ id: 'roads', type: 'line', 'source-layer': 'transportation', minzoom: 7, filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary', 'secondary']]],
+        paint: { ...paint['roads'], 'line-width': sizeBy([[7, 0.4], [12, 1.4], [16, 4]]), 'line-opacity': fadeIn(7, 9) } }),
+      // Provinces and states (not country borders: those are only ever ours, below).
+      ...osm({ id: 'regions', type: 'line', 'source-layer': 'boundary', minzoom: 5, filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1], ['!=', ['get', 'disputed'], 1]],
+        paint: { ...paint['regions'], 'line-width': 0.6, 'line-dasharray': [3, 2], 'line-opacity': fadeIn(5, 6.5) } }),
+      { id: 'borders', type: 'line', source: 'borders', filter: ['!', ['get', 'dashed']], layout: { 'line-join': 'round' }, paint: { ...paint['borders'], 'line-width': sizeBy([[0, 0.6], [6, 1], [12, 1.6]]) } },
+      { id: 'borders-dashed', type: 'line', source: 'borders', filter: ['get', 'dashed'], layout: { 'line-join': 'round' }, paint: { ...paint['borders-dashed'], 'line-width': sizeBy([[0, 1], [6, 1.4], [12, 2]]), 'line-dasharray': [3, 2.4] } },
+      // Names stay small (at most 12 px): never bigger than the game's own text.
+      ...osm({ id: 'water-names', type: 'symbol', 'source-layer': 'water_name', minzoom: 10,
+        layout: { 'text-field': name(language), 'text-font': FONT, 'text-size': 10, 'text-max-width': 8 }, paint: { ...paint['water-names'], 'text-halo-width': 1.2, 'text-opacity': fadeIn(10, 11) } }),
+      ...osm({ id: 'districts', type: 'symbol', 'source-layer': 'place', minzoom: 11, filter: ['in', ['get', 'class'], ['literal', ['suburb', 'quarter', 'neighbourhood']]],
+        layout: { 'text-field': name(language), 'text-font': BOLD, 'text-size': 10, 'text-transform': 'uppercase', 'text-letter-spacing': 0.08, 'text-max-width': 8 }, paint: { ...paint['districts'], 'text-halo-width': 1.2, 'text-opacity': fadeIn(11, 12) } }),
+      ...osm({ id: 'towns', type: 'symbol', 'source-layer': 'place', minzoom: 6, filter: ['in', ['get', 'class'], ['literal', ['city', 'town']]],
+        layout: { 'text-field': name(language), 'text-font': FONT, 'text-size': sizeBy([[6, 10], [12, 12]]), 'text-max-width': 8 }, paint: { ...paint['towns'], 'text-halo-width': 1.2, 'text-opacity': fadeIn(6, 7) } }),
+      // Country names: ours, in the game's language (OpenStreetMap's would name places its own way).
+      // One layer per size band (the name's `zoom`, countries.ts), so small states' names wait for room.
+      ...[3, 4, 5, 6].map(from => ({ id: from === 3 ? 'country-names' : `country-names-${from}`, type: 'symbol', source: 'country-names', minzoom: from, maxzoom: 8,
+        filter: ['all', ['==', ['get', 'rank'], 1], ['==', ['get', 'zoom'], from]],
+        layout: { 'text-field': ['get', 'name'], 'text-font': BOLD, 'text-size': 11, 'text-transform': 'uppercase', 'text-letter-spacing': 0.06, 'text-max-width': 7 },
+        paint: { ...paint['country-names'], 'text-halo-width': 1.2, 'text-opacity': fadeIn(from, from + 1) } })),
     ],
-  } as StyleSpecification;
+  } as unknown as StyleSpecification;
 }
 
-export type Rgb = readonly [number, number, number];
-export interface LookColours { bg1: Rgb; bg2: Rgb; text: Rgb; ok: Rgb }
-
-const luminance = ([r, g, b]: Rgb) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
-const mix = (a: Rgb, b: Rgb, share: number): Rgb => [0, 1, 2].map(i => Math.round(a[i]! * (1 - share) + b[i]! * share)) as unknown as Rgb;
-const rgba = ([r, g, b]: Rgb, alpha = 1) => alpha === 1 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${alpha})`;
-
-/**
- * Map colours from a dark game look. Looks put their two backgrounds either way round, so the sea is the darker
- * background with a little of the lighter one, and the land the lighter background lifted towards the text colour:
- * land always reads lighter than sea, in the look's own hue (the accent would turn land brown in a yellow look).
- */
-export function paletteFrom(look: LookColours): MapPalette {
-  const [deep, raised] = luminance(look.bg1) <= luminance(look.bg2) ? [look.bg1, look.bg2] : [look.bg2, look.bg1];
-  const land = mix(raised, look.text, 0.2);
-  return {
-    sea: rgba(mix(deep, raised, 0.3)), land: rgba(land), border: rgba(look.text, 0.16), water: rgba(mix(deep, raised, 0.55)),
-    park: rgba(mix(land, look.ok, 0.25)), urban: rgba(mix(raised, look.text, 0.28)), road: rgba(look.text, 0.18),
-    text: rgba(look.text, 0.62), halo: rgba(deep, 0.75),
-  };
-}
-
-/** Reads the room's colours (the game look's --r-* variables) into map colours. */
-export function readPalette(element: HTMLElement, light: boolean): MapPalette {
-  if (light) return LIGHT_PALETTE;
-  const probe = document.createElement('span'); probe.style.display = 'none'; element.append(probe);
-  // Browsers may report colours as color(srgb …), which is awkward to parse: one painted pixel gives plain numbers.
-  const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-  const read = (css: string, fallback: Rgb): Rgb => {
-    probe.style.color = ''; probe.style.color = css;
-    const value = probe.style.color ? getComputedStyle(probe).color : '';
-    if (!value || !pixel) return fallback;
-    pixel.clearRect(0, 0, 1, 1); pixel.fillStyle = value; pixel.fillRect(0, 0, 1, 1);
-    const [r = 0, g = 0, b = 0] = pixel.getImageData(0, 0, 1, 1).data;
-    return [r, g, b];
-  };
-  const palette = paletteFrom({ bg1: read('var(--r-bg1)', [14, 14, 19]), bg2: read('var(--r-bg2)', [39, 32, 67]), text: read('var(--r-text)', [244, 244, 246]),
-    ok: read('var(--r-ok)', [34, 197, 94]) });
-  probe.remove();
-  return palette;
-}
+/** The layers that come from outside: shown once their tiles arrive, hidden again if they stop coming. */
+export const DETAIL_LAYERS = ['detail-land', 'detail-sea', 'landuse', 'park', 'green', 'detail-water', 'waterway', 'streets', 'roads', 'regions', 'water-names', 'districts', 'towns'] as const;

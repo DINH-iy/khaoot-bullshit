@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { collectNames, placeRow, type Names } from '../../../src/geo/import/divisions.js';
-import { countryAt, findPlace, searchPlaces } from '../../../src/geo/places.js';
+import { findPlace, searchPlaces } from '../../../src/geo/places.js';
 import { db, prisma } from '../game-fixture.js';
 
 const square = (south: number, west: number, north: number, east: number): [number, number][][] => [[[west, south], [east, south], [east, north], [west, north], [west, south]]];
@@ -38,8 +38,4 @@ describe('Where in the world? places', () => {
     expect(await findPlace(prisma, 'test-none')).toBeNull();
   });
 
-  it('names the country under a pin, and none at sea', async () => {
-    expect(await countryAt(prisma, { lat: 52.37, lon: 4.89 })).toBe('Netherlands');
-    expect(await countryAt(prisma, { lat: 54.5, lon: 3 })).toBeNull();
-  });
 });

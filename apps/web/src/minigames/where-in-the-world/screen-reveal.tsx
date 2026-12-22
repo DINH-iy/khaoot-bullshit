@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import './geo.css';
 import { GEO_REVEAL_END_S, geoCircle, geoDistanceKm, geoRevealTime, measurePin, type GeoAnswer, type GeoPoint, type GeoReveal, type GeoRevealAction, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { Avatar } from '../../players/avatar.js';
 import { Icon } from '../../presentation/icons.js';
-import { GameMap, type MapApi, type MapCamera } from './map/game-map.js';
+import { GameMap, type MapApi, type MapCamera } from '../../maps/game-map.js';
 import { geoKm, geoPoints, playerPin } from './people.js';
 import { cameraBetween, eastOf, revealFrame, stepEnd, turnStart } from './reveal-timeline.js';
 
@@ -62,15 +63,15 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
   const api = useRef<MapApi | null>(null); const [ready, setReady] = useState(false);
   const cameras = useMemo(() => {
     if (!ready || !api.current || !target) return null;
-    const box = api.current.map.getContainer();
-    const world = Math.log2(Math.max(1, 0.37 * box.clientHeight * 2 * Math.PI / 512));
+    const box = api.current.size();
+    const world = Math.log2(Math.max(1, 0.37 * box.height * 2 * Math.PI / 512));
     const corners = isArea && target.kind !== 'spot' ? outlineCorners(target.outline) : [];
     // The fly-in frames the answer with its 1,000 km ring and those of the closest three near enough to share the view
     // (a pin across the globe cannot: it stays out, as in the board's Joris at 1,719 km).
     const near = pinned.slice(0, 3).filter(row => geoDistanceKm(row.pin, target.at) < 4000).map(row => row.pin);
     const ring = isArea ? [] : geoCircle(target.at, 1100, 8).map(([lon, lat]) => ({ lat: lat!, lon: lon! }));
     const close: MapCamera = api.current.cameraFor([target.at, ...corners, ...ring, ...near],
-      { top: Math.round(box.clientHeight * 0.2), right: Math.min(380, Math.round(box.clientWidth * 0.3)), bottom: Math.round(box.clientHeight * 0.14), left: Math.round(box.clientWidth * 0.06) }, isArea ? 11 : 8)
+      { top: Math.round(box.height * 0.2), right: Math.min(380, Math.round(box.width * 0.3)), bottom: Math.round(box.height * 0.14), left: Math.round(box.width * 0.06) }, isArea ? 11 : 8)
       ?? { center: target.at, zoom: world + 2 };
     const over = turnStart(target.at, pinned.map(row => row.pin));
     return { from: { center: eastOf(over, -20), zoom: world }, past: { center: eastOf(over, 20), zoom: world }, answer: { center: target.at, zoom: world }, close };
@@ -88,7 +89,7 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
   const host = state.role === 'host' && onAction;
   return <section className="results-card mg-results-board geo-reveal" aria-label={g('screenMapLabel')}>
     <GameMap view={settings.view ?? 'globe'} label={g('screenMapLabel')} interactive={false} pinSize={[28, 40]}
-      initial={{ center: target.at, zoom: 1.6 }} onReady={map => { api.current = map; setReady(true); }}
+      initial={{ center: target.at, zoom: 1.6 }} cluster={{ open: pinned[0]?.id ?? null }} onReady={map => { api.current = map; setReady(true); }}
       pins={pinned.map((row, index) => ({ id: row.id, at: row.pin, color: row.color, label: row.label, drop: view.drops[index] ?? 1 }))}
       flag={!isArea && view.answer > 0 ? { at: target.at, scale: view.answer } : null}
       area={isArea && view.answer > 0 && target.kind !== 'spot' ? target.outline : null}

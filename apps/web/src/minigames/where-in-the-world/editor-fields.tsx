@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import './geo.css';
 import { GEO_FULL_POINTS_MILLI, GEO_HALVE_PRESETS, GeoPlaceHitSchema, GeoPlaceSchema, minigameScoring, type GeoAnswer, type GeoAnswerKind, type GeoPlaceHit, type GeoPlaceKind, type MinigameScoring, type MinigameSettings } from '@party/contracts';
 import { z } from 'zod';
 import { useTexts } from '../../i18n/texts.js';
@@ -7,7 +8,7 @@ import { roomApi } from '../../room/api.js';
 import { Segmented } from '../../editor/controls/segmented.js';
 import { StepperRow } from '../../ui/stepper-row.js';
 import { SwitchRow } from '../../ui/switch-row.js';
-import { GameMap, type MapApi } from './map/game-map.js';
+import { GameMap, type MapApi } from '../../maps/game-map.js';
 
 type Settings = MinigameSettings<'where-in-the-world'>;
 const KIND_ICON: Record<GeoPlaceKind, IconName> = { city: 'building-2', spot: 'map-pin', region: 'map', country: 'flag' };

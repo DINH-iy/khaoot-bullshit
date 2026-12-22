@@ -9,7 +9,8 @@ import { Scoreboard, StageResults } from '../../room/results.js';
 import { TvLobby } from '../../room/tv-lobby.js';
 import { ScreenFrame } from '../../room/host/screen-frame.js';
 import { PhoneFrame } from '../../ui/phone-devices.js';
-import { sampleRoom } from './sample-room.js';
+import { sampleMapRoom, sampleRoom } from './sample-room.js';
+import { GeoPhone } from '../../minigames/where-in-the-world/phone.js';
 
 export type RoomMoment = 'lobby' | 'saved' | 'results' | 'scores';
 
@@ -29,6 +30,20 @@ export function LookMoment({ device, moment, title, prompt, options, className, 
   const classes = moment === 'lobby' ? ' in-lobby' : moment === 'results' ? ' r-phone' : moment === 'scores' ? ' s-phone' : ' q-phone';
   return <PhoneFrame className="look-phone look-room" caption={translate('editor-look', 'phone')} pickerLabel={translate('editor-fields', 'phoneModel')}>
     <div className={`room room-player${classes} ${className}`} style={style}><RoomGrid><PhoneMoment state={state} moment={moment} /></RoomGrid></div>
+  </PhoneFrame>;
+}
+
+/**
+ * Look › Map (board LK): a round of Where in the world? in the look being edited, drawn by the game's own screens:
+ * the shared screen's reveal at “The answer”, or a phone's map while guessing.
+ */
+export function LookMapMoment({ device, title, className, style }: { device: 'tv' | 'phone'; title: string; className: string; style: CSSProperties }) {
+  const state = sampleMapRoom({ title, role: device === 'tv' ? 'display' : 'player' }); const stage = state.view.stage!;
+  if (device === 'tv') return <figure className="look-tv look-room"><ScreenFrame className={`room room-display q-screen kit-screen r-screen ${className}`} style={style}>
+    <RoomGrid><section className="stage-card kind-collect"><div className="results-slot"><StageResults state={state} stage={stage} board cardTitle={title} /></div></section></RoomGrid></ScreenFrame></figure>;
+  return <PhoneFrame className="look-phone look-room" caption={translate('editor-look', 'phone')} pickerLabel={translate('editor-fields', 'phoneModel')}>
+    <div className={`room room-player q-phone kit-phone ${className}`} style={style}><RoomGrid><section className="stage-card kind-collect">
+      <GeoPhone state={state} stage={stage} disabled canPlay={false} onResult={nothing} /></section></RoomGrid></div>
   </PhoneFrame>;
 }
 

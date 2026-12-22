@@ -1,6 +1,6 @@
 import { geoCircle, GEO_REVEAL_END_S } from '@party/contracts';
 import { describe, expect, it } from 'vitest';
-import { splitAtDateLine } from '../../src/minigames/where-in-the-world/map/date-line.js';
+import { splitAtDateLine } from '../../src/maps/date-line.js';
 import { revealFrame, stepEnd, turnStart } from '../../src/minigames/where-in-the-world/reveal-timeline.js';
 
 const at = (lat: number, lon: number) => ({ lat, lon });

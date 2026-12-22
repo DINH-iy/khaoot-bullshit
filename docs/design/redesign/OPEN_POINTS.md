@@ -144,6 +144,14 @@ None open. The owner answered all 19 on 11 December 2026 and the duel tie on 21 
   - Not tried on real phones yet: pinch and drag on the globe, dragging the pin, the reveal's frame rate on a TV browser.
   - Texts are English only (the language pass).
 
+- *Map foundation (5.8, built 22 Dec, waiting for the owner's OK):* kept differences in DIFFERENCES.md (5.8). Open:
+  - Territories and Antarctica: Greenland, Aruba and the like are drawn and named as part of their country (`kind: territory`); whether they can be a flag, shape or neighbour answer is decided with the rounds that use them (5.9 on). Antarctica and Bir Tawil are never an answer.
+  - The outside map is shown once its first tile arrives and hidden after 4 failed tiles; a single missing tile up close shows as land until the next one loads.
+  - Credits: Natural Earth (public domain), Wikidata names (CC0) and OpenStreetMap (shown on the map from zoom 5) have no credits page in the app yet.
+  - Phones download both shape sets (144 kB gzipped); the far-out set alone would be about 32 kB, if the Pi or slow phones need it.
+  - Not tried yet: real phones (pinch on the globe, the simple map without WebGL), TV browsers, the Pi (MapLibre's 500 kB worker, the globe's frame rate). The pictures here came from Chromium's software WebGL.
+  - Board 48/10 (slow map) is checked by its values only: a room on the check copy cannot be made with a map round yet.
+
 ## 3. Not compared with their boards yet
 
 KeySignIn, LookChar, FbPanel; JoinPhoneTaken, …Asking, …Linked; LobbyTv30 / 120, LobbyHost30, LobbyHostPhonePlayers, LobbyPhoneClean, LobbyPhoneGames; HostClose, HostBar, HostPhoneGame, HostPhoneImport; DockChat, DockGifs, DockPicture, DockMic, DockLanguage, Rm_break*; SPhone_duelist (the phone of a duelist), SPhone_route and SPhone_teams saved states, the vote with a choice made; RTv_cards with a drawing or upload or as a timed show; SceneCanvasPicture, MinigameGraph, GraphLibraryEdit, MinigameSpec; DlgWheelTest, DlgVersionsBack, DlgTeamsAdd; challenges in their states.

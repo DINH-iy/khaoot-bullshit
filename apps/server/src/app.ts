@@ -168,7 +168,7 @@ export function buildApp(config: Config, options: { verifyToken?: TokenVerifier;
     registerPackAdminRoutes(app, options.database.client, config, owner);
     registerSiteLook(app, options.database.client, owner);
     registerMinigameCovers(app, options.database.client, owner);
-    registerGeoPlaces(app, options.database.client, config, owner);
+    registerGeoPlaces(app, options.database.client, owner);
     registerKlipyKeys(app, options.database.client, owner);
     registerMediaLibrary(app, options.database.client, config, owner);
     registerAdminRoutes(app, options.database.client, config, owner, { metrics, database: options.database,

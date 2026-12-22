@@ -741,11 +741,25 @@ Compared on the check copy's minigame tryout (two phones, iPhone 16) and in the 
 |---|---|---|---|
 | Phone, clue bar | The clock (0:21) in the clue bar | The game kit's phone head keeps the time; the clue bar has the clue only | Every minigame shows its time in the kit's head (page 22); two clocks would disagree for a moment. |
 | Phone, result | *Try again* under the result card | No button | In a room a round is played once; trying again belongs to the editor's *Try alone*. |
-| Globe | A graticule (latitude and longitude lines) | No graticule | MapLibre's globe has none built in; the borders already show the shape. |
 | Shared screen, step 1 | The globe turns from over the pins to the answer during step 1 | Step 1 turns slowly past the pins and holds there; the turn to the answer starts step 2 (4.2–5.1 s, as the flag lands) | Held at step 1, the prototype's globe faced the answer and hid every pin far from it. |
 | Shared screen, steps | The step buttons on the TV picture | Buttons on the host's screen; the TV shows the same pills as a status (not pressable) | Nobody presses a TV; the room's step drives every screen. |
 | Shared screen, tags | *Queenstown* | The answer's full name (*Queenstown, New Zealand*) | A game saves one name for the answer. |
 | Shared screen, step 3 | The camera frames the answer and the closest three | It frames the answer's 1,000 km ring and those of the closest three within 4,000 km | Pins across the globe cannot share one view with the answer. |
 | Editor, answer card | *City · Netherlands · 219 km²* | The kind only (*City*), or the spot's coordinates | A game saves the outline and name, not the country or area. |
 | Editor, map | The light map as a globe | A flat light map | Easier to place a flag precisely; players still see the globe or flat map the author picks. |
-| Colours | Land #46406A on a #14131F–#25223D sea | Land and sea from the look's two backgrounds (the darker is the sea, the lighter lifted towards the text colour is the land) | The map takes the room's game look; in the standard look it comes out close to the board. |
+
+## 5.8 The map foundation (pages 47 and 48)
+
+Compared on the check copy: Look › Map (47/01) with design:compare; the fifteen style cards (47/05–19) and the border checks (48/21–24) against our own map drawn at the board's camera; the slow-map notice (48/10) by its values. The maps on the boards are pictures; around them the screens match.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Look › Map, nav | A green *New* label next to *Map* | No label | A note for the owner on the board, not part of the screen. |
+| Look › Map, Ocean swatches | Sea #0A2F43, land #27667A, borders a blue-grey | Sea #093147, land #205D71, borders the text colour | The board's own formula (assets/geo/map-colours.js) gives these; the swatches on the board were picked by hand. Borders are drawn see-through on the map, so the text colour shows as a blue-grey there. |
+| Look › Map, Studio | — | Studio's map uses the board's hand-set purple globe, not the formula | The board sets it by hand (map-colours.js); the formula would give a darker land. |
+| Look, preview | The map round's own scene in the scene picker | The made-up Queenstown round, whatever scene is picked | The Map part always shows a map round, also in a game without one. |
+| Style cards | A slightly bigger globe and the round's chip | The same colours, glow and stars; the camera and chips come from the reveal | The cards only show the colours; the reveal's camera is 5.7's. |
+| Border checks | Answer areas lit up, gold dashes and labels (*Crimea is Ukraine*…) | Our map with our borders: Crimea, Golan, Abkhazia, South Ossetia, Northern Cyprus and Somaliland inside their country, Kosovo its own, Western Sahara and the Palestinian Territories dashed in the border colour, Taiwan its own area without dashes | The fills and labels mark what the board checks. Gold stays the answer's colour (map-rounds.md), so the dashes are in the border colour; country-rules.json draws Taiwan as its own area, not dashed. |
+| Phone, slow map | The notice while zoomed out | The notice once the map tries to show detail (zoom 5 and closer) | Zoomed out, our own map is complete; the outside map is only asked for up close. |
+| No WebGL | — | A flat simple map (our shapes as SVG), without a globe | Phones without WebGL still play; a globe needs WebGL. |
+| Globe sea | A gradient drawn with the globe | A gradient in a circle behind the transparent globe | MapLibre draws one sea colour; the circle follows the globe as it moves. |

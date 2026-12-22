@@ -1,0 +1,116 @@
+{
+  "checked": "2026-12-22",
+  "view": "The Dutch government",
+  "source": "Natural Earth ne_10m_admin_0_countries_nld (public domain), corrected as below",
+  "about": "The one list of what a country is called, what belongs to it and whether it can be an answer. Read by scripts/geo/build-countries.ts; the app reads what it writes (countries-data.ts, countries.topo.json). The design copy is docs/design/redesign/assets/geo/country-rules.json.",
+  "neverAnAnswer": {
+    "TWN": {
+      "name": "Taiwan",
+      "drawn": "own area"
+    },
+    "PSX": {
+      "name": "Palestine",
+      "drawn": "own area, dashed border with Israel, lines of 1967, with East Jerusalem",
+      "label": {
+        "en": "Palestinian Territories",
+        "nl": "Palestijnse Gebieden",
+        "de": "Palästinensische Gebiete",
+        "ro": "Teritoriile Palestiniene"
+      },
+      "dashed": true
+    },
+    "ESH": {
+      "name": "W. Sahara",
+      "drawn": "own area, dashed border with Morocco",
+      "label": {
+        "en": "Western Sahara",
+        "nl": "Westelijke Sahara",
+        "de": "Westsahara",
+        "ro": "Sahara Occidentală"
+      },
+      "dashed": true
+    }
+  },
+  "partOf": {
+    "Crimea and the occupied regions": {
+      "country": "UKR",
+      "check": {
+        "lat": 45.0,
+        "lon": 34.1
+      }
+    },
+    "Golan Heights": {
+      "country": "SYR",
+      "check": {
+        "lat": 33.0,
+        "lon": 35.75
+      }
+    },
+    "East Jerusalem": {
+      "country": "PSX",
+      "check": {
+        "lat": 31.785,
+        "lon": 35.25
+      }
+    },
+    "Abkhazia": {
+      "country": "GEO",
+      "check": {
+        "lat": 43.0,
+        "lon": 41.0
+      }
+    },
+    "South Ossetia": {
+      "country": "GEO",
+      "check": {
+        "lat": 42.3,
+        "lon": 44.0
+      }
+    },
+    "Northern Cyprus": {
+      "country": "CYP",
+      "check": {
+        "lat": 35.3,
+        "lon": 33.9
+      }
+    },
+    "Somaliland": {
+      "country": "SOM",
+      "check": {
+        "lat": 9.56,
+        "lon": 44.06
+      }
+    }
+  },
+  "country": [
+    "KOS"
+  ],
+  "notConfirmed": [
+    "Northern Cyprus",
+    "Somaliland"
+  ],
+  "notACountry": [
+    "ATA",
+    "BRT"
+  ],
+  "names": {
+    "about": "Shorter everyday names where Wikidata gives the official one.",
+    "CHN": {
+      "en": "China",
+      "nl": "China",
+      "de": "China"
+    },
+    "IRL": {
+      "en": "Ireland"
+    },
+    "MNP": {
+      "ro": "Insulele Mariane de Nord"
+    },
+    "IOA": {
+      "ro": "Teritoriile australiene din Oceanul Indian"
+    },
+    "JEY": {
+      "ro": "Jersey"
+    }
+  }
+}

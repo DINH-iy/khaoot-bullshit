@@ -6,7 +6,8 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./data/countries.topo.json": "./data/countries.topo.json"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

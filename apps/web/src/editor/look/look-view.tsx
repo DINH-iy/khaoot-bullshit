@@ -26,15 +26,15 @@ import { readMemory, rememberPlace } from '../shell/editor-memory.js';
 import { ConfirmDialog } from '../controls/confirm-dialog.js';
 
 // The parts of a look, listed on the left (board LookDesktop). The first six are groups of the theme panel.
-type Section = 'style' | 'colours' | 'fonts' | 'shapes' | 'marks' | 'timer' | 'texts' | 'animations' | 'phoneMenu';
+type Section = 'style' | 'colours' | 'fonts' | 'shapes' | 'marks' | 'timer' | 'map' | 'texts' | 'animations' | 'phoneMenu';
 const SECTIONS: Record<Section, { name: TextKeyOf<'editor-look-nav'>; icon: IconName; groups?: string[] }> = {
   style: { name: 'style', icon: 'palette', groups: ['look:style'] }, colours: { name: 'colours', icon: 'droplet', groups: ['look:colours'] }, fonts: { name: 'fonts', icon: 'type', groups: ['look:text'] },
-  shapes: { name: 'shapes', icon: 'shapes', groups: ['look:shapes'] }, marks: { name: 'marks', icon: 'triangle', groups: ['look:marks'] }, timer: { name: 'timer', icon: 'timer', groups: ['look:timer', 'look:sliders'] },
+  shapes: { name: 'shapes', icon: 'shapes', groups: ['look:shapes'] }, marks: { name: 'marks', icon: 'triangle', groups: ['look:marks'] }, timer: { name: 'timer', icon: 'timer', groups: ['look:timer', 'look:sliders'] }, map: { name: 'map', icon: 'globe', groups: ['look:map'] },
   texts: { name: 'texts', icon: 'text', }, animations: { name: 'animations', icon: 'sparkles' }, phoneMenu: { name: 'phoneMenu', icon: 'smartphone' },
 };
 // How many things this layer changes in a part (board LookDesktop: “Colours 1”, “Texts 1”).
 const PART_FIELDS: Partial<Record<Section, string[]>> = { fonts: ['font', 'headingFont', 'textScale', 'uppercaseHeadings', 'textTypes'], shapes: ['radius', 'background', 'backgroundMotion', 'tiles', 'gradients'],
-  marks: ['markers', 'customMarks', 'markerShape', 'markerPlace', 'routeMarkers'], timer: ['timerStyle', 'timerTurn', 'timerColors', 'timerShowNumbers'] };
+  marks: ['markers', 'customMarks', 'markerShape', 'markerPlace', 'routeMarkers'], timer: ['timerStyle', 'timerTurn', 'timerColors', 'timerShowNumbers'], map: ['mapColors', 'mapGlow', 'mapStars'] };
 function changesIn(section: Section, layer: Presentation): number {
   const theme = (layer.theme ?? {}) as Record<string, unknown>;
   if (section === 'colours') return Object.keys((theme['colors'] ?? {}) as object).length;
@@ -99,7 +99,7 @@ export function LookView({ d, selected, gameId }: { d: DraftState; selected: str
         onConfirm={() => { setAskReset(false); followGame(changedScenes.map(entry => ({ nodeKey: entry.node.key, stageIndex: entry.index })), t('resetDone')); }} onCancel={() => setAskReset(false)} />}
     </nav>
     <section className="look-preview-area" aria-label={t('previewLabel')}>
-      <LookContext.Provider value={look}><LookPreview markKind={section === 'fonts' ? textKind : null} definition={definition} scope={live} style={style} className={themeClass(look.theme)} shownScene={shownScene}
+      <LookContext.Provider value={look}><LookPreview map={section === 'map'} markKind={section === 'fonts' ? textKind : null} definition={definition} scope={live} style={style} className={themeClass(look.theme)} shownScene={shownScene}
         sceneLabel={(nodeKey, index) => { const node = definition.nodes.find(entry => entry.key === nodeKey); return `${sceneName(nodeKey)}${node && node.stages.length > 1 ? ` · ${index + 1}` : ''}`; }}
         scenePicker={<Dropdown label={t('sceneShown')} className="look-scene-pick" value={shownScene ? `${shownScene.nodeKey}|${shownScene.stageIndex}` : ''}
           onChange={value => { const [nodeKey, index] = value.split('|') as [string, string]; const next = { nodeKey, stageIndex: Number(index) };

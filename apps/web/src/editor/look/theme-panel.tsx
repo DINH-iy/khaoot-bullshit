@@ -4,6 +4,8 @@ import { FontsSection } from './fonts-section.js';
 import type { TextType } from '@party/contracts';
 import { fontCssFamily } from '../../presentation/theme-fonts.js';
 import { defaultTimerColors, themeStyle } from '../../presentation/look.js';
+import { mapColours } from '../../presentation/map-colours.js';
+import { SwitchRow } from '../../ui/switch-row.js';
 import '../../ui/game-slider.css';
 import { Section } from '../controls/section.js';
 import { Swatches } from '../controls/swatches.js';
@@ -246,6 +248,8 @@ export function ThemePanel({ theme, below, title = '', onChange, noAnswers = fal
       <TimerPreview theme={full} />
     </Section>}
 
+    {!noAnswers && <MapSection full={full} layer={layer} styleName={presetName} lookColors={lookColors} set={set} />}
+
     {!noAnswers && <Section title={t('answerMarks')} memory="look:marks" summary={markName}>
       {markChoices().map(({ key, label, options }) => <div key={key}>
         <p className="field-title">{label}</p>
@@ -262,3 +266,28 @@ export function ThemePanel({ theme, below, title = '', onChange, noAnswers = fal
   </div>;
 }
 
+
+// Look › Map (board LK “Look › Map”): the map follows the style by itself, or uses your own sea, land, borders and glow.
+const MAP_ROWS = [['sea', 'mapSea', 'mapFromSea'], ['land', 'mapLand', 'mapFromLand'], ['line', 'mapBorders', 'mapFromLine'], ['glow', 'mapGlow', 'mapFromGlow']] as const;
+function MapSection({ full, layer, styleName: name, lookColors, set }: { full: FullTheme; layer: Theme; styleName: string; lookColors: string[]; set: (patch: Partial<Theme>) => void }) {
+  const own = Object.keys(full.mapColors).length > 0;
+  const shown = mapColours(full); const following = mapColours({ ...full, mapColors: {} });
+  const value = { sea: shown.sea1, land: shown.land, line: shown.line, glow: shown.glow };
+  // “Your own” starts from the colours shown now, so nothing jumps; “Follow the style” forgets them.
+  const choose = (mine: boolean) => set({ mapColors: mine ? (own ? layer.mapColors : { sea: following.sea1, land: following.land, line: following.line, glow: following.glow }) : undefined });
+  return <Section title={t('mapTitle')} memory="look:map" summary={t(own ? 'mapSummaryOwn' : 'mapSummaryFollow')}>
+    <div className="map-look-modes" role="group" aria-label={t('mapTitle')}>
+      <button type="button" className="map-look-mode" aria-pressed={!own} onClick={() => choose(false)}><b>{t('mapFollow')}</b><span>{t('mapFollowNow', { style: name })}</span></button>
+      <button type="button" className="map-look-mode" aria-pressed={own} onClick={() => choose(true)}><b>{t('mapOwn')}</b><span>{t('mapOwnHint')}</span></button>
+    </div>
+    <div className="map-look-rows">{MAP_ROWS.map(([key, label, from]) =>
+      // Picking a colour while following makes the map your own, starting from what it shows now.
+      <ColorPicker key={key} className="color-field map-look-row" value={value[key]} label={t(label)} suggestions={lookColors}
+        onChange={colour => set({ mapColors: { ...(own ? full.mapColors : { sea: following.sea1, land: following.land, line: following.line, glow: following.glow }), [key]: colour } })}>
+        <span className="map-look-name">{t(label)}</span><span className="map-look-from">{own ? value[key].toUpperCase() : t(from)}</span>
+      </ColorPicker>)}</div>
+    <SwitchRow label={t('mapGlowSwitch')} hint={t('mapGlowHint')} on={shown.glowOn} onChange={on => set({ mapGlow: on })} />
+    <SwitchRow label={t('mapStars')} hint={t('mapStarsHint')} on={shown.stars} disabled={shown.light} onChange={on => set({ mapStars: on })} />
+    <p className="map-look-note"><Icon name="info" size={14} />{t('mapNote')}</p>
+  </Section>;
+}
