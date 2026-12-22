@@ -1,0 +1,5 @@
+/* The small world map of our own shapes (the editor's Places window, its rows, the host's Next place). */
+.places-world { position: relative; display: block; flex: none; overflow: hidden; border-radius: 8px; background: light-dark(#e8eef6, #15131f); }
+.places-world svg { position: absolute; pointer-events: none; }
+.places-world path { fill: light-dark(#c7d2e0, #34304a); stroke: light-dark(#e8eef6, #15131f); stroke-width: .6; }
+.places-dot { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #b9a8ff; box-shadow: 0 0 0 2px #17171b; }

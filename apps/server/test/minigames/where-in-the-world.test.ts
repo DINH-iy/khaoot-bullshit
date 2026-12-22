@@ -135,3 +135,43 @@ describe('where in the world: the reveal steps', () => {
     expect(geoRevealTime(changeGeoReveal('replay', revealedAt), revealedAt.getTime() + 60_000)).toBe(11.5);
   });
 });
+
+describe('Where in the world?: close enough and faster scores more (page 46)', () => {
+  const perKm = MINIGAMES['where-in-the-world'].closeness!.perUnit;
+  it('gives the full points up to “close enough”, then halves from there as before', () => {
+    const scoring = { kind: 'halve' as const, distance: 100, pointsMilli: '1000000' as const, full: 25 };
+    expect([0, 25, 100].map(km => closenessPoints('where-in-the-world', scoring, km * perKm))).toEqual([1_000_000n, 1_000_000n, 500_000n]);
+    expect(closenessPoints('where-in-the-world', { ...scoring, full: undefined }, 25 * perKm)).toBe(841_000n);
+  });
+  it('adds up to the extra for a pin sent at once, shrinking evenly to none when time is up', async () => {
+    const { quickBonus } = await import('../../src/minigames/shared/closeness.js');
+    const scoring = { kind: 'halve' as const, distance: 100, pointsMilli: '1000000' as const, quickMilli: '200000' as const };
+    const at = (ms: number) => new Date(now.getTime() + ms);
+    expect([0, 15_000, 30_000, 40_000].map(ms => quickBonus(scoring, now.toISOString(), 30_000, at(ms)))).toEqual([200_000n, 100_000n, 0n, 0n]);
+    expect(quickBonus({ ...scoring, quickMilli: undefined }, now.toISOString(), 30_000, now)).toBe(0n);
+    expect(quickBonus(scoring, undefined, 30_000, now)).toBe(0n);
+  });
+});
+
+describe('Where in the world?: fog of war, taps cost points (page 43)', () => {
+  const fog = settings(undefined, { map: { see: 'fog', tapCost: true } });
+  const tapped = (taps: number, given = fog) => judgeResult('where-in-the-world', given, startMinigame('where-in-the-world', given, now), { value: 0, pin: queenstown, taps } as never, later);
+  const row = (playerId: string, value: number, taps?: number) => ({ playerId, teamId: null, value: { kind: 'minigame', value, ...(taps === undefined ? {} : { taps }) } });
+
+  it('keeps the taps only when they cost points, and never more than 999', () => {
+    expect(tapped(7).taps).toBe(7);
+    expect(tapped(5000).taps).toBe(999);
+    expect(tapped(7, settings(undefined, { map: { see: 'fog' } })).taps).toBeUndefined();
+    expect(tapped(7, settings(undefined, { map: { see: 'full', tapCost: true } })).taps).toBeUndefined();
+  });
+
+  it('takes 20 points off for every tap after the third, never below nothing', () => {
+    const outcome = minigameOutcome(rules({ settings: fog }), [row(ids[0], 0, 3), row(ids[1], 0, 8), row(ids[2], 186_350, 50)], null, 'stage');
+    expect(Object.fromEntries(outcome.awards.map(award => [award.playerId, award.amountMilli]))).toEqual({ [ids[0]]: 1_000_000n, [ids[1]]: 900_000n });
+    // The far pin scores nothing after its taps: no award at all, as for any result worth nothing.
+    expect(outcome.awards.some(award => award.playerId === ids[2])).toBe(false);
+    // Without Taps cost points the same taps cost nothing.
+    const free = minigameOutcome(rules({ settings: settings(undefined, { map: { see: 'fog' } }) }), [row(ids[1], 0, 8)], null, 'stage');
+    expect(free.awards[0]?.amountMilli).toBe(1_000_000n);
+  });
+});

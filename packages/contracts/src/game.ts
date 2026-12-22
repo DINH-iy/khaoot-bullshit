@@ -6,7 +6,7 @@ import { DrawAnswerSchema, HeadToHeadKeySchema, HeadToHeadMoveSchema, HeadToHead
 import { TimerStyleSchema, ColorSchema, GAME_LANGUAGES, PresentationSchema, ThemeSchema, AnimationChoiceSchema, TranslatedTextsSchema } from './presentation.js';
 import { MINIGAME_KEYS, MinigameRevealSchema, MinigameValueSchema, PublicMinigameSchema, type MinigameKey } from './minigames/shared/catalog.js';
 import { GraphPlaybackActionSchema, GraphPlaybackSchema } from './minigames/draw-the-graph/graph.js';
-import { GeoRevealActionSchema, GeoRevealSchema } from './minigames/where-in-the-world/geo.js';
+import { GeoLobbyPhotosSchema, GeoRevealActionSchema, GeoRevealSchema } from './minigames/where-in-the-world/geo.js';
 import { PoolBallBehaviorSchema, PoolMatchSecondsSchema, PoolStartSchema } from './minigames/eight-ball/pool.js';
 import { PlayerLookSchema } from './players.js';
 import { DrawingSchema } from './drawing.js';
@@ -351,6 +351,11 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   z.object({ ...hostEnvelope, type: z.literal('stage.graphPlayback'), stageRunId: GameIdSchema, action: GraphPlaybackActionSchema }).strict(),
   // Where in the world?: the reveal's step on the shared screen (1 everyone's pins, 2 the answer, 3 closest three), or Replay.
   z.object({ ...hostEnvelope, type: z.literal('stage.geoReveal'), stageRunId: GameIdSchema, action: GeoRevealActionSchema }).strict(),
+  // A map scene drawn live: the host draws another place for the one coming up (`current` before it starts, `next` after a reveal).
+  z.object({ ...hostEnvelope, type: z.literal('stage.geoRedraw'), stageRunId: GameIdSchema, which: z.enum(['current', 'next']) }).strict(),
+  // A map scene's Places (page 48, board 13): `swap` a place for another from the pack (the one being played starts again),
+  // `skip` the place being played (nobody gets points for it), `remove` a place to come.
+  z.object({ ...hostEnvelope, type: z.literal('stage.geoPlaces'), stageRunId: GameIdSchema, action: z.enum(['swap', 'skip', 'remove']), index: z.number().int().min(0).max(99) }).strict(),
   // The next result card, or with `back` the one before (owner, 16 Dec 2026: back and forward through the cards).
   // `index` (page 40): straight to that card (a click on its tile); `back` and `index` are not sent together.
   z.object({ ...hostEnvelope, type: z.literal('stage.nextResult'), stageRunId: GameIdSchema, back: z.literal(true).optional(), index: z.number().int().min(0).max(MAX_RESULT_CARDS - 1).optional() }).strict()
@@ -849,6 +854,8 @@ export const SessionViewSchema = z.object({
   // Once the game is finished: the end screen's own title, confetti and picture (left out: the standard).
   finaleLook: FinaleLookSchema.optional(),
   breakPicture: BreakPictureSchema.optional(),
+  // In the lobby, when the game has a scene of players' photos (page 42): this player's own photos, or to the host the count.
+  geoPhotos: GeoLobbyPhotosSchema.optional(),
   // Totals of the game's current teams, following that lineup's carryover rule.
   teamStandings: z.array(z.object({ teamId: GameIdSchema, name: z.string().min(1).max(60), color: TeamColorSchema, memberIds: z.array(GameIdSchema), amountMilli: SignedMilliSchema, celebration: TeamCelebrationSchema.nullable().optional() }).strict()),
 }).strict();

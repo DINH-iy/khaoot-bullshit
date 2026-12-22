@@ -3,7 +3,7 @@ import { explainsFirst, introView, readExplain, readStep, stepsOf } from './expl
 import { readForming } from './teams/teams.js';
 import { roundCardUntil, roundOf } from './rounds.js';
 import { filledView, viewFill } from './placeholders.js';
-import { afterSteps, beforeSteps, customSlides, stepSettings, MINIGAMES, pointsAtStake, scenePlaceAwards, scoreChip, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type FinaleMusic, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, EventCueSettingsSchema, SubmissionValueSchema, type SessionView } from '@party/contracts';
+import { answerIsIn, afterSteps, beforeSteps, customSlides, stepSettings, MINIGAMES, pointsAtStake, scenePlaceAwards, scoreChip, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type FinaleMusic, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, EventCueSettingsSchema, SubmissionValueSchema, type SessionView } from '@party/contracts';
 import { stepView } from '../minigames/shared/steps/engine.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { createHash } from 'node:crypto';
@@ -25,7 +25,9 @@ import { relayPlan } from '../minigames/relay-drawing/relay.js';
 import { wheelView } from './show/wheel.js';
 import { sharedFinaleSlides } from './show/finale.js';
 import { minigameOutcome } from '../minigames/shared/outcome.js';
-import { allStages, locateRunStage } from './graph.js';
+import { allStages, locateRunStage, locateStage } from './graph.js';
+import { lobbyPhotos, photosScene, roomPhotos } from '../minigames/where-in-the-world/room-photos.js';
+import { hostNextPlace, hostPlaces, joinPlays, readGeoPlace, runPhoto } from '../minigames/where-in-the-world/places.js';
 import { minigameDrawView, routeGames } from './minigame-draw.js';
 import { routeView } from './routes/route-views.js';
 import { GameError, requireGame } from './errors.js';
@@ -98,6 +100,8 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       requireGame(!current || entry, 'INVALID_STATE');
       const context = current ? await teamContext(tx, current) : null;
       const viewer = actor.data.role === 'player' ? actor.data.playerId : null;
+      // A scene of players' photos (page 42): phones add theirs in the lobby.
+      const photos = session.status === 'LOBBY' ? photosScene(definition) : null;
       const own = current && viewer ? await tx.submission.findUnique({ where: { stageRunId_actorKey_slotKey: { stageRunId: current.id, actorKey: answerKeyFor(context, viewer, actorKey(actor.data)), slotKey: 'answer' } } }) : null;
       const totals = await tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { sessionId: session.id, OR: [{ stageRunId: null }, { stage: { revealedAt: { not: null } } }] }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } });
       const stageEntry = entry?.stage;
@@ -109,6 +113,8 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const lastScored = await tx.stageRun.findFirst({ where: { sessionId: session.id, revealedAt: { not: null }, scores: { some: { recipientPlayerId: { not: null } } } }, orderBy: { revealedAt: 'desc' }, select: { id: true } });
       const lastAwards = lastScored ? await tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { stageRunId: lastScored.id, recipientPlayerId: { not: null } }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } }) : [];
       const submissions = current ? await tx.submission.findMany({ where: { stageRunId: current.id, slotKey: 'answer' }, select: { value: true, playerId: true, teamId: true }, orderBy: { receivedAt: 'asc' } }) : [];
+      // Who is “in”: a map pin that is only dropped still counts at the end, but is not locked in yet (page 48).
+      const inRows = submissions.filter(row => answerIsIn(row.value));
       const judged = current && stageEntry && judging(stageEntry) ? await currentJudgments(tx, current.id) : [];
       const revealed = Boolean(current?.revealedAt);
       // A revealed minigame: the viewer's best ever in it (the phone's result shows it).
@@ -181,6 +187,30 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const undercoverTable = rules?.game === 'undercover' && current ? readUndercover(current.presentation) : null;
       const revealSettings = revealEasing === undefined ? {} : { revealEasing };
       const geoSettings = rules?.game === 'where-in-the-world' ? rules.settings as MinigameSettings<'where-in-the-world'> : null;
+      const geoPlace = geoSettings && current ? readGeoPlace(current.presentation) : null;
+      const geoScene = geoPlace && current ? locateStage(definition, current.nodeKey, current.stageKey)?.stage : null;
+      // A place not started yet (its steps before, How it works) may still be drawn again: its name is not a clue yet.
+      const geoWaiting = Boolean(geoPlace && current?.status === 'ACTIVE' && (readExplain(current.presentation) || readStep(current.presentation)?.side === 'before'));
+      const geoNext = actor.data.role === 'host' && geoPlace && geoScene?.kind === 'minigame' && current
+        ? hostNextPlace(geoScene, geoPlace, geoWaiting ? 'current' : revealed && geoPlace.index + 1 < geoPlace.count ? 'next' : null, session.state) : null;
+      // The host's Places (page 48, board 13): this place and the places to come, never on a phone.
+      const geoPlaces = actor.data.role === 'host' && !actor.data.actingPlayerId && geoPlace && geoScene?.kind === 'minigame' && current && !revealed ? hostPlaces(geoScene, geoPlace, !geoWaiting) : null;
+      // A player's own photo (page 42): whose it is shows now or on the reveal, as the scene says; its owner is told.
+      const geoPhoto = geoPlace && geoScene?.kind === 'minigame' ? runPhoto(geoScene, geoPlace) : null;
+      const geoBy = geoPhoto && geoSettings?.players && (geoSettings.players.owner === 'now' || (geoSettings.players.owner !== 'never' && revealed)) ? geoPhoto.playerId : null;
+      // Joining halfway (page 48, board 03): a phone that is not in this place yet plays it when it joined in time.
+      const geoIds = geoSettings && eligible?.success ? new Set(eligible.data.playerIds) : null;
+      const geoJoined = geoIds && viewer && !geoIds.has(viewer) && viewer !== geoPhoto?.playerId && current?.status === 'ACTIVE'
+        ? await tx.sessionPlayer.findFirst({ where: { id: viewer, sessionId: session.id }, select: { joinedAt: true } }) : null;
+      const geoJoin = geoJoined ? joinPlays(geoJoined.joinedAt, current!) ? 'in' as const : 'wait' as const : null;
+      const geoLate = geoIds ? (await tx.sessionPlayer.findMany({ where: { sessionId: session.id, leftAt: null }, select: { id: true }, orderBy: { joinedAt: 'asc' } })).flatMap(player => geoIds.has(player.id) || player.id === geoPhoto?.playerId ? [] : [player.id]) : [];
+      // A team round where everyone plays: the teammates' pins, only to the team's own members (page 48, board 08).
+      const ownTeam = geoSettings && viewer && context?.answers === 'everyone' && current?.status === 'ACTIVE' ? context.teamOf.get(viewer) : undefined;
+      const geoTeam = ownTeam ? submissions.flatMap(row => {
+        if (!row.playerId || row.playerId === viewer || context!.teamOf.get(row.playerId) !== ownTeam) return [];
+        const value = SubmissionValueSchema.safeParse(row.value);
+        return value.success && value.data.kind === 'minigame' && value.data.pin ? [{ playerId: row.playerId, pin: value.data.pin, locked: !value.data.open }] : [];
+      }) : null;
       const geoArea = geoSettings?.showArea && geoSettings.answer.kind !== 'spot' && !revealed ? geoSettings.answer : null;
       const minigame = rules ? { game: rules.game, settings: rules.game === 'draw-the-graph' ? revealSettings
         : rules.game === 'count-the-dots' ? { viewSeconds: (rules.settings as MinigameSettings<'count-the-dots'>).viewSeconds, ...revealSettings }
@@ -188,7 +218,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         : rules.game === 'hangman' ? { lives: (rules.settings as MinigameSettings<'hangman'>).lives }
         : rules.game === 'undercover' ? (({ pairs: _pairs, ...shown }) => shown)(rules.settings as MinigameSettings<'undercover'>)
         // Where in the world?: never the answer before the reveal (an area only when the round shows it, as geoArea).
-        : rules.game === 'where-in-the-world' ? (({ answer: _answer, ...shown }) => ({ ...shown, answerKind: _answer.kind }))(rules.settings as MinigameSettings<'where-in-the-world'>)
+        : rules.game === 'where-in-the-world' ? (({ answer: _answer, places: _places, draw: _draw, ...shown }) => ({ ...shown, answerKind: _answer.kind }))(rules.settings as MinigameSettings<'where-in-the-world'>)
         : rules.settings, relay, steps, ...(undercoverTable ? { undercover: { view: undercoverView(undercoverTable), ...(viewer && undercoverOwn(undercoverTable, viewer) ? { own: undercoverOwn(undercoverTable, viewer)! } : {}) } } : {}), startsAt: current?.status === 'ACTIVE' ? run?.startsAt ?? null : null, // GO is never sent ahead of time, so a phone cannot tap at a known moment.
         ...(run?.cutTarget === undefined ? {} : { cutTarget: run.cutTarget }),
         ...(rules.tiebreak === 'faster' ? { tiebreak: 'faster' as const } : {}),
@@ -197,6 +227,16 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         ...(context ? { teamResult: rules.teamResult } : {}),
         ...(run?.angleTarget === undefined ? {} : { angleTarget: run.angleTarget }),
         ...(geoArea ? { geoArea } : {}),
+        // Several places: which one this is; the place's name when the name is the clue; the host's next place (places.ts).
+        ...(geoPlace ? { geoPlace: { index: geoPlace.index, count: geoPlace.count } } : {}),
+        ...(geoSettings?.clue === 'name' && geoPlace && !geoWaiting ? { geoClue: { name: geoSettings.answer.name ?? '', ...(geoSettings.answer.names ? { names: geoSettings.answer.names } : {}) } } : {}),
+        ...(geoNext ? { geoNext } : {}),
+        ...(geoPlaces ? { geoPlaces } : {}),
+        ...(geoJoin ? { geoJoin } : {}),
+        ...(geoBy ? { geoBy } : {}),
+        ...(geoPhoto && viewer === geoPhoto.playerId ? { geoOwn: true as const } : {}),
+        ...(geoLate.length ? { geoLate: geoLate.slice(0, 512) } : {}),
+        ...(geoTeam ? { geoTeam: geoTeam.slice(0, 64) } : {}),
         ...(graphChart ? { graph: { chart: graphChart, ...(ownGraphHue === undefined ? {} : { hue: ownGraphHue }) } } : {}),
         ...(dotRun ? { dots: { guessAt: dotRun.guessAt, ...(showPattern ? { pattern: dotRun.pattern } : {}) } } : {}),
         // A paused room shows no GO: continuing restarts the duel with a fresh countdown and a new GO.
@@ -230,7 +270,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       }
       if (!revealed && rules?.game === 'where-in-the-world' && ownValue?.kind === 'minigame') {
         // The distance would tell the player how close the pin is before the reveal: only the pin itself.
-        ownValue = { kind: 'minigame', value: 0, ...(ownValue.pin ? { pin: ownValue.pin } : {}) };
+        ownValue = { kind: 'minigame', value: 0, ...(ownValue.pin ? { pin: ownValue.pin } : {}), ...(ownValue.open ? { open: true as const } : {}) };
       }
       if (!revealed && rules?.game === 'relay-drawing' && (rules.settings as MinigameSettings<'relay-drawing'>).animation && own) {
         ownValue = { kind: 'minigame', value: 0 };
@@ -269,11 +309,11 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
             ...(current.status === 'ACTIVE' && !current.deadlineAt && current.pausedRemainingMs === null && !readExplain(current.presentation) && !readForming(current.presentation) ? { clockWaitMs: entry.stage.durationMs } : {}) } : {}),
           deadlineAt: !current.revealedAt ? current.deadlineAt?.toISOString() ?? null : null, pausedRemainingMs: !current.revealedAt ? current.pausedRemainingMs : null,
           // Who answered (never what): the faces next to “7 of 9 answered”. Left out where teams answer as one.
-          ...((entry.stage.kind === 'collect' || entry.stage.kind === 'vote' || entry.stage.kind === 'duel' || entry.stage.kind === 'whowrote' || entry.stage.kind === 'aboutplayer' || entry.stage.kind === 'mostlikely' || entry.stage.kind === 'minigame') && submissions.every(row => row.playerId) ? { answeredIds: submissions.map(row => row.playerId!) } : {}),
+          ...((entry.stage.kind === 'collect' || entry.stage.kind === 'vote' || entry.stage.kind === 'duel' || entry.stage.kind === 'whowrote' || entry.stage.kind === 'aboutplayer' || entry.stage.kind === 'mostlikely' || entry.stage.kind === 'minigame') && inRows.every(row => row.playerId) ? { answeredIds: inRows.map(row => row.playerId!) } : {}),
           // Which teams answered (never what), where a captain answers for the team: the chips on the shared screen (board QTv_team).
           ...(context?.answers === 'captain' && submissions.some(row => row.teamId) ? { answeredTeamIds: [...new Set(submissions.flatMap(row => row.teamId ? [row.teamId] : []))] } : {}),
           ...(stageEntryParts(definition, current.nodeKey, current.stageKey)),
-          submittedCount: submissions.length, eligibleCount: choice ? choice.voterCount : eligible?.success ? eligible.data.playerIds.length : 0,
+          submittedCount: inRows.length, eligibleCount: choice ? choice.voterCount : eligible?.success ? eligible.data.playerIds.length : 0,
           // The host's judging: a challenge, or a writing, upload or drawing round with host points.
           challenge: judging(entry.stage) ? { maxAwardMilli: judging(entry.stage)!.maxAwardMilli, placesMilli: stagePlaces(entry.stage), judgedPlayerIds: judged.map(row => row.playerId), judgedTeamIds: [...new Set(judged.map(row => context?.teamOf.get(row.playerId)).filter(id => id !== undefined))], ...(criteriaView ? { criteria: criteriaView } : {}),
             ...(fullHost && judged.length ? { given: judged.map(row => ({ playerId: row.playerId, amountMilli: row.amountMilli.toString() })) } : {}) } : null,
@@ -304,7 +344,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           sharedTimerStyle: sharedScreen ? entry.stage.sharedTimerStyle : undefined,
           titlePlacement: sharedScreen && entry.stage.kind === 'info' ? entry.stage.titlePlacement : undefined,
           // A zoom-out picture stays off phones until the reveal (they would see it whole): they are told it is on the screen.
-          ...(entry.stage.media?.zoomOut && viewer && !revealed ? { media: null, zoomOut: { speed: (stake => stake?.kind === 'round' && stake.upTo)(pointsAtStake(entry.stage)) } } : { media: entry.stage.media ? { ...entry.stage.media, url: sceneMediaUrl(entry.stage.media.id) } : null }),
+          ...(entry.stage.media?.zoomOut && viewer && !revealed ? { media: null, zoomOut: { speed: (stake => stake?.kind === 'round' && stake.upTo)(pointsAtStake(entry.stage)) } } : { media: entry.stage.media ? { ...entry.stage.media, url: geoPhoto?.id === entry.stage.media.id ? `/api/rooms/${session.id}/assets/${geoPhoto.id}` : sceneMediaUrl(entry.stage.media.id) } : null }),
           info: entry.stage.kind === 'info' ? { title: entry.stage.title } : null, scoreboard: entry.stage.kind === 'scoreboard' ? { show: entry.stage.show, ...(entry.stage.round ? { round: true as const } : {}) } : null,
           ...(current.status === 'ACTIVE' && session.status === 'RUNNING' && typeof (current.presentation as { drawingStartsAt?: unknown }).drawingStartsAt === 'string'
             ? { countdownUntil: (current.presentation as { drawingStartsAt: string }).drawingStartsAt } : {}),
@@ -328,6 +368,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         ...(definition.phoneEffects ? { phoneEffects: true } : {}),
         ...(definition.phoneQuestion ? { phoneQuestion: true } : {}),
         ...(definition.breakPicture ? { breakPicture: definition.breakPicture } : {}),
+        ...(session.status === 'LOBBY' && photos ? { geoPhotos: lobbyPhotos(roomPhotos(session.state), viewer, photos.max, session.id) } : {}),
         party: { reactions: definition.ownReactions ?? [], sounds: definition.soundboard ?? DEFAULT_SOUNDBOARD },
         music: await (async () => {
           // The host's mix for this scene in this room (the mixer) plays instead of the game's own.

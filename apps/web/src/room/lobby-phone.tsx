@@ -8,6 +8,7 @@ import { PLAYABLE_SIDE_GAMES, sideGameName, type SideGame } from '../side-games/
 import { quickPicks, readSideHistory } from '../side-games/side-history.js';
 import { useSideWallet } from '../side-games/use-side-wallet.js';
 import { stackFaces } from '../ui/faces.js';
+import { LobbyPhotos } from '../minigames/where-in-the-world/lobby-photos.js';
 const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
 
 type Player = RoomSnapshot['players'][number];
@@ -37,6 +38,7 @@ export function PlayerLobby({ state, me, onChangeLook, onOpenGames }: { state: R
         {count === 1 ? r('playersHereOne') : r('playersHere', { count })}
       </p>
     </div>
+    {state.view.geoPhotos && <LobbyPhotos sessionId={state.view.sessionId} photos={state.view.geoPhotos} />}
     {sideGames && <YourGames state={state} chips={chips} onOpenGames={onOpenGames} />}
   </>;
 }

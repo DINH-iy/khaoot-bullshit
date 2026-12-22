@@ -365,17 +365,22 @@
 .hr-conn-menu .popover-panel { top: 24px; left: 0; right: auto; z-index: 30; min-width: 260px; color: var(--r-text); }
 
 /* A scene's steps (board ST_parts, host; page 37): the whole list, what is done, on screen and still to come. */
-.hr-steps { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 6px; list-style: none; border-radius: 16px; background: var(--r-card); border: 1px solid var(--r-line); }
-.hr-steps li { position: relative; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border-radius: 10px; color: var(--r-text); font-size: 15px; font-weight: 500; }
+.hr-steps { --hr-row-gap: 14px; display: flex; flex-direction: column; gap: var(--hr-row-gap); margin: 0; padding: 6px; list-style: none; border-radius: 16px; background: var(--r-card); border: 1px solid var(--r-line); }
+.hr-steps li { position: relative; display: flex; align-items: center; gap: 10px; height: 40px; margin: 0; padding: 0 10px; border-radius: 10px; color: var(--r-text); font-size: 15px; font-weight: 500; }
 /* A roadmap (owner, 15 Dec 2026): a dotted path from step to step, solid where the scene has been. */
-.hr-steps li:not(:last-child)::after { content: ""; position: absolute; left: 19px; top: 33px; height: 16px; border-left: 2px dashed color-mix(in srgb, var(--r-text) 45%, transparent); }
-.hr-steps li.is-done:not(:last-child)::after { border-left-style: solid; border-color: var(--r-accent); }
+/* The line from one dot to the next: from under this dot (under its halo when it is on screen) to the top of the next
+   one: a row further down plus the gap between rows, whatever the row's height. Even dashes, drawn as a pattern so they never break up. */
+.hr-steps { --hr-dash: color-mix(in srgb, var(--r-text) 45%, transparent); }
+.hr-steps li:not(:last-child)::after { content: ""; position: absolute; left: 19px; top: calc(50% + 10px); width: 2px; height: calc(100% + var(--hr-row-gap) - 20px); background: repeating-linear-gradient(to bottom, var(--hr-dash) 0 4px, transparent 4px 7px); }
+.hr-steps li.is-now:not(:last-child)::after { top: calc(50% + 14px); height: calc(100% + var(--hr-row-gap) - 24px); }
+.hr-steps li.is-done:not(:last-child)::after { background: var(--r-accent); }
 .hr-step-dot { position: relative; z-index: 1; }
 /* Next to who answered (during the question and the reveal): one row of stops. */
-.hr-steps.is-compact { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0; padding: 4px 8px; border-radius: 12px; }
+.hr-steps.is-compact { --hr-row-gap: 0px; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0; padding: 4px 8px; border-radius: 12px; }
 .hr-steps.is-compact li { height: 32px; padding: 0 8px; font-size: 13px; }
-.hr-steps.is-compact li:not(:last-child)::after { left: auto; right: -22px; top: 50%; width: 18px; height: 0; border-left: 0; border-top: 2px dashed color-mix(in srgb, var(--r-text) 45%, transparent); }
-.hr-steps.is-compact li.is-done:not(:last-child)::after { border-top-style: solid; border-color: var(--r-accent); }
+.hr-steps.is-compact li:not(:last-child)::after { left: auto; right: -22px; top: calc(50% - 1px); width: 18px; height: 2px; background: repeating-linear-gradient(to right, var(--hr-dash) 0 4px, transparent 4px 7px); }
+.hr-steps.is-compact li.is-now:not(:last-child)::after { top: calc(50% - 1px); height: 2px; }
+.hr-steps.is-compact li.is-done:not(:last-child)::after { background: var(--r-accent); }
 .hr-steps.is-compact li:not(:last-child) { margin-right: 26px; }
 .hr-steps.is-compact .hr-step-tag { display: none; }
 .hr-steps li.is-done { color: var(--r-muted); }

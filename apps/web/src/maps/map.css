@@ -37,13 +37,23 @@
 /* A pin: a teardrop in the player's colour with their initial, its tip on the spot. It drops in (--geo-drop 0 → 1)
    and grows with the zoom. The marker is a point; the pin box stands on it (a square turned 45° is 1.207 × its side tall). */
 .geo-pin-anchor { position: relative; width: 0; height: 0; pointer-events: none; }
-.geo-pin { --size: calc(var(--geo-pin-far, 28px) + (var(--geo-pin-near, 40px) - var(--geo-pin-far, 28px)) * var(--geo-grow, 0));
+.geo-pin { --size: calc((var(--geo-pin-far, 28px) + (var(--geo-pin-near, 40px) - var(--geo-pin-far, 28px)) * var(--geo-grow, 0)) * var(--geo-pin-scale, 1));
   position: absolute; left: calc(var(--size) / -2); top: calc(var(--size) * -1.207 - 2px); width: var(--size); height: calc(var(--size) * 1.207);
   transform-origin: 50% 100%; transform: translateY(calc((1 - var(--geo-drop, 1)) * -40px)) scale(var(--geo-drop, 1)); opacity: min(1, calc(var(--geo-drop, 1) * 3)); }
 .geo-pin-body { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: var(--size); height: var(--size); box-sizing: border-box;
   border-radius: 50% 50% 50% 0; rotate: -45deg; background: var(--geo-pin-color, var(--r-accent)); color: #fff; font-weight: 800; font-size: calc(var(--size) * .42);
   box-shadow: 0 0 0 2px var(--r-bg1, #0E0E13), 0 6px 14px rgb(0 0 0 / .45); }
 .geo-pin-label { rotate: 45deg; }
+/* A teammate's name under their pin (page 48, board 08). */
+.geo-pin-name { position: absolute; left: 50%; top: calc(100% + 6px); translate: -50% 0; padding: 4px 9px; border-radius: 8px; background: rgb(14 14 19 / .88);
+  color: #fff; font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap; box-shadow: 0 4px 10px rgb(0 0 0 / .35); }
+.geo-pin-name[hidden] { display: none; }
+/* A teammate pointing at a spot: a ring in their colour, centred on it, for three seconds. */
+.geo-pin.is-ring { top: calc(var(--size) * -.8); left: calc(var(--size) * -.8); width: calc(var(--size) * 1.6); height: calc(var(--size) * 1.6); transform: none; opacity: 1; }
+.geo-pin.is-ring .geo-pin-body { display: none; }
+.geo-pin.is-ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--geo-pin-color); background: color-mix(in srgb, var(--geo-pin-color) 22%, transparent); }
+@media (prefers-reduced-motion: no-preference) { .geo-pin.is-ring::before { animation: geo-point 1s ease-out 3; } }
+@keyframes geo-point { from { scale: .5; opacity: .4; } 40% { opacity: 1; } to { scale: 1; } }
 /* The phone's own pin can be dragged to fine-tune it. */
 .geo-pin.is-own .geo-pin-body { pointer-events: auto; cursor: grab; touch-action: none; }
 
@@ -85,3 +95,7 @@
   .geo-flag-ping, .geo-map-loading { animation: none; }
   .geo-tag { transition: none; }
 }
+
+/* Fog of war (fog.tsx): over the map and its pins, under the screen's own parts; the phone's own pin stays above it. */
+.geo-fog { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+.geo-map.has-fog .geo-pin-anchor:has(.is-own) { z-index: 1; }

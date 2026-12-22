@@ -91,3 +91,21 @@ describe('big groups (page 48)', () => {
     expect(groupSize(9, true)).toBeGreaterThan(groupSize(4, true));
   });
 });
+
+describe('what players see (page 44, boards 26–29)', () => {
+  it('drops the borders and every name with coastlines only, and all but the grid when blind', async () => {
+    const { seeShows } = await import('../../src/maps/map-style.js');
+    expect(['land', 'borders', 'country-names', 'towns', 'blind-grid'].map(layer => seeShows(layer, 'full'))).toEqual([true, true, true, true, false]);
+    expect(['land', 'borders', 'borders-dashed', 'regions', 'country-names', 'towns'].map(layer => seeShows(layer, 'coast'))).toEqual([true, false, false, false, false, false]);
+    expect(['land', 'grid', 'borders', 'country-names', 'blind-grid', 'blind-axes'].map(layer => seeShows(layer, 'blind'))).toEqual([false, false, false, false, true, true]);
+    // Country names off: the map keeps its borders; fog keeps the full map under it.
+    expect([seeShows('country-names', 'full', false), seeShows('borders', 'full', false), seeShows('borders', 'fog')]).toEqual([false, true, true]);
+  });
+
+  it('lifts the fog by itself from the start, gone five seconds before the end', async () => {
+    const { fogLift } = await import('../../src/minigames/where-in-the-world/map-view.js');
+    const start = '2026-12-22T10:00:00.000Z'; const end = '2026-12-22T10:00:35.000Z'; // 35 s: 30 s of lifting
+    expect([35_000, 20_000, 5000, 0].map(left => fogLift(start, end, left))).toEqual([0, 0.5, 1, 1]);
+    expect(fogLift(start, null, 10_000)).toBe(0);
+  });
+});

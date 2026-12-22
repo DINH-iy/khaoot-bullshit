@@ -391,6 +391,37 @@ describe('minigames', () => {
     await expect(w.service.execute({ role: 'player', playerId: f.players[0]!.id }, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, type: 'stage.geoReveal', stageRunId, action: '1' })).rejects.toBeTruthy();
   });
 
+  it('Where in the world?: a dropped pin counts when time is up, but only a locked-in pin counts as in (page 48)', async () => {
+    const w = world();
+    const answer = { kind: 'spot', at: { lat: 52.37, lon: 4.9 }, name: 'Amsterdam' };
+    const f = await fixture(2, game({ game: 'where-in-the-world', durationMs: 30_000, settings: { answer }, scoring: { kind: 'halve', distance: 10, pointsMilli: '1000000' } }));
+    const stageRunId = (await host(w, f, 'session.start')).stageRunId!;
+    const pin = (index: number, lat: number, lon: number, open?: true) => w.service.execute({ role: 'player', playerId: f.players[index]!.id },
+      { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, type: 'submission.submit', stageRunId, value: { kind: 'minigame', value: 0, pin: { lat, lon }, ...(open ? { open } : {}) } });
+    const display = () => readSessionView(prisma, { role: 'display', sessionId: f.sessionId }, f.sessionId);
+    const deadline = async () => (await prisma.stageRun.findUniqueOrThrow({ where: { id: stageRunId } })).deadlineAt?.getTime();
+    w.advance(3000);
+    const until = await deadline();
+    // Both players drop a pin without locking in: nobody is “in”, and the round does not close early.
+    await pin(0, 52.37, 4.9, true);
+    await pin(1, 52.5, 4.9, true);
+    expect((await display()).stage).toMatchObject({ submittedCount: 0, answeredIds: [] });
+    expect(await deadline()).toBe(until);
+    // The phone gets its own dropped pin back with the mark, so it knows it is not locked in.
+    expect((await readSessionView(prisma, { role: 'player', playerId: f.players[0]!.id }, f.sessionId)).ownSubmission?.value).toEqual({ kind: 'minigame', value: 0, pin: { lat: 52.37, lon: 4.9 }, open: true });
+    // Lock in: one is in. Move my pin opens it again.
+    await pin(0, 52.37, 4.9);
+    expect((await display()).stage).toMatchObject({ submittedCount: 1, answeredIds: [f.players[0]!.id] });
+    await pin(0, 52.37, 4.9, true);
+    expect((await display()).stage).toMatchObject({ submittedCount: 0 });
+    // Time is up with both pins only dropped: both score as if locked in.
+    await host(w, f, 'stage.close', { stageRunId });
+    await host(w, f, 'stage.reveal', { stageRunId });
+    const revealed = await display();
+    expect(revealed.standings).toEqual(expect.arrayContaining([{ playerId: f.players[0]!.id, amountMilli: '1000000' }]));
+    expect(BigInt(revealed.standings.find(row => row.playerId === f.players[1]!.id)!.amountMilli)).toBeGreaterThan(0n);
+  });
+
   it('ranks Match the Angle by circular error, then by the server receipt time', async () => {
     const w = world();
     const f = await fixture(5, game({ game: 'match-the-angle', durationMs: 20_000 }));

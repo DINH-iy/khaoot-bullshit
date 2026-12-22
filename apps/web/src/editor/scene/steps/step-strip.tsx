@@ -40,12 +40,13 @@ function barWidths(before: number, after: number) {
 /** A part of the scene in the bar's scene box: Question › Reveal, or Pick teams' Make teams › Set up › Final teams. */
 /** `skipped`: greyed, as the room skips it (Set up with nothing to set up); it can still be chosen to see its settings. */
 export type ScenePhase = { key: string; label: string; icon: IconName; on: boolean; pick: () => void; disabled?: boolean; skipped?: boolean; title?: string };
-export function StepStrip({ stage, sceneName, sceneLine, sceneIcon, selected, select, add, remove, preview, thumb, phone, readOnly, reveal, revealing, setRevealing, phases }: {
+export function StepStrip({ stage, sceneName, sceneLine, sceneIcon, selected, select, add, remove, preview, thumb, phone, readOnly, reveal, revealing, setRevealing, phases, places }: {
   stage: Stage; sceneName: string; sceneLine: string; sceneIcon: IconName; selected: StepKey | undefined; select: (step: StepKey | undefined) => void;
   add: (step: StepKey) => void; remove: (step: StepKey) => void; preview: (step: StepKey | undefined) => void; thumb: (step: StepKey) => ReactNode; phone: boolean; readOnly: boolean;
   /** The scene can show its reveal on the canvas (a round with answers to pick). */ reveal?: boolean;
   /** The canvas shows the reveal (Reveal pressed). */ revealing?: boolean; setRevealing?: (on: boolean) => void;
   /** In place of Question › Reveal (Pick teams, owner 16 Dec 2026). */ phases?: ScenePhase[] | undefined;
+  /** A map scene's places (page 46, board 02): Place 1 of 8, which the canvas shows. */ places?: { index: number; count: number; pick: (index: number) => void } | undefined;
 }) {
   const t = useTexts('scene-steps') as T;
   const [menu, setMenu] = useState<'before' | 'after'>();
@@ -119,7 +120,10 @@ export function StepStrip({ stage, sceneName, sceneLine, sceneIcon, selected, se
     <div className="stepbar-scene-box" data-on={!selected || undefined}>
       <button type="button" className="stepbar-scene-name ui-press" aria-pressed={!selected && (phases ? Boolean(phases[0]?.on) : !revealing)} onClick={() => { setRevealing?.(false); select(undefined); phases?.[0]?.pick(); }}>
         <span className="stepbar-scene-icon" aria-hidden="true"><Icon name={sceneIcon} size={14} /></span>
-        <span className="stepbar-scene-words"><span className="stepbar-scene-title">{sceneName}</span><span className="stepbar-scene-line">{sceneLine}</span></span></button>
+        <span className="stepbar-scene-words"><span className="stepbar-scene-title">{sceneName}</span>{!places && <span className="stepbar-scene-line">{sceneLine}</span>}</span></button>
+      {places && <label className="stepbar-place"><span className="visually-hidden">{t('placeShown')}</span>
+        <select value={places.index} onChange={event => places.pick(Number(event.currentTarget.value))}>
+          {Array.from({ length: places.count }, (_, index) => <option key={index} value={index}>{t('placeOf', { n: index + 1, count: places.count })}</option>)}</select></label>}
       <span className="stepbar-phases">
         {phases ? phases.flatMap((phase, index) => [...(index ? [<Icon key={`to-${phase.key}`} name="chevron-right" size={11} />] : []),
           <button key={phase.key} type="button" className="stepbar-phase ui-press" aria-pressed={!selected && phase.on} disabled={phase.disabled} title={phase.title}

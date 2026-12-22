@@ -3,7 +3,7 @@ import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { flightPath, geoCircle, type GeoPoint } from '@party/contracts';
 import { loadMapConfig, loadMapLibrary, type MapLibre } from './load-map.js';
 import { splitAtDateLine } from './date-line.js';
-import { DETAIL_LAYERS, DETAIL_ZOOM, mapStyle, paintFor } from './map-style.js';
+import { DETAIL_LAYERS, DETAIL_ZOOM, mapStyle, paintFor, SEE_LAYERS, seeShows } from './map-style.js';
 import { groupPins, groupSize, type PinGroup } from './clusters.js';
 import { FLAG_HTML, lngLat, pointOf, reducedMotion, WORLD_ZOOM, type MapApi, type MapDetail, type MapPin, type MapTag, type RendererProps } from './types.js';
 
@@ -23,11 +23,24 @@ export function GlMap(props: RendererProps) {
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState<Ready | null>(null);
   const latest = useRef(props); latest.current = props;
+  const detailNow = useRef<MapDetail>('idle');
+  const moveListeners = useRef(new Set<() => void>());
+  /** Every switchable layer as what players see and the detail's progress say (page 44, boards 26–29). */
+  const layers = (map: MapLibreMap) => {
+    const { see = 'full', names = true } = latest.current; const detail = detailNow.current;
+    for (const layer of new Set<string>([...SEE_LAYERS, ...DETAIL_LAYERS])) {
+      if (!map.getLayer(layer)) continue;
+      const outside = (DETAIL_LAYERS as readonly string[]).includes(layer);
+      const shown = (SEE_LAYERS.includes(layer) ? seeShows(layer, see, names) : see !== 'blind')
+        && (!outside || (detail !== 'none' && (layer !== 'detail-land' || detail === 'shown')));
+      map.setLayoutProperty(layer, 'visibility', shown ? 'visible' : 'none');
+    }
+  };
 
   useEffect(() => {
     let stopped = false; let created: MapLibreMap | null = null;
     let detail: MapDetail = 'idle'; let slow: ReturnType<typeof setTimeout> | undefined; let errors = 0;
-    const setDetail = (next: MapDetail) => { if (detail === next) return; detail = next; latest.current.onDetail?.(next); credit(); };
+    const setDetail = (next: MapDetail) => { if (detail === next) return; detail = next; detailNow.current = next; latest.current.onDetail?.(next); credit(); if (created?.isStyleLoaded()) layers(created); };
     const credit = () => { if (created) latest.current.onCredit(detail === 'shown' && created.getZoom() >= 5); };
     void Promise.all([loadMapLibrary(), loadMapConfig()]).then(([lib, config]) => {
       if (stopped || !host.current) return;
@@ -39,16 +52,17 @@ export function GlMap(props: RendererProps) {
       } catch { latest.current.onFallback(); return; } // no WebGL after all
       const map = created;
       map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
-      map.on('load', () => { if (stopped) return; addLayers(map); setReady({ map, lib }); });
+      map.on('load', () => { if (stopped) return; addLayers(map); layers(map); setReady({ map, lib }); globe(); });
       map.on('webglcontextlost', () => { if (!stopped) latest.current.onFallback(); });
       // The detail: asked for once the map is close enough; shown when its first tile comes; given up if tiles keep failing.
       const want = () => {
-        if (!config || detail === 'none' || detail === 'shown' || map.getZoom() < DETAIL_ZOOM - 0.5) return;
+        // Blind needs nothing from outside: the detail is never asked for.
+        if (!config || detail === 'none' || detail === 'shown' || latest.current.see === 'blind' || map.getZoom() < DETAIL_ZOOM - 0.5) return;
         if (detail === 'idle') { setDetail('loading'); slow = setTimeout(() => { if (detail === 'loading') setDetail('slow'); }, SLOW_MS); }
       };
       map.on('sourcedata', event => {
         if (event.sourceId !== 'osm' || !event.tile || detail === 'none' || detail === 'shown') return;
-        clearTimeout(slow); setDetail('shown'); map.setLayoutProperty('detail-land', 'visibility', 'visible');
+        clearTimeout(slow); setDetail('shown');
       });
       map.on('error', event => {
         const source = (event as { sourceId?: string }).sourceId;
@@ -56,15 +70,15 @@ export function GlMap(props: RendererProps) {
         // A few missing tiles are no reason to stop; many mean the detail is not there: back to our own land and sea.
         if (++errors < 4) return;
         clearTimeout(slow); setDetail('none');
-        for (const layer of DETAIL_LAYERS) if (map.getLayer(layer)) map.setLayoutProperty(layer, 'visibility', 'none');
       });
       map.on('click', event => { const { lng, lat } = event.lngLat; if (Number.isFinite(lng) && Number.isFinite(lat)) latest.current.onTap?.(pointOf(lng, lat)); });
       // Pins and the flag grow with the zoom, smoothly: one variable the CSS sizes them from.
       const grow = () => { host.current?.parentElement?.style.setProperty('--geo-grow', String(Math.max(0, Math.min(1, (map.getZoom() - 1.2) / 4)))); };
       const globe = () => latest.current.onGlobe(latest.current.view === 'globe' && map.getZoom() < 7 ? globeOnScreen(map) : null);
-      map.on('move', () => { grow(); globe(); credit(); want(); });
-      map.on('resize', globe);
-      grow(); globe(); want();
+      map.on('move', () => { grow(); globe(); credit(); want(); for (const listener of moveListeners.current) listener(); });
+      map.on('resize', () => { globe(); for (const listener of moveListeners.current) listener(); });
+      // Not the globe yet: before the style has loaded the projection is not the globe's, and its size would be wrong.
+      grow(); want();
     }).catch(() => { if (!stopped) latest.current.onFallback(); });
     return () => { stopped = true; clearTimeout(slow); created?.remove(); };
   }, []);
@@ -73,9 +87,12 @@ export function GlMap(props: RendererProps) {
   useEffect(() => {
     if (!ready) return;
     ready.map.setProjection({ type: view === 'globe' ? 'globe' : 'mercator' });
+    // The flat map goes on past the date line (a close view of New Zealand would otherwise end there in nothing).
+    ready.map.setRenderWorldCopies(view !== 'globe');
     ready.map.setPaintProperty('sea', 'background-opacity', view === 'globe' ? 0 : 1);
     latest.current.onGlobe(view === 'globe' && ready.map.getZoom() < 7 ? globeOnScreen(ready.map) : null);
   }, [ready, view]);
+  useEffect(() => { if (ready) layers(ready.map); }, [ready, props.see, props.names]); // eslint-disable-line react-hooks/exhaustive-deps
   // The style's colours, changed in place (Look › Map, another style, a scene with its own look).
   const colourKey = JSON.stringify(colours);
   useEffect(() => {
@@ -83,6 +100,12 @@ export function GlMap(props: RendererProps) {
     for (const [layer, paint] of Object.entries(paintFor(colours))) if (ready.map.getLayer(layer)) for (const [property, value] of Object.entries(paint)) ready.map.setPaintProperty(layer, property as never, value as never);
     for (const layer of ['rings-fill', 'rings-line', 'area-glow', 'area-fill', 'area-line']) ready.map.setPaintProperty(layer, layer.endsWith('fill') ? 'fill-color' : 'line-color', colours.hit);
   }, [ready, colourKey]);
+  const padKey = JSON.stringify(props.viewPadding ?? null);
+  useEffect(() => {
+    if (!ready) return;
+    ready.map.setPadding(props.viewPadding ?? { top: 0, right: 0, bottom: 0, left: 0 });
+    latest.current.onGlobe(view === 'globe' && ready.map.getZoom() < 7 ? globeOnScreen(ready.map) : null);
+  }, [ready, padKey]);
   // Not interactive (locked in, the shared screen): the map moves only when the game moves it.
   useEffect(() => {
     if (!ready) return;
@@ -100,7 +123,9 @@ export function GlMap(props: RendererProps) {
       cameraFor: (points, padding, maxZoom = 12) => {
         if (!points.length) return null;
         const bounds = new lib.LngLatBounds();
-        for (const point of points) bounds.extend(lngLat(point));
+        // Longitudes kept continuous from the first point, so a box across the date line stays small (a ring round New Zealand).
+        const first = points[0]!.lon;
+        for (const point of points) bounds.extend([point.lon - 360 * Math.round((point.lon - first) / 360), point.lat]);
         const found = map.cameraForBounds(bounds, { padding, maxZoom });
         if (!found?.center) return null;
         const center = lib.LngLat.convert(found.center);
@@ -108,6 +133,15 @@ export function GlMap(props: RendererProps) {
       },
       size: () => ({ width: map.getContainer().clientWidth, height: map.getContainer().clientHeight }),
       onZoom: listener => { const handler = () => listener(map.getZoom()); map.on('zoom', handler); return () => { map.off('zoom', handler); }; },
+      unproject: (x, y) => { const { lng, lat } = map.unproject([x, y]); return Number.isFinite(lng) && Number.isFinite(lat) ? pointOf(lng, lat) : null; },
+      project: at => {
+        const point = map.project(lngLat(at));
+        // On the globe a point more than a quarter turn from the middle is on the far side.
+        const center = map.getCenter();
+        const turn = Math.acos(Math.max(-1, Math.min(1, Math.sin(rad(at.lat)) * Math.sin(rad(center.lat)) + Math.cos(rad(at.lat)) * Math.cos(rad(center.lat)) * Math.cos(rad(at.lon - center.lng)))));
+        return { x: point.x, y: point.y, visible: Number.isFinite(point.x) && (map.getProjection()?.type !== 'globe' || map.getZoom() > 6 || turn < Math.PI / 2 * 0.98) };
+      },
+      onMove: listener => { moveListeners.current.add(listener); return () => { moveListeners.current.delete(listener); }; },
     };
     latest.current.onReady?.(api);
   }, [ready]);
@@ -141,6 +175,7 @@ export function GlMap(props: RendererProps) {
 }
 
 const source = (map: MapLibreMap, id: string) => map.getSource(id) as GeoJSONSource;
+const rad = (degrees: number) => degrees * Math.PI / 180;
 
 /** Where the globe's edge is on screen: the farthest a point near the horizon projects from the centre. */
 function globeOnScreen(map: MapLibreMap): { x: number; y: number; r: number } {
@@ -199,7 +234,7 @@ function usePins(ready: Ready | null, pins: MapPin[], dragPin: string | null) {
       let marker = markers.current.get(pin.id);
       if (!marker) {
         const element = document.createElement('div'); element.className = 'geo-pin-anchor';
-        element.innerHTML = '<span class="geo-pin"><span class="geo-pin-body"><span class="geo-pin-label"></span></span></span>';
+        element.innerHTML = '<span class="geo-pin"><span class="geo-pin-body"><span class="geo-pin-label"></span></span><span class="geo-pin-name"></span></span>';
         const made = new ready.lib.Marker({ element, anchor: 'bottom', opacityWhenCovered: '0' }).setLngLat(lngLat(pin.at)).addTo(ready.map);
         made.on('drag', () => { const { lng, lat } = made.getLngLat(); latestMove.current?.(pointOf(lng, lat)); });
         markers.current.set(pin.id, made); marker = made;
@@ -211,6 +246,9 @@ function usePins(ready: Ready | null, pins: MapPin[], dragPin: string | null) {
       shape.style.setProperty('--geo-drop', String(pin.drop ?? 1));
       shape.classList.toggle('is-own', Boolean(pin.own));
       shape.querySelector('.geo-pin-label')!.textContent = pin.label;
+      shape.style.setProperty('--geo-pin-scale', String(pin.scale ?? 1));
+      shape.classList.toggle('is-ring', Boolean(pin.ring));
+      const name = shape.querySelector<HTMLElement>('.geo-pin-name')!; name.textContent = pin.name ?? ''; name.hidden = !pin.name;
     }
     for (const [id, marker] of markers.current) if (!seen.has(id)) { marker.remove(); markers.current.delete(id); }
   });

@@ -3,7 +3,7 @@ import { recordAction } from '../admin/actions.js';
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Readable } from 'node:stream';
+import { Readable } from 'node:stream';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { FontLibrarySchema, FontUploadResultSchema, GameIdSchema, GoogleFontImportSchema, ImportYouTubeAudioSchema, cleanFolder, LIBRARY_LIMITS, LibraryItemSchema, MediaLibrarySchema, SheetUploadSchema, TrimAudioSchema, UpdateLibraryItemSchema, type FontUploadResult, type RoomReply, type SceneMediaKind } from '@party/contracts';
 import type { Config } from '../config.js';
@@ -13,6 +13,8 @@ import { allowedOrigin, RateLimiter, RoomError, roomAssert } from '../rooms/secu
 import { downloadGoogleFont, FONT_UPLOAD, googleFontFamily } from './fonts.js';
 import { withMp3, youtubeAudioSource } from './audio-tools.js';
 import { libraryUsage, lockMediaLibrary } from './usage.js';
+import { photoLocation, photoPlace, withoutMetadata } from '../geo/photo.js';
+import { placeSummary } from '../geo/packs.js';
 import { addSheet, answerSheets, answersWithIds } from './sheets.js';
 import { defaultMediaDirectory, removeStored, sendStored, sniffMedia, storeUpload, UploadTooLarge, type UploadRules } from './media.js';
 
@@ -159,6 +161,32 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
       } finally { if (counted) active--; }
     };
     scope.post('/api/host/media', (request, reply) => upload(request, reply, false));
+    // Players' photos for Where in the world? (page 43): the photo's location is read, then every bit of metadata (the
+    // location, the camera) is cut out before the photo goes into the library under a plain name. The answer goes back
+    // to the editor only: the photo's place, its country and the nearest town from our own data.
+    scope.post('/api/host/geo/photo', async (request, reply) => {
+      let counted = false;
+      try {
+        const editor = await owner.requirePermission(request, 'games.make', 'edit');
+        roomAssert(limiter.allow(`library:${editor.personId ?? 'owner'}`, 30), 'RATE_LIMITED');
+        const declared = Number(request.headers['content-length']);
+        if (Number.isFinite(declared) && declared > LIBRARY_LIMITS.image) throw new UploadTooLarge();
+        roomAssert(active < MAX_ACTIVE_UPLOADS, 'RATE_LIMITED'); active++; counted = true;
+        const chunks: Buffer[] = []; let size = 0;
+        for await (const chunk of request.body as Readable) { size += (chunk as Buffer).length; if (size > LIBRARY_LIMITS.image) throw new UploadTooLarge(); chunks.push(chunk as Buffer); }
+        const bytes = Buffer.concat(chunks);
+        roomAssert(sniffMedia(bytes.subarray(0, 64))?.kind === 'IMAGE', 'UNSUPPORTED_MEDIA');
+        const at = photoLocation(bytes);
+        // Only a photo we could clean of its location is stored.
+        const clean = withoutMetadata(bytes); roomAssert(clean, 'UNSUPPORTED_MEDIA');
+        const row = await addFile(Readable.from([clean]), 'Holiday photo', editor.personId);
+        const place = at ? photoPlace(at) : null;
+        return { ok: true, data: { media: item(row), at, country: place?.country ?? null, town: place?.town ? placeSummary(place.town) : null } };
+      } catch (error) {
+        reply.header('connection', 'close');
+        return owner.fail(reply, error instanceof UploadTooLarge ? new RoomError('FILE_TOO_LARGE') : error);
+      } finally { if (counted) active--; }
+    });
     scope.post('/api/host/fonts', (request, reply) => upload(request, reply, true));
   });
 

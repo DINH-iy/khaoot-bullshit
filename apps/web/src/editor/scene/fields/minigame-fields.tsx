@@ -22,6 +22,8 @@ const t = (key: TextKeyOf<'editor-fields'>, values?: Record<string, string | num
 import { InfoTip } from '../../controls/info-tip.js';
 import { MinigameDrawFields } from './minigame-draw-fields.js';
 import { GeoEditorFields } from '../../../minigames/where-in-the-world/editor-fields.js';
+import { GeoPointsFields } from '../../../minigames/where-in-the-world/editor-points.js';
+import { editorPlaces, geoCardLine } from '../../../minigames/where-in-the-world/place-view.js';
 
 const rainbow = () => t('rainbow');
 type Change = (next: Definition, group?: string) => void;
@@ -72,7 +74,8 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
     </span></label>;
   }
   if (part === 'points') return known && game !== 'lucky-doors' ? <>
-    {MINIGAMES[game].closeness ? <ClosenessFields game={game} stage={stage} placement={placement} edit={edit} places={<PlacesFields legend={t('byPlace')} hint={t('byPlaceHint')} required value={places} onChange={setPlaces} fallback={placement} />} />
+    {game === 'where-in-the-world' ? <GeoPointsFields scoring={stage['scoring']} onScoring={next => edit(current => ({ ...current, scoring: next }), 'scoring')} {...geoSplit(stage, edit)} />
+      : MINIGAMES[game].closeness ? <ClosenessFields game={game} stage={stage} placement={placement} edit={edit} places={<PlacesFields legend={t('byPlace')} hint={t('byPlaceHint')} required value={places} onChange={setPlaces} fallback={placement} />} />
       : <PlacesFields legend={t('byPlace')} hint={t('byPlaceHint')} required value={places} onChange={setPlaces} fallback={placement} />}
     {game !== 'relay-drawing' && game !== 'draw-the-graph' && <Segmented label={t('teamResult')} value={String(stage['teamResult'] ?? 'average')} onChange={teamResult => edit(current => ({ ...current, teamResult }), 'team-result')}
       choices={[{ value: 'average', label: t('average') }, { value: 'best', label: t('best') }, ...(MINIGAMES[game].better === 'higher' ? [{ value: 'total', label: t('added') }] : [])]} />}
@@ -103,7 +106,7 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
   // The game card on top of the Game tab (board Minigame): what it is, how long, and Change game… / Try alone.
   if (part === 'card') return <div className="game-card">
     {known ? <><div className="game-card-head"><span className="game-card-symbol" aria-hidden="true"><GameSymbol game={game} /></span>
-      <span className="game-card-names"><strong>{gameName(game)}</strong><small>{MINIGAME_GROUPS.find(group => group.games.includes(game))?.name ?? ''} · {b('aboutSeconds', { seconds: MINIGAMES[game].defaultSeconds })}</small></span></div>
+      <span className="game-card-names"><strong>{gameName(game)}</strong><small>{[MINIGAME_GROUPS.find(group => group.games.includes(game))?.name, ...geoCardLine(game, settings, stage['durationMs'], b), ...(game === 'where-in-the-world' ? [] : [b('aboutSeconds', { seconds: MINIGAMES[game].defaultSeconds })])].filter(Boolean).join(' · ')}</small></span></div>
       <p>{gameDescription(game)}</p></> : <p>{t('chooseIntro')}</p>}
     <div className="game-card-actions"><button type="button" className="ui-press" aria-haspopup="dialog" onClick={() => setPicking(true)}>{b(known ? 'changeGame' : 'chooseGame')}</button>
       {known && onTry && <button type="button" className="ui-press" aria-haspopup="dialog" onClick={onTry}><Icon name="play" size={11} />{b('tryAlone')}</button>}</div>
@@ -199,9 +202,8 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
         {t('rainbowRule')}</label><span id="bus-rainbow-hint" hidden>{rainbow()}</span><InfoTip label={t('aboutRainbow')}>{rainbow()}</InfoTip></div>
       <p className="hint">{t('busHint')}</p>
     </div>; })()}
-    {game === 'where-in-the-world' && settings && <GeoEditorFields settings={settings as MinigameSettings<'where-in-the-world'>} scoring={stage['scoring']}
-      onSettings={(next, field) => setSettings(next, field)}
-      onScoring={next => edit(current => { const copy: Stage = { ...current }; if (next) copy['scoring'] = next; else delete copy['scoring']; return copy; }, 'scoring')} />}
+    {game === 'where-in-the-world' && settings && <GeoEditorFields settings={settings as MinigameSettings<'where-in-the-world'>} compact={Boolean(hideGame)}
+      onSettings={(next, field) => setSettings(next, field)} />}
     {game === 'majority' && <p className="hint">{t('majorityHint')}</p>}
     {game === 'undercover' && settings && <UndercoverFields settings={settings as MinigameSettings<'undercover'>} onChange={(next, field) => setSettings(next, field)} />}
     {game === 'hangman' && settings && <HangmanFields settings={settings as MinigameSettings<'hangman'>} onChange={(next, field) => setSettings(next, field)} />}
@@ -221,6 +223,14 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
  * distance gets the same points) or a sliding scale (fewer points the further off). Distances are in
  * the game's unit; Stop the clock is edited in seconds and stored in milliseconds.
  */
+/** Where in the world? with several places: points for each place, or a total split evenly (settings.split). */
+function geoSplit(stage: Stage, edit: (change: (current: Stage) => Stage, field: string) => void) {
+  const settings = (stage['settings'] ?? {}) as Record<string, unknown>;
+  const draw = settings['draw'] as { live?: boolean; count?: number } | undefined;
+  return { places: draw?.live ? draw.count ?? 1 : editorPlaces(stage), split: settings['split'] === true,
+    onSplit: (split: boolean) => edit(current => { const { split: _split, ...rest } = (current['settings'] ?? {}) as Record<string, unknown>; return { ...current, settings: split ? { ...rest, split: true } : rest }; }, 'split') };
+}
+
 function ClosenessFields({ game, stage, placement, edit, places }: { game: MinigameKey; stage: Stage; placement: string[]; places: ReactNode;
   edit: (change: (current: Stage) => Stage, field: string) => void }) {
   const closeness = MINIGAMES[game].closeness!; const scoring = minigameScoring(game, stage['scoring'], stage['settings']);

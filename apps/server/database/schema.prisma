@@ -45,6 +45,8 @@ enum AssetPurpose {
   SOUND
   // A photo sent to the room's chat, kept with the room's other files for its gallery (team and private chat are never kept).
   CHAT
+  // A photo a player added in the lobby for a map round (Where in the world?), cleaned of its metadata.
+  PHOTO
 }
 
 enum ScoreKind {

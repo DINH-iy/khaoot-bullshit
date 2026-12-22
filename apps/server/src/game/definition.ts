@@ -391,7 +391,7 @@ export function drawnStage(stage: MinigameStage, index: number): MinigameStage {
   return { ...rest, game: entry.game, ...(entry.settings ? { settings: entry.settings } : {}), durationMs: entry.durationMs === undefined ? stage.durationMs : entry.durationMs };
 }
 /** A playable minigame scene's rules, with defaults filled in. */
-export function minigameRules(stage: MinigameStage): { game: MinigameKey; settings: MinigameSettings; placementMilli: string[]; teamResult: 'best' | 'average' | 'total'; tiebreak: MinigameTiebreak; scoring: MinigameScoring | null; decide: TeamDecides; voteSeconds: number } {
+export function minigameRules(stage: MinigameStage): { game: MinigameKey; settings: MinigameSettings; placementMilli: string[]; teamResult: 'best' | 'average' | 'total'; tiebreak: MinigameTiebreak; scoring: MinigameScoring | null; decide: TeamDecides; voteSeconds: number; playMs: number | null } {
   if (!isMinigameKey(stage.game)) throw new GameError('UNSUPPORTED_FEATURE');
   const settings = parseMinigameSettings(stage.game, stage.settings);
   if (!settings) throw new GameError('INVALID_DEFINITION');
@@ -399,7 +399,7 @@ export function minigameRules(stage: MinigameStage): { game: MinigameKey; settin
   const scoring = minigameScoring(stage.game, stage.scoring, settings);
   return { game: stage.game, settings, placementMilli: minigamePlacePoints(stage), teamResult: stage.teamResult ?? 'average',
     scoring, tiebreak: scoring ? 'shared' : minigameTiebreak(stage.game, stage.tiebreak),
-    decide: stage.decide ?? 'anyone', voteSeconds: stage.voteSeconds ?? 20 };
+    decide: stage.decide ?? 'anyone', voteSeconds: stage.voteSeconds ?? 20, playMs: stage.durationMs };
 }
 export { MINIGAMES };
 /**

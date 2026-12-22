@@ -70,7 +70,8 @@ export function youtubeWatchUrl(videoId: string, startSeconds?: number): string 
   return `https://www.youtube.com/watch?${params}`;
 }
 /** The same in a room: where the screens fetch it. */
-export const PublicSceneMediaSchema = SceneMediaSchema.extend({ url: z.string().regex(/^\/api\/media\/[0-9a-f-]{36}$/) });
+// A library file, or a player's photo from the lobby in a map scene (a room file, page 42).
+export const PublicSceneMediaSchema = SceneMediaSchema.extend({ url: z.string().regex(/^\/api\/(media|rooms\/[0-9a-f-]{36}\/assets)\/[0-9a-f-]{36}$/) });
 export type PublicSceneMedia = z.infer<typeof PublicSceneMediaSchema>;
 export const sceneMediaUrl = (id: string) => `/api/media/${id}`;
 

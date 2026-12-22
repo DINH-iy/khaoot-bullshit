@@ -6,6 +6,8 @@ import { CardsTool } from './cards-tool.js';
 import { AnswersTool } from './answers-tool.js';
 import { ChecksTool } from './checks-tool.js';
 import { DuelTool } from './duel-tool.js';
+import { GeoHostNext } from '../../../minigames/where-in-the-world/host-next.js';
+import { GeoHostPlaces } from '../../../minigames/where-in-the-world/host-places.js';
 import './round-tools.css';
 
 type Send = (type: string, extra?: Record<string, unknown>) => void;
@@ -26,5 +28,7 @@ export function RoundTab({ state, tool, disabled, send }: { state: RoomSnapshot;
     {tool.kind === 'answers' && <AnswersTool {...props} />}
     {tool.kind === 'checks' && <ChecksTool {...props} />}
     {tool.kind === 'duel' && <DuelTool {...props} />}
+    {tool.kind === 'place' && <GeoHostNext stage={stage} disabled={props.disabled} send={(type, body) => send(type, body)} />}
+    {tool.kind === 'places' && stage.minigame?.geoPlaces && <GeoHostPlaces stage={stage} places={stage.minigame.geoPlaces} disabled={props.disabled} send={(type, body) => send(type, body)} />}
   </div>;
 }

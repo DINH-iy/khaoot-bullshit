@@ -1,0 +1,25 @@
+/* The host's Places (page 48, board 13), in app colours. */
+.geo-host-places { display: flex; flex-direction: column; gap: 10px; color: var(--ui-text); font-family: var(--ui-font); }
+.geo-host-places p { margin: 0; }
+.geo-host-places-head { display: flex; align-items: baseline; justify-content: space-between; }
+.geo-host-places-head strong { font: 700 1rem var(--ui-font); }
+.geo-host-places-head span, .geo-host-places-label { font-size: .8125rem; color: var(--ui-muted); }
+.geo-host-places-now { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--ui-accent); border-radius: 12px; background: var(--ui-accent-soft); }
+.geo-host-places-place { display: flex; align-items: center; gap: 12px; }
+.geo-host-places-now .geo-host-places-thumb { width: 64px !important; height: 48px !important; }
+.geo-host-places-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.geo-host-places-name strong { overflow: hidden; font: 600 .875rem var(--ui-font); text-overflow: ellipsis; white-space: nowrap; }
+.geo-host-places-now .geo-host-places-name strong { font-size: 1rem; }
+.geo-host-places-name small { display: inline-flex; align-items: center; gap: 5px; font-size: .8125rem; color: var(--ui-muted); }
+.geo-host-places-actions { display: flex; gap: 8px; }
+.geo-host-places-actions .hr-button { height: 36px; padding: 0 12px; }
+.geo-host-places-label { margin-top: 8px !important; }
+.geo-host-places-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.geo-host-places-list li { display: flex; align-items: center; gap: 12px; min-height: 50px; border-top: 1px solid var(--ui-border); }
+.geo-host-places-number { width: 14px; font-size: .8125rem; color: var(--ui-muted); text-align: center; }
+.geo-host-places-thumb { flex: none; border-radius: 8px; }
+.geo-host-places-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--ui-accent); }
+.geo-host-places-icon { display: grid; place-items: center; width: 36px; height: 36px; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ui-muted); }
+.geo-host-places-icon:hover:not(:disabled) { background: var(--ui-hover, rgb(255 255 255 / .06)); color: var(--ui-text); }
+.geo-host-places-icon.is-danger { color: var(--ui-danger, #ef4444); }
+.geo-host-places-note { font-size: .8125rem; line-height: 1.45; color: var(--ui-muted); }

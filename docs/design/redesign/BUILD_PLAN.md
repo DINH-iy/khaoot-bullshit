@@ -5,7 +5,7 @@ How the redesign canvases get into the app, step by step. Every step is one smal
 - **★ New** = something the app doesn’t do yet (the full list is in FEATURES.md).
 - Step numbers match the canvas pages; the numbers of finished steps are not reused.
 
-**Built so far (22 December 2026):** steps 1–4, 5.1–5.5, 5.8 (the map foundation), 6, 7.1–7.13, 8 and 9. What each one covered is in git history (the tag `redesign-boards` holds the plan with every row); what is still open about them is in OPEN_POINTS.md, and kept differences from their boards in DIFFERENCES.md.
+**Built so far (22 December 2026):** steps 1–4, 5.1–5.5, 5.7 (Where in the world?, on the new map), 5.8 (the map foundation), 5.9 (places: packs, by hand, photos, several places in one scene, live draws), 5.10 (what players see: coastlines, fog, blind), 5.11 (when it goes differently, players' photos from the lobby), 6, 7.1–7.13, 8 and 9. What each one covered is in git history (the tag `redesign-boards` holds the plan with every row); what is still open about them is in OPEN_POINTS.md, and kept differences from their boards in DIFFERENCES.md.
 
 ## Match the board (definition of done)
 
@@ -41,14 +41,10 @@ Every game and every style that exists now must keep working and look the way it
 
 ## Steps still to build
 
-In this order: the map rounds first (5.7, then 5.9 to 5.15, owner 22 Dec); the order of 5.6 and 7.14 is not decided yet.
+In this order: the map rounds first (5.9 to 5.15, owner 22 Dec); the order of 5.6 and 7.14 is not decided yet.
 
 | # | Step | Canvas | Where in the app |
 |---|---|---|---|
-| 5.7 | ★ **Where in the world?** (page 42, canvas part 2): a new minigame. Players drop a pin on a globe that turns into a street map as they zoom (Globe / Flat map switch), the shared screen hides pins until time is up, then flies past everyone’s pins, lands the flag, draws curved flight paths and zooms to the closest three. Points halve every N km. The answer can be a spot or an area (city, region, country): inside is spot on, outside counts to the edge. Map: MapLibre GL JS (globe projection) + OpenStreetMap vector tiles (OpenFreeMap to start, Protomaps self-hosted later), outlines from Overture Maps divisions in our database, “© OpenStreetMap” on every map. Read the yellow note on page 42. **First version built 22 Dec** on the older page 42; still to rebuild on the 5.8 map to pages 42–48. | 22, 42 | minigames/where-in-the-world/ + contracts (map answer, scoring kind “halve”, km) + server scoring |
-| 5.9 | ★ **Places**: by hand, packs, surprise me, players’ photos; the Choose places window; several places in one scene; By distance in Points; the map’s Reveal settings; steps before and after for a map. | 43, 46 | editor/scene, contracts |
-| 5.10 | ★ **What players see**: full map, coastlines, blind, fog of war with its radius. | 44, 46 | Configure minigame › Map |
-| 5.11 | ★ **When it goes differently**: no pin, joining late, 30+ players, live team pins, loading problems, and the host’s Places list. Parts belong to 5.7 to 5.9; this step checks them all. | 48 | room/host, room/phone |
 | 5.12 | ★ **Street view** as the clue (Mapillary; Google only with the owner’s own key). | 45, 46, 48 | admin keys, minigame |
 | 5.13 | ★ **The other map games**, one at a time: whose flag, whose shape, which way, neighbours, hot and cold, paint it, where and how many. | 44, 46 | minigames/* |
 | 5.14 | ★ **Territory**: the team mode, its step after the reveal, battles with questions about the country, the question file and its script, the other teams’ phones, the host’s battle panel. | 44, 46, 48 | contracts AFTER_STEPS, team mode |

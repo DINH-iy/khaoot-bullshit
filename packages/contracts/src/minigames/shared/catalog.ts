@@ -4,8 +4,9 @@ import { RoulettePocketSchema, RouletteTableBetsSchema } from '../red-or-black-r
 import { DotGuessSchema, DotPatternSchema, DotSettingsSchema } from '../count-the-dots/dot-pattern.js';
 import { GraphHueSchema, GraphLineSchema, GraphRoundViewSchema, GraphSettingsSchema, GraphDataSchema } from '../draw-the-graph/graph.js';
 import { CutGuessSchema, CutSettingsSchema, CutTargetSchema } from '../cut-the-line/target.js';
+import { MAX_GEO_PLACES, PACK_LEVELS, PLACE_PACKS } from '../../geo/packs.js';
 import { MinigameScoringSchema, type Closeness, type MinigameScoring } from './scoring.js';
-import { GEO_DEFAULT_SETTINGS, GEO_FULL_POINTS_MILLI, GEO_HALVE_DEFAULT, GeoAnswerSchema, GeoPointSchema, GeoSettingsSchema } from '../where-in-the-world/geo.js';
+import { GEO_DEFAULT_SETTINGS, GEO_FULL_POINTS_MILLI, GEO_HALVE_DEFAULT, GeoAnswerSchema, GeoPlaceViewSchema, GeoPointSchema, GeoSettingsSchema } from '../where-in-the-world/geo.js';
 import { COURSE_HEIGHT, COURSE_WIDTH, raceCourseHasRoute } from '../speed-run/course.js';
 import { BrickSettingsSchema, BrickTraceSchema } from '../brick-rally/brick-rally.js';
 import { HangmanSettingsSchema } from '../hangman/hangman.js';
@@ -305,7 +306,20 @@ export const MinigameValueSchema = z.object({ kind: z.literal('minigame'), value
   // Undercover: written by the server when the game ends; `value` is the role's place in UNDERCOVER_ROLES, `won` marks the winning side.
   won: z.literal(true).optional(), brickTrace: BrickTraceSchema.optional(),
   // Where in the world?: the pin (the server puts its distance from the answer in value, in tenths of a km).
-  pin: GeoPointSchema.optional() }).strict();
+  pin: GeoPointSchema.optional(),
+  // Where in the world?: a pin dropped or moved but not locked in (page 48: it still counts when time is up, but the
+  // screens' “locked in” and the round's “everyone is in” leave it out). Sent again without it by Lock in.
+  open: z.literal(true).optional(),
+  // Where in the world? with fog of war: how many times this phone tapped the fog (Taps cost points, page 43).
+  taps: z.number().int().min(0).max(999).optional(),
+  // Where in the world?: when Lock in was pressed on a phone without a connection (page 48, board 12). The pin then counts
+  // when it arrives after time is up but before the reveal, if this moment was before time was up.
+  lockedAt: z.string().datetime().optional() }).strict();
+
+/** Whether a sent answer counts as “in” (answered, locked in): everything except a map pin that is only dropped. */
+export function answerIsIn(value: unknown): boolean {
+  return !(value && typeof value === 'object' && (value as { open?: unknown }).open === true);
+}
 
 /** The minigame as a screen sees it while it runs. Never contains secret parts (which door hides what). */
 export const PublicMinigameSchema = z.object({
@@ -324,6 +338,26 @@ export const PublicMinigameSchema = z.object({
   angleTarget: AngleSchema.optional(),
   // Where in the world?: the area while guessing, when the round shows it (the answer itself stays on the server).
   geoArea: GeoAnswerSchema.optional(),
+  // Where in the world? with several places: which place this is (Place 2 of 8).
+  geoPlace: z.strictObject({ index: z.number().int().min(0), count: z.number().int().min(1) }).optional(),
+  // The place's name, when its name is the clue (a pack place: in every language).
+  geoClue: z.strictObject({ name: z.string().max(120), names: z.partialRecord(z.enum(['en', 'nl', 'de', 'ro']), z.string().max(120)).optional() }).optional(),
+  // Only the host's view: the place coming up when drawn live, with Draw another (page 43, board 10).
+  geoNext: z.strictObject({ index: z.number().int().min(0), count: z.number().int().min(1), answer: GeoAnswerSchema, pack: z.enum(PLACE_PACKS), level: z.enum(PACK_LEVELS),
+    kind: z.enum(['city', 'spot', 'country']), used: z.array(z.partialRecord(z.enum(['en', 'nl', 'de', 'ro']), z.string().max(120))).max(12) }).optional(),
+  // A player's own photo (page 42): whose it is (now or on the reveal, as the scene says), and to its owner `geoOwn`.
+  geoBy: z.string().uuid().optional(),
+  geoOwn: z.literal(true).optional(),
+  // Joined while this place was played (page 48, board 03): `in` with 10 seconds or more left (they play it), `wait` otherwise.
+  geoJoin: z.enum(['in', 'wait']).optional(),
+  // Players in the room who are not in this place (they joined too late for it): “joined just now” on the reveal.
+  geoLate: z.array(z.string().uuid()).max(512).optional(),
+  // A team round, only to the team's own members: the teammates' pins while guessing (page 48, board 08).
+  geoTeam: z.array(z.strictObject({ playerId: z.string().uuid(), pin: GeoPointSchema, locked: z.boolean() })).max(64).optional(),
+  // Only the host's view: this place and the places to come, with what Swap and Remove may do (page 48, board 13).
+  geoPlaces: z.strictObject({
+    current: GeoPlaceViewSchema, coming: z.array(GeoPlaceViewSchema).max(MAX_GEO_PLACES), live: z.boolean(), skippable: z.boolean(),
+  }).optional(),
   graph: GraphRoundViewSchema.optional(),
   dots: z.object({ guessAt: z.string().datetime(), pattern: DotPatternSchema.optional() }).strict().optional(),
   // Pass the pencil: the turns, who draws when, each team's parts so far (everyone may watch), and when voting starts.

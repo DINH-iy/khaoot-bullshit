@@ -6660,6 +6660,12 @@
       "de": "Deine Zeichnung",
       "ro": "Desenul tău"
     },
+    "editor-bar.aboutMinutes": {
+      "en": "about {minutes} min",
+      "nl": "ongeveer {minutes} min",
+      "de": "etwa {minutes} Min.",
+      "ro": "cam {minutes} min"
+    },
     "editor-bar.aboutSeconds": {
       "en": "about {seconds} s",
       "nl": "about {seconds} s",
@@ -6761,6 +6767,12 @@
       "nl": "Back to your games",
       "de": "Back to your games",
       "ro": "Back to your games"
+    },
+    "editor-bar.cardPlaces": {
+      "en": "{count} places",
+      "nl": "{count} plaatsen",
+      "de": "{count} Orte",
+      "ro": "{count} locuri"
     },
     "editor-bar.changeGame": {
       "en": "Change game…",
@@ -39249,6 +39261,18 @@
     "scene-steps.ownLineOver": {
       "en": "Small line over it"
     },
+    "scene-steps.placeOf": {
+      "en": "Place {n} of {count}",
+      "nl": "Plaats {n} van {count}",
+      "de": "Ort {n} von {count}",
+      "ro": "Locul {n} din {count}"
+    },
+    "scene-steps.placeShown": {
+      "en": "The place the canvas shows",
+      "nl": "De plaats die het canvas toont",
+      "de": "Der Ort auf der Leinwand",
+      "ro": "Locul arătat pe pânză"
+    },
     "scene-steps.points": {
       "en": "Points this round"
     },
@@ -39293,6 +39317,12 @@
     },
     "scene-steps.revealAbout": {
       "en": "How the answers show when the round is over"
+    },
+    "scene-steps.revealAboutMap": {
+      "en": "How the map shows the answer after each place",
+      "nl": "Hoe de kaart het antwoord toont na elke plaats",
+      "de": "Wie die Karte nach jedem Ort die Antwort zeigt",
+      "ro": "Cum arată harta răspunsul după fiecare loc"
     },
     "scene-steps.revealChip": {
       "en": "The scene"
@@ -42237,257 +42267,1931 @@
       "de": "Dein geheimes Wort",
       "ro": "Cuvântul tău secret"
     },
+    "where-in-the-world.answer": {
+      "en": "Answer",
+      "nl": "Antwoord",
+      "de": "Antwort",
+      "ro": "Răspuns"
+    },
     "where-in-the-world.areaChip": {
-      "en": "{count} inside · outside, points halve every {distance} from the edge"
+      "en": "{count} inside · outside, points halve every {distance} from the edge",
+      "nl": "{count} binnen · daarbuiten halveren de punten elke {distance} vanaf de rand",
+      "de": "{count} innerhalb · außerhalb halbieren sich die Punkte alle {distance} ab dem Rand",
+      "ro": "{count} înăuntru · în afară, punctele se înjumătățesc la fiecare {distance} de la margine"
     },
     "where-in-the-world.cityWasAnswer": {
-      "en": "the city was the answer"
+      "en": "the city was the answer",
+      "nl": "de stad was het antwoord",
+      "de": "die Stadt war die Antwort",
+      "ro": "orașul era răspunsul"
     },
     "where-in-the-world.closePicture": {
-      "en": "Close the picture"
+      "en": "Close the picture",
+      "nl": "Foto sluiten",
+      "de": "Foto schließen",
+      "ro": "Închide poza"
     },
     "where-in-the-world.closest": {
-      "en": "Closest"
+      "en": "Closest",
+      "nl": "Dichtstbij",
+      "de": "Am nächsten",
+      "ro": "Cel mai aproape"
     },
     "where-in-the-world.closestValue": {
-      "en": "{name} · {distance}"
+      "en": "{name} · {distance}",
+      "nl": "{name} · {distance}",
+      "de": "{name} · {distance}",
+      "ro": "{name} · {distance}"
+    },
+    "where-in-the-world.clue": {
+      "en": "Clue",
+      "nl": "Hint",
+      "de": "Hinweis",
+      "ro": "Indiciu"
+    },
+    "where-in-the-world.clueName": {
+      "en": "Name",
+      "nl": "Naam",
+      "de": "Name",
+      "ro": "Nume"
     },
     "where-in-the-world.cluePicture": {
-      "en": "Tap the picture on top to see it big"
+      "en": "Tap the picture on top to see it big",
+      "nl": "Tik op de foto bovenaan om hem groot te zien",
+      "de": "Tippe oben auf das Foto, um es groß zu sehen",
+      "ro": "Atinge poza de sus ca s-o vezi mare"
+    },
+    "where-in-the-world.clueRiddle": {
+      "en": "A riddle",
+      "nl": "Een raadsel",
+      "de": "Ein Rätsel",
+      "ro": "O ghicitoare"
+    },
+    "where-in-the-world.clueRiddleHint": {
+      "en": "Write each place’s riddle in the Places window.",
+      "nl": "Schrijf het raadsel van elke plaats in het venster Plaatsen.",
+      "de": "Schreib das Rätsel jedes Orts im Fenster Orte.",
+      "ro": "Scrie ghicitoarea fiecărui loc în fereastra Locuri."
+    },
+    "where-in-the-world.clueTilePicture": {
+      "en": "Picture",
+      "nl": "Afbeelding",
+      "de": "Bild",
+      "ro": "Imagine"
     },
     "where-in-the-world.countryWasAnswer": {
-      "en": "the country was the answer"
+      "en": "the country was the answer",
+      "nl": "het land was het antwoord",
+      "de": "das Land war die Antwort",
+      "ro": "țara era răspunsul"
     },
-    "where-in-the-world.dropFirst": {
-      "en": "Drop a pin first"
+    "where-in-the-world.drawAnother": {
+      "en": "Draw another",
+      "nl": "Andere trekken",
+      "de": "Anderen ziehen",
+      "ro": "Trage altul"
+    },
+    "where-in-the-world.drawnFrom": {
+      "en": "drawn from {pack}",
+      "nl": "getrokken uit {pack}",
+      "de": "gezogen aus {pack}",
+      "ro": "tras din {pack}"
     },
     "where-in-the-world.edAnswerIs": {
-      "en": "The answer is"
+      "en": "The answer is",
+      "nl": "Het antwoord is",
+      "de": "Die Antwort ist",
+      "ro": "Răspunsul este"
     },
     "where-in-the-world.edCity": {
-      "en": "A city"
+      "en": "A city",
+      "nl": "Een stad",
+      "de": "Eine Stadt",
+      "ro": "Un oraș"
+    },
+    "where-in-the-world.edCityA": {
+      "en": "A city",
+      "nl": "Een stad",
+      "de": "Eine Stadt",
+      "ro": "Un oraș"
     },
     "where-in-the-world.edCountry": {
-      "en": "A country"
+      "en": "A country",
+      "nl": "Een land",
+      "de": "Ein Land",
+      "ro": "O țară"
+    },
+    "where-in-the-world.edCountryA": {
+      "en": "A country",
+      "nl": "Een land",
+      "de": "Ein Land",
+      "ro": "O țară"
     },
     "where-in-the-world.edDragArea": {
-      "en": "The gold outline is the answer. Drag the flag to move where its name sits."
+      "en": "The gold outline is the answer. Drag the flag to move where its name sits.",
+      "nl": "De gouden omtrek is het antwoord. Sleep de vlag om te kiezen waar de naam staat.",
+      "de": "Der goldene Umriss ist die Antwort. Ziehe die Fahne, um festzulegen, wo der Name steht.",
+      "ro": "Conturul auriu este răspunsul. Trage steagul ca să alegi unde stă numele."
     },
     "where-in-the-world.edDragFlag": {
-      "en": "Drag the flag, or tap the map, to put the spot exactly where it is."
+      "en": "Drag the flag, or tap the map, to put the spot exactly where it is.",
+      "nl": "Sleep de vlag of tik op de kaart om de plek precies goed te zetten.",
+      "de": "Ziehe die Fahne oder tippe auf die Karte, um den Ort genau festzulegen.",
+      "ro": "Trage steagul sau atinge harta ca să pui locul exact unde este."
     },
     "where-in-the-world.edHalve": {
-      "en": "Points halve every"
+      "en": "Points halve every",
+      "nl": "Punten halveren elke",
+      "de": "Punkte halbieren sich alle",
+      "ro": "Punctele se înjumătățesc la fiecare"
     },
     "where-in-the-world.edHalveEdgeHint": {
-      "en": "Inside scores full points; outside, every step this far from the edge halves them."
+      "en": "Inside scores full points; outside, every step this far from the edge halves them.",
+      "nl": "Binnen geeft alle punten; daarbuiten halveert elke stap van deze afstand tot de rand ze.",
+      "de": "Innerhalb gibt es alle Punkte; außerhalb halbiert jeder Schritt dieser Länge vom Rand sie.",
+      "ro": "Înăuntru primești toate punctele; în afară, fiecare pas de această lungime de la margine le înjumătățește."
     },
     "where-in-the-world.edHalveHint": {
-      "en": "Spot on scores full points; every step this far off halves them."
+      "en": "Spot on scores full points; every step this far off halves them.",
+      "nl": "Precies goed geeft alle punten; elke stap van deze afstand ernaast halveert ze.",
+      "de": "Genau richtig gibt alle Punkte; jeder Schritt dieser Länge daneben halbiert sie.",
+      "ro": "Exact pe loc primești toate punctele; fiecare pas de această lungime alături le înjumătățește."
     },
     "where-in-the-world.edInside": {
-      "en": "Inside counts as spot on"
+      "en": "Inside counts as spot on",
+      "nl": "Binnen telt als precies goed",
+      "de": "Innerhalb zählt als genau richtig",
+      "ro": "Înăuntru contează ca exact pe loc"
     },
     "where-in-the-world.edInsideHint": {
-      "en": "Outside the area, the distance is measured to its edge."
+      "en": "Outside the area, the distance is measured to its edge.",
+      "nl": "Buiten het gebied wordt de afstand tot de rand gemeten.",
+      "de": "Außerhalb des Gebiets wird die Entfernung bis zum Rand gemessen.",
+      "ro": "În afara zonei, distanța se măsoară până la margine."
     },
     "where-in-the-world.edKm": {
-      "en": "km"
+      "en": "km",
+      "nl": "km",
+      "de": "km",
+      "ro": "km"
     },
     "where-in-the-world.edMapLabel": {
-      "en": "The answer on the map: drag the flag, or tap the map, to move it"
+      "en": "The answer on the map: drag the flag, or tap the map, to move it",
+      "nl": "Het antwoord op de kaart: sleep de vlag of tik op de kaart om het te verplaatsen",
+      "de": "Die Antwort auf der Karte: Ziehe die Fahne oder tippe auf die Karte, um sie zu verschieben",
+      "ro": "Răspunsul pe hartă: trage steagul sau atinge harta ca să-l muți"
     },
     "where-in-the-world.edNoPlaces": {
-      "en": "No places found. Drag the flag on the map instead."
+      "en": "No places found. Drag the flag on the map instead.",
+      "nl": "Geen plaatsen gevonden. Sleep in plaats daarvan de vlag op de kaart.",
+      "de": "Keine Orte gefunden. Ziehe stattdessen die Fahne auf der Karte.",
+      "ro": "Nu s-au găsit locuri. Trage în schimb steagul pe hartă."
     },
     "where-in-the-world.edPickArea": {
-      "en": "Search for a place and pick it: its outline becomes the answer."
+      "en": "Search for a place and pick it: its outline becomes the answer.",
+      "nl": "Zoek een plaats en kies hem: zijn omtrek wordt het antwoord.",
+      "de": "Suche einen Ort und wähle ihn: Sein Umriss wird die Antwort.",
+      "ro": "Caută un loc și alege-l: conturul lui devine răspunsul."
     },
     "where-in-the-world.edPlayersSee": {
-      "en": "Players see"
+      "en": "Players see",
+      "nl": "Spelers zien",
+      "de": "Spieler sehen",
+      "ro": "Jucătorii văd"
     },
     "where-in-the-world.edPresetCity": {
-      "en": "City · {km} km"
+      "en": "City · {km} km",
+      "nl": "Stad · {km} km",
+      "de": "Stadt · {km} km",
+      "ro": "Oraș · {km} km"
     },
     "where-in-the-world.edPresetCountry": {
-      "en": "Country · {km} km"
+      "en": "Country · {km} km",
+      "nl": "Land · {km} km",
+      "de": "Land · {km} km",
+      "ro": "Țară · {km} km"
     },
     "where-in-the-world.edPresetEurope": {
-      "en": "Europe · {km} km"
+      "en": "Europe · {km} km",
+      "nl": "Europa · {km} km",
+      "de": "Europa · {km} km",
+      "ro": "Europa · {km} km"
     },
     "where-in-the-world.edPresetWorld": {
-      "en": "World · {km} km"
+      "en": "World · {km} km",
+      "nl": "Wereld · {km} km",
+      "de": "Welt · {km} km",
+      "ro": "Lume · {km} km"
     },
     "where-in-the-world.edRegion": {
-      "en": "A region"
+      "en": "A region",
+      "nl": "Een regio",
+      "de": "Eine Region",
+      "ro": "O regiune"
+    },
+    "where-in-the-world.edRegionA": {
+      "en": "A region",
+      "nl": "Een regio",
+      "de": "Eine Region",
+      "ro": "O regiune"
     },
     "where-in-the-world.edSearch": {
-      "en": "Search places"
+      "en": "Search places",
+      "nl": "Plaatsen zoeken",
+      "de": "Orte suchen",
+      "ro": "Caută locuri"
     },
     "where-in-the-world.edSearchFailed": {
-      "en": "Search is not available right now. Drag the flag on the map instead."
+      "en": "Search is not available right now. Drag the flag on the map instead.",
+      "nl": "Zoeken lukt nu niet. Sleep in plaats daarvan de vlag op de kaart.",
+      "de": "Die Suche ist gerade nicht verfügbar. Ziehe stattdessen die Fahne auf der Karte.",
+      "ro": "Căutarea nu merge acum. Trage în schimb steagul pe hartă."
     },
     "where-in-the-world.edSearchPlaceholder": {
-      "en": "Search a city, region or country"
+      "en": "Search a city, region or country",
+      "nl": "Zoek een stad, regio of land",
+      "de": "Suche eine Stadt, Region oder ein Land",
+      "ro": "Caută un oraș, o regiune sau o țară"
     },
     "where-in-the-world.edShowArea": {
-      "en": "Show the area while guessing"
+      "en": "Show the area while guessing",
+      "nl": "Laat het gebied zien tijdens het raden",
+      "de": "Das Gebiet beim Raten zeigen",
+      "ro": "Arată zona în timpul ghicitului"
     },
     "where-in-the-world.edSpot": {
-      "en": "A spot"
+      "en": "A spot",
+      "nl": "Een plek",
+      "de": "Ein Ort",
+      "ro": "Un loc"
+    },
+    "where-in-the-world.edSpotA": {
+      "en": "A spot",
+      "nl": "Een plek",
+      "de": "Eine Stelle",
+      "ro": "Un punct"
     },
     "where-in-the-world.edTagCity": {
-      "en": "City"
+      "en": "City",
+      "nl": "Stad",
+      "de": "Stadt",
+      "ro": "Oraș"
     },
     "where-in-the-world.edTagCountry": {
-      "en": "Country"
+      "en": "Country",
+      "nl": "Land",
+      "de": "Land",
+      "ro": "Țară"
     },
     "where-in-the-world.edTagRegion": {
-      "en": "Region"
+      "en": "Region",
+      "nl": "Regio",
+      "de": "Region",
+      "ro": "Regiune"
     },
     "where-in-the-world.edTagSpot": {
-      "en": "Spot"
+      "en": "Spot",
+      "nl": "Plek",
+      "de": "Ort",
+      "ro": "Loc"
     },
     "where-in-the-world.edUnnamedSpot": {
-      "en": "A spot on the map"
+      "en": "A spot on the map",
+      "nl": "Een plek op de kaart",
+      "de": "Ein Ort auf der Karte",
+      "ro": "Un loc pe hartă"
     },
     "where-in-the-world.edViewHint": {
-      "en": "Players can switch on their phone; the shared screen shows this one."
+      "en": "Players can switch on their phone; the shared screen shows this one.",
+      "nl": "Spelers kunnen op hun telefoon wisselen; het gedeelde scherm toont deze.",
+      "de": "Spieler können auf dem Handy wechseln; der gemeinsame Bildschirm zeigt diese.",
+      "ro": "Jucătorii pot schimba pe telefon; ecranul comun o arată pe aceasta."
     },
     "where-in-the-world.flat": {
-      "en": "Flat map"
+      "en": "Flat map",
+      "nl": "Platte kaart",
+      "de": "Flache Karte",
+      "ro": "Hartă plată"
+    },
+    "where-in-the-world.fogLifts": {
+      "en": "The fog lifts…",
+      "nl": "De mist trekt op…",
+      "de": "Der Nebel lichtet sich…",
+      "ro": "Ceața se ridică…"
+    },
+    "where-in-the-world.fogLiftsSub": {
+      "en": "from the answer outward: the closest pins appear first",
+      "nl": "vanaf het antwoord naar buiten: de dichtste pins komen eerst",
+      "de": "vom Ziel nach außen: die nächsten Pins erscheinen zuerst",
+      "ro": "de la răspuns în afară: cele mai apropiate pinuri apar primele"
     },
     "where-in-the-world.globe": {
-      "en": "Globe"
+      "en": "Globe",
+      "nl": "Wereldbol",
+      "de": "Globus",
+      "ro": "Glob"
+    },
+    "where-in-the-world.hintBlind": {
+      "en": "No map: only the grid. Equator and 0° are brighter",
+      "nl": "Geen kaart: alleen het raster. Evenaar en 0° zijn lichter",
+      "de": "Keine Karte: nur das Gitter. Äquator und 0° sind heller",
+      "ro": "Fără hartă: doar grila. Ecuatorul și 0° sunt mai luminoase"
     },
     "where-in-the-world.hintDrag": {
-      "en": "Drag, pinch, tap to drop"
+      "en": "Drag, pinch, tap to drop",
+      "nl": "Slepen, knijpen, tikken om te prikken",
+      "de": "Ziehen, zoomen, tippen zum Setzen",
+      "ro": "Trage, apropie, atinge ca să pui pinul"
     },
     "where-in-the-world.hintFine": {
-      "en": "Drag the pin to fine-tune"
+      "en": "Drag the pin to fine-tune",
+      "nl": "Sleep de speld om bij te stellen",
+      "de": "Ziehe die Stecknadel zum Feinjustieren",
+      "ro": "Trage pinul ca să-l potrivești"
+    },
+    "where-in-the-world.hintFog": {
+      "en": "Each tap clears the fog around it",
+      "nl": "Elke tik maakt de mist eromheen weg",
+      "de": "Jedes Tippen lichtet den Nebel drumherum",
+      "ro": "Fiecare atingere risipește ceața din jur"
     },
     "where-in-the-world.hintSpin": {
-      "en": "Spin, zoom in, tap to drop"
+      "en": "Spin, zoom in, tap to drop",
+      "nl": "Draai, zoom in, tik om te prikken",
+      "de": "Drehen, hineinzoomen, tippen zum Setzen",
+      "ro": "Rotește, apropie, atinge ca să pui pinul"
     },
     "where-in-the-world.hintTap": {
-      "en": "Tap to drop your pin"
+      "en": "Tap to drop your pin",
+      "nl": "Tik om je speld te prikken",
+      "de": "Tippe, um deine Stecknadel zu setzen",
+      "ro": "Atinge ca să-ți pui pinul"
+    },
+    "where-in-the-world.holdToPoint": {
+      "en": "Hold the map to point at a spot",
+      "nl": "Houd de kaart vast om een plek aan te wijzen",
+      "de": "Halte die Karte gedrückt, um auf einen Ort zu zeigen",
+      "ro": "Ține apăsat pe hartă ca să arăți un loc"
     },
     "where-in-the-world.home": {
-      "en": "See the whole world"
+      "en": "See the whole world",
+      "nl": "Bekijk de hele wereld",
+      "de": "Die ganze Welt sehen",
+      "ro": "Vezi toată lumea"
+    },
+    "where-in-the-world.hpComing": {
+      "en": "Coming up",
+      "nl": "Hierna",
+      "de": "Als Nächstes",
+      "ro": "Urmează"
+    },
+    "where-in-the-world.hpLive": {
+      "en": "The places after it are drawn live, one at a time.",
+      "nl": "De plekken daarna worden live getrokken, één voor één.",
+      "de": "Die Orte danach werden live gezogen, einer nach dem anderen.",
+      "ro": "Locurile de după se trag pe loc, pe rând."
+    },
+    "where-in-the-world.hpNote": {
+      "en": "Swap draws another place from the same pack. Players only notice that a new round starts. Skip gives nobody points.",
+      "nl": "Wisselen trekt een andere plek uit hetzelfde pakket. Spelers merken alleen dat er een nieuwe ronde begint. Overslaan geeft niemand punten.",
+      "de": "Tauschen zieht einen anderen Ort aus demselben Paket. Die Spieler merken nur, dass eine neue Runde beginnt. Überspringen gibt niemandem Punkte.",
+      "ro": "Schimbarea trage alt loc din același pachet. Jucătorii observă doar că începe o rundă nouă. Săritul nu dă nimănui puncte."
+    },
+    "where-in-the-world.hpOf": {
+      "en": "{n} of {count}",
+      "nl": "{n} van {count}",
+      "de": "{n} von {count}",
+      "ro": "{n} din {count}"
+    },
+    "where-in-the-world.hpRemoveOne": {
+      "en": "Remove {name}",
+      "nl": "Verwijder {name}",
+      "de": "{name} entfernen",
+      "ro": "Elimină {name}"
+    },
+    "where-in-the-world.hpSkip": {
+      "en": "Skip it",
+      "nl": "Overslaan",
+      "de": "Überspringen",
+      "ro": "Sari peste"
+    },
+    "where-in-the-world.hpSwap": {
+      "en": "Swap this place",
+      "nl": "Wissel deze plek",
+      "de": "Diesen Ort tauschen",
+      "ro": "Schimbă acest loc"
+    },
+    "where-in-the-world.hpSwapOne": {
+      "en": "Swap {name}",
+      "nl": "Wissel {name}",
+      "de": "{name} tauschen",
+      "ro": "Schimbă {name}"
+    },
+    "where-in-the-world.hpTitle": {
+      "en": "Places",
+      "nl": "Plekken",
+      "de": "Orte",
+      "ro": "Locuri"
     },
     "where-in-the-world.inside": {
-      "en": "inside"
+      "en": "inside",
+      "nl": "binnen",
+      "de": "innerhalb",
+      "ro": "înăuntru"
     },
     "where-in-the-world.insideCity": {
-      "en": "Anywhere inside the city counts"
+      "en": "Anywhere inside the city counts",
+      "nl": "Overal in de stad telt",
+      "de": "Überall in der Stadt zählt",
+      "ro": "Oriunde în oraș contează"
     },
     "where-in-the-world.insideCountry": {
-      "en": "Anywhere inside the country counts"
+      "en": "Anywhere inside the country counts",
+      "nl": "Overal in het land telt",
+      "de": "Überall im Land zählt",
+      "ro": "Oriunde în țară contează"
     },
     "where-in-the-world.insideOf": {
-      "en": "Your pin is inside {name}"
+      "en": "Your pin is inside {name}",
+      "nl": "Je speld staat in {name}",
+      "de": "Deine Stecknadel ist in {name}",
+      "ro": "Pinul tău e în {name}"
     },
     "where-in-the-world.insideRegion": {
-      "en": "Anywhere inside the region counts"
+      "en": "Anywhere inside the region counts",
+      "nl": "Overal in de regio telt",
+      "de": "Überall in der Region zählt",
+      "ro": "Oriunde în regiune contează"
+    },
+    "where-in-the-world.joinedJustNow": {
+      "en": "joined just now",
+      "nl": "net binnen",
+      "de": "gerade dazugekommen",
+      "ro": "tocmai a intrat"
+    },
+    "where-in-the-world.joinedPlay": {
+      "en": "Place {n} of {count} is being played. You can still drop a pin.",
+      "nl": "Plaats {n} van {count} wordt gespeeld. Je kunt nog een speld prikken.",
+      "de": "Ort {n} von {count} wird gespielt. Du kannst noch eine Nadel setzen.",
+      "ro": "Se joacă locul {n} din {count}. Mai poți pune un pin."
+    },
+    "where-in-the-world.joinedPlayOne": {
+      "en": "This place is being played. You can still drop a pin.",
+      "nl": "Deze plek wordt gespeeld. Je kunt nog een speld prikken.",
+      "de": "Dieser Ort wird gespielt. Du kannst noch eine Nadel setzen.",
+      "ro": "Se joacă acest loc. Mai poți pune un pin."
+    },
+    "where-in-the-world.joinedTitle": {
+      "en": "You’re in, {name}!",
+      "nl": "Je doet mee, {name}!",
+      "de": "Du bist dabei, {name}!",
+      "ro": "Ești în joc, {name}!"
+    },
+    "where-in-the-world.joinedWait": {
+      "en": "This place is nearly over. You play from the next place.",
+      "nl": "Deze plek is bijna klaar. Je speelt mee vanaf de volgende plek.",
+      "de": "Dieser Ort ist fast vorbei. Du spielst ab dem nächsten Ort mit.",
+      "ro": "Acest loc e aproape gata. Joci de la următorul loc."
+    },
+    "where-in-the-world.joinedWaitLast": {
+      "en": "This place is nearly over. You play from the next round.",
+      "nl": "Deze plek is bijna klaar. Je speelt mee vanaf de volgende ronde.",
+      "de": "Dieser Ort ist fast vorbei. Du spielst ab der nächsten Runde mit.",
+      "ro": "Acest loc e aproape gata. Joci de la runda următoare."
+    },
+    "where-in-the-world.kindCity": {
+      "en": "City",
+      "nl": "Stad",
+      "de": "Stadt",
+      "ro": "Oraș"
+    },
+    "where-in-the-world.kindCountry": {
+      "en": "Country",
+      "nl": "Land",
+      "de": "Land",
+      "ro": "Țară"
+    },
+    "where-in-the-world.kindSpot": {
+      "en": "Place",
+      "nl": "Plek",
+      "de": "Ort",
+      "ro": "Loc"
     },
     "where-in-the-world.km": {
-      "en": "{km} km"
+      "en": "{km} km",
+      "nl": "{km} km",
+      "de": "{km} km",
+      "ro": "{km} km"
     },
     "where-in-the-world.kmOff": {
-      "en": "{distance} off"
+      "en": "{distance} off",
+      "nl": "{distance} ernaast",
+      "de": "{distance} daneben",
+      "ro": "{distance} distanță"
     },
     "where-in-the-world.kmOutside": {
-      "en": "{distance} outside"
+      "en": "{distance} outside",
+      "nl": "{distance} erbuiten",
+      "de": "{distance} außerhalb",
+      "ro": "{distance} în afară"
     },
     "where-in-the-world.lockIn": {
-      "en": "Lock in"
+      "en": "Lock in",
+      "nl": "Vastzetten",
+      "de": "Festlegen",
+      "ro": "Blochează"
     },
     "where-in-the-world.lockedCount": {
-      "en": "{count} of {total} locked in"
+      "en": "{count} of {total} locked in",
+      "nl": "{count} van {total} vastgezet",
+      "de": "{count} von {total} festgelegt",
+      "ro": "{count} din {total} blocați"
     },
     "where-in-the-world.lockedIn": {
-      "en": "Locked in"
+      "en": "Locked in",
+      "nl": "Vastgezet",
+      "de": "Festgelegt",
+      "ro": "Blocat"
+    },
+    "where-in-the-world.lockedOnPhone": {
+      "en": "Locked in on this phone",
+      "nl": "Vastgezet op deze telefoon",
+      "de": "Auf diesem Handy festgelegt",
+      "ro": "Blocat pe acest telefon"
+    },
+    "where-in-the-world.lpAdd": {
+      "en": "Add a photo",
+      "nl": "Foto toevoegen",
+      "de": "Foto hinzufügen",
+      "ro": "Adaugă o fotografie"
+    },
+    "where-in-the-world.lpAddAnother": {
+      "en": "Add another photo",
+      "nl": "Nog een foto toevoegen",
+      "de": "Noch ein Foto hinzufügen",
+      "ro": "Adaugă încă o fotografie"
+    },
+    "where-in-the-world.lpCount": {
+      "en": "{count} of {max}",
+      "nl": "{count} van {max}",
+      "de": "{count} von {max}",
+      "ro": "{count} din {max}"
+    },
+    "where-in-the-world.lpFailed": {
+      "en": "That didn’t work. Try again.",
+      "nl": "Dat lukte niet. Probeer het opnieuw.",
+      "de": "Das hat nicht geklappt. Versuch es noch einmal.",
+      "ro": "Nu a mers. Încearcă din nou."
+    },
+    "where-in-the-world.lpNoLocation": {
+      "en": "No location",
+      "nl": "Geen locatie",
+      "de": "Kein Ort",
+      "ro": "Fără locație"
+    },
+    "where-in-the-world.lpPhotoAlt": {
+      "en": "Your photo {number}",
+      "nl": "Jouw foto {number}",
+      "de": "Dein Foto {number}",
+      "ro": "Fotografia ta {number}"
+    },
+    "where-in-the-world.lpPinText": {
+      "en": "Search for the place or tap the map.",
+      "nl": "Zoek de plek of tik op de kaart.",
+      "de": "Such den Ort oder tippe auf die Karte.",
+      "ro": "Caută locul sau atinge harta."
+    },
+    "where-in-the-world.lpPinTitle": {
+      "en": "Where did you take this photo?",
+      "nl": "Waar heb je deze foto gemaakt?",
+      "de": "Wo hast du dieses Foto gemacht?",
+      "ro": "Unde ai făcut această fotografie?"
+    },
+    "where-in-the-world.lpPrivate": {
+      "en": "Only you and the host see where you took them.",
+      "nl": "Alleen jij en de host zien waar je ze hebt gemaakt.",
+      "de": "Nur du und der Host sehen, wo du sie gemacht hast.",
+      "ro": "Doar tu și gazda vedeți unde le-ai făcut."
+    },
+    "where-in-the-world.lpReady": {
+      "en": "Place found",
+      "nl": "Plek gevonden",
+      "de": "Ort gefunden",
+      "ro": "Loc găsit"
+    },
+    "where-in-the-world.lpRemove": {
+      "en": "Remove photo {number}",
+      "nl": "Foto {number} verwijderen",
+      "de": "Foto {number} entfernen",
+      "ro": "Șterge fotografia {number}"
+    },
+    "where-in-the-world.lpSearch": {
+      "en": "Search a place",
+      "nl": "Zoek een plek",
+      "de": "Ort suchen",
+      "ro": "Caută un loc"
+    },
+    "where-in-the-world.lpText": {
+      "en": "Add holiday photos. Everyone guesses where you took them.",
+      "nl": "Voeg vakantiefoto’s toe. Iedereen raadt waar je ze hebt gemaakt.",
+      "de": "Füge Urlaubsfotos hinzu. Alle raten, wo du sie gemacht hast.",
+      "ro": "Adaugă fotografii din vacanță. Toți ghicesc unde le-ai făcut."
+    },
+    "where-in-the-world.lpTitle": {
+      "en": "Your photos",
+      "nl": "Jouw foto’s",
+      "de": "Deine Fotos",
+      "ro": "Fotografiile tale"
+    },
+    "where-in-the-world.mapBlind": {
+      "en": "Blind: a grid",
+      "nl": "Blind: een raster",
+      "de": "Blind: ein Gitter",
+      "ro": "Orb: o grilă"
+    },
+    "where-in-the-world.mapCanSwitch": {
+      "en": "Players can switch globe and flat",
+      "nl": "Spelers kunnen wisselen tussen bol en platte kaart",
+      "de": "Spieler können zwischen Globus und Karte wechseln",
+      "ro": "Jucătorii pot comuta între glob și hartă plată"
+    },
+    "where-in-the-world.mapCanSwitchHint": {
+      "en": "The button in the corner of the map.",
+      "nl": "De knop in de hoek van de kaart.",
+      "de": "Die Taste in der Ecke der Karte.",
+      "ro": "Butonul din colțul hărții."
+    },
+    "where-in-the-world.mapCoast": {
+      "en": "Only coastlines",
+      "nl": "Alleen kustlijnen",
+      "de": "Nur Küsten",
+      "ro": "Doar coastele"
+    },
+    "where-in-the-world.mapColours": {
+      "en": "Colours follow the game’s style. Change them in Look › Map.",
+      "nl": "Kleuren volgen de stijl van het spel. Wijzig ze in Look › Kaart.",
+      "de": "Farben folgen dem Stil des Spiels. Ändere sie unter Look › Karte.",
+      "ro": "Culorile urmează stilul jocului. Schimbă-le în Look › Hartă."
+    },
+    "where-in-the-world.mapFog": {
+      "en": "Fog of war",
+      "nl": "Mist",
+      "de": "Nebel des Krieges",
+      "ro": "Ceața războiului"
+    },
+    "where-in-the-world.mapFogHint": {
+      "en": "The map starts covered; each tap clears a bit.",
+      "nl": "De kaart begint bedekt; elke tik maakt een stukje vrij.",
+      "de": "Die Karte ist anfangs verdeckt; jedes Tippen deckt ein Stück auf.",
+      "ro": "Harta începe acoperită; fiecare atingere dezvăluie o bucată."
+    },
+    "where-in-the-world.mapFogLarge": {
+      "en": "2,000 km · most of Europe",
+      "nl": "2.000 km · bijna heel Europa",
+      "de": "2.000 km · fast ganz Europa",
+      "ro": "2.000 km · aproape toată Europa"
+    },
+    "where-in-the-world.mapFogLifts": {
+      "en": "The fog lifts by itself",
+      "nl": "De mist trekt vanzelf op",
+      "de": "Der Nebel lichtet sich von selbst",
+      "ro": "Ceața se ridică singură"
+    },
+    "where-in-the-world.mapFogLiftsHint": {
+      "en": "Slowly, from the edges in. Gone 5 s before the end.",
+      "nl": "Langzaam, vanaf de randen. Weg 5 s voor het einde.",
+      "de": "Langsam, von den Rändern her. 5 s vor dem Ende weg.",
+      "ro": "Încet, de la margini spre interior. Dispare cu 5 s înainte de final."
+    },
+    "where-in-the-world.mapFogSmall": {
+      "en": "100 km · a small country",
+      "nl": "100 km · een klein land",
+      "de": "100 km · ein kleines Land",
+      "ro": "100 km · o țară mică"
+    },
+    "where-in-the-world.mapFull": {
+      "en": "The full map",
+      "nl": "De hele kaart",
+      "de": "Die ganze Karte",
+      "ro": "Harta completă"
+    },
+    "where-in-the-world.mapKm": {
+      "en": "{km} km",
+      "nl": "{km} km",
+      "de": "{km} km",
+      "ro": "{km} km"
     },
     "where-in-the-world.mapLabel": {
-      "en": "Map: drag to move, pinch to zoom, tap to drop your pin"
+      "en": "Map: drag to move, pinch to zoom, tap to drop your pin",
+      "nl": "Kaart: sleep om te bewegen, knijp om te zoomen, tik om je speld te prikken",
+      "de": "Karte: ziehen zum Bewegen, zwei Finger zum Zoomen, tippen zum Setzen der Stecknadel",
+      "ro": "Hartă: trage ca să muți, apropie cu două degete, atinge ca să pui pinul"
+    },
+    "where-in-the-world.mapNames": {
+      "en": "Country names",
+      "nl": "Landnamen",
+      "de": "Ländernamen",
+      "ro": "Numele țărilor"
+    },
+    "where-in-the-world.mapNamesHint": {
+      "en": "Shown after zooming in.",
+      "nl": "Te zien na inzoomen.",
+      "de": "Sichtbar nach dem Hineinzoomen.",
+      "ro": "Afișate după mărire."
+    },
+    "where-in-the-world.mapNamesNever": {
+      "en": "Never on this map: they would give it away.",
+      "nl": "Nooit op deze kaart: die verraden het antwoord.",
+      "de": "Nie auf dieser Karte: sie würden es verraten.",
+      "ro": "Niciodată pe această hartă: ar da răspunsul de gol."
+    },
+    "where-in-the-world.mapScreen": {
+      "en": "Shared screen while guessing",
+      "nl": "Gedeeld scherm tijdens het raden",
+      "de": "Gemeinsamer Bildschirm beim Raten",
+      "ro": "Ecranul comun în timpul ghicitului"
+    },
+    "where-in-the-world.mapScreenClue": {
+      "en": "The clue only",
+      "nl": "Alleen de aanwijzing",
+      "de": "Nur der Hinweis",
+      "ro": "Doar indiciul"
+    },
+    "where-in-the-world.mapScreenMap": {
+      "en": "The same map",
+      "nl": "Dezelfde kaart",
+      "de": "Dieselbe Karte",
+      "ro": "Aceeași hartă"
+    },
+    "where-in-the-world.mapStartsAs": {
+      "en": "Starts as",
+      "nl": "Begint als",
+      "de": "Startet als",
+      "ro": "Începe ca"
+    },
+    "where-in-the-world.mapTab": {
+      "en": "Map",
+      "nl": "Kaart",
+      "de": "Karte",
+      "ro": "Hartă"
+    },
+    "where-in-the-world.mapTapClears": {
+      "en": "One tap clears",
+      "nl": "Eén tik maakt vrij",
+      "de": "Ein Tippen deckt auf",
+      "ro": "O atingere dezvăluie"
+    },
+    "where-in-the-world.mapTapCost": {
+      "en": "Taps cost points",
+      "nl": "Tikken kosten punten",
+      "de": "Tippen kostet Punkte",
+      "ro": "Atingerile costă puncte"
+    },
+    "where-in-the-world.mapTapCostHint": {
+      "en": "−20 for every tap after the third.",
+      "nl": "−20 voor elke tik na de derde.",
+      "de": "−20 für jedes Tippen nach dem dritten.",
+      "ro": "−20 pentru fiecare atingere după a treia."
+    },
+    "where-in-the-world.mapWhat": {
+      "en": "What players see of the map",
+      "nl": "Wat spelers van de kaart zien",
+      "de": "Was Spieler von der Karte sehen",
+      "ro": "Ce văd jucătorii din hartă"
     },
     "where-in-the-world.movePin": {
-      "en": "Move my pin"
+      "en": "Move my pin",
+      "nl": "Speld verplaatsen",
+      "de": "Stecknadel verschieben",
+      "ro": "Mută pinul"
+    },
+    "where-in-the-world.nextPlaceChip": {
+      "en": "Round",
+      "nl": "Ronde",
+      "de": "Runde",
+      "ro": "Rundă"
+    },
+    "where-in-the-world.nextPlaceTitle": {
+      "en": "Next place · place {n} of {count}",
+      "nl": "Volgende plaats · plaats {n} van {count}",
+      "de": "Nächster Ort · Ort {n} von {count}",
+      "ro": "Locul următor · locul {n} din {count}"
     },
     "where-in-the-world.noPin": {
-      "en": "No pin"
+      "en": "No pin",
+      "nl": "Geen speld",
+      "de": "Keine Stecknadel",
+      "ro": "Niciun pin"
     },
-    "where-in-the-world.noPinNote": {
-      "en": "You did not drop a pin this time."
+    "where-in-the-world.noPinNext": {
+      "en": "Next time, a dropped pin counts even if you don’t press Lock in.",
+      "nl": "Volgende keer telt een geprikte speld, ook als je niet op Vastzetten drukt.",
+      "de": "Nächstes Mal zählt eine gesetzte Stecknadel, auch wenn du nicht auf Festlegen tippst.",
+      "ro": "Data viitoare, un pin pus contează chiar dacă nu apeși Blochează."
+    },
+    "where-in-the-world.noPinTitle": {
+      "en": "No pin this time",
+      "nl": "Deze keer geen speld",
+      "de": "Diesmal keine Stecknadel",
+      "ro": "De data asta niciun pin"
+    },
+    "where-in-the-world.noPinYet": {
+      "en": "No pin yet",
+      "nl": "Nog geen speld",
+      "de": "Noch keine Stecknadel",
+      "ro": "Încă niciun pin"
+    },
+    "where-in-the-world.noPinZero": {
+      "en": "You get 0 points for this place.",
+      "nl": "Je krijgt 0 punten voor deze plaats.",
+      "de": "Du bekommst 0 Punkte für diesen Ort.",
+      "ro": "Primești 0 puncte pentru acest loc."
+    },
+    "where-in-the-world.north": {
+      "en": "North is up",
+      "nl": "Het noorden is boven",
+      "de": "Norden ist oben",
+      "ro": "Nordul este sus"
     },
     "where-in-the-world.offBy": {
-      "en": "You were off by"
+      "en": "You were off by",
+      "nl": "Je zat ernaast met",
+      "de": "Du lagst daneben um",
+      "ro": "Ai fost la distanță de"
+    },
+    "where-in-the-world.offPoints": {
+      "en": "{distance} off · {points}",
+      "nl": "{distance} ernaast · {points}",
+      "de": "{distance} daneben · {points}",
+      "ro": "{distance} distanță · {points}"
+    },
+    "where-in-the-world.offlineNote": {
+      "en": "Locked in at {time}. If the time runs out first, it still counts when it arrives before the answer is shown.",
+      "nl": "Vastgezet bij {time}. Is de tijd eerst op, dan telt hij nog als hij aankomt voordat het antwoord te zien is.",
+      "de": "Festgelegt bei {time}. Läuft die Zeit vorher ab, zählt sie trotzdem, wenn sie ankommt, bevor die Antwort gezeigt wird.",
+      "ro": "Blocat la {time}. Dacă timpul se termină înainte, tot contează dacă ajunge înainte să fie arătat răspunsul."
+    },
+    "where-in-the-world.offlineText": {
+      "en": "Your pin is kept on this phone and is sent as soon as you’re back.",
+      "nl": "Je speld blijft op deze telefoon en wordt verstuurd zodra je terug bent.",
+      "de": "Deine Nadel bleibt auf diesem Handy und wird gesendet, sobald du wieder da bist.",
+      "ro": "Pinul tău rămâne pe acest telefon și se trimite imediat ce revii."
+    },
+    "where-in-the-world.offlineTitle": {
+      "en": "No connection",
+      "nl": "Geen verbinding",
+      "de": "Keine Verbindung",
+      "ro": "Fără conexiune"
+    },
+    "where-in-the-world.onlyYou": {
+      "en": "Only you see this",
+      "nl": "Alleen jij ziet dit",
+      "de": "Nur du siehst das",
+      "ro": "Doar tu vezi asta"
     },
     "where-in-the-world.outsideBy": {
-      "en": "You were outside by"
+      "en": "You were outside by",
+      "nl": "Je zat erbuiten met",
+      "de": "Du lagst außerhalb um",
+      "ro": "Ai fost în afară cu"
+    },
+    "where-in-the-world.photoBy": {
+      "en": "Photo by {name}",
+      "nl": "Foto van {name}",
+      "de": "Foto von {name}",
+      "ro": "Fotografie de {name}"
+    },
+    "where-in-the-world.photoOwnText": {
+      "en": "You know where it is: watch the others guess.",
+      "nl": "Jij weet waar het is: kijk hoe de anderen raden.",
+      "de": "Du weißt, wo es ist: Schau den anderen beim Raten zu.",
+      "ro": "Tu știi unde e: uită-te cum ghicesc ceilalți."
+    },
+    "where-in-the-world.photoOwnTitle": {
+      "en": "This is your photo",
+      "nl": "Dit is jouw foto",
+      "de": "Das ist dein Foto",
+      "ro": "Aceasta e fotografia ta"
+    },
+    "where-in-the-world.photoWhere": {
+      "en": "Where was {name}’s photo taken?",
+      "nl": "Waar is de foto van {name} gemaakt?",
+      "de": "Wo wurde das Foto von {name} gemacht?",
+      "ro": "Unde a fost făcută fotografia lui {name}?"
+    },
+    "where-in-the-world.photoYours": {
+      "en": "Where was your photo taken?",
+      "nl": "Waar is jouw foto gemaakt?",
+      "de": "Wo wurde dein Foto gemacht?",
+      "ro": "Unde a fost făcută fotografia ta?"
     },
     "where-in-the-world.pinsHidden": {
-      "en": "Pins stay hidden"
+      "en": "Pins stay hidden",
+      "nl": "Spelden blijven verborgen",
+      "de": "Stecknadeln bleiben verborgen",
+      "ro": "Pinii rămân ascunși"
+    },
+    "where-in-the-world.plAdd": {
+      "en": "Add a place: city, sight, address…",
+      "nl": "Plaats toevoegen: stad, bezienswaardigheid, adres…",
+      "de": "Ort hinzufügen: Stadt, Sehenswürdigkeit, Adresse…",
+      "ro": "Adaugă un loc: oraș, obiectiv, adresă…"
+    },
+    "where-in-the-world.plAddRound": {
+      "en": "Add a round",
+      "nl": "Ronde toevoegen",
+      "de": "Runde hinzufügen",
+      "ro": "Adaugă o rundă"
+    },
+    "where-in-the-world.plApply": {
+      "en": "Apply places",
+      "nl": "Plaatsen toepassen",
+      "de": "Orte übernehmen",
+      "ro": "Aplică locurile"
+    },
+    "where-in-the-world.plArea": {
+      "en": "Area",
+      "nl": "Gebied",
+      "de": "Gebiet",
+      "ro": "Zonă"
+    },
+    "where-in-the-world.plAreaCountry": {
+      "en": "One country",
+      "nl": "Eén land",
+      "de": "Ein Land",
+      "ro": "O singură țară"
+    },
+    "where-in-the-world.plArea_africa": {
+      "en": "Africa",
+      "nl": "Afrika",
+      "de": "Afrika",
+      "ro": "Africa"
+    },
+    "where-in-the-world.plArea_americas": {
+      "en": "The Americas",
+      "nl": "Amerika",
+      "de": "Amerika",
+      "ro": "Americile"
+    },
+    "where-in-the-world.plArea_asia": {
+      "en": "Asia",
+      "nl": "Azië",
+      "de": "Asien",
+      "ro": "Asia"
+    },
+    "where-in-the-world.plArea_europe": {
+      "en": "Europe",
+      "nl": "Europa",
+      "de": "Europa",
+      "ro": "Europa"
+    },
+    "where-in-the-world.plArea_oceania": {
+      "en": "Oceania",
+      "nl": "Oceanië",
+      "de": "Ozeanien",
+      "ro": "Oceania"
+    },
+    "where-in-the-world.plArea_world": {
+      "en": "The whole world",
+      "nl": "De hele wereld",
+      "de": "Die ganze Welt",
+      "ro": "Toată lumea"
+    },
+    "where-in-the-world.plBack": {
+      "en": "Back",
+      "nl": "Terug",
+      "de": "Zurück",
+      "ro": "Înapoi"
+    },
+    "where-in-the-world.plByHand": {
+      "en": "Picked by hand",
+      "nl": "Zelf gekozen",
+      "de": "Selbst gewählt",
+      "ro": "Alese de mână"
+    },
+    "where-in-the-world.plCancel": {
+      "en": "Cancel",
+      "nl": "Annuleren",
+      "de": "Abbrechen",
+      "ro": "Anulează"
+    },
+    "where-in-the-world.plChange": {
+      "en": "Change",
+      "nl": "Wijzigen",
+      "de": "Ändern",
+      "ro": "Schimbă"
+    },
+    "where-in-the-world.plChoose": {
+      "en": "Choose places",
+      "nl": "Plaatsen kiezen",
+      "de": "Orte wählen",
+      "ro": "Alege locurile"
+    },
+    "where-in-the-world.plChoosePhotos": {
+      "en": "Choose photos",
+      "nl": "Foto’s kiezen",
+      "de": "Fotos wählen",
+      "ro": "Alege fotografii"
+    },
+    "where-in-the-world.plClose": {
+      "en": "Close",
+      "nl": "Sluiten",
+      "de": "Schließen",
+      "ro": "Închide"
+    },
+    "where-in-the-world.plCredit": {
+      "en": "Places from {source}",
+      "nl": "Plaatsen uit {source}",
+      "de": "Orte aus {source}",
+      "ro": "Locuri din {source}"
+    },
+    "where-in-the-world.plDone": {
+      "en": "Done",
+      "nl": "Klaar",
+      "de": "Fertig",
+      "ro": "Gata"
+    },
+    "where-in-the-world.plDrawAll": {
+      "en": "Draw all again",
+      "nl": "Alles opnieuw trekken",
+      "de": "Alle neu ziehen",
+      "ro": "Extrage din nou toate"
+    },
+    "where-in-the-world.plDrawFailed": {
+      "en": "That did not work. Try again.",
+      "nl": "Dat lukte niet. Probeer het opnieuw.",
+      "de": "Das hat nicht geklappt. Versuch es noch einmal.",
+      "ro": "Nu a mers. Încearcă din nou."
+    },
+    "where-in-the-world.plDrawOthers": {
+      "en": "Draw others",
+      "nl": "Andere trekken",
+      "de": "Andere ziehen",
+      "ro": "Trage altele"
+    },
+    "where-in-the-world.plDropPin": {
+      "en": "Drop a pin",
+      "nl": "Speld plaatsen",
+      "de": "Nadel setzen",
+      "ro": "Pune un ac"
+    },
+    "where-in-the-world.plDropText": {
+      "en": "Photos with a location fill in the place by themselves. The location is removed before anyone sees the photo.",
+      "nl": "Foto’s met een locatie vullen de plaats zelf in. De locatie wordt verwijderd voordat iemand de foto ziet.",
+      "de": "Fotos mit Ort tragen den Ort selbst ein. Der Ort wird entfernt, bevor jemand das Foto sieht.",
+      "ro": "Fotografiile cu locație completează singure locul. Locația este ștearsă înainte ca cineva să vadă fotografia."
+    },
+    "where-in-the-world.plDropTitle": {
+      "en": "Drop holiday photos here",
+      "nl": "Zet vakantiefoto’s hier neer",
+      "de": "Urlaubsfotos hier ablegen",
+      "ro": "Pune aici fotografiile din vacanță"
+    },
+    "where-in-the-world.plDropped": {
+      "en": "A dropped pin",
+      "nl": "Een geplaatste speld",
+      "de": "Eine gesetzte Nadel",
+      "ro": "Un ac pus pe hartă"
+    },
+    "where-in-the-world.plEverywhere": {
+      "en": "Everywhere",
+      "nl": "Overal",
+      "de": "Überall",
+      "ro": "Peste tot"
+    },
+    "where-in-the-world.plExample": {
+      "en": "Example",
+      "nl": "Voorbeeld",
+      "de": "Beispiel",
+      "ro": "Exemplu"
+    },
+    "where-in-the-world.plFewer": {
+      "en": "This choice has only {count} places.",
+      "nl": "Deze keuze heeft maar {count} plaatsen.",
+      "de": "Diese Auswahl hat nur {count} Orte.",
+      "ro": "Această alegere are doar {count} locuri."
+    },
+    "where-in-the-world.plFootHand": {
+      "en": "Search a place, or tap the map. Everyone gets the same places.",
+      "nl": "Zoek een plaats, of tik op de kaart. Iedereen krijgt dezelfde plaatsen.",
+      "de": "Such einen Ort oder tippe auf die Karte. Alle bekommen dieselben Orte.",
+      "ro": "Caută un loc sau atinge harta. Toți primesc aceleași locuri."
+    },
+    "where-in-the-world.plFootLive": {
+      "en": "Every room draws its own places when the scene starts.",
+      "nl": "Elke kamer trekt eigen plaatsen als de scène begint.",
+      "de": "Jeder Raum zieht eigene Orte, wenn die Szene beginnt.",
+      "ro": "Fiecare cameră își trage propriile locuri când începe scena."
+    },
+    "where-in-the-world.plFootPack": {
+      "en": "A locked place stays when you draw others. Everyone gets the same places.",
+      "nl": "Een vastgezette plaats blijft als je andere trekt. Iedereen krijgt dezelfde plaatsen.",
+      "de": "Ein festgesetzter Ort bleibt, wenn du andere ziehst. Alle bekommen dieselben Orte.",
+      "ro": "Un loc blocat rămâne când tragi altele. Toți primesc aceleași locuri."
+    },
+    "where-in-the-world.plFootPhotos": {
+      "en": "Only you see where each photo was taken.",
+      "nl": "Alleen jij ziet waar elke foto is gemaakt.",
+      "de": "Nur du siehst, wo jedes Foto aufgenommen wurde.",
+      "ro": "Doar tu vezi unde a fost făcută fiecare fotografie."
+    },
+    "where-in-the-world.plFoundIn": {
+      "en": "Found in the photo: {place}",
+      "nl": "Gevonden in de foto: {place}",
+      "de": "Im Foto gefunden: {place}",
+      "ro": "Găsit în fotografie: {place}"
+    },
+    "where-in-the-world.plFrom": {
+      "en": "Where the places come from",
+      "nl": "Waar de plaatsen vandaan komen",
+      "de": "Woher die Orte kommen",
+      "ro": "De unde vin locurile"
+    },
+    "where-in-the-world.plFromPack": {
+      "en": "From a pack: {pack}",
+      "nl": "Uit een pakket: {pack}",
+      "de": "Aus einem Paket: {pack}",
+      "ro": "Dintr-un pachet: {pack}"
+    },
+    "where-in-the-world.plInOrder": {
+      "en": "{count} places, in this order",
+      "nl": "{count} plaatsen, in deze volgorde",
+      "de": "{count} Orte, in dieser Reihenfolge",
+      "ro": "{count} locuri, în această ordine"
+    },
+    "where-in-the-world.plKept": {
+      "en": "Kept when you draw others",
+      "nl": "Blijft als je andere trekt",
+      "de": "Bleibt, wenn du andere ziehst",
+      "ro": "Rămâne când tragi altele"
+    },
+    "where-in-the-world.plLess": {
+      "en": "Fewer places",
+      "nl": "Minder plaatsen",
+      "de": "Weniger Orte",
+      "ro": "Mai puține locuri"
+    },
+    "where-in-the-world.plLevel": {
+      "en": "Level",
+      "nl": "Niveau",
+      "de": "Schwierigkeit",
+      "ro": "Nivel"
+    },
+    "where-in-the-world.plLevel_easy": {
+      "en": "Easy",
+      "nl": "Makkelijk",
+      "de": "Leicht",
+      "ro": "Ușor"
+    },
+    "where-in-the-world.plLevel_hard": {
+      "en": "Hard",
+      "nl": "Moeilijk",
+      "de": "Schwer",
+      "ro": "Greu"
+    },
+    "where-in-the-world.plLevel_medium": {
+      "en": "Medium",
+      "nl": "Gemiddeld",
+      "de": "Mittel",
+      "ro": "Mediu"
+    },
+    "where-in-the-world.plLevel_mixed": {
+      "en": "Mixed",
+      "nl": "Gemengd",
+      "de": "Gemischt",
+      "ro": "Amestecat"
+    },
+    "where-in-the-world.plLive": {
+      "en": "Live in the room",
+      "nl": "Live in de kamer",
+      "de": "Live im Raum",
+      "ro": "Live în cameră"
+    },
+    "where-in-the-world.plLiveCount": {
+      "en": "{count} places, drawn in the room",
+      "nl": "{count} plaatsen, getrokken in de kamer",
+      "de": "{count} Orte, im Raum gezogen",
+      "ro": "{count} locuri, trase în cameră"
+    },
+    "where-in-the-world.plLiveFrom": {
+      "en": "Drawn live · {pack}",
+      "nl": "Live getrokken · {pack}",
+      "de": "Live gezogen · {pack}",
+      "ro": "Trase live · {pack}"
+    },
+    "where-in-the-world.plLiveHost": {
+      "en": "The host sees the next place first and can draw another before the round starts.",
+      "nl": "De host ziet de volgende plaats eerst en kan een andere trekken voordat de ronde begint.",
+      "de": "Der Host sieht den nächsten Ort zuerst und kann einen anderen ziehen, bevor die Runde beginnt.",
+      "ro": "Gazda vede primul locul următor și poate trage altul înainte să înceapă runda."
+    },
+    "where-in-the-world.plLiveText": {
+      "en": "Every room gets new places, and a place is never used twice in the same room. Here are a few the pack could give.",
+      "nl": "Elke kamer krijgt nieuwe plaatsen, en een plaats komt nooit twee keer in dezelfde kamer. Hier een paar die het pakket kan geven.",
+      "de": "Jeder Raum bekommt neue Orte, und ein Ort kommt im selben Raum nie zweimal. Hier ein paar, die das Paket geben könnte.",
+      "ro": "Fiecare cameră primește locuri noi, iar un loc nu apare niciodată de două ori în aceeași cameră. Iată câteva pe care le-ar putea da pachetul."
+    },
+    "where-in-the-world.plLiveTitle": {
+      "en": "Drawn live in the room",
+      "nl": "Live getrokken in de kamer",
+      "de": "Live im Raum gezogen",
+      "ro": "Trase live în cameră"
+    },
+    "where-in-the-world.plLock": {
+      "en": "Keep {name}",
+      "nl": "{name} houden",
+      "de": "{name} behalten",
+      "ro": "Păstrează {name}"
+    },
+    "where-in-the-world.plMapHintHand": {
+      "en": "Drag a pin to move it, or tap the map to add one",
+      "nl": "Sleep een speld om hem te verplaatsen, of tik op de kaart om er een toe te voegen",
+      "de": "Zieh eine Nadel, um sie zu verschieben, oder tippe auf die Karte, um eine hinzuzufügen",
+      "ro": "Trage un ac ca să-l muți sau atinge harta ca să adaugi unul"
+    },
+    "where-in-the-world.plMore": {
+      "en": "More places",
+      "nl": "Meer plaatsen",
+      "de": "Mehr Orte",
+      "ro": "Mai multe locuri"
+    },
+    "where-in-the-world.plNoLocation": {
+      "en": "No location in this photo",
+      "nl": "Geen locatie in deze foto",
+      "de": "Kein Ort in diesem Foto",
+      "ro": "Nicio locație în această fotografie"
+    },
+    "where-in-the-world.plNow": {
+      "en": "Now",
+      "nl": "Nu",
+      "de": "Jetzt",
+      "ro": "Acum"
+    },
+    "where-in-the-world.plOnePlace": {
+      "en": "1 place",
+      "nl": "1 plaats",
+      "de": "1 Ort",
+      "ro": "1 loc"
+    },
+    "where-in-the-world.plOneRound": {
+      "en": "1 round",
+      "nl": "1 ronde",
+      "de": "1 Runde",
+      "ro": "1 rundă"
+    },
+    "where-in-the-world.plOwnerAfter": {
+      "en": "After the reveal",
+      "nl": "Na de onthulling",
+      "de": "Nach der Auflösung",
+      "ro": "După dezvăluire"
+    },
+    "where-in-the-world.plOwnerNever": {
+      "en": "Never",
+      "nl": "Nooit",
+      "de": "Nie",
+      "ro": "Niciodată"
+    },
+    "where-in-the-world.plOwnerNow": {
+      "en": "Right away",
+      "nl": "Meteen",
+      "de": "Sofort",
+      "ro": "Imediat"
+    },
+    "where-in-the-world.plPack": {
+      "en": "Pack",
+      "nl": "Pakket",
+      "de": "Paket",
+      "ro": "Pachet"
+    },
+    "where-in-the-world.plPack_capitals": {
+      "en": "Capitals",
+      "nl": "Hoofdsteden",
+      "de": "Hauptstädte",
+      "ro": "Capitale"
+    },
+    "where-in-the-world.plPack_countries": {
+      "en": "Countries",
+      "nl": "Landen",
+      "de": "Länder",
+      "ro": "Țări"
+    },
+    "where-in-the-world.plPack_islands": {
+      "en": "Islands",
+      "nl": "Eilanden",
+      "de": "Inseln",
+      "ro": "Insule"
+    },
+    "where-in-the-world.plPack_landmarks": {
+      "en": "Landmarks",
+      "nl": "Bezienswaardigheden",
+      "de": "Sehenswürdigkeiten",
+      "ro": "Obiective celebre"
+    },
+    "where-in-the-world.plPack_mountains": {
+      "en": "Mountains",
+      "nl": "Bergen",
+      "de": "Berge",
+      "ro": "Munți"
+    },
+    "where-in-the-world.plPack_netherlands": {
+      "en": "The Netherlands",
+      "nl": "Nederland",
+      "de": "Niederlande",
+      "ro": "Țările de Jos"
+    },
+    "where-in-the-world.plPack_stadiums": {
+      "en": "Stadiums",
+      "nl": "Stadions",
+      "de": "Stadien",
+      "ro": "Stadioane"
+    },
+    "where-in-the-world.plPack_world-cities": {
+      "en": "World cities",
+      "nl": "Wereldsteden",
+      "de": "Weltstädte",
+      "ro": "Orașe ale lumii"
+    },
+    "where-in-the-world.plPhotoAnswer": {
+      "en": "The answer is",
+      "nl": "Het antwoord is",
+      "de": "Die Antwort ist",
+      "ro": "Răspunsul este"
+    },
+    "where-in-the-world.plPhotoFailed": {
+      "en": "{name} is not a photo we can use (JPEG or PNG).",
+      "nl": "{name} is geen foto die we kunnen gebruiken (JPEG of PNG).",
+      "de": "{name} ist kein Foto, das wir nutzen können (JPEG oder PNG).",
+      "ro": "{name} nu este o fotografie pe care o putem folosi (JPEG sau PNG)."
+    },
+    "where-in-the-world.plPhotoSpot": {
+      "en": "The spot",
+      "nl": "De plek",
+      "de": "Die Stelle",
+      "ro": "Locul exact"
+    },
+    "where-in-the-world.plPhotoTown": {
+      "en": "The town",
+      "nl": "De plaats",
+      "de": "Der Ort",
+      "ro": "Orașul"
+    },
+    "where-in-the-world.plPinText": {
+      "en": "This photo has no location. Search or drop the pin; only you see this.",
+      "nl": "Deze foto heeft geen locatie. Zoek of plaats de speld; alleen jij ziet dit.",
+      "de": "Dieses Foto hat keinen Ort. Such oder setz die Nadel; nur du siehst das.",
+      "ro": "Această fotografie nu are locație. Caută sau pune acul; doar tu vezi asta."
+    },
+    "where-in-the-world.plPinTitle": {
+      "en": "Where was this photo taken?",
+      "nl": "Waar is deze foto gemaakt?",
+      "de": "Wo wurde dieses Foto aufgenommen?",
+      "ro": "Unde a fost făcută această fotografie?"
+    },
+    "where-in-the-world.plPlaces": {
+      "en": "{count} places",
+      "nl": "{count} plaatsen",
+      "de": "{count} Orte",
+      "ro": "{count} locuri"
+    },
+    "where-in-the-world.plPlayersAdd": {
+      "en": "Players can add photos from their phone",
+      "nl": "Spelers kunnen foto’s toevoegen vanaf hun telefoon",
+      "de": "Spieler können Fotos vom Handy hinzufügen",
+      "ro": "Jucătorii pot adăuga fotografii de pe telefon"
+    },
+    "where-in-the-world.plPlayersCard": {
+      "en": "Players’ photos",
+      "nl": "Foto’s van spelers",
+      "de": "Fotos der Spieler",
+      "ro": "Fotografiile jucătorilor"
+    },
+    "where-in-the-world.plPlayersHint": {
+      "en": "In the lobby, before the game starts. They play after the places above.",
+      "nl": "In de lobby, voordat het spel begint. Ze komen na de plekken hierboven.",
+      "de": "In der Lobby, bevor das Spiel beginnt. Sie kommen nach den Orten oben.",
+      "ro": "În sala de așteptare, înainte de joc. Vin după locurile de mai sus."
+    },
+    "where-in-the-world.plPlayersMax": {
+      "en": "Photos per player",
+      "nl": "Foto’s per speler",
+      "de": "Fotos pro Spieler",
+      "ro": "Fotografii per jucător"
+    },
+    "where-in-the-world.plPlayersOwner": {
+      "en": "Say whose photo it is",
+      "nl": "Zeg van wie de foto is",
+      "de": "Sagen, wessen Foto es ist",
+      "ro": "Spune a cui e fotografia"
+    },
+    "where-in-the-world.plReading": {
+      "en": "Reading the location…",
+      "nl": "Locatie lezen…",
+      "de": "Ort wird gelesen…",
+      "ro": "Se citește locația…"
+    },
+    "where-in-the-world.plRedrawOne": {
+      "en": "Draw another place instead of {name}",
+      "nl": "Een andere plaats trekken in plaats van {name}",
+      "de": "Einen anderen Ort statt {name} ziehen",
+      "ro": "Extrage alt loc în locul lui {name}"
+    },
+    "where-in-the-world.plRedrawn": {
+      "en": "Drawn again with Draw others",
+      "nl": "Opnieuw getrokken bij Andere trekken",
+      "de": "Wird bei Andere ziehen neu gezogen",
+      "ro": "Tras din nou la Trage altele"
+    },
+    "where-in-the-world.plRemove": {
+      "en": "Remove {name}",
+      "nl": "{name} verwijderen",
+      "de": "{name} entfernen",
+      "ro": "Elimină {name}"
+    },
+    "where-in-the-world.plRiddleFor": {
+      "en": "Clue for place {number}",
+      "nl": "Hint voor plaats {number}",
+      "de": "Hinweis für Ort {number}",
+      "ro": "Indiciu pentru locul {number}"
+    },
+    "where-in-the-world.plRiddlePlaceholder": {
+      "en": "A riddle or a description of the place",
+      "nl": "Een raadsel of een beschrijving van de plaats",
+      "de": "Ein Rätsel oder eine Beschreibung des Orts",
+      "ro": "O ghicitoare sau o descriere a locului"
+    },
+    "where-in-the-world.plRounds": {
+      "en": "{count} rounds",
+      "nl": "{count} rondes",
+      "de": "{count} Runden",
+      "ro": "{count} runde"
+    },
+    "where-in-the-world.plTabHand": {
+      "en": "Pick them myself",
+      "nl": "Zelf kiezen",
+      "de": "Selbst wählen",
+      "ro": "Le aleg singur"
+    },
+    "where-in-the-world.plTabPack": {
+      "en": "From a pack",
+      "nl": "Uit een pakket",
+      "de": "Aus einem Paket",
+      "ro": "Dintr-un pachet"
+    },
+    "where-in-the-world.plTabPhotos": {
+      "en": "Players’ photos",
+      "nl": "Foto’s van spelers",
+      "de": "Fotos der Spieler",
+      "ro": "Fotografiile jucătorilor"
+    },
+    "where-in-the-world.plTitle": {
+      "en": "Places",
+      "nl": "Plaatsen",
+      "de": "Orte",
+      "ro": "Locuri"
+    },
+    "where-in-the-world.plUnlock": {
+      "en": "Draw again instead of {name}",
+      "nl": "Opnieuw trekken in plaats van {name}",
+      "de": "Statt {name} neu ziehen",
+      "ro": "Trage din nou în locul lui {name}"
+    },
+    "where-in-the-world.plUsePlace": {
+      "en": "Use this place",
+      "nl": "Deze plaats gebruiken",
+      "de": "Diesen Ort nehmen",
+      "ro": "Folosește acest loc"
+    },
+    "where-in-the-world.plWhen": {
+      "en": "Draw the places",
+      "nl": "De plaatsen trekken",
+      "de": "Die Orte ziehen",
+      "ro": "Trage locurile"
     },
     "where-in-the-world.place": {
-      "en": "Place"
+      "en": "Place",
+      "nl": "Plaats",
+      "de": "Platz",
+      "ro": "Locul"
+    },
+    "where-in-the-world.placeFor": {
+      "en": "{place} of {total} for this place",
+      "nl": "{place} van {total} voor deze plek",
+      "de": "{place} von {total} für diesen Ort",
+      "ro": "{place} din {total} pentru acest loc"
+    },
+    "where-in-the-world.placeNofM": {
+      "en": "Place {n} of {count}",
+      "nl": "Plaats {n} van {count}",
+      "de": "Ort {n} von {count}",
+      "ro": "Locul {n} din {count}"
     },
     "where-in-the-world.placeOf": {
-      "en": "{place} of {total}"
+      "en": "{place} of {total}",
+      "nl": "{place} van {total}",
+      "de": "{place} von {total}",
+      "ro": "{place} din {total}"
+    },
+    "where-in-the-world.playersCount": {
+      "en": "{count} players",
+      "nl": "{count} spelers",
+      "de": "{count} Spieler",
+      "ro": "{count} jucători"
+    },
+    "where-in-the-world.pointsHere": {
+      "en": "{name} points here",
+      "nl": "{name} wijst hier",
+      "de": "{name} zeigt hierhin",
+      "ro": "{name} arată aici"
+    },
+    "where-in-the-world.ptByDistance": {
+      "en": "By distance",
+      "nl": "Op afstand",
+      "de": "Nach Entfernung",
+      "ro": "După distanță"
+    },
+    "where-in-the-world.ptChart": {
+      "en": "Points by distance: {list}",
+      "nl": "Punten per afstand: {list}",
+      "de": "Punkte nach Entfernung: {list}",
+      "ro": "Puncte după distanță: {list}"
+    },
+    "where-in-the-world.ptEachPlace": {
+      "en": "Points for each place",
+      "nl": "Punten per plaats",
+      "de": "Punkte für jeden Ort",
+      "ro": "Puncte pentru fiecare loc"
+    },
+    "where-in-the-world.ptFull": {
+      "en": "Close enough: full points",
+      "nl": "Dichtbij genoeg: alle punten",
+      "de": "Nah genug: volle Punkte",
+      "ro": "Destul de aproape: toate punctele"
+    },
+    "where-in-the-world.ptHalves": {
+      "en": "Halves every",
+      "nl": "Halveert elke",
+      "de": "Halbiert sich alle",
+      "ro": "Se înjumătățește la"
+    },
+    "where-in-the-world.ptHow": {
+      "en": "How points work",
+      "nl": "Hoe punten werken",
+      "de": "Wie Punkte zählen",
+      "ro": "Cum se dau punctele"
+    },
+    "where-in-the-world.ptOverPlaces": {
+      "en": "Over the places",
+      "nl": "Over de plaatsen",
+      "de": "Über die Orte",
+      "ro": "Pe locuri"
+    },
+    "where-in-the-world.ptQuick": {
+      "en": "Faster scores more",
+      "nl": "Sneller levert meer op",
+      "de": "Schneller bringt mehr",
+      "ro": "Mai repede aduce mai mult"
+    },
+    "where-in-the-world.ptQuickHint": {
+      "en": "Up to {points} extra for a quick pin.",
+      "nl": "Tot {points} extra voor een snelle speld.",
+      "de": "Bis zu {points} extra für eine schnelle Nadel.",
+      "ro": "Până la {points} în plus pentru un ac rapid."
+    },
+    "where-in-the-world.ptScale": {
+      "en": "Sliding scale",
+      "nl": "Glijdende schaal",
+      "de": "Gleitende Skala",
+      "ro": "Scară graduală"
+    },
+    "where-in-the-world.ptScaleKm": {
+      "en": "Nothing from",
+      "nl": "Niets vanaf",
+      "de": "Nichts ab",
+      "ro": "Nimic de la"
+    },
+    "where-in-the-world.ptSplit": {
+      "en": "A total, split over the places",
+      "nl": "Een totaal, verdeeld over de plaatsen",
+      "de": "Eine Summe, auf die Orte verteilt",
+      "ro": "Un total, împărțit pe locuri"
+    },
+    "where-in-the-world.ptSplitHint": {
+      "en": "Split evenly: up to {points} for each of the {count} places.",
+      "nl": "Gelijk verdeeld: tot {points} voor elk van de {count} plaatsen.",
+      "de": "Gleich verteilt: bis zu {points} für jeden der {count} Orte.",
+      "ro": "Împărțit egal: până la {points} pentru fiecare dintre cele {count} locuri."
+    },
+    "where-in-the-world.ptSpot": {
+      "en": "spot on",
+      "nl": "precies",
+      "de": "genau",
+      "ro": "exact"
+    },
+    "where-in-the-world.ptSpotOn": {
+      "en": "Spot on",
+      "nl": "Precies goed",
+      "de": "Genau getroffen",
+      "ro": "Exact"
+    },
+    "where-in-the-world.ptSummaryHalve": {
+      "en": "{points} per place, halves every {km} km",
+      "nl": "{points} per plaats, halveert elke {km} km",
+      "de": "{points} pro Ort, halbiert sich alle {km} km",
+      "ro": "{points} pe loc, se înjumătățește la fiecare {km} km"
+    },
+    "where-in-the-world.ptSummaryScale": {
+      "en": "{points} per place, down to none at {km} km",
+      "nl": "{points} per plaats, aflopend tot niets op {km} km",
+      "de": "{points} pro Ort, bis null bei {km} km",
+      "ro": "{points} pe loc, până la zero la {km} km"
+    },
+    "where-in-the-world.ptSummaryWithin": {
+      "en": "{points} per place within {km} km",
+      "nl": "{points} per plaats binnen {km} km",
+      "de": "{points} pro Ort innerhalb von {km} km",
+      "ro": "{points} pe loc în {km} km"
+    },
+    "where-in-the-world.ptWithin": {
+      "en": "Close enough",
+      "nl": "Dichtbij genoeg",
+      "de": "Nah genug",
+      "ro": "Destul de aproape"
+    },
+    "where-in-the-world.ptWithinKm": {
+      "en": "Within",
+      "nl": "Binnen",
+      "de": "Innerhalb von",
+      "ro": "În"
+    },
+    "where-in-the-world.rankMore": {
+      "en": "and {count} more · on your phone",
+      "nl": "en nog {count} · op je telefoon",
+      "de": "und {count} weitere · auf deinem Handy",
+      "ro": "și încă {count} · pe telefonul tău"
     },
     "where-in-the-world.regionWasAnswer": {
-      "en": "the region was the answer"
+      "en": "the region was the answer",
+      "nl": "de regio was het antwoord",
+      "de": "die Region war die Antwort",
+      "ro": "regiunea era răspunsul"
     },
     "where-in-the-world.replay": {
-      "en": "Replay"
+      "en": "Replay",
+      "nl": "Opnieuw",
+      "de": "Wiederholen",
+      "ro": "Din nou"
     },
     "where-in-the-world.revealSteps": {
-      "en": "The reveal"
+      "en": "The reveal",
+      "nl": "De onthulling",
+      "de": "Die Auflösung",
+      "ro": "Dezvăluirea"
+    },
+    "where-in-the-world.roughGuess": {
+      "en": "Tap anywhere. A rough guess still scores.",
+      "nl": "Tik ergens. Een ruwe gok levert ook punten op.",
+      "de": "Tippe irgendwo. Auch grob geraten gibt Punkte.",
+      "ro": "Atinge oriunde. Și o ghicire aproximativă aduce puncte."
+    },
+    "where-in-the-world.rvFast": {
+      "en": "Fast",
+      "nl": "Snel",
+      "de": "Schnell",
+      "ro": "Rapid"
+    },
+    "where-in-the-world.rvFly": {
+      "en": "Fly to the closest three",
+      "nl": "Naar de dichtstbijzijnde drie vliegen",
+      "de": "Zu den nächsten drei fliegen",
+      "ro": "Zbor la cei mai apropiați trei"
+    },
+    "where-in-the-world.rvFlyHint": {
+      "en": "The globe turns and zooms in.",
+      "nl": "De wereldbol draait en zoomt in.",
+      "de": "Der Globus dreht sich und zoomt hinein.",
+      "ro": "Globul se rotește și mărește."
+    },
+    "where-in-the-world.rvLines": {
+      "en": "Lines to the answer",
+      "nl": "Lijnen naar het antwoord",
+      "de": "Linien zur Antwort",
+      "ro": "Linii spre răspuns"
+    },
+    "where-in-the-world.rvLinesHint": {
+      "en": "Each player’s own colour.",
+      "nl": "In de eigen kleur van elke speler.",
+      "de": "In der Farbe jedes Spielers.",
+      "ro": "În culoarea fiecărui jucător."
+    },
+    "where-in-the-world.rvNormal": {
+      "en": "Normal",
+      "nl": "Normaal",
+      "de": "Normal",
+      "ro": "Normal"
+    },
+    "where-in-the-world.rvPins": {
+      "en": "Everyone’s pins",
+      "nl": "Ieders spelden",
+      "de": "Alle Nadeln",
+      "ro": "Acele tuturor"
+    },
+    "where-in-the-world.rvPinsHint": {
+      "en": "They drop in one by one.",
+      "nl": "Ze vallen er een voor een in.",
+      "de": "Sie fallen nacheinander herein.",
+      "ro": "Cad unul câte unul."
+    },
+    "where-in-the-world.rvSlow": {
+      "en": "Slow",
+      "nl": "Langzaam",
+      "de": "Langsam",
+      "ro": "Încet"
+    },
+    "where-in-the-world.rvSpeed": {
+      "en": "Speed",
+      "nl": "Snelheid",
+      "de": "Tempo",
+      "ro": "Viteză"
+    },
+    "where-in-the-world.rvTitle": {
+      "en": "The map’s reveal",
+      "nl": "De onthulling op de kaart",
+      "de": "Die Auflösung auf der Karte",
+      "ro": "Dezvăluirea pe hartă"
     },
     "where-in-the-world.screenHow": {
-      "en": "Drop a pin on the map on your phone. The closer you are, the more points."
+      "en": "Drop a pin on the map on your phone. The closer you are, the more points.",
+      "nl": "Prik een speld op de kaart op je telefoon. Hoe dichterbij, hoe meer punten.",
+      "de": "Setze auf deinem Handy eine Stecknadel auf die Karte. Je näher, desto mehr Punkte.",
+      "ro": "Pune un pin pe hartă pe telefon. Cu cât mai aproape, cu atât mai multe puncte."
     },
     "where-in-the-world.screenMapLabel": {
-      "en": "The answer on the map"
+      "en": "The answer on the map",
+      "nl": "Het antwoord op de kaart",
+      "de": "Die Antwort auf der Karte",
+      "ro": "Răspunsul pe hartă"
     },
     "where-in-the-world.sea": {
-      "en": "The sea"
+      "en": "The sea",
+      "nl": "De zee",
+      "de": "Das Meer",
+      "ro": "Marea"
+    },
+    "where-in-the-world.secondsLeft": {
+      "en": "{count} seconds left",
+      "nl": "Nog {count} seconden",
+      "de": "Noch {count} Sekunden",
+      "ro": "Mai sunt {count} secunde"
+    },
+    "where-in-the-world.seeBlind": {
+      "en": "Blind",
+      "nl": "Blind",
+      "de": "Blind",
+      "ro": "Orb"
+    },
+    "where-in-the-world.seeCoast": {
+      "en": "Coastlines only",
+      "nl": "Alleen kustlijnen",
+      "de": "Nur Küsten",
+      "ro": "Doar coastele"
+    },
+    "where-in-the-world.seeFog": {
+      "en": "Fog of war",
+      "nl": "Mist",
+      "de": "Nebel des Krieges",
+      "ro": "Ceața războiului"
     },
     "where-in-the-world.seePicture": {
-      "en": "See the picture big"
+      "en": "See the picture big",
+      "nl": "Bekijk de foto groot",
+      "de": "Das Foto groß sehen",
+      "ro": "Vezi poza mare"
     },
     "where-in-the-world.spotOn": {
-      "en": "Spot on"
+      "en": "Spot on",
+      "nl": "Precies goed",
+      "de": "Genau richtig",
+      "ro": "Exact pe loc"
     },
     "where-in-the-world.stepAnswer": {
-      "en": "The answer"
+      "en": "The answer",
+      "nl": "Het antwoord",
+      "de": "Die Antwort",
+      "ro": "Răspunsul"
     },
     "where-in-the-world.stepClosest": {
-      "en": "Closest three"
+      "en": "Closest three",
+      "nl": "Dichtstbij drie",
+      "de": "Die nächsten drei",
+      "ro": "Cei mai apropiați trei"
     },
     "where-in-the-world.stepPins": {
-      "en": "Everyone’s pins"
+      "en": "Everyone’s pins",
+      "nl": "Ieders spelden",
+      "de": "Alle Stecknadeln",
+      "ro": "Pinii tuturor"
+    },
+    "where-in-the-world.stillInFog": {
+      "en": "still in the fog",
+      "nl": "nog in de mist",
+      "de": "noch im Nebel",
+      "ro": "încă în ceață"
+    },
+    "where-in-the-world.tapFirst": {
+      "en": "Tap the map first",
+      "nl": "Tik eerst op de kaart",
+      "de": "Tippe zuerst auf die Karte",
+      "ro": "Atinge întâi harta"
+    },
+    "where-in-the-world.teamAverage": {
+      "en": "average {distance}",
+      "nl": "gemiddeld {distance}",
+      "de": "im Schnitt {distance}",
+      "ro": "în medie {distance}"
+    },
+    "where-in-the-world.teamPins": {
+      "en": "{team} · {count} of {total} have a pin",
+      "nl": "{team} · {count} van {total} hebben een speld",
+      "de": "{team} · {count} von {total} haben eine Nadel",
+      "ro": "{team} · {count} din {total} au un pin"
+    },
+    "where-in-the-world.teamsAverage": {
+      "en": "Teams · average counts",
+      "nl": "Teams · gemiddelde telt",
+      "de": "Teams · Durchschnitt zählt",
+      "ro": "Echipe · contează media"
+    },
+    "where-in-the-world.teamsBest": {
+      "en": "Teams · best pin counts",
+      "nl": "Teams · beste speld telt",
+      "de": "Teams · beste Nadel zählt",
+      "ro": "Echipe · contează cel mai bun pin"
     },
     "where-in-the-world.theAnswer": {
-      "en": "The answer"
+      "en": "The answer",
+      "nl": "Het antwoord",
+      "de": "Die Antwort",
+      "ro": "Răspunsul"
+    },
+    "where-in-the-world.theClue": {
+      "en": "The clue",
+      "nl": "De hint",
+      "de": "Der Hinweis",
+      "ro": "Indiciul"
     },
     "where-in-the-world.timeUp": {
-      "en": "Time is up"
+      "en": "Time is up",
+      "nl": "De tijd is om",
+      "de": "Die Zeit ist um",
+      "ro": "Timpul a expirat"
+    },
+    "where-in-the-world.usedHere": {
+      "en": "Used in this room: {names}. They won’t come again tonight.",
+      "nl": "Al gebruikt in deze kamer: {names}. Die komen vanavond niet meer.",
+      "de": "In diesem Raum schon dran: {names}. Die kommen heute nicht mehr.",
+      "ro": "Folosite deja în cameră: {names}. Nu mai apar în seara asta."
     },
     "where-in-the-world.waitingMore": {
-      "en": "{place} · waiting for {count} more"
+      "en": "{place} · waiting for {count} more",
+      "nl": "{place} · wacht op nog {count}",
+      "de": "{place} · warte auf {count} weitere",
+      "ro": "{place} · se așteaptă încă {count}"
     },
     "where-in-the-world.waitingNone": {
-      "en": "{place} · everyone is in"
+      "en": "{place} · everyone is in",
+      "nl": "{place} · iedereen is binnen",
+      "de": "{place} · alle sind dabei",
+      "ro": "{place} · toți au răspuns"
     },
     "where-in-the-world.wasAnswer": {
-      "en": "was the answer"
+      "en": "was the answer",
+      "nl": "was het antwoord",
+      "de": "war die Antwort",
+      "ro": "era răspunsul"
+    },
+    "where-in-the-world.whereIs": {
+      "en": "Where is {name}?",
+      "nl": "Waar ligt {name}?",
+      "de": "Wo liegt {name}?",
+      "ro": "Unde este {name}?"
+    },
+    "where-in-the-world.you": {
+      "en": "You",
+      "nl": "Jij",
+      "de": "Du",
+      "ro": "Tu"
     },
     "where-in-the-world.zoomIn": {
-      "en": "Zoom in"
+      "en": "Zoom in",
+      "nl": "Inzoomen",
+      "de": "Hineinzoomen",
+      "ro": "Apropie"
     },
     "where-in-the-world.zoomOut": {
-      "en": "Zoom out"
+      "en": "Zoom out",
+      "nl": "Uitzoomen",
+      "de": "Herauszoomen",
+      "ro": "Depărtează"
     },
     "who-wrote.cardN": {
       "en": "Card {number}"

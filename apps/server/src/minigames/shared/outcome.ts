@@ -1,9 +1,9 @@
-import { AwardMilliSchema, COIN_SIDES, type MinigameScoring, type MinigameTiebreak, isSharedPrediction, MinigameValueSchema, rouletteMatches, rouletteNet, rouletteStake, SubmissionValueSchema, type MinigameKey, type MinigameSettings, type RouletteBets, type GeoPoint } from '@party/contracts';
+import { AwardMilliSchema, COIN_SIDES, type MinigameScoring, type MinigameTiebreak, isSharedPrediction, MinigameValueSchema, rouletteMatches, rouletteNet, rouletteStake, SubmissionValueSchema, type MinigameKey, type MinigameSettings, type RouletteBets, type GeoPoint, type GeoMap, geoTapCostMilli } from '@party/contracts';
 import { route, type Award, type TeamContext } from '../../game/teams/teams.js';
 import { places, rankValue, teamValue, type MinigameRun } from './rules.js';
-import { closenessPoints } from './closeness.js';
+import { closenessPoints, quickBonus } from './closeness.js';
 
-export interface MinigameRules { game: MinigameKey; settings: MinigameSettings; placementMilli: string[]; teamResult: 'best' | 'average' | 'total'; tiebreak: MinigameTiebreak; scoring?: MinigameScoring | null }
+export interface MinigameRules { game: MinigameKey; settings: MinigameSettings; placementMilli: string[]; teamResult: 'best' | 'average' | 'total'; tiebreak: MinigameTiebreak; scoring?: MinigameScoring | null; playMs?: number | null }
 interface Row { playerId: string | null; teamId: string | null; value: unknown; receivedAt?: Date }
 export interface Outcome {
   /** Team rows first (in a team round), each with the team's result; then every player's own result. */
@@ -105,7 +105,12 @@ export function minigameOutcome(rules: MinigameRules, rows: Row[], context: Team
     const placed = ranked ? places(results, score, timedTiebreak ? submittedAt : undefined) : new Map();
     const entries = results.map(row => ({ playerId: row.playerId, teamId: null, value: raw(row.result), place: placed.get(row) ?? null, ...details(row.result) }))
       .sort((a, b) => (a.place ?? 999) - (b.place ?? 999));
-    const awards = results.flatMap(row => row.playerId ? route({ amountMilli: earned(placed.get(row), score(row)), stageRunId, awardKey: `minigame:${stageRunId}:${row.playerId}`, reason }, { playerId: row.playerId }, null) : []);
+    // Faster scores more (By distance): a bonus on top for a result that scores.
+    const bonus = (row: typeof results[number]) => rules.scoring && score(row) !== null ? quickBonus(rules.scoring, run?.startsAt, rules.playMs ?? null, row.receivedAt) : 0n;
+    // Fog of war with Taps cost points: 20 off for every tap after the third, never below nothing.
+    const cost = (row: typeof results[number]) => rules.game === 'where-in-the-world' ? geoTapCostMilli((rules.settings as { map?: GeoMap }).map, row.result.taps) : 0n;
+    const amount = (row: typeof results[number]) => { const total = earned(placed.get(row), score(row)) + bonus(row) - cost(row); return total > 0n ? total : 0n; };
+    const awards = results.flatMap(row => row.playerId ? route({ amountMilli: amount(row), stageRunId, awardKey: `minigame:${stageRunId}:${row.playerId}`, reason }, { playerId: row.playerId }, null) : []);
     return { entries, awards };
   }
   // Team rows: a captain's result is the team's; otherwise the members' results combine.

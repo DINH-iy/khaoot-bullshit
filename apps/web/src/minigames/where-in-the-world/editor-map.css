@@ -1,0 +1,34 @@
+/* Configure minigame › Map (page 46, board 07): four cards for what players see, the fog's radius, the switches. */
+.geo-map-fields { display: flex; flex-direction: column; gap: 16px; }
+.geo-map-legend { margin: 0 0 -7px; font: 500 .8125rem var(--ui-font); color: var(--ui-muted); }
+.geo-map-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* The editor gives every button 44 px; the switches keep their own size. */
+.geo-map-fields button.ui-switch, .geo-editor button.ui-switch, .scene-preview-dialog .geo-map-fields button.ui-switch { min-height: 0; }
+.geo-map-kind { width: 100%; display: flex; flex-direction: column; gap: 9px; min-height: 0; margin: 0; padding: 7px 7px 11px; border: 1px solid var(--ui-border); border-radius: 12px; background: var(--ui-panel);
+  color: var(--ui-text); text-align: left; }
+.geo-map-kind[aria-pressed="true"] { border-color: var(--ui-accent); background: color-mix(in srgb, var(--ui-accent) 10%, var(--ui-panel)); }
+.geo-map-kind-name { padding: 0 4px; font: 600 .8125rem var(--ui-font); }
+.geo-map-thumb { position: relative; display: block; height: 96px; border-radius: 8px; overflow: hidden; }
+.geo-map-thumb .places-world { border-radius: 0; background: #1f1c34; }
+.geo-map-thumb .places-world path { fill: #4a4263; stroke: none; }
+.geo-map-thumb .places-world .places-world-borders { fill: none; stroke: rgb(255 255 255 / .28); stroke-width: .5; }
+.geo-map-thumb-pin { position: absolute; display: grid; place-items: center; width: 16px; height: 16px; margin: -16px 0 0 -8px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+  background: #f59e0b; color: #1a1206; font: 800 .5rem/1 var(--ui-font); font-style: normal; }
+.geo-map-thumb.is-fog::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 64px 44px at 40% 58%, transparent 45%, rgb(21 19 31 / .94) 100%); }
+.geo-map-thumb .places-world { width: 186px; height: 96px; }
+.geo-map-thumb.is-blind .places-world svg { display: none; }
+.geo-map-thumb.is-blind .places-world { background: #1f1c34 repeating-linear-gradient(90deg, rgb(255 255 255 / .07) 0 1px, transparent 1px 30px), repeating-linear-gradient(0deg, rgb(255 255 255 / .07) 0 1px, transparent 1px 30px); }
+.geo-map-thumb.is-blind::after { content: ""; position: absolute; top: 0; bottom: 0; left: 46%; width: 1px; background: rgb(255 255 255 / .4); }
+
+.geo-fog-radius { display: flex; flex-direction: column; gap: 9px; }
+.geo-fog-radius-head { display: flex; justify-content: space-between; margin: 0; font: 500 .875rem var(--ui-font); color: var(--ui-text); }
+.geo-fog-radius-head b { font-weight: 700; }
+.configuration-fields .geo-fog-radius-head label, .geo-fog-radius-head label { display: inline; font: inherit; }
+.geo-range, .configuration-fields input.geo-range { width: 100%; height: 22px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.geo-range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--ui-accent) 0 var(--geo-range), color-mix(in srgb, var(--ui-text) 14%, transparent) var(--geo-range)); }
+.geo-range::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--ui-accent) 0 var(--geo-range), color-mix(in srgb, var(--ui-text) 14%, transparent) var(--geo-range)); }
+.geo-range::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -5px; border: 2px solid #fff; border-radius: 50%; background: var(--ui-accent); -webkit-appearance: none; }
+.geo-range::-moz-range-thumb { width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; background: var(--ui-accent); }
+.geo-fog-radius-ends { display: flex; justify-content: space-between; font: 400 .75rem var(--ui-font); color: var(--ui-muted); }
+.geo-map-note { display: flex; align-items: center; gap: 8px; margin: 0; font: 400 .8125rem var(--ui-font); color: var(--ui-muted); }

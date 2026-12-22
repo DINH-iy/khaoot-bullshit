@@ -340,3 +340,6 @@
 .step-words:empty::before { content: '\200b'; }
 .team-phase-none { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 12px; }
 .team-phase-none > svg { flex: none; margin-top: 2px; }
+/* A map scene's places (page 46, board 02): Place 1 of 8 beside the scene's name. */
+.stepbar-place { display: flex; margin: 0; }
+.stepbar-place select { height: 26px; min-height: 0; padding: 0 22px 0 8px; border: 0; border-radius: 7px; background-color: #26262c; color: #ededf0; font: 600 12px var(--ui-font); }

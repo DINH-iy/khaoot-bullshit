@@ -11,6 +11,10 @@ export interface ClaimedResult {
   teamId?: string | undefined;
   bets?: RouletteBets | undefined;
   pin?: GeoPoint | undefined;
+  /** Where in the world?: dropped, not locked in. */
+  open?: true | undefined;
+  /** Where in the world? with fog of war: the phone's fog taps. */
+  taps?: number | undefined;
 }
 
 export interface JudgedResult {
@@ -24,6 +28,8 @@ export interface JudgedResult {
   graphLine?: number[];
   bets?: RouletteBets;
   pin?: GeoPoint;
+  open?: true;
+  taps?: number;
 }
 
 export type ResultJudge = (input: {

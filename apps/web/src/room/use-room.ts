@@ -39,6 +39,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
   // Counts challenge updates pushed to this phone; the challenges sheet reloads when it changes.
   const [displayMusic, setDisplayMusic] = useState<MusicProgress>();
   const [challengeTick, setChallengeTick] = useState(0);
+  const [points, setPoints] = useState<{ stageRunId: string; playerId: string; at: { lat: number; lon: number }; until: number }[]>([]);
   const [go, setGo] = useState<{ stageRunId: string; goAt: string; receivedAt: number } | null>(null); const [progress, setProgress] = useState<{ stageRunId: string; counts: { playerId: string; count: number }[] } | null>(null);
   // The soundboard: the latest sound to play (screens), and until when this phone waits before its next one (server time).
   // The host's latest play, pause or restart for the shared screen's media.
@@ -228,6 +229,13 @@ export function useRoom(sessionId: string | undefined, display = false) {
     socket.on('room.ping', (_input: unknown, ack: unknown) => { if (typeof ack === 'function') ack(); });
     socket.on('minigame.go', (data: { stageRunId?: unknown; goAt?: unknown }) => { if (mounted && typeof data?.stageRunId === 'string' && typeof data.goAt === 'string') { setGo({ stageRunId: data.stageRunId, goAt: data.goAt, receivedAt: performance.now() }); requestSync(); } });
     socket.on('drawing.live', (data: unknown) => { if (mounted) liveStrokes.apply(data); });
+    // A teammate pointing at a spot on the map (page 48, board 08): shown for three seconds, the newest per teammate.
+    socket.on('geo.point', (data: { stageRunId?: unknown; playerId?: unknown; at?: { lat?: unknown; lon?: unknown } }) => {
+      if (!mounted || typeof data?.stageRunId !== 'string' || typeof data.playerId !== 'string' || typeof data.at?.lat !== 'number' || typeof data.at.lon !== 'number') return;
+      const point = { stageRunId: data.stageRunId, playerId: data.playerId, at: { lat: data.at.lat, lon: data.at.lon }, until: Date.now() + 3000 };
+      setPoints(current => [...current.filter(item => item.playerId !== point.playerId && item.until > Date.now()), point].slice(-32));
+      setTimeout(() => { if (mounted) setPoints(current => current.filter(item => item.until > Date.now())); }, 3050);
+    });
     socket.on('room.reaction', (data: unknown) => { if (mounted) reactions.add(data); });
     socket.on('room.music-progress', (data: unknown) => {
       const progress = MusicProgressSchema.nullable().safeParse(data);
@@ -264,7 +272,9 @@ export function useRoom(sessionId: string | undefined, display = false) {
   }, [sessionId, display, remember, storageKey, liveStrokes, reactions, poolAims]);
   return { snapshot, displayMusic, denied: deniedSession !== undefined && deniedSession === sessionId, seatTaken, attempt, connection, shownConnection, message, samples, reconnects, pending, saving, clockOffset,
     /** The pending action was not confirmed in time (or waits for the connection): it is kept and sent again by itself. */
-    late: Boolean(pending) && late, confirmMs, go, progress, challengeTick,
+    late: Boolean(pending) && late, confirmMs, go, progress, challengeTick, points,
+    /** Point at a spot for your teammates (a map round in teams); never stored. */
+    sendPoint(stageRunId: string, at: { lat: number; lon: number }) { socketRef.current?.volatile.emit('geo.point', { stageRunId, at }); },
     /** A tap race's running count; fire-and-forget, the final result is the saved one. */
     // Not volatile: a report waits for a busy connection instead of being dropped, so the server sees every tap it can.
     sendTaps(stageRunId: string, count: number) { socketRef.current?.emit('minigame.taps', { stageRunId, count }); },
@@ -281,7 +291,13 @@ export function useRoom(sessionId: string | undefined, display = false) {
     sendReaction(reaction: number) { socketRef.current?.volatile.emit('room.react', { reaction }); },
     /** A stroke of a Pass the pencil turn while it is drawn (others see it grow); `stroke: null` with a smaller `count` is an undo. */
     sendStroke(message: { stageRunId: string; turn: number; strokeId: number; stroke: unknown; count: number }) { socketRef.current?.volatile.emit('drawing.stroke', message); },
-    send(command: GameCommand) { if (pendingRef.current) return; basisRef.current = basisOf(latestRef.current); remember(command); sendRef.current(command); }, retry() { if (!pendingRef.current) return; if (socketRef.current && !socketRef.current.connected) socketRef.current.connect(); else sendRef.current(pendingRef.current); },
+    send(command: GameCommand) { if (pendingRef.current && !quietPin(pendingRef.current)) return; basisRef.current = basisOf(latestRef.current); remember(command); sendRef.current(command); }, retry() { if (!pendingRef.current) return; if (socketRef.current && !socketRef.current.connected) socketRef.current.connect(); else sendRef.current(pendingRef.current); },
     discard() { remember(); setMessage(r('discarded')); }, reconnect() { socketRef.current?.disconnect().connect(); },
   };
+}
+
+/** A map round's dropped pin, sent by itself (page 48). A player's next action may replace it while it waits: the socket keeps
+ *  the order, and Lock in or a new drop carries the pin again. */
+function quietPin(command: GameCommand): boolean {
+  return command.type === 'submission.submit' && command.value.kind === 'minigame' && command.value.open === true;
 }

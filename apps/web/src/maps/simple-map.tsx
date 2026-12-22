@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { flightPath, geoCircle, type GeoOutline, type GeoPoint } from '@party/contracts';
-import type { MapShapes } from './countries.js';
+import { graticule, type MapShapes } from './countries.js';
 import { groupPins, groupSize } from './clusters.js';
 import { FLAG_HTML, reducedMotion, WORLD_ZOOM, type MapApi, type MapCamera, type RendererProps } from './types.js';
 
@@ -34,9 +34,14 @@ export function SimpleMap(props: RendererProps) {
   const cameraRef = useRef(camera); cameraRef.current = camera;
   const latest = useRef(props); latest.current = props;
   const zoomListeners = useRef(new Set<(zoom: number) => void>());
+  const moveListeners = useRef(new Set<() => void>());
+  const sizeNow = useRef(size); sizeNow.current = size;
   const animation = useRef(0);
 
   // The drawing, made once per set of shapes (the lighter set far out, the detailed one closer in).
+  const grid = useMemo(() => graticule().features[0]!.geometry.coordinates.map(line => linePath(line as [number, number][])).join(''), []);
+  const axes = useMemo(() => linePath(Array.from({ length: 73 }, (_, index) => [-180 + index * 5, 0] as [number, number])) + linePath(Array.from({ length: 35 }, (_, index) => [0, -85 + index * 5] as [number, number])), []);
+  const see = props.see ?? 'full';
   const drawn = useMemo(() => Object.fromEntries((['lo', 'hi'] as const).map(set => [set, { land: landPath(shapes[set]), borders: bordersPath(shapes[set], false), dashed: bordersPath(shapes[set], true) }])) as Record<'lo' | 'hi', { land: string; borders: string; dashed: string }>, [shapes]);
 
   useEffect(() => {
@@ -46,6 +51,7 @@ export function SimpleMap(props: RendererProps) {
     latest.current.onDetail?.('none'); latest.current.onGlobe(null); latest.current.onCredit(false);
     return () => { observer.disconnect(); cancelAnimationFrame(animation.current); };
   }, []);
+  useEffect(() => { for (const listener of moveListeners.current) listener(); }, [camera, size]);
   useEffect(() => { for (const listener of zoomListeners.current) listener(camera.zoom); box.current?.parentElement?.style.setProperty('--geo-grow', String(Math.max(0, Math.min(1, (camera.zoom - 1.2) / 4)))); }, [camera.zoom]);
 
   const world = TILE * 2 ** camera.zoom;
@@ -90,6 +96,13 @@ export function SimpleMap(props: RendererProps) {
       },
       size: () => ({ width: size.width, height: size.height }),
       onZoom: listener => { zoomListeners.current.add(listener); return () => { zoomListeners.current.delete(listener); }; },
+      project: at => {
+        const view = cameraRef.current; const { width, height } = sizeNow.current; const u = toUnit(at); const w = TILE * 2 ** view.zoom;
+        let dx = u.x - view.c.x; dx -= Math.round(dx);
+        return { x: width / 2 + dx * w, y: height / 2 + (u.y - view.c.y) * w, visible: true };
+      },
+      onMove: listener => { moveListeners.current.add(listener); return () => { moveListeners.current.delete(listener); }; },
+      unproject: (x, y) => unproject(x, y),
     };
     latest.current.onReady?.(api);
   }, [size.width > 0]);
@@ -158,9 +171,17 @@ export function SimpleMap(props: RendererProps) {
     onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up}>
     <svg width={size.width} height={size.height} aria-hidden="true" style={{ position: 'absolute', inset: 0 }}>
       {[-1, 0, 1].map(copy => <g key={copy} transform={`translate(${tx + copy * world} ${ty}) scale(${k})`}>
-        <path d={set.land} fill={colours.land} />
-        <path d={set.borders} fill="none" stroke={lineColour(18)} strokeWidth={0.9} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
-        <path d={set.dashed} fill="none" stroke={lineColour(40)} strokeWidth={1.4} strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
+        {/* Blind (page 44, board 29): only the grid, the equator and 0° brighter; coastlines only: no borders. */}
+        {see === 'blind' ? <>
+          <path d={grid} fill="none" stroke={lineColour(13)} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+          <path d={axes} fill="none" stroke={lineColour(42)} strokeWidth={1.4} vectorEffect="non-scaling-stroke" />
+        </> : <>
+          <path d={set.land} fill={colours.land} />
+          {see !== 'coast' && <>
+            <path d={set.borders} fill="none" stroke={lineColour(18)} strokeWidth={0.9} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+            <path d={set.dashed} fill="none" stroke={lineColour(40)} strokeWidth={1.4} strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
+          </>}
+        </>}
         {ringShapes.map(d => <g key={d} opacity={rings!.opacity}><path d={d} fill={colours.hit} fillOpacity={0.05} /><path d={d} fill="none" stroke={colours.hit} strokeOpacity={0.6} strokeWidth={1.5} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" /></g>)}
         {area && <g><path d={outlinePath(area)} fill={colours.hit} fillOpacity={0.24} stroke={colours.hit} strokeWidth={2.5} vectorEffect="non-scaling-stroke" strokeLinejoin="round" /></g>}
         {paths.filter(path => path.progress > 0).map(path => { const d = linePath(flightPath(path.from, path.to, path.progress));
@@ -169,7 +190,8 @@ export function SimpleMap(props: RendererProps) {
       </g>)}
     </svg>
     {screenPins.filter(({ pin }) => !grouped.has(pin.id)).map(({ pin, x, y }) => <div key={pin.id} className="geo-pin-anchor geo-simple-at" style={{ left: x, top: y }}>
-      <span className={`geo-pin${pin.own ? ' is-own' : ''}`} style={{ '--geo-pin-color': pin.color, '--geo-drop': String(pin.drop ?? 1) } as React.CSSProperties}><span className="geo-pin-body"><span className="geo-pin-label">{pin.label}</span></span></span></div>)}
+      <span className={`geo-pin${pin.own ? ' is-own' : ''}${pin.ring ? ' is-ring' : ''}`} style={{ '--geo-pin-color': pin.color, '--geo-drop': String(pin.drop ?? 1), '--geo-pin-scale': String(pin.scale ?? 1) } as React.CSSProperties}>
+        <span className="geo-pin-body"><span className="geo-pin-label">{pin.label}</span></span>{pin.name && <span className="geo-pin-name">{pin.name}</span>}</span></div>)}
     {groups.filter(group => group.ids.length > 1).map(group => <div key={group.ids.join('|')} className="geo-group-anchor geo-simple-at" style={{ left: group.x, top: group.y }}>
       <span className="geo-group" style={{ '--geo-group-size': `${groupSize(group.ids.length, big)}px`, '--geo-drop': String(Math.min(...group.ids.map(id => pins.find(pin => pin.id === id)?.drop ?? 1))) } as React.CSSProperties}>{group.ids.length}</span></div>)}
     {shownFlag && (() => { const at = project(shownFlag.at); return <div className={`geo-flag-anchor geo-simple-at${props.onFlagMove ? ' is-draggable' : ''}`} style={{ left: at.x, top: at.y }}

@@ -28,6 +28,7 @@ import { GameError, requireGame } from './errors.js';
 import { actorKey, EligibilitySchema, requireHost, VotePresentationSchema, type Transaction, type TrustedActor } from './model.js';
 import { answersCommand, openAnswers } from './show/answers.js';
 import { checkGuess, lastCard, moreCards, openWhoWrote, readWhoWrote, whoWroteEligible } from './show/who-wrote.js';
+import { changePlaces, moreGeoPlaces, openPlace, placeStage, readGeoPlace, joinPlays, lateLock, redrawPlace, runPhoto, swapNow, usedPlaces } from '../minigames/where-in-the-world/places.js';
 import { aboutPlayerEligible, checkPick, openAboutPlayer } from './show/about-player.js';
 import { checkLikely, openMostLikely } from './show/most-likely.js';
 import { acceptsUntil, closesAt, graceFor, MAX_REMAINING_MS, remainingMs, timerColumns } from './timing.js';
@@ -70,6 +71,20 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
     entry = { ...entry, stage: drawnStage(entry.stage, index) };
     presentation = { minigameDraw: { index, pending: true } };
   }
+  // Where in the world? with several places (places.ts): which place this run plays; drawn live, a new one for this room.
+  let photoOwner: string | null = null;
+  if (entry.stage.kind === 'minigame' && entry.stage.game === 'where-in-the-world') {
+    const original = locateStage(definition, entry.nodeKey, entry.stage.key);
+    const scene = original?.stage.kind === 'minigame' ? original.stage : entry.stage;
+    const room = await tx.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { state: true } });
+    const opened = openPlace(scene, previous ? readGeoPlace(previous.presentation) : null, room.state);
+    if (opened) {
+      presentation = { ...presentation, geoPlace: opened.place };
+      entry = { ...entry, stage: placeStage(scene, opened.place) };
+      photoOwner = runPhoto(scene, opened.place)?.playerId ?? null;
+      if (opened.used.length !== usedPlaces(room.state).length) await tx.gameSession.update({ where: { id: sessionId }, data: { state: { ...(room.state as object), geoUsed: opened.used } } });
+    }
+  }
   if (entry.stage.kind === 'vote') {
     const source = await tx.stageRun.findFirst({ where: { sessionId, nodeKey: entry.stage.source.nodeKey, stageKey: entry.stage.source.stageKey }, orderBy: { number: 'desc' }, select: { id: true } });
     requireGame(source, 'INVALID_STATE'); presentation = { sourceStageRunId: source.id };
@@ -89,7 +104,9 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
       : entry.stage.kind === 'mostlikely' ? (whoWrote.cards.length ? ids : []) : await whoWroteEligible(tx, sessionId, whoWrote, ids);
     if (!whoWrote.cards.length) timed = false;
   }
-  const continued = (whoWrote?.index ?? 0) > 0;
+  // A player's own photo (page 42): they know where they took it, so they sit this place out.
+  if (photoOwner) eligible = eligible.filter(id => id !== photoOwner);
+  const continued = (whoWrote?.index ?? 0) > 0 || (readGeoPlace(presentation)?.index ?? 0) > 0;
   let duelStartsImmediately = false;
   let teamDuelUnavailable = false;
   if (entry.stage.kind === 'route') {
@@ -507,8 +524,9 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     return { ...empty, stageRunId: undone.stageRunId, awards: undone.awards };
   }
   requireGame(session.status === 'RUNNING' || (command.type === 'stage.timer' && session.status === 'PAUSED'), 'INVALID_STATE');
-  const stage = await tx.stageRun.findFirst({ where: { sessionId: session.id, id: command.stageRunId } });
-  requireGame(stage && stage.nodeKey === session.currentNodeKey, 'INVALID_STATE');
+  const found = await tx.stageRun.findFirst({ where: { sessionId: session.id, id: command.stageRunId } });
+  requireGame(found && found.nodeKey === session.currentNodeKey, 'INVALID_STATE');
+  let stage: StageRun = found;
   const latest = await tx.stageRun.findFirst({ where: { sessionId: session.id }, orderBy: { number: 'desc' }, select: { id: true } });
   requireGame(latest?.id === stage.id, 'INVALID_STATE');
   // The run names its node and stage; the definition (immutable for the session) supplies the rules.
@@ -604,9 +622,30 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: withStep(stage.presentation, back) as object } });
     return { ...empty, stageRunId: stage.id };
   }
+  // A map scene's Places (page 48, board 13). Skip, or Swap of the place being played: its pins are let go (nobody scores
+  // it) and the room moves on as with Next, to the next place or (swapped) the same place again with its new one.
+  let placeMovesOn = false;
+  if (command.type === 'stage.geoPlaces') {
+    const place = readGeoPlace(stage.presentation); const original = locateStage(definition, stage.nodeKey, stage.stageKey)?.stage;
+    requireGame(place && original?.kind === 'minigame' && !stage.revealedAt, 'INVALID_STATE');
+    const changed = changePlaces(original, place, command.action, command.index, session.state);
+    requireGame(changed, 'INVALID_STATE');
+    const waiting = stage.status === 'ACTIVE' && (Boolean(readExplain(stage.presentation)) || readStep(stage.presentation)?.side === 'before');
+    if (changed.used.length !== usedPlaces(session.state).length) await tx.gameSession.update({ where: { id: session.id }, data: { state: { ...(session.state as object), geoUsed: changed.used } } });
+    if (!changed.restart || (waiting && command.action === 'swap')) {
+      // A place to come, or the place before it has started (its steps before, its Ready moment): changed where it is.
+      await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...(stage.presentation as object), geoPlace: changed.restart ? swapNow(original, changed.place) : changed.place } } });
+      return { ...empty, stageRunId: stage.id };
+    }
+    requireGame(!waiting, 'INVALID_STATE');
+    await tx.submission.deleteMany({ where: { stageRunId: stage.id } });
+    stage = await tx.stageRun.update({ where: { id: stage.id }, data: { status: 'CLOSED', closedAt: stage.closedAt ?? now, deadlineAt: null, pausedRemainingMs: null,
+      presentation: { ...(stage.presentation as object), geoPlace: changed.place } } });
+    placeMovesOn = true;
+  }
   // Skip steps after the reveal: Next, past the steps that are left (before the question it is handled with the explanation).
   const skipAfter = command.type === 'stage.skipSteps' && readStep(stage.presentation)?.side === 'after';
-  if (command.type === 'stage.advance' || movesOn || skipAfter) {
+  if (command.type === 'stage.advance' || movesOn || skipAfter || placeMovesOn) {
     requireGame(!roomState.tryout, 'INVALID_STATE');
     // A show-only scene ends when the host moves on; other stages are closed first.
     // A Pick teams scene ends once its teams are confirmed.
@@ -617,7 +656,9 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     // later vote still needs to show without names; the vote's reveal uncovers those.
     // A route goes where its recorded decision says, even after a restart; never a fresh vote.
     // Who wrote this? goes on with its next card (the scene again) until every card has been played.
-    const next = moreCards(cards) ? entry : nextStage(definition, { nodeKey: stage.nodeKey, stageKey: stage.stageKey }, decided ? { selectedEdgeKey: decided.selectedEdgeKey, destinationNodeKey: decided.destinationNodeKey } : null);
+    // …and a map scene with its next place.
+    const more = moreCards(cards) || moreGeoPlaces(stage.presentation);
+    const next = more ? entry : nextStage(definition, { nodeKey: stage.nodeKey, stageKey: stage.stageKey }, decided ? { selectedEdgeKey: decided.selectedEdgeKey, destinationNodeKey: decided.destinationNodeKey } : null);
     requireGame(next !== 'DECISION_PENDING', 'DECISION_PENDING');
     if (stage.status === 'ACTIVE') await tx.stageRun.update({ where: { id: stage.id }, data: { status: 'CLOSED', closedAt: now, deadlineAt: null, pausedRemainingMs: null } });
     else if (stage.deadlineAt || stage.pausedRemainingMs !== null) await tx.stageRun.update({ where: { id: stage.id }, data: timerColumns(null, false, now) });
@@ -629,8 +670,8 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     // Steps after the scene (who got it right, the points, the scoreboard, the leader; owner, 15 Dec 2026): Next shows
     // each of them before the game moves on (after the last card of a scene that plays several). Next on a scene that was
     // not revealed yet shows the reveal first: its steps follow on the next Next, never in its place.
-    if (revealsNow && !done && !moreCards(cards) && !skipAfter && stepsOf(entry.stage, 'after').length) return { ...empty, awards, stageRunId: stage.id };
-    const afterStep = moreCards(cards) || skipAfter ? null : nextStep(entry.stage, readStep(stage.presentation), 'after');
+    if (revealsNow && !done && !more && !skipAfter && stepsOf(entry.stage, 'after').length) return { ...empty, awards, stageRunId: stage.id };
+    const afterStep = more || skipAfter ? null : nextStep(entry.stage, readStep(stage.presentation), 'after');
     if (afterStep) {
       await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: withStep(stage.presentation, afterStep) as object } });
       return { ...empty, awards, stageRunId: stage.id };
@@ -640,10 +681,10 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
       await tx.gameSession.update({ where: { id: session.id }, data: { status: 'FINISHED', endedAt: now, currentNodeKey: null } });
       return { ...empty, awards, ...finished };
     }
-    const opened = await openStage(tx, session.id, stage.number + 1, next, definition, now, undefined, moreCards(cards) ? stage : undefined);
+    const opened = await openStage(tx, session.id, stage.number + 1, next, definition, now, undefined, more ? stage : undefined);
     // Next can be undone when the scene it opened stands on its own: not one that starts by making teams, a party
     // choice or a duel (those set up more than the scene itself). The end of the game pays chips: never undone.
-    const undoable = !readForming(opened.presentation) && !['route', 'duel', 'teams'].includes(next.stage.kind);
+    const undoable = !placeMovesOn && !readForming(opened.presentation) && !['route', 'duel', 'teams'].includes(next.stage.kind);
     return { ...empty, awards, stageRunId: opened.id, ...finished, ...(undoable ? { undo: stepUndo(stage, session, now, { revealed, opened: opened.id }) } : {}) };
   }
   if (command.type === 'stage.close' || command.type === 'stage.timeout') {
@@ -791,6 +832,18 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     requireGame(stage.revealedAt && entry.stage.kind === 'minigame' && entry.stage.game === 'where-in-the-world', 'INVALID_STATE');
     const presentation = stage.presentation as Record<string, unknown>;
     await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...presentation, geoReveal: changeGeoReveal(command.action, now) } } });
+    return { ...empty, stageRunId: stage.id };
+  }
+  if (command.type === 'stage.geoRedraw') {
+    const place = readGeoPlace(stage.presentation); const original = locateStage(definition, stage.nodeKey, stage.stageKey)?.stage;
+    requireGame(place && original?.kind === 'minigame' && latest?.id === stage.id, 'INVALID_STATE');
+    // The current place only before it has started (its steps before, its Ready moment); the next one once this is revealed.
+    const waiting = stage.status === 'ACTIVE' && (Boolean(readExplain(stage.presentation)) || readStep(stage.presentation)?.side === 'before');
+    requireGame(command.which === 'current' ? waiting : Boolean(stage.revealedAt) && moreGeoPlaces(stage.presentation), 'INVALID_STATE');
+    const redrawn = redrawPlace(original, place, command.which, session.state);
+    requireGame(redrawn, 'INVALID_STATE');
+    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...(stage.presentation as object), geoPlace: redrawn.place } } });
+    await tx.gameSession.update({ where: { id: session.id }, data: { state: { ...(session.state as object), geoUsed: redrawn.used } } });
     return { ...empty, stageRunId: stage.id };
   }
   if (command.type === 'stage.replayGraphic') {
@@ -1031,9 +1084,25 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
   }
   if (command.type === 'submission.submit') {
     requireGame(actor.role === 'player', 'FORBIDDEN');
-    requireGame(stage.status === 'ACTIVE', 'INVALID_STATE');
-    requireGame(!stage.deadlineAt || now.getTime() <= acceptsUntil(stage.deadlineAt, graceFor(entry.stage)), 'TOO_LATE');
+    const map = entry.stage.kind === 'minigame' && entry.stage.game === 'where-in-the-world';
+    // A map pin locked in on a phone without a connection (page 48, board 12): it counts when it arrives before the reveal,
+    // if it was locked in before time was up. Its moment then stands in for the time it came in.
+    const lockedLate = map && command.value.kind === 'minigame' && command.value.lockedAt && !command.value.open
+      ? lateLock(command.value.lockedAt, stage, readMinigameRun(stage.presentation)?.startsAt ?? null, now) : null;
+    requireGame(stage.status === 'ACTIVE' || lockedLate, 'INVALID_STATE');
+    requireGame(lockedLate || !stage.deadlineAt || now.getTime() <= acceptsUntil(stage.deadlineAt, graceFor(entry.stage)), 'TOO_LATE');
     requireGame(!forming && !explaining, 'INVALID_STATE');
+    if (map && !eligible.data.playerIds.includes(actor.playerId) && stage.status === 'ACTIVE') {
+      // Joining halfway (page 48): with 10 seconds or more left when they joined, they play this place.
+      const joined = await tx.sessionPlayer.findFirst({ where: { id: actor.playerId, sessionId: session.id, leftAt: null }, select: { joinedAt: true } });
+      // A player's own photo is never theirs to guess (page 42), however they came in.
+      const scene = locateStage(definition, stage.nodeKey, stage.stageKey)?.stage; const place = readGeoPlace(stage.presentation);
+      const ownPhoto = scene?.kind === 'minigame' && place ? runPhoto(scene, place)?.playerId === actor.playerId : false;
+      if (joined && !ownPhoto && joinPlays(joined.joinedAt, stage)) {
+        eligible.data.playerIds.push(actor.playerId);
+        await tx.stageRun.update({ where: { id: stage.id }, data: { eligibility: { formatVersion: 1, playerIds: eligible.data.playerIds } } });
+      }
+    }
     requireGame(eligible.data.playerIds.includes(actor.playerId), 'INELIGIBLE');
     const startsAt = drawingStartsAt(stage.presentation);
     requireGame(!startsAt || now.getTime() >= Date.parse(startsAt), 'INVALID_STATE');
@@ -1114,7 +1183,8 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
       const claimed = command.value; const run = readMinigameRun(stage.presentation); const rules = minigameRules(entry.stage);
       requireGame(claimed.kind === 'minigame' && run, 'INVALID_SUBMISSION');
       const fair = live && actor.role === 'player' ? { latencyMs: live.latencyMs(session.id, actor.playerId), taps: live.taps(stage.id, run.startsAt, actor.playerId) } : NO_FAIRNESS;
-      const value = { kind: 'minigame' as const, ...judgeResult(rules.game, rules.settings, run, claimed, now, fair) };
+      const judgedAt = lockedLate ?? now;
+      const value = { kind: 'minigame' as const, ...judgeResult(rules.game, rules.settings, run, claimed, judgedAt, fair) };
       if (rules.game === 'red-or-black-roulette' && value.value > 0) {
         // Roulette stakes come from the score the player can see (revealed rounds and corrections), or the round's minimum stake when that is higher.
         const score = await tx.scoreEntry.aggregate({ where: { sessionId: session.id, recipientPlayerId: actor.playerId, OR: [{ stageRunId: null }, { stage: { revealedAt: { not: null } } }] }, _sum: { amountMilli: true } });
@@ -1145,13 +1215,15 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
       // Heads or Tails: a guess may change until the guesses close (the coin flips after); Where in the world?: Move my pin
       // moves it until time is up. Every other game takes one result.
       if (prior && (rules.game === 'heads-or-tails' || rules.game === 'where-in-the-world')) {
-        const changed = await tx.submission.update({ where: { id: prior.id }, data: { value, ...(rules.tiebreak === 'faster' ? { receivedAt: now } : {}) } });
+        // A late pin never replaces one that came in later than it was locked in.
+        if (lockedLate && prior.receivedAt > lockedLate && !(SubmissionValueSchema.safeParse(prior.value).data as { open?: true } | undefined)?.open) return { stageRunId: stage.id, submissionId: prior.id };
+        const changed = await tx.submission.update({ where: { id: prior.id }, data: { value, ...(rules.tiebreak === 'faster' || lockedLate ? { receivedAt: judgedAt } : {}) } });
         return { stageRunId: stage.id, submissionId: changed.id };
       }
       requireGame(!prior, 'ALREADY_SUBMITTED');
       // For games with a time tiebreak, save the receipt time from before the room lock.
       const submission = await tx.submission.create({ data: { id: randomUUID(), sessionId: session.id, stageRunId: stage.id, actorKey: by.actorKey,
-        playerId: by.playerId, teamId: by.teamId, value, ...(rules.tiebreak === 'faster' ? { receivedAt: now } : {}) } });
+        playerId: by.playerId, teamId: by.teamId, value, ...(rules.tiebreak === 'faster' || lockedLate ? { receivedAt: judgedAt } : {}) } });
       // Lucky doors pay out the door's points straight away (shown at the reveal); other minigames pay by place at the reveal.
       const door = rules.game === 'lucky-doors' ? BigInt(run.doorsMilli![value.value]!) : 0n;
       return { stageRunId: stage.id, submissionId: submission.id,

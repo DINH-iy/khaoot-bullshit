@@ -11,10 +11,11 @@ import { SavedGraphSelect } from './fields/saved-graph-select.js';
 import { MinigameFields } from './fields/minigame-fields.js';
 import { ScenePreview } from './scene-preview.js';
 import { SwitchRow } from '../../ui/switch-row.js';
+import { GeoMapFields } from '../../minigames/where-in-the-world/editor-map.js';
 import './minigame-configuration.css';
 
 type EntryPanel = 'import' | 'settings';
-type Panel = EntryPanel | 'timing' | 'preview';
+type Panel = EntryPanel | 'map' | 'timing' | 'preview';
 
 type Props = { definition: Definition; node: Node; index: number; onApply: (stage: Stage, graphs: GraphImport[]) => void };
 
@@ -39,6 +40,7 @@ export function MinigameConfiguration(props: Props) {
 
 function ConfigurationDialog({ definition, node, index, onApply, initial, initialPanel, onClose }: Props & { initial: Stage; initialPanel: EntryPanel; onClose: () => void }) {
   const t = useTexts('minigame-configuration');
+  const geo = useTexts('where-in-the-world');
   const model = useTexts('editor-model');
   const fields = useTexts('editor-fields');
   const graphText = useTexts('draw-the-graph');
@@ -95,7 +97,7 @@ function ConfigurationDialog({ definition, node, index, onApply, initial, initia
   const compactGraph = graph && device === 'sharedScreen';
   const graphSource = graph && <SavedGraphSelect entries={[...saved, ...added]} onPick={setGraph} />;
   const fieldsPanel = <div key="fields" className="configuration-fields" role="region" aria-label={panel === 'timing' ? t('timing') : t('settings')}>
-    <div className="configuration-pane" hidden={panel === 'timing'}>
+    <div className="configuration-pane" hidden={panel === 'timing' || panel === 'map'}>
       {!compactGraph && graphSource}
       <MinigameFields part="settings" compactGraph={compactGraph} graphSource={graphSource} definition={draftDefinition} node={draftNode} index={index}
         onChange={next => {
@@ -104,6 +106,9 @@ function ConfigurationDialog({ definition, node, index, onApply, initial, initia
           setDraft(updated);
         }} />
     </div>
+    {game === 'where-in-the-world' && <div className="configuration-pane" hidden={panel !== 'map'}>
+      <GeoMapFields settings={draft['settings'] as MinigameSettings<'where-in-the-world'>} onSettings={settings => setDraft(previous => ({ ...previous, settings }))} />
+    </div>}
     <div className="configuration-pane" hidden={panel !== 'timing'}>
       <label>{inspector(game === 'draw-the-graph' ? 'graphQuestion' : 'lMinigame')}
         <textarea rows={1} value={draft.prompt ?? ''} maxLength={2000} onChange={event => {
@@ -157,6 +162,7 @@ function ConfigurationDialog({ definition, node, index, onApply, initial, initia
       <div className="configuration-toolbar" data-panel={panel} hidden={importing}>
         <div className="segmented configuration-nav" ref={navigation} role="group" aria-label={t('title')}>
           <button type="button" aria-pressed={panel === 'settings'} onClick={() => setPanel('settings')}>{t('settings')}</button>
+          {game === 'where-in-the-world' && <button type="button" aria-pressed={panel === 'map'} onClick={() => setPanel('map')}>{geo('mapTab')}</button>}
           <button type="button" aria-pressed={panel === 'timing'} onClick={() => setPanel('timing')}>{t('timing')}</button>
           <button className="configuration-preview-tab" type="button" aria-pressed={panel === 'preview'} onClick={() => setPanel('preview')}>{fields('preview')}</button>
         </div>

@@ -3,7 +3,7 @@ import { nextAnswer } from '../../show-answers.js';
 import { cardAnswer, stepCard } from '../../result-cards.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
-export type RoundToolKind = 'judge' | 'criteria' | 'cards' | 'answers' | 'checks' | 'duel';
+export type RoundToolKind = 'judge' | 'criteria' | 'cards' | 'answers' | 'checks' | 'duel' | 'place' | 'places';
 /** The round's own tool (page 40): which one, a key that changes with the round, and whether it waits on the host now (the tab's dot). */
 export interface RoundTool { kind: RoundToolKind; key: string; needsHost: boolean }
 
@@ -49,5 +49,10 @@ export function roundTool(state: RoomSnapshot, stage: Stage | null | undefined):
     return challenge.criteria ? tool('criteria', false) : tool('judge', !allJudged(state, stage));
   }
   if (stage.revealed && stage.reveal?.answers?.length) return tool('checks', false);
+  // Where in the world? drawn live (page 43, board 10): the next place, which the host may draw again.
+  const next = stage.minigame?.geoNext;
+  if (next) return { kind: 'place', key: `${stage.id}:place:${next.index}`, needsHost: false };
+  // A map scene with several places (page 48, board 13): this place and the places to come, with Swap and Skip.
+  if (stage.minigame?.geoPlaces) return { kind: 'places', key: `${stage.id}:places`, needsHost: false };
   return null;
 }

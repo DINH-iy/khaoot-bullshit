@@ -1,0 +1,359 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { countryName, geoAnswerName, geoRounds, GeoPlaceHitSchema, GeoPlaceSchema, MAX_GEO_PLACES, PACK_AREAS, PACK_LEVELS, PACK_SOURCES, PLACE_PACKS, PlaceSummarySchema, GeoRoundSchema, COUNTRIES, GEO_PHOTOS_PER_PLAYER,
+  type GeoPlayersPhotos, type GeoAnswer, type GeoPlaceHit, type GeoPoint, type GeoRound, type MinigameSettings, type PackArea, type PackDraw, type PackLevel, type PlacePackKey } from '@party/contracts';
+import { z } from 'zod';
+import { useTexts } from '../../i18n/texts.js';
+import { useLanguage } from '../../i18n/language.js';
+import { Icon } from '../../presentation/icons.js';
+import { roomApi } from '../../room/api.js';
+import { Segmented } from '../../editor/controls/segmented.js';
+import { SwitchRow } from '../../ui/switch-row.js';
+import { PHONE, useMatches } from '../../editor/shell/bar-model.js';
+import { PlacesWorld, toWorld, useDragPin } from './places-world.js';
+import './editor-places.css';
+
+type Settings = MinigameSettings<'where-in-the-world'>;
+type Tab = 'pack' | 'hand' | 'photos';
+/** A row of the list: the round to save, and what the editor knows about it (a photo's own place, a pack place's level). */
+interface Row { key: string; round: GeoRound; level?: 1 | 2 | 3; photo?: { at: GeoPoint | null; town: { at: GeoPoint; name: string } | null; file: string } }
+const DrawReplySchema = z.object({ available: z.number(), places: z.array(z.object({ round: GeoRoundSchema, summary: PlaceSummarySchema })) });
+const PhotoReplySchema = z.object({ media: z.object({ id: z.string().uuid() }), at: z.object({ lat: z.number(), lon: z.number() }).nullable(), country: z.string().nullable(),
+  town: PlaceSummarySchema.nullable() });
+const HitsSchema = z.array(GeoPlaceHitSchema);
+let rowKeys = 0;
+const CITY_PACKS = new Set<PlacePackKey>(['world-cities', 'capitals', 'netherlands']);
+const rowOf = (round: GeoRound, photo?: Row['photo']): Row => ({ key: `r${rowKeys++}`, round, ...(photo ? { photo } : {}) });
+const areaValue = (area: PackArea | undefined) => !area ? 'world' : typeof area === 'string' ? area : `country:${area.country}`;
+const areaFrom = (value: string): PackArea | undefined => value === 'world' ? undefined : value.startsWith('country:') ? { country: value.slice(8) } : value as PackArea;
+
+/** “Kyoto, Japan” → Kyoto and Japan (the row's two lines). */
+function nameLines(answer: GeoAnswer, language: string, fallback: string) {
+  const name = geoAnswerName(answer, language) ?? '';
+  const cut = name.lastIndexOf(', ');
+  return cut > 0 ? [name.slice(0, cut), name.slice(cut + 2)] : [name || fallback, ''];
+}
+
+/** The scene's places in short, on the Game tab and in Configure minigame (board 02 and 06): a small map, how many, from where, Choose places. */
+export function GeoPlacesCard({ settings, onSettings }: { settings: Settings; onSettings: (next: Settings, field: string) => void }) {
+  const g = useTexts('where-in-the-world');
+  const [open, setOpen] = useState(false);
+  const rounds = settings.draw?.live || (settings.players && !settings.places?.length) ? [] : geoRounds(settings);
+  const count = settings.draw?.live ? settings.draw.count : rounds.length;
+  const from = settings.draw ? g(`plPack_${settings.draw.pack}` as never) : settings.players || rounds.some(round => round.from === 'photo') ? g('plTabPhotos') : g('plByHand');
+  return <div className="places-card">
+    <PlacesWorld className="places-card-map" width={78} box={[64, 48]} offset={[-7, -13]}>
+      {place => rounds.map((round, index) => <i key={index} className="places-dot" style={place(round.answer.at)} />)}
+    </PlacesWorld>
+    <span className="places-card-text"><strong>{settings.players && !count ? g('plPlayersCard') : g(count === 1 ? 'plOnePlace' : 'plPlaces', { count })}</strong><small>{settings.draw?.live ? g('plLiveFrom', { pack: from }) : from}</small></span>
+    <button type="button" className="ui-press" aria-haspopup="dialog" onClick={() => setOpen(true)}>{g('plChoose')}</button>
+    {open && <PlacesDialog settings={settings} onCancel={() => setOpen(false)} onApply={next => { setOpen(false); onSettings(next, 'places'); }} />}
+  </div>;
+}
+
+function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onCancel: () => void; onApply: (next: Settings) => void }) {
+  const g = useTexts('where-in-the-world'); const language = useLanguage(); const id = useId();
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { const element = dialog.current; element?.showModal(); return () => element?.close(); }, []);
+  const start = settings.draw?.live ? [] : geoRounds(settings);
+  const [tab, setTab] = useState<Tab>(settings.draw ? 'pack' : settings.players || start.some(round => round.from === 'photo') ? 'photos' : 'hand');
+  // A scene of players' photos only keeps a stand-in answer, no places of its own.
+  const [rows, setRows] = useState<Row[]>(() => settings.players && !settings.places?.length ? [] : start.map(round => rowOf(round)));
+  const [pack, setPack] = useState<PlacePackKey>(settings.draw?.pack ?? 'world-cities');
+  const [level, setLevel] = useState<PackLevel>(settings.draw?.level ?? 'medium');
+  const [area, setArea] = useState<PackArea | undefined>(settings.draw?.area);
+  const [live, setLive] = useState(settings.draw?.live === true);
+  const [count, setCount] = useState(settings.draw?.count ?? Math.max(1, start.length || 8));
+  const [selected, setSelected] = useState(0);
+  const [busy, setBusy] = useState(false); const [problem, setProblem] = useState<string | null>(null);
+  const [pinFor, setPinFor] = useState<string | null>(null);
+  const [photoAnswer, setPhotoAnswer] = useState<'spot' | 'town'>('spot');
+  // Players add their own photos in the lobby (page 42): how many each, and when the screens say whose it is.
+  const [players, setPlayers] = useState<GeoPlayersPhotos | null>(settings.players ?? null);
+
+  /** Draws places for the rows not kept (and up to `wanted` rows), from the pack as chosen. */
+  const draw = async (wanted: number, keep: Row[], choice = { pack, level, area }) => {
+    setBusy(true); setProblem(null);
+    try {
+      const need = Math.max(0, wanted - keep.length);
+      const reply = need === 0 ? null : DrawReplySchema.parse(await roomApi<unknown>('/api/host/geo/packs/draw', {
+        pack: choice.pack, level: choice.level, ...(choice.area ? { area: choice.area } : {}), count: need, language,
+        exclude: [...keep, ...rows].flatMap(row => row.round.packId ? [row.round.packId] : []) }));
+      setRows([...keep, ...(reply?.places ?? []).map(place => ({ ...rowOf(place.round), level: place.summary.level }))].slice(0, wanted));
+      if (reply && reply.places.length < need) setProblem(g('plFewer', { count: reply.available }));
+    } catch { setProblem(g('plDrawFailed')); } finally { setBusy(false); }
+  };
+  const drawOthers = () => void draw(count, rows.filter(row => row.round.kept));
+  /** Another place from the pack in this row's spot (the phone's dice, board 43/09). */
+  const redrawOne = async (key: string) => {
+    setBusy(true); setProblem(null);
+    try {
+      const reply = DrawReplySchema.parse(await roomApi<unknown>('/api/host/geo/packs/draw', { pack, level, ...(area ? { area } : {}), count: 1, language,
+        exclude: rows.flatMap(row => row.round.packId ? [row.round.packId] : []) }));
+      const place = reply.places[0];
+      if (place) setRows(current => current.map(row => row.key === key ? { ...rowOf(place.round), level: place.summary.level } : row));
+      else setProblem(g('plFewer', { count: reply.available }));
+    } catch { setProblem(g('plDrawFailed')); } finally { setBusy(false); }
+  };
+  const choose = (change: Partial<{ pack: PlacePackKey; level: PackLevel; area: PackArea | undefined }>) => {
+    const next = { pack, level, area, ...change };
+    setPack(next.pack); setLevel(next.level); setArea(next.area);
+    void draw(count, rows.filter(row => row.round.kept), next);
+  };
+  const changeCount = (next: number) => {
+    const value = Math.max(1, Math.min(MAX_GEO_PLACES, next)); setCount(value);
+    if (value < rows.length) setRows(rows.slice(0, value)); else if (tab === 'pack') void draw(value, rows);
+  };
+  // A live draw shows a few examples; the first time the pack tab opens with no places, it draws them.
+  useEffect(() => { if (tab === 'pack' && rows.length === 0) void draw(live ? Math.min(4, count) : count, []); }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const update = (key: string, change: (row: Row) => Row) => setRows(current => current.map(row => row.key === key ? change(row) : row));
+  const remove = (key: string) => { setRows(current => current.filter(row => row.key !== key)); setCount(value => Math.max(1, value - 1)); };
+  const add = (round: GeoRound) => { if (rows.length >= MAX_GEO_PLACES) return; setRows(current => [...current, rowOf(round)]); setSelected(rows.length); setCount(rows.length + 1); };
+  const move = (index: number, at: GeoPoint) => setRows(current => current.map((row, position) => position === index ? { ...row, round: { ...row.round, answer: { ...row.round.answer, at }, from: row.round.from === 'pack' ? 'hand' : row.round.from ?? 'hand' } as GeoRound } : row));
+
+  const apply = () => {
+    const { places: _places, draw: _draw, players: _players, ...rest } = settings;
+    if (tab === 'pack' && live) {
+      const drawn: PackDraw = { pack, level, ...(area ? { area } : {}), count, live: true };
+      onApply({ ...rest, answer: rows[0]?.round.answer ?? settings.answer, draw: drawn, clue: settings.clue ?? 'name' }); return;
+    }
+    const places = rows.map(row => { const { kept, ...round } = row.round; return kept ? { ...round, kept } : round; });
+    const fromPlayers = tab === 'photos' && players ? { players } : {};
+    if (!places.length && fromPlayers.players) { onApply({ ...rest, ...fromPlayers }); return; }
+    if (!places.length) return;
+    onApply({ ...rest, answer: places[0]!.answer, places, ...fromPlayers, ...(tab === 'pack' ? { draw: { pack, level, ...(area ? { area } : {}), count: places.length } } : {}) });
+  };
+
+  const tabs: { key: Tab; icon: 'package' | 'hand' | 'camera'; label: string }[] = [
+    { key: 'pack', icon: 'package', label: g('plTabPack') }, { key: 'hand', icon: 'hand', label: g('plTabHand') }, { key: 'photos', icon: 'camera', label: g('plTabPhotos') }];
+  const examples = tab === 'pack' && live;
+  const pinBox: [number, number] = [600, 362]; const offset: [number, number] = [-23, -68];
+  const dragging = useDragPin(move, 612, pinBox, offset);
+  const pinning = rows.find(row => row.key === pinFor);
+  const phone = useMatches(PHONE); const [options, setOptions] = useState(false);
+  const gameName = useTexts('editor-catalog')('where-in-the-world');
+  const canApply = !busy && (examples || rows.length > 0 || (tab === 'photos' && players !== null)) && !rows.some(row => row.photo && !row.photo.at);
+  const credit = tab === 'pack' && PACK_SOURCES[pack] !== 'ours' ? g('plCredit', { source: PACK_SOURCES[pack] === 'geonames' ? 'GeoNames (CC BY 4.0)' : 'Wikidata (CC0)' }) : null;
+  const tabBar = <div className="places-tabs" role="tablist" aria-label={g('plFrom')}>{tabs.map(entry => <button key={entry.key} type="button" role="tab" aria-selected={tab === entry.key}
+    className="ui-press" onClick={() => setTab(entry.key)}><Icon name={entry.icon} size={14} />{entry.label}</button>)}</div>;
+  const packPicks = <>
+    <div className="places-picks">
+      <label><span>{g('plPack')}</span><select value={pack} onChange={event => choose({ pack: event.currentTarget.value as PlacePackKey })}>
+        {PLACE_PACKS.map(key => <option key={key} value={key}>{g(`plPack_${key}` as never)}</option>)}</select></label>
+      <label><span>{g('plLevel')}</span><select value={level} onChange={event => choose({ level: event.currentTarget.value as PackLevel })}>
+        {PACK_LEVELS.map(key => <option key={key} value={key}>{g(`plLevel_${key}` as never)}</option>)}</select></label>
+      <label><span>{g('plArea')}</span><select value={areaValue(area)} onChange={event => choose({ area: areaFrom(event.currentTarget.value) })}>
+        {PACK_AREAS.map(key => <option key={key} value={key}>{g(`plArea_${key}` as never)}</option>)}
+        <optgroup label={g('plAreaCountry')}>{[...COUNTRIES].filter(country => country.answer).sort((a, b) => countryName(a.code, language as never).localeCompare(countryName(b.code, language as never)))
+          .map(country => <option key={country.code} value={`country:${country.code}`}>{countryName(country.code, language as never)}</option>)}</optgroup></select></label>
+      {!phone && <button type="button" className="ui-press places-draw" disabled={busy || examples} onClick={drawOthers}><Icon name="shuffle" size={15} />{g('plDrawOthers')}</button>}
+    </div>
+    <Segmented label={g('plWhen')} value={live ? 'live' : 'now'} onChange={value => { setLive(value === 'live'); if (value === 'live') void draw(Math.min(4, count), []); else void draw(count, []); }}
+      choices={[{ value: 'now', label: g('plNow') }, { value: 'live', label: g('plLive') }]} />
+  </>;
+  const photoChoice = <Segmented label={g('plPhotoAnswer')} value={photoAnswer} onChange={value => { setPhotoAnswer(value as 'spot' | 'town'); setRows(current => current.map(row => photoRound(row, value as 'spot' | 'town'))); }}
+    choices={[{ value: 'spot', label: g('plPhotoSpot') }, { value: 'town', label: g('plPhotoTown') }]} />;
+  const playersChoice = <div className="places-players">
+    <SwitchRow label={g('plPlayersAdd')} hint={g('plPlayersHint')} on={players !== null} onChange={on => setPlayers(on ? {} : null)} surface={phone ? 'phone' : 'desktop'} />
+    {players && <>
+      <Segmented label={g('plPlayersOwner')} value={players.owner ?? 'after'} onChange={value => { const { owner: _owner, ...base } = players; setPlayers(value === 'after' ? base : { ...base, owner: value }); }}
+        choices={[{ value: 'after', label: g('plOwnerAfter') }, { value: 'now', label: g('plOwnerNow') }, { value: 'never', label: g('plOwnerNever') }]} />
+      <Segmented label={g('plPlayersMax')} value={String(players.max ?? GEO_PHOTOS_PER_PLAYER.standard)} onChange={value => setPlayers({ ...players, max: Number(value) })}
+        choices={Array.from({ length: GEO_PHOTOS_PER_PLAYER.max }, (_, index) => ({ value: String(index + 1), label: String(index + 1) }))} />
+    </>}
+  </div>;
+  const pinDialog = pinning && <PinDialog row={pinning} onCancel={() => setPinFor(null)} onPlace={answer => { update(pinning.key, row => ({ ...row, round: { ...row.round, answer }, photo: { ...row.photo!, at: answer.at } })); setPinFor(null); }} />;
+
+  // On a phone (board 43/09): a page of its own. Back keeps the changes, as every phone editor page does; Change opens where the places come from.
+  if (phone) {
+    const source = tab === 'pack' ? g('plFromPack', { pack: g(`plPack_${pack}` as never) }) : tab === 'photos' ? g('plTabPhotos') : g('plByHand');
+    const shown = examples ? count : rows.length;
+    const detail = tab === 'pack' ? [typeof area === 'object' ? countryName(area.country, language as never) : area ? g(`plArea_${area}` as never) : g('plEverywhere'),
+      g(`plLevel_${level}` as never), live ? g('plLiveCount', { count }) : g(shown === 1 ? 'plOneRound' : 'plRounds', { count: shown })]
+      : [g(shown === 1 ? 'plOneRound' : 'plRounds', { count: shown })];
+    const close = () => { if (canApply) apply(); else onCancel(); };
+    return <dialog ref={dialog} className="places-dialog is-phone" aria-labelledby={id} onCancel={event => { event.preventDefault(); close(); }}>
+      <header><button type="button" className="places-back ui-press" aria-label={g('plBack')} title={g('plBack')} onClick={close}><Icon name="chevron-left" size={20} /></button>
+        <span className="places-phone-title"><h2 id={id}>{gameName}</h2><small>{g('plTitle')}</small></span></header>
+      <div className="places-phone-body">
+        <div className="places-source">
+          <span className="places-source-icon" aria-hidden="true">{tab === 'pack' ? '🌍' : <Icon name={tab === 'photos' ? 'camera' : 'hand'} size={18} />}</span>
+          <span className="places-source-text"><b>{source}</b><small>{detail.filter(Boolean).join(' · ')}</small></span>
+          <button type="button" className="ui-press" aria-expanded={options} onClick={() => setOptions(value => !value)}>{g(options ? 'plDone' : 'plChange')}</button>
+        </div>
+        {options && <div className="places-options">{tabBar}{tab === 'pack' ? packPicks : tab === 'photos' ? <>{photoChoice}{playersChoice}<PhotoDrop busy={busy} onFiles={files => void upload(files)} /></> : null}
+          {tab !== 'photos' && !examples && <PlaceSearch disabled={rows.length >= MAX_GEO_PLACES} onPick={add} />}{credit && <small className="places-credit">{credit}</small>}</div>}
+        {examples && <p className="places-live" role="note"><Icon name="dices" size={16} /><span><strong>{g('plLiveTitle')}</strong>{g('plLiveText')}</span></p>}
+        {rows.length > 0 && <ol className="places-phone-rows">{rows.map(row => {
+          const [name = '', country = ''] = nameLines(row.round.answer, language, g('plDropped'));
+          const full = [name, country].filter(Boolean).join(', ');
+          const kind = g(row.round.answer.kind === 'city' || (row.round.from === 'pack' && CITY_PACKS.has(pack)) ? 'kindCity' : row.round.answer.kind === 'country' || (row.round.from === 'pack' && pack === 'countries') ? 'kindCountry' : 'kindSpot');
+          const rowLevel = row.level ? (['easy', 'medium', 'hard'] as const)[row.level - 1]! : row.round.from === 'pack' && level !== 'mixed' ? level : null;
+          const sub = row.photo ? (row.photo.at ? g('plFoundIn', { place: full }) : g('plNoLocation')) : [kind, rowLevel ? g(`plLevel_${rowLevel}`) : null].filter(Boolean).join(' · ');
+          return <li key={row.key}>
+            {row.round.picture ? <img className="places-phone-photo" src={`/api/media/${row.round.picture.id}`} alt="" />
+              : <PlacesWorld className="places-phone-map" width={540} box={[52, 34]} center={row.round.answer.at}>{place => <i className="places-dot" style={place(row.round.answer.at)} />}</PlacesWorld>}
+            <span className="places-row-name"><b>{full}</b><small data-tone={row.photo && !row.photo.at ? 'warn' : undefined}>{sub}</small></span>
+            {examples ? <span className="places-example">{g('plExample')}</span>
+              : row.photo && !row.photo.at ? <button type="button" className="ui-press places-drop-pin" onClick={() => setPinFor(row.key)}><Icon name="map-pin" size={14} />{g('plDropPin')}</button>
+              : row.round.from === 'pack' ? <button type="button" className="places-icon ui-press" disabled={busy} aria-label={g('plRedrawOne', { name: full })} title={g('plRedrawOne', { name: full })}
+                onClick={() => void redrawOne(row.key)}><Icon name="dice" size={20} /></button>
+              : <button type="button" className="places-icon places-trash ui-press" aria-label={g('plRemove', { name })} title={g('plRemove', { name })} onClick={() => remove(row.key)}><Icon name="trash-2" size={18} /></button>}
+          </li>; })}</ol>}
+        {problem && <p className="hint warn" role="status">{problem}</p>}
+      </div>
+      <footer>
+        {tab === 'pack' && <button type="button" className="places-phone-again ui-press" disabled={busy || examples} onClick={drawOthers}><Icon name="dice" size={18} />{g('plDrawAll')}</button>}
+        <button type="button" className="places-phone-add ui-press" disabled={busy || rows.length >= MAX_GEO_PLACES}
+          onClick={() => { if (tab === 'pack') changeCount(count + 1); else setOptions(true); }}><Icon name="plus" size={18} />{g('plAddRound')}</button>
+      </footer>
+      {pinDialog}
+    </dialog>;
+  }
+
+  return <dialog ref={dialog} className="places-dialog" aria-labelledby={id} onCancel={event => { event.preventDefault(); onCancel(); }}
+    onClick={event => { if (event.target === event.currentTarget) onCancel(); }}>
+    <header><Icon name="globe" size={18} /><h2 id={id}>{g('plTitle')}</h2>
+      <button type="button" className="places-close" aria-label={g('plClose')} title={g('plClose')} onClick={onCancel}><Icon name="x" size={18} /></button></header>
+    <div className="places-body">
+      <div className="places-left">
+        {tabBar}
+        {tab === 'photos' ? <PhotoDrop busy={busy} onFiles={files => void upload(files)} />
+          : <div className="places-map-wrap">
+            <PlacesWorld className="places-map" width={612} box={[600, 362]} offset={offset}
+              onTap={!examples && rows.length < MAX_GEO_PLACES ? at => add({ answer: { kind: 'spot', at }, from: 'hand' }) : undefined}>
+              {place => rows.map((row, index) => <span key={row.key} className="places-pin" data-selected={index === selected || undefined} style={place(row.round.answer.at)}
+                {...(examples ? {} : dragging(index))} onClick={event => { event.stopPropagation(); setSelected(index); }}>{index + 1}</span>)}
+            </PlacesWorld>
+            {!examples && <span className="places-map-hint"><Icon name="pointer" size={14} />{g('plMapHintHand')}</span>}
+          </div>}
+        {tab === 'pack' && packPicks}
+        {tab === 'photos' && <>{photoChoice}{playersChoice}</>}
+      </div>
+      <div className="places-right">
+        <div className="places-count"><span>{g(examples ? 'plLiveCount' : 'plInOrder', { count: examples ? count : rows.length })}</span>
+          {tab === 'pack' && <span className="places-stepper">
+            <button type="button" className="ui-press" aria-label={g('plLess')} disabled={count <= 1 || busy} onClick={() => changeCount(count - 1)}><Icon name="minus" size={14} /></button>
+            <b>{count}</b>
+            <button type="button" className="ui-press" aria-label={g('plMore')} disabled={count >= MAX_GEO_PLACES || busy} onClick={() => changeCount(count + 1)}><Icon name="plus" size={14} /></button></span>}</div>
+        {tab !== 'photos' && !examples && <PlaceSearch disabled={rows.length >= MAX_GEO_PLACES} onPick={add} />}
+        {examples && <p className="places-live" role="note"><Icon name="dices" size={16} /><span><strong>{g('plLiveTitle')}</strong>{g('plLiveText')}</span></p>}
+        <ol className="places-rows">{rows.map((row, index) => {
+          const [name = '', country = ''] = nameLines(row.round.answer, language, g('plDropped'));
+          return <li key={row.key} data-selected={index === selected || undefined} onClick={() => setSelected(index)}>
+            <span className="places-row-number">{index + 1}</span>
+            {row.round.picture && <img className="places-row-photo" src={`/api/media/${row.round.picture.id}`} alt="" />}
+            <PlacesWorld className="places-row-map" width={432} box={[48, 32]} center={row.round.answer.at}>
+              {place => <i className="places-dot" style={place(row.round.answer.at)} />}</PlacesWorld>
+            <span className="places-row-name"><b>{name}</b>
+              <small data-tone={row.photo && !row.photo.at ? 'warn' : row.photo ? 'ok' : undefined}>
+                {row.photo ? (row.photo.at ? g('plFoundIn', { place: [name, country].filter(Boolean).join(', ') }) : g('plNoLocation')) : country}</small></span>
+            {examples ? <span className="places-example">{g('plExample')}</span>
+              : row.photo && !row.photo.at ? <button type="button" className="ui-press places-drop-pin" onClick={() => setPinFor(row.key)}><Icon name="map-pin" size={14} />{g('plDropPin')}</button>
+              : tab === 'pack' && <button type="button" className="places-icon" aria-pressed={row.round.kept === true} aria-label={g(row.round.kept ? 'plUnlock' : 'plLock', { name })} title={g(row.round.kept ? 'plKept' : 'plRedrawn')}
+                onClick={event => { event.stopPropagation(); update(row.key, current => { const { kept, ...round } = current.round; return { ...current, round: kept ? round : { ...round, kept: true } }; }); }}>
+                <Icon name={row.round.kept ? 'lock' : 'shuffle'} size={16} /></button>}
+            {!examples && <button type="button" className="places-icon places-trash" aria-label={g('plRemove', { name })} title={g('plRemove', { name })}
+              onClick={event => { event.stopPropagation(); remove(row.key); }}><Icon name="trash-2" size={16} /></button>}
+          </li>; })}</ol>
+        {settings.clue === 'text' && !examples && rows[selected] && <label className="places-riddle">{g('plRiddleFor', { number: selected + 1 })}
+          <textarea rows={2} maxLength={240} value={rows[selected]!.round.text ?? ''} placeholder={g('plRiddlePlaceholder')}
+            onChange={event => { const text = event.currentTarget.value; update(rows[selected]!.key, row => { const { text: _text, ...round } = row.round; return { ...row, round: text.trim() ? { ...round, text } : round }; }); }} /></label>}
+        {problem && <p className="hint warn" role="status">{problem}</p>}
+        {examples && <p className="hint"><Icon name="info" size={14} /> {g('plLiveHost')}</p>}
+      </div>
+    </div>
+    <footer><span>{g(tab === 'photos' ? 'plFootPhotos' : tab === 'hand' ? 'plFootHand' : examples ? 'plFootLive' : 'plFootPack')}
+      {credit && <small className="places-credit">{credit}</small>}</span>
+      <button type="button" className="places-cancel ui-press" onClick={onCancel}>{g('plCancel')}</button>
+      <button type="button" className="places-apply ui-press" disabled={!canApply} onClick={apply}>{g('plApply')}</button></footer>
+    {pinDialog}
+  </dialog>;
+
+  async function upload(files: File[]) {
+    setBusy(true); setProblem(null);
+    try {
+      for (const file of files.slice(0, MAX_GEO_PLACES - rows.length)) {
+        const response = await fetch('/api/host/geo/photo', { method: 'POST', credentials: 'same-origin', headers: { 'x-party-request': '1', 'content-type': 'application/octet-stream' }, body: file });
+        const reply = await response.json().catch(() => null) as { ok?: boolean; data?: unknown } | null;
+        if (!reply?.ok) { setProblem(g('plPhotoFailed', { name: file.name })); continue; }
+        const photo = PhotoReplySchema.parse(reply.data);
+        const town = photo.town ? { at: { lat: photo.town.lat, lon: photo.town.lon }, name: `${photo.town.name}, ${photo.town.country}` } : null;
+        const where = photo.country ? countryName(photo.country, language as never) : '';
+        const answer: GeoAnswer = { kind: 'spot', at: photo.at ?? { lat: 0, lon: 0 }, ...(town || where ? { name: town?.name ?? where } : {}) };
+        const row = rowOf({ answer, picture: { id: photo.media.id }, from: 'photo', ...(photo.country ? { country: photo.country } : {}) }, { at: photo.at, town, file: file.name });
+        setRows(current => [...current, photoRound(row, photoAnswer)]);
+      }
+    } catch { setProblem(g('plDrawFailed')); } finally { setBusy(false); }
+  }
+}
+
+/** A photo's answer: where it was taken, or the town nearest to that. */
+function photoRound(row: Row, answer: 'spot' | 'town'): Row {
+  if (!row.photo?.at) return row;
+  const at = answer === 'town' && row.photo.town ? row.photo.town.at : row.photo.at;
+  return { ...row, round: { ...row.round, answer: { ...row.round.answer, kind: 'spot', at } as GeoAnswer } };
+}
+
+function PhotoDrop({ busy, onFiles }: { busy: boolean; onFiles: (files: File[]) => void }) {
+  const g = useTexts('where-in-the-world'); const input = useRef<HTMLInputElement>(null); const [over, setOver] = useState(false);
+  return <div className="places-drop" data-over={over || undefined}
+    onDragOver={event => { event.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
+    onDrop={event => { event.preventDefault(); setOver(false); onFiles([...event.dataTransfer.files].filter(file => file.type.startsWith('image/'))); }}>
+    <span className="places-drop-icon" aria-hidden="true"><Icon name="upload" size={20} /></span>
+    <span><strong>{g('plDropTitle')}</strong><small>{g('plDropText')}</small></span>
+    <button type="button" className="ui-press" disabled={busy} onClick={() => input.current?.click()}>{g(busy ? 'plReading' : 'plChoosePhotos')}</button>
+    <input ref={input} type="file" accept="image/jpeg,image/png" multiple hidden onChange={event => { onFiles([...event.currentTarget.files ?? []]); event.currentTarget.value = ''; }} />
+  </div>;
+}
+
+/** “Add a place”: our own place search (never an outside geocoder), as in the old answer editor. */
+function PlaceSearch({ disabled, onPick, autoFocus }: { disabled: boolean; onPick: (round: GeoRound) => void; autoFocus?: boolean }) {
+  const g = useTexts('where-in-the-world'); const listId = useId();
+  const [query, setQuery] = useState(''); const [hits, setHits] = useState<GeoPlaceHit[] | null>(null); const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const words = query.trim(); if (words.length < 2) { setHits(null); return; }
+    let stale = false;
+    const timer = setTimeout(() => void roomApi<unknown>(`/api/host/geo/places?q=${encodeURIComponent(words)}`)
+      .then(data => { if (!stale) { setHits(HitsSchema.parse(data)); setFailed(false); } }).catch(() => { if (!stale) { setHits(null); setFailed(true); } }), 250);
+    return () => { stale = true; clearTimeout(timer); };
+  }, [query]);
+  const pick = async (hit: GeoPlaceHit) => {
+    try {
+      const place = GeoPlaceSchema.parse(await roomApi<unknown>(`/api/host/geo/places/${encodeURIComponent(hit.id)}`));
+      const name = [place.name, place.kind === 'country' ? '' : place.country].filter(Boolean).join(', ');
+      onPick({ answer: place.kind === 'country' && place.outline ? { kind: 'country', at: place.at, name: place.name, outline: place.outline } : { kind: 'spot', at: place.at, name }, from: 'hand' });
+      setQuery(''); setHits(null);
+    } catch { setFailed(true); }
+  };
+  return <div className="places-search">
+    <label><Icon name="search" size={16} /><span className="visually-hidden">{g('plAdd')}</span>
+      <input type="search" value={query} disabled={disabled} placeholder={g('plAdd')} autoComplete="off" role="combobox" autoFocus={autoFocus}
+        aria-expanded={Boolean(hits?.length)} aria-controls={listId} onChange={event => setQuery(event.currentTarget.value)} /></label>
+    {hits && hits.length > 0 && <ul id={listId} role="listbox" aria-label={g('plAdd')}>{hits.map(hit => <li key={hit.id} role="option" aria-selected={false}>
+      <button type="button" onClick={() => void pick(hit)}><strong>{hit.name}</strong><span>{[hit.region, hit.country].filter(Boolean).join(', ')}</span></button></li>)}</ul>}
+    {(hits?.length === 0 || failed) && <p className="hint" role="status">{g(failed ? 'edSearchFailed' : 'edNoPlaces')}</p>}
+  </div>;
+}
+
+/** A photo without a location (page 43, board 07): the author searches or taps where it was taken; only the author sees it. */
+function PinDialog({ row, onCancel, onPlace }: { row: Row; onCancel: () => void; onPlace: (answer: GeoAnswer) => void }) {
+  const g = useTexts('where-in-the-world'); const id = useId(); const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { const element = dialog.current; element?.showModal(); return () => element?.close(); }, []);
+  const [answer, setAnswer] = useState<GeoAnswer | null>(null);
+  const box: [number, number] = [760, 420]; const center = answer?.at ?? { lat: 30, lon: 10 };
+  const width = answer ? 4000 : 780;
+  const p = toWorld(center);
+  return <dialog ref={dialog} className="places-pin-dialog" aria-labelledby={id} onCancel={event => { event.preventDefault(); onCancel(); }}>
+    <header>{row.round.picture && <img src={`/api/media/${row.round.picture.id}`} alt="" />}
+      <span><h2 id={id}>{g('plPinTitle')}</h2><small>{g('plPinText')}</small></span></header>
+    <div className="places-pin-map">
+      <PlacesWorld width={width} box={box} offset={[box[0] / 2 - p.x * width, box[1] / 2 - p.y * width]} onTap={at => setAnswer({ kind: 'spot', at })}>
+        {place => answer && <span className="places-pin-mark" style={place(answer.at)}><Icon name="map-pin" size={30} />{answer.name && <b>{answer.name}</b>}</span>}
+      </PlacesWorld>
+      <PlaceSearch disabled={false} autoFocus onPick={round => setAnswer(round.answer.kind === 'spot' ? round.answer : { kind: 'spot', at: round.answer.at, ...(round.answer.name ? { name: round.answer.name } : {}) })} />
+    </div>
+    <footer><button type="button" className="places-cancel ui-press" onClick={onCancel}>{g('plCancel')}</button>
+      <button type="button" className="places-apply ui-press" disabled={!answer} onClick={() => answer && onPlace(answer)}>{g('plUsePlace')}</button></footer>
+  </dialog>;
+}

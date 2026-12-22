@@ -10,6 +10,9 @@ import type { ResultJudge } from '../shared/judging.js';
 export const whereInTheWorld: ResultJudge = ({ settings, value, at, started }) => {
   const pin = GeoPointSchema.safeParse(value.pin);
   requireGame(at >= started && pin.success, 'INVALID_SUBMISSION');
-  const { answer, inside } = settings as MinigameSettings<'where-in-the-world'>;
-  return { value: Math.round(measurePin(answer, pin.data, inside !== false).km * 10), pin: pin.data };
+  const { answer, inside, map } = settings as MinigameSettings<'where-in-the-world'>;
+  // Fog taps are kept only when they cost points (the phone counts them; the fog is drawn on the phone).
+  const taps = map?.see === 'fog' && map.tapCost && Number.isInteger(value.taps) ? { taps: Math.max(0, Math.min(999, value.taps!)) } : {};
+  // A dropped pin that is not locked in yet keeps that mark (it scores the same; it only does not count as “in”).
+  return { value: Math.round(measurePin(answer, pin.data, inside !== false).km * 10), pin: pin.data, ...(value.open === true ? { open: true as const } : {}), ...taps };
 };

@@ -7,10 +7,11 @@ import { Icon } from '../presentation/icons.js';
 import { mapColours, type MapColours } from '../presentation/map-colours.js';
 import { GlMap } from './gl-map.js';
 import { SimpleMap } from './simple-map.js';
+import { FogLayer } from './fog.js';
 import { loadMapShapes } from './load-shapes.js';
 import { EDITOR_COLOURS } from './map-style.js';
 import type { MapShapes } from './countries.js';
-import type { MapProps } from './types.js';
+import type { MapApi, MapProps } from './types.js';
 import './map.css';
 
 export * from './types.js';
@@ -30,6 +31,10 @@ export function GameMap(props: MapProps) {
   const [failed, setFailed] = useState(false);
   const [credit, setCredit] = useState(false);
   const [colours, setColours] = useState<MapColours | null>(null);
+  // The map's own API, for the fog drawn over it (the screen gets the same one through onReady).
+  const [api, setApi] = useState<MapApi | null>(null);
+  const outerReady = useRef(props.onReady); outerReady.current = props.onReady;
+  const onReady = useCallback((ready: MapApi) => { setApi(ready); outerReady.current?.(ready); }, []);
   const language = asGameLanguage(useLanguage()) ?? 'en';
 
   useEffect(() => { let current = true; void loadMapShapes().then(loaded => { if (current) setShapes(loaded); }, () => { if (current) setFailed(true); }); return () => { current = false; }; }, []);
@@ -46,19 +51,40 @@ export function GameMap(props: MapProps) {
   }, []);
   const onFallback = useCallback(() => setKind('simple'), []);
 
-  const renderer = shapes && colours ? { ...props, shapes, colours, language, onGlobe, onFallback, onCredit: setCredit } : null;
-  return <div ref={frame} className={`geo-map${light ? ' is-light' : ''}${colours?.glowOn ? ' has-glow' : ''}${colours?.stars ? ' has-stars' : ''}${props.className ? ` ${props.className}` : ''}`}
-    style={{ '--geo-pin-far': `${pinSize[0]}px`, '--geo-pin-near': `${pinSize[1]}px`, ...(colours ? { '--geo-sea1': colours.sea1, '--geo-sea2': colours.sea2, '--geo-glow': colours.glow, '--geo-gold': colours.hit, '--geo-gold-ink': colours.hitInk } : {}) } as CSSProperties}>
+  // Holding a finger still on the map (onHold): after HOLD_MS without moving, the spot under it; the tap it would end in is dropped.
+  const hold = useRef<{ id: number; x: number; y: number; timer: ReturnType<typeof setTimeout> } | null>(null); const heldAt = useRef(0);
+  const holdRef = useRef(props.onHold); holdRef.current = props.onHold;
+  const tapRef = useRef(props.onTap); tapRef.current = props.onTap;
+  const onTap = useCallback((at: Parameters<NonNullable<MapProps['onTap']>>[0]) => { if (Date.now() - heldAt.current > 500) tapRef.current?.(at); }, []);
+  const stopHold = () => { if (hold.current) clearTimeout(hold.current.timer); hold.current = null; };
+  const holding = props.onHold ? {
+    onPointerDownCapture: (event: React.PointerEvent) => {
+      stopHold(); if (!event.isPrimary) return;
+      const rect = frame.current!.getBoundingClientRect(); const x = event.clientX - rect.left; const y = event.clientY - rect.top;
+      hold.current = { id: event.pointerId, x: event.clientX, y: event.clientY, timer: setTimeout(() => { hold.current = null; const at = api?.unproject(x, y); if (at) { heldAt.current = Date.now(); holdRef.current?.(at); } }, HOLD_MS) };
+    },
+    onPointerMoveCapture: (event: React.PointerEvent) => { const h = hold.current; if (h && (event.pointerId !== h.id || Math.hypot(event.clientX - h.x, event.clientY - h.y) > 8)) stopHold(); },
+    onPointerUpCapture: stopHold, onPointerCancelCapture: stopHold,
+  } : {};
+  useEffect(() => stopHold, []);
+
+  const renderer = shapes && colours ? { ...props, onReady, shapes, colours, language, onGlobe, onFallback, onCredit: setCredit, ...(props.onTap ? { onTap } : {}) } : null;
+  return <div ref={frame} {...holding} className={`geo-map${light ? ' is-light' : ''}${colours?.glowOn ? ' has-glow' : ''}${colours?.stars ? ' has-stars' : ''}${props.fog ? ' has-fog' : ''}${props.className ? ` ${props.className}` : ''}`}
+    style={{ ...props.style, '--geo-pin-far': `${pinSize[0]}px`, '--geo-pin-near': `${pinSize[1]}px`, ...(colours ? { '--geo-sea1': colours.sea1, '--geo-sea2': colours.sea2, '--geo-glow': colours.glow, '--geo-gold': colours.hit, '--geo-gold-ink': colours.hitInk } : {}) } as CSSProperties}>
     <span className="geo-stars" aria-hidden="true" />
     <span className="geo-globe-glow" aria-hidden="true" />
     <span className="geo-globe-sea" aria-hidden="true" />
     {renderer && (kind === 'gl' ? <GlMap key="gl" {...renderer} /> : <SimpleMap key="simple" {...renderer} />)}
+    {renderer && props.fog && <FogLayer api={api} fog={props.fog} colour={colours!.fog} />}
     {!renderer && !failed && <span className="geo-map-loading" aria-hidden="true" />}
     {failed && <p className="geo-map-failed" role="status"><Icon name="globe" />{t('failed')}</p>}
     {props.children}
     {credit && <span className="geo-credit">© OpenStreetMap</span>}
   </div>;
 }
+
+/** How long a finger stays still on the map to point at a spot. */
+const HOLD_MS = 600;
 
 let webgl: boolean | null = null;
 /** Whether this device can draw the detailed map (old phones and some locked-down browsers cannot). */

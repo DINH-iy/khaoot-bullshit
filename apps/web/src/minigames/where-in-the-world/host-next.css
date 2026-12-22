@@ -1,0 +1,16 @@
+/* The host's Next place (page 43, board 10), in app colours. */
+.geo-host-next { display: flex; flex-direction: column; gap: 12px; color: var(--ui-text); font-family: var(--ui-font); }
+.geo-host-next p { margin: 0; }
+.geo-host-next-head { display: flex; align-items: center; gap: 10px; font-size: .8125rem; color: var(--ui-muted); }
+.geo-host-next-chip { padding: 5px 11px; border-radius: 8px; background: var(--ui-accent-soft); color: var(--ui-accent-text); font-weight: 600; }
+.geo-host-next-title { font: 600 .8125rem var(--ui-font); color: var(--ui-muted); }
+.geo-host-next-card { overflow: hidden; border: 1px solid var(--ui-border); border-radius: 12px; }
+.geo-host-next-map { width: 100% !important; border-radius: 0; }
+.geo-host-next-dot { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #f0a500; }
+.geo-host-next-name { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; }
+.geo-host-next-name strong { font: 700 1.0625rem var(--ui-font); }
+.geo-host-next-name small { font-size: .8125rem; color: var(--ui-muted); }
+.geo-host-next-actions { display: flex; gap: 8px; }
+.geo-host-next-actions > * { flex: 1; }
+.geo-host-next-actions .hr-button { justify-content: center; height: 44px; }
+.geo-host-next-used { font-size: .8125rem; line-height: 1.45; color: var(--ui-muted); }

@@ -229,7 +229,10 @@ function stageOfType(raw: Json, key: string, type: string, prompt: string, durat
       // `scoring`: { "kind": "within", "scale" or "halve", "distance": in the game's unit, "points": 10 } gives points by closeness instead of by place
       // (Where in the world? starts from 1,000 points for spot on).
       const closeness = isObject(raw['scoring']) && (MINIGAME_SCORING_KINDS as readonly string[]).includes(text(raw['scoring']['kind'])) && typeof raw['scoring']['distance'] === 'number'
-        ? { scoring: { kind: text(raw['scoring']['kind']), distance: Math.round(raw['scoring']['distance']), pointsMilli: milli(raw['scoring']['points'] ?? (game === 'where-in-the-world' ? 1000 : 10)) ?? '10000' } } : {};
+        ? { scoring: { kind: text(raw['scoring']['kind']), distance: Math.round(raw['scoring']['distance']), pointsMilli: milli(raw['scoring']['points'] ?? (game === 'where-in-the-world' ? 1000 : 10)) ?? '10000',
+          // Halving's extras (page 46): `full`, the distance that still gets all the points; `quick`, the most extra points for a fast result.
+          ...(text(raw['scoring']['kind']) === 'halve' && typeof raw['scoring']['full'] === 'number' && raw['scoring']['full'] >= 1 ? { full: Math.round(raw['scoring']['full']) } : {}),
+          ...(text(raw['scoring']['kind']) === 'halve' && typeof raw['scoring']['quick'] === 'number' && milli(raw['scoring']['quick']) ? { quickMilli: milli(raw['scoring']['quick']) } : {}) } } : {};
       // A step game in a team round: how the team decides ("anyone", "vote", "captain") and the seconds per vote.
       const decide = ['anyone', 'vote', 'captain'].includes(text(raw['decide'])) ? { decide: text(raw['decide']) } : {};
       const voteSeconds = raw['voteSeconds'] !== undefined ? { voteSeconds: Math.round(Math.min(120, Math.max(5, Number(raw['voteSeconds']) || 20))) } : {};

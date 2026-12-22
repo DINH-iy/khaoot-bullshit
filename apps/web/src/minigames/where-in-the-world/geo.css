@@ -65,6 +65,7 @@
 .geo-screen-picture { flex: 1 1 60%; min-width: 0; max-height: calc(560 * var(--qu, 1px)); border-radius: calc(20 * var(--qu, 1px)); object-fit: cover; box-shadow: 0 20px 60px rgb(0 0 0 / .4); }
 .geo-screen-side { flex: 1 1 40%; display: flex; flex-direction: column; gap: calc(16 * var(--qu, 1px)); min-width: 0; }
 .geo-screen-clue:not(.has-picture) .geo-screen-side { max-width: calc(760 * var(--qu, 1px)); margin: 0 auto; text-align: center; align-items: center; }
+.geo-screen-place { margin: 0 0 calc(10 * var(--qf, 1px)); font-size: calc(18 * var(--qf, 1px)); font-weight: 700; opacity: .7; }
 .geo-screen-title { margin: 0; font-size: calc(48 * var(--qf, 1px)); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
 .geo-screen-how { margin: 0; color: var(--r-muted); font-size: calc(18 * var(--qf, 1px)); line-height: 1.45; }
 .geo-screen-locked { display: flex; flex-direction: column; gap: calc(10 * var(--qu, 1px)); width: 100%; box-sizing: border-box; padding: calc(16 * var(--qu, 1px)); border-radius: calc(16 * var(--qu, 1px)); background: var(--r-surface); }
@@ -82,6 +83,9 @@
 .room.kit-screen .results-slot:has(> .geo-reveal) { margin: 0 calc(-48 * var(--qu, 1px)) calc(-32 * var(--qu, 1px)); }
 .geo-reveal.results-card.mg-results-board { position: relative; min-height: calc(560 * var(--qu, 1px)); }
 .geo-reveal > .geo-map { position: absolute; inset: 0; background: transparent; }
+/* The reveal's map is stretched over the whole screen (screen-reveal.tsx): nothing on the way may cut it, and the head stays on top. */
+.room.kit-screen:has(.geo-reveal) :is(.stage-card, .answers-slot, .results-slot, .geo-reveal) { overflow: visible; }
+.room.kit-screen:has(.geo-reveal) .mg-screen-head { position: relative; z-index: 4; }
 .geo-reveal .geo-map { --geo-credit-bottom: calc(8 * var(--qu, 1px)); }
 .geo-reveal-title { position: absolute; z-index: 2; left: calc(48 * var(--qu, 1px)); top: calc(8 * var(--qu, 1px)); display: flex; align-items: baseline; gap: calc(14 * var(--qu, 1px));
   max-width: 60%; transition: opacity 400ms ease-out; pointer-events: none; text-shadow: 0 2px 12px rgb(0 0 0 / .45); }
@@ -138,3 +142,72 @@
 .geo-editor .geo-editor-presets button { width: auto; min-height: 0; height: 30px; margin: 0; padding: 0 10px; border: 1px solid var(--ui-border); border-radius: 999px; background: var(--ui-panel); color: var(--ui-text); font: 600 .75rem/1 var(--ui-font); box-shadow: none; cursor: pointer; }
 .geo-editor .geo-editor-presets button:hover { background: var(--ui-hover); }
 .geo-editor .geo-editor-presets button[aria-pressed="true"] { border-color: var(--ui-accent); background: var(--ui-accent-soft); color: var(--ui-accent-text); }
+
+/* The last five seconds without a pin (board WD “Five seconds left”): the notice in red. */
+.geo-notice.geo-notice-urgent { border-color: color-mix(in srgb, #F2555A 70%, transparent); }
+.geo-notice.geo-notice-urgent .app-icon { color: #F2555A; }
+
+/* No pin when time was up (board WD “Time’s up without a pin”). */
+.geo-nopin { gap: 14px; padding: 16px; }
+.geo-nopin-top { display: flex; align-items: center; gap: 14px; }
+.geo-nopin-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--r-text) 12%, transparent); color: var(--r-muted); }
+.geo-nopin-icon .app-icon { width: 20px; height: 20px; }
+.geo-nopin-you { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--m-hit, #FFC53D); border-radius: 12px; }
+.geo-nopin-place { min-width: 14px; color: var(--r-muted); font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.geo-nopin-face { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #1A1206; font-size: calc(13px * var(--r-scale, 1)); font-weight: 800; }
+.geo-nopin-name { flex: 1; min-width: 0; font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; }
+.geo-nopin-total { font-size: calc(15px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
+.geo-nopin .geo-result-note { font-size: calc(13px * var(--r-scale, 1)); }
+
+/* What players see (page 44, boards 27–29): the map's kind as a chip top right (under the globe / flat switch), and
+   north on the blind map. */
+.geo-mode { position: absolute; z-index: 2; right: 12px; top: 134px; display: flex; align-items: center; gap: 7px; height: 30px; margin: 0; padding: 0 11px; border-radius: 999px;
+  background: color-mix(in srgb, var(--r-bg1, #0E0E13) 88%, transparent); color: var(--r-muted, #a1a1ab); font: 600 .75rem/1 var(--r-font, inherit); white-space: nowrap; }
+.geo-mode.is-alone { top: 88px; }
+.geo-mode .app-icon { width: 14px; height: 14px; }
+.geo-compass { position: absolute; z-index: 2; right: 72px; bottom: 112px; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%;
+  background: color-mix(in srgb, var(--r-bg1, #0E0E13) 88%, transparent); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+.geo-compass svg { width: 34px; height: 34px; }
+.geo-compass b { position: absolute; top: 3px; font: 800 .625rem/1 var(--r-font, inherit); color: #ef4444; }
+/* The shared screen with the same map while guessing: the map where the picture goes, the picture small beside it. */
+.geo-screen-map { position: relative; flex: 1 1 60%; align-self: stretch; min-width: 0; min-height: calc(420 * var(--qu, 1px)); border-radius: calc(20 * var(--qu, 1px)); overflow: hidden; box-shadow: 0 20px 60px rgb(0 0 0 / .4); }
+.geo-screen-map > .geo-map { position: absolute; inset: 0; }
+.geo-screen-thumb { width: 100%; max-height: calc(220 * var(--qu, 1px)); border-radius: calc(14 * var(--qu, 1px)); object-fit: cover; }
+/* The fog lifting on the reveal (page 44, board 30): its own head, and the not-yet-reached pins as one row. */
+.geo-reveal-title.is-fog { flex-direction: column; gap: calc(4 * var(--qu, 1px)); top: calc(48 * var(--qu, 1px)); }
+.geo-rank-fog { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: color-mix(in srgb, var(--r-text, #fff) 18%, transparent); font-weight: 800; }
+/* Fog and blind: their hint is long, so it takes the second row; the map's chip sits first, beside the switch. */
+.geo-hint.is-long { top: 134px; max-width: calc(100% - 24px); }
+.geo-mode.is-first { left: 12px; right: auto; top: 88px; }
+
+/* Page 48. Joined halfway (board 03): the notice in green. */
+.geo-notice.geo-notice-ok { border-color: color-mix(in srgb, #3DD68C 70%, transparent); }
+.geo-notice.geo-notice-ok .app-icon { color: #3DD68C; }
+/* A teammate pointing at a spot (board 08): a chip with their colour above the action. */
+.geo-pointing { position: absolute; z-index: 2; left: 12px; bottom: 100px; display: flex; align-items: center; gap: 10px; height: 40px; margin: 0; padding: 0 14px; border-radius: 10px;
+  background: color-mix(in srgb, var(--r-bg1, #0E0E13) 90%, transparent); font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; pointer-events: none; }
+.geo-pointing i { width: 12px; height: 12px; border-radius: 3px; }
+/* No connection (board 12): the pin waits on the phone. */
+.geo-offline { gap: 12px; padding: 16px; }
+.geo-offline-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, #F0A500 22%, transparent); color: #F0A500; }
+.geo-offline-icon .app-icon { width: 20px; height: 20px; }
+/* A big group's result (board 07): the players around you. */
+.geo-around { display: flex; flex-direction: column; gap: 4px; padding: 16px; }
+.geo-around-title { font-size: calc(18px * var(--r-scale, 1)); font-weight: 800; }
+.geo-around-sub { color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); }
+.geo-around-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.geo-around-list li { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border: 1.5px solid transparent; border-radius: 12px; background: color-mix(in srgb, var(--r-text, #fff) 6%, transparent); }
+.geo-around-list li.is-own { border-color: var(--m-hit, #FFC53D); }
+.geo-around-place { min-width: 18px; color: var(--r-muted); font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.geo-around-who { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.geo-around-who strong { font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; }
+.geo-around-who span { color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); }
+.geo-around-points { color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
+.geo-around-list li.is-own .geo-around-points { color: var(--m-hit, #FFC53D); }
+/* The reveal's chip top right (boards 04, 06, 09): which place, how many players, or how a team's result counts. */
+.geo-reveal-chip { position: absolute; z-index: 2; right: calc(48 * var(--qu, 1px)); top: calc(20 * var(--qu, 1px)); margin: 0; padding: calc(8 * var(--qu, 1px)) calc(16 * var(--qu, 1px));
+  border-radius: 999px; background: color-mix(in srgb, var(--r-bg1, #0E0E13) 88%, transparent); font-size: calc(16 * var(--qf, 1px)); font-weight: 700; transition: opacity 400ms ease-out; pointer-events: none; }
+.geo-reveal:has(.geo-reveal-chip) .geo-ranks { top: calc(70 * var(--qu, 1px)); }
+.geo-ranks > li.is-none .app-avatar, .geo-ranks > li.is-none .avatar { filter: grayscale(1); opacity: .6; }
+.geo-rank-team { flex: none; display: grid; place-items: center; width: calc(30 * var(--qu, 1px)); height: calc(30 * var(--qu, 1px)); border-radius: 50%; color: #fff; font-size: calc(13 * var(--qf, 1px)); font-weight: 800; }
+.geo-ranks > li.geo-rank-more { justify-content: center; color: var(--r-muted); font-size: calc(14 * var(--qf, 1px)); font-weight: 700; height: calc(40 * var(--qu, 1px)); }

@@ -1,5 +1,5 @@
 import type { StyleSpecification } from 'maplibre-gl';
-import type { GameLanguage, MapConfig } from '@party/contracts';
+import type { GameLanguage, GeoMapKind, MapConfig } from '@party/contracts';
 import { mixHex, type MapColours } from '../presentation/map-colours.js';
 import { countryLabels, graticule, type MapShapes } from './countries.js';
 
@@ -33,6 +33,9 @@ export function paintFor(colours: MapColours): Record<string, Record<string, unk
     // The sea: see-through on the globe, where a soft gradient behind the canvas shows (game-map.tsx), solid on the flat map.
     sea: { 'background-color': colours.sea1 },
     grid: { 'line-color': alpha(colours.line, .07) },
+    // Blind (page 44, board 29): only the grid, the equator and 0° brighter.
+    'blind-grid': { 'line-color': alpha(colours.line, .13) },
+    'blind-axes': { 'line-color': alpha(colours.line, .42) },
     land: { 'fill-color': colours.land },
     'detail-land': { 'fill-color': colours.land },
     'detail-sea': { 'fill-color': colours.sea1 },
@@ -65,6 +68,8 @@ export function mapStyle({ config, colours, language, shapes, globe }: StyleInpu
       land: { type: 'geojson', data: shapes.land as never, tolerance: 0.3 },
       borders: { type: 'geojson', data: shapes.borders as never, tolerance: 0.3 },
       grid: { type: 'geojson', data: graticule() as never },
+      axes: { type: 'geojson', data: { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: [
+        Array.from({ length: 73 }, (_, index) => [-180 + index * 5, 0]), Array.from({ length: 35 }, (_, index) => [0, -85 + index * 5])] } }] } as never },
       'country-names': { type: 'geojson', data: countryLabels(language, shapes.shapes) as never },
       'detail-land': { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]]] } } as never },
       ...(config ? { osm: { type: 'vector' as const, url: config.tiles, attribution: '© OpenStreetMap' } } : {}),
@@ -72,6 +77,8 @@ export function mapStyle({ config, colours, language, shapes, globe }: StyleInpu
     layers: [
       { id: 'sea', type: 'background', paint: { ...paint['sea'], 'background-opacity': globe ? 0 : 1 } },
       { id: 'grid', type: 'line', source: 'grid', maxzoom: 6, paint: { ...paint['grid'], 'line-width': 1, 'line-opacity': fadeOut(3, 5) } },
+      { id: 'blind-grid', type: 'line', source: 'grid', layout: { visibility: 'none' }, paint: { ...paint['blind-grid'], 'line-width': 1 } },
+      { id: 'blind-axes', type: 'line', source: 'axes', layout: { visibility: 'none' }, paint: { ...paint['blind-axes'], 'line-width': 1.4 } },
       { id: 'land', type: 'fill', source: 'land', paint: { ...paint['land'], 'fill-antialias': true } },
       // The detail: OpenStreetMap's own land and sea up close. This land covers the world, so it shows only once the
       // detail's sea has come (gl-map.tsx): without it, our own coastline stays.
@@ -107,6 +114,19 @@ export function mapStyle({ config, colours, language, shapes, globe }: StyleInpu
         paint: { ...paint['country-names'], 'text-halo-width': 1.2, 'text-opacity': fadeIn(from, from + 1) } })),
     ],
   } as unknown as StyleSpecification;
+}
+
+/** The names on the map: hidden with *Country names* off, with coastlines only and when blind. */
+const NAME_LAYERS = ['water-names', 'districts', 'towns', 'country-names', 'country-names-4', 'country-names-5', 'country-names-6'];
+/** Our own layers that what players see switches (the outside detail is switched by gl-map.tsx). */
+export const SEE_LAYERS = ['land', 'grid', 'borders', 'borders-dashed', 'regions', 'blind-grid', 'blind-axes', ...NAME_LAYERS];
+/** Whether one of SEE_LAYERS shows for what players see (page 44, boards 26–29). */
+export function seeShows(layer: string, see: GeoMapKind = 'full', names = true): boolean {
+  if (layer === 'blind-grid' || layer === 'blind-axes') return see === 'blind';
+  if (see === 'blind') return false;
+  if (NAME_LAYERS.includes(layer)) return names && see !== 'coast';
+  if (see === 'coast') return layer !== 'borders' && layer !== 'borders-dashed' && layer !== 'regions';
+  return true;
 }
 
 /** The layers that come from outside: shown once their tiles arrive, hidden again if they stop coming. */

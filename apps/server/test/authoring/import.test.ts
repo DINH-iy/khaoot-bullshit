@@ -112,7 +112,10 @@ describe('importing a game from text', () => {
     expect(stage('where')).toMatchObject({ kind: 'minigame', game: 'where-in-the-world', durationMs: 40_000,
       settings: { answer: { kind: 'spot', at: { lat: -45.0312, lon: 168.6626 }, name: 'Queenstown, New Zealand' }, view: 'globe', showCountry: true },
       scoring: { kind: 'halve', distance: 1500, pointsMilli: '1000000' } });
-    expect(maxPathStages(inspectDefinition(definition).definition!)).toBe(23);
+    // Several places drawn live in every room, the name as the clue, a faster reveal, and halving's extras.
+    expect(stage('cities')).toMatchObject({ kind: 'minigame', game: 'where-in-the-world', settings: { draw: { pack: 'world-cities', level: 'medium', count: 5, live: true }, clue: 'name', split: true, map: { see: 'fog', fogKm: 900, tapCost: true }, reveal: { speed: 'fast' } },
+      scoring: { kind: 'halve', distance: 1500, pointsMilli: '1000000', full: 25 } });
+    expect(maxPathStages(inspectDefinition(definition).definition!)).toBe(24);
   });
 
   it('gives writing, upload and drawing rounds host points with maxPoints (and places); without them they stay votable', () => {

@@ -9,11 +9,13 @@ import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from 
 import { redesign, work, base, here, statePath, manifestPath, gameId as gameFile } from './paths.mjs';
 
 const root = redesign; const out = join(work, 'compare');
-const canvas = JSON.parse(readFileSync(join(root, 'canvas-src/canvas.json'), 'utf8')).boards;
+// Boards of both canvases (page 41 and later are in the second one).
+const canvas = { ...JSON.parse(readFileSync(join(root, 'canvas-src/canvas.json'), 'utf8')).boards, ...JSON.parse(readFileSync(join(root, 'canvas-src/canvas-part2.json'), 'utf8')).boards };
 const games = { main: gameFile('main'), types: gameFile('types'), ed: gameFile('ed') };
 const [file, ...only] = process.argv.slice(2); const manifest = JSON.parse(readFileSync(manifestPath(file), 'utf8')).filter(entry => !only.length || only.includes(entry.board) || only.includes(entry.name));
 mkdirSync(out, { recursive: true }); const results = existsSync(here + 'results.json') ? JSON.parse(readFileSync(here + 'results.json', 'utf8')) : {};
-const browser = await chromium.launch(process.env.AUTOPLAY ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {});
+// GL=1: WebGL through SwiftShader, so maps draw (MapLibre) in headless Chromium.
+const browser = await chromium.launch({ args: [...(process.env.AUTOPLAY ? ['--autoplay-policy=no-user-gesture-required'] : []), ...(process.env.GL ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [])] });
 const sheetPage = await browser.newPage();
 async function act(page, action) {
   const [kind, ...value] = action.split(':'); const arg = value.join(':');
@@ -30,6 +32,8 @@ async function act(page, action) {
   else if (kind === 'hover') await page.locator(arg).first().hover({ timeout: 6000 });
   else if (kind === 'type') await page.keyboard.type(arg, { delay: 25 });
   else if (kind === 'eval') await page.evaluate(arg);
+  // `probe:<expression>`: prints what it gives (to find which rule wins on a screen).
+  else if (kind === 'probe') console.log('PROBE', JSON.stringify(await page.evaluate(arg)));
   // `clock:<ISO time>`: the page's clock stands still at that moment (boards whose fixture times say “42 min”, “today 21:20”).
   else if (kind === 'clock') await page.clock.setFixedTime(new Date(arg));
   // `drag:<selector>|dx|dy`: presses on the element and moves by dx, dy without letting go (a board caught mid-drag).
@@ -46,6 +50,8 @@ async function act(page, action) {
   else if (kind === 'takeSeat') { const other = await browser.newContext(); const h = { origin: base, 'x-party-request': '1' };
     const seats = (await (await other.request.get(`${base}/api/rooms/seats/${lastCode}`, { headers: h })).json()).data.seats; const seat = seats.find(entry => entry.displayName === arg);
     const r = await other.request.post(`${base}/api/rooms/reclaim`, { headers: h, data: { roomCode: lastCode, playerId: seat.id, requestId: crypto.randomUUID() } }); console.log('reclaim', r.status(), (await r.text()).slice(0, 160)); }
+  // `tap:<selector>|fx|fy`: a tap at that share of the element's width and height (a map: drop a pin there).
+  else if (kind === 'tap') { const [selector, fx, fy] = arg.split('|'); const box = await page.locator(selector).first().boundingBox({ timeout: 6000 }); await page.mouse.click(box.x + box.width * Number(fx), box.y + box.height * Number(fy)); }
   else if (kind === 'wait') await page.waitForTimeout(Number(arg));
   // `hold:on`: the host's game commands stop reaching the server (the slow-connection boards); `hold:off` lets them through again.
   else if (kind === 'hold') holding = arg === 'on';
@@ -145,7 +151,8 @@ async function makeGame(host, headers, make, randomUUID) {
   return gameId;
 }
 for (const entry of manifest) {
-  const board = canvas[entry.board + '.dc.html']; if (!board) { console.log(entry.board, 'NO BOARD'); continue; }
+  // A page's single view (`views/<name>` of a page folder) needs a `frame` for its size.
+  const board = canvas[entry.board + '.dc.html'] ?? (entry.frame ? {} : null); if (!board) { console.log(entry.board, 'NO BOARD'); continue; }
   const [fx, fy] = entry.frame ?? [0, 0]; const { w, h } = entry.frame ? { w: entry.frame[2], h: entry.frame[3] } : board; const label = entry.name ?? entry.board;
   // `viewport: [w, h]` + `clip: [x, y]`: the app runs at another size and only the board frame's size at x, y is compared (a side panel).
   const context = await browser.newContext({ viewport: { width: entry.viewport?.[0] ?? w, height: entry.viewport?.[1] ?? h }, storageState: entry.anonymous || (entry.on === 'room' && entry.as !== 'host') ? undefined : statePath, colorScheme: entry.dark ? 'dark' : 'light', hasTouch: (entry.viewport?.[0] ?? w) < 700 });

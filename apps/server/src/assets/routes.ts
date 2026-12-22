@@ -18,6 +18,7 @@ import { cleanUpMedia } from './cleanup.js';
 import { assetPath, cleanPicture, sendStored, defaultMediaDirectory, MAX_PICTURE_BYTES, MAX_UPLOAD_BYTES, removeStored, SESSION_MEDIA_BYTES, storeBytes, storeUpload, UPLOAD_CONTENT_TYPES, UploadTooLarge } from './media.js';
 import { recordProblem } from '../diagnostics/problems.js';
 import { inGallery } from '../gallery/collect.js';
+import { readGeoPlace } from '../minigames/where-in-the-world/places.js';
 
 const MAX_ACTIVE_UPLOADS = 4;
 
@@ -225,7 +226,9 @@ export function registerAssetRoutes(app: FastifyInstance, client: PrismaClient, 
       const card = latest ? readWhoWrote(latest.presentation) : null;
       const during = open || own || principal.role === 'host' || asset.stage?.revealedAt || (ballot?.success && ballot.data.sourceStageRunId === asset.stageRunId && asset.submissionId)
         || (shown?.success && asset.stageRunId && shown.data.answerSources.includes(asset.stageRunId) && asset.submissionId)
-        || (card && asset.submissionId && card.cards[card.index] === asset.submissionId);
+        || (card && asset.submissionId && card.cards[card.index] === asset.submissionId)
+        // A player's photo from the lobby (page 42): the room sees it once a scene plays it (its id is sent only then).
+        || (asset.purpose === 'PHOTO' && latest && Boolean(readGeoPlace(latest.presentation)?.plan?.photos?.some(photo => photo.id === asset.id)));
       // Once the game is over, everything in its gallery is for everyone who was in the room (owner, 20 Dec 2026), the room's chat photos included.
       roomAssert(during || (inGallery(asset) && (await client.gameSession.findUnique({ where: { id: sessionId }, select: { status: true } }))?.status === 'FINISHED'), 'FORBIDDEN');
       const path = assetPath(directory, sessionId, assetId);

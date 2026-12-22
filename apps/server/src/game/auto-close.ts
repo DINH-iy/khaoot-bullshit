@@ -6,7 +6,7 @@ import { readRoute } from './routes/routes.js';
 import { readForming, teamContext } from './teams/teams.js';
 import { ACCEPTANCE_GRACE_MS, remainingMs, SETTLE_MS, timerColumns } from './timing.js';
 import { readMinigameRun } from '../minigames/shared/rules.js';
-import { isStepMinigame } from '@party/contracts';
+import { answerIsIn, isStepMinigame } from '@party/contracts';
 
 /** How long after the last answer the round closes unless the room sets another delay, so everyone sees "all in" before the result. */
 export const ALL_IN_CLOSE_MS = 3000;
@@ -33,7 +33,8 @@ export async function closeSoonWhenAllIn(tx: Transaction, session: GameSession, 
     // A step game in a team round: each team finishes once (its result is written when it is done).
     : context && (context.answers === 'captain' || (entry.stage.kind === 'minigame' && isStepMinigame(entry.stage.game))) ? new Set(eligible.data.playerIds.map(id => context.teamOf.get(id)).filter(Boolean)).size
     : eligible.data.playerIds.length;
-  const answered = await tx.submission.count({ where: { stageRunId: stage.id, slotKey: 'answer' } });
+  // A map pin that is only dropped (not locked in) is not “in” yet (page 48).
+  const answered = (await tx.submission.findMany({ where: { stageRunId: stage.id, slotKey: 'answer' }, select: { value: true } })).filter(row => answerIsIn(row.value)).length;
   if (needed === 0 || answered < needed) return;
   // A deadline that closes the round ALL_IN_CLOSE_MS from now, after the usual grace for answers in flight.
   const dots = entry.stage.kind === 'minigame' && entry.stage.game === 'count-the-dots' ? readMinigameRun(stage.presentation)?.dots : undefined;

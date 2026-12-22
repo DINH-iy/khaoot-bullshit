@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_GEO_PLACES, PackDrawSchema } from '../../geo/packs.js';
 
 /**
  * Where in the world? (page 42): every player drops one pin on a map; the closer to the answer, the more points.
@@ -38,11 +39,45 @@ export type GeoAnswerKind = typeof GEO_ANSWER_KINDS[number];
  * The round's answer. `at`: the spot, or an area's label point (where the flag and the name go). `name`: what
  * the reveal calls it (“Queenstown, New Zealand”). An area keeps its outline.
  */
+// The answer's name in the game's other languages (a pack place has all four; each screen shows its own).
+const AnswerNames = z.partialRecord(z.enum(['en', 'nl', 'de', 'ro']), z.string().trim().min(1).max(120));
 export const GeoAnswerSchema = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('spot'), at: GeoPointSchema, name: z.string().trim().max(120).optional() }),
-  z.strictObject({ kind: z.enum(GEO_AREA_KINDS), at: GeoPointSchema, name: z.string().trim().min(1).max(120), outline: GeoOutlineSchema }),
+  z.strictObject({ kind: z.literal('spot'), at: GeoPointSchema, name: z.string().trim().max(120).optional(), names: AnswerNames.optional() }),
+  z.strictObject({ kind: z.enum(GEO_AREA_KINDS), at: GeoPointSchema, name: z.string().trim().min(1).max(120), names: AnswerNames.optional(), outline: GeoOutlineSchema }),
 ]);
+/** The answer's name in a language (its own name when it has none in that language). */
+export const geoAnswerName = (answer: GeoAnswer, language: string): string | undefined => answer.names?.[language as 'en'] ?? answer.name;
 export type GeoAnswer = z.infer<typeof GeoAnswerSchema>;
+
+/** What players see of the map while guessing (page 46, Configure minigame › Map; page 43, Map tab). */
+export const GEO_MAP_KINDS = ['full', 'coast', 'fog', 'blind'] as const;
+export type GeoMapKind = typeof GEO_MAP_KINDS[number];
+/** Fog of war: how far one tap clears, in km (real distance, the same at every zoom). */
+export const GEO_FOG_KM = { min: 100, max: 2000, standard: 700 } as const;
+/** Taps cost points: this much for every tap after the free ones (page 43: −20 after the third). */
+export const GEO_TAP_COST_MILLI = 20_000n; export const GEO_FREE_TAPS = 3;
+/** The fog lifting by itself is gone this long before the time is up. */
+export const GEO_FOG_GONE_BEFORE_MS = 5000;
+/**
+ * `see`: the full map (standard), only coastlines (no borders, no country names), fog of war (dark until a tap clears
+ * around it) or blind (only the grid; the equator and 0° brighter, and north). `fogKm`: one tap clears this far.
+ * `fogLifts`: the fog thins by itself from the edges in, gone 5 s before the end. `tapCost`: every tap after the third
+ * costs 20 points. `names`: false hides the place names. `canSwitch`: false takes away the globe / flat switch.
+ * `screen`: what the shared screen shows while guessing: the clue only (standard) or the same map.
+ */
+export const GeoMapSchema = z.strictObject({
+  see: z.enum(GEO_MAP_KINDS).optional(),
+  fogKm: z.number().int().min(GEO_FOG_KM.min).max(GEO_FOG_KM.max).optional(),
+  fogLifts: z.boolean().optional(), tapCost: z.boolean().optional(),
+  names: z.boolean().optional(), canSwitch: z.boolean().optional(),
+  screen: z.enum(['clue', 'map']).optional(),
+});
+export type GeoMap = z.infer<typeof GeoMapSchema>;
+/** Points a pin loses for its fog taps (only with fog of war and Taps cost points). */
+export function geoTapCostMilli(map: GeoMap | undefined, taps: number | undefined): bigint {
+  if (map?.see !== 'fog' || !map.tapCost || !taps) return 0n;
+  return BigInt(Math.max(0, Math.min(999, taps) - GEO_FREE_TAPS)) * GEO_TAP_COST_MILLI;
+}
 
 /**
  * A round's settings. `answer`: kept on the server until the reveal (unless `showArea`). `inside`: a pin inside the
@@ -56,8 +91,72 @@ export const GeoSettingsSchema = z.strictObject({
   view: z.enum(['globe', 'flat']).optional(),
   showArea: z.boolean().optional(),
   showCountry: z.boolean().optional(),
+  // Several places in one scene (page 46: 1 to 20), played one after another; `answer` is then the first one's.
+  places: z.array(z.lazy(() => GeoRoundSchema)).min(1).max(MAX_GEO_PLACES).optional(),
+  // A pack the places were drawn from; `live`: every room draws its own when the scene starts (`places` are examples).
+  draw: PackDrawSchema.optional(),
+  // The clue of a drawn place: its name on the screens (the place's own picture or text otherwise).
+  clue: z.enum(['name', 'photo', 'text']).optional(),
+  // The map's reveal (page 46, Reveal panel): everyone's pins, the lines to the answer, the fly-in to the closest three, its speed.
+  // Several places: the scene's points are a total, split evenly over the places (page 46, owner 22 Dec), not points for each place.
+  split: z.boolean().optional(),
+  // What players see of the map (GeoMapSchema).
+  map: GeoMapSchema.optional(),
+  // Players add their own photos in the lobby (owner, 22 Dec 2026); they are played after the scene's own places.
+  players: z.lazy(() => GeoPlayersPhotosSchema).optional(),
+  reveal: z.strictObject({ pins: z.boolean().optional(), lines: z.boolean().optional(), fly: z.boolean().optional(), speed: z.enum(['slow', 'normal', 'fast']).optional() }).optional(),
 });
 export type GeoSettings = z.infer<typeof GeoSettingsSchema>;
+
+/**
+ * One place of a scene. `answer`: where it is (kept on the server until its reveal). `picture`: its photo, shown as the
+ * clue (served by id, so neither its address nor its file name says where it is). `text`: a line of text as the clue.
+ * `from`: picked by hand, drawn from a pack (`packId`: the pack's place, so a room never gets it twice) or a photo's
+ * own location.
+ */
+export const GeoRoundSchema = z.strictObject({
+  answer: GeoAnswerSchema,
+  picture: z.strictObject({ id: z.uuid() }).optional(),
+  text: z.string().trim().min(1).max(200).optional(),
+  from: z.enum(['hand', 'pack', 'photo']).optional(),
+  packId: z.string().max(40).optional(),
+  // A pack place's country (our code), for the editor's list; never shown before the reveal.
+  country: z.string().regex(/^[A-Z0-9]{3}$/).optional(),
+  // A locked place stays when the others are drawn again.
+  kept: z.boolean().optional(),
+});
+export type GeoRound = z.infer<typeof GeoRoundSchema>;
+/**
+ * A place in the host's Places list (page 48, board 13; only the host gets it): its name and spot, and whether Swap
+ * (another place from the scene's pack) and Remove (a place to come is left out tonight) may be used on it.
+ */
+export const GeoPlaceViewSchema = z.strictObject({
+  index: z.number().int().min(0), name: z.string().max(120), names: z.partialRecord(z.enum(['en', 'nl', 'de', 'ro']), z.string().max(120)).optional(),
+  at: GeoPointSchema, kind: z.enum(GEO_ANSWER_KINDS), swap: z.boolean(), remove: z.boolean(),
+});
+export type GeoPlaceView = z.infer<typeof GeoPlaceViewSchema>;
+/**
+ * A photo a player added in the lobby (page 42: “Players can add photos from their phone before the game”). The file is
+ * kept with the room's files, cleaned of all metadata; its place (read from the photo, or the pin the player dropped)
+ * is the answer and stays on the server until the reveal.
+ */
+export const GEO_PHOTOS_PER_PLAYER = { min: 1, max: 5, standard: 3 } as const;
+export const MAX_ROOM_PHOTOS = 120;
+export const GeoRoomPhotoSchema = z.strictObject({
+  id: z.uuid(), playerId: z.uuid(), at: GeoPointSchema.nullable(), name: z.string().max(120).nullable(), country: z.string().max(3).nullable(), addedAt: z.string().datetime(),
+});
+export type GeoRoomPhoto = z.infer<typeof GeoRoomPhotoSchema>;
+/** What a phone sees of its own photos in the lobby (never the place): whether each has a place yet. */
+export const GeoOwnPhotoSchema = z.strictObject({ id: z.uuid(), located: z.boolean(), url: z.string().max(200) });
+export const GeoLobbyPhotosSchema = z.strictObject({ max: z.number().int().min(1).max(5), own: z.array(GeoOwnPhotoSchema).max(5), total: z.number().int().min(0).max(MAX_ROOM_PHOTOS) });
+/** The players' photos of a scene: how many each may add, and when the screens say whose photo it is. */
+export const GeoPlayersPhotosSchema = z.strictObject({ max: z.number().int().min(1).max(5).optional(), owner: z.enum(['after', 'now', 'never']).optional() });
+export type GeoPlayersPhotos = z.infer<typeof GeoPlayersPhotosSchema>;
+export type GeoLobbyPhotos = z.infer<typeof GeoLobbyPhotosSchema>;
+/** Joined while a place was played: with this much time left they still play it (page 48). */
+export const GEO_JOIN_PLAY_MS = 10_000;
+/** The places a scene plays, in order: its list, or its one answer (a game from before places). */
+export const geoRounds = (settings: GeoSettings): GeoRound[] => settings.places?.length ? settings.places : [{ answer: settings.answer }];
 export const GEO_DEFAULT_SETTINGS: GeoSettings = { answer: { kind: 'spot', at: { lat: -45.0312, lon: 168.6626 }, name: 'Queenstown, New Zealand' } };
 
 /** Quick choices for “Points halve every”, in km: the scale of the map the round plays on. */

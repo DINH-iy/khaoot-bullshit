@@ -249,6 +249,10 @@ export function RoomScreen() {
   const poolText = useTexts('hosted-pool'); const playText = useTexts('play');
   const [actionSlot, setActionSlot] = useState<HTMLElement | null>(null);
   const stage = state?.view.stage; const disabled = room.saving || Boolean(room.pending) || room.connection !== 'Connected' || revealHold.held;
+  // A map round sends a dropped pin by itself (page 48: it counts when time is up). That quiet send must not grey the phone,
+  // or Lock in would flicker after every drop; a later Lock in replaces it (use-room's quietPin).
+  const pinSending = room.pending?.type === 'submission.submit' && room.pending.value.kind === 'minigame' && room.pending.value.open === true;
+  const playDisabled = room.saving || (Boolean(room.pending) && !pinSending) || room.connection !== 'Connected' || revealHold.held;
   // Closing a spin returns a dedicated wheel scene to its idle view. On a
   // challenge the overlay must instead give way to the task underneath.
   const wheel = state?.view.wheel;
@@ -451,7 +455,7 @@ export function RoomScreen() {
   const lostConnection = room.shownConnection === 'Disconnected — reconnecting' || room.shownConnection === 'Connection unavailable';
   const me = state?.players.find(player => player.id === state.selfPlayerId);
   const poolAim = { store: room.poolAims, send: room.sendPoolAim };
-  const minigameLive = { go: room.go, progress: room.progress, sendTaps: room.sendTaps, strokes: room.liveStrokes, sendStroke: room.sendStroke };
+  const minigameLive = { go: room.go, progress: room.progress, sendTaps: room.sendTaps, strokes: room.liveStrokes, sendStroke: room.sendStroke, points: room.points, sendPoint: room.sendPoint, connected };
   const saved = stage?.kind === 'duel' ? translate('social', 'betPlaced') : t((stage?.kind === 'vote' || stage?.kind === 'route' ? (captainAnswers(stage?.teams ?? null) ? 'vote.savedTeam' : 'vote.saved') : captainAnswers(stage?.teams ?? null) ? 'answer.savedTeam' : 'answer.saved') as TextKey);
 
   // The one big button the host needs right now, plus the less frequent ones.
@@ -518,7 +522,8 @@ export function RoomScreen() {
   // The minigame frame: its own head on phones and the shared screen (boards MgPhone*, MgTv*).
   const mgPhone = role === 'player' && Boolean(mgMoment); const mgScreen = screenLike && Boolean(mgMoment);
   // The scene's own question stays in view while playing when it says more than the game's name (Draw the graph's question…).
-  const mgAsks = Boolean(mgMoment && ['play', 'done', 'result'].includes(mgMoment) && stage?.minigame && stage.prompt.trim().toLocaleLowerCase() !== gameName(stage.minigame.game).toLocaleLowerCase());
+  // Not for a map round: its clue card on the map already says it (pages 42 and 49: the map fills the space under the bar).
+  const mgAsks = Boolean(mgMoment && ['play', 'done', 'result'].includes(mgMoment) && stage?.minigame && stage.minigame.game !== 'where-in-the-world' && stage.prompt.trim().toLocaleLowerCase() !== gameName(stage.minigame.game).toLocaleLowerCase());
   const explainPhone = role === 'player' && explainBoard; const explainScreen = screenLike && explainBoard;
   // A step before or after the scene on a phone (board ST_parts): the round's quiet head, the step's own layout.
   const stepPhone = role === 'player' && Boolean(stepCard);
@@ -780,7 +785,7 @@ export function RoomScreen() {
       {host && !hostLayout && stage.kind === 'challenge' && stage.status === 'CLOSED' && !stage.revealed && running && <JudgePanel state={state} stage={stage} disabled={disabled} send={command} />}
       {stage.countdownUntil && role !== 'player' && <Countdown startsAt={stage.countdownUntil} offset={room.clockOffset}>{null}</Countdown>}
       {stage.kind === 'minigame' && !stage.revealed && (!mgMoment || mgMoment === 'play' || mgMoment === 'done') && <div ref={miniRef}><MinigameStage framed={Boolean(mgMoment)} state={state} stage={stage} offset={room.clockOffset}
-        disabled={disabled || (timeUp && (stage.minigame?.game === 'cut-the-line' || stage.minigame?.game === 'match-the-angle' || stage.minigame?.game === 'where-in-the-world'
+        disabled={playDisabled || (timeUp && (stage.minigame?.game === 'cut-the-line' || stage.minigame?.game === 'match-the-angle' || stage.minigame?.game === 'where-in-the-world'
           || stage.minigame?.game === 'count-the-dots' || stage.minigame?.game === 'draw-the-graph' || isSharedPrediction(stage.minigame?.game ?? '')))}
         canPlay={role === 'player' && !answerBlock && stage.status === 'ACTIVE' && running}
         onResult={result => command('submission.submit', { stageRunId: stage.id, value: { kind: 'minigame', ...result } })}

@@ -1,7 +1,11 @@
-import { type RoomSnapshot } from '@party/contracts';
+import { type MinigameSettings, type RoomSnapshot } from '@party/contracts';
+import { GameMap, WORLD_ZOOM } from '../../maps/game-map.js';
+import { useRemaining } from '../../room/stage-timer.js';
+import { fogLift, geoMapView } from './map-view.js';
 import { useTexts } from '../../i18n/texts.js';
 import { Avatar } from '../../players/avatar.js';
-import { clueLine } from './people.js';
+import { clueLine, geoPlaceLine, geoQuestion } from './people.js';
+import { useLanguage } from '../../i18n/language.js';
 import './geo.css';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -10,17 +14,29 @@ type Stage = NonNullable<RoomSnapshot['view']['stage']>;
  * The shared screen while guessing (board GEO “Shared screen · 1 the clue”): the clue (its picture big), and who has
  * locked in, as a count, a bar and faces. Never the pins: nobody copies.
  */
-export function GeoScreenGuessing({ state, stage }: { state: RoomSnapshot; stage: Stage; offset: number }) {
-  const g = useTexts('where-in-the-world');
+export function GeoScreenGuessing({ state, stage, offset }: { state: RoomSnapshot; stage: Stage; offset: number }) {
+  const g = useTexts('where-in-the-world'); const language = useLanguage();
   const picture = stage.media?.kind === 'image' ? stage.media : null;
   const answered = new Set(stage.answeredIds ?? []);
   const count = stage.answeredIds ? answered.size : stage.submittedCount; const total = stage.eligibleCount || state.players.length;
   const faces = [...state.players].sort((a, b) => Number(answered.has(b.id)) - Number(answered.has(a.id))).slice(0, 12);
   const line = clueLine(stage);
-  return <div className={`geo-screen-clue${picture ? ' has-picture' : ''}`}>
-    {picture && <img className="geo-screen-picture" src={picture.url} alt={picture.alt ?? ''} />}
+  // “Shared screen while guessing: the same map” (page 43): the map as the phones see it, without anyone's pins; the
+  // fog has no clears (those are each phone's own) but lifts by itself when it does there.
+  const settings = stage.minigame?.settings as Partial<MinigameSettings<'where-in-the-world'>> | undefined;
+  const look = geoMapView(settings?.map);
+  const remaining = useRemaining(stage, offset);
+  const withMap = look.screen === 'map';
+  return <div className={`geo-screen-clue${picture || withMap ? ' has-picture' : ''}${withMap ? ' has-map' : ''}`}>
+    {withMap ? <div className="geo-screen-map">
+      <GameMap view={settings?.view ?? 'globe'} label={g('mapLabel')} interactive={false} see={look.see} names={look.names}
+        fog={look.see === 'fog' ? { clears: [], km: look.fogKm, lift: look.fogLifts ? fogLift(stage.minigame?.startsAt, stage.deadlineAt, remaining) : 0 } : null}
+        initial={{ center: { lat: 22, lon: 10 }, zoom: WORLD_ZOOM.screen }} />
+    </div> : picture && <img className="geo-screen-picture" src={picture.url} alt={picture.alt ?? ''} />}
     <div className="geo-screen-side">
-      <p className="geo-screen-title">{stage.prompt}</p>
+      {withMap && picture && <img className="geo-screen-thumb" src={picture.url} alt={picture.alt ?? ''} />}
+      {geoPlaceLine(stage) && <p className="geo-screen-place">{geoPlaceLine(stage)}</p>}
+      <p className="geo-screen-title">{geoQuestion(stage, language, state)}</p>
       <p className="geo-screen-how">{line && line !== g('cluePicture') ? `${line}. ` : ''}{g('screenHow')}</p>
       <div className="geo-screen-locked" role="status">
         <p className="geo-screen-locked-line"><strong>{g('lockedCount', { count, total })}</strong><span>{g('pinsHidden')}</span></p>

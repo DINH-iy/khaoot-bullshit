@@ -1,0 +1,36 @@
+/* Players' photos in the lobby (page 42): a card on the phone in the game's own look. */
+.lobby-photos { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: min(18px, var(--r-radius, 18px)); background: var(--r-surface); color: var(--r-text); }
+.lobby-photos-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.room .lobby-photos-head h3 { margin: 0; font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; }
+.lobby-photos-head span { color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; font-variant-numeric: tabular-nums; }
+.room .lobby-photos-text { margin: 0; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); line-height: 1.4; }
+.lobby-photos-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.lobby-photos-list li { display: flex; align-items: center; gap: 10px; margin: 0; }
+.lobby-photos-list img { flex: none; width: 52px; height: 52px; border-radius: 10px; object-fit: cover; background: var(--r-line); }
+.lobby-photos-state { flex: 1; min-width: 0; font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; color: var(--r-ok); }
+.lobby-photos-state[data-tone='warn'] { color: #b45309; }
+.room .lobby-photos-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--r-accent); color: var(--r-accent-ink); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
+.room .lobby-photos-remove { display: grid; place-items: center; width: 36px; min-height: 36px; padding: 0; border: 1.5px solid var(--r-bad); border-radius: 10px; background: transparent; color: var(--r-bad); }
+.room .lobby-photos-add { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 0; border-radius: min(14px, var(--r-radius, 14px)); background: var(--r-accent); color: var(--r-accent-ink); font-weight: 700; }
+.room .lobby-photos-note { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); }
+
+.lobby-pin { width: min(100vw - 24px, 380px); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 18px; background: var(--r-surface, #fff); color: var(--r-text, #17171b); overflow: auto; }
+.lobby-pin::backdrop { background: rgb(0 0 0 / .45); }
+.lobby-pin header { display: flex; align-items: center; gap: 12px; padding: 14px; }
+.lobby-pin header img { flex: none; width: 56px; height: 42px; border-radius: 8px; object-fit: cover; }
+.lobby-pin h2 { margin: 0; font-size: 16px; }
+.lobby-pin small { color: var(--r-muted, #6b6b76); font-size: 12px; }
+.lobby-pin-search { position: relative; padding: 0 14px 10px; }
+.lobby-pin-search label { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border: 1.5px solid var(--r-line, #d8d8e0); border-radius: 12px; }
+.lobby-pin-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; }
+.lobby-pin-search ul { position: absolute; z-index: 2; left: 14px; right: 14px; margin: 4px 0 0; padding: 4px; list-style: none; border-radius: 12px; background: var(--r-surface, #fff); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+.lobby-pin-search li button { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: inherit; text-align: left; }
+.lobby-pin-search li span { color: var(--r-muted, #6b6b76); font-size: 12px; }
+.lobby-pin-map { position: relative; height: 240px; overflow: hidden; background: #dfeaf5; }
+.lobby-pin .places-pin-mark { position: absolute; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -100%); color: var(--r-accent, #6d4aff); pointer-events: none; }
+.lobby-pin .places-pin-mark b { margin-top: 2px; padding: 4px 9px; border-radius: 9px; background: #17171b; color: #fff; font-size: 12px; white-space: nowrap; transform: translateY(100%); }
+.lobby-pin footer { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 14px; }
+.lobby-pin footer button { min-height: 44px; padding: 0 16px; border-radius: 12px; font-weight: 600; }
+.lobby-pin-cancel { border: 1.5px solid var(--r-line, #d8d8e0); background: transparent; color: inherit; }
+.lobby-pin-use { border: 0; background: var(--r-accent, #6d4aff); color: var(--r-accent-ink, #fff); }
+.lobby-pin-use:disabled { opacity: .5; }

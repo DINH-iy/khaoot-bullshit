@@ -14,7 +14,10 @@ export const MinigameScoringSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('scale'), distance: z.number().int().min(1).max(60_000), pointsMilli: PointsMilli }).strict(),
   // Halving: `pointsMilli` for spot on, half of it every `distance` further off (full × 0.5^(off / distance)), in whole
   // points. Far results still get a little, so there is always an order; the same distance gets the same points.
-  z.object({ kind: z.literal('halve'), distance: z.number().int().min(1).max(60_000), pointsMilli: PointsMilli }).strict(),
+  // `full`: up to this distance a result still gets all the points (page 46, “Close enough: full points”). `quickMilli`:
+  // up to this many extra points for answering fast, shrinking evenly to none at the end of the time (“Faster scores more”).
+  z.object({ kind: z.literal('halve'), distance: z.number().int().min(1).max(60_000), pointsMilli: PointsMilli,
+    full: z.number().int().min(1).max(60_000).optional(), quickMilli: PointsMilli.optional() }).strict(),
 ]);
 export type MinigameScoring = z.infer<typeof MinigameScoringSchema>;
 

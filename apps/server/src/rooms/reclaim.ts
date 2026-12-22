@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BeforeAnswerSchema, MAX_BEFORE_ANSWERS, ROOM_SCENE_MIXES_MAX, type BeforeAnswer, type RoomSceneMix } from '@party/contracts';
+import { BeforeAnswerSchema, GeoRoomPhotoSchema, MAX_BEFORE_ANSWERS, MAX_ROOM_PHOTOS, ROOM_SCENE_MIXES_MAX, type BeforeAnswer, type RoomSceneMix } from '@party/contracts';
 import { SceneMixesSchema, sceneMixKey, sceneMusicMedia } from '../game/scene-mixes.js';
 import { AWARD_SECONDS, AwardSecondsSchema, AwardStepSchema, AutoRevealSecondsSchema, GAME_LOCKED_SETTINGS, IdleCloseMinutesSchema, GameIdSchema, MAX_OPEN_INVITES, OPEN_INVITES_DEFAULT, ReclaimSeatSchema, REACTIONS, MUSIC_VOLUME_DEFAULT, RoomMusicMixSchema, RoomMusicTransportSchema, RevealSoundSchema, EventCueSettingsSchema, GET_READY_MAX } from '@party/contracts';
 import type { Config } from '../config.js';
@@ -88,6 +88,10 @@ export const RoomStateSchema = z.object({
   beforeAnswersFile: z.string().max(120).nullable().default(null),
   expected: z.array(GameIdSchema).max(100).default([]),
   nameRequests: z.array(z.object({ id: GameIdSchema, personId: GameIdSchema, status: z.enum(['PENDING', 'APPROVED', 'DENIED', 'USED']), requestedAt: z.string().datetime() }).strict()).max(50).default([]),
+  // Map rounds drawn live: the pack places this room has had (places.ts), so none comes twice.
+  geoUsed: z.array(z.string().max(40)).max(2000).optional(),
+  // Map rounds: the photos players added in the lobby, with their places (never sent to phones before the reveal).
+  geoPhotos: z.array(GeoRoomPhotoSchema).max(MAX_ROOM_PHOTOS).optional(),
 }).strict();
 export type RoomState = z.infer<typeof RoomStateSchema>;
 export const readRoomState = (value: unknown): RoomState => { const parsed = RoomStateSchema.safeParse(value); return parsed.success ? parsed.data : RoomStateSchema.parse({}); };

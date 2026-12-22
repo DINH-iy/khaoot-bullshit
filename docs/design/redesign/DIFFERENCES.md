@@ -737,16 +737,20 @@ Compared with `scripts/design/check/tryout.mjs` (a tryout on the check copy as i
 
 ## 42 Where in the world? (5.7)
 
-Compared on the check copy's minigame tryout (two phones, iPhone 16) and in the editor, against GG_board and GEO_board.
+Compared on the check copy's minigame tryout (two phones, iPhone 16) and in the editor, against GG_board and GEO_board; rebuilt on the 5.8 map and compared again in a hosted room with nine phones and a TV (22 December: phone live, dropped, result; the three reveal steps on the globe and the flat map; a country answer). The pins on our pictures are wherever the test phones tapped, so they are not the board's.
 
 | Where | The board | The app | Why |
 |---|---|---|---|
 | Phone, clue bar | The clock (0:21) in the clue bar | The game kit's phone head keeps the time; the clue bar has the clue only | Every minigame shows its time in the kit's head (page 22); two clocks would disagree for a moment. |
 | Phone, result | *Try again* under the result card | No button | In a room a round is played once; trying again belongs to the editor's *Try alone*. |
 | Shared screen, step 1 | The globe turns from over the pins to the answer during step 1 | Step 1 turns slowly past the pins and holds there; the turn to the answer starts step 2 (4.2–5.1 s, as the flag lands) | Held at step 1, the prototype's globe faced the answer and hid every pin far from it. |
-| Shared screen, steps | The step buttons on the TV picture | Buttons on the host's screen; the TV shows the same pills as a status (not pressable) | Nobody presses a TV; the room's step drives every screen. |
+| Shared screen, steps | The step buttons on the TV picture | Buttons in the host's preview of the screen (the only part of that preview the host can press, like the graph's Replay); the TV shows the same pills as a status | Nobody presses a TV; the room's step drives every screen. |
 | Shared screen, tags | *Queenstown* | The answer's full name (*Queenstown, New Zealand*) | A game saves one name for the answer. |
 | Shared screen, step 3 | The camera frames the answer and the closest three | It frames the answer's 1,000 km ring and those of the closest three within 4,000 km | Pins across the globe cannot share one view with the answer. |
+| Phone in a hosted room | The clue bar at the top, the map under it, the button at the bottom | The kit's head (game name, time, progress) above the clue bar and the room's dock under the button | map-rounds.md: a hosted phone keeps the room's head and dock; the map fills the space between. |
+| Shared screen, head chip | *Round 4 · Where in the world?* | The room's own chip (*Minigame · Where in the world?* outside a round) and *Results* | The chip comes from the room, as on every minigame screen. |
+| Phone, result with a far pin | — (the board's pin is 647 km off) | A pin and answer more than 7,000 km apart: the map looks at the middle of the flight path, whole world in view | No box holds both ends on a globe. |
+| Flat map, step 3 | The camera zoomed in so far that the 1,000 km ring runs off the bottom | The ring fits on the screen | The same fly-in rule as on the globe; the prototype's flat camera was set by hand. |
 | Editor, answer card | *City · Netherlands · 219 km²* | The kind only (*City*), or the spot's coordinates | A game saves the outline and name, not the country or area. |
 | Editor, map | The light map as a globe | A flat light map | Easier to place a flag precisely; players still see the globe or flat map the author picks. |
 
@@ -765,3 +769,51 @@ Compared on the check copy: Look › Map (47/01) with design:compare; the fiftee
 | Phone, slow map | The notice while zoomed out | The notice once the map tries to show detail (zoom 5 and closer) | Zoomed out, our own map is complete; the outside map is only asked for up close. |
 | No WebGL | — | A flat simple map (our shapes as SVG), without a globe | Phones without WebGL still play; a globe needs WebGL. |
 | Globe sea | A gradient drawn with the globe | A gradient in a circle behind the transparent globe | MapLibre draws one sea colour; the circle follows the globe as it moves. |
+
+## 5.9 Several places in one scene (pages 43, 44 and 46)
+
+Compared on the check copy with design:compare: the Rules tab (46/02), the Places window (46/05), Points (46/09), and the host's Next place card in a live room.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Places window, From a pack | Pack, Level and Area only | Also *Draw the places: Now / Live in the room* under them | Page 43's live draw needs a place to choose it; the board does not show one. |
+| Places window, pack | — | *Places from GeoNames (CC BY 4.0)* or *Wikidata (CC0)* under the picks | GeoNames asks for credit. |
+| Everywhere | Green *New* chips | No chips | Notes for the owner on the board, not part of the screen. |
+| Points | The cards *Points for each place* and *A total, split over the places* | Those two as a choice (shown with several places; the total is split evenly, owner 22 Dec), and the cards *By distance*, *Close enough*, *Sliding scale* | How a place scores and how the points spread over the places are two separate choices. |
+| Points, steppers | *1,000* | *1000* | The app's number fields show plain numbers. |
+| Host, Next place card | A *Start round N* button in the card | No button in the card | The host's primary button starts the next place, as for every step. |
+| Rules, clue tiles | Street view, Fog of war, Players can walk, *Then guess a number* | Not shown | They come with 5.10, 5.12 and 5.13. |
+| Phone editor, Places (43/09) | Only the list and *Change* | *Change* opens the pack, level, area, *Draw the places*, the search and the credit above the list (*Done* closes them); hand-picked rows have the red bin in place of the dice | The board does not show what *Change* opens; the phone has no room for the window's map, so places are added by search. |
+| Phone editor, Places, back | — | The back arrow keeps the changes | Every page of the phone editor saves as it goes; there is no Cancel on a phone page. |
+
+## 5.10 What players see (pages 43, 44 and 46)
+
+Compared on the check copy with design:compare: Configure minigame › Map (46/07), the Rules' Fog of war (46/02), the phone with coastlines, fog and blind (44/27–29) and the fog lifting on the reveal (44/30). The boards' maps are zoomed in on Europe or New Zealand; the room's phone and screen start on the whole globe, so the maps differ in what they show, not in how.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Phone, full map (44/26) | A *Full map* chip top right | No chip | Every full-map round played so far keeps its look; the chip only says something when the map is different. |
+| Phone, the map's chip | Top right, beside the hint | Under the globe / flat switch (coastlines), or first in the row beside it with the hint under it (fog, blind) | The phone keeps its globe / flat switch and zoom buttons, which the boards leave out; the long fog and blind hints get a row of their own. |
+| Phone, blind | North bottom right | North left of the zoom buttons | The zoom buttons stay. |
+| Phone, coastlines and blind | — | The country under the pin is not shown | It would give away what these maps leave out. |
+| Configure › Map | Kinds, One tap clears, Starts as, switch, Country names | Also *The fog lifts by itself*, *Taps cost points* (with fog) and *Shared screen while guessing* | Page 43's options, kept by the owner on 22 Dec; page 46 does not draw them. |
+| Configure › Map, Country names | A switch | Off and greyed out with coastlines only or blind (*Never on this map*) | Names would give the country away. |
+| Configure › Map, preview | The phone mid-round with fog | The editor's practice phone (*Start practice*) | The preview is the editor's own, as on the other tabs. |
+| Shared screen while guessing, *The same map* | — (not drawn) | The map where the clue's picture goes, the picture small beside the question | No board; it follows the clue screen's layout. |
+| Reveal with fog (44/30) | *Fog of war* chip top right, a caption at the bottom, the answer as a star, the camera close on the answer | The room's chip, the explanation in the head only, the answer's flag, the whole globe turned to the answer | The reveal's own chip, flag and globe (5.7); the head already says how the fog lifts. |
+
+## 5.11 When it goes differently (page 48)
+
+Compared on the check copy with design:compare: the host during a place (48/13) and the reveal with players without a pin (48/04). Joining halfway, the team pins, a big group's phone result and no connection were not shot: the check copy cannot join a phone halfway, make teams for this scene or cut a phone's connection; they were checked by tests and their values.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Host, Places (48/13) | Swap and Skip for the place being played, swap and bin for each place to come | The same; *Swap* only on places from a pack (or drawn live), the bin only on places to come, and a line that Skip gives nobody points | A place picked by hand or from a photo has no pack to draw another from. |
+| Host, Places, drawn live | — | This place and the one drawn ahead, and that the rest is drawn live | A live draw knows only the next place. |
+| Reveal (48/04, 06) | The chip *Place 5 of 8* or *32 players* above the list | The same, a little lower in the head | The room's reveal head sits lower than the board's (5.7). |
+| Reveal, captions (48/04, 06, 09) | A caption at the bottom (*No pin: 0 points…*) | No caption | The captions explain the boards; the list says *no pin* on each row. |
+| Reveal, big groups (48/06) | Place names on the circles (*Porto 274 km*) | Circles with their number only | No place name is looked up for a group of pins; the closest group opens as before. |
+| Phone, teams (48/08) | Teammates' pins with names, *Hold the map to point at a spot*, a ring | The same; teammates' pins are 80 % of your own size | Your own pin stays the one you drag. |
+| Phone, no connection (48/12) | *Locked in on this phone* and the sheet | The same, with the time left when Lock in was pressed | — |
+| Editor, Players' photos (43/06) | *Say whose photo it is*, *The answer is* and *Players can add photos from their phone* in the right column | The same choices in the Places window's *Players' photos* tab, with *Photos per player* under the switch | The Places window of page 46 replaced the board's editor look; *Say whose photo it is* and the number only matter with the switch on, so they show under it. |
+| Players' photos, the phone in the lobby | No board | A *Your photos* card under the player's own look, with a drop-a-pin sheet | Page 42 only says phones add photos; the owner chose the lobby (22 Dec). |

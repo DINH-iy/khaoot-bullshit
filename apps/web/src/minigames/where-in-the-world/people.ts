@@ -31,3 +31,18 @@ export function clueLine(stage: Stage): string | null {
   if (kind === 'country') return translate('where-in-the-world', 'insideCountry');
   return stage.media?.kind === 'image' ? translate('where-in-the-world', 'cluePicture') : null;
 }
+
+/** The question while guessing: “Where is Kyoto, Japan?” when the place's name is the clue (in the viewer's language). */
+export function geoQuestion(stage: Stage, language: string, state?: RoomSnapshot): string {
+  // A player's own photo (page 42): its owner is told; the others hear whose it is when the scene says so.
+  if (stage.minigame?.geoOwn) return translate('where-in-the-world', 'photoYours');
+  if (stage.minigame?.geoBy && state) return translate('where-in-the-world', 'photoWhere', { name: playerPin(state, stage.minigame.geoBy).name });
+  const clue = stage.minigame?.geoClue;
+  if (!clue) return stage.prompt ?? '';
+  return translate('where-in-the-world', 'whereIs', { name: clue.names?.[language as 'en'] ?? clue.name });
+}
+/** “Place 2 of 8” when a scene plays several places. */
+export const geoPlaceLine = (stage: Stage): string | null => {
+  const place = stage.minigame?.geoPlace;
+  return place && place.count > 1 ? translate('where-in-the-world', 'placeNofM', { n: place.index + 1, count: place.count }) : null;
+};

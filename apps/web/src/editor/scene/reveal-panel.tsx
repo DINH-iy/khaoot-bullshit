@@ -4,6 +4,7 @@ import { useTexts } from '../../i18n/texts.js';
 import type { Stage } from '../model.js';
 import { SceneScreenFields } from './fields/screen-fields.js';
 import { hasResultCards } from './moment-preview.js';
+import { GeoRevealFields } from '../../minigames/where-in-the-world/editor-reveal.js';
 
 type Edit = (change: (current: Stage) => Stage, field?: string) => void;
 
@@ -35,8 +36,9 @@ export function RevealPanel({ stage, sceneName, edit, readOnly, phone = false, a
   const t = useTexts('scene-steps');
   return <div className="step-panel reveal-panel">
     <div className="inspector-head props-head"><h2 id="scene-props-heading" className="panel-chip"><Icon name="eye" size={13} />{t('revealChip')}</h2></div>
-    <div className="props-names"><p className="props-name">{t('reveal')} · {sceneName}</p><p className="props-where">{t('revealAbout')}</p></div>
+    <div className="props-names"><p className="props-name">{t('reveal')} · {sceneName}</p><p className="props-where">{stage['game'] === 'where-in-the-world' ? t('revealAboutMap') : t('revealAbout')}</p></div>
     <div className="step-panel-fields">
+      {stage['game'] === 'where-in-the-world' && <GeoRevealFields stage={stage} edit={edit} readOnly={readOnly} />}
       {hasResultCards(stage) && <><ResultCardsField stage={stage} edit={edit} label={t('resultsShow')} readOnly={readOnly} />
         <p className="hint">{t('resultsShowHint')}</p></>}
       {!readOnly && !phone && <div className="step-custom-add"><p className="field-title">{t('ownBoxes')}</p>

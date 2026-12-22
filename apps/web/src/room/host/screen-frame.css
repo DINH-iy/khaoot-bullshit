@@ -5,8 +5,8 @@
 .hr-screen-scaler { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .hr-screen-scaler > .room { position: relative; inset: auto; width: 100%; height: 100%; min-height: 0; overflow: hidden; pointer-events: none; }
 .hr-screen-scaler > .room :is(button, a, input) { pointer-events: none; }
-/* …except the host's own controls drawn on the screen (the graph's Replay, Pause, Show all): only the host sees them. */
-.hr-screen-scaler > .room .graph-replay-controls button { pointer-events: auto; }
+/* …except the host's own controls drawn on the screen (the graph's Replay, Pause, Show all; the map reveal's three steps and Replay): only the host has them as buttons. */
+.hr-screen-scaler > .room :is(.graph-replay-controls, .geo-steps) button { pointer-events: auto; }
 .hr-screen.is-big { position: fixed; inset: 0; z-index: 60; aspect-ratio: auto; border-radius: 0; background: #000; box-shadow: none; }
 .hr-screen .hr-screen-size { position: absolute; right: 8px; bottom: 8px; z-index: 2; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: rgb(0 0 0 / .45); color: #fff; opacity: 0; transition: opacity 150ms ease-out; }
 .hr-screen:hover .hr-screen-size, .hr-screen .hr-screen-size:focus-visible, .hr-screen.is-big .hr-screen-size { opacity: 1; }

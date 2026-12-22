@@ -1,6 +1,6 @@
 import type { Server, Socket } from 'socket.io';
 import { z } from 'zod';
-import { GameIdSchema, StrokeSchema, type MinigameSettings } from '@party/contracts';
+import { GameIdSchema, GeoPointSchema, StrokeSchema, type MinigameSettings } from '@party/contracts';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { minigameRules, parseDefinition } from '../game/definition.js';
 import { locateRunStage } from '../game/graph.js';
@@ -15,7 +15,10 @@ import type { Principal } from './gateway.js';
 const TapsSchema = z.object({ stageRunId: GameIdSchema, count: z.number().int().min(0).max(600_000) }).strict();
 // A stroke being drawn in Pass the pencil, sent while it grows. `count`: how many strokes the drawer has now (undo makes it smaller).
 const LiveStrokeSchema = z.object({ stageRunId: GameIdSchema, turn: z.number().int().min(0).max(63), strokeId: z.number().int().min(0).max(599), stroke: StrokeSchema.nullable(), count: z.number().int().min(0).max(600) }).strict();
-interface Running { stageRunId: string; game: string; seconds: number; startsAt: string; goAt: string | null; players: Set<string>; relay: { plan: ReturnType<typeof relayPlan>; teamOf: Map<string, string> } | null }
+// Where in the world? in teams: a spot a player points at, held on the map (page 48, board 08).
+const PointSchema = z.object({ stageRunId: GameIdSchema, at: GeoPointSchema }).strict();
+interface Running { stageRunId: string; game: string; seconds: number; startsAt: string; goAt: string | null; players: Set<string>; relay: { plan: ReturnType<typeof relayPlan>; teamOf: Map<string, string> } | null;
+  team: { teamOf: Map<string, string>; members: Map<string, string[]> } | null }
 
 /**
  * Live minigame traffic next to the durable commands: round-trip pings to
@@ -34,9 +37,10 @@ export function registerMinigameEvents(io: Server, client: PrismaClient, live: L
       const entry = locateRunStage(parseDefinition(stage.session.gameVersion.definition), stage);
       if (entry?.stage.kind === 'minigame') {
         const rules = minigameRules(entry.stage); const eligible = EligibilitySchema.safeParse(stage.eligibility);
-        const context = rules.game === 'relay-drawing' ? await teamContext(client as unknown as Transaction, stage) : null;
+        const context = rules.game === 'relay-drawing' || rules.game === 'where-in-the-world' ? await teamContext(client as unknown as Transaction, stage) : null;
         result = { stageRunId: stage.id, game: rules.game, seconds: rules.game === 'tap-race' ? (rules.settings as { seconds: number }).seconds : 0, startsAt: run.startsAt, goAt: run.goAt, players: new Set(eligible.success ? eligible.data.playerIds : []),
-          relay: context ? { plan: relayPlan(context, rules.settings as MinigameSettings<'relay-drawing'>, run), teamOf: context.teamOf } : null };
+          relay: context && rules.game === 'relay-drawing' ? { plan: relayPlan(context, rules.settings as MinigameSettings<'relay-drawing'>, run), teamOf: context.teamOf } : null,
+          team: context && rules.game === 'where-in-the-world' && context.answers === 'everyone' ? { teamOf: context.teamOf, members: context.members } : null };
       }
     }
     cache.set(sessionId, { at: Date.now(), running: result }); if (cache.size > 1024) cache.delete(cache.keys().next().value!);
@@ -98,6 +102,17 @@ export function registerMinigameEvents(io: Server, client: PrismaClient, live: L
           const teamId = relay.teamOf.get(playerId); const window = relay.plan.turnWindow(parsed.data.turn);
           if (!teamId || parsed.data.turn >= relay.plan.turns || relay.plan.drawerOf(teamId, parsed.data.turn) !== playerId || at < window.from - 2000 || at > window.until + TURN_GRACE_MS) return;
           socket.to(`session:${sessionId}`).emit('drawing.live', { ...parsed.data, teamId, playerId });
+        }).catch(() => undefined);
+      });
+      // Pointing at a spot: passed on only to the player's own teammates, at most one a second. Never stored.
+      let lastPoint = 0;
+      socket.on('geo.point', (input: unknown) => {
+        const at = Date.now(); if (at - lastPoint < 1000) return;
+        const parsed = PointSchema.safeParse(input); if (!parsed.success) return; lastPoint = at;
+        void running(sessionId).then(current => {
+          const team = current?.team; if (!team || current.stageRunId !== parsed.data.stageRunId || !current.players.has(playerId)) return;
+          const teamId = team.teamOf.get(playerId); if (!teamId) return;
+          for (const mate of team.members.get(teamId) ?? []) if (mate !== playerId) io.to(`player:${sessionId}:${mate}`).volatile.emit('geo.point', { ...parsed.data, playerId });
         }).catch(() => undefined);
       });
       let lastTap = 0;

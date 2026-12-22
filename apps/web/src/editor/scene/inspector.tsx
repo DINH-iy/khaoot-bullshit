@@ -311,7 +311,8 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
     {tab === 'chips' && <ChipsFields stage={stage} edit={edit} readOnly={readOnly} />}
     {tab === 'team' && <TeamAnswerFields definition={definition} node={node} index={index} onChange={onChange} />}
     {tab === 'points' && hasPoints && <>
-      <p className="panel-summary">{pointsSummary(stage)}</p>
+      {/* Where in the world? says its own line (its points are by distance, board 09). */}
+      {stage['game'] !== 'where-in-the-world' && <p className="panel-summary">{pointsSummary(stage)}</p>}
       {stage.kind === 'collect' && input?.kind === 'choice' && <>
         <Segmented label={t('scoring')} stacked value={scoring?.kind === 'correct-choice' ? 'correct' : 'none'} choices={[{ value: 'correct', label: t('correctGives') }, { value: 'none', label: t('noPoints'), hint: t('opinion') }]}
           onChange={value => edit(current => ({ ...current, scoring: value === 'correct' ? { kind: 'correct-choice', correctChoiceKey: input.options![0]!.key, awardMilli: '10000' } : { kind: 'none' } }))} />

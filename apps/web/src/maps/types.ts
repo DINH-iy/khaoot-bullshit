@@ -1,10 +1,16 @@
-import type { ReactNode } from 'react';
-import type { GameLanguage, GeoOutline, GeoPoint } from '@party/contracts';
+import type { CSSProperties, ReactNode } from 'react';
+import type { GameLanguage, GeoMapKind, GeoOutline, GeoPoint } from '@party/contracts';
 import type { MapColours } from '../presentation/map-colours.js';
 import type { MapShapes } from './countries.js';
 
 /** A player's pin: a teardrop in their colour with their initial. */
-export interface MapPin { id: string; at: GeoPoint; color: string; label: string; /** 0–1 while it drops in. */ drop?: number; own?: boolean }
+export interface MapPin { id: string; at: GeoPoint; color: string; label: string; /** 0–1 while it drops in. */ drop?: number; own?: boolean;
+  /** Its size against the map's pin size (a team's best pin big, the rest of the team small; page 48, board 09). */
+  scale?: number;
+  /** A name under the pin (teammates' pins, board 08). */
+  name?: string;
+  /** Not a pin but a ring on the spot: a teammate pointing there (board 08). */
+  ring?: boolean }
 /** A flight path from a pin to the answer, growing (`progress` 0–1). */
 export interface MapPath { id: string; from: GeoPoint; to: GeoPoint; color: string; progress: number; opacity: number }
 /** A name tag beside a pin or the answer: “Eva · 358 km +848”. */
@@ -26,7 +32,20 @@ export interface MapApi {
   size: () => { width: number; height: number };
   /** Called whenever the zoom changes; returns the way to stop. */
   onZoom: (listener: (zoom: number) => void) => () => void;
+  /** Where a point is on the map's box, in CSS pixels; `visible` false on the far side of the globe. */
+  project: (at: GeoPoint) => { x: number; y: number; visible: boolean };
+  /** Called whenever the camera moves (or the map resizes); returns the way to stop. */
+  onMove: (listener: () => void) => () => void;
+  /** The spot under a point on the map's box (CSS pixels), or null off the globe. */
+  unproject: (x: number, y: number) => GeoPoint | null;
 }
+
+/**
+ * Fog of war over the map (page 44, boards 28 and 30): the style's fog colour everywhere except around `clears` (each
+ * `km` across in real distance, so the same at every zoom). `lift` 0–1: the fog thinning from the edges in (gone at 1).
+ * `from`: the reveal's clearing from the answer outward, `km` growing.
+ */
+export interface MapFog { clears: GeoPoint[]; km: number; lift?: number; from?: { at: GeoPoint; km: number } | null }
 
 /**
  * How far the detail (OpenStreetMap) has come: `idle` until the map is close enough to want it, `loading`, `shown`,
@@ -37,6 +56,12 @@ export type MapDetail = 'idle' | 'loading' | 'shown' | 'slow' | 'none';
 
 export interface MapProps {
   view: 'globe' | 'flat';
+  /** What players see (page 44, boards 26–29): the full map (standard), coastlines (no borders or names), fog (with
+   *  `fog`) or blind (only the grid, the equator and 0° brighter). The reveal always shows the full map. */
+  see?: GeoMapKind;
+  /** false: no place names on the map (coastlines and blind never have them). */
+  names?: boolean;
+  fog?: MapFog | null;
   /** The editor's light map (app colours). */
   light?: boolean;
   pins?: MapPin[];
@@ -49,6 +74,8 @@ export interface MapProps {
   initial?: MapCamera;
   interactive?: boolean;
   onTap?: (at: GeoPoint) => void;
+  /** A finger held still on the map for a moment (pointing at a spot in a team round; page 48, board 08). No tap follows it. */
+  onHold?: (at: GeoPoint) => void;
   /** The pin that may be dragged to fine-tune it (the phone's own). */
   dragPin?: string | null;
   onPinMove?: (at: GeoPoint) => void;
@@ -58,10 +85,15 @@ export interface MapProps {
   /** Pins that would touch become one circle with a number; `open`: the pin whose group never closes. */
   cluster?: { open?: string | null } | false;
   onDetail?: (detail: MapDetail) => void;
+  /** Room kept free at the map's edges: the camera's centre sits in the middle of what is left (the shared screen's reveal
+   *  keeps its globe left of the ranked list, board GG). Only the detailed map; the simple one is flat and fills its box. */
+  viewPadding?: Padding;
   /** The pin size at the whole-world zoom and when zoomed in (board: 28 → 40 on the screen, 44 on the phone). */
   pinSize?: [number, number];
   label: string;
   className?: string;
+  /** Extra placement for the map's box (the shared screen's reveal stretches it over the whole screen). */
+  style?: CSSProperties;
   children?: ReactNode;
 }
 

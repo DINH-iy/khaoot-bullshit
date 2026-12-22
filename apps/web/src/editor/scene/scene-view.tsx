@@ -1,3 +1,4 @@
+import { editorPlaces, placeView, placeWrite } from '../../minigames/where-in-the-world/place-view.js';
 import { exampleFill, loneExamples } from './placeholder-example.js';
 import { exampleTexts, unknownGames, usesPlaceholders } from './placeholder-check.js';
 import { fieldsOf } from '../shell/field-settings.js';
@@ -291,9 +292,14 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   // A chosen step on the shared screen is edited on the canvas (owner, 16 Dec 2026: "Texts + own boxes", "On the canvas"):
   // its own boxes and pictures over the step as the room draws it, its heading and line typed in place.
   const ownStep = !live && !stepHover && chosenStep && canvasDevice === 'sharedScreen' && !phone ? chosenStep : undefined;
-  const shownView = (stage: Node['stages'][number]) => ownStep ? stepView(stage, ownStep) : onScreen ? screenView(lookOn(stage), screen) : stage;
-  const writeView = (original: Node['stages'][number], edited: Node['stages'][number]) => ownStep ? stepWrite(original, edited, ownStep) : onScreen ? screenWrite(lookOn(original), edited, screen) : edited;
-  const viewDefinition = (onScreen || ownStep) && rawPart ? { ...definition, nodes: definition.nodes.map(node => node.key !== current.key ? node : { ...node, stages: node.stages.map((stage, position) => position === index ? shownView(stage) : stage) }) } : definition;
+  // A map scene with several places (page 46, board 02): Place 1 of 8 under the canvas picks the place it shows.
+  const [placeChoice, setPlaceChoice] = useState<{ part: string; index: number }>();
+  const placeCount = editorPlaces(rawPart);
+  const placeIndex = placeCount && placeChoice?.part === scenePart ? Math.min(placeChoice.index, placeCount - 1) : 0;
+  const placed = (stage: Node['stages'][number]) => placeCount ? placeView(stage, placeIndex) as Node['stages'][number] : stage;
+  const shownView = (stage: Node['stages'][number]) => ownStep ? stepView(placed(stage), ownStep) : onScreen ? screenView(lookOn(placed(stage)), screen) : placed(stage);
+  const writeView = (original: Node['stages'][number], edited: Node['stages'][number]) => placeWrite(original, ownStep ? stepWrite(original, edited, ownStep) : onScreen ? screenWrite(lookOn(original), edited, screen) : edited, placeIndex) as Node['stages'][number];
+  const viewDefinition = (onScreen || ownStep || placeIndex > 0 || placed(rawPart ?? {} as Node['stages'][number]) !== rawPart) && rawPart ? { ...definition, nodes: definition.nodes.map(node => node.key !== current.key ? node : { ...node, stages: node.stages.map((stage, position) => position === index ? shownView(stage) : stage) }) } : definition;
   const viewNode = viewDefinition.nodes.find(node => node.key === current.key) ?? current;
   const partStage = viewNode.stages[index];
   const editPart = (update: (stage: Node['stages'][number]) => Node['stages'][number], field: string) =>
@@ -683,8 +689,8 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
         follow={(nodeKey, stageKey) => { const node = definition.nodes.find(entry => entry.key === nodeKey); if (!node) return;
           const at = Math.max(0, node.stages.findIndex(stage => stage.key === stageKey));
           if (nodeKey === current.key) setPart(at); else { followPart.current = at; setSelected([nodeKey]); } }} />
-      : revealing && phone ? <FitWidth on><ScenePreview key={`${scenePart}:reveal`} definition={definition} node={current} index={index} screen={{ name: 'results' }} device="sharedScreen" phonePicker={false} /></FitWidth>
-      : <FitWidth on={phone && canvasDevice === 'sharedScreen'}><ScenePreview key={`${scenePart}:${canvasDevice}:${example}:${screen}:${ownStep ? stepId(ownStep) : ''}`} definition={viewDefinition} node={viewNode} index={index}
+      : revealing && phone ? <FitWidth on><ScenePreview key={`${scenePart}:reveal:${placeIndex}`} definition={viewDefinition} node={viewNode} index={index} screen={{ name: 'results' }} device="sharedScreen" phonePicker={false} /></FitWidth>
+      : <FitWidth on={phone && canvasDevice === 'sharedScreen'}><ScenePreview key={`${scenePart}:${canvasDevice}:${example}:${screen}:${ownStep ? stepId(ownStep) : ''}:${placeIndex}`} definition={viewDefinition} node={viewNode} index={index}
         screen={ownStep?.name === 'explain' ? { name: 'intro', graphic: screenLook(rawPart, 'intro')?.graphic } : screen === 'play' || ownStep ? undefined : { name: screen, graphic: screenLook(rawPart, screen)?.graphic }}
         under={ownStep && ownStep.name !== 'custom' && ownStep.name !== 'explain' ? <StepPreview layer definition={definition} node={current} index={index} step={ownStep} device="sharedScreen" editText={stepText} /> : undefined}
         stepText={ownStep?.name === 'explain' ? stepText : undefined} device={canvasDevice} phonePicker={false} {...(teamPhase ? { teamPhase } : {})}
@@ -696,7 +702,8 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       {hasSteps && !live && rawPart && <StepStrip key={scenePart} stage={rawPart} sceneName={currentText.banner || currentText.title} sceneLine={partLabel(definition, rawPart)}
         sceneIcon={sceneIcon(currentText.kind, currentText.input)} selected={chosenStep} select={selectStep} add={addStep} remove={removeStep} preview={setStepHover}
         thumb={step => <StepPreview definition={definition} node={current} index={index} step={step} device="sharedScreen" thumb />} phone={phone} readOnly={readOnly}
-        reveal={canReveal} revealing={revealing} setRevealing={on => setRevealChoice(on ? scenePart : undefined)} phases={teamPhases} />}
+        reveal={canReveal} revealing={revealing} setRevealing={on => setRevealChoice(on ? scenePart : undefined)} phases={teamPhases}
+        places={placeCount > 1 ? { index: placeIndex, count: placeCount, pick: next => setPlaceChoice({ part: scenePart, index: next }) } : undefined} />}
       {problems.some(issue => issue.stageIndex === null || issue.stageIndex === index) && <p className="canvas-problem"><Icon name="triangle-alert" size={15} />{shownProblem!.message}
         {!readOnly && shownSmall && <button type="button" className="canvas-problem-fit" onClick={() => void fitText(shownSmall as FitTarget)}>
           <Icon name="sparkles" size={14} />{tools('suggestFit')}</button>}</p>}

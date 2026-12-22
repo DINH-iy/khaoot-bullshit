@@ -105,6 +105,24 @@ None open. The owner answered all 19 on 11 December 2026 and the duel tie on 21 
 - The leader's big round buttons (*Start (2 of 3 ready)*, *Show the results*, *Play again*, the wait line on games that keep their own result) are still written in arcade-round.tsx, in English. The leader menu and the result page use texts.json.
 - A Play alone lobby stays open (locked, unlisted) for 15 quiet minutes like any lobby and counts toward the 40 open lobbies.
 
+**Map rounds, several places (5.9, built 22 Dec)**
+- Not seen on a real phone, TV or the Pi; photo upload not tried with photos straight from an iPhone: only JPEG and PNG are accepted (HEIC, WebP and GIF are refused because their location cannot be removed yet), and whether Safari turns HEIC into JPEG with its location kept is unchecked.
+- The pack files are built from GeoNames and Wikidata once (`npm run geo:packs`); there is no reminder to rebuild them.
+- *Surprise me* comes with 5.12; Street view, Players can walk and *Then guess a number* with 5.12–5.13.
+- 5.12 decisions (owner, 22 Dec): the Mapillary token goes in Admin (Keys, in the database; street view and Mapillary photos stay off without it); phones look around with MapillaryJS, loaded only for street view rounds; Google Street View comes later, not in 5.12.
+- The game card has no *Maps* group yet.
+
+**What players see (5.10, built 22 Dec)**
+- *Taps cost points* counts the taps the phone sends with its pin: the fog is drawn on the phone, so the server cannot see taps that are not sent. In a team round the taps cost nothing yet (the team's points come from its combined result).
+- The fog lifting on the reveal was checked by its values: a headless browser draws the globe too slowly to catch it halfway. Not seen on a real TV, phone or the Pi; the fog is a full-screen canvas drawn once a frame while the map moves.
+
+**When it goes differently (5.11, built 22 Dec)**
+- Players' photos from the lobby (built 22 Dec, the owner's choice: in the lobby): the photo's owner sits their own place out (my choice: they know where it is). Only the owner can drop a pin for a photo without a location; board 43/07 shows the host doing it in the editor, the host does not get a list of the phones' photos in the room. A photo the room played is not in the gallery yet. The phone's *Your photos* card has no board.
+- Street view failing over to a photo (48/11, 14) comes with Street view (5.13); battles and Territory (48/15–20) with 5.14–5.15.
+- A pin sent late counts by the moment the phone says Lock in was pressed (before time was up, within ten minutes, before the reveal); a phone could claim an earlier moment, which gains it only extra time while the host waits.
+- Skip and Swap of the place being played cannot be undone; teammates' pins move when they settle (about half a second), the pointing ring is passed on live.
+- Not seen on a real phone, TV or the Pi; joining halfway, team pins, a big group's phone result and no connection checked by tests only.
+
 **Minigame tryout (8.5, built 22 Dec)**
 - 8-ball's shared screen does not fit a 16:9 frame (1440 × 810): its bottom row (Side A, Side B) is cut off. Seen in the tryout; the editor's game preview uses the same size.
 - The bench's own texts (Test bench, Host screen, Back to host menu…) are still written in test-bench.tsx, in English; the tryout's strip and frame use texts.json.

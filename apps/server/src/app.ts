@@ -35,6 +35,7 @@ import { registerSavePointRoutes } from './authoring/save-points.js';
 import { registerStyleRoutes } from './authoring/styles.js';
 import { createEditorLive } from './authoring/live.js';
 import { registerAssetRoutes } from './assets/routes.js';
+import { registerGeoPhotoRoutes } from './assets/geo-photos.js';
 import { registerGalleryRoutes } from './gallery/routes.js';
 import { registerClientAddress } from './http/client-address.js';
 import { registerTestSeats } from './rooms/test-seats.js';
@@ -149,7 +150,7 @@ export function buildApp(config: Config, options: { verifyToken?: TokenVerifier;
     return { ...metrics.snapshot(), database: options.database?.snapshot() ?? null };
   });
   const rooms = options.database?.client && config.ROOM_TOKEN_SECRET ? registerRoomNetworking(app, options.database.client, config, verifier) : undefined;
-  if (options.database?.client && config.ROOM_TOKEN_SECRET) registerAssetRoutes(app, options.database.client, config);
+  if (options.database?.client && config.ROOM_TOKEN_SECRET) { registerAssetRoutes(app, options.database.client, config); registerGeoPhotoRoutes(app, options.database.client, config); }
   // Editing together shares the rooms' socket server, under its own namespace and its own tickets.
   const live = rooms && config.ROOM_TOKEN_SECRET ? createEditorLive(rooms.io, config.ROOM_TOKEN_SECRET, app.log, config.TRUST_CLOUDFLARE_LOCAL) : undefined;
   if (options.database?.client) {
