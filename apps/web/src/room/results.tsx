@@ -4,12 +4,13 @@ import { scoreboardLayout } from '../ui/growing-lists.js';
 import { Dropdown } from '../ui/dropdown.js';
 import { useText } from '../presentation/look.js';
 import { cloneElement, isValidElement, useEffect, useState, type ReactNode } from 'react';
-import type { GraphPlaybackAction, MinigameSettings, RoomSnapshot } from '@party/contracts';
+import type { GeoRevealAction, GraphPlaybackAction, MinigameSettings, RoomSnapshot } from '@party/contracts';
 import { MediaView } from './media-upload.js';
 import { BallotContent, SavedVoteBadge, savedVote } from './vote.js';
 import { TeamStandings, teamName } from './teams.js';
 import { OwnVerdict } from './answer-checks.js';
 import { GraphReplayControls } from '../minigames/draw-the-graph/replay-controls.js';
+import { GeoScreenReveal } from '../minigames/where-in-the-world/screen-reveal.js';
 import { MinigamePhoneResult } from '../minigames/shared/phone-result.js';
 import { MinigameResults } from '../minigames/shared/shared-result.js';
 import { MinigamePodium } from '../minigames/shared/frame/screen-frame.js';
@@ -172,7 +173,7 @@ function ResultSequence({ mode, items, offset, canAdvance, onNext, disabled }: {
 }
 
 /** `board`: the shared screen shows a revealed question in the redesign's layout (reveal-stage.tsx) instead of the list of rows. */
-export function StageResults({ state, stage: given, offset = 0, onNext, onGraphPlayback, disabled = false, board = false, cardTitle }: { state: RoomSnapshot; stage: Stage; offset?: number; onNext?: (() => void) | undefined; onGraphPlayback?: (action: GraphPlaybackAction) => void; disabled?: boolean; board?: boolean; cardTitle?: string }) {
+export function StageResults({ state, stage: given, offset = 0, onNext, onGraphPlayback, onGeoReveal, disabled = false, board = false, cardTitle }: { state: RoomSnapshot; stage: Stage; offset?: number; onNext?: (() => void) | undefined; onGraphPlayback?: (action: GraphPlaybackAction) => void; onGeoReveal?: (action: GeoRevealAction) => void; disabled?: boolean; board?: boolean; cardTitle?: string }) {
   const t = useText();
   // The host's copy of the screen shows the result cards as the room gets them (page 40: skipped and hidden ones left out).
   const stage = state.role === 'host' ? roomStage(given) : given;
@@ -185,6 +186,8 @@ export function StageResults({ state, stage: given, offset = 0, onNext, onGraphP
   if (answer?.kind === 'minigame') {
     const label = p('roundResults');
     if (state.role === 'player') return <MinigamePhoneResult stage={stage} state={state} answer={answer} reveal={reveal} label={label} offset={offset} />;
+    // Where in the world?: the reveal on the globe, in three steps the host moves (page 42).
+    if (answer.game === 'where-in-the-world') return <GeoScreenReveal state={state} stage={stage} answer={answer} offset={offset} onAction={onGeoReveal} disabled={disabled || state.view.status !== 'RUNNING'} />;
     // The game kit's result on the shared screen (board MgTvResult): a podium and places 4–9, for games whose result is one number.
     const settings = (stage.minigame?.settings ?? MINIGAMES[answer.game].defaults) as MinigameSettings;
     const format = (value: number | null) => value === null ? '—' : answer.game === 'tap-race' ? translate('minigame-kit', 'tapsN', { count: value }) : minigameResult(answer.game, value, settings, true);

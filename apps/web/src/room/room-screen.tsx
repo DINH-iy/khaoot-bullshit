@@ -791,7 +791,7 @@ export function RoomScreen() {
         : <RouteChoice state={state} stage={stage} disabled={disabled} send={command} quiet={Boolean(question)} />}</div>}
       {stage.kind === 'duel' && <div ref={duelRef}><DuelPanel key={stage.id} state={state} stage={stage} disabled={disabled || (poolDuel && stage.status === 'CLOSED' && timeUp && Boolean(stage.deadlineAt))} send={command} quiet={Boolean(question)} preview={hostLayout} /></div>}
       {stage.kind !== 'route' && stage.kind !== 'whowrote' && stage.kind !== 'aboutplayer' && stage.kind !== 'mostlikely' && stage.revealed && (!poolDuel || ((role !== 'player' || !state.screenConnected) && stage.duel?.pick !== 'teams' && stage.reveal?.awards.length)) && <div ref={resultsRef} className="results-slot"><StageResults state={state} stage={stage} board={revealScreen || cardScreen || mgScreen} cardTitle={questionLabel(stage, state.view.title)} offset={room.clockOffset} onNext={() => command('stage.nextResult', { stageRunId: stage.id })}
-        onGraphPlayback={action => command('stage.graphPlayback', { stageRunId: stage.id, action })} disabled={disabled} /></div>}
+        onGraphPlayback={action => command('stage.graphPlayback', { stageRunId: stage.id, action })} onGeoReveal={action => command('stage.geoReveal', { stageRunId: stage.id, action })} disabled={disabled} /></div>}
       {((host && !hostLayout) || state.hostPhone) && running && <ResultShowPick stage={stage} disabled={disabled} send={command} />}
       {/* A writing, upload or drawing round with host points: the host gives them under the shown answers. */}
       {/* A revealed quiz or ordering round: the host can overrule it on one answer. */}

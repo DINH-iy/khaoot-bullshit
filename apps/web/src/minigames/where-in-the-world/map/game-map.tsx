@@ -3,6 +3,7 @@ import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { flightPath, geoCircle, type GeoOutline, type GeoPoint } from '@party/contracts';
 import { Icon } from '../../../presentation/icons.js';
 import { loadMapConfig, loadMapLibrary, type MapLibre } from './load-map.js';
+import { splitAtDateLine } from './date-line.js';
 import { mapStyle, readPalette } from './map-style.js';
 import '../geo.css';
 
@@ -129,7 +130,10 @@ export function GameMap(props: Props) {
   useEffect(() => { if (map) source(map.map, 'area').setData(area ? { type: 'Feature', properties: {}, geometry: area } : EMPTY); }, [map, area]);
   useEffect(() => {
     if (!map) return;
-    source(map.map, 'rings').setData(rings ? { type: 'FeatureCollection', features: [300, 1000].map(km => ({ type: 'Feature', properties: { opacity: rings.opacity }, geometry: { type: 'Polygon', coordinates: [geoCircle(rings.center, km)] } })) } : EMPTY);
+    const circles = rings ? [300, 1000].map(km => splitAtDateLine(geoCircle(rings.center, km))) : [];
+    const properties = { opacity: rings?.opacity ?? 0 };
+    source(map.map, 'rings').setData({ type: 'FeatureCollection', features: circles.map(circle => ({ type: 'Feature', properties, geometry: { type: 'MultiPolygon', coordinates: circle.polygons } })) });
+    source(map.map, 'ring-lines').setData({ type: 'FeatureCollection', features: circles.map(circle => ({ type: 'Feature', properties, geometry: { type: 'MultiLineString', coordinates: circle.lines } })) });
   }, [map, rings?.center.lat, rings?.center.lon, rings?.opacity]);
   const pathKey = paths.map(path => `${path.id}:${path.progress.toFixed(3)}:${path.opacity.toFixed(2)}:${path.to.lat},${path.to.lon}`).join('|');
   useEffect(() => {
@@ -153,10 +157,10 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
 const source = (map: MapLibreMap, id: string) => map.getSource(id) as GeoJSONSource;
 
 function addLayers(map: MapLibreMap) {
-  for (const id of ['area', 'rings', 'paths', 'path-heads']) map.addSource(id, { type: 'geojson', data: EMPTY });
+  for (const id of ['area', 'rings', 'ring-lines', 'paths', 'path-heads']) map.addSource(id, { type: 'geojson', data: EMPTY });
   const gold = '#FFC53D';
   map.addLayer({ id: 'rings-fill', type: 'fill', source: 'rings', paint: { 'fill-color': gold, 'fill-opacity': ['*', 0.05, ['get', 'opacity']] } });
-  map.addLayer({ id: 'rings-line', type: 'line', source: 'rings', paint: { 'line-color': gold, 'line-width': 1.5, 'line-dasharray': [3, 3], 'line-opacity': ['*', 0.6, ['get', 'opacity']] } });
+  map.addLayer({ id: 'rings-line', type: 'line', source: 'ring-lines', paint: { 'line-color': gold, 'line-width': 1.5, 'line-dasharray': [3, 3], 'line-opacity': ['*', 0.6, ['get', 'opacity']] } });
   map.addLayer({ id: 'area-glow', type: 'line', source: 'area', paint: { 'line-color': gold, 'line-width': 12, 'line-opacity': 0.22, 'line-blur': 4 } });
   map.addLayer({ id: 'area-fill', type: 'fill', source: 'area', paint: { 'fill-color': gold, 'fill-opacity': 0.24 } });
   map.addLayer({ id: 'area-line', type: 'line', source: 'area', paint: { 'line-color': gold, 'line-width': 2.5 }, layout: { 'line-join': 'round' } });

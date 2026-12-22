@@ -193,14 +193,18 @@ export const MapConfigSchema = z.strictObject({ tiles: z.url(), glyphs: z.string
 export type MapConfig = z.infer<typeof MapConfigSchema>;
 
 // ---------- shapes the screens draw ----------
-/** A circle of `km` around a point on the globe, as a closed ring of [lon, lat] (the 300 and 1,000 km rings). */
+/**
+ * A circle of `km` around a point on the globe, as a closed ring of [lon, lat] (the 300 and 1,000 km rings). The
+ * longitudes stay continuous around the centre (past ±180 near the date line), so a map draws the ring, not a polygon
+ * across the whole globe.
+ */
 export function geoCircle(center: GeoPoint, km: number, steps = 96): [number, number][] {
   const distance = km / EARTH_RADIUS_KM; const lat = radians(center.lat); const lon = radians(center.lon);
   return Array.from({ length: steps + 1 }, (_, index) => {
     const bearing = 2 * Math.PI * (index % steps) / steps;
     const lat2 = Math.asin(Math.sin(lat) * Math.cos(distance) + Math.cos(lat) * Math.sin(distance) * Math.cos(bearing));
     const lon2 = lon + Math.atan2(Math.sin(bearing) * Math.sin(distance) * Math.cos(lat), Math.cos(distance) - Math.sin(lat) * Math.sin(lat2));
-    return [((lon2 * 180 / Math.PI + 540) % 360) - 180, lat2 * 180 / Math.PI] as [number, number];
+    return [lon2 * 180 / Math.PI, lat2 * 180 / Math.PI] as [number, number];
   });
 }
 
