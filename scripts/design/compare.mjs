@@ -34,6 +34,7 @@ const view = viewList && existsSync(viewList) ? JSON.parse(readFileSync(viewList
 const board = view ?? canvas.boards[name + '.dc.html'];
 if (!board) { console.error(`No board called ${name}. See docs/design/redesign/BOARDS.md.`); process.exit(1); }
 const folder = view ? join(page, 'views') : readdirSync(join(root, 'boards')).find(dir => existsSync(join(root, 'boards', dir, name + '.jpg')));
+if (!folder || !existsSync(join(root, 'boards', folder, name + '.jpg'))) { console.error(`${name}'s picture is not in boards/: finished pages were removed on 22 Dec 2026. Get it back with: git checkout redesign-boards -- docs/design/redesign/boards`); process.exit(1); }
 const image = readFileSync(join(root, 'boards', folder, name + '.jpg')).toString('base64');
 const { w, h } = board;
 

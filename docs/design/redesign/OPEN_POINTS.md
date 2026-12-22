@@ -1,5 +1,7 @@
 # Open points (redesign)
 
+> Boards, sources and check manifests named below for finished pages (`scripts/design/manifests/…`) were removed from the working tree on 22 December 2026; they are in git under the tag `redesign-boards`.
+
 The one list of what is still open: decisions, things not built, tests that fail, housekeeping. What is built is in BUILD_PLAN.md (the step tables); where a built screen differs from its board on purpose is in [DIFFERENCES.md](DIFFERENCES.md). When a point is done, delete it here (no strike-through, no “done”).
 
 Cleaned up 9 December 2026 (the per-board working list was merged in here). The comparison scripts are in `scripts/design/` (see BUILD_PLAN.md, *Match the board*); what they write goes to `.local/design-check/` (not in git).

@@ -1,5 +1,7 @@
 # Where the app differs from the boards
 
+> Boards, sources and check manifests named below for finished pages (`scripts/design/manifests/…`) were removed from the working tree on 22 December 2026; they are in git under the tag `redesign-boards`.
+
 Every place a built screen was left different from its board on purpose, with the reason. Nothing here is a fault to fix by itself: it is a list to look through and decide on. Things that are simply not built yet, and the decisions still open, are in [OPEN_POINTS.md](OPEN_POINTS.md).
 
 When a difference is taken away (the app is made to match, or the board changes), remove its line here.
