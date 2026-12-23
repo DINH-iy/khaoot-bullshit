@@ -41,7 +41,7 @@ Every game and every style that exists now must keep working and look the way it
 
 ## Steps still to build
 
-The map rounds (5.9 to 5.15) and Showing off (7.14) are built. **The phone comes next: 10.1 to 10.9, in this order** (pages 50 to 53, owner 23 Dec); then 5.6. Read [prompts/phone.md](prompts/phone.md) first.
+The map rounds (5.9 to 5.15) and Showing off (7.14) are built. **The phone comes next: 10.1 to 10.9, in this order** (pages 50 to 53, owner 23 Dec). **11.1 (dropdowns) stands on its own** and can go before or between them. **11.2 (Draw together) comes after 10.4**, because it uses the new phone parts. Then 5.6. Read [prompts/phone.md](prompts/phone.md) first.
 
 | # | Step | Canvas | Where in the app |
 |---|---|---|---|
@@ -53,7 +53,9 @@ The map rounds (5.9 to 5.15) and Showing off (7.14) are built. **The phone comes
 | 10.6 | ★ **Side games on your own**: the frame, the list and its tabs, slot machine with its odds, Heads or Tails, roulette in two screens with the last numbers and Same again, packs and collection, leaderboard. **Blackjack with split and double** is its own part with its own owner OK: a real rule change on the server. | 51, 52 | side-games/*, server/side-games, contracts/side-games |
 | 10.7 | ★ **Against someone**: Challenges, Challenge someone with each game's settings, the challenge message in one row, one frame for the matches, chat, ⋯, one end screen with replay and rematch, Brick Rally with both players' progress. The 8-ball table itself stays as it is. | 51, 52 | side-games/challenges, head-to-head/* |
 | 10.8 | **Your look** on one screen: Character, Photo, Draw. | 52 | the look editor |
-| 10.9 | **The rest by the same rules**: who wrote this, about a player, party choice, duels and bets, music rounds, the map, the country duel, showing off. No boards: show the owner a picture of each first. | 53 | room/*, territory |
+| 10.9 | **The rest by the same rules**: who wrote this, about a player, party choice, duels and bets, music rounds, the map, the country duel, showing off. No boards: show the owner a picture of each first. What each one needs: [prompts/phone-10-9.md](prompts/phone-10-9.md). | 53 | room/*, territory |
+| 11.1 | **Dropdowns**: the app's own dropdown everywhere, with icons, lines, samples, numbers and search; Places with maps, flags and how many places there are; the 30 browser lists replaced. Spec: [prompts/dropdowns.md](prompts/dropdowns.md). | 55 | ui/dropdown, where-in-the-world/editor-places, 19 files |
+| 11.2 | ★ **Draw together**: a new team minigame. One paper, everyone in their own part, one still drawing or scenes that move; the other team guesses, the host decides. Spec: [prompts/draw-together.md](prompts/draw-together.md). | 54 | minigames/draw-together, server rules, contracts, room-extras/room-words |
 | 5.6 | ★ **New minigames** (33 ideas): build them one at a time on the game kit, each as its own step with its phone and TV boards. Start with the ones that reuse existing parts (Hangman with the host’s word, Five Letters, Count the Crowd, Memory Grid, Follow the Signal, Share or Snatch, Secret Auction), then the team games (Codebreaker team vs team, Control Room, Split it Evenly, Shadow Match), then the action games (Stack Attack, Flap, Runner, Kart Dash…). | 35 | minigames/<new-game>/ + contracts + server rules |
 
 ★ items that need server work as well as screens get their contract and server change in the same step, with tests.

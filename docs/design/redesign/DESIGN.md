@@ -163,6 +163,7 @@ Rules for components:
 - Room code: 6 characters (A–Z, 2–9), shown as KX7-Q2M. The dash is only for reading. Code entry = 3 boxes, a dash, 3 boxes.
 - Personal key: 12 characters in 3 groups, like K7QM-4XPT-9RWD (Crockford letters, no I, L, O, U). Never confused with the room code.
 - Phone dock: only in the lobby. During the whole game, in a round and between rounds, there is no bar at the bottom: Menu (left) and React (right) sit in the line at the top, 44 px each; Break is in the menu and joins the line once someone votes (page 50).
+- Dropdowns: never the browser’s own list. The app’s `Dropdown`, a sheet from the bottom on phones; more than 12 choices get a search field; two to four short choices become buttons next to each other (page 55).
 - Phone menus: one sheet from the bottom, ‹ title ×, sliding sideways when you go deeper (page 51).
 - Phone rounds: a picture, face or number first, with a few words. Never only text, never only a picture. One “answer is in” row and one result order for every kind of round (page 53).
 - Break vote uses the game’s break icon (🚬 Smoke break by default, editable in Look → Texts).

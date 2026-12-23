@@ -1,707 +1,799 @@
 {
- "v": 3,
- "attachments": {},
- "boards": {
-  "AR_board.dc.html": {
-   "h": 5106,
-   "page": "maparcade",
-   "title": "Map games in the arcade: lobby, a round without a host, alone, Territory as one game, a duel, a laptop",
-   "w": 2970,
-   "x": 0,
-   "y": 0
-  },
-  "ArcMap.dc.html": {
-   "h": 844,
-   "page": "maparcade",
-   "title": "Component · ArcMap (set by kind)",
-   "w": 390,
-   "x": 0,
-   "y": 5500
-  },
-  "ED_board.dc.html": {
-   "h": 7370,
-   "page": "mapeditor",
-   "title": "Map games in the editor as it is now: scene, steps before and after, reveal, Choose places, Configure minigame, Points,",
-   "w": 2920,
-   "x": 0,
-   "y": 0
-  },
-  "GEO_board.dc.html": {
-   "h": 1862,
-   "page": "geo",
-   "title": "First version on a flat map (the zoomed-in screens still hold; the editor too)",
-   "w": 4400,
-   "x": 0,
-   "y": 4044
-  },
-  "GG_board.dc.html": {
-   "h": 3584,
-   "is_interactive": true,
-   "page": "geo",
-   "title": "The globe · spin it, flip to a flat map, curved flight paths, and answers that are a whole city or country (live boards:",
-   "w": 4400,
-   "x": 0,
-   "y": 0
-  },
-  "GM_board.dc.html": {
-   "h": 4740,
-   "is_interactive": true,
-   "page": "mapgames",
-   "title": "Map games on the same globe: flag, shape, compass, neighbours, hot & cold, paint it, territory, map visibility, where & how many",
-   "w": 4830,
-   "x": 0,
-   "y": 0
-  },
-  "Geo.dc.html": {
-   "h": 810,
-   "page": "geo",
-   "title": "Component · Geo (all views, set by kind)",
-   "w": 1440,
-   "x": 520,
-   "y": 6100
-  },
-  "GeoGames.dc.html": {
-   "h": 844,
-   "is_interactive": true,
-   "page": "mapgames",
-   "title": "Component · GeoGames (all views, set by kind)",
-   "w": 390,
-   "x": 0,
-   "y": 9120
-  },
-  "GeoGlobe.dc.html": {
-   "h": 844,
-   "is_interactive": true,
-   "page": "geo",
-   "title": "Component · GeoGlobe (phone or shared screen)",
-   "w": 390,
-   "x": 0,
-   "y": 6100
-  },
-  "HostMap.dc.html": {
-   "h": 900,
-   "page": "mapwhatif",
-   "title": "Component · HostMap (set by kind)",
-   "w": 1440,
-   "x": 0,
-   "y": 7200
-  },
-  "LK_board.dc.html": {
-   "h": 3045,
-   "page": "maplook",
-   "title": "The map follows the game’s style: all 15 styles, Look › Map, phones",
-   "w": 2920,
-   "x": 0,
-   "y": 0
-  },
-  "Main.dc.html": {
-   "h": 900,
-   "page": "start",
-   "title": "Start here · part 2",
-   "w": 1440,
-   "x": 0,
-   "y": 0
-  },
-  "MapEd.dc.html": {
-   "h": 900,
-   "page": "mapeditor",
-   "title": "Component · MapEd (all views, set by kind)",
-   "w": 1440,
-   "x": 0,
-   "y": 7800
-  },
-  "PB_board.dc.html": {
-   "h": 2948,
-   "page": "phonebar",
-   "title": "Phone bar: how others do it, three ways, try it",
-   "w": 3000,
-   "x": 0,
-   "y": 0
-  },
-  "PG_board.dc.html": {
-   "h": 4448,
-   "page": "phonegames",
-   "title": "Side games: slot machine, coin, blackjack, roulette, packs, leaderboard",
-   "w": 2970,
-   "x": 0,
-   "y": 0
-  },
-  "PM_board.dc.html": {
-   "h": 7060,
-   "page": "phonemenu",
-   "title": "Phone menus: now, the menu, scores, players, chat, react, this phone, side games, the small ones, styles",
-   "w": 2970,
-   "x": 0,
-   "y": 0
-  },
-  "PR_board.dc.html": {
-   "h": 5388,
-   "page": "phoneround",
-   "title": "The phone in a round: answer in and results",
-   "w": 2970,
-   "x": 0,
-   "y": 0
-  },
-  "PhoneBar.dc.html": {
-   "h": 844,
-   "page": "phonebar",
-   "title": "Component · PhoneBar (set by mode, game, moment)",
-   "w": 390,
-   "x": 1600,
-   "y": 8738
-  },
-  "PhoneBarTry.dc.html": {
-   "h": 844,
-   "page": "phonebar",
-   "title": "Component · PhoneBarTry (clickable)",
-   "w": 1500,
-   "x": 0,
-   "y": 8738
-  },
-  "PhoneGame.dc.html": {
-   "h": 844,
-   "page": "phonegames",
-   "title": "Component · PhoneGame (playable; set by screen, look, at)",
-   "w": 390,
-   "x": 0,
-   "y": 9222
-  },
-  "PhoneMenu.dc.html": {
-   "h": 844,
-   "page": "phonemenu",
-   "title": "Component · PhoneMenu (clickable; set by screen, look, teams)",
-   "w": 390,
-   "x": 0,
-   "y": 7460
-  },
-  "PhoneRound.dc.html": {
-   "h": 844,
-   "page": "phoneround",
-   "title": "Component · PhoneRound (live; set by screen, look)",
-   "w": 390,
-   "x": 0,
-   "y": 10236
-  },
-  "SO_board.dc.html": {
-   "h": 2788,
-   "is_interactive": true,
-   "page": "showoff",
-   "title": "Showing off what players made: pictures, drawings, videos · one by one, all at once, voting, the gallery",
-   "w": 5880,
-   "x": 0,
-   "y": 0
-  },
-  "SV_board.dc.html": {
-   "h": 880,
-   "page": "streetview",
-   "title": "Street view round: look around, then pin (Mapillary free, Google with the owner’s key)",
-   "w": 3780,
-   "x": 0,
-   "y": 0
-  },
-  "Showcase.dc.html": {
-   "h": 810,
-   "page": "showoff",
-   "title": "Component · Showcase (used by the board above)",
-   "w": 1440,
-   "x": 0,
-   "y": 2988
-  },
-  "UiButton.dc.html": {
-   "h": 56,
-   "page": "components",
-   "title": "Component · Button",
-   "w": 200,
-   "x": 0,
-   "y": 300
-  },
-  "UiDialog.dc.html": {
-   "h": 640,
-   "page": "components",
-   "title": "Component · Dialog / sheet shell",
-   "w": 960,
-   "x": 2980,
-   "y": 300
-  },
-  "UiFaces.dc.html": {
-   "h": 44,
-   "page": "components",
-   "title": "Component · Avatar stack",
-   "w": 300,
-   "x": 2600,
-   "y": 300
-  },
-  "UiRow.dc.html": {
-   "h": 56,
-   "page": "components",
-   "title": "Component · List row",
-   "w": 360,
-   "x": 1640,
-   "y": 300
-  },
-  "UiSeg.dc.html": {
-   "h": 70,
-   "page": "components",
-   "title": "Component · Segmented",
-   "w": 360,
-   "x": 740,
-   "y": 300
-  },
-  "UiStepper.dc.html": {
-   "h": 64,
-   "page": "components",
-   "title": "Component · Stepper row",
-   "w": 380,
-   "x": 1180,
-   "y": 300
-  },
-  "UiSwitch.dc.html": {
-   "h": 64,
-   "page": "components",
-   "title": "Component · Switch row",
-   "w": 380,
-   "x": 280,
-   "y": 300
-  },
-  "UiToast.dc.html": {
-   "h": 64,
-   "page": "components",
-   "title": "Component · Toast",
-   "w": 440,
-   "x": 2080,
-   "y": 300
-  },
-  "WD_board.dc.html": {
-   "h": 6758,
-   "page": "mapwhatif",
-   "title": "No pin, big groups, teams, loading problems, the host, the other teams, borders",
-   "w": 3400,
-   "x": 0,
-   "y": 0
-  },
-  "WP.dc.html": {
-   "h": 900,
-   "page": "geoplaces",
-   "title": "Component · WP (all views, set by kind)",
-   "w": 1440,
-   "x": 0,
-   "y": 4300
-  },
-  "WP_board.dc.html": {
-   "h": 3928,
-   "page": "geoplaces",
-   "title": "Where the places come from: by hand, a pack, surprise me (photos found for you), players’ photos",
-   "w": 4400,
-   "x": 0,
-   "y": 0
-  },
-  "GM_board2.dc.html": {
-   "x": 0,
-   "y": 4940,
-   "w": 4830,
-   "h": 3780,
-   "page": "mapgames",
-   "title": "Map games, part 2"
-  },
-  "PB_board2.dc.html": {
-   "x": 0,
-   "y": 3148,
-   "w": 3000,
-   "h": 5190,
-   "page": "phonebar",
-   "title": "Phone bar: every round, teams, every moment"
-  },
-  "PG_board2.dc.html": {
-   "x": 0,
-   "y": 4648,
-   "w": 2970,
-   "h": 4174,
-   "page": "phonegames",
-   "title": "Games against someone, and your look"
-  },
-  "PR_board2.dc.html": {
-   "x": 0,
-   "y": 5588,
-   "w": 2970,
-   "h": 4248,
-   "page": "phoneround",
-   "title": "Answering, in between, the lobby and your connection, styles"
-  }
- },
- "createdOnFiles": {
-  "at": "2026-12-21T22:37:27Z",
-  "v": 1
- },
- "designSystems": [],
- "launch": {
-  "page": "start",
-  "view": "canvas"
- },
- "noteOrder": [
-  "compTitle",
-  "soTitle",
-  "soNote",
-  "geoTitle",
-  "geoNote",
-  "wpTitle",
-  "wpNote",
-  "gmTitle",
-  "gmNote",
-  "svTitle",
-  "svNote",
-  "edTitle",
-  "edNote",
-  "lkTitle",
-  "lkNote",
-  "wdTitle",
-  "wdNote",
-  "arTitle",
-  "arNote",
-  "pbTitle",
-  "pbNote",
-  "pmTitle",
-  "pmNote",
-  "pgTitle",
-  "pgNote",
-  "prTitle",
-  "prNote"
- ],
- "notes": {
-  "arNote": {
-   "page": "maparcade",
-   "text": "THE ARCADE AS IT IS NOW stays: the lobby, the leader, Choose a game, Game settings, Alone or In teams, How it works with Got it, the round bar with the Leader menu, the dock and the result page (copied from the running app). New is marked New or listed below.\n\nWHAT IS DIFFERENT WITHOUT A HOST\n1. Nobody may know the answers. The leader plays along, so places can’t be picked by hand and the coming places are never shown. The leader chooses a pack, an area and how hard; the server draws the places.\n2. Everything is on the phone. First the photo fills the screen, then the map with the photo small in the bar (tap it to see it big again). The answer flies in on every phone at the same moment: pins, lines, the star, your distance and points.\n3. Nothing waits for a person. Every step has a time and something that happens when it runs out:\n   · guessing: a dropped pin counts, no pin is 0\n   · the answer: 8 seconds, then the next place. The leader can tap Next.\n   · picking a country: a free neighbour is drawn for you; with none left, nothing happens\n   · a battle: the rules of page 44\n4. When everyone has locked in, the answer comes at once.\n5. If the leader’s phone is gone, the round goes on by itself; the lobby’s existing rule gives a new leader.\n\nSETTINGS (Game settings, the sheet we have, with − and + and choice buttons)\nPlaces · Where · How hard · The clue (photo, name, street view) · The map (full, coastlines, fog, blind) · One tap clears (only with fog) · How many places · Time per place. Standard: World cities, the world, medium, photo, full map, 5 places, 30 s. The row in the lobby shows what differs. Each other map game shows its own three or four from page 46, board 14.\n\nTHE RESULT\n· The result page we have: place, points for the round, lobby total. Under each name the total of all places (“4,120 of 5,000”).\n· New: your places, each with distance and points.\n· In teams: the average or the best pin, as on page 48. Best results on the leaderboards count only when played alone with the standard settings, so they can be compared.\n\nTERRITORY AS ONE GAME\n· In a hosted game Territory runs around the other rounds. Here it is a game of its own: a number of turns (standard 10).\n· One turn: everyone plays one short map question (flag, place, shape, direction). The best team picks a country. Someone else’s country is a battle. Then the next turn.\n· Picking goes round: every turn another player of the team picks, and sees what the others would take.\n· Alone with 2 to 6 players, everyone is their own colour.\n· Most countries wins; level is decided by the last battle question about the whole map. The lobby gives points for the place, as for other games.\n· Someone who joins later watches, as now, and plays in the next round.\n\nCOUNTRY DUEL (head-to-head)\nTwo players get the battle questions; the first to 3 wins. The others vote for the winner first, as in the other duels.\n\nON YOUR OWN\n· Play alone: every map game except Territory.\n· TODAY’S FIVE IS AN EXTRA IDEA, not something that was asked for. Five places a day, the same for everyone, standard settings, one go. New places at midnight, Amsterdam time. People with a personal key are in the day’s list; without one you see only your own score. Days in a row count when you play before midnight. Share my score sends five blocks and the total, never the places.\n\nFUNCTIONAL CHANGES\n1. ArcadeGameSchema gets the map games and Territory (minigames) and the country duel (head-to-head), with covers.\n2. Settings that are a choice instead of a number in the arcade’s settings sheet.\n3. A round with several places that moves on by itself; the leader’s Next and Another place (the place is replaced for everyone and its points are dropped).\n4. The reveal on phones, started by the server so everyone sees it together.\n5. A list per place on the result page.\n6. Territory without a host: turns, time limits, picking in turn.\n7. If you want it: Today’s five, with its places drawn by the server and stored per day.\n8. On a laptop the map fills the window with the photo beside it.",
-   "w": 860,
-   "x": 3130,
-   "y": 0
-  },
-  "arTitle": {
-   "kind": "title1",
-   "maxW": 4000,
-   "page": "maparcade",
-   "text": "49 · Arcade · map games without a host",
-   "w": 240,
-   "x": 0,
-   "y": -300
-  },
-  "compTitle": {
-   "kind": "title1",
-   "maxW": 3940,
-   "page": "components",
-   "text": "00 Shared components (copies from part 1)",
-   "w": 240,
-   "x": 0,
-   "y": 0
-  },
-  "edNote": {
-   "page": "mapeditor",
-   "text": "HOW THE MAP GAMES FIT THE EDITOR\nRedrawn from screenshots of the real app (repo at f7f04ab, 1440 × 900, dark). Everything without a green “New” label is there today and stays the same.\n\nWHERE THINGS ARE\n1. Add scene › Games › Minigame, and Change game…: one new group, Maps, with nine games.\n2. A map game is a normal Minigame scene. The scene list, its steps, the top bar, the panel’s tabs and the bar under the canvas are the ones we have.\n3. The bar under the canvas: Question › Reveal, with “Place 1 of 8” to choose which place the canvas shows.\n4. Game tab, Rules: a Places card (like the Obstacle course card), Clue, Answer, Fog of war. Choose places opens its own window, like Customize course.\n5. Configure minigame: Settings and Text & timing as now, plus Map.\n   · Fog of war: “One tap clears” sets the radius, 100 to 2,000 km (standard 700). The same slider shows under the Fog of war switch in the Game tab once it is on; both boards are live. The radius is real distance on the map, so it stays the same when players zoom.\n6. Media, Players & time, Music and Notes do not change, so they are not drawn.\n7. Page 43 (places) shows what the packs, photos and data can do; its own editor screen is replaced by the Choose places window here.\n\nSTEPS BEFORE AND AFTER\n· They play once: the steps before come before place 1, the steps after come after the last place.\n· Title card and How it works: nothing new, only the map’s own words and picture.\n· Who got it right: a map has no right or wrong, so it shows who was closest, with kilometres and points.\n· Points this round: all places of the scene added up.\n· Territory: a new step (pick a country, and the battle if there is one), only in the menu when Territory is on in Game settings › Teams.\n\nFUNCTIONAL CHANGES\n0. Map settings: fogRadiusKm, 100–2,000, standard 700, used by phones, the shared screen and Try alone.\n1. minigame-groups.ts: a “Maps” group with nine keys; contracts: a settings schema for each, and a places list (1 to 20) on the stage.\n2. The Reveal panel gets “The map’s reveal”: pins, lines, fly to the closest three, speed.\n3. Points gets a third choice, By distance: points when spot on, the distance at which they halve, and how close is full points.\n4. The “right” step: order and values for a scene without right answers (closest first; kilometres, points or both).\n5. ConfigurationDialog gets a Map tab, only for map games.\n6. Game settings › Teams: Territory. New after step “territory” with its own time and battles on or off; the room keeps who owns each country.\n\nBATTLE QUESTIONS (board 13)\n· A build script writes one file per language with questions for every country that can be an answer: Wikidata (free, no conditions), World Bank (name the source), Wikimedia Commons photos (name the maker), GeoNames (name the source), and our own map for neighbours.\n· Each question: country, kind (number, choice, pin), text, answer, wrong choices, source, year. Wrong choices come from countries nearby, and are checked to be wrong.\n· At least three number questions per country stay on.\n· The host can switch a question off or add one; that is saved with the game.",
-   "w": 820,
-   "x": 3080,
-   "y": 0
-  },
-  "edTitle": {
-   "kind": "title1",
-   "maxW": 4000,
-   "page": "mapeditor",
-   "text": "46 · Editor · the map games in the editor we have",
-   "w": 240,
-   "x": 0,
-   "y": -300
-  },
-  "geoNote": {
-   "x": 4560,
-   "y": 0,
-   "w": 820,
-   "fill": "yellow",
-   "page": "geo",
-   "text": "THE CORE MECHANIC (everything else builds on this)\n• The clue is on the shared screen: a picture, a place name or a line of text. Phones get the map.\n• Phone: drag to move, pinch or + / − to zoom, the globe button goes back to the whole area. Tap to drop the pin, drag it to fine-tune. The country under the pin shows bottom left (a setting). Lock in. Until time is up, Move my pin unlocks it.\n• While guessing, the shared screen hides the pins and only shows who has locked in, so nobody copies.\n• The reveal, in three beats: every pin drops on the world map one by one, then the flag lands on the answer, then the camera zooms to the closest three with lines, km and points. Rings at 300 and 1,000 km show the scale. The list on the right is sorted by distance.\n• Distance: in a straight line over the globe (great circle), in km.\n• Points: 1,000 for spot on, halving every N km. World 1,500 km, Europe 300, a country 50, a city 2. Far guesses still get a little, so there is always an order. The same distance gets the same points. No pin: 0 and “No pin” in the list.\n• Globe, like Google Earth: zoomed out you see the whole Earth as a ball that you spin with a finger; pinch or scroll in and it flattens into a normal map, with no switch in between. The map library does this by itself (see HOW TO BUILD THE MAP), so the pin, the lines and the country label work the same at every zoom. The globe button flies back out.\n• The reveal is a fly-over: the globe turns past everyone’s pins, the flag lands, lines fly in along the curve of the Earth (great circles), then the camera dives to the closest three and the list slides in.\n• Globe or flat map: a switch at the top right of the phone (globe / map icons) flips between them at any time; the pin stays put. The host picks what the shared screen shows in the editor (Players see: Globe / Flat map). Both views use the same pins, paths, areas and points.\n• Flight paths, not rulers: lines follow the curve of the Earth and lift a little off the surface; zoomed in or on the flat map they keep a soft bow. They grow from each pin to the answer; pins on the far side of the globe are shown when the globe turns past them.\n• The answer can be a spot, a city, a region or a country. An area lights up gold on the reveal. A pin anywhere inside it is spot on (1,000); outside, the distance is measured to the nearest edge and the path goes to that edge. Points halve per area: a city every 10 km, a country every 500 km. The list says “inside” or “6 km outside”.\n• Up close to a city the map gains detail, fading in as you zoom: water (rivers, canals, lakes), parks, the ring road, main roads, a faint street grid and district names; closer still, smaller places (a station, a park). Far out it stays the clean globe. This works for every city in the world, because the detail comes from map data (below); the hand-drawn Amsterdam on the boards is only a stand-in.\n• Teams: everyone pins; the team scores its closest pin.\n\nFUNCTIONAL CHANGES\n1. A new minigame, “Where in the world?”, with a map answer (lat, lon) per player.\n2. A new scoring kind next to within and scale: halve (distance in km, points). Closeness gets the unit km.\n3. Areas: the answer stores its outline (GeoJSON) inside the game, so a round never needs the internet to score. The inside test and the distance to the edge run on the server.\n4. Editor: drag the flag, or search a place. Each result says what it is (spot, city, region, country); picking a city, region or country saves its outline with the game."
-  },
-  "geoTitle": {
-   "kind": "title1",
-   "maxW": 6000,
-   "page": "geo",
-   "text": "42 · Where in the world? · the map-guess mechanic",
-   "w": 240,
-   "x": 0,
-   "y": -300
-  },
-  "gmNote": {
-   "x": 4990,
-   "y": 0,
-   "w": 860,
-   "fill": "yellow",
-   "page": "mapgames",
-   "text": "MAP GAMES (all on the globe from page 42: same map, look, phones, reveal and points)\n\nDESIGNED ON THIS PAGE\n1. Flag → country. The shared screen shows a flag; phones tap a country (it lights up with its name; tap another to change). Reveal: the right country gold, everyone’s picks as faces on their countries. Right 1,000 · a neighbour 700 · two countries away 500 · further less.\n2. Shape → country. The same game with the country’s outline as the clue (white shape, no map around it).\n3. Compass. “From Amsterdam, which way is Istanbul, and how far?” Only city A is on the map, with 500 / 1,000 / 2,000 km rings. Players drag an arrow from A; the phone says “2,132 km · east” live. The tip is the guess: points halve every 500 km from the real city. Reveal: everyone’s arrows fan out from A, the real one in gold. Hard mode: no map, only the rings and a compass.\n4. Neighbours. “Tap every country that borders Germany” in 30 s. Right taps turn green, wrong ones red and cost 2 seconds; “I’m done” ends early. 100 per right country, fastest first on a tie. Reveal shows how many found each one (“Luxembourg 3/9”).\n5. Hot & cold. A hidden city; each tap answers Cold / Warmer / Hot! with the km and a ring. Fewest taps to get within 300 km wins. The shared screen shows everyone’s last tap but never the warm words.\n6. Paint it. “Paint the Sahara” with two brush sizes, a rubber and undo; one finger paints, two move the map. Score = the share of the real area you covered minus what you painted outside it. Reveal: the real area in gold, the host flips through the paintings.\n7. Territory (a team mode around normal rounds; set in Game settings › Teams, page 46).\n   · Start: the map (Europe, say) and 2–4 teams. Each team starts with one country; all others are grey and free.\n   · Play every scene as normal. After the reveal, the best team of that scene gets one move: its captain (or a team vote) taps a country next to its land. Only those light up gold.\n   · A free country is theirs at once.\n   · A country of another team is a BATTLE. Both teams get the same questions about that country, straight away, in the Territory step.\n     – A choice (“Which of these bridges is in Switzerland?”): right beats wrong. Both right or both wrong: the next question.\n     – A number (“How many people live there?”): the closest wins. Equally close: the next question.\n     – A place (“Where is the Chapel Bridge?”): the closest pin wins.\n     – It goes on until one team is better. Order: choice, number, pin, and again; after two level choices always a number, so it ends.\n     – One answer per team: everyone sees their team’s picks live, the captain locks in. Time up: the team’s most chosen answer counts. A team that gives nothing twice in a row loses the battle; if neither does, the owner keeps the country.\n   · The other teams guess who wins: +50 for each right guess (page 48 has their phones for the picking part).\n   · Owning a whole region (all the Nordics, Benelux) gives +300. On a tied round the team with the least land moves.\n   · At the end, most countries wins, and every player gets 100 points per country of their team. Boards 1 to 12 show it in order.\n   · The questions: a script makes them once from free data (page 46, board 13) and they ship with the app.\n8. Map visibility (for every map game). Full map, Coastlines only, Fog of war or Blind, set per round in the Map tab (page 43). Fog of war: the map is dark; each tap clears a circle so you explore before pinning; on the reveal the fog burns away from the answer and the closest pins appear first.\n9. Where & how many. Step 1 the pin, step 2 a number about that place from real data: “How many people live in Kyoto?” on a ×10 slider (10k · 100k · 1M · 10M). The reveal shows the map lines and a number line with everyone’s guesses next to the real 1.46M; the round’s points are map + number.\n\nWHAT REAL DATA CAN BE ASKED (and what can’t)\n• Wikidata (free, CC0): population, area, elevation, year founded, height of a building, length of a river, visitors per year. Good for most cities and landmarks; values are checked when a pack is built.\n• OpenStreetMap (free, credit OpenStreetMap): counts of mapped things inside a city: bridges, windmills, cafés, bike parking, playgrounds, traffic lights. Say “on the map” in the question: it counts what volunteers mapped, not the real world exactly.\n• Live feeds: weather now (Open-Meteo), local time, free share bikes and docks (city bike share feeds, the open GBFS standard; many cities publish one).\n• Not possible from data: things like the colour of bikes (“how many red bikes”). Those work as the host’s own question with their own number."
-  },
-  "gmTitle": {
-   "kind": "title1",
-   "maxW": 6000,
-   "page": "mapgames",
-   "text": "44 · Map games · more games on the same globe, pins and points",
-   "w": 240,
-   "x": 0,
-   "y": -300
-  },
-  "lkNote": {
-   "page": "maplook",
-   "text": "WHAT HAPPENS WHEN THE STYLE CHANGES\nThe purple globe was only our Studio style. The map has no colours of its own: it takes them from the game’s style, so it changes with it, on the shared screen and on the phones. A scene with its own look gets its own map too.\n\nTHE RULES\n· Sea, land, borders, glow, labels, fog, buttons and fonts come from the style (the table on the board).\n· Two things never change, because they mean something: the answer is gold, and players and teams keep their own colour.\n· Light styles turn it around: a tinted sea, near-white land, dark borders and a darker gold.\n· Land is made lighter until it stands out from the sea, so a new or saved style works without setting anything.\n· Photos and street view keep their real colours.\n\nFUNCTIONAL CHANGES\n1. themeStyle() (presentation/look.tsx) adds --m-sea1, --m-sea2, --m-land, --m-line, --m-hit and --m-fog, worked out from the style’s colours the way defaultTimerColors() does it for the timer. All map screens read only these.\n2. Look gets a section Map: Follow the style (standard), or Your own for sea, land, borders and glow; a glow and a stars switch. Saved in the theme as mapColors, like timerColors. Choosing another style puts it back to following.\n3. MapLibre: the map’s style is built from these variables, and changes without loading the map again.\n4. Tests: land against sea at least 1.6 : 1 for every dark built-in style.",
-   "w": 820,
-   "x": 3080,
-   "y": 0
-  },
-  "lkTitle": {
-   "kind": "title1",
-   "maxW": 4000,
-   "page": "maplook",
-   "text": "47 · Map colours · the map follows the game’s style",
-   "w": 240,
-   "x": 0,
-   "y": -300
-  },
-  "pbNote": {
-   "page": "phonebar",
-   "text": "CHOSEN: A\nDuring the game there is no bar: Menu and React sit in the line at the top, in a round and after it. The full bar is only in the lobby.\n\nTHE LINE\n· 44 px buttons with 24 px icons, name 16 px, time 18 px. Left Menu, right React, between them the round, the break votes and the time.\n· The round's name is cut off with … when it doesn't fit.\n· React turns the line into your last six reactions. It stays open so you can send more; × or the next answer closes it. + opens all reactions and sounds.\n· Break: in the menu. As soon as one player votes, the count appears for everyone, and one tap joins.\n· The pink dot sits on Menu, as now.\n· Reactions off in this room: no React button.\n· Colours, corners, font and the icons from Look › Phone menu come from the game's style.\n\nTEAMS\n· Your team's letter (or its celebration emoji) in its colour takes the place of the game's icon. The coloured stripe at the very top stays.\n· Under the round's name, the one thing that matters now: “You answer” or “Noor answers” with a crown, your team's place and score while it's live, or just the team's name.\n· Gone, because the line says it: the pill “You answer for Jets”, the card “You play for Jets”, and the team's name as a second heading. How the team score counts moves to How to play. “Jets share one runner” stays.\n· Teammates of a captain get the same line, plus a chat button on “Noor is choosing…” that opens the team chat. No button when chat is off.\n\nHOW IT MOVES\n· The game starts: the bar slides down and out (360 ms) while the two buttons pop in at the top. Back in the lobby: the other way around.\n· It doesn't come back after an answer or between rounds, as it does now, so nothing jumps. Scores are on your place card (page 53), Chat and Break in the menu.\n· Reduced motion: it just switches.\n\nFUNCTIONAL CHANGES\n1. The bar goes away for the whole game, for everyone in the room; the bottom margin goes from 96 to 20 px, plus the phone's own safe area.\n2. Menu, React and the break count in the top line of every round: questions and minigames, and the get-ready and how-to-play screens.\n3. Last six reactions in the line, one tap to send. The limit per 10 seconds stays.\n4. The team in the line, and its three old places removed on phones. The shared screen doesn't change.\n5. Team chat from the “is choosing” card.\n6. Roulette, Speed run and Pass the pencil can use the new space (now a fixed size).\n7. The same in the arcade; there the leader's button shares the line.\n8. Side games still pause only for the players a round needs.\n\nHOW THE PHONES WERE MADE\nPictures of your real app with the bar taken out; the line is drawn on top. The map without teams is the canvas map.\n\nSOURCES\nApple, Human Interface Guidelines: Game controls, Going full screen. Nielsen Norman Group: hidden menus get used less. The app sketches are simplified and show the idea, not exact screens.",
-   "w": 860,
-   "x": 3100,
-   "y": 0
-  },
-  "pbTitle": {
-   "kind": "title1",
-   "page": "phonebar",
-   "text": "50 Phone bar",
-   "w": 240,
-   "x": 0,
-   "y": -300
-  },
-  "pgNote": {
-   "page": "phonegames",
-   "text": "ONE FRAME\n· The same line as in a round (page 50): ‹ back, the game, your chips, i. The game fills the rest, the buttons are at the bottom.\n· Against someone the line shows you, the score and the other. The ring is on whose move it is. ⋯ holds How it works, Chat, Offer a draw (chess) and Give up.\n· If a round starts, the game closes and is kept, as now.\n\nTHE GAMES\n· Slot machine: three rows, the middle one counts. Under the reels a row with the odds; it opens what every line pays with your bet, and how often it comes. Those numbers are worked out from the weights in the code (SLOT_SYMBOLS), never typed in, so they stay right when the weights change.\n· Blackjack: the table from the start, the result on the table. Hit, Stand, Double and Split always stay in the same place; what you can't do now is dimmed. After a split the hand you play is lit; three and four hands get smaller cards.\n· Roulette: betting and the wheel are two screens, so nothing scrolls. Undo takes back the last chip, holding it clears all. Same again repeats your bets. Tap the selected chip to type an amount.\n· Heads or Tails: tap a side and the coin flips.\n· Packs: tap or tear. A new item says New, an epic or legendary glows. The collection has its own page by rarity.\n· Leaderboard: one number per player (won minus put in) instead of two.\n· Rock paper scissors: both hands appear at the same moment.\n· Tic-tac-toe, chess: the last move and where you can go are shown on the board. Taken pieces sit above and below it.\n· Creature duel: the moves sit side by side, on your thumb. With three creatures, a row of the other two sits above the moves to switch.\n· 8-ball pool: the table itself doesn't change: same drawing, cloth, balls, pockets and aiming line. It stands upright, as Rotate table does now, but the text and buttons around it stay upright too, and you shoot from the bottom up. Around it: power left, fine aim right, potted balls above, spin next to Shoot. Assist, Swap sides and Rotate table move to ⋯.\n· Brick Rally: same controls as now, with both players' progress.\n· The end is the same for all six: who won and how, the replay, save as video, another game, rematch.\n\nBLACKJACK RULES (Holland Casino, from the page you sent)\n· Six decks, shuffled for every hand.\n· The dealer has no hidden card: the second one comes after you're done. Stands on 17 or more, soft 17 too.\n· Double: with your first two cards, on a hard 9, 10 or 11. One more card, then the hand stops. Also after a split.\n· Split: two cards of the same value (a 10 and a king too), up to four hands. Split aces get one card each and can't be split again or doubled.\n· Doubling and splitting put in your bet once more; without enough chips they are dimmed.\n· Dealer has blackjack: you lose only your first bet, what you added comes back.\n· Blackjack pays 3 to 2; equal is your bet back. No insurance, no surrender, no side bets.\n· Not on that page, but usual: 21 with two cards after a split counts as 21, not as blackjack. And if all your hands are over 21, the dealer doesn't draw.\n\nYOUR LOOK\n· Character, Photo and Draw as now, on one screen without scrolling. The dice is Surprise me. × closes without saving.\n\nSTYLES\n· Everything follows the game's colours, corners and fonts. The felt, the wheel, the cards and the chess board keep their own colours.\n· Reduced motion: no spinning or flipping, the result appears at once.\n\nFUNCTIONAL CHANGES\n1. Last seven numbers at the roulette, and Same again.\n2. Progress of the other player in Brick Rally while you race.\n3. The same end screen, replay and rematch for Brick Rally.\n4. Chat with your opponent from the game.\n5. × in the look editor closes without saving (now only Done).\n6. Thickness as a slider in Draw.\n7. The pool table upright as the standard.\n8. Blackjack: split (new), several hands in one round, double only on 9, 10 or 11 (now on any two cards), no hidden dealer card, and the dealer's blackjack takes only the first bet. This is a real rule change: the server keeps a hand per split, and a hand that is open when the update lands is finished by the old rules.\n9. Slot machine: the odds sheet.\nFor the other games odds, payouts, chips and rules don't change.",
-   "w": 860,
-   "x": 3070,
-   "y": 0
-  },
-  "pgTitle": {
-   "kind": "title1",
-   "page": "phonegames",
-   "text": "52 Phone side games",
-   "w": 240,
-   "x": 0,
-   "y": -300
-  },
-  "pmNote": {
-   "page": "phonemenu",
-   "text": "ONE SHEET FOR EVERYTHING\n· Every menu is the same sheet: full width, from the bottom, with ‹ back, the title and ×. Going deeper slides to the left, going back to the right, inside the same sheet. Dragging down or tapping outside closes it.\n· No more than about 90% of the screen; longer lists scroll.\n· Buttons at least 44 px, rows 56 px.\n\nTHE MENU\n· Scores and Chat are big and tell you how it stands: your place and points, new messages and the last one.\n· The rest is a list, so an option that is off (chat, side games, challenges, break) leaves no hole. If Chat is off, Scores takes the full width; if scores are hidden, Chat does.\n· The number behind Challenges counts what waits for you.\n· While you play, side games and challenges say “After this round”.\n· Birthday vote: a row under Break when it's on.\n· Arcade: Leave stays in the leader's menu, as now, so This phone takes the full width.\n\nTEAMS\n· The team under your name, a Teams tab in Scores, players grouped by team with the captain's crown, and the team's own chat with its name.\n· Without teams the tabs and groups aren't there, and the room code is under your name.\n\nFEWER MENUS\n· Language, the microphone test and feedback are inside This phone.\n· Side games: two tabs instead of a search box with four filters. Search comes back above 12 games.\n· Challenge someone: who, which game, first to and stake on one sheet.\n\nSTYLES\n· All colours, corners and fonts come from the game's style. Look › Phone menu keeps choosing the icons.\n\nFUNCTIONAL CHANGES\n1. Unread count and last message on the Chat card, and a dot per channel. The app now doesn't track what you have read.\n2. Movement since the last round in Scores.\n3. Private message straight from Players.\n4. Packs progress and your leaderboard place on the side game tiles.\n5. Stake as fixed steps (for fun, 10, 25, 50, 100) instead of − and +. Steps you can't afford are dimmed.\n6. Vote for a break from the menu without closing it.\n7. The challenge message at the top is one row; × means later.\n8. Reply privately from a message in the room chat, next to Report. Tapping a message shows both; the small flag beside every message goes.\n9. Feedback in the game's colours on phones. The name box goes when the app already knows who you are.\n\nEach game's own settings stay: creatures each, table and time per shot, map, lives and time. The pool's starting side, line and ball behaviour sit behind “More” at the end of the sheet, only for pool.\n\nThe side games themselves are on page 52.",
-   "w": 860,
-   "x": 3070,
-   "y": 0
-  },
-  "pmTitle": {
-   "kind": "title1",
-   "page": "phonemenu",
-   "text": "51 Phone menus",
-   "w": 240,
-   "x": 0,
-   "y": -300
-  },
-  "prNote": {
-   "page": "phoneround",
-   "text": "THE IDEA\nA picture, face or number first, with a few words under it. Never only text, never only a picture. At most one short line; the big screen tells the story.\n\nYOUR ANSWER IS IN: ONE WAY\n· Your own answer stays where it was; everything else fades to about 20%. No separate “saved” screen, also not for ordering, drawing, a vote or a minigame.\n· The button turns green and says “Your answer is in!” for a second, then becomes the status row: a tick, everyone's face as they answer, and 4/6.\n· Up to six faces; with more players the first five and “+N”. The number always counts everyone.\n· Changing a tapped answer: tap another one, as now. The rest stays final, as now.\n· Icons in the tick's place: a lock when the time is up, a cloud when the answer still has to be sent, a timer when you were too late.\n· A teammate of the captain sees the captain's face with a crown and three moving dots.\n\nYOUR RESULT: ONE ORDER\n· Right or wrong (tick or cross, never colour alone) with one short line, your points, the answer, your place.\n· No points is no number. Never “+0”. Minus points show as −5 in red.\n· The place card: your place, how it moved, your total, and the gap to the player ahead of you (or behind you when you lead). Tapping it opens Scores with everyone's points this round; the “Points this round” fold goes.\n· The +10 that now flies over the text goes: the number itself pops in.\n· Teams: the team's letter, the points, who's in it, and all teams under it.\n· Scores hidden in this room: no place card.\n\nWORDS\n· Screen readers still get the full sentence for every screen (role=status and labels are in the boards).\n· Texts the game's maker changed (Look › Texts: “Your answer is in!”, “Correct!”, “Points for you!”, …) are used for these short lines, so no existing game loses its own words. Only the long second sentences go (“You earned 10 points this round.”, “Canberra it was. You were the fastest.”).\n· Questions, answers and what players wrote always stay in full.\n· How to play: at most three steps with an icon and a few words. A minigame without steps keeps its short text. A maker's own explanation is shown as written.\n\nIN BETWEEN\nGet ready (the icon tells the kind of round), look at the big screen, listen, paused, and the break in the game's own break picture.\n\nLOBBY AND CONNECTION\n· One line: the game's name, the room code, your connection. The “party.” logo and “waiting to start” go.\n· Bars: green three, orange one or two, red crossed out. Tapping opens the sheet; one button.\n· Details in three tiles instead of a table: speed, times dropped, last saved. The p95 number goes from phones and stays for the host.\n· In a round the connection only shows when something's wrong: a small pill under the line. It's also in About this round.\n· Side games as four icons: your last three, and all.\n\nSTYLES\nEverything follows the game's colours, corners and fonts. The answer tiles keep the shapes, marks and colours the maker chose. Reduced motion: no moving, everything appears at once.\n\nFUNCTIONAL CHANGES\n1. Phones hear who has answered (only who, never what), as minigames already do.\n2. Your own order, drawing and vote are kept on the phone after sending.\n3. The poll result shows who picked what on phones only when the round isn't anonymous; otherwise bars without faces.\n4. Number: the guesses closest to the ends with their faces, and yours.\n5. The right place per item for ordering.\n6. Hearts for votes (above ten: one heart and the number).\n7. How-to-play steps per minigame, in all four languages.\n8. No bar between rounds (page 50 is updated).\n\nNOT DRAWN, FOLLOWS THE SAME RULES\nWho wrote this, about a player, party choice, duels and bets, music rounds and the map: same status row, same result order.",
-   "w": 860,
-   "x": 3070,
-   "y": 0
-  },
-  "prTitle": {
-   "kind": "title1",
-   "page": "phoneround",
-   "text": "53 Phone: answer in & results",
-   "w": 240,
-   "x": 0,
-   "y": -300
-  },
-  "soNote": {
-   "page": "showoff",
-   "text": "SHOWING OFF (picture, GIF, video and drawing rounds; the gallery)\n• One by one: the entry big, “Picture / Video / Drawn by” with the face and name, the caption if there is one, and the points or votes once known. Dots and “4 of 9” show where we are. Reactions from phones float up over the entry. The host moves on (board HT_tools on page 40).\n• Videos play once with sound on the shared screen, with a thin progress bar; the next starts when the host presses Next (or by itself in a timed show). A video that won’t load shows “… is loading” and skips after 8 s, so the room never waits.\n• All at once: a wall in rows of five; videos show their length, GIFs a badge; places 1–3 get a medal and the winner a gold ring.\n• Voting on pictures: the same wall numbered and without names, faces of who voted at the bottom; names come after the vote. The winner gets its own big slide.\n• Phones: when yours is on screen you see it with “On screen now” and what you got; otherwise the one on screen, small, and where yours is. A row of six reactions on both. Voting is a two-column grid; your own is greyed (“Yours”), the pick gets a ring and the button says “Vote for 6”.\n• Gallery (game-gallery/): filter chips All · Rounds · Player pictures · Chat photos · Results with counts; a section per round; drawings on white; written answers, team sounds and results as file rows. Hover a tile for its download; one opened picture fills the screen with ← →, Download and a filmstrip. Download all makes the ZIP in the browser with “Preparing 31 of 48…”. The head says when the files go away.\n• Players can’t hand in sound or music as an answer today (pictures, GIFs and videos only). The team celebration sound is the only player audio; it is in the gallery under Team sounds.",
-   "w": 780,
-   "x": 6040,
-   "y": 0
-  },
-  "soTitle": {
-   "kind": "title1",
-   "maxW": 6000,
-   "page": "showoff",
-   "text": "41 · Showing off what players made · shared screen, phones, gallery",
-   "w": 240,
-   "x": 0,
-   "y": -300
-  },
-  "svNote": {
-   "page": "streetview",
-   "text": "STREET VIEW ROUND (a clue type for Where in the world, page 42–43)\n• The clue is a street you can look around in, like GeoGuessr. The street on the boards is drawn as a stand-in; the real one is a photo panorama.\n• Who looks around (setting): Everyone on their own phone, or Only the host (the shared screen shows it; the host drags on their phone or screen and taps ▲ to walk).\n• On the phone: two tabs, Look around and Map. Look around fills the screen: drag to turn, pinch to zoom, the white arrow on the road walks forward, a compass strip says which way you face. Map is the normal guess map with the street small in a corner (tap it to go back).\n• Settings: Moving: Look and walk / Look only / Not even turning (the photo stays still: hard). Time. The usual map settings (page 43 Map tab) still apply.\n• The photo’s credit stays on screen: “Mapillary · CC BY-SA · @photographer”.\n• The reveal is the normal one (page 42); the street stays as a small picture next to the answer.\n\nWHERE THE STREETS COME FROM\n1. Mapillary (free): 360° panoramas and photo sequences, viewer MapillaryJS (walk along the sequence). Pack places are only used where a panorama is within 50 m; others are swapped.\n2. Google Street View (optional): only with the owner’s own key in Admin (Maps JavaScript API, a billing account, key limited to the app’s domain, a budget alert). “Everyone on their own phone” costs one panorama load per player per round; “Only the host” one per round. Check Google’s terms first (only the panorama ID may be stored).\n3. KartaView and Panoramax as extra free sources later.",
-   "w": 800,
-   "x": 3940,
-   "y": 0
-  },
-  "svTitle": {
-   "kind": "title1",
-   "maxW": 5000,
-   "page": "streetview",
-   "text": "45 · Street view round · look around, then pin",
-   "w": 240,
-   "x": 0,
-   "y": -300
-  },
-  "wdNote": {
-   "page": "mapwhatif",
-   "text": "THE RULES\n1. No pin\n· A dropped pin counts when the time is up, locked in or not. In the last 5 seconds a phone without a pin says so.\n· No pin: 0 points, no line on the map, at the bottom of the ranking.\n· Joining halfway: with 10 seconds or more left you play this place, otherwise you wait for the next. Earlier places are 0.\n\n2. Big groups\n· Pins that would touch on the screen become one circle with a number; it splits when the map zooms in. The circle nearest the answer opens on the reveal.\n· The ranking shows eight and “and N more”. Your phone shows your own place with the player above and below you.\n\n3. Teams\n· Everyone drops their own pin and sees their teammates’ pins move. Hold the map to point at a spot: teammates see a ring for 3 seconds.\n· Which pin counts is the setting that is already there (Points: its average / its best player). Best: that pin is big on the reveal. Average: the points are averaged, not the pins.\n\n4. Loading\n· The simple map ships with the app and is there at once; the detailed one fades in over it. If it never comes, the round goes on.\n· Street view that doesn’t load within 5 seconds becomes a photo of the same place, with Try again. Only that phone changes.\n· No connection: the pin stays on the phone and is sent later. It counts if it was locked in on time and arrives before the reveal.\n\n5. The host (screens copied from the app as it runs now)\n· Round tab: this place, with its answer hidden from the players; Swap, Skip, and the places to come.\n· Skip gives nobody points. Swap starts the place again with a new one.\n· In a battle: see both answers, ask another question, or decide yourself. Undo works as everywhere.\n\n6. Territory, the other teams\n· While a team picks, the others guess where it goes: +50 each when right.\n· No free neighbour: you have to attack. No land left: win one scene and pick any country, free or not (not free is a battle).\n· Every country has its team’s letter, so colour is never the only sign.\n\nBORDERS: AS THE DUTCH GOVERNMENT SEES THEM\n· The map data is Natural Earth’s Dutch point of view (ne_10m_admin_0_countries_nld, free to use), with three corrections by us: Western Sahara and the Palestinian Territories as their own dashed areas, East Jerusalem with the latter, and the Golan with Syria. All map pages here already use it.\n· “Never” places are drawn and named, but are no flag, shape, neighbour, territory or battle answer. A pin there scores by distance as normal.\n· The detailed map (OpenFreeMap) must have its own country borders switched off, so ours are the only ones.\n· Governments change their minds: keep this list in one file with the date it was checked (22 December 2026).\n\nSOURCES\nKosovo: zoek.officielebekendmakingen.nl/kst-29478-8.pdf\nGolan: …/ah-tk-20182019-2341.pdf\nSouth Ossetia: …/ah-tk-20112012-959.pdf and …/ah-tk-20132014-212.pdf\nTaiwan: …/ah-tk-20222023-261.pdf\nPalestinian Territories: rijksoverheid.nl, Nederlands beleid over Israël en Palestijnse Gebieden\nWestern Sahara: rijksoverheid.nl, Gezamenlijke verklaring Marokko, 8 April 2026\nNot found: a Dutch text on Northern Cyprus or Somaliland. These follow the map data.\n\nFUNCTIONAL CHANGES\n1. Pins are saved when dropped, not only when locked in.\n2. Clustering on the shared screen and the phone reveal.\n3. Live team pins and the pointing ring, only sent to the own team.\n4. Host commands: swap place, skip place, photo for everyone, another battle question, decide a battle.\n5. Territory guesses, and the way back for a team without land.\n6. A country list with what it is called, who it belongs to and whether it can be an answer.",
-   "w": 860,
-   "x": 3560,
-   "y": 0
-  },
-  "wdTitle": {
-   "kind": "title1",
-   "maxW": 4000,
-   "page": "mapwhatif",
-   "text": "48 · Map rounds · when things go differently",
-   "w": 240,
-   "x": 0,
-   "y": -300
-  },
-  "wpNote": {
-   "page": "geoplaces",
-   "text": "WHERE THE PLACES COME FROM (Places tab of the minigame)\nFour ways, picked with one card each. Every way ends in the same list of rounds, and any round can still be opened and changed by hand.\n• Pick them myself: search a place or drag the flag; the clue is your photo, a name or a line of text (page 42 editor).\n• From a pack: World cities, Capitals, Famous landmarks, Islands, Netherlands, Mountains & volcanoes, Countries, Stadiums, and your own packs (save any game’s rounds as a pack). Area chips (Everywhere, Europe, Asia, Africa, Americas, Oceania, A country…), How hard (Easy: big cities and capitals · Medium: from 250,000 people · Hard: towns from 15,000 · Mixed), Rounds, The clue (Place name / Flag / Outline).\n  · Draw now: the list shows the places; per round “Draw another” (dice) and “Keep” (lock); Draw all again keeps the kept ones.\n  · Live in the room: every room gets new places and a place never comes twice in one room. The host’s Round tab shows the next place first, with Draw another and Start round.\n• Surprise me: a place from a pack, with a real photo near it as the clue. Sources are switches: Mapillary street photos (free, CC BY-SA), Wikimedia Commons (landmarks, when no street photo is near), Google Street View (only when the owner adds a Google key in Admin). A place with no photo is swapped for another; the photo’s credit stays on the shared screen while it shows.\n• Players’ photos: holiday photos. The place comes from the photo’s own location (GPS). A photo without one shows “No location in this photo · Drop a pin”, which opens a map with search. The answer is the spot or the city. “Say whose photo it is”: after the reveal / right away / never. Players can add photos from their phone before the game. The location data is stripped from the file on upload; only the answer pin is kept, and only the host sees it.\n• Where, then how many: after the pin, a second question about the same place with a number answer from real data (the Guess the number slider, ×10 per step for big numbers). Choices: people living there, height above the sea, year founded (Wikidata) · bridges, windmills, cafés counted inside the city (OpenStreetMap) · live: temperature now (Open-Meteo), local time, free share bikes (the city’s bike share feed). Or your own question with your own numbers. Each round shows its second answer and source; “Check” marks places where sources disagree (city or metro). Points: Equal / Map more / Number more.\n• Map tab: what players see. Full map · Coastlines only (no borders) · Fog of war (dark until you tap; each tap clears a spot; Small / Medium / Large; the fog can lift by itself; taps can cost points) · Blind (only a grid and north). Shared screen while guessing: the clue only or the same map. Place names on the map on/off. The reveal always shows the full map; with fog it lifts from the answer outward.\n\nFUNCTIONAL CHANGES\n1. Places tab with the four sources; a round stores its place, its clue and where it came from (hand, pack, photo source).\n2. Packs: built from GeoNames (cities with population, CC BY, credit GeoNames) and Natural Earth; difficulty from population. Own packs saved per owner.\n3. Draw live: the server draws when the round starts, avoids places already used in that room; the host can draw another before starting.\n4. Surprise me: Mapillary API (image search within 50 m of a point; credit “Mapillary, CC BY-SA, by @user”), then Wikimedia Commons geosearch as a fallback; Google Street View only with the owner’s key, after a check of Google’s terms.\n6. Second question: pack places carry Wikidata facts (population, elevation, inception) and OpenStreetMap counts, fetched when the pack is built and checked; live answers (weather, time, bike share) are fetched when the round starts and frozen for that round. Number scoring on a log scale: points halve each time the guess is 2× off.\n7. Map visibility is a round setting the phone map reads (borders layer, fog mask, blind = grid only); the server never sends the answer before the reveal.\n5. Photo upload: read EXIF GPS on the server, reverse-geocode to a place name with our own place data, strip all location and camera data from the stored file.",
-   "w": 820,
-   "x": 4560,
-   "y": 0
-  },
-  "wpTitle": {
-   "kind": "title1",
-   "maxW": 6000,
-   "page": "geoplaces",
-   "text": "43 · Where in the world · where the places come from",
-   "w": 240,
-   "x": 0,
-   "y": -300
-  },
-  "gmNote2": {
-   "x": 4990,
-   "y": 3200,
-   "w": 860,
-   "fill": "yellow",
-   "page": "mapgames",
-   "text": "MORE IDEAS (not drawn yet; same parts)\n• Capital tap: “Where is the capital of Australia?” (Canberra, not Sydney).\n• Further north? Two cities, pick the one further north / east / bigger. Quick fire, 10 in a row.\n• Order by distance: drag 4 cities into order from closest to furthest from home.\n• Same latitude: “Which city is as far north as Amsterdam?” (Calgary, Kyiv…). Tap it.\n• Trace it: draw the Nile / the Danube / Route 66; scored by how close your line stays.\n• Time zone: “Where is it 6 in the morning right now?” Tap anywhere in that band.\n• Population guess: a city on the map, guess its people on a slider (Guess the number with a map).\n• Two-player duel: both pin, closest takes the other’s points; best of 5 (head-to-head, page 24).\n• Clues that get easier: a photo, then the language, then the flag, then the country; the sooner you lock in, the more it’s worth.\n• Where’s the host? The host’s own trips (players’ photos, page 43) as a whole round.\n\nFUNCTIONAL CHANGES\n1. One map engine (page 42: MapLibre globe + OpenStreetMap tiles) with three answer types: a point, a country (tap = point in polygon on our country outlines), and a drawn shape (brush strokes saved as a polygon for Paint it and Trace it).\n2. Scoring kinds next to “halve”: country distance (0 right, then neighbours by steps through the border graph), share of area (Paint it), count right (Neighbours), taps to target (Hot & cold).\n3. Country data: names in every app language, flags (SVG, public domain) and outlines, from the Overture / Natural Earth set we already import.\n4. Each game is a minigame on the game kit (page 22) with its own How to play card; Territory is a room mode that wraps other rounds."
-  },
-  "geoNote2": {
-   "x": 4560,
-   "y": 3200,
-   "w": 820,
-   "fill": "yellow",
-   "page": "geo",
-   "text": "HOW TO BUILD THE MAP (all free, no hand-drawn cities)\n• Map library: MapLibre GL JS (open source, version 5 or newer). Its globe view is a ball when zoomed out and becomes a normal street map as you zoom in, which is exactly the effect on the boards. The Globe / Flat map switch is one setting (globe or mercator). Pins, flight paths, the gold area and the rings are layers on top of it. The d3 globe on the boards is only the prototype for the look.\n• Map data (streets, water, parks, buildings, names for every city): vector tiles made from OpenStreetMap, recoloured to the game look (dark purple, gold highlights), as a MapLibre style.\n  · Start: OpenFreeMap. Free, no API key, no sign-up, no view limits; no uptime promise.\n  · Later, to own it: Protomaps. The whole world is one file (about 120 GB, or only the countries you need) on cheap storage such as Cloudflare R2 or S3, served with no tile server.\n  · Paid with a free tier, if a company should stand behind it: Mapbox, MapTiler or Stadia Maps (API key).\n• City, region and country outlines: Overture Maps “divisions” (free download, millions of countries, regions, cities and neighbourhoods with their outlines). Import once into our own database, so the editor search and the outlines come from our server.\n• Place search in the editor: our own search over that database, or Photon (made for search-as-you-type on OpenStreetMap; its public server is for fair use only, so run our own if it gets busy).\n• Nominatim (OpenStreetMap’s public search) only for an occasional lookup, never as the main search: at most 1 request per second, the app must identify itself, results must be cached, and search-as-you-type is not allowed. Usage policy: operations.osmfoundation.org/policies/nominatim\n• Credit: maps built on OpenStreetMap must show a small “© OpenStreetMap” on the map (the ODbL licence). Put it in the bottom corner of the phone map and the shared screen.\n• The design canvas can’t load outside map services, so the boards show the look with a stand-in map; the real map only appears in the app.\n\nLATER, ON THE SAME PIN, MAP AND POINTS\nPlace names (“Where is Timbuktu?”) · a flag or a country’s outline · clues that get easier every 10 s · Europe, country and city maps · several pins in one round (“find 3 capitals”) · a closest-wins duel."
-  }
- },
- "order": [
-  "Main.dc.html",
-  "UiButton.dc.html",
-  "UiDialog.dc.html",
-  "UiFaces.dc.html",
-  "UiRow.dc.html",
-  "UiSeg.dc.html",
-  "UiStepper.dc.html",
-  "UiSwitch.dc.html",
-  "UiToast.dc.html",
-  "Showcase.dc.html",
-  "SO_board.dc.html",
-  "Geo.dc.html",
-  "GEO_board.dc.html",
-  "GeoGlobe.dc.html",
-  "GG_board.dc.html",
-  "WP.dc.html",
-  "WP_board.dc.html",
-  "GeoGames.dc.html",
-  "GM_board.dc.html",
-  "GM_board2.dc.html",
-  "SV_board.dc.html",
-  "MapEd.dc.html",
-  "ED_board.dc.html",
-  "LK_board.dc.html",
-  "WD_board.dc.html",
-  "HostMap.dc.html",
-  "AR_board.dc.html",
-  "ArcMap.dc.html",
-  "PB_board.dc.html",
-  "PB_board2.dc.html",
-  "PhoneBarTry.dc.html",
-  "PhoneBar.dc.html",
-  "PM_board.dc.html",
-  "PhoneMenu.dc.html",
-  "PG_board.dc.html",
-  "PG_board2.dc.html",
-  "PhoneGame.dc.html",
-  "PR_board.dc.html",
-  "PR_board2.dc.html",
-  "PhoneRound.dc.html"
- ],
- "pages": [
-  {
-   "id": "start",
-   "name": "Start here"
-  },
-  {
-   "id": "components",
-   "name": "00 Shared components"
-  },
-  {
-   "id": "showoff",
-   "name": "41 Showing off"
-  },
-  {
-   "id": "geo",
-   "name": "42 Where in the world"
-  },
-  {
-   "id": "geoplaces",
-   "name": "43 Where in the world · places"
-  },
-  {
-   "id": "mapgames",
-   "name": "44 Map games"
-  },
-  {
-   "id": "streetview",
-   "name": "45 Street view round"
-  },
-  {
-   "id": "mapeditor",
-   "name": "46 Editor · map games"
-  },
-  {
-   "id": "maplook",
-   "name": "47 Map colours"
-  },
-  {
-   "id": "mapwhatif",
-   "name": "48 Map rounds · when things go differently"
-  },
-  {
-   "id": "maparcade",
-   "name": "49 Arcade · map games"
-  },
-  {
-   "id": "phonebar",
-   "name": "50 Phone bar"
-  },
-  {
-   "id": "phonemenu",
-   "name": "51 Phone menus"
-  },
-  {
-   "id": "phonegames",
-   "name": "52 Phone side games"
-  },
-  {
-   "id": "phoneround",
-   "name": "53 Phone: answer in & results"
-  }
- ],
- "title": "Party game redesign 2"
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "AR_board.dc.html": {
+      "h": 5106,
+      "page": "maparcade",
+      "title": "Map games in the arcade: lobby, a round without a host, alone, Territory as one game, a duel, a laptop",
+      "w": 2970,
+      "x": 0,
+      "y": 0
+    },
+    "ArcMap.dc.html": {
+      "h": 844,
+      "page": "maparcade",
+      "title": "Component · ArcMap (set by kind)",
+      "w": 390,
+      "x": 0,
+      "y": 5500
+    },
+    "DD_board.dc.html": {
+      "h": 3290,
+      "is_interactive": true,
+      "page": "dropdowns",
+      "title": "Dropdowns: the Places window",
+      "w": 2970,
+      "x": 0,
+      "y": 0
+    },
+    "DD_board2.dc.html": {
+      "h": 3294,
+      "page": "dropdowns",
+      "title": "Dropdowns: the whole family",
+      "w": 2970,
+      "x": 0,
+      "y": 3490
+    },
+    "ED_board.dc.html": {
+      "h": 7370,
+      "page": "mapeditor",
+      "title": "Map games in the editor as it is now: scene, steps before and after, reveal, Choose places, Configure minigame, Points,",
+      "w": 2920,
+      "x": 0,
+      "y": 0
+    },
+    "GEO_board.dc.html": {
+      "h": 1862,
+      "page": "geo",
+      "title": "First version on a flat map (the zoomed-in screens still hold; the editor too)",
+      "w": 4400,
+      "x": 0,
+      "y": 4044
+    },
+    "GG_board.dc.html": {
+      "h": 3584,
+      "is_interactive": true,
+      "page": "geo",
+      "title": "The globe · spin it, flip to a flat map, curved flight paths, and answers that are a whole city or country (live boards:",
+      "w": 4400,
+      "x": 0,
+      "y": 0
+    },
+    "GM_board.dc.html": {
+      "h": 4740,
+      "is_interactive": true,
+      "page": "mapgames",
+      "title": "Map games on the same globe: flag, shape, compass, neighbours, hot & cold, paint it, territory, map visibility, where &",
+      "w": 4830,
+      "x": 0,
+      "y": 0
+    },
+    "GM_board2.dc.html": {
+      "h": 3780,
+      "page": "mapgames",
+      "title": "Map games, part 2",
+      "w": 4830,
+      "x": 0,
+      "y": 4940
+    },
+    "Geo.dc.html": {
+      "h": 810,
+      "page": "geo",
+      "title": "Component · Geo (all views, set by kind)",
+      "w": 1440,
+      "x": 520,
+      "y": 6100
+    },
+    "GeoGames.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "mapgames",
+      "title": "Component · GeoGames (all views, set by kind)",
+      "w": 390,
+      "x": 0,
+      "y": 9120
+    },
+    "GeoGlobe.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "geo",
+      "title": "Component · GeoGlobe (phone or shared screen)",
+      "w": 390,
+      "x": 0,
+      "y": 6100
+    },
+    "HostMap.dc.html": {
+      "h": 900,
+      "page": "mapwhatif",
+      "title": "Component · HostMap (set by kind)",
+      "w": 1440,
+      "x": 0,
+      "y": 7200
+    },
+    "LK_board.dc.html": {
+      "h": 3045,
+      "page": "maplook",
+      "title": "The map follows the game’s style: all 15 styles, Look › Map, phones",
+      "w": 2920,
+      "x": 0,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 900,
+      "page": "start",
+      "title": "Start here · part 2",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "MapEd.dc.html": {
+      "h": 900,
+      "page": "mapeditor",
+      "title": "Component · MapEd (all views, set by kind)",
+      "w": 1440,
+      "x": 0,
+      "y": 7800
+    },
+    "MovieHost.dc.html": {
+      "h": 900,
+      "w": 1440,
+      "x": 5960,
+      "y": 0
+    },
+    "PB_board.dc.html": {
+      "h": 2948,
+      "page": "phonebar",
+      "title": "Phone bar: how others do it, three ways, try it",
+      "w": 3000,
+      "x": 0,
+      "y": 0
+    },
+    "PB_board2.dc.html": {
+      "h": 5190,
+      "page": "phonebar",
+      "title": "Phone bar: every round, teams, every moment",
+      "w": 3000,
+      "x": 0,
+      "y": 3148
+    },
+    "PG_board.dc.html": {
+      "h": 4448,
+      "page": "phonegames",
+      "title": "Side games: slot machine, coin, blackjack, roulette, packs, leaderboard",
+      "w": 2970,
+      "x": 0,
+      "y": 0
+    },
+    "PG_board2.dc.html": {
+      "h": 4174,
+      "page": "phonegames",
+      "title": "Games against someone, and your look",
+      "w": 2970,
+      "x": 0,
+      "y": 4648
+    },
+    "PM_board.dc.html": {
+      "h": 7060,
+      "page": "phonemenu",
+      "title": "Phone menus: now, the menu, scores, players, chat, react, this phone, side games, the small ones, styles",
+      "w": 2970,
+      "x": 0,
+      "y": 0
+    },
+    "PR_board.dc.html": {
+      "h": 5388,
+      "page": "phoneround",
+      "title": "The phone in a round: answer in and results",
+      "w": 2970,
+      "x": 0,
+      "y": 0
+    },
+    "PR_board2.dc.html": {
+      "h": 4248,
+      "page": "phoneround",
+      "title": "Answering, in between, the lobby and your connection, styles",
+      "w": 2970,
+      "x": 0,
+      "y": 5588
+    },
+    "PhoneBar.dc.html": {
+      "h": 844,
+      "page": "phonebar",
+      "title": "Component · PhoneBar (set by mode, game, moment)",
+      "w": 390,
+      "x": 1600,
+      "y": 8738
+    },
+    "PhoneBarTry.dc.html": {
+      "h": 844,
+      "page": "phonebar",
+      "title": "Component · PhoneBarTry (clickable)",
+      "w": 1500,
+      "x": 0,
+      "y": 8738
+    },
+    "PhoneGame.dc.html": {
+      "h": 844,
+      "page": "phonegames",
+      "title": "Component · PhoneGame (playable; set by screen, look, at)",
+      "w": 390,
+      "x": 0,
+      "y": 9222
+    },
+    "PhoneMenu.dc.html": {
+      "h": 844,
+      "page": "phonemenu",
+      "title": "Component · PhoneMenu (clickable; set by screen, look, teams)",
+      "w": 390,
+      "x": 0,
+      "y": 7460
+    },
+    "PhoneRound.dc.html": {
+      "h": 844,
+      "page": "phoneround",
+      "title": "Component · PhoneRound (live; set by screen, look)",
+      "w": 390,
+      "x": 0,
+      "y": 10236
+    },
+    "SO_board.dc.html": {
+      "h": 2788,
+      "is_interactive": true,
+      "page": "showoff",
+      "title": "Showing off what players made: pictures, drawings, videos · one by one, all at once, voting, the gallery",
+      "w": 5880,
+      "x": 0,
+      "y": 0
+    },
+    "SV_board.dc.html": {
+      "h": 880,
+      "page": "streetview",
+      "title": "Street view round: look around, then pin (Mapillary free, Google with the owner’s key)",
+      "w": 3780,
+      "x": 0,
+      "y": 0
+    },
+    "Showcase.dc.html": {
+      "h": 810,
+      "page": "showoff",
+      "title": "Component · Showcase (used by the board above)",
+      "w": 1440,
+      "x": 0,
+      "y": 2988
+    },
+    "TM_board.dc.html": {
+      "h": 5968,
+      "is_interactive": true,
+      "page": "teammovie",
+      "title": "Draw together: phones and shared screen",
+      "w": 2970,
+      "x": 0,
+      "y": 0
+    },
+    "TM_board2.dc.html": {
+      "h": 6879,
+      "page": "teammovie",
+      "title": "Draw together: the host, the editor and everything else",
+      "w": 2970,
+      "x": 0,
+      "y": 6168
+    },
+    "TeamMovie.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 7480,
+      "y": 0
+    },
+    "UiButton.dc.html": {
+      "h": 56,
+      "page": "components",
+      "title": "Component · Button",
+      "w": 200,
+      "x": 0,
+      "y": 300
+    },
+    "UiDialog.dc.html": {
+      "h": 640,
+      "page": "components",
+      "title": "Component · Dialog / sheet shell",
+      "w": 960,
+      "x": 2980,
+      "y": 300
+    },
+    "UiFaces.dc.html": {
+      "h": 44,
+      "page": "components",
+      "title": "Component · Avatar stack",
+      "w": 300,
+      "x": 2600,
+      "y": 300
+    },
+    "UiRow.dc.html": {
+      "h": 56,
+      "page": "components",
+      "title": "Component · List row",
+      "w": 360,
+      "x": 1640,
+      "y": 300
+    },
+    "UiSeg.dc.html": {
+      "h": 70,
+      "page": "components",
+      "title": "Component · Segmented",
+      "w": 360,
+      "x": 740,
+      "y": 300
+    },
+    "UiStepper.dc.html": {
+      "h": 64,
+      "page": "components",
+      "title": "Component · Stepper row",
+      "w": 380,
+      "x": 1180,
+      "y": 300
+    },
+    "UiSwitch.dc.html": {
+      "h": 64,
+      "page": "components",
+      "title": "Component · Switch row",
+      "w": 380,
+      "x": 280,
+      "y": 300
+    },
+    "UiToast.dc.html": {
+      "h": 64,
+      "page": "components",
+      "title": "Component · Toast",
+      "w": 440,
+      "x": 2080,
+      "y": 300
+    },
+    "WD_board.dc.html": {
+      "h": 6758,
+      "page": "mapwhatif",
+      "title": "No pin, big groups, teams, loading problems, the host, the other teams, borders",
+      "w": 3400,
+      "x": 0,
+      "y": 0
+    },
+    "WP.dc.html": {
+      "h": 900,
+      "page": "geoplaces",
+      "title": "Component · WP (all views, set by kind)",
+      "w": 1440,
+      "x": 0,
+      "y": 4300
+    },
+    "WP_board.dc.html": {
+      "h": 3928,
+      "page": "geoplaces",
+      "title": "Where the places come from: by hand, a pack, surprise me (photos found for you), players’ photos",
+      "w": 4400,
+      "x": 0,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-21T22:37:27Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "start",
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "compTitle",
+    "soTitle",
+    "soNote",
+    "geoTitle",
+    "geoNote",
+    "wpTitle",
+    "wpNote",
+    "gmTitle",
+    "gmNote",
+    "svTitle",
+    "svNote",
+    "edTitle",
+    "edNote",
+    "lkTitle",
+    "lkNote",
+    "wdTitle",
+    "wdNote",
+    "arTitle",
+    "arNote",
+    "pbTitle",
+    "pbNote",
+    "pmTitle",
+    "pmNote",
+    "pgTitle",
+    "pgNote",
+    "prTitle",
+    "prNote",
+    "tmNote",
+    "tmNote2",
+    "gmNote2",
+    "geoNote2",
+    "ddNote",
+    "ddNote2"
+  ],
+  "notes": {
+    "arNote": {
+      "page": "maparcade",
+      "text": "THE ARCADE AS IT IS NOW stays: the lobby, the leader, Choose a game, Game settings, Alone or In teams, How it works with Got it, the round bar with the Leader menu, the dock and the result page (copied from the running app). New is marked New or listed below.\n\nWHAT IS DIFFERENT WITHOUT A HOST\n1. Nobody may know the answers. The leader plays along, so places can’t be picked by hand and the coming places are never shown. The leader chooses a pack, an area and how hard; the server draws the places.\n2. Everything is on the phone. First the photo fills the screen, then the map with the photo small in the bar (tap it to see it big again). The answer flies in on every phone at the same moment: pins, lines, the star, your distance and points.\n3. Nothing waits for a person. Every step has a time and something that happens when it runs out:\n   · guessing: a dropped pin counts, no pin is 0\n   · the answer: 8 seconds, then the next place. The leader can tap Next.\n   · picking a country: a free neighbour is drawn for you; with none left, nothing happens\n   · a battle: the rules of page 44\n4. When everyone has locked in, the answer comes at once.\n5. If the leader’s phone is gone, the round goes on by itself; the lobby’s existing rule gives a new leader.\n\nSETTINGS (Game settings, the sheet we have, with − and + and choice buttons)\nPlaces · Where · How hard · The clue (photo, name, street view) · The map (full, coastlines, fog, blind) · One tap clears (only with fog) · How many places · Time per place. Standard: World cities, the world, medium, photo, full map, 5 places, 30 s. The row in the lobby shows what differs. Each other map game shows its own three or four from page 46, board 14.\n\nTHE RESULT\n· The result page we have: place, points for the round, lobby total. Under each name the total of all places (“4,120 of 5,000”).\n· New: your places, each with distance and points.\n· In teams: the average or the best pin, as on page 48. Best results on the leaderboards count only when played alone with the standard settings, so they can be compared.\n\nTERRITORY AS ONE GAME\n· In a hosted game Territory runs around the other rounds. Here it is a game of its own: a number of turns (standard 10).\n· One turn: everyone plays one short map question (flag, place, shape, direction). The best team picks a country. Someone else’s country is a battle. Then the next turn.\n· Picking goes round: every turn another player of the team picks, and sees what the others would take.\n· Alone with 2 to 6 players, everyone is their own colour.\n· Most countries wins; level is decided by the last battle question about the whole map. The lobby gives points for the place, as for other games.\n· Someone who joins later watches, as now, and plays in the next round.\n\nCOUNTRY DUEL (head-to-head)\nTwo players get the battle questions; the first to 3 wins. The others vote for the winner first, as in the other duels.\n\nON YOUR OWN\n· Play alone: every map game except Territory.\n· TODAY’S FIVE IS AN EXTRA IDEA, not something that was asked for. Five places a day, the same for everyone, standard settings, one go. New places at midnight, Amsterdam time. People with a personal key are in the day’s list; without one you see only your own score. Days in a row count when you play before midnight. Share my score sends five blocks and the total, never the places.\n\nFUNCTIONAL CHANGES\n1. ArcadeGameSchema gets the map games and Territory (minigames) and the country duel (head-to-head), with covers.\n2. Settings that are a choice instead of a number in the arcade’s settings sheet.\n3. A round with several places that moves on by itself; the leader’s Next and Another place (the place is replaced for everyone and its points are dropped).\n4. The reveal on phones, started by the server so everyone sees it together.\n5. A list per place on the result page.\n6. Territory without a host: turns, time limits, picking in turn.\n7. If you want it: Today’s five, with its places drawn by the server and stored per day.\n8. On a laptop the map fills the window with the photo beside it.",
+      "w": 860,
+      "x": 3130,
+      "y": 0
+    },
+    "arTitle": {
+      "kind": "title1",
+      "maxW": 4000,
+      "page": "maparcade",
+      "text": "49 · Arcade · map games without a host",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "compTitle": {
+      "kind": "title1",
+      "maxW": 3940,
+      "page": "components",
+      "text": "00 Shared components (copies from part 1)",
+      "w": 240,
+      "x": 0,
+      "y": 0
+    },
+    "ddNote": {
+      "fill": "yellow",
+      "page": "dropdowns",
+      "text": "DROPDOWNS\nNever the browser's own list. The app already has its own dropdown (ui/dropdown.tsx, used in 38 files); 30 lists in 19 files still use the browser's. They all move to the one part, which gets a few extras.\n\nTHE SAME EVERYWHERE\n• The field: 40 px high (44 on phones), the arrow turns when it's open, a bright edge while open.\n• The list: rows of 38 px (56 with a line under the name), the choice has a soft colour and a tick on the right. With a number on the right the colour is enough.\n• It opens under the field, or above it when there's more room, from the field's corner, and never outside the window.\n• On a phone it is a sheet from the bottom with rows of 50 px. × or a tap outside closes it.\n• More than 12 choices: a search field on top, by itself.\n• Two to four short choices with room for them: buttons next to each other instead of a dropdown.\n\nAREA (Places)\n• The world and its parts as six small maps, one country under it.\n• Every country has its flag and how many places this pack and level have. None: dimmed and can't be chosen. Fewer than you want: yellow.\n• Search in all four languages, without accents. The best match is on top: the start of the name, then the start of a word; countries before territories.\n• Too few places after choosing: a yellow line under the field.\n• The pack The Netherlands has one country, so Area is fixed and has a lock. Your choice comes back with another pack.\n• Pack and Level show the numbers for what you chose in the others.\n\nKEYBOARD AND SCREEN READERS\nEverything the dropdown does now stays: arrows, Home and End, typing to jump, Enter, Tab, Esc. With search, the cursor stays in the field while the arrows move through the list. The number is read with the name: “Norway, 3 places”.\n\nLOOK\nApp colours in the editor and for the host, light and dark. On players' phones it follows the game's style.",
+      "w": 860,
+      "x": 3060,
+      "y": 0
+    },
+    "ddNote2": {
+      "fill": "yellow",
+      "page": "dropdowns",
+      "text": "FUNCTIONAL CHANGES\n1. How many places there are per country, pack and level: a small table made by the pack script, so the window doesn't have to ask the server.\n2. The country search in four languages.\n3. The warning when there are too few places.\n4. Area is fixed for the pack The Netherlands.\n5. Flags as one small picture (60 kB for all of them), only loaded in the editor and by the host. Never on players' phones or the big screen: in Whose flag? it would help them. North Korea, Oman and Saint Barthélemy have no flag file yet; they get a plain box.\n\nSMALL THINGS I FOUND\n• The arrow of your own dropdown turns twice (rotate and transform in dropdown.css), so it doesn't look turned.\n• “1 places” should be “1 place”, in the Places window and on the scene's card.\n• On a phone the four tabs in Places don't fit; the last one is cut off.\n\nHOW THE BOARDS WERE MADE\nThe Places window is a picture of the real app (version c0b9bf1) with the new fields on top. The numbers come from your real packs. The map and the eight places behind it don't change when you choose something else.",
+      "w": 860,
+      "x": 3060,
+      "y": 3490
+    },
+    "edNote": {
+      "page": "mapeditor",
+      "text": "HOW THE MAP GAMES FIT THE EDITOR\nRedrawn from screenshots of the real app (repo at f7f04ab, 1440 × 900, dark). Everything without a green “New” label is there today and stays the same.\n\nWHERE THINGS ARE\n1. Add scene › Games › Minigame, and Change game…: one new group, Maps, with nine games.\n2. A map game is a normal Minigame scene. The scene list, its steps, the top bar, the panel’s tabs and the bar under the canvas are the ones we have.\n3. The bar under the canvas: Question › Reveal, with “Place 1 of 8” to choose which place the canvas shows.\n4. Game tab, Rules: a Places card (like the Obstacle course card), Clue, Answer, Fog of war. Choose places opens its own window, like Customize course.\n5. Configure minigame: Settings and Text & timing as now, plus Map.\n   · Fog of war: “One tap clears” sets the radius, 100 to 2,000 km (standard 700). The same slider shows under the Fog of war switch in the Game tab once it is on; both boards are live. The radius is real distance on the map, so it stays the same when players zoom.\n6. Media, Players & time, Music and Notes do not change, so they are not drawn.\n7. Page 43 (places) shows what the packs, photos and data can do; its own editor screen is replaced by the Choose places window here.\n\nSTEPS BEFORE AND AFTER\n· They play once: the steps before come before place 1, the steps after come after the last place.\n· Title card and How it works: nothing new, only the map’s own words and picture.\n· Who got it right: a map has no right or wrong, so it shows who was closest, with kilometres and points.\n· Points this round: all places of the scene added up.\n· Territory: a new step (pick a country, and the battle if there is one), only in the menu when Territory is on in Game settings › Teams.\n\nFUNCTIONAL CHANGES\n0. Map settings: fogRadiusKm, 100–2,000, standard 700, used by phones, the shared screen and Try alone.\n1. minigame-groups.ts: a “Maps” group with nine keys; contracts: a settings schema for each, and a places list (1 to 20) on the stage.\n2. The Reveal panel gets “The map’s reveal”: pins, lines, fly to the closest three, speed.\n3. Points gets a third choice, By distance: points when spot on, the distance at which they halve, and how close is full points.\n4. The “right” step: order and values for a scene without right answers (closest first; kilometres, points or both).\n5. ConfigurationDialog gets a Map tab, only for map games.\n6. Game settings › Teams: Territory. New after step “territory” with its own time and battles on or off; the room keeps who owns each country.\n\nBATTLE QUESTIONS (board 13)\n· A build script writes one file per language with questions for every country that can be an answer: Wikidata (free, no conditions), World Bank (name the source), Wikimedia Commons photos (name the maker), GeoNames (name the source), and our own map for neighbours.\n· Each question: country, kind (number, choice, pin), text, answer, wrong choices, source, year. Wrong choices come from countries nearby, and are checked to be wrong.\n· At least three number questions per country stay on.\n· The host can switch a question off or add one; that is saved with the game.",
+      "w": 820,
+      "x": 3080,
+      "y": 0
+    },
+    "edTitle": {
+      "kind": "title1",
+      "maxW": 4000,
+      "page": "mapeditor",
+      "text": "46 · Editor · the map games in the editor we have",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "geoNote": {
+      "page": "geo",
+      "text": "THE CORE MECHANIC (everything else builds on this)\n• The clue is on the shared screen: a picture, a place name or a line of text. Phones get the map.\n• Phone: drag to move, pinch or + / − to zoom, the globe button goes back to the whole area. Tap to drop the pin, drag it to fine-tune. The country under the pin shows bottom left (a setting). Lock in. Until time is up, Move my pin unlocks it.\n• While guessing, the shared screen hides the pins and only shows who has locked in, so nobody copies.\n• The reveal, in three beats: every pin drops on the world map one by one, then the flag lands on the answer, then the camera zooms to the closest three with lines, km and points. Rings at 300 and 1,000 km show the scale. The list on the right is sorted by distance.\n• Distance: in a straight line over the globe (great circle), in km.\n• Points: 1,000 for spot on, halving every N km. World 1,500 km, Europe 300, a country 50, a city 2. Far guesses still get a little, so there is always an order. The same distance gets the same points. No pin: 0 and “No pin” in the list.\n• Globe, like Google Earth: zoomed out you see the whole Earth as a ball that you spin with a finger; pinch or scroll in and it flattens into a normal map, with no switch in between. The map library does this by itself (see HOW TO BUILD THE MAP), so the pin, the lines and the country label work the same at every zoom. The globe button flies back out.\n• The reveal is a fly-over: the globe turns past everyone’s pins, the flag lands, lines fly in along the curve of the Earth (great circles), then the camera dives to the closest three and the list slides in.\n• Globe or flat map: a switch at the top right of the phone (globe / map icons) flips between them at any time; the pin stays put. The host picks what the shared screen shows in the editor (Players see: Globe / Flat map). Both views use the same pins, paths, areas and points.\n• Flight paths, not rulers: lines follow the curve of the Earth and lift a little off the surface; zoomed in or on the flat map they keep a soft bow. They grow from each pin to the answer; pins on the far side of the globe are shown when the globe turns past them.\n• The answer can be a spot, a city, a region or a country. An area lights up gold on the reveal. A pin anywhere inside it is spot on (1,000); outside, the distance is measured to the nearest edge and the path goes to that edge. Points halve per area: a city every 10 km, a country every 500 km. The list says “inside” or “6 km outside”.\n• Up close to a city the map gains detail, fading in as you zoom: water (rivers, canals, lakes), parks, the ring road, main roads, a faint street grid and district names; closer still, smaller places (a station, a park). Far out it stays the clean globe. This works for every city in the world, because the detail comes from map data (below); the hand-drawn Amsterdam on the boards is only a stand-in.\n• Teams: everyone pins; the team scores its closest pin.\n\nFUNCTIONAL CHANGES\n1. A new minigame, “Where in the world?”, with a map answer (lat, lon) per player.\n2. A new scoring kind next to within and scale: halve (distance in km, points). Closeness gets the unit km.\n3. Areas: the answer stores its outline (GeoJSON) inside the game, so a round never needs the internet to score. The inside test and the distance to the edge run on the server.\n4. Editor: drag the flag, or search a place. Each result says what it is (spot, city, region, country); picking a city, region or country saves its outline with the game.",
+      "w": 820,
+      "x": 4560,
+      "y": 0
+    },
+    "geoNote2": {
+      "page": "geo",
+      "text": "HOW TO BUILD THE MAP (all free, no hand-drawn cities)\n• Map library: MapLibre GL JS (open source, version 5 or newer). Its globe view is a ball when zoomed out and becomes a normal street map as you zoom in, which is exactly the effect on the boards. The Globe / Flat map switch is one setting (globe or mercator). Pins, flight paths, the gold area and the rings are layers on top of it. The d3 globe on the boards is only the prototype for the look.\n• Map data (streets, water, parks, buildings, names for every city): vector tiles made from OpenStreetMap, recoloured to the game look (dark purple, gold highlights), as a MapLibre style.\n  · Start: OpenFreeMap. Free, no API key, no sign-up, no view limits; no uptime promise.\n  · Later, to own it: Protomaps. The whole world is one file (about 120 GB, or only the countries you need) on cheap storage such as Cloudflare R2 or S3, served with no tile server.\n  · Paid with a free tier, if a company should stand behind it: Mapbox, MapTiler or Stadia Maps (API key).\n• City, region and country outlines: Overture Maps “divisions” (free download, millions of countries, regions, cities and neighbourhoods with their outlines). Import once into our own database, so the editor search and the outlines come from our server.\n• Place search in the editor: our own search over that database, or Photon (made for search-as-you-type on OpenStreetMap; its public server is for fair use only, so run our own if it gets busy).\n• Nominatim (OpenStreetMap’s public search) only for an occasional lookup, never as the main search: at most 1 request per second, the app must identify itself, results must be cached, and search-as-you-type is not allowed. Usage policy: operations.osmfoundation.org/policies/nominatim\n• Credit: maps built on OpenStreetMap must show a small “© OpenStreetMap” on the map (the ODbL licence). Put it in the bottom corner of the phone map and the shared screen.\n• The design canvas can’t load outside map services, so the boards show the look with a stand-in map; the real map only appears in the app.\n\nLATER, ON THE SAME PIN, MAP AND POINTS\nPlace names (“Where is Timbuktu?”) · a flag or a country’s outline · clues that get easier every 10 s · Europe, country and city maps · several pins in one round (“find 3 capitals”) · a closest-wins duel.",
+      "w": 820,
+      "x": 4560,
+      "y": 3200
+    },
+    "geoTitle": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "geo",
+      "text": "42 · Where in the world? · the map-guess mechanic",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "gmNote": {
+      "page": "mapgames",
+      "text": "MAP GAMES (all on the globe from page 42: same map, look, phones, reveal and points)\n\nDESIGNED ON THIS PAGE\n1. Flag → country. The shared screen shows a flag; phones tap a country (it lights up with its name; tap another to change). Reveal: the right country gold, everyone’s picks as faces on their countries. Right 1,000 · a neighbour 700 · two countries away 500 · further less.\n2. Shape → country. The same game with the country’s outline as the clue (white shape, no map around it).\n3. Compass. “From Amsterdam, which way is Istanbul, and how far?” Only city A is on the map, with 500 / 1,000 / 2,000 km rings. Players drag an arrow from A; the phone says “2,132 km · east” live. The tip is the guess: points halve every 500 km from the real city. Reveal: everyone’s arrows fan out from A, the real one in gold. Hard mode: no map, only the rings and a compass.\n4. Neighbours. “Tap every country that borders Germany” in 30 s. Right taps turn green, wrong ones red and cost 2 seconds; “I’m done” ends early. 100 per right country, fastest first on a tie. Reveal shows how many found each one (“Luxembourg 3/9”).\n5. Hot & cold. A hidden city; each tap answers Cold / Warmer / Hot! with the km and a ring. Fewest taps to get within 300 km wins. The shared screen shows everyone’s last tap but never the warm words.\n6. Paint it. “Paint the Sahara” with two brush sizes, a rubber and undo; one finger paints, two move the map. Score = the share of the real area you covered minus what you painted outside it. Reveal: the real area in gold, the host flips through the paintings.\n7. Territory (a team mode around normal rounds; set in Game settings › Teams, page 46).\n   · Start: the map (Europe, say) and 2–4 teams. Each team starts with one country; all others are grey and free.\n   · Play every scene as normal. After the reveal, the best team of that scene gets one move: its captain (or a team vote) taps a country next to its land. Only those light up gold.\n   · A free country is theirs at once.\n   · A country of another team is a BATTLE. Both teams get the same questions about that country, straight away, in the Territory step.\n     – A choice (“Which of these bridges is in Switzerland?”): right beats wrong. Both right or both wrong: the next question.\n     – A number (“How many people live there?”): the closest wins. Equally close: the next question.\n     – A place (“Where is the Chapel Bridge?”): the closest pin wins.\n     – It goes on until one team is better. Order: choice, number, pin, and again; after two level choices always a number, so it ends.\n     – One answer per team: everyone sees their team’s picks live, the captain locks in. Time up: the team’s most chosen answer counts. A team that gives nothing twice in a row loses the battle; if neither does, the owner keeps the country.\n   · The other teams guess who wins: +50 for each right guess (page 48 has their phones for the picking part).\n   · Owning a whole region (all the Nordics, Benelux) gives +300. On a tied round the team with the least land moves.\n   · At the end, most countries wins, and every player gets 100 points per country of their team. Boards 1 to 12 show it in order.\n   · The questions: a script makes them once from free data (page 46, board 13) and they ship with the app.\n8. Map visibility (for every map game). Full map, Coastlines only, Fog of war or Blind, set per round in the Map tab (page 43). Fog of war: the map is dark; each tap clears a circle so you explore before pinning; on the reveal the fog burns away from the answer and the closest pins appear first.\n9. Where & how many. Step 1 the pin, step 2 a number about that place from real data: “How many people live in Kyoto?” on a ×10 slider (10k · 100k · 1M · 10M). The reveal shows the map lines and a number line with everyone’s guesses next to the real 1.46M; the round’s points are map + number.\n\nWHAT REAL DATA CAN BE ASKED (and what can’t)\n• Wikidata (free, CC0): population, area, elevation, year founded, height of a building, length of a river, visitors per year. Good for most cities and landmarks; values are checked when a pack is built.\n• OpenStreetMap (free, credit OpenStreetMap): counts of mapped things inside a city: bridges, windmills, cafés, bike parking, playgrounds, traffic lights. Say “on the map” in the question: it counts what volunteers mapped, not the real world exactly.\n• Live feeds: weather now (Open-Meteo), local time, free share bikes and docks (city bike share feeds, the open GBFS standard; many cities publish one).\n• Not possible from data: things like the colour of bikes (“how many red bikes”). Those work as the host’s own question with their own number.",
+      "w": 860,
+      "x": 4990,
+      "y": 0
+    },
+    "gmNote2": {
+      "page": "mapgames",
+      "text": "MORE IDEAS (not drawn yet; same parts)\n• Capital tap: “Where is the capital of Australia?” (Canberra, not Sydney).\n• Further north? Two cities, pick the one further north / east / bigger. Quick fire, 10 in a row.\n• Order by distance: drag 4 cities into order from closest to furthest from home.\n• Same latitude: “Which city is as far north as Amsterdam?” (Calgary, Kyiv…). Tap it.\n• Trace it: draw the Nile / the Danube / Route 66; scored by how close your line stays.\n• Time zone: “Where is it 6 in the morning right now?” Tap anywhere in that band.\n• Population guess: a city on the map, guess its people on a slider (Guess the number with a map).\n• Two-player duel: both pin, closest takes the other’s points; best of 5 (head-to-head, page 24).\n• Clues that get easier: a photo, then the language, then the flag, then the country; the sooner you lock in, the more it’s worth.\n• Where’s the host? The host’s own trips (players’ photos, page 43) as a whole round.\n\nFUNCTIONAL CHANGES\n1. One map engine (page 42: MapLibre globe + OpenStreetMap tiles) with three answer types: a point, a country (tap = point in polygon on our country outlines), and a drawn shape (brush strokes saved as a polygon for Paint it and Trace it).\n2. Scoring kinds next to “halve”: country distance (0 right, then neighbours by steps through the border graph), share of area (Paint it), count right (Neighbours), taps to target (Hot & cold).\n3. Country data: names in every app language, flags (SVG, public domain) and outlines, from the Overture / Natural Earth set we already import.\n4. Each game is a minigame on the game kit (page 22) with its own How to play card; Territory is a room mode that wraps other rounds.",
+      "w": 860,
+      "x": 4990,
+      "y": 3200
+    },
+    "gmTitle": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "mapgames",
+      "text": "44 · Map games · more games on the same globe, pins and points",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "lkNote": {
+      "page": "maplook",
+      "text": "WHAT HAPPENS WHEN THE STYLE CHANGES\nThe purple globe was only our Studio style. The map has no colours of its own: it takes them from the game’s style, so it changes with it, on the shared screen and on the phones. A scene with its own look gets its own map too.\n\nTHE RULES\n· Sea, land, borders, glow, labels, fog, buttons and fonts come from the style (the table on the board).\n· Two things never change, because they mean something: the answer is gold, and players and teams keep their own colour.\n· Light styles turn it around: a tinted sea, near-white land, dark borders and a darker gold.\n· Land is made lighter until it stands out from the sea, so a new or saved style works without setting anything.\n· Photos and street view keep their real colours.\n\nFUNCTIONAL CHANGES\n1. themeStyle() (presentation/look.tsx) adds --m-sea1, --m-sea2, --m-land, --m-line, --m-hit and --m-fog, worked out from the style’s colours the way defaultTimerColors() does it for the timer. All map screens read only these.\n2. Look gets a section Map: Follow the style (standard), or Your own for sea, land, borders and glow; a glow and a stars switch. Saved in the theme as mapColors, like timerColors. Choosing another style puts it back to following.\n3. MapLibre: the map’s style is built from these variables, and changes without loading the map again.\n4. Tests: land against sea at least 1.6 : 1 for every dark built-in style.",
+      "w": 820,
+      "x": 3080,
+      "y": 0
+    },
+    "lkTitle": {
+      "kind": "title1",
+      "maxW": 4000,
+      "page": "maplook",
+      "text": "47 · Map colours · the map follows the game’s style",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "pbNote": {
+      "page": "phonebar",
+      "text": "CHOSEN: A\nDuring the game there is no bar: Menu and React sit in the line at the top, in a round and after it. The full bar is only in the lobby.\n\nTHE LINE\n· 44 px buttons with 24 px icons, name 16 px, time 18 px. Left Menu, right React, between them the round, the break votes and the time.\n· The round's name is cut off with … when it doesn't fit.\n· React turns the line into your last six reactions. It stays open so you can send more; × or the next answer closes it. + opens all reactions and sounds.\n· Break: in the menu. As soon as one player votes, the count appears for everyone, and one tap joins.\n· The pink dot sits on Menu, as now.\n· Reactions off in this room: no React button.\n· Colours, corners, font and the icons from Look › Phone menu come from the game's style.\n\nTEAMS\n· Your team's letter (or its celebration emoji) in its colour takes the place of the game's icon. The coloured stripe at the very top stays.\n· Under the round's name, the one thing that matters now: “You answer” or “Noor answers” with a crown, your team's place and score while it's live, or just the team's name.\n· Gone, because the line says it: the pill “You answer for Jets”, the card “You play for Jets”, and the team's name as a second heading. How the team score counts moves to How to play. “Jets share one runner” stays.\n· Teammates of a captain get the same line, plus a chat button on “Noor is choosing…” that opens the team chat. No button when chat is off.\n\nHOW IT MOVES\n· The game starts: the bar slides down and out (360 ms) while the two buttons pop in at the top. Back in the lobby: the other way around.\n· It doesn't come back after an answer or between rounds, as it does now, so nothing jumps. Scores are on your place card (page 53), Chat and Break in the menu.\n· Reduced motion: it just switches.\n\nFUNCTIONAL CHANGES\n1. The bar goes away for the whole game, for everyone in the room; the bottom margin goes from 96 to 20 px, plus the phone's own safe area.\n2. Menu, React and the break count in the top line of every round: questions and minigames, and the get-ready and how-to-play screens.\n3. Last six reactions in the line, one tap to send. The limit per 10 seconds stays.\n4. The team in the line, and its three old places removed on phones. The shared screen doesn't change.\n5. Team chat from the “is choosing” card.\n6. Roulette, Speed run and Pass the pencil can use the new space (now a fixed size).\n7. The same in the arcade; there the leader's button shares the line.\n8. Side games still pause only for the players a round needs.\n\nHOW THE PHONES WERE MADE\nPictures of your real app with the bar taken out; the line is drawn on top. The map without teams is the canvas map.\n\nSOURCES\nApple, Human Interface Guidelines: Game controls, Going full screen. Nielsen Norman Group: hidden menus get used less. The app sketches are simplified and show the idea, not exact screens.",
+      "w": 860,
+      "x": 3100,
+      "y": 0
+    },
+    "pbTitle": {
+      "kind": "title1",
+      "page": "phonebar",
+      "text": "50 Phone bar",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "pgNote": {
+      "page": "phonegames",
+      "text": "ONE FRAME\n· The same line as in a round (page 50): ‹ back, the game, your chips, i. The game fills the rest, the buttons are at the bottom.\n· Against someone the line shows you, the score and the other. The ring is on whose move it is. ⋯ holds How it works, Chat, Offer a draw (chess) and Give up.\n· If a round starts, the game closes and is kept, as now.\n\nTHE GAMES\n· Slot machine: three rows, the middle one counts. Under the reels a row with the odds; it opens what every line pays with your bet, and how often it comes. Those numbers are worked out from the weights in the code (SLOT_SYMBOLS), never typed in, so they stay right when the weights change.\n· Blackjack: the table from the start, the result on the table. Hit, Stand, Double and Split always stay in the same place; what you can't do now is dimmed. After a split the hand you play is lit; three and four hands get smaller cards.\n· Roulette: betting and the wheel are two screens, so nothing scrolls. Undo takes back the last chip, holding it clears all. Same again repeats your bets. Tap the selected chip to type an amount.\n· Heads or Tails: tap a side and the coin flips.\n· Packs: tap or tear. A new item says New, an epic or legendary glows. The collection has its own page by rarity.\n· Leaderboard: one number per player (won minus put in) instead of two.\n· Rock paper scissors: both hands appear at the same moment.\n· Tic-tac-toe, chess: the last move and where you can go are shown on the board. Taken pieces sit above and below it.\n· Creature duel: the moves sit side by side, on your thumb. With three creatures, a row of the other two sits above the moves to switch.\n· 8-ball pool: the table itself doesn't change: same drawing, cloth, balls, pockets and aiming line. It stands upright, as Rotate table does now, but the text and buttons around it stay upright too, and you shoot from the bottom up. Around it: power left, fine aim right, potted balls above, spin next to Shoot. Assist, Swap sides and Rotate table move to ⋯.\n· Brick Rally: same controls as now, with both players' progress.\n· The end is the same for all six: who won and how, the replay, save as video, another game, rematch.\n\nBLACKJACK RULES (Holland Casino, from the page you sent)\n· Six decks, shuffled for every hand.\n· The dealer has no hidden card: the second one comes after you're done. Stands on 17 or more, soft 17 too.\n· Double: with your first two cards, on a hard 9, 10 or 11. One more card, then the hand stops. Also after a split.\n· Split: two cards of the same value (a 10 and a king too), up to four hands. Split aces get one card each and can't be split again or doubled.\n· Doubling and splitting put in your bet once more; without enough chips they are dimmed.\n· Dealer has blackjack: you lose only your first bet, what you added comes back.\n· Blackjack pays 3 to 2; equal is your bet back. No insurance, no surrender, no side bets.\n· Not on that page, but usual: 21 with two cards after a split counts as 21, not as blackjack. And if all your hands are over 21, the dealer doesn't draw.\n\nYOUR LOOK\n· Character, Photo and Draw as now, on one screen without scrolling. The dice is Surprise me. × closes without saving.\n\nSTYLES\n· Everything follows the game's colours, corners and fonts. The felt, the wheel, the cards and the chess board keep their own colours.\n· Reduced motion: no spinning or flipping, the result appears at once.\n\nFUNCTIONAL CHANGES\n1. Last seven numbers at the roulette, and Same again.\n2. Progress of the other player in Brick Rally while you race.\n3. The same end screen, replay and rematch for Brick Rally.\n4. Chat with your opponent from the game.\n5. × in the look editor closes without saving (now only Done).\n6. Thickness as a slider in Draw.\n7. The pool table upright as the standard.\n8. Blackjack: split (new), several hands in one round, double only on 9, 10 or 11 (now on any two cards), no hidden dealer card, and the dealer's blackjack takes only the first bet. This is a real rule change: the server keeps a hand per split, and a hand that is open when the update lands is finished by the old rules.\n9. Slot machine: the odds sheet.\nFor the other games odds, payouts, chips and rules don't change.",
+      "w": 860,
+      "x": 3070,
+      "y": 0
+    },
+    "pgTitle": {
+      "kind": "title1",
+      "page": "phonegames",
+      "text": "52 Phone side games",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "pmNote": {
+      "page": "phonemenu",
+      "text": "ONE SHEET FOR EVERYTHING\n· Every menu is the same sheet: full width, from the bottom, with ‹ back, the title and ×. Going deeper slides to the left, going back to the right, inside the same sheet. Dragging down or tapping outside closes it.\n· No more than about 90% of the screen; longer lists scroll.\n· Buttons at least 44 px, rows 56 px.\n\nTHE MENU\n· Scores and Chat are big and tell you how it stands: your place and points, new messages and the last one.\n· The rest is a list, so an option that is off (chat, side games, challenges, break) leaves no hole. If Chat is off, Scores takes the full width; if scores are hidden, Chat does.\n· The number behind Challenges counts what waits for you.\n· While you play, side games and challenges say “After this round”.\n· Birthday vote: a row under Break when it's on.\n· Arcade: Leave stays in the leader's menu, as now, so This phone takes the full width.\n\nTEAMS\n· The team under your name, a Teams tab in Scores, players grouped by team with the captain's crown, and the team's own chat with its name.\n· Without teams the tabs and groups aren't there, and the room code is under your name.\n\nFEWER MENUS\n· Language, the microphone test and feedback are inside This phone.\n· Side games: two tabs instead of a search box with four filters. Search comes back above 12 games.\n· Challenge someone: who, which game, first to and stake on one sheet.\n\nSTYLES\n· All colours, corners and fonts come from the game's style. Look › Phone menu keeps choosing the icons.\n\nFUNCTIONAL CHANGES\n1. Unread count and last message on the Chat card, and a dot per channel. The app now doesn't track what you have read.\n2. Movement since the last round in Scores.\n3. Private message straight from Players.\n4. Packs progress and your leaderboard place on the side game tiles.\n5. Stake as fixed steps (for fun, 10, 25, 50, 100) instead of − and +. Steps you can't afford are dimmed.\n6. Vote for a break from the menu without closing it.\n7. The challenge message at the top is one row; × means later.\n8. Reply privately from a message in the room chat, next to Report. Tapping a message shows both; the small flag beside every message goes.\n9. Feedback in the game's colours on phones. The name box goes when the app already knows who you are.\n\nEach game's own settings stay: creatures each, table and time per shot, map, lives and time. The pool's starting side, line and ball behaviour sit behind “More” at the end of the sheet, only for pool.\n\nThe side games themselves are on page 52.",
+      "w": 860,
+      "x": 3070,
+      "y": 0
+    },
+    "pmTitle": {
+      "kind": "title1",
+      "page": "phonemenu",
+      "text": "51 Phone menus",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "prNote": {
+      "page": "phoneround",
+      "text": "THE IDEA\nA picture, face or number first, with a few words under it. Never only text, never only a picture. At most one short line; the big screen tells the story.\n\nYOUR ANSWER IS IN: ONE WAY\n· Your own answer stays where it was; everything else fades to about 20%. No separate “saved” screen, also not for ordering, drawing, a vote or a minigame.\n· The button turns green and says “Your answer is in!” for a second, then becomes the status row: a tick, everyone's face as they answer, and 4/6.\n· Up to six faces; with more players the first five and “+N”. The number always counts everyone.\n· Changing a tapped answer: tap another one, as now. The rest stays final, as now.\n· Icons in the tick's place: a lock when the time is up, a cloud when the answer still has to be sent, a timer when you were too late.\n· A teammate of the captain sees the captain's face with a crown and three moving dots.\n\nYOUR RESULT: ONE ORDER\n· Right or wrong (tick or cross, never colour alone) with one short line, your points, the answer, your place.\n· No points is no number. Never “+0”. Minus points show as −5 in red.\n· The place card: your place, how it moved, your total, and the gap to the player ahead of you (or behind you when you lead). Tapping it opens Scores with everyone's points this round; the “Points this round” fold goes.\n· The +10 that now flies over the text goes: the number itself pops in.\n· Teams: the team's letter, the points, who's in it, and all teams under it.\n· Scores hidden in this room: no place card.\n\nWORDS\n· Screen readers still get the full sentence for every screen (role=status and labels are in the boards).\n· Texts the game's maker changed (Look › Texts: “Your answer is in!”, “Correct!”, “Points for you!”, …) are used for these short lines, so no existing game loses its own words. Only the long second sentences go (“You earned 10 points this round.”, “Canberra it was. You were the fastest.”).\n· Questions, answers and what players wrote always stay in full.\n· How to play: at most three steps with an icon and a few words. A minigame without steps keeps its short text. A maker's own explanation is shown as written.\n\nIN BETWEEN\nGet ready (the icon tells the kind of round), look at the big screen, listen, paused, and the break in the game's own break picture.\n\nLOBBY AND CONNECTION\n· One line: the game's name, the room code, your connection. The “party.” logo and “waiting to start” go.\n· Bars: green three, orange one or two, red crossed out. Tapping opens the sheet; one button.\n· Details in three tiles instead of a table: speed, times dropped, last saved. The p95 number goes from phones and stays for the host.\n· In a round the connection only shows when something's wrong: a small pill under the line. It's also in About this round.\n· Side games as four icons: your last three, and all.\n\nSTYLES\nEverything follows the game's colours, corners and fonts. The answer tiles keep the shapes, marks and colours the maker chose. Reduced motion: no moving, everything appears at once.\n\nFUNCTIONAL CHANGES\n1. Phones hear who has answered (only who, never what), as minigames already do.\n2. Your own order, drawing and vote are kept on the phone after sending.\n3. The poll result shows who picked what on phones only when the round isn't anonymous; otherwise bars without faces.\n4. Number: the guesses closest to the ends with their faces, and yours.\n5. The right place per item for ordering.\n6. Hearts for votes (above ten: one heart and the number).\n7. How-to-play steps per minigame, in all four languages.\n8. No bar between rounds (page 50 is updated).\n\nNOT DRAWN, FOLLOWS THE SAME RULES\nWho wrote this, about a player, party choice, duels and bets, music rounds and the map: same status row, same result order.",
+      "w": 860,
+      "x": 3070,
+      "y": 0
+    },
+    "prTitle": {
+      "kind": "title1",
+      "page": "phoneround",
+      "text": "53 Phone: answer in & results",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "soNote": {
+      "page": "showoff",
+      "text": "SHOWING OFF (picture, GIF, video and drawing rounds; the gallery)\n• One by one: the entry big, “Picture / Video / Drawn by” with the face and name, the caption if there is one, and the points or votes once known. Dots and “4 of 9” show where we are. Reactions from phones float up over the entry. The host moves on (board HT_tools on page 40).\n• Videos play once with sound on the shared screen, with a thin progress bar; the next starts when the host presses Next (or by itself in a timed show). A video that won’t load shows “… is loading” and skips after 8 s, so the room never waits.\n• All at once: a wall in rows of five; videos show their length, GIFs a badge; places 1–3 get a medal and the winner a gold ring.\n• Voting on pictures: the same wall numbered and without names, faces of who voted at the bottom; names come after the vote. The winner gets its own big slide.\n• Phones: when yours is on screen you see it with “On screen now” and what you got; otherwise the one on screen, small, and where yours is. A row of six reactions on both. Voting is a two-column grid; your own is greyed (“Yours”), the pick gets a ring and the button says “Vote for 6”.\n• Gallery (game-gallery/): filter chips All · Rounds · Player pictures · Chat photos · Results with counts; a section per round; drawings on white; written answers, team sounds and results as file rows. Hover a tile for its download; one opened picture fills the screen with ← →, Download and a filmstrip. Download all makes the ZIP in the browser with “Preparing 31 of 48…”. The head says when the files go away.\n• Players can’t hand in sound or music as an answer today (pictures, GIFs and videos only). The team celebration sound is the only player audio; it is in the gallery under Team sounds.",
+      "w": 780,
+      "x": 6040,
+      "y": 0
+    },
+    "soTitle": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "showoff",
+      "text": "41 · Showing off what players made · shared screen, phones, gallery",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "svNote": {
+      "page": "streetview",
+      "text": "STREET VIEW ROUND (a clue type for Where in the world, page 42–43)\n• The clue is a street you can look around in, like GeoGuessr. The street on the boards is drawn as a stand-in; the real one is a photo panorama.\n• Who looks around (setting): Everyone on their own phone, or Only the host (the shared screen shows it; the host drags on their phone or screen and taps ▲ to walk).\n• On the phone: two tabs, Look around and Map. Look around fills the screen: drag to turn, pinch to zoom, the white arrow on the road walks forward, a compass strip says which way you face. Map is the normal guess map with the street small in a corner (tap it to go back).\n• Settings: Moving: Look and walk / Look only / Not even turning (the photo stays still: hard). Time. The usual map settings (page 43 Map tab) still apply.\n• The photo’s credit stays on screen: “Mapillary · CC BY-SA · @photographer”.\n• The reveal is the normal one (page 42); the street stays as a small picture next to the answer.\n\nWHERE THE STREETS COME FROM\n1. Mapillary (free): 360° panoramas and photo sequences, viewer MapillaryJS (walk along the sequence). Pack places are only used where a panorama is within 50 m; others are swapped.\n2. Google Street View (optional): only with the owner’s own key in Admin (Maps JavaScript API, a billing account, key limited to the app’s domain, a budget alert). “Everyone on their own phone” costs one panorama load per player per round; “Only the host” one per round. Check Google’s terms first (only the panorama ID may be stored).\n3. KartaView and Panoramax as extra free sources later.",
+      "w": 800,
+      "x": 3940,
+      "y": 0
+    },
+    "svTitle": {
+      "kind": "title1",
+      "maxW": 5000,
+      "page": "streetview",
+      "text": "45 · Street view round · look around, then pin",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "tmNote": {
+      "page": "teammovie",
+      "text": "DRAW TOGETHER (new minigame, for teams)\nA team draws together on one paper: one drawing, or a few scenes that move. The other team guesses what it is. The host decides if they were right.\n\nHOW IT GOES\n1. Pick (20 s): each team gets three ideas to choose from, and no other team has the same ones. Everyone votes, the most votes wins.\n2. Draw (3 scenes of 45 s): one square paper for the whole team. Everyone draws at the same time, sees everything the others draw, live, and can only draw in their own part.\n3. After every scene the whole paper plays for a moment. In the next scene everyone gets another part.\n4. The drawings come on the big screen one by one. Every player of the guessing team writes a guess, then the team votes for the one to send. The team that drew it bets: will they get it?\n5. The host taps Not it, Close or Got it. Then the big screen shows the answer.\nWith two teams about 6 minutes; one still drawing about 3.\n\nONE DRAWING, OR SCENES THAT MOVE (settings)\n• Moving pictures on or off. On: with + you add a second or third picture to your part; the one before it shows through lightly. One picture is enough, so quick players can make the wheels turn while the rest stands still. Off: no +, no play button.\n• Scenes: 1 to 5. With 1 scene everyone draws once, and nothing says “scene 1 of 1”.\n• Every mix works: one still drawing, one scene that moves, or five still scenes one after the other.\n• The words are the same either way: Jets' drawing, What is this? One still drawing has no film strip around it on the big screen.\n\nYOUR PART\n• Always equal: 2 players half each, 3 a third, 4 a quarter, and so on up to 8 (board 6). More than 8: the team draws two papers at once; with one scene the paper is cut into more parts.\n• Your part is white with a bright edge, the others' are a little grey with their face. A tap outside your part lights yours up. A line stops at the edge.\n• The magnifier makes your part big, for fingers on a small paper.\n\nHARDER (a setting)\nWhat you see of the others: everything (standard), only the edge, or nothing. With the last two the pieces click together after every scene and you see how many lines meet: “82% lines up” (a sample number). It compares the lines on both sides of every cut: the same place and the same colour. Empty on both sides doesn't count. The best team can get +3 at the end.\n\nPOINTS (all of these can be changed)\nGot it +10 and Close +5 for every player in the guessing team. The team that drew it: +5 or +2. A right bet: +2 for you. For the bet, Close counts as “they got it”.\n\nSTAYS SECRET\nThe big screen shows only who is busy, never a drawing or the idea, until everyone has drawn. Phones only get their own team's idea and drawing. The host sees everything.\n\nMORE THAN TWO TEAMS\nEvery drawing is guessed by all other teams at the same time; the host gives each guess its own answer.",
+      "w": 860,
+      "x": 3060,
+      "y": 0
+    },
+    "tmNote2": {
+      "page": "teammovie",
+      "text": "YOUR OWN DRAWING IDEAS\n• In the editor: Configure minigame › Drawing ideas. In the room: the window Your words gets a third part, Drawing ideas. The room's list goes first.\n• Three per team are needed. The window says if there are enough; ready-made ones fill up the rest (can be turned off).\n• An idea that was played in this room doesn't come back.\n• Before scene 1 the host can give a team three new ones (More).\n\nWHEN IT GOES DIFFERENTLY\n• Time is up: what you have drawn goes in by itself.\n• Someone leaves: the others are asked, the first yes draws two parts. Coming back gives you your part again.\n• Someone joins halfway: a part from the next scene on, and guessing right away.\n• Nobody guesses: Not it.\n• Without a host (arcade) the team that drew it decides, by votes.\n• Reduced motion: moving drawings stand still, with a play button and next picture.\n• Writing words in the drawing is against the rules. The app can't check that; the host can choose Not it.\n\nWHAT IS ALREADY THERE\nPass the pencil has an animation switch: one word out of 12 fixed ones, one drawing per turn, and the others pick the word from a list. It stays, so games that use it don't change. Reuse its drawing pad, live lines, drawing storage and player for moving frames.\n\nFUNCTIONAL CHANGES\n1. A new minigame, teams only, two teams or more.\n2. Several players draw on one paper at the same time, each in a part, and see each other's lines live.\n3. Moving pictures on or off, and 1 to 5 scenes.\n4. Ideas from the host and the editor, dealt so that teams never get the same.\n5. A written guess that the host judges: Not it, Close, Got it (keys 1, 2, 3), also on the host's phone.\n6. Team votes for the idea and for the guess; bets by the team that drew it.\n7. The harder way: only the edge or nothing, with the “lines up” score.\n8. 120 ready-made ideas in four languages: still to be written.\n9. The drawings in the gallery, moving when they move, not as loose pictures.\n\nA SCENE EACH\nYour first idea is a setting: everybody draws a whole scene alone, all at once. The number of scenes is then the number of players.\n\nLOOK\nPhones and big screen take the game's own style. The paper is always white, as in the app now. The host and the editor keep the app's colours.",
+      "w": 860,
+      "x": 3060,
+      "y": 6168
+    },
+    "wdNote": {
+      "page": "mapwhatif",
+      "text": "THE RULES\n1. No pin\n· A dropped pin counts when the time is up, locked in or not. In the last 5 seconds a phone without a pin says so.\n· No pin: 0 points, no line on the map, at the bottom of the ranking.\n· Joining halfway: with 10 seconds or more left you play this place, otherwise you wait for the next. Earlier places are 0.\n\n2. Big groups\n· Pins that would touch on the screen become one circle with a number; it splits when the map zooms in. The circle nearest the answer opens on the reveal.\n· The ranking shows eight and “and N more”. Your phone shows your own place with the player above and below you.\n\n3. Teams\n· Everyone drops their own pin and sees their teammates’ pins move. Hold the map to point at a spot: teammates see a ring for 3 seconds.\n· Which pin counts is the setting that is already there (Points: its average / its best player). Best: that pin is big on the reveal. Average: the points are averaged, not the pins.\n\n4. Loading\n· The simple map ships with the app and is there at once; the detailed one fades in over it. If it never comes, the round goes on.\n· Street view that doesn’t load within 5 seconds becomes a photo of the same place, with Try again. Only that phone changes.\n· No connection: the pin stays on the phone and is sent later. It counts if it was locked in on time and arrives before the reveal.\n\n5. The host (screens copied from the app as it runs now)\n· Round tab: this place, with its answer hidden from the players; Swap, Skip, and the places to come.\n· Skip gives nobody points. Swap starts the place again with a new one.\n· In a battle: see both answers, ask another question, or decide yourself. Undo works as everywhere.\n\n6. Territory, the other teams\n· While a team picks, the others guess where it goes: +50 each when right.\n· No free neighbour: you have to attack. No land left: win one scene and pick any country, free or not (not free is a battle).\n· Every country has its team’s letter, so colour is never the only sign.\n\nBORDERS: AS THE DUTCH GOVERNMENT SEES THEM\n· The map data is Natural Earth’s Dutch point of view (ne_10m_admin_0_countries_nld, free to use), with three corrections by us: Western Sahara and the Palestinian Territories as their own dashed areas, East Jerusalem with the latter, and the Golan with Syria. All map pages here already use it.\n· “Never” places are drawn and named, but are no flag, shape, neighbour, territory or battle answer. A pin there scores by distance as normal.\n· The detailed map (OpenFreeMap) must have its own country borders switched off, so ours are the only ones.\n· Governments change their minds: keep this list in one file with the date it was checked (22 December 2026).\n\nSOURCES\nKosovo: zoek.officielebekendmakingen.nl/kst-29478-8.pdf\nGolan: …/ah-tk-20182019-2341.pdf\nSouth Ossetia: …/ah-tk-20112012-959.pdf and …/ah-tk-20132014-212.pdf\nTaiwan: …/ah-tk-20222023-261.pdf\nPalestinian Territories: rijksoverheid.nl, Nederlands beleid over Israël en Palestijnse Gebieden\nWestern Sahara: rijksoverheid.nl, Gezamenlijke verklaring Marokko, 8 April 2026\nNot found: a Dutch text on Northern Cyprus or Somaliland. These follow the map data.\n\nFUNCTIONAL CHANGES\n1. Pins are saved when dropped, not only when locked in.\n2. Clustering on the shared screen and the phone reveal.\n3. Live team pins and the pointing ring, only sent to the own team.\n4. Host commands: swap place, skip place, photo for everyone, another battle question, decide a battle.\n5. Territory guesses, and the way back for a team without land.\n6. A country list with what it is called, who it belongs to and whether it can be an answer.",
+      "w": 860,
+      "x": 3560,
+      "y": 0
+    },
+    "wdTitle": {
+      "kind": "title1",
+      "maxW": 4000,
+      "page": "mapwhatif",
+      "text": "48 · Map rounds · when things go differently",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "wpNote": {
+      "page": "geoplaces",
+      "text": "WHERE THE PLACES COME FROM (Places tab of the minigame)\nFour ways, picked with one card each. Every way ends in the same list of rounds, and any round can still be opened and changed by hand.\n• Pick them myself: search a place or drag the flag; the clue is your photo, a name or a line of text (page 42 editor).\n• From a pack: World cities, Capitals, Famous landmarks, Islands, Netherlands, Mountains & volcanoes, Countries, Stadiums, and your own packs (save any game’s rounds as a pack). Area chips (Everywhere, Europe, Asia, Africa, Americas, Oceania, A country…), How hard (Easy: big cities and capitals · Medium: from 250,000 people · Hard: towns from 15,000 · Mixed), Rounds, The clue (Place name / Flag / Outline).\n  · Draw now: the list shows the places; per round “Draw another” (dice) and “Keep” (lock); Draw all again keeps the kept ones.\n  · Live in the room: every room gets new places and a place never comes twice in one room. The host’s Round tab shows the next place first, with Draw another and Start round.\n• Surprise me: a place from a pack, with a real photo near it as the clue. Sources are switches: Mapillary street photos (free, CC BY-SA), Wikimedia Commons (landmarks, when no street photo is near), Google Street View (only when the owner adds a Google key in Admin). A place with no photo is swapped for another; the photo’s credit stays on the shared screen while it shows.\n• Players’ photos: holiday photos. The place comes from the photo’s own location (GPS). A photo without one shows “No location in this photo · Drop a pin”, which opens a map with search. The answer is the spot or the city. “Say whose photo it is”: after the reveal / right away / never. Players can add photos from their phone before the game. The location data is stripped from the file on upload; only the answer pin is kept, and only the host sees it.\n• Where, then how many: after the pin, a second question about the same place with a number answer from real data (the Guess the number slider, ×10 per step for big numbers). Choices: people living there, height above the sea, year founded (Wikidata) · bridges, windmills, cafés counted inside the city (OpenStreetMap) · live: temperature now (Open-Meteo), local time, free share bikes (the city’s bike share feed). Or your own question with your own numbers. Each round shows its second answer and source; “Check” marks places where sources disagree (city or metro). Points: Equal / Map more / Number more.\n• Map tab: what players see. Full map · Coastlines only (no borders) · Fog of war (dark until you tap; each tap clears a spot; Small / Medium / Large; the fog can lift by itself; taps can cost points) · Blind (only a grid and north). Shared screen while guessing: the clue only or the same map. Place names on the map on/off. The reveal always shows the full map; with fog it lifts from the answer outward.\n\nFUNCTIONAL CHANGES\n1. Places tab with the four sources; a round stores its place, its clue and where it came from (hand, pack, photo source).\n2. Packs: built from GeoNames (cities with population, CC BY, credit GeoNames) and Natural Earth; difficulty from population. Own packs saved per owner.\n3. Draw live: the server draws when the round starts, avoids places already used in that room; the host can draw another before starting.\n4. Surprise me: Mapillary API (image search within 50 m of a point; credit “Mapillary, CC BY-SA, by @user”), then Wikimedia Commons geosearch as a fallback; Google Street View only with the owner’s key, after a check of Google’s terms.\n6. Second question: pack places carry Wikidata facts (population, elevation, inception) and OpenStreetMap counts, fetched when the pack is built and checked; live answers (weather, time, bike share) are fetched when the round starts and frozen for that round. Number scoring on a log scale: points halve each time the guess is 2× off.\n7. Map visibility is a round setting the phone map reads (borders layer, fog mask, blind = grid only); the server never sends the answer before the reveal.\n5. Photo upload: read EXIF GPS on the server, reverse-geocode to a place name with our own place data, strip all location and camera data from the stored file.",
+      "w": 820,
+      "x": 4560,
+      "y": 0
+    },
+    "wpTitle": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "geoplaces",
+      "text": "43 · Where in the world · where the places come from",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "UiButton.dc.html",
+    "UiDialog.dc.html",
+    "UiFaces.dc.html",
+    "UiRow.dc.html",
+    "UiSeg.dc.html",
+    "UiStepper.dc.html",
+    "UiSwitch.dc.html",
+    "UiToast.dc.html",
+    "Showcase.dc.html",
+    "SO_board.dc.html",
+    "Geo.dc.html",
+    "GEO_board.dc.html",
+    "GeoGlobe.dc.html",
+    "GG_board.dc.html",
+    "WP.dc.html",
+    "WP_board.dc.html",
+    "GeoGames.dc.html",
+    "GM_board.dc.html",
+    "GM_board2.dc.html",
+    "SV_board.dc.html",
+    "MapEd.dc.html",
+    "ED_board.dc.html",
+    "LK_board.dc.html",
+    "WD_board.dc.html",
+    "HostMap.dc.html",
+    "AR_board.dc.html",
+    "ArcMap.dc.html",
+    "PB_board.dc.html",
+    "PB_board2.dc.html",
+    "PhoneBarTry.dc.html",
+    "PhoneBar.dc.html",
+    "PM_board.dc.html",
+    "PhoneMenu.dc.html",
+    "PG_board.dc.html",
+    "PG_board2.dc.html",
+    "PhoneGame.dc.html",
+    "PR_board.dc.html",
+    "PR_board2.dc.html",
+    "PhoneRound.dc.html",
+    "TM_board.dc.html",
+    "TM_board2.dc.html",
+    "MovieHost.dc.html",
+    "TeamMovie.dc.html",
+    "DD_board.dc.html",
+    "DD_board2.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "start",
+      "name": "Start here"
+    },
+    {
+      "id": "components",
+      "name": "00 Shared components"
+    },
+    {
+      "id": "showoff",
+      "name": "41 Showing off"
+    },
+    {
+      "id": "geo",
+      "name": "42 Where in the world"
+    },
+    {
+      "id": "geoplaces",
+      "name": "43 Where in the world · places"
+    },
+    {
+      "id": "mapgames",
+      "name": "44 Map games"
+    },
+    {
+      "id": "streetview",
+      "name": "45 Street view round"
+    },
+    {
+      "id": "mapeditor",
+      "name": "46 Editor · map games"
+    },
+    {
+      "id": "maplook",
+      "name": "47 Map colours"
+    },
+    {
+      "id": "mapwhatif",
+      "name": "48 Map rounds · when things go differently"
+    },
+    {
+      "id": "maparcade",
+      "name": "49 Arcade · map games"
+    },
+    {
+      "id": "phonebar",
+      "name": "50 Phone bar"
+    },
+    {
+      "id": "phonemenu",
+      "name": "51 Phone menus"
+    },
+    {
+      "id": "phonegames",
+      "name": "52 Phone side games"
+    },
+    {
+      "id": "phoneround",
+      "name": "53 Phone: answer in & results"
+    },
+    {
+      "id": "teammovie",
+      "name": "54 Draw together"
+    },
+    {
+      "id": "dropdowns",
+      "name": "55 Dropdowns"
+    }
+  ],
+  "title": "Party game redesign 2"
 }

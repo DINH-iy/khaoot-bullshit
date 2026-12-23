@@ -1,0 +1,202 @@
+{
+ "01-draw-try-it": {
+  "title": "Draw · Try it",
+  "w": 390,
+  "h": 844
+ },
+ "02-draw-pick": {
+  "title": "Draw · Pick",
+  "w": 390,
+  "h": 844
+ },
+ "03-draw-your-part": {
+  "title": "Draw · Your part",
+  "w": 390,
+  "h": 844
+ },
+ "04-draw-draw": {
+  "title": "Draw · Draw",
+  "w": 390,
+  "h": 844
+ },
+ "05-draw-zoomed-in": {
+  "title": "Draw · Zoomed in",
+  "w": 390,
+  "h": 844
+ },
+ "06-draw-your-part-is-in": {
+  "title": "Draw · Your part is in",
+  "w": 390,
+  "h": 844
+ },
+ "07-draw-the-scene-is-ready": {
+  "title": "Draw · The scene is ready",
+  "w": 390,
+  "h": 844
+ },
+ "08-guess-your-drawing-is-on": {
+  "title": "Guess · Your drawing is on",
+  "w": 390,
+  "h": 844
+ },
+ "09-guess-guess": {
+  "title": "Guess · Guess",
+  "w": 390,
+  "h": 844
+ },
+ "10-guess-pick-the-best": {
+  "title": "Guess · Pick the best",
+  "w": 390,
+  "h": 844
+ },
+ "11-guess-sent": {
+  "title": "Guess · Sent",
+  "w": 390,
+  "h": 844
+ },
+ "12-guess-got-it": {
+  "title": "Guess · Got it",
+  "w": 390,
+  "h": 844
+ },
+ "13-guess-close": {
+  "title": "Guess · Close",
+  "w": 390,
+  "h": 844
+ },
+ "14-guess-the-team-that-drew-it": {
+  "title": "Guess · The team that drew it",
+  "w": 390,
+  "h": 844
+ },
+ "15-screen-everyone-picks": {
+  "title": "Screen · Everyone picks",
+  "w": 1440,
+  "h": 810
+ },
+ "16-screen-everyone-draws": {
+  "title": "Screen · Everyone draws",
+  "w": 1440,
+  "h": 810
+ },
+ "17-screen-the-drawing-plays": {
+  "title": "Screen · The drawing plays",
+  "w": 1440,
+  "h": 810
+ },
+ "18-screen-the-guess": {
+  "title": "Screen · The guess",
+  "w": 1440,
+  "h": 810
+ },
+ "19-screen-the-answer": {
+  "title": "Screen · The answer",
+  "w": 1440,
+  "h": 810
+ },
+ "20-screen-both-drawings-at-the-end": {
+  "title": "Screen · Both drawings, at the end",
+  "w": 1440,
+  "h": 810
+ },
+ "21-screen-one-still-drawing": {
+  "title": "Screen · One still drawing",
+  "w": 1440,
+  "h": 810
+ },
+ "22-host-while-they-draw": {
+  "title": "Host · While they draw",
+  "w": 1440,
+  "h": 900
+ },
+ "23-host-is-it-right": {
+  "title": "Host · Is it right?",
+  "w": 1440,
+  "h": 900
+ },
+ "24-host-your-own-ideas-in-the-room": {
+  "title": "Host · Your own ideas, in the room",
+  "w": 1440,
+  "h": 900
+ },
+ "25-host-on-your-phone": {
+  "title": "Host · On your phone",
+  "w": 390,
+  "h": 844
+ },
+ "26-editor-three-scenes-that-move": {
+  "title": "Editor · Three scenes that move",
+  "w": 1440,
+  "h": 900
+ },
+ "27-editor-or-just-one-drawing": {
+  "title": "Editor · Or just one drawing",
+  "w": 1440,
+  "h": 900
+ },
+ "28-editor-drawing-ideas": {
+  "title": "Editor · Drawing ideas",
+  "w": 1440,
+  "h": 900
+ },
+ "29-editor-one-drawing-on-the-phone": {
+  "title": "Editor · One drawing, on the phone",
+  "w": 390,
+  "h": 844
+ },
+ "30-edge-draw": {
+  "title": "Edge · Draw",
+  "w": 390,
+  "h": 844
+ },
+ "31-edge-your-part-is-in": {
+  "title": "Edge · Your part is in",
+  "w": 390,
+  "h": 844
+ },
+ "32-edge-it-clicks-together": {
+  "title": "Edge · It clicks together",
+  "w": 390,
+  "h": 844
+ },
+ "33-edge-a-small-phone": {
+  "title": "Edge · A small phone",
+  "w": 375,
+  "h": 667
+ },
+ "34-else-someone-leaves": {
+  "title": "Else · Someone leaves",
+  "w": 390,
+  "h": 844
+ },
+ "35-else-not-it": {
+  "title": "Else · Not it",
+  "w": 390,
+  "h": 844
+ },
+ "36-else-without-a-host": {
+  "title": "Else · Without a host",
+  "w": 390,
+  "h": 844
+ },
+ "37-else-clean": {
+  "title": "Else · Clean",
+  "w": 390,
+  "h": 844
+ },
+ "38-else-pub-quiz": {
+  "title": "Else · Pub quiz",
+  "w": 390,
+  "h": 844
+ },
+ "39-else-neon-night": {
+  "title": "Else · Neon night",
+  "w": 390,
+  "h": 844
+ },
+ "40-else-bright-playful": {
+  "title": "Else · Bright & playful",
+  "w": 390,
+  "h": 844
+ }
+}

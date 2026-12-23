@@ -1,0 +1,92 @@
+{
+ "01-places-try-it": {
+  "title": "Places · Try it",
+  "w": 1440,
+  "h": 900
+ },
+ "02-places-type-a-few-letters": {
+  "title": "Places · Type a few letters",
+  "w": 1440,
+  "h": 900
+ },
+ "03-places-one-country-chosen-and-too-few-places": {
+  "title": "Places · One country chosen, and too few places",
+  "w": 1440,
+  "h": 900
+ },
+ "04-places-pack": {
+  "title": "Places · Pack",
+  "w": 1440,
+  "h": 900
+ },
+ "05-places-level": {
+  "title": "Places · Level",
+  "w": 1440,
+  "h": 900
+ },
+ "06-family-all-kinds": {
+  "title": "Family · All kinds",
+  "w": 2970,
+  "h": 560
+ },
+ "07-family-states-of-the-field": {
+  "title": "Family · States of the field",
+  "w": 2970,
+  "h": 170
+ },
+ "08-phone-area": {
+  "title": "Phone · Area",
+  "w": 390,
+  "h": 844
+ },
+ "09-phone-search": {
+  "title": "Phone · Search",
+  "w": 390,
+  "h": 844
+ },
+ "10-phone-pack": {
+  "title": "Phone · Pack",
+  "w": 390,
+  "h": 844
+ },
+ "11-phone-level": {
+  "title": "Phone · Level",
+  "w": 390,
+  "h": 844
+ },
+ "12-phone-chosen": {
+  "title": "Phone · Chosen",
+  "w": 390,
+  "h": 844
+ },
+ "13-phone-fixed-by-the-pack": {
+  "title": "Phone · Fixed by the pack",
+  "w": 390,
+  "h": 844
+ },
+ "14-light-icons-lines-groups": {
+  "title": "Light · Icons, lines, groups",
+  "w": 1250,
+  "h": 560
+ },
+ "15-style-party-icons": {
+  "title": "Style · Party, icons",
+  "w": 380,
+  "h": 560
+ },
+ "16-style-pub-quiz-short-list": {
+  "title": "Style · Pub quiz, short list",
+  "w": 380,
+  "h": 560
+ },
+ "17-style-neon-night-numbers": {
+  "title": "Style · Neon night, numbers",
+  "w": 380,
+  "h": 560
+ },
+ "18-style-bright-and-playful-icons": {
+  "title": "Style · Bright and playful, icons",
+  "w": 380,
+  "h": 560
+ }
+}

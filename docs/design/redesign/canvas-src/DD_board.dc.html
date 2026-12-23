@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dropdowns: the Places window</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Barlow+Condensed:wght@500;600;700;800&amp;family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@500;600;700;800&amp;family=Roboto+Slab:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.dd,.dd *{box-sizing:border-box}
+.dd button{font-family:inherit;color:inherit;border:0;margin:0;padding:0;cursor:pointer;text-align:left}
+.dd button:not([style*="background"]){background:none}
+.dd svg.i{stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.dd .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dd input::placeholder{color:var(--m)}
+.dd .sc{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--l2) transparent}
+.dd .op{transition:background-color 100ms ease-out}
+.dd .op:hover,.dd .op.at{background:var(--h)!important}
+.dd .op[aria-selected=true]{background:var(--as)!important}
+.dd .op[aria-disabled=true]{cursor:default;opacity:.42}
+.dd .op[aria-disabled=true]:hover{background:transparent!important}
+.dd .tl{transition:box-shadow 120ms ease-out,background-color 120ms ease-out}
+.dd .tl:hover{background:var(--h)!important}
+.dd .fd{transition:border-color 120ms ease-out}
+.dd .fd:hover:not([aria-disabled=true]){border-color:var(--l2)!important}
+.dd .fd[aria-expanded=true]{border-color:var(--a)!important;box-shadow:0 0 0 1px var(--a)}
+.dd .cv{transition:rotate 180ms cubic-bezier(.2,.8,.2,1)}
+.dd [aria-expanded=true]>.cv{rotate:180deg}
+.dd button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.dd .hit{color:var(--at)}
+@keyframes dd-pop{from{opacity:0;transform:scale(.96)}}
+@keyframes dd-up{from{transform:translateY(100%)}}
+@keyframes dd-fade{from{opacity:0}}
+.dd .pop{animation:dd-pop 180ms cubic-bezier(.2,.8,.2,1)}
+.dd .up{animation:dd-up 320ms cubic-bezier(.32,.72,0,1)}
+.dd .fade{animation:dd-fade 160ms ease-out}
+@media (prefers-reduced-motion: reduce){.dd *{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="pm" style="width: 2970px; height: 3290px; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 60px"><div style="display: flex; flex-direction: column; gap: 22px"><div style="display: flex; align-items: baseline; gap: 16px; color: #18181B"><b style="font-size: 30px; font-weight: 800; letter-spacing: -.01em">1 · Area</b><span style="font-size: 18px; color: #63636D">The parts of the world first, one country under it</span></div><div style="display: flex; gap: 40px; align-items: flex-start; margin-bottom: 20px"><div style="display: flex; flex-direction: column; gap: 12px; width: 843px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46">Now: the browser’s own list</div><img src="/_blob/35982271c375d454942a8ad73afba5f0" alt="The Area list as it is now" style="display: block; width: 843px; height: 900px; border-radius: 12px; box-shadow: 0 0 0 1px #E4E4E8"><div style="font-size: 16px; line-height: 24px; color: #63636D">236 countries in one long list. No search, a different font, and it covers half the window.</div></div><div style="display: flex; flex-direction: column; gap: 12px; width: 1440px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Try it: click Pack, Level or Area</div><div style="width: 1440px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="PickPlaces" open="area" hint-size="1440px,900px"></dc-import></div><div style="font-size: 16px; line-height: 24px; color: #63636D">All three work, and so does the search. The numbers are the real ones from your packs.</div></div></div></div><div style="display: flex; flex-direction: column; gap: 22px"><div style="display: flex; align-items: baseline; gap: 16px; color: #18181B"><b style="font-size: 30px; font-weight: 800; letter-spacing: -.01em">2 · Finding a country</b><span style="font-size: 18px; color: #63636D"></span></div><div style="display: flex; gap: 40px; align-items: flex-start; margin-bottom: 20px"><div style="display: flex; flex-direction: column; gap: 12px; width: 1440px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Type a few letters</div><div style="width: 1440px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="PickPlaces" open="area" q="land" hint-size="1440px,900px"></dc-import></div><div style="font-size: 16px; line-height: 24px; color: #63636D">The best match is on top, and the letters light up.</div></div><div style="display: flex; flex-direction: column; gap: 12px; width: 1440px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">One country chosen, and too few places</div><div style="width: 1440px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="PickPlaces" area="c166" pack="landmarks" hint-size="1440px,900px"></dc-import></div><div style="font-size: 16px; line-height: 24px; color: #63636D">A warning instead of a surprise when you draw.</div></div></div></div><div style="display: flex; flex-direction: column; gap: 22px"><div style="display: flex; align-items: baseline; gap: 16px; color: #18181B"><b style="font-size: 30px; font-weight: 800; letter-spacing: -.01em">3 · Pack and Level</b><span style="font-size: 18px; color: #63636D">The number changes with what you chose in the others</span></div><div style="display: flex; gap: 40px; align-items: flex-start; margin-bottom: 20px"><div style="display: flex; flex-direction: column; gap: 12px; width: 1440px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Pack</div><div style="width: 1440px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="PickPlaces" open="pack" hint-size="1440px,900px"></dc-import></div></div><div style="display: flex; flex-direction: column; gap: 12px; width: 1440px"><div style="height: 24px; font-size: 18px; font-weight: 700; color: #3F3F46; white-space: nowrap">Level</div><div style="width: 1440px; height: 900px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="PickPlaces" open="level" hint-size="1440px,900px"></dc-import></div><div style="font-size: 16px; line-height: 24px; color: #63636D">“Hard” now says what it does.</div></div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 2970, "height": 3290}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

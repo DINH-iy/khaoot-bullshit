@@ -447,3 +447,85 @@ Every screen at its real size, for `npm run design:compare -- 53-phone-answer-an
 - [47-style-neon-night-wrong](boards/53-phone-answer-and-results/views/47-style-neon-night-wrong.jpg) · 390×844
 - [48-style-bright-and-playful-the-lobby](boards/53-phone-answer-and-results/views/48-style-bright-and-playful-the-lobby.jpg) · 390×844
 - [49-style-bright-and-playful-vote-result](boards/53-phone-answer-and-results/views/49-style-bright-and-playful-vote-result.jpg) · 390×844
+
+## 54 Draw together
+
+Build spec: [prompts/draw-together.md](prompts/draw-together.md). The source files are still called TeamMovie and MovieHost, after the first name of the game.
+
+| Board | Size | Picture | Source |
+|---|---|---|---|
+| Phones and the shared screen: pick, draw, guess, points; moving or one still drawing | 2970×5968 | [TM_board.jpg](boards/54-draw-together/TM_board.jpg) | [TM_board.dc.html](canvas-src/TM_board.dc.html) (screens in [TeamMovie.dc.html](canvas-src/TeamMovie.dc.html)) |
+| The host, the editor, how the paper is cut, only seeing the edge, when it goes differently, four styles | 2970×6879 | [TM_board2.jpg](boards/54-draw-together/TM_board2.jpg) | [TM_board2.dc.html](canvas-src/TM_board2.dc.html) (screens in [MovieHost.dc.html](canvas-src/MovieHost.dc.html), [TeamMovie.dc.html](canvas-src/TeamMovie.dc.html)) |
+
+Every screen at its real size, for `npm run design:compare -- 54-draw-together/<view> "<url>"`:
+
+- [01-draw-try-it](boards/54-draw-together/views/01-draw-try-it.jpg) · 390×844
+- [02-draw-pick](boards/54-draw-together/views/02-draw-pick.jpg) · 390×844
+- [03-draw-your-part](boards/54-draw-together/views/03-draw-your-part.jpg) · 390×844
+- [04-draw-draw](boards/54-draw-together/views/04-draw-draw.jpg) · 390×844
+- [05-draw-zoomed-in](boards/54-draw-together/views/05-draw-zoomed-in.jpg) · 390×844
+- [06-draw-your-part-is-in](boards/54-draw-together/views/06-draw-your-part-is-in.jpg) · 390×844
+- [07-draw-the-scene-is-ready](boards/54-draw-together/views/07-draw-the-scene-is-ready.jpg) · 390×844
+- [08-guess-your-drawing-is-on](boards/54-draw-together/views/08-guess-your-drawing-is-on.jpg) · 390×844
+- [09-guess-guess](boards/54-draw-together/views/09-guess-guess.jpg) · 390×844
+- [10-guess-pick-the-best](boards/54-draw-together/views/10-guess-pick-the-best.jpg) · 390×844
+- [11-guess-sent](boards/54-draw-together/views/11-guess-sent.jpg) · 390×844
+- [12-guess-got-it](boards/54-draw-together/views/12-guess-got-it.jpg) · 390×844
+- [13-guess-close](boards/54-draw-together/views/13-guess-close.jpg) · 390×844
+- [14-guess-the-team-that-drew-it](boards/54-draw-together/views/14-guess-the-team-that-drew-it.jpg) · 390×844
+- [15-screen-everyone-picks](boards/54-draw-together/views/15-screen-everyone-picks.jpg) · 1440×810
+- [16-screen-everyone-draws](boards/54-draw-together/views/16-screen-everyone-draws.jpg) · 1440×810
+- [17-screen-the-drawing-plays](boards/54-draw-together/views/17-screen-the-drawing-plays.jpg) · 1440×810
+- [18-screen-the-guess](boards/54-draw-together/views/18-screen-the-guess.jpg) · 1440×810
+- [19-screen-the-answer](boards/54-draw-together/views/19-screen-the-answer.jpg) · 1440×810
+- [20-screen-both-drawings-at-the-end](boards/54-draw-together/views/20-screen-both-drawings-at-the-end.jpg) · 1440×810
+- [21-screen-one-still-drawing](boards/54-draw-together/views/21-screen-one-still-drawing.jpg) · 1440×810
+- [22-host-while-they-draw](boards/54-draw-together/views/22-host-while-they-draw.jpg) · 1440×900
+- [23-host-is-it-right](boards/54-draw-together/views/23-host-is-it-right.jpg) · 1440×900
+- [24-host-your-own-ideas-in-the-room](boards/54-draw-together/views/24-host-your-own-ideas-in-the-room.jpg) · 1440×900
+- [25-host-on-your-phone](boards/54-draw-together/views/25-host-on-your-phone.jpg) · 390×844
+- [26-editor-three-scenes-that-move](boards/54-draw-together/views/26-editor-three-scenes-that-move.jpg) · 1440×900
+- [27-editor-or-just-one-drawing](boards/54-draw-together/views/27-editor-or-just-one-drawing.jpg) · 1440×900
+- [28-editor-drawing-ideas](boards/54-draw-together/views/28-editor-drawing-ideas.jpg) · 1440×900
+- [29-editor-one-drawing-on-the-phone](boards/54-draw-together/views/29-editor-one-drawing-on-the-phone.jpg) · 390×844
+- [30-edge-draw](boards/54-draw-together/views/30-edge-draw.jpg) · 390×844
+- [31-edge-your-part-is-in](boards/54-draw-together/views/31-edge-your-part-is-in.jpg) · 390×844
+- [32-edge-it-clicks-together](boards/54-draw-together/views/32-edge-it-clicks-together.jpg) · 390×844
+- [33-edge-a-small-phone](boards/54-draw-together/views/33-edge-a-small-phone.jpg) · 375×667
+- [34-else-someone-leaves](boards/54-draw-together/views/34-else-someone-leaves.jpg) · 390×844
+- [35-else-not-it](boards/54-draw-together/views/35-else-not-it.jpg) · 390×844
+- [36-else-without-a-host](boards/54-draw-together/views/36-else-without-a-host.jpg) · 390×844
+- [37-else-clean](boards/54-draw-together/views/37-else-clean.jpg) · 390×844
+- [38-else-pub-quiz](boards/54-draw-together/views/38-else-pub-quiz.jpg) · 390×844
+- [39-else-neon-night](boards/54-draw-together/views/39-else-neon-night.jpg) · 390×844
+- [40-else-bright-playful](boards/54-draw-together/views/40-else-bright-playful.jpg) · 390×844
+
+## 55 Dropdowns
+
+Build spec: [prompts/dropdowns.md](prompts/dropdowns.md). The Places window behind the fields is a picture of the app; the fields and lists are the design. `/_blob/…` pictures are only in the board pictures.
+
+| Board | Size | Picture | Source |
+|---|---|---|---|
+| Places: Area with search, Pack, Level, in the real window | 2970×3290 | [DD_board.jpg](boards/55-dropdowns/DD_board.jpg) | [DD_board.dc.html](canvas-src/DD_board.dc.html) (screens in [PickPlaces.dc.html](canvas-src/PickPlaces.dc.html)) |
+| The whole family, states, phones, light mode, game styles, and where each one goes | 2970×3294 | [DD_board2.jpg](boards/55-dropdowns/DD_board2.jpg) | [DD_board2.dc.html](canvas-src/DD_board2.dc.html) (screens in [PickPlaces.dc.html](canvas-src/PickPlaces.dc.html)) |
+
+Every screen at its real size, for `npm run design:compare -- 55-dropdowns/<view> "<url>"`:
+
+- [01-places-try-it](boards/55-dropdowns/views/01-places-try-it.jpg) · 1440×900
+- [02-places-type-a-few-letters](boards/55-dropdowns/views/02-places-type-a-few-letters.jpg) · 1440×900
+- [03-places-one-country-chosen-and-too-few-places](boards/55-dropdowns/views/03-places-one-country-chosen-and-too-few-places.jpg) · 1440×900
+- [04-places-pack](boards/55-dropdowns/views/04-places-pack.jpg) · 1440×900
+- [05-places-level](boards/55-dropdowns/views/05-places-level.jpg) · 1440×900
+- [06-family-all-kinds](boards/55-dropdowns/views/06-family-all-kinds.jpg) · 2970×560
+- [07-family-states-of-the-field](boards/55-dropdowns/views/07-family-states-of-the-field.jpg) · 2970×170
+- [08-phone-area](boards/55-dropdowns/views/08-phone-area.jpg) · 390×844
+- [09-phone-search](boards/55-dropdowns/views/09-phone-search.jpg) · 390×844
+- [10-phone-pack](boards/55-dropdowns/views/10-phone-pack.jpg) · 390×844
+- [11-phone-level](boards/55-dropdowns/views/11-phone-level.jpg) · 390×844
+- [12-phone-chosen](boards/55-dropdowns/views/12-phone-chosen.jpg) · 390×844
+- [13-phone-fixed-by-the-pack](boards/55-dropdowns/views/13-phone-fixed-by-the-pack.jpg) · 390×844
+- [14-light-icons-lines-groups](boards/55-dropdowns/views/14-light-icons-lines-groups.jpg) · 1250×560
+- [15-style-party-icons](boards/55-dropdowns/views/15-style-party-icons.jpg) · 380×560
+- [16-style-pub-quiz-short-list](boards/55-dropdowns/views/16-style-pub-quiz-short-list.jpg) · 380×560
+- [17-style-neon-night-numbers](boards/55-dropdowns/views/17-style-neon-night-numbers.jpg) · 380×560
+- [18-style-bright-and-playful-icons](boards/55-dropdowns/views/18-style-bright-and-playful-icons.jpg) · 380×560
