@@ -84,7 +84,8 @@ Every screen at its real size, for `npm run design:compare -- 43-map-places/<vie
 
 | Board | Size | Picture | Source |
 |---|---|---|---|
-| The other map games, map visibility and fog, Territory with battles (12 numbered boards) | 4830×8450 | [GM_board.jpg](boards/44-map-games/GM_board.jpg) | [GM_board.dc.html](canvas-src/GM_board.dc.html) (views in [GeoGames.dc.html](canvas-src/GeoGames.dc.html)) |
+| The other map games, map visibility and fog, Territory with battles (12 numbered boards) | 4830×4740 | [GM_board.jpg](boards/44-map-games/GM_board.jpg) | [GM_board.dc.html](canvas-src/GM_board.dc.html) (views in [GeoGames.dc.html](canvas-src/GeoGames.dc.html)) |
+| The second half of the same board | 4830×3780 | [GM_board2.jpg](boards/44-map-games/GM_board2.jpg) | [GM_board2.dc.html](canvas-src/GM_board2.dc.html) (views in [GeoGames.dc.html](canvas-src/GeoGames.dc.html)) |
 
 Every screen at its real size, for `npm run design:compare -- 44-map-games/<view> "<url>"`:
 
@@ -260,3 +261,189 @@ Every screen at its real size, for `npm run design:compare -- 49-arcade-map-game
 - [25-playing-on-a-laptop-the-photo-beside-the-map](boards/49-arcade-map-games/views/25-playing-on-a-laptop-the-photo-beside-the-map.jpg) · 1440×900
 
 The boards draw the map with d3-geo and a bundled world (`assets/geo/`, see its README). The app builds it with MapLibre GL JS: see [prompts/map-rounds.md](prompts/map-rounds.md).
+
+## 50 to 53 The phone
+
+Build spec: [prompts/phone.md](prompts/phone.md). The sources show some pictures as `/_blob/…`: those are screenshots of the app itself and are only in the board pictures.
+
+### 50 Phone bar
+
+| Board | Size | Picture | Source |
+|---|---|---|---|
+| How others do it, today and the three ways (**A is chosen**; B and C were not), and a round to click through | 3000×2948 | [PB_board.jpg](boards/50-phone-bar/PB_board.jpg) | [PB_board.dc.html](canvas-src/PB_board.dc.html) (screens in [PhoneBar.dc.html](canvas-src/PhoneBar.dc.html), [PhoneBarTry.dc.html](canvas-src/PhoneBarTry.dc.html)) |
+| A in every kind of round and in teams, next to today; reactions, break, menu, lobby, small phone | 3000×5190 | [PB_board2.jpg](boards/50-phone-bar/PB_board2.jpg) | [PB_board2.dc.html](canvas-src/PB_board2.dc.html) (screens in [PhoneBar.dc.html](canvas-src/PhoneBar.dc.html)) |
+
+Every screen at its real size, for `npm run design:compare -- 50-phone-bar/<view> "<url>"`:
+
+- [01-top-line-try-it](boards/50-phone-bar/views/01-top-line-try-it.jpg) · 390×844
+- [02-top-line-map](boards/50-phone-bar/views/02-top-line-map.jpg) · 390×844
+- [03-top-line-roulette](boards/50-phone-bar/views/03-top-line-roulette.jpg) · 390×844
+- [04-top-line-speed-run](boards/50-phone-bar/views/04-top-line-speed-run.jpg) · 390×844
+- [05-top-line-perfect-circle](boards/50-phone-bar/views/05-top-line-perfect-circle.jpg) · 390×844
+- [06-top-line-draw-the-graph](boards/50-phone-bar/views/06-top-line-draw-the-graph.jpg) · 390×844
+- [07-top-line-youre-the-captain](boards/50-phone-bar/views/07-top-line-youre-the-captain.jpg) · 390×844
+- [08-top-line-noor-is-the-captain](boards/50-phone-bar/views/08-top-line-noor-is-the-captain.jpg) · 390×844
+- [09-top-line-map-everyone-plays](boards/50-phone-bar/views/09-top-line-map-everyone-plays.jpg) · 390×844
+- [10-top-line-one-runner-together](boards/50-phone-bar/views/10-top-line-one-runner-together.jpg) · 390×844
+- [11-top-line-pass-the-pencil-small-phone](boards/50-phone-bar/views/11-top-line-pass-the-pencil-small-phone.jpg) · 375×667
+- [12-top-line-your-answer-is-in](boards/50-phone-bar/views/12-top-line-your-answer-is-in.jpg) · 390×844
+- [13-top-line-hangman](boards/50-phone-bar/views/13-top-line-hangman.jpg) · 390×844
+- [14-top-line-tap-react](boards/50-phone-bar/views/14-top-line-tap-react.jpg) · 390×844
+- [15-top-line-someone-asks-for-a-break](boards/50-phone-bar/views/15-top-line-someone-asks-for-a-break.jpg) · 390×844
+- [16-top-line-something-new](boards/50-phone-bar/views/16-top-line-something-new.jpg) · 390×844
+- [17-top-line-tap-menu](boards/50-phone-bar/views/17-top-line-tap-menu.jpg) · 390×844
+- [18-top-line-after-the-round](boards/50-phone-bar/views/18-top-line-after-the-round.jpg) · 390×844
+- [19-top-line-the-lobby](boards/50-phone-bar/views/19-top-line-the-lobby.jpg) · 390×844
+- [20-top-line-a-small-phone](boards/50-phone-bar/views/20-top-line-a-small-phone.jpg) · 375×667
+
+### 51 Phone menus
+
+| Board | Size | Picture | Source |
+|---|---|---|---|
+| The menu and every sheet under it, next to today’s; five styles | 2970×7060 | [PM_board.jpg](boards/51-phone-menus/PM_board.jpg) | [PM_board.dc.html](canvas-src/PM_board.dc.html) (screens in [PhoneMenu.dc.html](canvas-src/PhoneMenu.dc.html)) |
+
+Every screen at its real size, for `npm run design:compare -- 51-phone-menus/<view> "<url>"`:
+
+- [01-menu-between-rounds](boards/51-phone-menus/views/01-menu-between-rounds.jpg) · 390×844
+- [02-menu-while-you-play](boards/51-phone-menus/views/02-menu-while-you-play.jpg) · 390×844
+- [03-menu-without-teams](boards/51-phone-menus/views/03-menu-without-teams.jpg) · 390×844
+- [04-menu-in-the-lobby](boards/51-phone-menus/views/04-menu-in-the-lobby.jpg) · 390×844
+- [05-menu-a-small-phone](boards/51-phone-menus/views/05-menu-a-small-phone.jpg) · 375×667
+- [06-menu-a-challenge-comes-in](boards/51-phone-menus/views/06-menu-a-challenge-comes-in.jpg) · 390×844
+- [07-menu-scores-players](boards/51-phone-menus/views/07-menu-scores-players.jpg) · 390×844
+- [08-menu-scores-teams](boards/51-phone-menus/views/08-menu-scores-teams.jpg) · 390×844
+- [09-menu-players](boards/51-phone-menus/views/09-menu-players.jpg) · 390×844
+- [10-menu-chat-everyone](boards/51-phone-menus/views/10-menu-chat-everyone.jpg) · 390×844
+- [11-menu-chat-your-team](boards/51-phone-menus/views/11-menu-chat-your-team.jpg) · 390×844
+- [12-menu-chat-private](boards/51-phone-menus/views/12-menu-chat-private.jpg) · 390×844
+- [13-menu-gifs](boards/51-phone-menus/views/13-menu-gifs.jpg) · 390×844
+- [14-menu-reactions](boards/51-phone-menus/views/14-menu-reactions.jpg) · 390×844
+- [15-menu-sounds](boards/51-phone-menus/views/15-menu-sounds.jpg) · 390×844
+- [16-menu-this-phone](boards/51-phone-menus/views/16-menu-this-phone.jpg) · 390×844
+- [17-menu-microphone](boards/51-phone-menus/views/17-menu-microphone.jpg) · 390×844
+- [18-menu-leave](boards/51-phone-menus/views/18-menu-leave.jpg) · 390×844
+- [19-menu-side-games-alone](boards/51-phone-menus/views/19-menu-side-games-alone.jpg) · 390×844
+- [20-menu-side-games-against-someone](boards/51-phone-menus/views/20-menu-side-games-against-someone.jpg) · 390×844
+- [21-menu-challenges](boards/51-phone-menus/views/21-menu-challenges.jpg) · 390×844
+- [22-menu-challenge-someone](boards/51-phone-menus/views/22-menu-challenge-someone.jpg) · 390×844
+- [23-menu-report-a-message](boards/51-phone-menus/views/23-menu-report-a-message.jpg) · 390×844
+- [24-menu-tell-us](boards/51-phone-menus/views/24-menu-tell-us.jpg) · 390×844
+- [25-menu-about-this-round](boards/51-phone-menus/views/25-menu-about-this-round.jpg) · 390×844
+- [26-menu-creature-duel](boards/51-phone-menus/views/26-menu-creature-duel.jpg) · 390×844
+- [27-menu-8-ball-pool](boards/51-phone-menus/views/27-menu-8-ball-pool.jpg) · 390×844
+- [28-menu-brick-rally](boards/51-phone-menus/views/28-menu-brick-rally.jpg) · 390×844
+- [29-style-party](boards/51-phone-menus/views/29-style-party.jpg) · 390×844
+- [30-style-clean](boards/51-phone-menus/views/30-style-clean.jpg) · 390×844
+- [31-style-neon-night](boards/51-phone-menus/views/31-style-neon-night.jpg) · 390×844
+- [32-style-pub-quiz](boards/51-phone-menus/views/32-style-pub-quiz.jpg) · 390×844
+- [33-style-bright-playful](boards/51-phone-menus/views/33-style-bright-playful.jpg) · 390×844
+
+### 52 Phone side games
+
+| Board | Size | Picture | Source |
+|---|---|---|---|
+| Slot machine with its odds, Heads or Tails, blackjack with split and double, roulette, packs, leaderboard | 2970×4448 | [PG_board.jpg](boards/52-phone-side-games/PG_board.jpg) | [PG_board.dc.html](canvas-src/PG_board.dc.html) (screens in [PhoneGame.dc.html](canvas-src/PhoneGame.dc.html)) |
+| Against someone, Brick Rally, the end screen, your look, four styles | 2970×4174 | [PG_board2.jpg](boards/52-phone-side-games/PG_board2.jpg) | [PG_board2.dc.html](canvas-src/PG_board2.dc.html) (screens in [PhoneGame.dc.html](canvas-src/PhoneGame.dc.html)) |
+
+Every screen at its real size, for `npm run design:compare -- 52-phone-side-games/<view> "<url>"`:
+
+- [01-solo-slot-machine](boards/52-phone-side-games/views/01-solo-slot-machine.jpg) · 390×844
+- [02-solo-you-win](boards/52-phone-side-games/views/02-solo-you-win.jpg) · 390×844
+- [03-solo-the-odds](boards/52-phone-side-games/views/03-solo-the-odds.jpg) · 390×844
+- [04-solo-heads-or-tails](boards/52-phone-side-games/views/04-solo-heads-or-tails.jpg) · 390×844
+- [05-solo-it-lands](boards/52-phone-side-games/views/05-solo-it-lands.jpg) · 390×844
+- [06-blackjack-your-bet](boards/52-phone-side-games/views/06-blackjack-your-bet.jpg) · 390×844
+- [07-blackjack-a-pair-split-it](boards/52-phone-side-games/views/07-blackjack-a-pair-split-it.jpg) · 390×844
+- [08-blackjack-two-hands](boards/52-phone-side-games/views/08-blackjack-two-hands.jpg) · 390×844
+- [09-blackjack-up-to-four-hands](boards/52-phone-side-games/views/09-blackjack-up-to-four-hands.jpg) · 390×844
+- [10-blackjack-the-result](boards/52-phone-side-games/views/10-blackjack-the-result.jpg) · 390×844
+- [11-blackjack-the-dealer-has-blackjack](boards/52-phone-side-games/views/11-blackjack-the-dealer-has-blackjack.jpg) · 390×844
+- [12-blackjack-how-it-works](boards/52-phone-side-games/views/12-blackjack-how-it-works.jpg) · 390×844
+- [13-solo-roulette-your-bets](boards/52-phone-side-games/views/13-solo-roulette-your-bets.jpg) · 390×844
+- [14-solo-it-spins](boards/52-phone-side-games/views/14-solo-it-spins.jpg) · 390×844
+- [15-solo-a-pack](boards/52-phone-side-games/views/15-solo-a-pack.jpg) · 390×844
+- [16-solo-opened](boards/52-phone-side-games/views/16-solo-opened.jpg) · 390×844
+- [17-solo-your-collection](boards/52-phone-side-games/views/17-solo-your-collection.jpg) · 390×844
+- [18-solo-leaderboard](boards/52-phone-side-games/views/18-solo-leaderboard.jpg) · 390×844
+- [19-against-someone-rock-paper-scissors](boards/52-phone-side-games/views/19-against-someone-rock-paper-scissors.jpg) · 390×844
+- [20-against-someone-both-at-once](boards/52-phone-side-games/views/20-against-someone-both-at-once.jpg) · 390×844
+- [21-against-someone-tic-tac-toe](boards/52-phone-side-games/views/21-against-someone-tic-tac-toe.jpg) · 390×844
+- [22-against-someone-chess-your-move](boards/52-phone-side-games/views/22-against-someone-chess-your-move.jpg) · 390×844
+- [23-against-someone-chess-waiting](boards/52-phone-side-games/views/23-against-someone-chess-waiting.jpg) · 390×844
+- [24-against-someone-creature-duel](boards/52-phone-side-games/views/24-against-someone-creature-duel.jpg) · 390×844
+- [25-against-someone-8-ball-pool](boards/52-phone-side-games/views/25-against-someone-8-ball-pool.jpg) · 390×844
+- [26-against-someone-brick-rally](boards/52-phone-side-games/views/26-against-someone-brick-rally.jpg) · 390×844
+- [27-against-someone-you-win](boards/52-phone-side-games/views/27-against-someone-you-win.jpg) · 390×844
+- [28-against-someone-you-lose](boards/52-phone-side-games/views/28-against-someone-you-lose.jpg) · 390×844
+- [29-against-someone-behind](boards/52-phone-side-games/views/29-against-someone-behind.jpg) · 390×844
+- [30-against-someone-give-up](boards/52-phone-side-games/views/30-against-someone-give-up.jpg) · 390×844
+- [31-your-look-character](boards/52-phone-side-games/views/31-your-look-character.jpg) · 390×844
+- [32-your-look-colour](boards/52-phone-side-games/views/32-your-look-colour.jpg) · 390×844
+- [33-your-look-hats](boards/52-phone-side-games/views/33-your-look-hats.jpg) · 390×844
+- [34-your-look-photo](boards/52-phone-side-games/views/34-your-look-photo.jpg) · 390×844
+- [35-your-look-draw](boards/52-phone-side-games/views/35-your-look-draw.jpg) · 390×844
+- [36-style-clean-slot-machine](boards/52-phone-side-games/views/36-style-clean-slot-machine.jpg) · 390×844
+- [37-style-clean-tic-tac-toe](boards/52-phone-side-games/views/37-style-clean-tic-tac-toe.jpg) · 390×844
+- [38-style-pub-quiz-blackjack](boards/52-phone-side-games/views/38-style-pub-quiz-blackjack.jpg) · 390×844
+- [39-style-neon-night-rock-paper-scissors](boards/52-phone-side-games/views/39-style-neon-night-rock-paper-scissors.jpg) · 390×844
+- [40-style-bright-and-playful-your-look](boards/52-phone-side-games/views/40-style-bright-and-playful-your-look.jpg) · 390×844
+- [41-style-bright-and-playful-packs](boards/52-phone-side-games/views/41-style-bright-and-playful-packs.jpg) · 390×844
+
+### 53 Phone answer and results
+
+| Board | Size | Picture | Source |
+|---|---|---|---|
+| Your answer is in, and your result, for every kind of round | 2970×5388 | [PR_board.jpg](boards/53-phone-answer-and-results/PR_board.jpg) | [PR_board.dc.html](canvas-src/PR_board.dc.html) (screens in [PhoneRound.dc.html](canvas-src/PhoneRound.dc.html)) |
+| While you answer, in between, the lobby and the connection, four styles | 2970×4248 | [PR_board2.jpg](boards/53-phone-answer-and-results/PR_board2.jpg) | [PR_board2.dc.html](canvas-src/PR_board2.dc.html) (screens in [PhoneRound.dc.html](canvas-src/PhoneRound.dc.html)) |
+
+Every screen at its real size, for `npm run design:compare -- 53-phone-answer-and-results/<view> "<url>"`:
+
+- [01-answer-in-try-it](boards/53-phone-answer-and-results/views/01-answer-in-try-it.jpg) · 390×844
+- [02-answer-in-question](boards/53-phone-answer-and-results/views/02-answer-in-question.jpg) · 390×844
+- [03-answer-in-times-up-locked](boards/53-phone-answer-and-results/views/03-answer-in-times-up-locked.jpg) · 390×844
+- [04-answer-in-opinion](boards/53-phone-answer-and-results/views/04-answer-in-opinion.jpg) · 390×844
+- [05-answer-in-put-in-order](boards/53-phone-answer-and-results/views/05-answer-in-put-in-order.jpg) · 390×844
+- [06-answer-in-number](boards/53-phone-answer-and-results/views/06-answer-in-number.jpg) · 390×844
+- [07-answer-in-writing](boards/53-phone-answer-and-results/views/07-answer-in-writing.jpg) · 390×844
+- [08-answer-in-drawing](boards/53-phone-answer-and-results/views/08-answer-in-drawing.jpg) · 390×844
+- [09-answer-in-vote](boards/53-phone-answer-and-results/views/09-answer-in-vote.jpg) · 390×844
+- [10-answer-in-pick-a-player](boards/53-phone-answer-and-results/views/10-answer-in-pick-a-player.jpg) · 390×844
+- [11-answer-in-minigame](boards/53-phone-answer-and-results/views/11-answer-in-minigame.jpg) · 390×844
+- [12-answer-in-your-captain-chooses](boards/53-phone-answer-and-results/views/12-answer-in-your-captain-chooses.jpg) · 390×844
+- [13-answer-in-too-late](boards/53-phone-answer-and-results/views/13-answer-in-too-late.jpg) · 390×844
+- [14-answer-in-no-connection](boards/53-phone-answer-and-results/views/14-answer-in-no-connection.jpg) · 390×844
+- [15-result-right](boards/53-phone-answer-and-results/views/15-result-right.jpg) · 390×844
+- [16-result-wrong](boards/53-phone-answer-and-results/views/16-result-wrong.jpg) · 390×844
+- [17-result-not-answered](boards/53-phone-answer-and-results/views/17-result-not-answered.jpg) · 390×844
+- [18-result-opinion](boards/53-phone-answer-and-results/views/18-result-opinion.jpg) · 390×844
+- [19-result-put-in-order](boards/53-phone-answer-and-results/views/19-result-put-in-order.jpg) · 390×844
+- [20-result-number](boards/53-phone-answer-and-results/views/20-result-number.jpg) · 390×844
+- [21-result-vote](boards/53-phone-answer-and-results/views/21-result-vote.jpg) · 390×844
+- [22-result-drawing-or-photo](boards/53-phone-answer-and-results/views/22-result-drawing-or-photo.jpg) · 390×844
+- [23-result-pick-a-player](boards/53-phone-answer-and-results/views/23-result-pick-a-player.jpg) · 390×844
+- [24-result-minigame](boards/53-phone-answer-and-results/views/24-result-minigame.jpg) · 390×844
+- [25-result-heads-or-tails](boards/53-phone-answer-and-results/views/25-result-heads-or-tails.jpg) · 390×844
+- [26-result-team-round](boards/53-phone-answer-and-results/views/26-result-team-round.jpg) · 390×844
+- [27-result-scores](boards/53-phone-answer-and-results/views/27-result-scores.jpg) · 390×844
+- [28-result-the-end](boards/53-phone-answer-and-results/views/28-result-the-end.jpg) · 390×844
+- [29-while-you-answer-put-in-order](boards/53-phone-answer-and-results/views/29-while-you-answer-put-in-order.jpg) · 390×844
+- [30-while-you-answer-number](boards/53-phone-answer-and-results/views/30-while-you-answer-number.jpg) · 390×844
+- [31-while-you-answer-writing](boards/53-phone-answer-and-results/views/31-while-you-answer-writing.jpg) · 390×844
+- [32-while-you-answer-vote](boards/53-phone-answer-and-results/views/32-while-you-answer-vote.jpg) · 390×844
+- [33-while-you-answer-pick-a-player](boards/53-phone-answer-and-results/views/33-while-you-answer-pick-a-player.jpg) · 390×844
+- [34-while-you-answer-how-to-play](boards/53-phone-answer-and-results/views/34-while-you-answer-how-to-play.jpg) · 390×844
+- [35-in-between-get-ready](boards/53-phone-answer-and-results/views/35-in-between-get-ready.jpg) · 390×844
+- [36-in-between-eyes-up](boards/53-phone-answer-and-results/views/36-in-between-eyes-up.jpg) · 390×844
+- [37-in-between-listen](boards/53-phone-answer-and-results/views/37-in-between-listen.jpg) · 390×844
+- [38-in-between-paused](boards/53-phone-answer-and-results/views/38-in-between-paused.jpg) · 390×844
+- [39-in-between-break](boards/53-phone-answer-and-results/views/39-in-between-break.jpg) · 390×844
+- [40-lobby-the-lobby](boards/53-phone-answer-and-results/views/40-lobby-the-lobby.jpg) · 390×844
+- [41-lobby-connection-good](boards/53-phone-answer-and-results/views/41-lobby-connection-good.jpg) · 390×844
+- [42-lobby-slow](boards/53-phone-answer-and-results/views/42-lobby-slow.jpg) · 390×844
+- [43-lobby-gone](boards/53-phone-answer-and-results/views/43-lobby-gone.jpg) · 390×844
+- [44-style-clean-answer-in](boards/53-phone-answer-and-results/views/44-style-clean-answer-in.jpg) · 390×844
+- [45-style-clean-right](boards/53-phone-answer-and-results/views/45-style-clean-right.jpg) · 390×844
+- [46-style-pub-quiz-number-result](boards/53-phone-answer-and-results/views/46-style-pub-quiz-number-result.jpg) · 390×844
+- [47-style-neon-night-wrong](boards/53-phone-answer-and-results/views/47-style-neon-night-wrong.jpg) · 390×844
+- [48-style-bright-and-playful-the-lobby](boards/53-phone-answer-and-results/views/48-style-bright-and-playful-the-lobby.jpg) · 390×844
+- [49-style-bright-and-playful-vote-result](boards/53-phone-answer-and-results/views/49-style-bright-and-playful-vote-result.jpg) · 390×844

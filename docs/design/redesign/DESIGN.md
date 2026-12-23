@@ -162,7 +162,9 @@ Rules for components:
 
 - Room code: 6 characters (A–Z, 2–9), shown as KX7-Q2M. The dash is only for reading. Code entry = 3 boxes, a dash, 3 boxes.
 - Personal key: 12 characters in 3 groups, like K7QM-4XPT-9RWD (Crockford letters, no I, L, O, U). Never confused with the room code.
-- Phone dock: always at the bottom (lobby, between rounds, during a round). During a round it is slimmer: Menu, React, Break.
+- Phone dock: only in the lobby. During the whole game, in a round and between rounds, there is no bar at the bottom: Menu (left) and React (right) sit in the line at the top, 44 px each; Break is in the menu and joins the line once someone votes (page 50).
+- Phone menus: one sheet from the bottom, ‹ title ×, sliding sideways when you go deeper (page 51).
+- Phone rounds: a picture, face or number first, with a few words. Never only text, never only a picture. One “answer is in” row and one result order for every kind of round (page 53).
 - Break vote uses the game’s break icon (🚬 Smoke break by default, editable in Look → Texts).
 - Reactions: Recent first, then the game’s own (up to 12: emoji, short text, GIF), then the 20 standard ones (12 emoji + 8 text stickers). The host picks which are allowed; 6 per 10 s. Sounds are a separate tab (8 built-in, 6 s max, 20 s wait).
 - Side games: Solo = teal, Against someone = orange, Chips = yellow, on both the tags and the filter chips (dot + word, never colour alone).
@@ -171,7 +173,7 @@ Rules for components:
 ## 9. Game kit (every minigame, now and new)
 
 The full spec is the “Game kit” board on page 22. In short:
-- Phone: status bar · header (icon + name, time) 36 px · time bar 6 px · team banner 48 px (team rounds only) · play area · action zone (58–76 px button + 28 px).
+- Phone (page 50 replaces the head of page 22): status bar · line 60 px (Menu, icon + name 16 px, time 18 px, React; in teams the team’s letter in place of the icon) · time bar 6 px · play area · action zone (58–76 px button + 20 px and the safe area).
 - Shared screen: header chip + status · one-line title (40 px) · stage · footer counts (“and N more”). 56 px side margins.
 - Moments: How to play → Ready (all ready or 15 s) → 3-2-1 → Play → Done (waiting) → Result. Pause freezes and keeps progress.
 - One control pattern per game: big pad · choices (colour + symbol, sized to content, never stretched to fill) · aim then Lock in · number pick · draw (16 colours + sizes, eraser, undo, clear) · board/keys · stop the moment · turns.

@@ -1,0 +1,167 @@
+{
+ "01-menu-between-rounds": {
+  "title": "Menu · Between rounds",
+  "w": 390,
+  "h": 844
+ },
+ "02-menu-while-you-play": {
+  "title": "Menu · While you play",
+  "w": 390,
+  "h": 844
+ },
+ "03-menu-without-teams": {
+  "title": "Menu · Without teams",
+  "w": 390,
+  "h": 844
+ },
+ "04-menu-in-the-lobby": {
+  "title": "Menu · In the lobby",
+  "w": 390,
+  "h": 844
+ },
+ "05-menu-a-small-phone": {
+  "title": "Menu · A small phone",
+  "w": 375,
+  "h": 667
+ },
+ "06-menu-a-challenge-comes-in": {
+  "title": "Menu · A challenge comes in",
+  "w": 390,
+  "h": 844
+ },
+ "07-menu-scores-players": {
+  "title": "Menu · Scores: players",
+  "w": 390,
+  "h": 844
+ },
+ "08-menu-scores-teams": {
+  "title": "Menu · Scores: teams",
+  "w": 390,
+  "h": 844
+ },
+ "09-menu-players": {
+  "title": "Menu · Players",
+  "w": 390,
+  "h": 844
+ },
+ "10-menu-chat-everyone": {
+  "title": "Menu · Chat: everyone",
+  "w": 390,
+  "h": 844
+ },
+ "11-menu-chat-your-team": {
+  "title": "Menu · Chat: your team",
+  "w": 390,
+  "h": 844
+ },
+ "12-menu-chat-private": {
+  "title": "Menu · Chat: private",
+  "w": 390,
+  "h": 844
+ },
+ "13-menu-gifs": {
+  "title": "Menu · GIFs",
+  "w": 390,
+  "h": 844
+ },
+ "14-menu-reactions": {
+  "title": "Menu · Reactions",
+  "w": 390,
+  "h": 844
+ },
+ "15-menu-sounds": {
+  "title": "Menu · Sounds",
+  "w": 390,
+  "h": 844
+ },
+ "16-menu-this-phone": {
+  "title": "Menu · This phone",
+  "w": 390,
+  "h": 844
+ },
+ "17-menu-microphone": {
+  "title": "Menu · Microphone",
+  "w": 390,
+  "h": 844
+ },
+ "18-menu-leave": {
+  "title": "Menu · Leave",
+  "w": 390,
+  "h": 844
+ },
+ "19-menu-side-games-alone": {
+  "title": "Menu · Side games: alone",
+  "w": 390,
+  "h": 844
+ },
+ "20-menu-side-games-against-someone": {
+  "title": "Menu · Side games: against someone",
+  "w": 390,
+  "h": 844
+ },
+ "21-menu-challenges": {
+  "title": "Menu · Challenges",
+  "w": 390,
+  "h": 844
+ },
+ "22-menu-challenge-someone": {
+  "title": "Menu · Challenge someone",
+  "w": 390,
+  "h": 844
+ },
+ "23-menu-report-a-message": {
+  "title": "Menu · Report a message",
+  "w": 390,
+  "h": 844
+ },
+ "24-menu-tell-us": {
+  "title": "Menu · Tell us",
+  "w": 390,
+  "h": 844
+ },
+ "25-menu-about-this-round": {
+  "title": "Menu · About this round",
+  "w": 390,
+  "h": 844
+ },
+ "26-menu-creature-duel": {
+  "title": "Menu · Creature duel",
+  "w": 390,
+  "h": 844
+ },
+ "27-menu-8-ball-pool": {
+  "title": "Menu · 8-ball pool",
+  "w": 390,
+  "h": 844
+ },
+ "28-menu-brick-rally": {
+  "title": "Menu · Brick Rally",
+  "w": 390,
+  "h": 844
+ },
+ "29-style-party": {
+  "title": "Style · Party",
+  "w": 390,
+  "h": 844
+ },
+ "30-style-clean": {
+  "title": "Style · Clean",
+  "w": 390,
+  "h": 844
+ },
+ "31-style-neon-night": {
+  "title": "Style · Neon night",
+  "w": 390,
+  "h": 844
+ },
+ "32-style-pub-quiz": {
+  "title": "Style · Pub quiz",
+  "w": 390,
+  "h": 844
+ },
+ "33-style-bright-playful": {
+  "title": "Style · Bright & playful",
+  "w": 390,
+  "h": 844
+ }
+}

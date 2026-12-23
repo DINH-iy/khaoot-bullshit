@@ -12,7 +12,7 @@ Canvas: https://claude.ai/artifact/FkkMXLUrgW4vRsf32Hv511. Boards: `BOARDS.md`, 
 - Any text that still calls a battle "the next question" is old. A battle has its own questions about the country (44, 46).
 - The purple map is only the Studio style. Colours follow the game's style (47).
 
-- **In a hosted room the phone keeps its round bar and dock (Menu, React, Break).** The phone boards on pages 42 to 48 leave them out to show the map; page 49 shows how the map fits between them. The Lock in button and the cards always sit above the dock.
+- **On a phone the map runs to the bottom:** Menu and React are in the line at the top and there is no bar under the map (page 50, [phone.md](phone.md)). Until step 10.1 is built the app still shows its bar there.
 
 **The editor, host and arcade boards were redrawn from the running app at f7f04ab.** Everything without a green "New" label exists already: reuse those parts, do not rebuild them. The app may have changed since; where today's app differs from the board outside the new parts, keep the app.
 

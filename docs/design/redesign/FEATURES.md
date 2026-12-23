@@ -62,3 +62,9 @@ Things the redesign shows that the app doesn’t do yet, or does differently. Sc
 - **The map follows the game’s style (47).** Sea, land, borders and glow come from the style, or are picked in Look › Map.
 - **Map rounds that keep going (48).** Big groups, late joiners, no pin, no connection, and swap or skip a place as the host.
 - **Map games in the arcade (49).** Photo, map and answer on your own phone without a host, Territory as one game of ten turns, a country duel, and perhaps Today’s five: the same five places a day for everyone.
+- **More room for the game on phones (50).** No bar at the bottom during the game: Menu and React sit in the line at the top, with your last six reactions one tap away and your team's letter in teams.
+- **One sheet for every phone menu (51).** Scores and Chat big with what's new, the rest as a list; Teams tab, team chat, private replies, everything about this phone in one place.
+- **Blackjack with split and double (52).** Holland Casino rules: no hidden dealer card, double on 9, 10 or 11, split up to four hands.
+- **Slot odds (52).** What every line pays and how often it comes, worked out from the game's own weights.
+- **Matches in one frame (52).** You, the score and the other on one line, chat, one end screen with replay and rematch, also for Brick Rally.
+- **Your answer is in, and your result (53).** Your own answer stays, you see who has answered, and every result has the same order with your place and the gap to the next player.

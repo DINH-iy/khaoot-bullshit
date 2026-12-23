@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone bar: try it</title>
+<script src="./support.js"></script>
+<script src="/_blob/f472e5a3c3b6d9290919a17d7b0699a4"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.pb,.pb *{box-sizing:border-box}
+.pb button{font-family:inherit;color:inherit;border:0;margin:0;padding:0;cursor:pointer}
+.pb svg.i{stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.pb .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pb .press{transition:transform 100ms cubic-bezier(.2,.8,.2,1),background-color 150ms ease-out}
+.pb .press:active{transform:scale(.92)}
+.pb .hit{position:relative}.pb .hit::after{content:"";position:absolute;inset:-4px}
+.pb .slide{transition:transform 360ms cubic-bezier(.32,.72,0,1),opacity 200ms ease-out}
+.pb .fly{transition:transform 360ms cubic-bezier(.2,1.2,.3,1),opacity 200ms ease-out}
+@keyframes pb-in{from{opacity:0;transform:scale(.6)}}
+@keyframes pb-row{from{opacity:0;transform:translateX(22px)}}
+@keyframes pb-sheet{from{transform:translateY(110%)}}
+@keyframes pb-fade{from{opacity:0}}
+@keyframes pb-pop1{40%{transform:scale(1.55) rotate(-8deg)}}
+@keyframes pb-pop2{40%{transform:scale(1.55) rotate(8deg)}}
+.pb .in{animation:pb-in 260ms cubic-bezier(.2,1.4,.4,1) both}
+.pb .rowin{animation:pb-row 220ms cubic-bezier(.2,.8,.2,1) both}
+.pb .sheet{animation:pb-sheet 400ms cubic-bezier(.32,.72,0,1) both}
+.pb .fade{animation:pb-fade 160ms ease-out both}
+.pb .p1{animation:pb-pop1 320ms ease-out}.pb .p2{animation:pb-pop2 320ms ease-out}
+@media (prefers-reduced-motion: reduce){.pb *{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="pb" style="display: flex; gap: 72px; align-items: center; width: 1500px; height: 844px; font-family: Inter, system-ui, sans-serif; color: #18181B"><div style="flex: none; width: 390px; height: 844px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #E4E4E8"><dc-import name="PhoneBar" mode="{{ mode }}" game="{{ game }}" moment="{{ moment }}" votes="{{ votes }}" hint-size="390px,844px"></dc-import></div><div style="display: flex; flex-direction: column; gap: 36px"><div style="display: flex; flex-direction: column; gap: 12px"><span style="font-size: 18px; font-weight: 700; color: #3F3F46">The bar</span><span role="group" aria-label="The bar" style="display: flex; gap: 4px; padding: 5px; border-radius: 16px; background: #EFEFF2; align-self: flex-start"><sc-for list="{{ modes }}" as="o" hint-placeholder-count="4"><button type="button" class="press" aria-pressed="{{ o.on }}" onClick="{{ o.go }}" style="height: 48px; padding: 0 20px; border-radius: 12px; background: {{ o.bg }}; color: {{ o.fg }}; font-size: 17px; font-weight: 600; white-space: nowrap; box-shadow: {{ o.sh }}">{{ o.l }}</button></sc-for></span></div><div style="display: flex; flex-direction: column; gap: 12px"><span style="font-size: 18px; font-weight: 700; color: #3F3F46">The round</span><span role="group" aria-label="The round" style="display: flex; gap: 4px; padding: 5px; border-radius: 16px; background: #EFEFF2; align-self: flex-start"><sc-for list="{{ games }}" as="o" hint-placeholder-count="6"><button type="button" class="press" aria-pressed="{{ o.on }}" onClick="{{ o.go }}" style="height: 48px; padding: 0 20px; border-radius: 12px; background: {{ o.bg }}; color: {{ o.fg }}; font-size: 17px; font-weight: 600; white-space: nowrap; box-shadow: {{ o.sh }}">{{ o.l }}</button></sc-for></span></div><div style="display: flex; flex-direction: column; gap: 12px"><span style="font-size: 18px; font-weight: 700; color: #3F3F46">Break</span><span role="group" aria-label="Break" style="display: flex; gap: 4px; padding: 5px; border-radius: 16px; background: #EFEFF2; align-self: flex-start"><sc-for list="{{ breaks }}" as="o" hint-placeholder-count="2"><button type="button" class="press" aria-pressed="{{ o.on }}" onClick="{{ o.go }}" style="height: 48px; padding: 0 20px; border-radius: 12px; background: {{ o.bg }}; color: {{ o.fg }}; font-size: 17px; font-weight: 600; white-space: nowrap; box-shadow: {{ o.sh }}">{{ o.l }}</button></sc-for></span></div><div style="display: flex; align-items: baseline; gap: 14px"><b style="font-size: 56px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums">{{ px }}</b><span style="font-size: 20px; color: #63636D">{{ pxText }}</span></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1500, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const st = this.state, mode = st.mode || 'A', game = st.game || 'quiz', moment = st.moment || 'round', votes = st.votes || '0';
+    const seg = (key, cur, list) => list.map(([v, l]) => ({ l, on: v === cur ? 'true' : 'false', bg: v === cur ? '#fff' : 'transparent', fg: v === cur ? '#18181B' : '#63636D', sh: v === cur ? '0 1px 3px rgb(0 0 0 / .14)' : 'none', go: () => this.setState({ [key]: v }) }));
+    const q = game === 'quiz', head = mode === 'A' ? 66 : q ? 46 : 44, end = { today: 748, A: 824, B: 824, C: 796 }[mode], px = end - head, was = 748 - (q ? 46 : 44);
+    return { mode, game, moment, votes,
+      modes: seg('mode', mode, [['today', 'Now'], ['A', 'A · In the top line'], ['B', 'B · In the corners'], ['C', 'C · Thin strip']]),
+      games: seg('game', game, [['quiz', 'Quiz'], ['map', 'Map'], ['roulette', 'Roulette'], ['run', 'Speed run'], ['circle', 'Circle'], ['graph', 'Graph']]),
+      moments: seg('moment', moment, [['round', 'In a round'], ['between', 'Between rounds']]),
+      breaks: seg('votes', votes, [['0', 'Nobody asked'], ['1', 'One vote']]),
+      px: moment === 'between' ? 'Full bar' : px + ' px', pxText: moment === 'between' ? 'Nothing to play, so there is room for it' : mode === 'today' ? 'high to play in' : 'high to play in, ' + (px - was) + ' more than now' };
+  }
+}
+</script>
+</body>
+</html>

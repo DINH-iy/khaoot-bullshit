@@ -1,0 +1,247 @@
+{
+ "01-answer-in-try-it": {
+  "title": "Answer in · Try it",
+  "w": 390,
+  "h": 844
+ },
+ "02-answer-in-question": {
+  "title": "Answer in · Question",
+  "w": 390,
+  "h": 844
+ },
+ "03-answer-in-times-up-locked": {
+  "title": "Answer in · Time’s up: locked",
+  "w": 390,
+  "h": 844
+ },
+ "04-answer-in-opinion": {
+  "title": "Answer in · Opinion",
+  "w": 390,
+  "h": 844
+ },
+ "05-answer-in-put-in-order": {
+  "title": "Answer in · Put in order",
+  "w": 390,
+  "h": 844
+ },
+ "06-answer-in-number": {
+  "title": "Answer in · Number",
+  "w": 390,
+  "h": 844
+ },
+ "07-answer-in-writing": {
+  "title": "Answer in · Writing",
+  "w": 390,
+  "h": 844
+ },
+ "08-answer-in-drawing": {
+  "title": "Answer in · Drawing",
+  "w": 390,
+  "h": 844
+ },
+ "09-answer-in-vote": {
+  "title": "Answer in · Vote",
+  "w": 390,
+  "h": 844
+ },
+ "10-answer-in-pick-a-player": {
+  "title": "Answer in · Pick a player",
+  "w": 390,
+  "h": 844
+ },
+ "11-answer-in-minigame": {
+  "title": "Answer in · Minigame",
+  "w": 390,
+  "h": 844
+ },
+ "12-answer-in-your-captain-chooses": {
+  "title": "Answer in · Your captain chooses",
+  "w": 390,
+  "h": 844
+ },
+ "13-answer-in-too-late": {
+  "title": "Answer in · Too late",
+  "w": 390,
+  "h": 844
+ },
+ "14-answer-in-no-connection": {
+  "title": "Answer in · No connection",
+  "w": 390,
+  "h": 844
+ },
+ "15-result-right": {
+  "title": "Result · Right",
+  "w": 390,
+  "h": 844
+ },
+ "16-result-wrong": {
+  "title": "Result · Wrong",
+  "w": 390,
+  "h": 844
+ },
+ "17-result-not-answered": {
+  "title": "Result · Not answered",
+  "w": 390,
+  "h": 844
+ },
+ "18-result-opinion": {
+  "title": "Result · Opinion",
+  "w": 390,
+  "h": 844
+ },
+ "19-result-put-in-order": {
+  "title": "Result · Put in order",
+  "w": 390,
+  "h": 844
+ },
+ "20-result-number": {
+  "title": "Result · Number",
+  "w": 390,
+  "h": 844
+ },
+ "21-result-vote": {
+  "title": "Result · Vote",
+  "w": 390,
+  "h": 844
+ },
+ "22-result-drawing-or-photo": {
+  "title": "Result · Drawing or photo",
+  "w": 390,
+  "h": 844
+ },
+ "23-result-pick-a-player": {
+  "title": "Result · Pick a player",
+  "w": 390,
+  "h": 844
+ },
+ "24-result-minigame": {
+  "title": "Result · Minigame",
+  "w": 390,
+  "h": 844
+ },
+ "25-result-heads-or-tails": {
+  "title": "Result · Heads or tails",
+  "w": 390,
+  "h": 844
+ },
+ "26-result-team-round": {
+  "title": "Result · Team round",
+  "w": 390,
+  "h": 844
+ },
+ "27-result-scores": {
+  "title": "Result · Scores",
+  "w": 390,
+  "h": 844
+ },
+ "28-result-the-end": {
+  "title": "Result · The end",
+  "w": 390,
+  "h": 844
+ },
+ "29-while-you-answer-put-in-order": {
+  "title": "While you answer · Put in order",
+  "w": 390,
+  "h": 844
+ },
+ "30-while-you-answer-number": {
+  "title": "While you answer · Number",
+  "w": 390,
+  "h": 844
+ },
+ "31-while-you-answer-writing": {
+  "title": "While you answer · Writing",
+  "w": 390,
+  "h": 844
+ },
+ "32-while-you-answer-vote": {
+  "title": "While you answer · Vote",
+  "w": 390,
+  "h": 844
+ },
+ "33-while-you-answer-pick-a-player": {
+  "title": "While you answer · Pick a player",
+  "w": 390,
+  "h": 844
+ },
+ "34-while-you-answer-how-to-play": {
+  "title": "While you answer · How to play",
+  "w": 390,
+  "h": 844
+ },
+ "35-in-between-get-ready": {
+  "title": "In between · Get ready",
+  "w": 390,
+  "h": 844
+ },
+ "36-in-between-eyes-up": {
+  "title": "In between · Eyes up",
+  "w": 390,
+  "h": 844
+ },
+ "37-in-between-listen": {
+  "title": "In between · Listen",
+  "w": 390,
+  "h": 844
+ },
+ "38-in-between-paused": {
+  "title": "In between · Paused",
+  "w": 390,
+  "h": 844
+ },
+ "39-in-between-break": {
+  "title": "In between · Break",
+  "w": 390,
+  "h": 844
+ },
+ "40-lobby-the-lobby": {
+  "title": "Lobby · The lobby",
+  "w": 390,
+  "h": 844
+ },
+ "41-lobby-connection-good": {
+  "title": "Lobby · Connection: good",
+  "w": 390,
+  "h": 844
+ },
+ "42-lobby-slow": {
+  "title": "Lobby · Slow",
+  "w": 390,
+  "h": 844
+ },
+ "43-lobby-gone": {
+  "title": "Lobby · Gone",
+  "w": 390,
+  "h": 844
+ },
+ "44-style-clean-answer-in": {
+  "title": "Style · Clean, answer in",
+  "w": 390,
+  "h": 844
+ },
+ "45-style-clean-right": {
+  "title": "Style · Clean, right",
+  "w": 390,
+  "h": 844
+ },
+ "46-style-pub-quiz-number-result": {
+  "title": "Style · Pub quiz, number result",
+  "w": 390,
+  "h": 844
+ },
+ "47-style-neon-night-wrong": {
+  "title": "Style · Neon night, wrong",
+  "w": 390,
+  "h": 844
+ },
+ "48-style-bright-and-playful-the-lobby": {
+  "title": "Style · Bright and playful, the lobby",
+  "w": 390,
+  "h": 844
+ },
+ "49-style-bright-and-playful-vote-result": {
+  "title": "Style · Bright and playful, vote result",
+  "w": 390,
+  "h": 844
+ }
+}

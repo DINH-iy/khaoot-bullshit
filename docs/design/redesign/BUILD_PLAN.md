@@ -41,10 +41,19 @@ Every game and every style that exists now must keep working and look the way it
 
 ## Steps still to build
 
-The map rounds (5.9 to 5.15) and Showing off (7.14) are built; 5.6 is what is left.
+The map rounds (5.9 to 5.15) and Showing off (7.14) are built. **The phone comes next: 10.1 to 10.9, in this order** (pages 50 to 53, owner 23 Dec); then 5.6. Read [prompts/phone.md](prompts/phone.md) first.
 
 | # | Step | Canvas | Where in the app |
 |---|---|---|---|
+| 10.1 | ★ **The line at the top**: Menu left, React right, 44 px, during the whole game; the bar only in the lobby; the last six reactions in the line; the break count once someone votes (and a Break row in the menu); the pink dot on Menu; your team in the line instead of the pill, the card and the second heading; chat from “is choosing”; Roulette, Speed run, Pass the pencil and the map use the new space. | 50 | room-extras/phone-dock, room/question-stage, reveal-stage, minigames/shared/frame |
+| 10.2 | ★ **One sheet for every menu**: the menu, Scores with Teams, Players, Chat with its tabs, GIFs and private replies, React and Sounds, This phone (language, microphone, feedback), Leave, About this round; unread counts and movement since the last round. | 51 | room-extras/bottom-sheet, chat, reactions, room/round-about |
+| 10.3 | ★ **Your answer is in**: one way for every kind of round, who has answered (faces and count), locked, too late, no connection, the captain chooses. | 53 | room/question-stage, team-frame, contracts/rooms |
+| 10.4 | ★ **Your result**: one order for every kind of round, the place card with the gap, teams, the scoreboard and the end. | 53 | room/reveal-stage, results, room/scores |
+| 10.5 | **While you answer and in between**: the cleaned answer screens, how to play in three steps, get ready, look up, listen, paused, break; the lobby's one line and the connection sheet. | 53 | room/answer-input, lobby-phone, room-chrome, get-ready |
+| 10.6 | ★ **Side games on your own**: the frame, the list and its tabs, slot machine with its odds, Heads or Tails, roulette in two screens with the last numbers and Same again, packs and collection, leaderboard. **Blackjack with split and double** is its own part with its own owner OK: a real rule change on the server. | 51, 52 | side-games/*, server/side-games, contracts/side-games |
+| 10.7 | ★ **Against someone**: Challenges, Challenge someone with each game's settings, the challenge message in one row, one frame for the matches, chat, ⋯, one end screen with replay and rematch, Brick Rally with both players' progress. The 8-ball table itself stays as it is. | 51, 52 | side-games/challenges, head-to-head/* |
+| 10.8 | **Your look** on one screen: Character, Photo, Draw. | 52 | the look editor |
+| 10.9 | **The rest by the same rules**: who wrote this, about a player, party choice, duels and bets, music rounds, the map, the country duel, showing off. No boards: show the owner a picture of each first. | 53 | room/*, territory |
 | 5.6 | ★ **New minigames** (33 ideas): build them one at a time on the game kit, each as its own step with its phone and TV boards. Start with the ones that reuse existing parts (Hangman with the host’s word, Five Letters, Count the Crowd, Memory Grid, Follow the Signal, Share or Snatch, Secret Auction), then the team games (Codebreaker team vs team, Control Room, Split it Evenly, Shadow Match), then the action games (Stack Attack, Flap, Runner, Kart Dash…). | 35 | minigames/<new-game>/ + contracts + server rules |
 
 ★ items that need server work as well as screens get their contract and server change in the same step, with tests.

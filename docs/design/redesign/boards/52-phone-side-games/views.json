@@ -1,0 +1,207 @@
+{
+ "01-solo-slot-machine": {
+  "title": "Solo · Slot machine",
+  "w": 390,
+  "h": 844
+ },
+ "02-solo-you-win": {
+  "title": "Solo · You win",
+  "w": 390,
+  "h": 844
+ },
+ "03-solo-the-odds": {
+  "title": "Solo · The odds",
+  "w": 390,
+  "h": 844
+ },
+ "04-solo-heads-or-tails": {
+  "title": "Solo · Heads or Tails",
+  "w": 390,
+  "h": 844
+ },
+ "05-solo-it-lands": {
+  "title": "Solo · It lands",
+  "w": 390,
+  "h": 844
+ },
+ "06-blackjack-your-bet": {
+  "title": "Blackjack · Your bet",
+  "w": 390,
+  "h": 844
+ },
+ "07-blackjack-a-pair-split-it": {
+  "title": "Blackjack · A pair: split it",
+  "w": 390,
+  "h": 844
+ },
+ "08-blackjack-two-hands": {
+  "title": "Blackjack · Two hands",
+  "w": 390,
+  "h": 844
+ },
+ "09-blackjack-up-to-four-hands": {
+  "title": "Blackjack · Up to four hands",
+  "w": 390,
+  "h": 844
+ },
+ "10-blackjack-the-result": {
+  "title": "Blackjack · The result",
+  "w": 390,
+  "h": 844
+ },
+ "11-blackjack-the-dealer-has-blackjack": {
+  "title": "Blackjack · The dealer has blackjack",
+  "w": 390,
+  "h": 844
+ },
+ "12-blackjack-how-it-works": {
+  "title": "Blackjack · How it works",
+  "w": 390,
+  "h": 844
+ },
+ "13-solo-roulette-your-bets": {
+  "title": "Solo · Roulette: your bets",
+  "w": 390,
+  "h": 844
+ },
+ "14-solo-it-spins": {
+  "title": "Solo · It spins",
+  "w": 390,
+  "h": 844
+ },
+ "15-solo-a-pack": {
+  "title": "Solo · A pack",
+  "w": 390,
+  "h": 844
+ },
+ "16-solo-opened": {
+  "title": "Solo · Opened",
+  "w": 390,
+  "h": 844
+ },
+ "17-solo-your-collection": {
+  "title": "Solo · Your collection",
+  "w": 390,
+  "h": 844
+ },
+ "18-solo-leaderboard": {
+  "title": "Solo · Leaderboard",
+  "w": 390,
+  "h": 844
+ },
+ "19-against-someone-rock-paper-scissors": {
+  "title": "Against someone · Rock paper scissors",
+  "w": 390,
+  "h": 844
+ },
+ "20-against-someone-both-at-once": {
+  "title": "Against someone · Both at once",
+  "w": 390,
+  "h": 844
+ },
+ "21-against-someone-tic-tac-toe": {
+  "title": "Against someone · Tic-tac-toe",
+  "w": 390,
+  "h": 844
+ },
+ "22-against-someone-chess-your-move": {
+  "title": "Against someone · Chess: your move",
+  "w": 390,
+  "h": 844
+ },
+ "23-against-someone-chess-waiting": {
+  "title": "Against someone · Chess: waiting",
+  "w": 390,
+  "h": 844
+ },
+ "24-against-someone-creature-duel": {
+  "title": "Against someone · Creature duel",
+  "w": 390,
+  "h": 844
+ },
+ "25-against-someone-8-ball-pool": {
+  "title": "Against someone · 8-ball pool",
+  "w": 390,
+  "h": 844
+ },
+ "26-against-someone-brick-rally": {
+  "title": "Against someone · Brick Rally",
+  "w": 390,
+  "h": 844
+ },
+ "27-against-someone-you-win": {
+  "title": "Against someone · You win",
+  "w": 390,
+  "h": 844
+ },
+ "28-against-someone-you-lose": {
+  "title": "Against someone · You lose",
+  "w": 390,
+  "h": 844
+ },
+ "29-against-someone-behind": {
+  "title": "Against someone · Behind ⋯",
+  "w": 390,
+  "h": 844
+ },
+ "30-against-someone-give-up": {
+  "title": "Against someone · Give up",
+  "w": 390,
+  "h": 844
+ },
+ "31-your-look-character": {
+  "title": "Your look · Character",
+  "w": 390,
+  "h": 844
+ },
+ "32-your-look-colour": {
+  "title": "Your look · Colour",
+  "w": 390,
+  "h": 844
+ },
+ "33-your-look-hats": {
+  "title": "Your look · Hats",
+  "w": 390,
+  "h": 844
+ },
+ "34-your-look-photo": {
+  "title": "Your look · Photo",
+  "w": 390,
+  "h": 844
+ },
+ "35-your-look-draw": {
+  "title": "Your look · Draw",
+  "w": 390,
+  "h": 844
+ },
+ "36-style-clean-slot-machine": {
+  "title": "Style · Clean, slot machine",
+  "w": 390,
+  "h": 844
+ },
+ "37-style-clean-tic-tac-toe": {
+  "title": "Style · Clean, tic-tac-toe",
+  "w": 390,
+  "h": 844
+ },
+ "38-style-pub-quiz-blackjack": {
+  "title": "Style · Pub quiz, blackjack",
+  "w": 390,
+  "h": 844
+ },
+ "39-style-neon-night-rock-paper-scissors": {
+  "title": "Style · Neon night, rock paper scissors",
+  "w": 390,
+  "h": 844
+ },
+ "40-style-bright-and-playful-your-look": {
+  "title": "Style · Bright and playful, your look",
+  "w": 390,
+  "h": 844
+ },
+ "41-style-bright-and-playful-packs": {
+  "title": "Style · Bright and playful, packs",
+  "w": 390,
+  "h": 844
+ }
+}
