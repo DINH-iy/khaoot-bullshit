@@ -7,7 +7,7 @@ import { translate, type TextKeyOf } from '../../i18n/texts.js';
 import { ordinal } from '../../i18n/ordinal.js';
 import { useReactions, type ReactionStore } from '../../room-extras/reactions.js';
 import { assetUrl } from '../media-upload.js';
-import { cardLengths, useCardIndex } from './card-clock.js';
+import { cardLengths, clock, useCardIndex } from './card-clock.js';
 import { ballotEntries, voteWinners, type ShowEntry } from './entries.js';
 import './showcase.css';
 
@@ -18,7 +18,6 @@ export const VIDEO_WAIT_MS = 8_000;
 
 const BY: Record<ShowEntry['kind'], TextKeyOf<'showcase'>> = { image: 'pictureBy', gif: 'gifBy', video: 'videoBy', drawing: 'drawnBy', text: 'writtenBy' };
 /** “0:12”: a video's length on its badge. */
-export const clock = (ms: number) => { const seconds = Math.round(ms / 1000); return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; };
 const label = (entry: ShowEntry) => entry.unnamed ? s(BY[entry.kind]).replace(/\s*$/, '') : `${s(BY[entry.kind])} ${entry.name}`;
 
 /** The maker's face: their character, or the team's colour with its first letter. */
@@ -137,7 +136,7 @@ export function ShowcaseCards({ state, stage, entries, offset, title, reactions,
   </div>;
   const leaving = slide.leaving !== null && slide.leaving !== index ? entries[slide.leaving] : undefined;
   return <div className="so-screen so-one" role="region" aria-label={translate('play', 'roundResults')}>
-    <div className="q-screen-head so-head"><p className="q-screen-chip">{title}</p><p className="q-screen-chip so-count" role="status">{s('cardOf', { current: index + 1, total: entries.length })}</p></div>
+    <div className="q-screen-head so-head"><p className="q-screen-chip">{s('resultsChip', { title })}</p><p className="q-screen-chip so-count" role="status">{s('cardOf', { current: index + 1, total: entries.length })}</p></div>
     <div className="so-track" data-direction={slide.forward ? 'forward' : 'back'}>{leaving && card(leaving, 'leaving')}{card(entry, 'now')}<Floats store={reactions} /></div>
     <div className="so-dots" aria-hidden="true">{entries.map((item, at) => <span key={item.key} data-state={at === index ? 'now' : at < index ? 'seen' : undefined} />)}</div>
   </div>;
@@ -205,7 +204,7 @@ export function VoteWinner({ state, entries, title, reactions }: { state: RoomSn
 export function PictureVoteScreen({ state, stage, title }: { state: RoomSnapshot; stage: Stage; title: string }) {
   const voted = new Set(stage.answeredIds ?? []);
   const faces = [...state.players].sort((a, b) => Number(voted.has(b.id)) - Number(voted.has(a.id))).slice(0, 12);
-  return <ShowcaseWall state={state} entries={ballotEntries(stage)} numbered chip={title} kicker={s('voteKicker', { title })} title={s('voteTitle')}
+  return <ShowcaseWall state={state} entries={ballotEntries(stage)} numbered chip={s('resultsChip', { title })} kicker={s('voteKicker', { title })} title={s('voteTitle')}
     foot={<p className="so-vote-foot" role="status"><span className="so-vote-faces" aria-hidden="true">{faces.map(player =>
       <Avatar key={player.id} look={player.look} size={26} {...(voted.has(player.id) ? {} : { className: 'is-waiting' })} />)}</span>
       <span>{s('votedFoot', { count: stage.submittedCount, total: stage.eligibleCount })}</span></p>} />;

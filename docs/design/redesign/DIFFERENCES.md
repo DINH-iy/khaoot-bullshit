@@ -877,18 +877,14 @@ Not compared with `npm run design:compare` yet (no browser run tonight); these a
 
 ## 7.14 Showing off (page 41)
 
-Compared with `npm run design:compare` on 23 Dec (manifest `.local/design-check/m714.json`, all 13 views; the rooms there play a picture round and a vote on it in the dark default look).
+Compared with `npm run design:compare` on 23 Dec (manifest `.local/design-check/m714.json`, all 13 views; the owner said OK on 23 Dec and chose to match the round chip, the filled pictures, the phone vote's title and the gallery's video lengths; the rooms there play a picture round and a vote on it in the dark default look).
 
 | Where | The board | The app | Why |
 |---|---|---|---|
-| Shared screen, every view (41/01–07) | The chip reads *Kerst-selfie · results* | The room's round chip (*Picture round · Kerst-selfie*, *Question 2 of 2 · …*) | **App behaviour**: the same chip as every other screen of the round. |
 | The wall (41/05) | *Everyone's selfies* | *Everyone's pictures* (drawings, videos, uploads) | **No data**: the app does not know what the pictures are of. |
-| Shared screen, one by one and the winner (41/01, 41/07) | The picture fills its frame | The whole picture, with dark bars when its shape differs | A player's picture is never cut on the big screen. The phone (41/08–09) fills its smaller frame instead. |
-| Gallery, one picture opened (41/12) | Rounded corners on the picture | Rounded corners only when the picture fills the space | Same reason: the whole picture is shown. |
-| Phone, while the cards show (41/08–09) | *4 of 9* on the room bar's line | *4 of 9* on its own line under the room bar | **App behaviour**: the room bar belongs to the room, not to this screen. |
+| Gallery, one picture opened (41/12) | Rounded corners on the picture | Rounded corners only when the picture fills the space | The viewer is for looking closely, so the whole picture is shown, never cut (the big screen fills its card, owner 23 Dec). |
+| Phone, while the cards show (41/08–09) and the vote on pictures (41/10) | *4 of 9* or *1 vote* on the room bar's line | On its own line under the room bar | **App behaviour**: the room bar belongs to the room, not to this screen. |
 | Phone, while the cards show (41/08) | *The host gave you · 2nd place · +6* | Only when the round gave points | **No data** in rounds without points. |
-| Phone, vote on pictures (41/10) | Title *Vote for the best*, *1 vote* top right | The scene's prompt with the vote's hint line; no count | **Game's text**; the phone's room bar already counts. |
 | Phone gallery (41/13) | No filter chips, no *Download all* | The chips, and *Download all* as an icon button in the head | **App behaviour**: the same page as on a laptop; the button keeps its words for screen readers. |
-| Gallery tiles (41/11) | A video tile shows its length (*▶ 0:12*) | *▶ Video* | **No data**: the gallery does not keep a video's length (only videos sent from 23 Dec carry one). |
 | Gallery rows (41/11) | *Written answers · Team sounds · Results* as download rows | The same rows; written answers open to read, a team sound plays in its row, the standings are under the *Results* chip | **App behaviour**: listening and reading without downloading. |
 | Timed show, a video that won't load | (The board shows a host-led show) | In a timed show the card keeps its time; the room only skips it when the host leads the show | The timed show's clock is shared by every screen, so one card can't be cut short for everyone. |

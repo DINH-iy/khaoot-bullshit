@@ -21,6 +21,8 @@ export const GalleryItemSchema = z.object({
   text: z.string().max(2000).optional(),
   // The maker's own line with a picture, video or drawing (page 41).
   caption: z.string().max(80).optional(),
+  // A video's length as the phone measured it when sending (videos sent from 23 Dec 2026 on).
+  durationMs: z.number().int().min(1).max(600_000).optional(),
   // The player who made it (a team's item has none): their face comes from `faces`.
   playerId: GameIdSchema.optional(),
 }).strict();

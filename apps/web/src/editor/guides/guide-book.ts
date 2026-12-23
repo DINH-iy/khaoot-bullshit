@@ -86,12 +86,15 @@ export const GUIDES: GuideChapter[] = [
     { id: 'runGame', who: 'hosts', icon: 'skip-forward', related: ['openRoom', 'hostMusic'], steps: [step(undefined, 'next'), step(), step(), step(), step()] },
     { id: 'hostMusic', who: 'hosts', icon: 'music', related: ['playlist', 'mixer'], steps: plain(5) },
     { id: 'dropped', who: 'hosts', icon: 'wifi', related: ['join'], steps: plain(4) },
+    { id: 'showOff', who: 'hosts', icon: 'presentation', related: ['runGame', 'gallery', 'caption'], steps: plain(5) },
+    { id: 'gallery', who: 'hosts', icon: 'gallery-horizontal-end', related: ['showOff'], steps: plain(4) },
   ] },
   { id: 'phones', pic: 'phone', icon: 'smartphone', topics: [
     { id: 'join', who: 'players', icon: 'log-in', related: ['answer'], steps: plain(3) },
     { id: 'answer', who: 'players', icon: 'quiz', related: ['join', 'dock'], steps: [step(), step(undefined, 'phone'), step(), step()] },
     { id: 'dock', who: 'players', icon: 'menu', related: ['sideGames'], steps: plain(4) },
     { id: 'sideGames', who: 'players', icon: 'gamepad-2', related: ['dock'], steps: plain(4) },
+    { id: 'caption', who: 'players', icon: 'pencil-line', related: ['answer', 'showOff'], steps: plain(4) },
   ] },
 ];
 

@@ -54,3 +54,6 @@ export function useCardIndex(mode: Mode, lengths: readonly number[], offset: num
   if (mode.mode === 'manual') return Math.min(lengths.length - 1, mode.index);
   return cardAt(lengths, Math.max(0, time + offset - Date.parse(mode.revealedAt)));
 }
+
+/** A length as the board writes it: 0:12, 1:05. */
+export const clock = (ms: number) => { const seconds = Math.round(ms / 1000); return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; };

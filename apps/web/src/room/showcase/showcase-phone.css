@@ -32,6 +32,7 @@
 
 /* Voting on pictures (page 41, “vote on pictures”): two across, the number top left, ✓ top right once chosen,
    your own faded with “Yours”, a video's length bottom right. */
+.room.q-phone .ballot-count { margin: 0 0 8px; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 .room.q-phone .ballot-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .room.q-phone .ballot-tiles .ballot-entry { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: 104px; padding: 0; border: 0; border-radius: min(14px, var(--r-radius)); overflow: hidden;
   background: color-mix(in srgb, var(--r-text) 6%, #000); box-shadow: none; }

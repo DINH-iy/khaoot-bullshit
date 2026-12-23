@@ -24020,6 +24020,21 @@
     "guides.answer4": {
       "en": "At the reveal, your phone shows your own result first: right or not, points and place."
     },
+    "guides.caption": {
+      "en": "Captions, reactions and picture votes"
+    },
+    "guides.caption1": {
+      "en": "After sending a picture, video or drawing, tap Add a caption for one short line (up to 80 characters)."
+    },
+    "guides.caption2": {
+      "en": "Your caption shows with it on the big screen and in the gallery; you can change it until the reveal."
+    },
+    "guides.caption3": {
+      "en": "While the results show one by one, your phone shows what is on and when yours comes. Tap an emoji to react on the big screen."
+    },
+    "guides.caption4": {
+      "en": "In a vote on pictures, tap a numbered tile and Vote for it. Your own is marked Yours and can’t be chosen."
+    },
     "guides.colours": {
       "en": "Change the colours"
     },
@@ -24124,6 +24139,21 @@
     },
     "guides.fonts4": {
       "en": "The preview outlines the texts you are changing."
+    },
+    "guides.gallery": {
+      "en": "The gallery after the game"
+    },
+    "guides.gallery1": {
+      "en": "Once the game is over, Open gallery under the shared screen opens everything players made; players find it on their end screen."
+    },
+    "guides.gallery2": {
+      "en": "Chips filter it: rounds, player pictures, chat photos, results. Click a picture to see it big, with ← → to go through the round."
+    },
+    "guides.gallery3": {
+      "en": "Each file has its own download button; Download all makes one ZIP with a folder per round."
+    },
+    "guides.gallery4": {
+      "en": "Later, My games → Played games opens it again while the room’s files are kept."
     },
     "guides.gameSettings": {
       "en": "Game settings"
@@ -24556,6 +24586,24 @@
     },
     "guides.settingsOpen4": {
       "en": "Problems of the whole game show here, with a count on the part."
+    },
+    "guides.showOff": {
+      "en": "Showing what players made"
+    },
+    "guides.showOff1": {
+      "en": "After the reveal, pictures, videos and drawings show on the big screen one by one or all at once; switch at the top of the Round tab."
+    },
+    "guides.showOff2": {
+      "en": "One by one: Next photo (or Next drawing, Next upload) brings the next card. Skip this one and Hide from the room are in the Round tab."
+    },
+    "guides.showOff3": {
+      "en": "A video plays on its card. If it won’t start within 8 seconds, the room moves on and marks it skipped; tap its tile to bring it back."
+    },
+    "guides.showOff4": {
+      "en": "A vote on pictures shows them numbered, without names. Its reveal opens on the winner; Next goes on to the cards."
+    },
+    "guides.showOff5": {
+      "en": "While a card is on, players’ phones show it and can send reactions that float up beside it."
     },
     "guides.sideGames": {
       "en": "Side games and chips"
@@ -40662,6 +40710,9 @@
     "showcase.pause": {
       "en": "Pause"
     },
+    "showcase.phoneVoteTitle": {
+      "en": "Vote for the best"
+    },
     "showcase.pictureBy": {
       "en": "Picture by"
     },
@@ -40679,6 +40730,9 @@
     },
     "showcase.reactOnScreen": {
       "en": "React on the big screen"
+    },
+    "showcase.resultsChip": {
+      "en": "{title} · results"
     },
     "showcase.sendReaction": {
       "en": "Send {reaction}"

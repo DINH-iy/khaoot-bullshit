@@ -32,7 +32,7 @@ import { NumberReveal } from './number-input.js';
 import { LookText } from '../presentation/look-text.js';
 import { roomStage } from './result-cards.js';
 import { useCardIndex, cardLengths } from './showcase/card-clock.js';
-import { picturesVote, showEntries } from './showcase/entries.js';
+import { picturesVote, showEntries, showName } from './showcase/entries.js';
 import { ShowcaseCards, ShowcaseWall, VoteWinner } from './showcase/screen.js';
 import { PhoneOnScreen } from './showcase/phone.js';
 
@@ -134,10 +134,10 @@ export function StageResults({ state, stage: given, offset = 0, onNext, onGraphP
   if (board && answer?.kind === 'number' && answer.answer !== null) return <NumberReveal state={state} stage={stage} answer={answer} board />;
   // Page 41: showing off what players made. A revealed vote on pictures opens on its winner; then the cards one by one
   // (the phones follow what is on), or everything at once as a wall.
-  const title = cardTitle ?? '';
+  const title = showName(stage, state.view.title || cardTitle || '');
   if (shows?.length && board && stage.resultWinner) return <VoteWinner state={state} entries={shows} title={title} reactions={show?.reactions} />;
   if (shows?.length && board && stage.resultCards) return <ShowcaseCards state={state} stage={stage} entries={shows} offset={offset} title={title} reactions={show?.reactions} onCardFailed={show?.onCardFailed} />;
-  if (shows?.length && board && (answer?.kind !== 'vote' || picturesVote(stage))) return <ShowcaseWall state={state} entries={shows} chip={title} kicker={translate('showcase', 'allAtOnce', { title })} />;
+  if (shows?.length && board && (answer?.kind !== 'vote' || picturesVote(stage))) return <ShowcaseWall state={state} entries={shows} chip={translate('showcase', 'resultsChip', { title })} kicker={translate('showcase', 'allAtOnce', { title })} />;
   if (shows?.length && state.role === 'player' && stage.resultCards && !stage.resultWinner && state.screenConnected) return <RoundResultsCard title={t('results.title')} label={p('roundResults')} hideHeading>
     <PhoneOnScreen state={state} stage={stage} entries={shows} offset={offset} onReact={show?.onReact} /></RoundResultsCard>;
   // On a phone, a question with a right answer: your own result first (boards RPhone_right, RPhone_wrong); the rest folds under it.

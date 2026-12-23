@@ -5,7 +5,7 @@ import { StepTextEdit } from '../../room/scene-step.js';
 import { RevealTiles } from '../../room/reveal-stage.js';
 import { StageResults } from '../../room/results.js';
 import { ShowcaseCards, ShowcaseWall } from '../../room/showcase/screen.js';
-import type { ShowEntry } from '../../room/showcase/entries.js';
+import { showName, type ShowEntry } from '../../room/showcase/entries.js';
 import { MinigameScreenHead } from '../../minigames/shared/frame/screen-frame.js';
 import { Icon } from '../../presentation/icons.js';
 import { questionLabel } from '../../room/question-stage.js';
@@ -126,7 +126,7 @@ export function CardsScreenPreview({ stage, gameTitle, part }: { stage: Record<s
   const roomStage = { id: 'preview-cards', kind: stage['kind'], prompt: String(stage['prompt'] ?? ''), input: { kind: drawing ? 'drawing' : 'media' }, media: null,
     eligibleCount: SAMPLE.length, submittedCount: SAMPLE.length, revealed: true, ...partOf(part),
     ...(stage['resultCards'] !== undefined ? { resultCards: { mode: stage['resultCards'], index: 0, revealedAt: new Date(0).toISOString() } } : {}) } as unknown as RoomStage;
-  const title = questionLabel(roomStage, gameTitle);
+  const title = showName(roomStage, gameTitle);
   const content = (index: number) => drawing
     ? <svg className="canvas-sample-doodle" viewBox="0 0 100 90" aria-hidden="true"><path d={DOODLES[index % DOODLES.length]} /></svg>
     : <span className="canvas-sample-upload" aria-hidden="true"><Icon name={index === 1 ? 'clapperboard' : 'image'} size={48} /></span>;
@@ -136,7 +136,7 @@ export function CardsScreenPreview({ stage, gameTitle, part }: { stage: Record<s
   return <div className="canvas-moment canvas-cards" data-results="" data-sample="">
     {stage['resultCards'] !== undefined
       ? <ShowcaseCards state={sampleState} stage={roomStage} offset={0} title={title} entries={entries} />
-      : <ShowcaseWall state={sampleState} entries={entries} chip={title} kicker={translate('showcase', 'allAtOnce', { title })} />}
+      : <ShowcaseWall state={sampleState} entries={entries} chip={translate('showcase', 'resultsChip', { title })} kicker={translate('showcase', 'allAtOnce', { title })} />}
   </div>;
 }
 

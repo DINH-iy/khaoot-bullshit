@@ -25,14 +25,10 @@ None open. The owner answered all 19 on 11 December 2026 and the duel tie on 21 
 ## 2. Not built yet
 
 - *Gallery of a finished game (built 20 Dec, owner's choices: everyone gets everything, a gallery page, also from My games, names shown; redrawn to page 41 with 7.14):* the page (`/?gallery=`) now follows the page-41 boards (filter chips, rounds, lightbox, rows, *Download all* with its progress). *Played games* in My games, the host's *Open gallery* row under the screen and the phones' *Photos, drawings & more* on the end screen follow DESIGN.md. Open:
-  - Not seen in a browser yet: *Download all* on a real phone (iOS Safari saves a ZIP through its own sheet; a game with many videos makes a large ZIP in the phone's memory), and the page on the 15 built-in styles' end screens.
-  - The in-app Guides (`apps/web/src/editor/guides/guide-book.ts`) have no topic for the gallery.
+  - Not seen yet: the page on the 15 built-in styles' end screens.
   - Texts are English only (the language pass).
   - Chat photos sent before 20 Dec, and photos that were already taken out of the chat, are not in any gallery.
 - *Showing off (7.14, page 41, built 23 Dec; owner's choices: an optional caption of up to 80 characters, a revealed vote on pictures opens on its winner, a video that won't play is skipped after 8 s, a video card lasts as long as the video, at most 60 s):* compared with `.local/design-check/m714.json` (all 13 views; kept differences in DIFFERENCES.md §7.14). Open:
-  - Not checked by the owner yet; not seen on a real phone or TV (autoplay with sound on a TV browser, a video's length measured on iOS Safari).
-  - A timed show (cards every n seconds) with a video was not compared with a board (there is none); its length rule is covered by `apps/web/test/room/showcase.test.ts`.
-  - The in-app Guides have no topic for captions or the picture vote yet.
   - Texts are English only (the language pass).
 - *Admin sidebar (9.1, built 20 Dec; owner's choices: GIF keys under Content, Ctrl/⌘ K quick jump, phone sheet):* compared with `scripts/design/manifests/m31.json` (kept differences in DIFFERENCES.md §31–33). Open:
   - The phone sheet is not checked on a real phone yet.

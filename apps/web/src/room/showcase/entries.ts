@@ -82,4 +82,6 @@ export function ballotEntries(stage: Stage): ShowEntry[] {
 }
 
 /** A vote on pictures, drawings or videos (page 41's tiles); a vote on written answers keeps its rows. */
+/** The name the show goes by (page 41: “Kerst-selfie · results”): the round's own name, else the game's title. */
+export const showName = (stage: Pick<Stage, 'round'>, gameTitle: string) => stage.round?.name?.trim() || gameTitle;
 export const picturesVote = (stage: Stage) => Boolean(stage.ballot?.length && stage.ballot.some(entry => entry.content.kind !== 'text'));

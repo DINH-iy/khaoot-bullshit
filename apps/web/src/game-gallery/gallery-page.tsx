@@ -11,6 +11,7 @@ import { useLanguage } from '../i18n/language.js';
 import { applyTheme } from '../theme.js';
 import { downloadAll, itemBlob, itemFileName, resultsPage, safeName, saveBlob, writtenAnswers, type FileWords } from './files.js';
 import { GalleryFace, GalleryMedia, Lightbox } from './lightbox.js';
+import { clock } from '../room/showcase/card-clock.js';
 import './gallery.css';
 
 type Section = 'all' | 'rounds' | 'pictures' | 'chat' | 'results';
@@ -112,7 +113,7 @@ export function GalleryPage({ sessionId }: { sessionId: string }) {
           <ul className="gg-tiles">{group.items.map((item, index) => <li key={item.id} className="gg-tile">
             <div className={`gg-media kind-${item.kind}`}>
               <button type="button" className="gg-open" aria-label={t('openItem', { name: item.by })} onClick={() => setOpen({ group: group.key, index })}><GalleryMedia sessionId={gallery.sessionId} item={item} still /></button>
-              {item.kind === 'video' && <span className="gg-badge"><Icon name="play" size={10} />{t('video')}</span>}
+              {item.kind === 'video' && <span className="gg-badge"><Icon name="play" size={10} />{item.durationMs ? clock(item.durationMs) : t('video')}</span>}
               {item.kind === 'gif' && <span className="gg-badge">GIF</span>}
               <button type="button" className="gg-tile-download" aria-label={t('downloadOne', { name: item.by })} disabled={saving === item.id} onClick={() => save(item, index)}><Icon name="download" size={15} /></button>
             </div>

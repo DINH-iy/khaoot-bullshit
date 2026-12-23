@@ -62,7 +62,8 @@ export async function readGallery(client: PrismaClient, sessionId: string, reten
         } else if (value.data.kind === 'text') items.push({ id: submission.id, kind: 'text', by, text: value.data.text, ...maker(submission) });
         else if (value.data.kind === 'media' || value.data.kind === 'drawing') {
           const asset = file(value.data.assetId);
-          if (asset) items.push({ id: submission.id, kind: FILE_KINDS[asset.kind], by, assetIds: [asset.id], contentType: asset.contentType, ...maker(submission), ...(value.data.caption ? { caption: value.data.caption } : {}) });
+          if (asset) items.push({ id: submission.id, kind: FILE_KINDS[asset.kind], by, assetIds: [asset.id], contentType: asset.contentType, ...maker(submission), ...(value.data.caption ? { caption: value.data.caption } : {}),
+            ...(value.data.kind === 'media' && value.data.durationMs && asset.kind === 'VIDEO' ? { durationMs: value.data.durationMs } : {}) });
         }
       }
       for (const [teamId, parts] of relay) items.push({ id: teamId, kind: 'drawing', by: teamName.get(teamId) ?? playerName.get(teamId) ?? '',

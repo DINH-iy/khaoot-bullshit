@@ -6,7 +6,7 @@ import { useText } from '../presentation/look.js';
 import { Icon } from '../presentation/icons.js';
 import './social-stages.css';
 import './showcase/showcase-phone.css';
-import { clock } from './showcase/screen.js';
+import { clock } from './showcase/card-clock.js';
 const p = (key: TextKeyOf<'play'>, values?: Record<string, string | number>) => translate('play', key, values);
 import { StoredDrawing } from '../drawing/drawing-view.js';
 
@@ -63,13 +63,16 @@ export function Ballot({ sessionId, ballot, mode, limit, saved, canVote, disable
     </li>;
   })}</ul>;
   const count = choices.length;
+  const allowed = mode === 'single' ? 1 : limit;
+  const votesYouHave = translate('showcase', allowed === 1 ? 'voteOne' : 'votesN', { count: allowed });
   // On pictures (page 41) the button names the number chosen: “Vote for 6”.
   const chosenNumber = count ? ballot.findIndex(entry => entry.submissionId === choices[0]) + 1 : 0;
   const submit = mode === 'single' ? (count ? tiles ? translate('showcase', 'voteForN', { number: chosenNumber }) : s('saveVote') : s('pickFirst'))
     : mode === 'ranked' ? (count ? s('saveTop', { count }) : s('tapFirst'))
     : count ? (count === 1 ? s('saveVoteOne') : s('saveVotes', { count })) : s('pickUpTo', { count: limit });
   return <form className="ballot-form" onSubmit={event => { event.preventDefault(); if (choices.length && !disabled) onVote(mode === 'single' ? { kind: 'vote', submissionId: choices[0]! } : { kind: 'vote-list', submissionIds: choices }); }}>
-    <p className="ballot-hint">{mode === 'ranked' ? s('rankHint') : s('voteHint')}</p>
+    {/* On pictures (page 41) the phone says how many votes it has, top right; “Yours” on its tile says the rest. */}
+    {tiles ? <p className="ballot-count">{votesYouHave}</p> : <p className="ballot-hint">{mode === 'ranked' ? s('rankHint') : s('voteHint')}</p>}
     <fieldset className="ballot-fieldset"><legend className="ballot-legend visually-hidden">{t('vote.legend')}</legend><div className={layout} data-mode={mode}>{entries.map(({ entry, name }, index) => {
       const chosen = choices.indexOf(entry.submissionId);
       const nameId = `${ids}-${index}`; const textId = `${nameId}-text`; const rankId = `${nameId}-rank`;

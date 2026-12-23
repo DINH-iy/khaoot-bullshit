@@ -27,7 +27,7 @@ import { formatGuess, NumberScreen } from './number-input.js';
 import { AnswerChecks } from './answer-checks.js';
 import { JudgePanel, leaderLine, ResultShowPick, Scoreboard, StageResults } from './results.js';
 import { VoteBallot } from './vote.js';
-import { picturesVote } from './showcase/entries.js';
+import { picturesVote, showName } from './showcase/entries.js';
 import { PictureVoteScreen } from './showcase/screen.js';
 import { CaptionField } from './showcase/caption-field.js';
 import { Avatar } from '../players/avatar.js';
@@ -476,6 +476,8 @@ export function RoomScreen() {
   // What is happening now, in a word or two, above the round.
   const forming = Boolean(stage?.teams?.forming);
   const stageHeading = stage && (!forming && !mgMoment && stage.explain && (role !== 'host' || hostLayout) && !(stage.explain.screenOnly && role === 'player') && state?.view.status !== 'FINISHED' ? stage.explain.heading ?? t('explain.title') : bettingDuel(stage) && showingScene ? translate('social', stage.duel!.duelistIds!.includes(state?.selfPlayerId ?? '') ? 'getReady' : 'whoWins') : forming ? (role !== 'host' || hostLayout ? translate('social', stage.teams?.formation === 'players' ? 'joinTeam' : 'teamsTitle') : t('phase.teams')) : stage.info?.title ?? (stage.scoreboard && !stage.promptStyle ? r('scoreboard')
+    // A vote on pictures: the phone asks the same everywhere (page 41), the shared screen too.
+    : role === 'player' && stage.kind === 'vote' && !stage.revealed && picturesVote(stage) ? translate('showcase', 'phoneVoteTitle')
     : stage.minigame?.graph && !stage.promptStyle && isDefaultGraphQuestion(stage.prompt)
       ? graphText(state.tryout || stage.minigame.graph.chart.yLabel === 'Books lent (thousands)' ? 'sampleQuestion' : 'trendQuestion')
       : stage.prompt));
@@ -796,7 +798,7 @@ export function RoomScreen() {
       {stage.kind === 'aboutplayer' && !explaining && <div className="answers-slot-show">{screenLike ? <AboutPlayerBoard state={state} stage={stage} timer={<StageTimer stage={stage} remaining={remaining} />} />
         : role === 'player' ? <AboutPlayerPhone key={stage.id} state={state} stage={stage} disabled={disabled || timeUp} send={command}
           canGuess={!state.view.ownSubmission && stage.status === 'ACTIVE' && running && !timeUp} /> : null}</div>}
-      {stage.kind === 'vote' && !stage.revealed && screenLike && picturesVote(stage) && <div className="results-slot"><PictureVoteScreen state={state} stage={stage} title={questionLabel(stage, state.view.title)} /></div>}
+      {stage.kind === 'vote' && !stage.revealed && screenLike && picturesVote(stage) && <div className="results-slot"><PictureVoteScreen state={state} stage={stage} title={showName(stage, state.view.title)} /></div>}
       {stage.kind === 'vote' && !stage.revealed && !(screenLike && picturesVote(stage)) && <div ref={ballotRef} className="ballot-slot"><VoteBallot key={stage.id} state={state} stage={stage} disabled={disabled || timeUp} canVote={role === 'player' && !answerBlock && !state.view.ownSubmission && stage.status === 'ACTIVE' && running}
         onVote={value => command('submission.submit', { stageRunId: stage.id, value })} />{boardScreen && <p className="q-seats-hint">{translate('social', 'screenVoteHint')}</p>}</div>}
       {/* Phones see the count in the top bar (x/y); the host and the shared screen keep the line. */}

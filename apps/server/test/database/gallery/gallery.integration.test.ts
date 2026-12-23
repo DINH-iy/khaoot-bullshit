@@ -43,7 +43,7 @@ async function playedRoom() {
   const revision = async () => (await prisma.gameSession.findUniqueOrThrow({ where: { id: sessionId } })).revision;
   const stageRunId = (await service.execute(hostActor, { formatVersion: 1, commandId: randomUUID(), sessionId, expectedRevision: await revision(), type: 'session.start' })).stageRunId!;
   const handedIn = (await upload(sessionId, players[0]!.cookie, png)).json().data.assetId as string;
-  await service.execute({ role: 'player', playerId: players[0]!.id }, { formatVersion: 1, commandId: randomUUID(), sessionId, type: 'submission.submit', stageRunId, value: { kind: 'media', assetId: handedIn } });
+  await service.execute({ role: 'player', playerId: players[0]!.id }, { formatVersion: 1, commandId: randomUUID(), sessionId, type: 'submission.submit', stageRunId, value: { kind: 'media', assetId: handedIn, durationMs: 12_000 } });
   await service.execute({ role: 'player', playerId: players[0]!.id }, { formatVersion: 1, commandId: randomUUID(), sessionId, type: 'submission.caption', stageRunId, caption: 'My cat' });
   const notHandedIn = (await upload(sessionId, players[1]!.cookie, png)).json().data.assetId as string;
   return { sessionId, owner, host, players, handedIn, notHandedIn };
@@ -83,6 +83,10 @@ describe('the gallery of a finished game', () => {
     expect((await get(`/api/rooms/${r.sessionId}/assets/${taken}`, ada.cookie)).statusCode).toBe(404);
     expect((await get(`/api/rooms/${r.sessionId}/gallery`)).statusCode).toBe(401);
     expect((await get(`/api/rooms/${r.sessionId}/gallery`, (await playedRoom()).players[0]!.cookie)).statusCode).toBe(401);
+    // A video keeps the length its phone measured (page 41: “▶ 0:12” on its tile); a picture never shows one.
+    expect(gallery.rounds[0].items[0]).not.toHaveProperty('durationMs');
+    await prisma.asset.update({ where: { id: r.handedIn }, data: { kind: 'VIDEO', contentType: 'video/webm' } });
+    expect((await get(`/api/rooms/${r.sessionId}/gallery`, ben.cookie)).json().data.rounds[0].items[0]).toMatchObject({ kind: 'video', durationMs: 12_000 });
     // The host has it too.
     expect((await get(`/api/rooms/${r.sessionId}/gallery`, r.host)).json().data.rounds[0].items[0].by).toBe('Ada');
   });
