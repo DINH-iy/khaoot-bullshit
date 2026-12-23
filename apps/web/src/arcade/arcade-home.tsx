@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useSlidingChoice } from '../ui/motion-hooks.js';
-import { ARCADE_PASSWORD_MAX, ARCADE_PASSWORD_MIN, defaultLook, ArcadeLeaderboardSchema, ArcadeListSchema, MINIGAME_KEYS, TEAM_ONLY_MINIGAMES, UNDERCOVER_MIN_PLAYERS,
+import { ARCADE_PASSWORD_MAX, ARCADE_PASSWORD_MIN, defaultLook, ArcadeLeaderboardSchema, ArcadeListSchema, ARCADE_GEO_PLAYS, MINIGAME_KEYS, TEAM_ONLY_MINIGAMES, type ArcadeGeoPlay, UNDERCOVER_MIN_PLAYERS,
   type ArcadeLeaderboard, type ArcadeList, type MinigameKey, type PlayerLook } from '@party/contracts';
 import { BrickRallySolo } from '../minigames/brick-rally/solo.js';
 import { useTexts } from '../i18n/texts.js';
 import { gameName } from '../presentation/game-names.js';
+import { MAP_GAME, mapIcon, mapName, mapStart } from './map-games.js';
 import { GameCover } from '../presentation/game-cover.js';
 import { GAME_COVERS } from '../presentation/game-covers.js';
 import { Loader } from '../ui/loader.js';
@@ -150,14 +151,14 @@ const aloneProblem = (game: MinigameKey) => TEAM_ONLY_MINIGAMES.includes(game) ?
 function PlayAlone({ account, onClose }: { account: Account; onClose: () => void }) {
   const t = useTexts('arcade-home');
   const [brick, setBrick] = useState(false); const [busy, setBusy] = useState<MinigameKey | null>(null); const [error, setError] = useState('');
-  const play = async (game: MinigameKey) => {
+  const play = async (game: MinigameKey, values?: Record<string, never>) => {
     if (game === 'brick-rally') { setBrick(true); return; }
     const who = account.person?.name ?? (rememberedName().trim() || t('you'));
     setBusy(game); setError('');
     try {
       const look = savedLook(); const lobbyId = newId();
       await roomApi('/api/arcade', { lobbyId, displayName: who, solo: true, title: t('aloneTitle', { name: who }).slice(0, 60), ...(look ? { look } : {}) });
-      await roomApi(`/api/arcade/lobbies/${lobbyId}/rounds`, { roundId: newId(), game, teams: null });
+      await roomApi(`/api/arcade/lobbies/${lobbyId}/rounds`, { roundId: newId(), game, teams: null, ...(values && Object.keys(values).length ? { settings: { values } } : {}) });
       openLobby(lobbyId);
     } catch (cause) { setError(arcadeProblem(cause)); setBusy(null); }
   };
@@ -165,9 +166,14 @@ function PlayAlone({ account, onClose }: { account: Account; onClose: () => void
   return <BottomSheet title={t('playAlone')} onClose={onClose} roomy>
     <div className="ah-solo">
       <p className="ah-solo-hint">{t('aloneHint')}</p>
-      <p className="ah-solo-label">{t('minigames', { count: MINIGAME_KEYS.length })}</p>
       {error && <p role="alert" className="join-error">{error}</p>}
-      <div className="ah-solo-grid">{MINIGAME_KEYS.map(game => {
+      {/* Maps (page 49, board 15): every map game alone, five places drawn by the server. */}
+      <p className="ah-solo-label">{t('maps', { count: ARCADE_GEO_PLAYS.length })}<span className="al-new">{t('new')}</span></p>
+      <div className="ah-solo-grid">{ARCADE_GEO_PLAYS.map((way: ArcadeGeoPlay) => <button key={way} type="button" className="ah-solo-game" disabled={busy !== null}
+        aria-busy={busy === MAP_GAME || undefined} onClick={() => { void play(MAP_GAME, mapStart(way)); }}>
+        <GameCover game={MAP_GAME} icon={mapIcon(way)} /><span className="ah-solo-name">{mapName(way)}</span></button>)}</div>
+      <p className="ah-solo-label">{t('minigames', { count: MINIGAME_KEYS.length - 1 })}</p>
+      <div className="ah-solo-grid">{MINIGAME_KEYS.filter(game => game !== MAP_GAME).map(game => {
         const problem = aloneProblem(game);
         return <button key={game} type="button" className="ah-solo-game" disabled={Boolean(problem) || busy !== null} aria-busy={busy === game || undefined} onClick={() => { void play(game); }}>
           <GameCover game={game} /><span className="ah-solo-name">{gameName(game)}</span>{problem && <small>{problem === 'needsTeams' ? t('needsTeams') : t('needsPlayers', { count: UNDERCOVER_MIN_PLAYERS })}</small>}

@@ -1,6 +1,6 @@
 import type { Server, Socket } from 'socket.io';
 import { z } from 'zod';
-import { GameIdSchema, GeoPointSchema, StrokeSchema, type MinigameSettings } from '@party/contracts';
+import { GameIdSchema, GEO_PROBES_MAX, GeoPointSchema, geoRule, hotWord, measurePin, StrokeSchema, type GeoAnswer, type MinigameSettings } from '@party/contracts';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { minigameRules, parseDefinition } from '../game/definition.js';
 import { locateRunStage } from '../game/graph.js';
@@ -8,6 +8,7 @@ import { EligibilitySchema } from '../game/model.js';
 import { readMinigameRun } from '../minigames/shared/rules.js';
 import { relayPlan, TURN_GRACE_MS } from '../minigames/relay-drawing/relay.js';
 import { teamContext } from '../game/teams/teams.js';
+import { freezeLive, liveNeed } from '../minigames/where-in-the-world/live.js';
 import type { Transaction } from '../game/model.js';
 import type { Live } from '../minigames/tap-race/live.js';
 import type { Principal } from './gateway.js';
@@ -17,7 +18,13 @@ const TapsSchema = z.object({ stageRunId: GameIdSchema, count: z.number().int().
 const LiveStrokeSchema = z.object({ stageRunId: GameIdSchema, turn: z.number().int().min(0).max(63), strokeId: z.number().int().min(0).max(599), stroke: StrokeSchema.nullable(), count: z.number().int().min(0).max(600) }).strict();
 // Where in the world? in teams: a spot a player points at, held on the map (page 48, board 08).
 const PointSchema = z.object({ stageRunId: GameIdSchema, at: GeoPointSchema }).strict();
-interface Running { stageRunId: string; game: string; seconds: number; startsAt: string; goAt: string | null; players: Set<string>; relay: { plan: ReturnType<typeof relayPlan>; teamOf: Map<string, string> } | null;
+// Street view with Only the host looking around (page 45, board 02): where the host looks, for the shared screens.
+const LookSchema = z.object({ stageRunId: GameIdSchema, imageId: z.string().regex(/^\d{1,24}$/), x: z.number().min(-1).max(2), y: z.number().min(-1).max(2), bearing: z.number().min(-360).max(720), zoom: z.number().min(0).max(4) }).strict();
+// A phone whose street did not load (page 48, board 14): the host hears how many.
+const StreetFailSchema = z.object({ stageRunId: GameIdSchema }).strict();
+// Hot & cold (page 44): a tap on the map, answered with how warm it is.
+const ProbeSchema = z.object({ stageRunId: GameIdSchema, at: GeoPointSchema }).strict();
+interface Running { live: ReturnType<typeof liveNeed>; hot: { answer: GeoAnswer; within: number; showKm: boolean } | null; stageRunId: string; game: string; seconds: number; startsAt: string; goAt: string | null; players: Set<string>; relay: { plan: ReturnType<typeof relayPlan>; teamOf: Map<string, string> } | null;
   team: { teamOf: Map<string, string>; members: Map<string, string[]> } | null }
 
 /**
@@ -38,7 +45,8 @@ export function registerMinigameEvents(io: Server, client: PrismaClient, live: L
       if (entry?.stage.kind === 'minigame') {
         const rules = minigameRules(entry.stage); const eligible = EligibilitySchema.safeParse(stage.eligibility);
         const context = rules.game === 'relay-drawing' || rules.game === 'where-in-the-world' ? await teamContext(client as unknown as Transaction, stage) : null;
-        result = { stageRunId: stage.id, game: rules.game, seconds: rules.game === 'tap-race' ? (rules.settings as { seconds: number }).seconds : 0, startsAt: run.startsAt, goAt: run.goAt, players: new Set(eligible.success ? eligible.data.playerIds : []),
+        const geo = rules.game === 'where-in-the-world' ? rules.settings as MinigameSettings<'where-in-the-world'> : null;
+        result = { live: geo ? liveNeed(geo, stage.presentation) : null, hot: geo?.play === 'hot-cold' ? { answer: geo.answer, within: geoRule(geo.rules, 'within'), showKm: geo.rules?.showKm !== false } : null, stageRunId: stage.id, game: rules.game, seconds: rules.game === 'tap-race' ? (rules.settings as { seconds: number }).seconds : 0, startsAt: run.startsAt, goAt: run.goAt, players: new Set(eligible.success ? eligible.data.playerIds : []),
           relay: context && rules.game === 'relay-drawing' ? { plan: relayPlan(context, rules.settings as MinigameSettings<'relay-drawing'>, run), teamOf: context.teamOf } : null,
           team: context && rules.game === 'where-in-the-world' && context.answers === 'everyone' ? { teamOf: context.teamOf, members: context.members } : null };
       }
@@ -74,11 +82,17 @@ export function registerMinigameEvents(io: Server, client: PrismaClient, live: L
 
   // Each connected phone's ping, by room: measured on connecting, every few seconds, and at once when a minigame starts,
   // so fresh delays are known before anyone plays (also right after a restart, when every room resumes with a countdown).
+  const fetching = new Set<string>();
   const pingers = new Map<string, Set<() => void>>(); const started = new Map<string, string>();
   return {
     /** Call after a room changed: a minigame that just (re)started gets fresh delay measurements, and a reaction duel its GO. */
     roomChanged(sessionId: string) {
       void running(sessionId, true).then(current => {
+        // Where & how many with live data: fetched once when the place starts (live.ts), never on the game's path.
+        if (current?.live && !fetching.has(current.stageRunId)) {
+          fetching.add(current.stageRunId); if (fetching.size > 256) fetching.delete(fetching.values().next().value!);
+          void freezeLive(client, sessionId, current.stageRunId, current.live).catch(() => log.warn({ event: 'geo_live_unavailable' }, 'Could not keep a live value'));
+        }
         if (!current || started.get(sessionId) === current.startsAt) return;
         started.set(sessionId, current.startsAt); if (started.size > 1024) started.delete(started.keys().next().value!);
         for (const ping of pingers.get(sessionId) ?? []) ping();
@@ -86,6 +100,18 @@ export function registerMinigameEvents(io: Server, client: PrismaClient, live: L
       void scheduleGo(sessionId).catch(() => log.warn({ event: 'minigame_go_unavailable' }, 'Could not schedule GO'));
     },
     connect(socket: Socket, principal: Principal) {
+      if (principal.actor.role === 'host' && !principal.actor.actingPlayerId) {
+        const hostSession = principal.sessionId; let lastLook = 0;
+        socket.on('geo.look', (input: unknown) => {
+          const at = Date.now(); if (at - lastLook < 100) return;
+          const parsed = LookSchema.safeParse(input); if (!parsed.success) return; lastLook = at;
+          void running(hostSession).then(current => {
+            if (current?.game !== 'where-in-the-world' || current.stageRunId !== parsed.data.stageRunId) return;
+            io.to(`display:${hostSession}`).volatile.emit('geo.look', parsed.data);
+          }).catch(() => undefined);
+        });
+        return () => {};
+      }
       if (principal.actor.role !== 'player') return () => {};
       const playerId = principal.actor.playerId; const sessionId = principal.sessionId;
       // Round trips measured by the server itself, so a phone cannot report a made-up delay (it can only be slower).
@@ -113,6 +139,34 @@ export function registerMinigameEvents(io: Server, client: PrismaClient, live: L
           const team = current?.team; if (!team || current.stageRunId !== parsed.data.stageRunId || !current.players.has(playerId)) return;
           const teamId = team.teamOf.get(playerId); if (!teamId) return;
           for (const mate of team.members.get(teamId) ?? []) if (mate !== playerId) io.to(`player:${sessionId}:${mate}`).volatile.emit('geo.point', { ...parsed.data, playerId });
+        }).catch(() => undefined);
+      });
+      // Hot & cold: each tap is measured here (the hidden city never leaves the server) and answered Warmer, Colder or
+      // Hot!, with the km when the round shows them. The shared screens see the tap without the word (page 44, board 11),
+      // and not once it is Hot! (that would show where the city is). The taps count from the phone's answer, read again
+      // when it is judged; these replies are only what the phone shows. At most four a second.
+      let lastProbe = 0; const previousKm = new Map<string, number>(); const probes = new Map<string, number>();
+      socket.on('geo.probe', (input: unknown, answer?: unknown) => {
+        const reply = typeof answer === 'function' ? answer as (result: unknown) => void : null;
+        const at = Date.now(); if (at - lastProbe < 250) { reply?.({ ok: false }); return; } lastProbe = at;
+        const parsed = ProbeSchema.safeParse(input); if (!parsed.success) { reply?.({ ok: false }); return; }
+        void running(sessionId).then(current => {
+          const hot = current?.hot;
+          if (!hot || current.stageRunId !== parsed.data.stageRunId || !current.players.has(playerId) || Date.now() < Date.parse(current.startsAt)) { reply?.({ ok: false }); return; }
+          const n = (probes.get(current.stageRunId) ?? 0) + 1; if (n > GEO_PROBES_MAX) { reply?.({ ok: false }); return; }
+          probes.set(current.stageRunId, n);
+          const km = measurePin(hot.answer, parsed.data.at).km; const word = hotWord(km, previousKm.get(current.stageRunId) ?? null, hot.within);
+          previousKm.set(current.stageRunId, km);
+          reply?.({ ok: true, word, ...(hot.showKm ? { km: Math.round(km) } : {}) });
+          io.to(`display:${sessionId}`).to(`host:${sessionId}`).emit('geo.probe', { stageRunId: current.stageRunId, playerId, n, found: word === 'hot', ...(word === 'hot' ? {} : { at: parsed.data.at }) });
+        }).catch(() => reply?.({ ok: false }));
+      });
+      let streetFailed = '';
+      socket.on('geo.streetFail', (input: unknown) => {
+        const parsed = StreetFailSchema.safeParse(input); if (!parsed.success || streetFailed === parsed.data.stageRunId) return; streetFailed = parsed.data.stageRunId;
+        void running(sessionId).then(current => {
+          if (current?.game !== 'where-in-the-world' || current.stageRunId !== parsed.data.stageRunId || !current.players.has(playerId)) return;
+          io.to(`host:${sessionId}`).emit('geo.streetFail', { stageRunId: parsed.data.stageRunId, playerId });
         }).catch(() => undefined);
       });
       let lastTap = 0;

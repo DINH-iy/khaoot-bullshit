@@ -32,12 +32,14 @@ export interface HostStep { kind: 'start' | 'resume' | 'teams' | 'naming' | 'exp
  * who answered, the tabs, and the tools with the next step pinned at the bottom. Colours are the app's (light or dark); only the shared screen in the frame wears the game's look.
  */
 export function HostRoom({ state, stage, remaining, disabled, connection, unconfirmed, send, onTimer, step, skip, skipRoundCard, drawPick, onReopen, onBreak, onLobby, onScores, screen, screenClass, screenStyle,
-  panels, requests, toasts, music, onError, onSaved, onSettings, onInvite, menu, className, style, rootRef, connectionMenu, clockOffset = 0 }: {
+  panels, requests, toasts, music, onError, onSaved, onSettings, onInvite, menu, className, style, rootRef, connectionMenu, clockOffset = 0, streetFails = [] }: {
   state: RoomSnapshot; stage: Stage | null | undefined; remaining: number | null; disabled: boolean;
   /** The type of the host's action the server has not confirmed in time (it is kept and sent again), or null. */
   unconfirmed: string | null; onSaved: () => void;
   /** The server's clock minus this device's (the end awards count on from the server's time). */
   clockOffset?: number;
+  /** Street view: the players whose street did not load in the place on now (page 48, board 14). */
+  streetFails?: string[];
   connection: { ok: boolean; slow: boolean }; send: Send; onTimer: (change: TimerChange) => void;
   step: HostStep | null; skip: (() => void) | null;
   /** While a round card shows: takes it away on every screen. */
@@ -82,7 +84,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
   const toCard = (index: number | null) => { if (index !== null && stage) send('stage.nextResult', { stageRunId: stage.id, index }); };
   // The round's own tool (page 40): in the Round tab, or on a phone in a sheet under the screen.
   const tool = roundTool(state, stage); const phone = usePhone(760);
-  const roundPanel = <RoundTab state={state} tool={tool} disabled={disabled} send={send} />;
+  const roundPanel = <RoundTab state={state} tool={tool} disabled={disabled} send={send} streetFails={streetFails} />;
   const secondary = stepping && stage && running ? { label: translate('scene-step', 'skipSteps'), icon: 'skip-forward' as const, run: () => send('stage.skipSteps', { stageRunId: stage.id }) }
     : skipRoundCard ? { label: t('skipRoundCard'), run: skipRoundCard }
     // A round graphic: the host plays its entrance again on every screen (owner, 16 Dec 2026).

@@ -816,4 +816,49 @@ Compared on the check copy with design:compare: the host during a place (48/13) 
 | Phone, teams (48/08) | Teammates' pins with names, *Hold the map to point at a spot*, a ring | The same; teammates' pins are 80 % of your own size | Your own pin stays the one you drag. |
 | Phone, no connection (48/12) | *Locked in on this phone* and the sheet | The same, with the time left when Lock in was pressed | — |
 | Editor, Players' photos (43/06) | *Say whose photo it is*, *The answer is* and *Players can add photos from their phone* in the right column | The same choices in the Places window's *Players' photos* tab, with *Photos per player* under the switch | The Places window of page 46 replaced the board's editor look; *Say whose photo it is* and the number only matter with the switch on, so they show under it. |
+| Street view, phone (45/03) | A drawn white ▲ on the road | MapillaryJS's own arrows along the street | The viewer draws where you can walk; the board's arrow was a stand-in. |
+| Street view, shared screen (45/01, 02) | *Round 5 · Street view* chip and the timer | The room's own chip and timer around the scene | They come from the room's frame, as in every round. |
+| Street view, Only the host (45/02) | ▲ ▼ buttons on the screen | The host walks in their own preview; the screens follow | The shared screen has no pointer; the host's preview is where the host drags. |
+| Surprise me (43/05) | The settings in the right column | In the Places window's *Surprise me* tab, with the pack choices | The Places window of page 46 replaced the board's editor look. |
+| Surprise me (43/05) | *3 billion photos* in the Mapillary hint | *Free · credit shown on screen* | A number that changes; left out. |
 | Players' photos, the phone in the lobby | No board | A *Your photos* card under the player's own look, with a drop-a-pin sheet | Page 42 only says phones add photos; the owner chose the lobby (22 Dec). |
+| Picker, Maps group (46/01, 10) | Nine map games as nine games | Nine entries that are one game (Where in the world?) with nine starting settings | The seven new games are the map game played another way (same places, reveal and phones); one game with presets keeps their settings shared. |
+| Hot & cold, shared screen (44/11) | *5 taps · warm* under a player | *5 taps* only | The brief: the shared screen never shows the warm words (they would help the others). |
+| Paint it, reveal (44/13) | *The host flips through them* | The paintings flip by themselves, best first, 4 s each | One timing on every screen without a new host action; the host's flipping can come later. |
+| Paint it, phone (44/12) | No zoom buttons | The same; on a computer the wheel zooms and Shift-drag moves | Two fingers move the map on a phone; a mouse has one. |
+| Which way?, Game tab (46/14) | *From* and *To* as two drop-downs | *From* as a place search; *To* is the round's places | The places card already chooses the places; city A is one place for every round. |
+| Which way?, Game tab (46/14) | *Draw both by chance* | Not offered | A new pair each time needs city A drawn with the place; left for later. |
+| Whose flag?, Game tab (46/14) | *Flags* count, *Flags from*, *Names on the map* | The places card (count, pack, area) and the Map tab's *Country names* | The same choices already exist for every map game. |
+| Where & how many, reveal (44/32) | The number line on the reveal | The same, in the existing three-step reveal; the number shows with the answer | It is the pin's reveal with the number added. |
+
+## 5.14 Territory (pages 44, 46 and 48)
+
+Not compared with `npm run design:compare` yet (no browser run tonight); these are the differences known from building.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Battle, start (44, 48/15) | *First question in 3* before the first question | The battle opens on its first question | A countdown would add a step for the host for every battle; the question's own timer starts at once. |
+| Map, team letters (44, 48) | Team letters drawn in the countries | A layer of letters on top of the map, placed from the map's own projection | Our map draws countries from our own shapes; the letters follow when it moves or zooms. |
+| Battle, time up (48/17) | *The team's answer* | The most chosen choice, or the middle of the team's numbers or pins | The board does not say how several players make one answer; the middle is fair and can't be pulled by one wild guess. |
+| Editor, settings (46/11) | The map preview full size | A small scaled preview of the step | The Teams panel is narrow; the preview is the step's own sample. |
+| Editor, step (46/12) | A *Game settings* button | A hint naming *Game settings › Teams › Territory* | The step panel has no way to open another panel yet. |
+| Editor, own questions (46/13) | Own questions of any kind | Numbers and choices only | A pin question needs a spot picked on a map for every country; left for later. |
+| End screen (44) | *Round 7 of 10* | *After 7 rounds* | A game's number of team rounds is only known as it plays (steps can be taken out, scenes skipped). |
+
+## 5.15 Map games in the arcade (page 49)
+
+Not compared with `npm run design:compare` yet (no browser run tonight); these are the differences known from building.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Choose a game (49/01), Play alone (49/15) | *Maps · 10* with Street view and Territory | *Maps · 8*: no Street view, no Territory | Street view needs the editor's lookups (owner, 23 Dec); Territory as one game is not built yet (OPEN_POINTS). |
+| Choose a game (49/01) | *Country duel* under Head-to-head | Not there | Not built yet (OPEN_POINTS). |
+| Game settings (49/03) | *The clue*: Photo, Name, Street view | *Name* only, with a line why | Pack places have no photo; photos and streets are looked up in the editor only (owner, 23 Dec). Asked in OPEN_POINTS §1. |
+| Game settings (49/03) | *Places* chips in one scrolling row | The same chips, only the packs that fit the game; *Where* is left out for the Netherlands pack | A flag round can only draw countries, Paint it only areas. |
+| How it works (49/05) | *Places 5 · Time each 30 s · At most 5,000* | The game's own How to play text | The existing explanation card is reused; the three numbers are on the lobby card and the settings row. |
+| The photo first (49/06) | The photo fills the phone, then *To the map* | The name clue on top of the map | No photo clue in the arcade yet (see above); with a picture the clue's picture still opens big. |
+| The answer (49/09) | *Scores* in the dock | The room's dock as it is | The dock is the room's; the answer card already lists the closest three with totals. |
+| Leader's menu (49/10) | *End now and count* shows the result page | It ends the round and counts it; everyone is back in the lobby with the round's results | The arcade's existing end; the lobby shows the last round's top three. |
+| Result page (49/11) | *Your 5 places* with a small flag per place | A pin icon per place | The places are drawn cities; a flag would need the place's country on the result. |
+| Today's five (49/12–14) | Built as a page | Not built | The owner chose no Today's five (23 Dec). |
+| Laptop (49/25) | Players' chips top right | The map full window with the clue card at the top left; no chips | The room has no list of who locked in on a phone; left for later. |

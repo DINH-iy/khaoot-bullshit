@@ -27,6 +27,8 @@ import { mapOrigins, registerMapConfig } from './geo/map-config.js';
 import { registerGeoPlaces } from './geo/routes.js';
 import { registerMinigameCovers } from './site/covers.js';
 import { registerKlipyKeys } from './site/klipy-keys.js';
+import { registerMapillaryKey } from './site/mapillary-key.js';
+import { registerFlags } from './minigames/where-in-the-world/flags.js';
 import { registerArcade } from './arcade/routes.js';
 import { createLobbies } from './arcade/lobbies.js';
 import { createRounds } from './arcade/rounds.js';
@@ -42,6 +44,7 @@ import { registerTestSeats } from './rooms/test-seats.js';
 import staticFiles from '@fastify/static';
 import { fileURLToPath } from 'node:url';
 
+const MAPILLARY_ORIGINS = ['https://graph.mapillary.com', 'https://tiles.mapillary.com', 'https://*.fbcdn.net'];
 export function buildApp(config: Config, options: { verifyToken?: TokenVerifier; logStream?: NodeJS.WritableStream; database?: DatabaseHealth & { client?: PrismaClient } } = {}) {
   const app = Fastify({
     bodyLimit: 16 * 1024,
@@ -72,11 +75,12 @@ export function buildApp(config: Config, options: { verifyToken?: TokenVerifier;
   void app.register(helmet, { contentSecurityPolicy: { directives: {
     'upgrade-insecure-requests': config.PUBLIC_ORIGIN.startsWith('https:') ? [] : null,
     // KLIPY GIFs in the chat: phones search KLIPY and load its media straight from KLIPY (its terms; decision 3).
-    'img-src': ["'self'", 'data:', 'blob:', 'https://*.klipy.com'],
+    // Street view (page 45): MapillaryJS asks Mapillary's API and loads its pictures from Mapillary's image servers.
+    'img-src': ["'self'", 'data:', 'blob:', 'https://*.klipy.com', ...MAPILLARY_ORIGINS],
     'media-src': ["'self'", 'blob:', 'https://*.klipy.com'],
     'frame-src': ["'self'", 'https://www.youtube-nocookie.com'],
     // Where in the world?: the map loads its tiles and fonts from the configured map server (geo/map-config.ts).
-    'connect-src': ["'self'", config.PUBLIC_ORIGIN.replace(/^http/, 'ws'), 'https://api.klipy.com', ...mapOrigins(config)],
+    'connect-src': ["'self'", config.PUBLIC_ORIGIN.replace(/^http/, 'ws'), 'https://api.klipy.com', ...mapOrigins(config), ...MAPILLARY_ORIGINS],
   } } });
 
   app.addHook('onRequest', async (request, reply) => {
@@ -171,6 +175,8 @@ export function buildApp(config: Config, options: { verifyToken?: TokenVerifier;
     registerMinigameCovers(app, options.database.client, owner);
     registerGeoPlaces(app, options.database.client, owner);
     registerKlipyKeys(app, options.database.client, owner);
+    registerMapillaryKey(app, options.database.client, owner);
+    registerFlags(app, options.database.client);
     registerMediaLibrary(app, options.database.client, config, owner);
     registerAdminRoutes(app, options.database.client, config, owner, { metrics, database: options.database,
       connections: () => rooms?.io.engine.clientsCount ?? 0, connectedRoomIds: rooms?.connectedRoomIds ?? (() => []), reconnects: rooms?.reconnectsLastHour ?? (() => 0) });

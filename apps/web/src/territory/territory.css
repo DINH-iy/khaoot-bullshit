@@ -1,0 +1,89 @@
+/* Territory (page 44 boards 14–25, page 48 boards 15–19): the map edge to edge, dark glass panels over it. The map's
+   own colours come from the style (--m-*); team colours and the gold never change. */
+.terr-card { position: relative; overflow: hidden; padding: 0; min-height: 100%; border-radius: inherit; background: var(--m-sea1, #1c1a2b); color: #fff; }
+.terr-card .terr-map { position: absolute; inset: 0; }
+.terr-letters { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.terr-letter { position: absolute; transform: translate(-50%, -50%); width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  font: 700 11px/1 var(--font-ui, Inter, system-ui, sans-serif); color: #fff; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .85), 0 2px 6px rgba(0, 0, 0, .35); }
+.terr-dot { flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; }
+.terr-card.is-phone .terr-top .terr-dot { border-radius: 10px; font-size: 22px; }
+
+/* ----- the shared screen ----- */
+.terr-card.is-screen { aspect-ratio: 16 / 9; width: 100%; }
+.terr-head { position: absolute; top: 4.4%; left: 3.3%; max-width: 56%; z-index: 3; text-shadow: 0 2px 18px rgba(0, 0, 0, .45); }
+.terr-chip { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 8px 14px; border-radius: 999px; background: rgba(20, 18, 30, .72);
+  color: rgba(255, 255, 255, .72); font-weight: 600; font-size: clamp(11px, 1.1vw, 16px); text-shadow: none; }
+.terr-chip svg { width: 1.1em; height: 1.1em; color: #a78bfa; }
+.terr-head h2 { margin: 0; font-size: clamp(22px, 2.6vw, 40px); line-height: 1.12; font-weight: 800; letter-spacing: -.01em; }
+.terr-line { margin: 8px 0 0; color: rgba(255, 255, 255, .62); font-size: clamp(12px, 1.2vw, 17px); }
+.terr-choices { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 8px; max-width: 440px; }
+.terr-choices li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; background: rgba(20, 18, 30, .82); font-weight: 600; text-shadow: none; }
+.terr-choices li span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .12); font-size: 13px; }
+.terr-choices li.is-right { outline: 2px solid #4ade80; }
+.terr-side { position: absolute; top: 4.4%; right: 3.3%; width: 21%; min-width: 220px; z-index: 3; display: grid; justify-items: end; gap: 14px; }
+.terr-clock { margin: 0; padding: 9px 16px; border-radius: 999px; background: rgba(20, 18, 30, .82); font-weight: 700; font-size: clamp(12px, 1.1vw, 16px); font-variant-numeric: tabular-nums; }
+.terr-teams { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 8px; }
+.terr-teams li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; background: rgba(20, 18, 30, .86); }
+.terr-teams li.is-moving, .terr-teams li.is-first { background: color-mix(in srgb, #e8505b 30%, rgba(20, 18, 30, .86)); }
+.terr-team-text { display: grid; min-width: 0; flex: 1; }
+.terr-team-text strong { font-size: clamp(12px, 1vw, 15px); }
+.terr-team-text small { color: rgba(255, 255, 255, .55); font-size: clamp(10px, .8vw, 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.terr-teams b { font-weight: 800; font-size: clamp(13px, 1.1vw, 17px); }
+.terr-rank { width: 14px; color: rgba(255, 255, 255, .5); font-size: 13px; text-align: center; }
+.terr-ok { color: #4ade80; }
+.terr-pill { position: absolute; left: 3.3%; bottom: 4.4%; z-index: 3; margin: 0; padding: 10px 16px; border-radius: 999px; background: rgba(20, 18, 30, .86); font-weight: 600; font-size: clamp(11px, 1vw, 15px); }
+
+/* ----- the phones ----- */
+.terr-card.is-phone { height: 100%; min-height: 560px; display: flex; flex-direction: column; }
+.terr-top { position: relative; z-index: 3; margin: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; border-radius: 16px; background: rgba(20, 18, 30, .9); }
+.terr-top > span { display: grid; min-width: 0; flex: 1; }
+.terr-top strong { font-size: 16px; }
+.terr-top small { color: rgba(255, 255, 255, .6); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.terr-top b { padding: 7px 11px; border-radius: 10px; background: rgba(255, 255, 255, .1); font-variant-numeric: tabular-nums; }
+.terr-legend { position: relative; z-index: 3; margin: 0 12px; align-self: flex-start; display: inline-flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 12px;
+  background: rgba(20, 18, 30, .86); font-size: 13px; font-weight: 600; }
+.terr-legend svg { width: 16px; height: 16px; color: #a78bfa; }
+.terr-bottom { position: relative; z-index: 3; margin-top: auto; padding: 12px; display: grid; gap: 10px; }
+.terr-chosen { justify-self: start; margin: 0; display: inline-flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 12px; background: rgba(20, 18, 30, .9); font-weight: 600; font-size: 14px; }
+.terr-chosen span { width: 12px; height: 12px; border-radius: 3px; }
+.terr-take { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; margin: 0; border: 0; border-radius: 16px; background: #f5b93a; color: #1c1a2b;
+  font-weight: 700; font-size: 17px; cursor: pointer; }
+.terr-take.is-accent { background: var(--accent, #a78bfa); }
+.terr-take.is-quiet { background: rgba(20, 18, 30, .92); color: rgba(255, 255, 255, .8); font-weight: 600; font-size: 15px; }
+.terr-take:disabled { opacity: .55; cursor: default; }
+.terr-take svg { width: 20px; height: 20px; }
+.terr-sheet { position: relative; z-index: 3; margin: auto 12px 12px; padding: 16px; border-radius: 18px; background: rgba(20, 18, 30, .94); }
+.terr-bottom .terr-sheet { margin: 0; }
+.terr-sheet h2 { margin: 0; font-size: 18px; line-height: 1.25; }
+.terr-sheet p { margin: 4px 0 0; color: rgba(255, 255, 255, .6); font-size: 14px; }
+.terr-sheet-head { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+.terr-sheet-icon { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: rgba(167, 139, 250, .18); color: #a78bfa; margin-bottom: 8px; }
+.terr-sheet-head .terr-sheet-icon { margin: 0; }
+.terr-sheet-icon.is-gold { background: rgba(245, 185, 58, .18); color: #f5b93a; }
+.terr-options { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.terr-options button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 48px; border: 1.5px solid transparent; border-radius: 12px;
+  background: rgba(255, 255, 255, .06); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.terr-options button[aria-pressed='true'] { border-color: #f5b93a; }
+.terr-question .terr-options button[aria-pressed='true'] { border-color: var(--accent, #a78bfa); }
+.terr-options button > span:not(.terr-dot):not(.terr-letter-key) { display: grid; flex: 1; min-width: 0; }
+.terr-options small { color: rgba(255, 255, 255, .55); font-size: 12px; }
+.terr-options b { color: #f5b93a; font-size: 14px; }
+.terr-letter-key { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .12); font-weight: 700; font-size: 13px; }
+.terr-options button[aria-pressed='true'] .terr-letter-key { background: var(--accent, #a78bfa); }
+.terr-by { margin-left: auto; color: rgba(255, 255, 255, .6); }
+.terr-slider { display: grid; gap: 6px; margin-top: 12px; }
+.terr-slider output { font-size: 30px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
+.terr-slider input { width: 100%; accent-color: var(--accent, #a78bfa); }
+.terr-ticks { display: flex; justify-content: space-between; color: rgba(255, 255, 255, .5); font-size: 12px; }
+.terr-number-input { width: 100%; margin-top: 12px; padding: 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .06); color: inherit; font-size: 22px; font-weight: 700; }
+.terr-answers { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+.terr-answers li { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.terr-answers b { margin-left: auto; }
+.terr-bonus { display: flex; gap: 8px; align-items: center; color: #f5b93a !important; font-weight: 600; }
+
+/* ----- the host's panel (round tab) ----- */
+.terr-host { display: grid; gap: 10px; }
+.terr-host-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.terr-host-answers { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.terr-host-answers li { display: flex; gap: 8px; align-items: center; }
+.terr-host-answers b { margin-left: auto; }

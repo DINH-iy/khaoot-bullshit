@@ -1,6 +1,8 @@
 import { useContext, useRef, type ReactNode } from 'react';
 import { afterSteps, beforeSteps, customSlides, defaultLook, mergePresentationTexts, stepSettings, type RightStep, type CustomStep, type RoomSnapshot, type RoundGraphic, type SceneAfter, type SceneBefore, type StepOwn, type TitleStep } from '@party/contracts';
 import { SceneStepCard, StepChips, StepTextEdit } from '../../../room/scene-step.js';
+import { TerritoryCard } from '../../../territory/territory-card.js';
+import { territoryCandidates, territoryMap, TERRITORY_MAPS, type TerritoryStep, type TerritoryView } from '@party/contracts';
 import { ExplainPanel } from '../../../room/explain-panel.js';
 import { Scoreboard } from '../../../room/results.js';
 import { RoundBackdropLayer } from '../../../room/round-card.js';
@@ -59,12 +61,12 @@ export function StepPreview({ definition, node, index, step, device, thumb = fal
   const number = Math.max(1, definition.nodes.indexOf(node) + 1);
   if (device === 'phone' && !thumb) return <div className="preview step-preview"><PhoneFrame caption={t('phone')} pickerLabel={t('phoneModel')} picker={false}>
     <LookContext.Provider value={look}><div className={`phone-screen room room-player q-phone t-phone ${classes}`} style={style}>
-      <div className="room-grid" inert><div className="room-main">{graphic}<StepSample stage={stage} step={step} screen={false} sceneNumber={number} /></div></div>
+      <div className="room-grid" inert><div className="room-main">{graphic}<StepSample stage={stage} step={step} screen={false} sceneNumber={number} gameTerritory={definition['territory'] as { map?: string } | undefined} /></div></div>
     </div></LookContext.Provider></PhoneFrame></div>;
   // `t-screen`: the room's class for a step on the shared screen (scene-step.css sizes everything from it).
   // How it works is the room's question screen (q-screen); the other steps its step screen (t-screen).
   const screen = <div ref={slide} className={`tv-screen room room-display ${step.name === 'explain' ? 'q-screen' : step.side === 'after' && step.name === 'scores' ? 's-screen' : 't-screen'} step-screen ${classes}`} style={style} inert={!layer}>
-    <LookContext.Provider value={look}><div className="room-grid"><div className="room-main">{graphic}<StepTextEdit.Provider value={editText ?? null}><StepSample stage={stage} step={step} screen sceneNumber={number} bare={layer} gameTitle={String(definition.title ?? '')} /></StepTextEdit.Provider></div></div></LookContext.Provider></div>;
+    <LookContext.Provider value={look}><div className="room-grid"><div className="room-main">{graphic}<StepTextEdit.Provider value={editText ?? null}><StepSample stage={stage} step={step} screen sceneNumber={number} bare={layer} gameTitle={String(definition.title ?? '')} gameTerritory={definition['territory'] as { map?: string } | undefined} /></StepTextEdit.Provider></div></div></LookContext.Provider></div>;
   if (layer) return screen;
   if (thumb) return <div className="step-thumb" aria-hidden="true">{screen}</div>;
   return <div className={`preview step-preview${previewing ? ' is-previewing' : ''}`}><figure className="tv"><figcaption>{t('sharedScreen')}</figcaption>{screen}</figure></div>;
@@ -75,13 +77,17 @@ export function StepPreview({ definition, node, index, step, device, thumb = fal
  * shows the step chosen in the strip under it (board ST_editor), with the scene's own settings for the step. A step not
  * added yet (hovered in the add menu) shows as it would once added.
  */
-export function StepSample({ stage, step, screen, sceneNumber, bare = false, gameTitle = '' }: { stage: Stage; step: StepKey; screen: boolean; sceneNumber: number; gameTitle?: string;
+export function StepSample({ stage, step, screen, sceneNumber, bare = false, gameTitle = '', gameTerritory }: { stage: Stage; step: StepKey; screen: boolean; sceneNumber: number; gameTitle?: string;
+  /** The game's Territory settings (its map), for Territory's step. */ gameTerritory?: { map?: string } | undefined;
   /** Without the step's own boxes and pictures: the canvas edits them over it. */ bare?: boolean }) {
   const state = sampleState(screen);
   const shown = roomStage(stage, step, sceneNumber, bare);
   if (step.name === 'explain') return <section className="stage-card kind-collect step-explain-sample"><ExplainHead />
     {screen && <div className="st st-chips-over is-screen"><StepChips stage={shown} screen fallback={state.view.title} sideOnly /></div>}
     <div><ExplainPanel state={state} stage={shown} disabled send={() => {}} board /></div></section>;
+  // Territory's step (board 46/12): the game's map with sample teams, Red picking Hungary.
+  if (step.name === 'territory') { const own = stepSettings<TerritoryStep>((stage['after'] as SceneAfter | undefined)?.territory);
+    return <TerritoryCard state={state} stage={shown} view={territorySample(own, territoryMapOf(gameTerritory))} screen={screen} remaining={own.seconds ? own.seconds * 1000 : 20_000} disabled send={() => {}} />; }
   // Scoreboard after the reveal is the room's own scoreboard (board RTv_scores), as the room shows it.
   if (screen && step.side === 'after' && step.name === 'scores') return <ScoreboardSample state={state} shown={shown} gameTitle={gameTitle} />;
   return <SceneStepCard state={state} stage={shown} step={shown.step!} screen={screen} />;
@@ -150,4 +156,20 @@ function roomStage(stage: Stage, step: StepKey, sceneNumber: number, bare = fals
       ...(Object.keys(strip(own)).length ? { own: strip(own) } : {}),
     } }),
   } as unknown as RoomStage;
+}
+
+/** Sample teams on the game's map for Territory's step: Red, Blue and Green with a few countries each, Red picking. */
+const TEAM_IDS = ['00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-0000000000a2', '00000000-0000-4000-8000-0000000000a3'];
+const territoryMapOf = (settings: { map?: string } | undefined): TerritoryView['map'] => (TERRITORY_MAPS as readonly string[]).includes(settings?.map ?? '') ? settings!.map as TerritoryView['map'] : 'europe';
+export function territorySample(own: Partial<TerritoryStep>, key: TerritoryView['map']): TerritoryView {
+  const map = territoryMap(key);
+  // Three starts far apart, then each team grows by its nearest neighbours.
+  const owners: Record<string, string> = key === 'europe'
+    ? { DEU: TEAM_IDS[0]!, POL: TEAM_IDS[0]!, CZE: TEAM_IDS[0]!, AUT: TEAM_IDS[0]!, DNK: TEAM_IDS[0]!, FRA: TEAM_IDS[1]!, ITA: TEAM_IDS[1]!, ESP: TEAM_IDS[1]!, CHE: TEAM_IDS[1]!, NOR: TEAM_IDS[2]!, SWE: TEAM_IDS[2]!, FIN: TEAM_IDS[2]!, EST: TEAM_IDS[2]! }
+    : Object.fromEntries(map.codes.slice(0, 9).map((code, index) => [code, TEAM_IDS[index % 3]!]));
+  const red = TEAM_IDS[0]!; const candidates = territoryCandidates(map, owners, red, own.battles !== false);
+  const teams = [['Red', '#e8505b'], ['Blue', '#36a2eb'], ['Green', '#5fb84a']].map(([name, color], index) => ({ teamId: TEAM_IDS[index]!, name: name!, color: color!,
+    countries: Object.values(owners).filter(owner => owner === TEAM_IDS[index]).length, members: [], captainId: null }));
+  return { map: key, round: 4, owners, teams, phase: 'pick', mover: red, why: 'best', candidates, battles: own.battles !== false, seconds: own.seconds ?? 20,
+    ...(own.heading ? { heading: own.heading } : {}), target: candidates.includes('HUN') ? 'HUN' : candidates[0] ?? null };
 }

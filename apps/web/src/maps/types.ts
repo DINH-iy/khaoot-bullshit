@@ -12,7 +12,13 @@ export interface MapPin { id: string; at: GeoPoint; color: string; label: string
   /** Not a pin but a ring on the spot: a teammate pointing there (board 08). */
   ring?: boolean }
 /** A flight path from a pin to the answer, growing (`progress` 0–1). */
-export interface MapPath { id: string; from: GeoPoint; to: GeoPoint; color: string; progress: number; opacity: number }
+export interface MapPath { id: string; from: GeoPoint; to: GeoPoint; color: string; progress: number; opacity: number;
+  /** Straight along the great circle with an arrow head at its tip (Which way?, page 44), instead of a bowed flight. */
+  arrow?: boolean; width?: number }
+/** A country or area filled in a colour (page 44: the tapped country, the neighbours right and wrong, the answer). */
+export interface MapMark { id: string; outline: GeoOutline; color: string; fill?: number; line?: number }
+/** Paint it (page 44, boards 12–13): brush dots [lat, lon, radius in km], drawn as one painting in a colour. */
+export interface MapPaint { dots: readonly [number, number, number][]; color: string; opacity?: number }
 /** A name tag beside a pin or the answer: “Eva · 358 km +848”. */
 export interface MapTag { id: string; at: GeoPoint; text: string; points?: string | undefined; opacity: number }
 export interface MapCamera { center: GeoPoint; zoom: number; bearing?: number }
@@ -67,8 +73,10 @@ export interface MapProps {
   pins?: MapPin[];
   flag?: { at: GeoPoint; scale: number } | null;
   area?: GeoOutline | null;
-  /** The answer's 300 and 1,000 km rings (spot answers). */
-  rings?: { center: GeoPoint; opacity: number } | null;
+  /** The answer's 300 and 1,000 km rings (spot answers); `km` and `color` for other rings (Which way?'s 500 / 1,000 / 2,000 km). */
+  rings?: { center: GeoPoint; opacity: number; km?: number[]; color?: string } | null;
+  marks?: MapMark[];
+  paint?: MapPaint | null;
   paths?: MapPath[];
   tags?: MapTag[];
   initial?: MapCamera;

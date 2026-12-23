@@ -26,6 +26,9 @@ import { wheelView } from './show/wheel.js';
 import { sharedFinaleSlides } from './show/finale.js';
 import { minigameOutcome } from '../minigames/shared/outcome.js';
 import { allStages, locateRunStage, locateStage } from './graph.js';
+import { playView } from '../minigames/where-in-the-world/play-view.js';
+import { territoryView } from './territory/territory.js';
+import { mapillaryTokenForRooms } from '../site/mapillary-key.js';
 import { lobbyPhotos, photosScene, roomPhotos } from '../minigames/where-in-the-world/room-photos.js';
 import { hostNextPlace, hostPlaces, joinPlays, readGeoPlace, runPhoto } from '../minigames/where-in-the-world/places.js';
 import { minigameDrawView, routeGames } from './minigame-draw.js';
@@ -132,6 +135,8 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const awards = current && revealed ? await tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { stageRunId: current.id, recipientPlayerId: { not: null } }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } }) : [];
       const teamAwards = current && revealed ? await tx.scoreEntry.groupBy({ by: ['recipientTeamId'], where: { stageRunId: current.id, recipientTeamId: { not: null } }, _sum: { amountMilli: true }, orderBy: { recipientTeamId: 'asc' } }) : [];
       const teams = current ? await stageTeams(tx, current, viewer, context) : null;
+      // Territory's step after a team round and its end screen: never a battle's answer before its question is decided.
+      const territory = current?.revealedAt ? await territoryView(tx, current, session.state, definition, { playerId: viewer, host: actor.data.role === 'host' }, context) : null;
       const choice = current && entry?.stage.kind === 'route' ? await routeView(tx, current, entry.stage, { host: actor.data.role === 'host', answerKey: viewer && (!context || context.answers === 'everyone' || context.captainOf.get(context.teamOf.get(viewer) ?? '') === viewer) ? answerKeyFor(context, viewer, actorKey(actor.data)) : null, voted: Boolean(own) }, session.status === 'RUNNING') : null;
       const playerTotals = new Map(totals.filter(row => row.recipientPlayerId !== null).map(row => [row.recipientPlayerId!, row._sum.amountMilli ?? 0n]));
       const answer = !revealed || stageEntry?.kind !== 'collect' ? null
@@ -198,6 +203,8 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       // A player's own photo (page 42): whose it is shows now or on the reveal, as the scene says; its owner is told.
       const geoPhoto = geoPlace && geoScene?.kind === 'minigame' ? runPhoto(geoScene, geoPlace) : null;
       const geoBy = geoPhoto && geoSettings?.players && (geoSettings.players.owner === 'now' || (geoSettings.players.owner !== 'never' && revealed)) ? geoPhoto.playerId : null;
+      // Street view (page 45): the viewer needs the owner's Mapillary token, on the screens that show the street.
+      const streetToken = geoSettings?.shown?.street && !geoWaiting && !(viewer && geoSettings.street?.who === 'host') ? await mapillaryTokenForRooms(tx) : null;
       // Joining halfway (page 48, board 03): a phone that is not in this place yet plays it when it joined in time.
       const geoIds = geoSettings && eligible?.success ? new Set(eligible.data.playerIds) : null;
       const geoJoined = geoIds && viewer && !geoIds.has(viewer) && viewer !== geoPhoto?.playerId && current?.status === 'ACTIVE'
@@ -211,14 +218,23 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         const value = SubmissionValueSchema.safeParse(row.value);
         return value.success && value.data.kind === 'minigame' && value.data.pin ? [{ playerId: row.playerId, pin: value.data.pin, locked: !value.data.open }] : [];
       }) : null;
-      const geoArea = geoSettings?.showArea && geoSettings.answer.kind !== 'spot' && !revealed ? geoSettings.answer : null;
+      const geoArea = geoSettings?.showArea && geoSettings.answer.kind !== 'spot' && !revealed && !geoSettings.play ? geoSettings.answer : null;
+      // The other map games (page 44): the place's name is the question in Neighbours, Paint it and Which way?; never in
+      // Whose flag?, Whose shape? or Hot & cold (it is the answer). Their own clue: the flag (by the run's address), the
+      // outline (without where it is), the country next door to tap, the number's question.
+      const geoNamed = geoSettings?.play === 'neighbours' || geoSettings?.play === 'paint' || geoSettings?.play === 'compass';
+      const geoHidden = geoSettings?.play === 'flag' || geoSettings?.play === 'shape' || geoSettings?.play === 'hot-cold';
+      const geoPlayView = geoSettings && current && !geoWaiting ? playView(geoSettings, current.id) : {};
       const minigame = rules ? { game: rules.game, settings: rules.game === 'draw-the-graph' ? revealSettings
         : rules.game === 'count-the-dots' ? { viewSeconds: (rules.settings as MinigameSettings<'count-the-dots'>).viewSeconds, ...revealSettings }
         // Galgje: never the author's word list (one of them is the answer).
         : rules.game === 'hangman' ? { lives: (rules.settings as MinigameSettings<'hangman'>).lives }
         : rules.game === 'undercover' ? (({ pairs: _pairs, ...shown }) => shown)(rules.settings as MinigameSettings<'undercover'>)
         // Where in the world?: never the answer before the reveal (an area only when the round shows it, as geoArea).
-        : rules.game === 'where-in-the-world' ? (({ answer: _answer, places: _places, draw: _draw, ...shown }) => ({ ...shown, answerKind: _answer.kind }))(rules.settings as MinigameSettings<'where-in-the-world'>)
+        : rules.game === 'where-in-the-world' ? (({ answer: _answer, places: _places, draw: _draw, spares: _spares, surprise: _surprise, secret: _secret, shown: found, ...shown }) => ({ ...shown, answerKind: _answer.kind,
+          // The street only once its place has started (page 45); with Only the host looking around, not to the players' phones.
+          ...(found && (found.credit || (found.street && !geoWaiting && !(viewer && shown.street?.who === 'host')))
+            ? { shown: { ...(found.credit ? { credit: found.credit } : {}), ...(found.street && !geoWaiting && !(viewer && shown.street?.who === 'host') ? { street: found.street } : {}) } } : {}) }))(rules.settings as MinigameSettings<'where-in-the-world'>)
         : rules.settings, relay, steps, ...(undercoverTable ? { undercover: { view: undercoverView(undercoverTable), ...(viewer && undercoverOwn(undercoverTable, viewer) ? { own: undercoverOwn(undercoverTable, viewer)! } : {}) } } : {}), startsAt: current?.status === 'ACTIVE' ? run?.startsAt ?? null : null, // GO is never sent ahead of time, so a phone cannot tap at a known moment.
         ...(run?.cutTarget === undefined ? {} : { cutTarget: run.cutTarget }),
         ...(rules.tiebreak === 'faster' ? { tiebreak: 'faster' as const } : {}),
@@ -229,11 +245,13 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         ...(geoArea ? { geoArea } : {}),
         // Several places: which one this is; the place's name when the name is the clue; the host's next place (places.ts).
         ...(geoPlace ? { geoPlace: { index: geoPlace.index, count: geoPlace.count } } : {}),
-        ...(geoSettings?.clue === 'name' && geoPlace && !geoWaiting ? { geoClue: { name: geoSettings.answer.name ?? '', ...(geoSettings.answer.names ? { names: geoSettings.answer.names } : {}) } } : {}),
+        ...geoPlayView,
+        ...(geoSettings && !geoWaiting && (geoNamed ? true : geoSettings.clue === 'name' && geoPlace && !geoHidden) ? { geoClue: { name: geoSettings.answer.name ?? '', ...(geoSettings.answer.names ? { names: geoSettings.answer.names } : {}) } } : {}),
         ...(geoNext ? { geoNext } : {}),
         ...(geoPlaces ? { geoPlaces } : {}),
         ...(geoJoin ? { geoJoin } : {}),
         ...(geoBy ? { geoBy } : {}),
+        ...(streetToken ? { geoStreetToken: streetToken } : {}),
         ...(geoPhoto && viewer === geoPhoto.playerId ? { geoOwn: true as const } : {}),
         ...(geoLate.length ? { geoLate: geoLate.slice(0, 512) } : {}),
         ...(geoTeam ? { geoTeam: geoTeam.slice(0, 64) } : {}),
@@ -254,6 +272,8 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           orderBy: { number: 'desc' }, take: 40, select: { presentation: true } })).flatMap(row => { const pocket = readMinigameRun(row.presentation)?.roulette; return pocket === undefined ? [] : [pocket]; }).slice(0, 7) }),
         ...(run?.hangmanWord ? { word: run.hangmanWord } : {}),
         ...(geoSettings ? { geoAnswer: geoSettings.answer } : {}),
+        ...(geoSettings?.secret?.code ? { geoCode: geoSettings.secret.code } : {}),
+        ...(geoSettings?.secret?.number !== undefined ? { geoNumber: { value: geoSettings.secret.number, ...(geoSettings.secret.numberSource ? { source: geoSettings.secret.numberSource } : {}) } } : {}),
         ...(undercoverTable ? { undercover: { words: undercoverTable.words, roles: Object.entries(undercoverTable.roles).map(([playerId, role]) => ({ playerId, role })), winner: undercoverTable.winner, ...(undercoverTable.guess ? { guess: undercoverTable.guess } : {}) } } : {}),
         entries: minigameOutcome(rules, await tx.submission.findMany({ where: { stageRunId: current!.id, slotKey: 'answer' }, select: { playerId: true, teamId: true, value: true, receivedAt: true }, orderBy: { receivedAt: 'asc' } }), context, current!.id, run).entries.map(result => {
           const hue = result.playerId ? graphColors?.get(result.playerId) : undefined;
@@ -270,7 +290,10 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       }
       if (!revealed && rules?.game === 'where-in-the-world' && ownValue?.kind === 'minigame') {
         // The distance would tell the player how close the pin is before the reveal: only the pin itself.
-        ownValue = { kind: 'minigame', value: 0, ...(ownValue.pin ? { pin: ownValue.pin } : {}), ...(ownValue.open ? { open: true as const } : {}) };
+        // The other games: only what the phone sent itself (never the steps away, the share or whether it was found).
+        const sent = ownValue.geo ? (({ country, picks, probes, paint, number, done }) => ({ ...(country !== undefined ? { country } : {}), ...(picks ? { picks } : {}), ...(probes ? { probes } : {}),
+          ...(paint ? { paint } : {}), ...(number !== undefined ? { number } : {}), ...(done ? { done } : {}) }))(ownValue.geo) : null;
+        ownValue = { kind: 'minigame', value: 0, ...(ownValue.pin ? { pin: ownValue.pin } : {}), ...(ownValue.open ? { open: true as const } : {}), ...(sent ? { geo: sent } : {}) };
       }
       if (!revealed && rules?.game === 'relay-drawing' && (rules.settings as MinigameSettings<'relay-drawing'>).animation && own) {
         ownValue = { kind: 'minigame', value: 0 };
@@ -344,7 +367,9 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           sharedTimerStyle: sharedScreen ? entry.stage.sharedTimerStyle : undefined,
           titlePlacement: sharedScreen && entry.stage.kind === 'info' ? entry.stage.titlePlacement : undefined,
           // A zoom-out picture stays off phones until the reveal (they would see it whole): they are told it is on the screen.
-          ...(entry.stage.media?.zoomOut && viewer && !revealed ? { media: null, zoomOut: { speed: (stake => stake?.kind === 'round' && stake.upTo)(pointsAtStake(entry.stage)) } } : { media: entry.stage.media ? { ...entry.stage.media, url: geoPhoto?.id === entry.stage.media.id ? `/api/rooms/${session.id}/assets/${geoPhoto.id}` : sceneMediaUrl(entry.stage.media.id) } : null }),
+          // Street view with Only the host looking around: the players watch the shared screen, their phones get the map only.
+          ...(geoSettings?.street?.who === 'host' && geoSettings.shown?.street && viewer && !revealed ? { media: null }
+          : entry.stage.media?.zoomOut && viewer && !revealed ? { media: null, zoomOut: { speed: (stake => stake?.kind === 'round' && stake.upTo)(pointsAtStake(entry.stage)) } } : { media: entry.stage.media ? { ...entry.stage.media, url: geoPhoto?.id === entry.stage.media.id ? `/api/rooms/${session.id}/assets/${geoPhoto.id}` : sceneMediaUrl(entry.stage.media.id) } : null }),
           info: entry.stage.kind === 'info' ? { title: entry.stage.title } : null, scoreboard: entry.stage.kind === 'scoreboard' ? { show: entry.stage.show, ...(entry.stage.round ? { round: true as const } : {}) } : null,
           ...(current.status === 'ACTIVE' && session.status === 'RUNNING' && typeof (current.presentation as { drawingStartsAt?: unknown }).drawingStartsAt === 'string'
             ? { countdownUntil: (current.presentation as { drawingStartsAt: string }).drawingStartsAt } : {}),
@@ -354,8 +379,10 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           ...(allStages(definition).some(({ stage }) => (stage.kind === 'whowrote' || stage.kind === 'aboutplayer') && stage.sources.some(source => source.nodeKey === current.nodeKey && source.stageKey === current.stageKey)) ? { guessAfter: true as const } : {}),
           ...(graph && current.revealedAt && sharedScreen && revealEasing !== 'instant' ? { graphPlayback: readGraphPlayback(current.presentation, current.revealedAt) } : {}),
           ...(geoSettings && current.revealedAt && sharedScreen ? { geoReveal: readGeoReveal(current.presentation, current.revealedAt) } : {}),
+          ...(territory ? { territory } : {}),
           revealed, reveal: revealed ? { answer: shownAnswer, awards: awards.map(row => ({ playerId: row.recipientPlayerId!, amountMilli: (row._sum.amountMilli ?? 0n).toString() })),
             teamAwards: teamAwards.map(row => ({ teamId: row.recipientTeamId!, amountMilli: (row._sum.amountMilli ?? 0n).toString() })),
+            ...(current.revealedAt ? { at: current.revealedAt.toISOString() } : {}),
             ...(checkable(entry.stage) ? { verdicts: await publicVerdicts(tx, session.id, current.id), ...(actor.data.role === 'host' && !actor.data.actingPlayerId ? { answers: await hostAnswers(tx, session.id, current.id, entry.stage) } : {}) } : {}) } : null } : null,
         serverTime: clock().toISOString(),
         ownSubmission: own && ownValue ? { id: own.id, value: ownValue } : null,
@@ -494,7 +521,7 @@ async function sceneStepView(tx: Transaction, run: { id: string; presentation: u
   const slide = stepsOf(stage, step.side).slice(0, step.index).filter(entry => entry === 'custom').length;
   const custom = name === 'custom' ? stepSettings(customSlides(step.side === 'before' ? stage.before?.custom : stage.after?.custom)[slide]) : {};
   // Every other step's own heading, line, text boxes and pictures (StepOwnSchema); Who got it right keeps them with its settings.
-  const ownValue = name === 'title' || name === 'custom' || name === 'right' ? undefined : (step.side === 'before' ? stage.before : stage.after)?.[name as 'scores'];
+  const ownValue = name === 'title' || name === 'custom' || name === 'right' || name === 'territory' ? undefined : (step.side === 'before' ? stage.before : stage.after)?.[name as 'scores'];
   const own = stepSettings(ownValue);
   const settings = { ...(name === 'title' && Object.keys(title).length ? { title } : {}), ...(name === 'right' && Object.keys(right).length ? { right } : {}),
     ...(name === 'custom' ? { custom } : {}), ...(Object.keys(own).length ? { own } : {}), ...(stage.durationMs ? { timed: true as const } : {}), index: step.index };

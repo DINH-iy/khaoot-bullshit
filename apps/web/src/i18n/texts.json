@@ -2145,6 +2145,12 @@
     "arcade-home.lockedJoin": {
       "en": "This lobby is locked: only players who were in it can come back."
     },
+    "arcade-home.maps": {
+      "en": "Maps · {count}",
+      "nl": "Kaarten · {count}",
+      "de": "Karten · {count}",
+      "ro": "Hărți · {count}"
+    },
     "arcade-home.minigame": {
       "en": "Minigame"
     },
@@ -2165,6 +2171,12 @@
     },
     "arcade-home.needsTeams": {
       "en": "Needs teams"
+    },
+    "arcade-home.new": {
+      "en": "New",
+      "nl": "Nieuw",
+      "de": "Neu",
+      "ro": "Nou"
     },
     "arcade-home.noLobbies": {
       "en": "No open lobbies right now. Open one!"
@@ -2355,11 +2367,35 @@
     "arcade-lobby.lockedHint": {
       "en": "Nobody new can join; old players can."
     },
+    "arcade-lobby.mapRound": {
+      "en": "{count} places · {minutes} min",
+      "nl": "{count} plaatsen · {minutes} min",
+      "de": "{count} Orte · {minutes} Min.",
+      "ro": "{count} locuri · {minutes} min"
+    },
+    "arcade-lobby.maps": {
+      "en": "Maps",
+      "nl": "Kaarten",
+      "de": "Karten",
+      "ro": "Hărți"
+    },
+    "arcade-lobby.mapsN": {
+      "en": "Maps · {count}",
+      "nl": "Kaarten · {count}",
+      "de": "Karten · {count}",
+      "ro": "Hărți · {count}"
+    },
     "arcade-lobby.minigames": {
       "en": "Minigames"
     },
     "arcade-lobby.minigamesN": {
       "en": "Minigames · {count}"
+    },
+    "arcade-lobby.new": {
+      "en": "New",
+      "nl": "Nieuw",
+      "de": "Neu",
+      "ro": "Nou"
     },
     "arcade-lobby.newPassword": {
       "en": "New password"
@@ -2574,8 +2610,20 @@
     "arcade-lobby.youName": {
       "en": "{name} (you)"
     },
+    "arcade-round.anotherPlace": {
+      "en": "Another place",
+      "nl": "Andere plaats",
+      "de": "Anderer Ort",
+      "ro": "Alt loc"
+    },
     "arcade-round.backToLobby": {
       "en": "Back to the lobby"
+    },
+    "arcade-round.endCount": {
+      "en": "End now and count",
+      "nl": "Nu stoppen en tellen",
+      "de": "Jetzt beenden und zählen",
+      "ro": "Termină acum și numără"
     },
     "arcade-round.endNow": {
       "en": "End now and count the results"
@@ -2595,8 +2643,74 @@
     "arcade-round.locked": {
       "en": "Locked"
     },
+    "arcade-round.mapClosest": {
+      "en": "Closest!",
+      "nl": "Het dichtst bij!",
+      "de": "Am nächsten!",
+      "ro": "Cel mai aproape!"
+    },
+    "arcade-round.mapInAll": {
+      "en": "{points} in all",
+      "nl": "{points} in totaal",
+      "de": "{points} insgesamt",
+      "ro": "{points} în total"
+    },
+    "arcade-round.mapNext": {
+      "en": "Next",
+      "nl": "Volgende",
+      "de": "Weiter",
+      "ro": "Următorul"
+    },
+    "arcade-round.mapNextIn": {
+      "en": "Next place in {count} seconds",
+      "nl": "Volgende plaats over {count} seconden",
+      "de": "Nächster Ort in {count} Sekunden",
+      "ro": "Următorul loc în {count} secunde"
+    },
+    "arcade-round.mapNoPins": {
+      "en": "Nobody dropped a pin this time.",
+      "nl": "Niemand heeft deze keer een pin gezet.",
+      "de": "Diesmal hat niemand eine Nadel gesetzt.",
+      "ro": "Nimeni n-a pus un pin de data asta."
+    },
+    "arcade-round.mapOffPoints": {
+      "en": "{distance} off · {points}",
+      "nl": "{distance} ernaast · {points}",
+      "de": "{distance} daneben · {points}",
+      "ro": "{distance} distanță · {points}"
+    },
+    "arcade-round.mapPlaceOf": {
+      "en": "Place {index} of {count}",
+      "nl": "Plaats {index} van {count}",
+      "de": "Ort {index} von {count}",
+      "ro": "Locul {index} din {count}"
+    },
+    "arcade-round.mapResultsIn": {
+      "en": "The results in {count} seconds",
+      "nl": "De uitslag over {count} seconden",
+      "de": "Das Ergebnis in {count} Sekunden",
+      "ro": "Rezultatele în {count} secunde"
+    },
+    "arcade-round.mapWasAnswer": {
+      "en": "was the answer",
+      "nl": "was het antwoord",
+      "de": "war die Antwort",
+      "ro": "a fost răspunsul"
+    },
+    "arcade-round.mapYou": {
+      "en": "You",
+      "nl": "Jij",
+      "de": "Du",
+      "ro": "Tu"
+    },
     "arcade-round.noResult": {
       "en": "No result"
+    },
+    "arcade-round.ofMost": {
+      "en": "{points} of {most}",
+      "nl": "{points} van {most}",
+      "de": "{points} von {most}",
+      "ro": "{points} din {most}"
     },
     "arcade-round.open": {
       "en": "Open"
@@ -2667,6 +2781,12 @@
     "arcade-round.youName": {
       "en": "{name} (you)"
     },
+    "arcade-round.yourPlaces": {
+      "en": "Your {count} places",
+      "nl": "Jouw {count} plaatsen",
+      "de": "Deine {count} Orte",
+      "ro": "Cele {count} locuri ale tale"
+    },
     "arcade-settings.arcade": {
       "en": "Arcade"
     },
@@ -2729,6 +2849,126 @@
     },
     "arcade-settings.less": {
       "en": "Less {label}"
+    },
+    "arcade-settings.mapBlind": {
+      "en": "Blind",
+      "nl": "Blind",
+      "de": "Blind",
+      "ro": "Oarbă"
+    },
+    "arcade-settings.mapClue": {
+      "en": "The clue",
+      "nl": "De hint",
+      "de": "Der Hinweis",
+      "ro": "Indiciul"
+    },
+    "arcade-settings.mapClueName": {
+      "en": "Name",
+      "nl": "Naam",
+      "de": "Name",
+      "ro": "Nume"
+    },
+    "arcade-settings.mapClueNote": {
+      "en": "Photos and street view need a host to look them up first; here the place's name is the clue, shown once it starts.",
+      "nl": "Foto's en straatbeeld moeten eerst door een host worden opgezocht; hier is de naam van de plaats de hint, pas zichtbaar als die begint.",
+      "de": "Fotos und Straßenansicht muss zuerst ein Host heraussuchen; hier ist der Name des Ortes der Hinweis, sichtbar erst wenn er beginnt.",
+      "ro": "Fotografiile și street view trebuie căutate întâi de o gazdă; aici numele locului e indiciul, afișat abia când începe."
+    },
+    "arcade-settings.mapCoast": {
+      "en": "Coastlines",
+      "nl": "Kustlijnen",
+      "de": "Küsten",
+      "ro": "Coaste"
+    },
+    "arcade-settings.mapEasy": {
+      "en": "Easy",
+      "nl": "Makkelijk",
+      "de": "Leicht",
+      "ro": "Ușor"
+    },
+    "arcade-settings.mapFog": {
+      "en": "Fog",
+      "nl": "Mist",
+      "de": "Nebel",
+      "ro": "Ceață"
+    },
+    "arcade-settings.mapFull": {
+      "en": "Full",
+      "nl": "Volledig",
+      "de": "Ganz",
+      "ro": "Completă"
+    },
+    "arcade-settings.mapHard": {
+      "en": "Hard",
+      "nl": "Moeilijk",
+      "de": "Schwer",
+      "ro": "Greu"
+    },
+    "arcade-settings.mapHowHard": {
+      "en": "How hard",
+      "nl": "Hoe moeilijk",
+      "de": "Wie schwer",
+      "ro": "Cât de greu"
+    },
+    "arcade-settings.mapHowMany": {
+      "en": "How many places",
+      "nl": "Hoeveel plaatsen",
+      "de": "Wie viele Orte",
+      "ro": "Câte locuri"
+    },
+    "arcade-settings.mapMedium": {
+      "en": "Medium",
+      "nl": "Gemiddeld",
+      "de": "Mittel",
+      "ro": "Mediu"
+    },
+    "arcade-settings.mapNobodyKnows": {
+      "en": "Nobody picks the places: the server draws them when each one starts, so the leader plays along without knowing them.",
+      "nl": "Niemand kiest de plaatsen: de server trekt ze als elke plaats begint, zodat de leider meespeelt zonder ze te kennen.",
+      "de": "Niemand wählt die Orte: der Server zieht sie, wenn jeder beginnt, so spielt der Leiter mit, ohne sie zu kennen.",
+      "ro": "Nimeni nu alege locurile: serverul le trage când începe fiecare, așa că liderul joacă fără să le știe."
+    },
+    "arcade-settings.mapPlaces": {
+      "en": "Places",
+      "nl": "Plaatsen",
+      "de": "Orte",
+      "ro": "Locuri"
+    },
+    "arcade-settings.mapSummary": {
+      "en": "{count} places",
+      "nl": "{count} plaatsen",
+      "de": "{count} Orte",
+      "ro": "{count} locuri"
+    },
+    "arcade-settings.mapTapClears": {
+      "en": "One tap clears",
+      "nl": "Eén tik maakt vrij",
+      "de": "Ein Tipp macht frei",
+      "ro": "O atingere curăță"
+    },
+    "arcade-settings.mapTheMap": {
+      "en": "The map",
+      "nl": "De kaart",
+      "de": "Die Karte",
+      "ro": "Harta"
+    },
+    "arcade-settings.mapTimeEach": {
+      "en": "Time per place",
+      "nl": "Tijd per plaats",
+      "de": "Zeit pro Ort",
+      "ro": "Timp pe loc"
+    },
+    "arcade-settings.mapWhere": {
+      "en": "Where",
+      "nl": "Waar",
+      "de": "Wo",
+      "ro": "Unde"
+    },
+    "arcade-settings.mapWorld": {
+      "en": "The world",
+      "nl": "De wereld",
+      "de": "Die Welt",
+      "ro": "Lumea"
     },
     "arcade-settings.more": {
       "en": "More {label}"
@@ -30257,6 +30497,12 @@
       "de": "Hauptmenü",
       "ro": "Principal"
     },
+    "owner.mapKeys": {
+      "en": "Street view",
+      "nl": "Street view",
+      "de": "Street View",
+      "ro": "Street view"
+    },
     "owner.minigames": {
       "en": "Minigames"
     },
@@ -39069,6 +39315,12 @@
     "scene-steps.aboutScores": {
       "en": "The totals, moving up from the last time they were shown."
     },
+    "scene-steps.aboutTerritory": {
+      "en": "The best team of this scene picks a country. A country of another team starts a battle: questions about that country.",
+      "nl": "Het beste team van deze scène kiest een land. Een land van een ander team begint een strijd: vragen over dat land.",
+      "de": "Das beste Team dieser Szene wählt ein Land. Ein Land eines anderen Teams startet einen Kampf: Fragen über dieses Land.",
+      "ro": "Cea mai bună echipă a acestei scene alege o țară. O țară a altei echipe pornește o luptă: întrebări despre acea țară."
+    },
     "scene-steps.aboutTitle": {
       "en": "The kind of scene, big. The question isn’t shown yet."
     },
@@ -39212,6 +39464,12 @@
     },
     "scene-steps.menuScores": {
       "en": "The totals, moving up"
+    },
+    "scene-steps.menuTerritory": {
+      "en": "The best team picks a country; another team’s country is a battle",
+      "nl": "Het beste team kiest een land; een land van een ander team is een strijd",
+      "de": "Das beste Team wählt ein Land; das Land eines anderen Teams ist ein Kampf",
+      "ro": "Cea mai bună echipă alege o țară; țara altei echipe înseamnă luptă"
     },
     "scene-steps.menuTitle": {
       "en": "The scene type, big"
@@ -39410,6 +39668,48 @@
     },
     "scene-steps.teamsNote": {
       "en": "Make teams, set them up, then the final teams"
+    },
+    "scene-steps.territory": {
+      "en": "Territory",
+      "nl": "Gebied",
+      "de": "Territorium",
+      "ro": "Teritoriu"
+    },
+    "scene-steps.territoryBattles": {
+      "en": "Battles after this scene",
+      "nl": "Strijd na deze scène",
+      "de": "Kämpfe nach dieser Szene",
+      "ro": "Lupte după această scenă"
+    },
+    "scene-steps.territoryBattlesHint": {
+      "en": "Off: only free countries can be picked here.",
+      "nl": "Uit: hier kunnen alleen vrije landen gekozen worden.",
+      "de": "Aus: hier können nur freie Länder gewählt werden.",
+      "ro": "Oprit: aici se pot alege doar țări libere."
+    },
+    "scene-steps.territoryGame": {
+      "en": "Map, start and points: Game settings › Teams › Territory.",
+      "nl": "Kaart, start en punten: Spelinstellingen › Teams › Gebied.",
+      "de": "Karte, Start und Punkte: Spieleinstellungen › Teams › Territorium.",
+      "ro": "Harta, începutul și punctele: Setări joc › Echipe › Teritoriu."
+    },
+    "scene-steps.territoryHeading": {
+      "en": "{team} won the round",
+      "nl": "{team} won de ronde",
+      "de": "{team} hat die Runde gewonnen",
+      "ro": "{team} a câștigat runda"
+    },
+    "scene-steps.territoryOff": {
+      "en": "Territory is off: switch it on in Game settings › Teams. Until then this step is passed over.",
+      "nl": "Gebied staat uit: zet het aan in Spelinstellingen › Teams. Tot dan wordt deze stap overgeslagen.",
+      "de": "Territorium ist aus: schalte es in Spieleinstellungen › Teams ein. Bis dahin wird dieser Schritt übersprungen.",
+      "ro": "Teritoriul e oprit: pornește-l din Setări joc › Echipe. Până atunci pasul e sărit."
+    },
+    "scene-steps.territorySeconds": {
+      "en": "Time to pick",
+      "nl": "Tijd om te kiezen",
+      "de": "Zeit zum Wählen",
+      "ro": "Timp de ales"
     },
     "scene-steps.theScene": {
       "en": "The scene"
@@ -41751,6 +42051,1080 @@
       "de": "Hoch",
       "ro": "Sus"
     },
+    "territory-settings.addOwn": {
+      "en": "Add your own question",
+      "nl": "Eigen vraag toevoegen",
+      "de": "Eigene Frage hinzufügen",
+      "ro": "Adaugă întrebarea ta"
+    },
+    "territory-settings.all": {
+      "en": "All",
+      "nl": "Alles",
+      "de": "Alle",
+      "ro": "Toate"
+    },
+    "territory-settings.battles": {
+      "en": "Battles",
+      "nl": "Strijd",
+      "de": "Kämpfe",
+      "ro": "Lupte"
+    },
+    "territory-settings.battlesLine": {
+      "en": "Taking a team’s country: both get questions about that country",
+      "nl": "Een land van een team nemen: allebei krijgen vragen over dat land",
+      "de": "Das Land eines Teams nehmen: beide bekommen Fragen über dieses Land",
+      "ro": "Luarea țării unei echipe: ambele primesc întrebări despre acea țară"
+    },
+    "territory-settings.cancel": {
+      "en": "Cancel",
+      "nl": "Annuleren",
+      "de": "Abbrechen",
+      "ro": "Anulează"
+    },
+    "territory-settings.choices": {
+      "en": "Choices",
+      "nl": "Keuzes",
+      "de": "Auswahl",
+      "ro": "Variante"
+    },
+    "territory-settings.close": {
+      "en": "Close",
+      "nl": "Sluiten",
+      "de": "Schließen",
+      "ro": "Închide"
+    },
+    "territory-settings.countries": {
+      "en": "Countries",
+      "nl": "Landen",
+      "de": "Länder",
+      "ro": "Țări"
+    },
+    "territory-settings.done": {
+      "en": "Done",
+      "nl": "Klaar",
+      "de": "Fertig",
+      "ro": "Gata"
+    },
+    "territory-settings.find": {
+      "en": "Find a country",
+      "nl": "Zoek een land",
+      "de": "Land suchen",
+      "ro": "Caută o țară"
+    },
+    "territory-settings.keepThree": {
+      "en": "Each country keeps at least three number questions on",
+      "nl": "Elk land houdt minstens drie getalvragen aan",
+      "de": "Jedes Land behält mindestens drei Zahlenfragen",
+      "ro": "Fiecare țară păstrează cel puțin trei întrebări cu numere"
+    },
+    "territory-settings.keepThreeNote": {
+      "en": "Each country keeps at least three number questions on, so a battle can always end.",
+      "nl": "Elk land houdt minstens drie getalvragen aan, zodat een strijd altijd kan eindigen.",
+      "de": "Jedes Land behält mindestens drei Zahlenfragen, damit ein Kampf immer enden kann.",
+      "ro": "Fiecare țară păstrează cel puțin trei întrebări cu numere, ca o luptă să se poată termina mereu."
+    },
+    "territory-settings.kinds": {
+      "en": "Kind of question",
+      "nl": "Soort vraag",
+      "de": "Art der Frage",
+      "ro": "Tipul întrebării"
+    },
+    "territory-settings.line": {
+      "en": "Teams win countries during the whole game. The most land at the end wins.",
+      "nl": "Teams veroveren landen tijdens het hele spel. Wie aan het eind het meeste land heeft, wint.",
+      "de": "Teams erobern Länder während des ganzen Spiels. Wer am Ende das meiste Land hat, gewinnt.",
+      "ro": "Echipele cuceresc țări pe tot parcursul jocului. Câștigă cine are cel mai mult teritoriu la final."
+    },
+    "territory-settings.loadFailed": {
+      "en": "The questions did not load. Try again in a moment.",
+      "nl": "De vragen zijn niet geladen. Probeer het zo opnieuw.",
+      "de": "Die Fragen wurden nicht geladen. Versuche es gleich noch einmal.",
+      "ro": "Întrebările nu s-au încărcat. Încearcă din nou imediat."
+    },
+    "territory-settings.map": {
+      "en": "Map",
+      "nl": "Kaart",
+      "de": "Karte",
+      "ro": "Hartă"
+    },
+    "territory-settings.new": {
+      "en": "New",
+      "nl": "Nieuw",
+      "de": "Neu",
+      "ro": "Nou"
+    },
+    "territory-settings.numbers": {
+      "en": "Numbers",
+      "nl": "Getallen",
+      "de": "Zahlen",
+      "ro": "Numere"
+    },
+    "territory-settings.onMap": {
+      "en": "On the map",
+      "nl": "Op de kaart",
+      "de": "Auf der Karte",
+      "ro": "Pe hartă"
+    },
+    "territory-settings.onTheMap": {
+      "en": "on the map",
+      "nl": "op de kaart",
+      "de": "auf der Karte",
+      "ro": "pe hartă"
+    },
+    "territory-settings.ourMap": {
+      "en": "our own map",
+      "nl": "onze eigen kaart",
+      "de": "unsere eigene Karte",
+      "ro": "harta noastră"
+    },
+    "territory-settings.ownNumber": {
+      "en": "The answer",
+      "nl": "Het antwoord",
+      "de": "Die Antwort",
+      "ro": "Răspunsul"
+    },
+    "territory-settings.ownRight": {
+      "en": "Right answer",
+      "nl": "Goed antwoord",
+      "de": "Richtige Antwort",
+      "ro": "Răspuns corect"
+    },
+    "territory-settings.ownText": {
+      "en": "Question",
+      "nl": "Vraag",
+      "de": "Frage",
+      "ro": "Întrebare"
+    },
+    "territory-settings.ownWrong": {
+      "en": "Wrong answer {number}",
+      "nl": "Fout antwoord {number}",
+      "de": "Falsche Antwort {number}",
+      "ro": "Răspuns greșit {number}"
+    },
+    "territory-settings.perCountry": {
+      "en": "Points for each country at the end",
+      "nl": "Punten per land aan het eind",
+      "de": "Punkte pro Land am Ende",
+      "ro": "Puncte pentru fiecare țară la final"
+    },
+    "territory-settings.picks": {
+      "en": "Who picks it",
+      "nl": "Wie kiest het",
+      "de": "Wer wählt es",
+      "ro": "Cine alege"
+    },
+    "territory-settings.picksCaptain": {
+      "en": "The captain",
+      "nl": "De captain",
+      "de": "Der Kapitän",
+      "ro": "Căpitanul"
+    },
+    "territory-settings.picksVote": {
+      "en": "The team votes",
+      "nl": "Het team stemt",
+      "de": "Das Team stimmt ab",
+      "ro": "Echipa votează"
+    },
+    "territory-settings.questions": {
+      "en": "Battle questions",
+      "nl": "Strijdvragen",
+      "de": "Kampffragen",
+      "ro": "Întrebări de luptă"
+    },
+    "territory-settings.questionsLine": {
+      "en": "ready-made for every country, checked when we build them",
+      "nl": "kant-en-klaar voor elk land, gecontroleerd bij het maken",
+      "de": "fertig für jedes Land, beim Erstellen geprüft",
+      "ro": "gata făcute pentru fiecare țară, verificate la creare"
+    },
+    "territory-settings.region": {
+      "en": "A whole region is worth extra",
+      "nl": "Een hele regio is extra waard",
+      "de": "Eine ganze Region ist extra wert",
+      "ro": "O regiune întreagă valorează în plus"
+    },
+    "territory-settings.regionLine": {
+      "en": "Such as Benelux or the Nordics",
+      "nl": "Zoals de Benelux of Scandinavië",
+      "de": "Wie Benelux oder Skandinavien",
+      "ro": "Precum Benelux sau Țările Nordice"
+    },
+    "territory-settings.remove": {
+      "en": "Remove",
+      "nl": "Verwijderen",
+      "de": "Entfernen",
+      "ro": "Elimină"
+    },
+    "territory-settings.save": {
+      "en": "Add",
+      "nl": "Toevoegen",
+      "de": "Hinzufügen",
+      "ro": "Adaugă"
+    },
+    "territory-settings.seconds": {
+      "en": "Time for a battle question",
+      "nl": "Tijd voor een strijdvraag",
+      "de": "Zeit für eine Kampffrage",
+      "ro": "Timp pentru o întrebare de luptă"
+    },
+    "territory-settings.secondsLine": {
+      "en": "Level? Another question, until one team is better",
+      "nl": "Gelijk? Nog een vraag, tot één team beter is",
+      "de": "Gleichstand? Noch eine Frage, bis ein Team besser ist",
+      "ro": "Egal? Încă o întrebare, până când o echipă e mai bună"
+    },
+    "territory-settings.start": {
+      "en": "Start with",
+      "nl": "Begin met",
+      "de": "Start mit",
+      "ro": "Începe cu"
+    },
+    "territory-settings.startNone": {
+      "en": "No country",
+      "nl": "Geen land",
+      "de": "Kein Land",
+      "ro": "Nicio țară"
+    },
+    "territory-settings.startOne": {
+      "en": "One country each",
+      "nl": "Eén land per team",
+      "de": "Ein Land pro Team",
+      "ro": "O țară de fiecare"
+    },
+    "territory-settings.stepNote": {
+      "en": "Turned on, every team round gets a Territory step after its reveal. Take it out of a scene like any other step.",
+      "nl": "Aan krijgt elke teamronde een stap Gebied na de onthulling. Haal hem uit een scène zoals elke andere stap.",
+      "de": "Eingeschaltet bekommt jede Teamrunde nach der Auflösung einen Schritt Territorium. Nimm ihn wie jeden anderen Schritt aus einer Szene.",
+      "ro": "Pornit, fiecare rundă pe echipe primește un pas Teritoriu după dezvăluire. Scoate-l dintr-o scenă ca pe orice alt pas."
+    },
+    "territory-settings.title": {
+      "en": "Territory",
+      "nl": "Gebied",
+      "de": "Territorium",
+      "ro": "Teritoriu"
+    },
+    "territory-settings.who": {
+      "en": "Who may take a country",
+      "nl": "Wie mag een land nemen",
+      "de": "Wer darf ein Land nehmen",
+      "ro": "Cine poate lua o țară"
+    },
+    "territory-settings.whoBest": {
+      "en": "The best team",
+      "nl": "Het beste team",
+      "de": "Das beste Team",
+      "ro": "Cea mai bună echipă"
+    },
+    "territory-settings.whoLine": {
+      "en": "After the reveal",
+      "nl": "Na de onthulling",
+      "de": "Nach der Auflösung",
+      "ro": "După dezvăluire"
+    },
+    "territory-settings.whoTurns": {
+      "en": "Every team, in turn",
+      "nl": "Elk team om de beurt",
+      "de": "Jedes Team der Reihe nach",
+      "ro": "Fiecare echipă, pe rând"
+    },
+    "territory-settings.yourOwn": {
+      "en": "your own question",
+      "nl": "je eigen vraag",
+      "de": "deine eigene Frage",
+      "ro": "întrebarea ta"
+    },
+    "territory.aPin": {
+      "en": "a pin",
+      "nl": "een speld",
+      "de": "eine Nadel",
+      "ro": "un ac"
+    },
+    "territory.afterRounds": {
+      "en": "After {count} rounds",
+      "nl": "Na {count} rondes",
+      "de": "Nach {count} Runden",
+      "ro": "După {count} runde"
+    },
+    "territory.answerIn": {
+      "en": "answer is in",
+      "nl": "antwoord is binnen",
+      "de": "Antwort ist da",
+      "ro": "răspunsul a sosit"
+    },
+    "territory.attacks": {
+      "en": "attacks",
+      "nl": "valt aan",
+      "de": "greift an",
+      "ro": "atacă"
+    },
+    "territory.battleFor": {
+      "en": "Battle for {country}",
+      "nl": "Strijd om {country}",
+      "de": "Kampf um {country}",
+      "ro": "Luptă pentru {country}"
+    },
+    "territory.bonus": {
+      "en": "{team} owns all of {region}: +{points}",
+      "nl": "{team} heeft heel {region}: +{points}",
+      "de": "{team} besitzt ganz {region}: +{points}",
+      "ro": "{team} deține tot {region}: +{points}"
+    },
+    "territory.captainLocks": {
+      "en": "Your captain locks in. Your team sees your pick.",
+      "nl": "Je captain zet het vast. Je team ziet jouw keuze.",
+      "de": "Dein Kapitän legt fest. Dein Team sieht deine Wahl.",
+      "ro": "Căpitanul fixează răspunsul. Echipa îți vede alegerea."
+    },
+    "territory.captainTakes": {
+      "en": "Your captain takes it",
+      "nl": "Je captain neemt het",
+      "de": "Dein Kapitän nimmt es",
+      "ro": "Căpitanul îl ia"
+    },
+    "territory.chipBattle": {
+      "en": "Battle for {country} · question {number}",
+      "nl": "Strijd om {country} · vraag {number}",
+      "de": "Kampf um {country} · Frage {number}",
+      "ro": "Luptă pentru {country} · întrebarea {number}"
+    },
+    "territory.chipEnd": {
+      "en": "Territory · the end",
+      "nl": "Gebied · het einde",
+      "de": "Territorium · das Ende",
+      "ro": "Teritoriu · finalul"
+    },
+    "territory.chipRound": {
+      "en": "Territory · round {round}",
+      "nl": "Gebied · ronde {round}",
+      "de": "Territorium · Runde {round}",
+      "ro": "Teritoriu · runda {round}"
+    },
+    "territory.choosing": {
+      "en": "{team} is choosing",
+      "nl": "{team} kiest",
+      "de": "{team} wählt",
+      "ro": "{team} alege"
+    },
+    "territory.comeBackText": {
+      "en": "Be the best team once and pick any country on the map, free or not.",
+      "nl": "Word één keer het beste team en kies elk land op de kaart, vrij of niet.",
+      "de": "Seid einmal das beste Team und wählt ein beliebiges Land auf der Karte, frei oder nicht.",
+      "ro": "Fiți o dată cea mai bună echipă și alegeți orice țară de pe hartă, liberă sau nu."
+    },
+    "territory.comeBackTitle": {
+      "en": "Win a round to come back",
+      "nl": "Win een ronde om terug te komen",
+      "de": "Gewinnt eine Runde, um zurückzukommen",
+      "ro": "Câștigați o rundă ca să reveniți"
+    },
+    "territory.comeback": {
+      "en": "{team} fights its way back",
+      "nl": "{team} vecht zich terug",
+      "de": "{team} kämpft sich zurück",
+      "ro": "{team} revine în joc"
+    },
+    "territory.comebackLine": {
+      "en": "They may pick any country on the map, free or not.",
+      "nl": "Ze mogen elk land op de kaart kiezen, vrij of niet.",
+      "de": "Sie dürfen jedes Land auf der Karte wählen, frei oder nicht.",
+      "ro": "Pot alege orice țară de pe hartă, liberă sau nu."
+    },
+    "territory.countries": {
+      "en": "{count} countries",
+      "nl": "{count} landen",
+      "de": "{count} Länder",
+      "ro": "{count} țări"
+    },
+    "territory.countryOne": {
+      "en": "1 country",
+      "nl": "1 land",
+      "de": "1 Land",
+      "ro": "1 țară"
+    },
+    "territory.defends": {
+      "en": "defends",
+      "nl": "verdedigt",
+      "de": "verteidigt",
+      "ro": "apără"
+    },
+    "territory.endLine": {
+      "en": "{count} countries · {points} points per country goes to every player in the team",
+      "nl": "{count} landen · {points} punten per land voor elke speler in het team",
+      "de": "{count} Länder · {points} Punkte pro Land für jeden im Team",
+      "ro": "{count} țări · {points} puncte pe țară pentru fiecare jucător din echipă"
+    },
+    "territory.endTie": {
+      "en": "It’s a tie on the map",
+      "nl": "Gelijkspel op de kaart",
+      "de": "Unentschieden auf der Karte",
+      "ro": "Egalitate pe hartă"
+    },
+    "territory.endWins": {
+      "en": "{team} wins the map",
+      "nl": "{team} wint de kaart",
+      "de": "{team} gewinnt die Karte",
+      "ro": "{team} câștigă harta"
+    },
+    "territory.first": {
+      "en": "1st",
+      "nl": "1e",
+      "de": "1.",
+      "ro": "Locul 1"
+    },
+    "territory.free": {
+      "en": "free",
+      "nl": "vrij",
+      "de": "frei",
+      "ro": "liberă"
+    },
+    "territory.goldLegend": {
+      "en": "Gold: you can take it",
+      "nl": "Goud: dat kun je nemen",
+      "de": "Gold: das könnt ihr nehmen",
+      "ro": "Auriu: o puteți lua"
+    },
+    "territory.haveGuess": {
+      "en": "{count} of {of} have a guess",
+      "nl": "{count} van {of} hebben een gok",
+      "de": "{count} von {of} haben getippt",
+      "ro": "{count} din {of} au ales"
+    },
+    "territory.hostAnother": {
+      "en": "Another question",
+      "nl": "Andere vraag",
+      "de": "Andere Frage",
+      "ro": "Altă întrebare"
+    },
+    "territory.hostDecide": {
+      "en": "{team} wins",
+      "nl": "{team} wint",
+      "de": "{team} gewinnt",
+      "ro": "{team} câștigă"
+    },
+    "territory.hostNextDecides": {
+      "en": "Next decides it now, as it stands.",
+      "nl": "Volgende beslist het nu, zoals het staat.",
+      "de": "Weiter entscheidet jetzt, wie es steht.",
+      "ro": "Înainte decide acum, așa cum e."
+    },
+    "territory.hostSkip": {
+      "en": "Let the move go",
+      "nl": "Laat de zet vallen",
+      "de": "Zug auslassen",
+      "ro": "Renunță la mutare"
+    },
+    "territory.hostTitle": {
+      "en": "Territory",
+      "nl": "Gebied",
+      "de": "Territorium",
+      "ro": "Teritoriu"
+    },
+    "territory.hostWaiting": {
+      "en": "Waiting for {team} to pick a country",
+      "nl": "Wachten tot {team} een land kiest",
+      "de": "Warten, bis {team} ein Land wählt",
+      "ro": "Se așteaptă ca {team} să aleagă o țară"
+    },
+    "territory.hostWon": {
+      "en": "{team} won the battle",
+      "nl": "{team} won de strijd",
+      "de": "{team} hat den Kampf gewonnen",
+      "ro": "{team} a câștigat lupta"
+    },
+    "territory.keeps": {
+      "en": "{team} keeps {country}",
+      "nl": "{team} houdt {country}",
+      "de": "{team} behält {country}",
+      "ro": "{team} păstrează {country}"
+    },
+    "territory.later": {
+      "en": "{place}th",
+      "nl": "{place}e",
+      "de": "{place}.",
+      "ro": "Locul {place}"
+    },
+    "territory.level": {
+      "en": "Level: the next question",
+      "nl": "Gelijk: de volgende vraag",
+      "de": "Gleichstand: die nächste Frage",
+      "ro": "Egal: următoarea întrebare"
+    },
+    "territory.levelChoice": {
+      "en": "Both right or both wrong.",
+      "nl": "Allebei goed of allebei fout.",
+      "de": "Beide richtig oder beide falsch.",
+      "ro": "Ambele corecte sau ambele greșite."
+    },
+    "territory.levelClose": {
+      "en": "Equally close.",
+      "nl": "Even dichtbij.",
+      "de": "Gleich nah dran.",
+      "ro": "La fel de aproape."
+    },
+    "territory.lineChoice": {
+      "en": "Right beats wrong",
+      "nl": "Goed wint van fout",
+      "de": "Richtig schlägt falsch",
+      "ro": "Corect bate greșit"
+    },
+    "territory.lineNumber": {
+      "en": "The closest team takes the country",
+      "nl": "Het team dat het dichtst zit, krijgt het land",
+      "de": "Das Team, das am nächsten liegt, bekommt das Land",
+      "ro": "Echipa cea mai apropiată ia țara"
+    },
+    "territory.linePin": {
+      "en": "The closest pin takes the country",
+      "nl": "De dichtste speld krijgt het land",
+      "de": "Die nächste Nadel bekommt das Land",
+      "ro": "Cel mai apropiat ac ia țara"
+    },
+    "territory.lockTeam": {
+      "en": "Lock in for the team",
+      "nl": "Vastzetten voor het team",
+      "de": "Für das Team festlegen",
+      "ro": "Fixează pentru echipă"
+    },
+    "territory.lockedTeam": {
+      "en": "Locked in for the team",
+      "nl": "Vastgezet voor het team",
+      "de": "Für das Team festgelegt",
+      "ro": "Fixat pentru echipă"
+    },
+    "territory.lostIt": {
+      "en": "lost the battle",
+      "nl": "verloor de strijd",
+      "de": "hat verloren",
+      "ro": "a pierdut lupta"
+    },
+    "territory.mapAfrica": {
+      "en": "Africa",
+      "nl": "Afrika",
+      "de": "Afrika",
+      "ro": "Africa"
+    },
+    "territory.mapAsia": {
+      "en": "Asia",
+      "nl": "Azië",
+      "de": "Asien",
+      "ro": "Asia"
+    },
+    "territory.mapEurope": {
+      "en": "Europe",
+      "nl": "Europa",
+      "de": "Europa",
+      "ro": "Europa"
+    },
+    "territory.mapLabel": {
+      "en": "Territory map",
+      "nl": "Kaart van de gebieden",
+      "de": "Karte der Gebiete",
+      "ro": "Harta teritoriilor"
+    },
+    "territory.mapNorthAmerica": {
+      "en": "North America",
+      "nl": "Noord-Amerika",
+      "de": "Nordamerika",
+      "ro": "America de Nord"
+    },
+    "territory.mapOceania": {
+      "en": "Oceania",
+      "nl": "Oceanië",
+      "de": "Ozeanien",
+      "ro": "Oceania"
+    },
+    "territory.mapSouthAmerica": {
+      "en": "South America",
+      "nl": "Zuid-Amerika",
+      "de": "Südamerika",
+      "ro": "America de Sud"
+    },
+    "territory.mapWorld": {
+      "en": "The world",
+      "nl": "De wereld",
+      "de": "Die Welt",
+      "ro": "Lumea"
+    },
+    "territory.millions": {
+      "en": "{count} million",
+      "nl": "{count} miljoen",
+      "de": "{count} Millionen",
+      "ro": "{count} milioane"
+    },
+    "territory.mostChosen": {
+      "en": "The team’s most chosen answer counts.",
+      "nl": "Het meest gekozen antwoord van het team telt.",
+      "de": "Die meistgewählte Antwort des Teams zählt.",
+      "ro": "Contează răspunsul ales de cei mai mulți din echipă."
+    },
+    "territory.moves": {
+      "en": "moves",
+      "nl": "is aan zet",
+      "de": "ist am Zug",
+      "ro": "mută"
+    },
+    "territory.noAnswer": {
+      "en": "no answer",
+      "nl": "geen antwoord",
+      "de": "keine Antwort",
+      "ro": "niciun răspuns"
+    },
+    "territory.noCandidates": {
+      "en": "{team} has no country to take.",
+      "nl": "{team} heeft geen land om te nemen.",
+      "de": "{team} hat kein Land zum Nehmen.",
+      "ro": "{team} nu are nicio țară de luat."
+    },
+    "territory.noLand": {
+      "en": "{team} has no land left",
+      "nl": "{team} heeft geen land meer",
+      "de": "{team} hat kein Land mehr",
+      "ro": "{team} nu mai are teritoriu"
+    },
+    "territory.noMove": {
+      "en": "No move this time",
+      "nl": "Deze keer geen zet",
+      "de": "Diesmal kein Zug",
+      "ro": "Nicio mutare de data asta"
+    },
+    "territory.noMoveLine": {
+      "en": "{team} did not pick a country.",
+      "nl": "{team} koos geen land.",
+      "de": "{team} hat kein Land gewählt.",
+      "ro": "{team} nu a ales nicio țară."
+    },
+    "territory.noQuestionsLeft": {
+      "en": "No questions left: the owner keeps it.",
+      "nl": "Geen vragen meer: de eigenaar houdt het.",
+      "de": "Keine Fragen mehr: der Besitzer behält es.",
+      "ro": "Nu mai sunt întrebări: proprietarul o păstrează."
+    },
+    "territory.nobody": {
+      "en": "Nobody scored this round",
+      "nl": "Niemand scoorde deze ronde",
+      "de": "Niemand hat in dieser Runde gepunktet",
+      "ro": "Nimeni n-a marcat în runda asta"
+    },
+    "territory.nobodyLine": {
+      "en": "No move this time.",
+      "nl": "Deze keer geen zet.",
+      "de": "Diesmal kein Zug.",
+      "ro": "Nicio mutare de data asta."
+    },
+    "territory.notYourFight": {
+      "en": "Not your fight, but you can win on it",
+      "nl": "Niet jouw strijd, maar je kunt er wel op winnen",
+      "de": "Nicht euer Kampf, aber ihr könnt daran gewinnen",
+      "ro": "Nu e lupta voastră, dar puteți câștiga din ea"
+    },
+    "territory.pickAny": {
+      "en": "Pick any country on the map.",
+      "nl": "Kies een land op de kaart.",
+      "de": "Wählt ein beliebiges Land auf der Karte.",
+      "ro": "Alegeți orice țară de pe hartă."
+    },
+    "territory.pickLine": {
+      "en": "They pick a country next to theirs. A free one is theirs at once.",
+      "nl": "Ze kiezen een land naast het hunne. Een vrij land is meteen van hen.",
+      "de": "Sie wählen ein Land neben ihrem. Ein freies gehört ihnen sofort.",
+      "ro": "Aleg o țară vecină cu a lor. Una liberă devine imediat a lor."
+    },
+    "territory.pickLineFree": {
+      "en": "They pick a free country next to theirs.",
+      "nl": "Ze kiezen een vrij land naast het hunne.",
+      "de": "Sie wählen ein freies Land neben ihrem.",
+      "ro": "Aleg o țară liberă vecină cu a lor."
+    },
+    "territory.pillBonus": {
+      "en": "{team} owns all of {region}: +{points}",
+      "nl": "{team} heeft heel {region}: +{points}",
+      "de": "{team} besitzt ganz {region}: +{points}",
+      "ro": "{team} deține tot {region}: +{points}"
+    },
+    "territory.pillEnd": {
+      "en": "Owning a whole region gives a bonus",
+      "nl": "Een hele regio geeft een bonus",
+      "de": "Eine ganze Region bringt einen Bonus",
+      "ro": "O regiune întreagă aduce un bonus"
+    },
+    "territory.pillGold": {
+      "en": "Gold: the countries they can take",
+      "nl": "Goud: de landen die ze kunnen nemen",
+      "de": "Gold: die Länder, die sie nehmen können",
+      "ro": "Auriu: țările pe care le pot lua"
+    },
+    "territory.pillGuess": {
+      "en": "{teams} guessing who wins",
+      "nl": "{teams} raden wie wint",
+      "de": "{teams} tippen, wer gewinnt",
+      "ro": "{teams} ghicesc cine câștigă"
+    },
+    "territory.pillRules": {
+      "en": "Right beats wrong. A number: closest wins. Level? Next question",
+      "nl": "Goed wint van fout. Een getal: dichtstbij wint. Gelijk? Volgende vraag",
+      "de": "Richtig schlägt falsch. Eine Zahl: am nächsten gewinnt. Gleich? Nächste Frage",
+      "ro": "Corect bate greșit. Un număr: cel mai apropiat câștigă. Egal? Următoarea întrebare"
+    },
+    "territory.pointsEach": {
+      "en": "+{points} for every player in your team",
+      "nl": "+{points} voor elke speler in je team",
+      "de": "+{points} für jeden in deinem Team",
+      "ro": "+{points} pentru fiecare jucător din echipă"
+    },
+    "territory.questionN": {
+      "en": "question {number}",
+      "nl": "vraag {number}",
+      "de": "Frage {number}",
+      "ro": "întrebarea {number}"
+    },
+    "territory.questionOf": {
+      "en": "Question {number} · Team {team}",
+      "nl": "Vraag {number} · Team {team}",
+      "de": "Frage {number} · Team {team}",
+      "ro": "Întrebarea {number} · Echipa {team}"
+    },
+    "territory.regionAlps": {
+      "en": "the Alps",
+      "nl": "de Alpen",
+      "de": "die Alpen",
+      "ro": "Alpii"
+    },
+    "territory.regionAndes": {
+      "en": "the Andes",
+      "nl": "de Andes",
+      "de": "die Anden",
+      "ro": "Anzii"
+    },
+    "territory.regionAntilles": {
+      "en": "the Greater Antilles",
+      "nl": "de Grote Antillen",
+      "de": "die Großen Antillen",
+      "ro": "Antilele Mari"
+    },
+    "territory.regionAnz": {
+      "en": "Australia and New Zealand",
+      "nl": "Australië en Nieuw-Zeeland",
+      "de": "Australien und Neuseeland",
+      "ro": "Australia și Noua Zeelandă"
+    },
+    "territory.regionBalkans": {
+      "en": "the Balkans",
+      "nl": "de Balkan",
+      "de": "der Balkan",
+      "ro": "Balcanii"
+    },
+    "territory.regionBaltics": {
+      "en": "the Baltics",
+      "nl": "de Baltische staten",
+      "de": "das Baltikum",
+      "ro": "Țările Baltice"
+    },
+    "territory.regionBenelux": {
+      "en": "Benelux",
+      "nl": "de Benelux",
+      "de": "Benelux",
+      "ro": "Benelux"
+    },
+    "territory.regionBritish": {
+      "en": "the British Isles",
+      "nl": "de Britse Eilanden",
+      "de": "die Britischen Inseln",
+      "ro": "Insulele Britanice"
+    },
+    "territory.regionCaucasus": {
+      "en": "the Caucasus",
+      "nl": "de Kaukasus",
+      "de": "der Kaukasus",
+      "ro": "Caucazul"
+    },
+    "territory.regionCentral": {
+      "en": "the centre",
+      "nl": "het midden",
+      "de": "die Mitte",
+      "ro": "centrul"
+    },
+    "territory.regionCone": {
+      "en": "the Southern Cone",
+      "nl": "de Zuidkegel",
+      "de": "der Südkegel",
+      "ro": "Conul Sudic"
+    },
+    "territory.regionEast": {
+      "en": "East Africa",
+      "nl": "Oost-Afrika",
+      "de": "Ostafrika",
+      "ro": "Africa de Est"
+    },
+    "territory.regionGuianas": {
+      "en": "the Guianas",
+      "nl": "de Guyana’s",
+      "de": "die Guayanas",
+      "ro": "Guyanele"
+    },
+    "territory.regionGulf": {
+      "en": "the Gulf",
+      "nl": "de Golf",
+      "de": "der Golf",
+      "ro": "Golful"
+    },
+    "territory.regionHorn": {
+      "en": "the Horn of Africa",
+      "nl": "de Hoorn van Afrika",
+      "de": "das Horn von Afrika",
+      "ro": "Cornul Africii"
+    },
+    "territory.regionIberia": {
+      "en": "Iberia",
+      "nl": "Iberië",
+      "de": "die Iberische Halbinsel",
+      "ro": "Peninsula Iberică"
+    },
+    "territory.regionMaghreb": {
+      "en": "the Maghreb",
+      "nl": "de Maghreb",
+      "de": "der Maghreb",
+      "ro": "Maghrebul"
+    },
+    "territory.regionMelanesia": {
+      "en": "Melanesia",
+      "nl": "Melanesië",
+      "de": "Melanesien",
+      "ro": "Melanezia"
+    },
+    "territory.regionMicronesia": {
+      "en": "Micronesia",
+      "nl": "Micronesië",
+      "de": "Mikronesien",
+      "ro": "Micronezia"
+    },
+    "territory.regionNordics": {
+      "en": "the Nordics",
+      "nl": "Scandinavië",
+      "de": "Skandinavien",
+      "ro": "Țările Nordice"
+    },
+    "territory.regionNorth": {
+      "en": "the north",
+      "nl": "het noorden",
+      "de": "der Norden",
+      "ro": "nordul"
+    },
+    "territory.regionPolynesia": {
+      "en": "Polynesia",
+      "nl": "Polynesië",
+      "de": "Polynesien",
+      "ro": "Polinezia"
+    },
+    "territory.regionSouth": {
+      "en": "South Asia",
+      "nl": "Zuid-Azië",
+      "de": "Südasien",
+      "ro": "Asia de Sud"
+    },
+    "territory.regionSoutheast": {
+      "en": "mainland Southeast Asia",
+      "nl": "het vasteland van Zuidoost-Azië",
+      "de": "das Festland Südostasiens",
+      "ro": "Asia de Sud-Est continentală"
+    },
+    "territory.regionSouthern": {
+      "en": "southern Africa",
+      "nl": "zuidelijk Afrika",
+      "de": "das südliche Afrika",
+      "ro": "Africa de Sud"
+    },
+    "territory.rightAnswer": {
+      "en": "The answer: {answer}",
+      "nl": "Het antwoord: {answer}",
+      "de": "Die Antwort: {answer}",
+      "ro": "Răspunsul: {answer}"
+    },
+    "territory.second": {
+      "en": "2nd",
+      "nl": "2e",
+      "de": "2.",
+      "ro": "Locul 2"
+    },
+    "territory.sendGuess": {
+      "en": "Send my guess",
+      "nl": "Mijn gok sturen",
+      "de": "Meinen Tipp senden",
+      "ro": "Trimite răspunsul"
+    },
+    "territory.stillIn": {
+      "en": "You’re still in the game",
+      "nl": "Je doet nog steeds mee",
+      "de": "Ihr seid noch im Spiel",
+      "ro": "Sunteți încă în joc"
+    },
+    "territory.take": {
+      "en": "Take {country}",
+      "nl": "Neem {country}",
+      "de": "{country} nehmen",
+      "ro": "Ia {country}"
+    },
+    "territory.takenFree": {
+      "en": "A free country: theirs at once.",
+      "nl": "Een vrij land: meteen van hen.",
+      "de": "Ein freies Land: sofort ihres.",
+      "ro": "O țară liberă: a lor imediat."
+    },
+    "territory.takes": {
+      "en": "{team} takes {country}",
+      "nl": "{team} neemt {country}",
+      "de": "{team} nimmt {country}",
+      "ro": "{team} ia {country}"
+    },
+    "territory.tapGold": {
+      "en": "Tap a gold country",
+      "nl": "Tik op een gouden land",
+      "de": "Tippe auf ein goldenes Land",
+      "ro": "Atinge o țară aurie"
+    },
+    "territory.tapToPin": {
+      "en": "Tap the map to drop your pin.",
+      "nl": "Tik op de kaart om je speld te zetten.",
+      "de": "Tippe auf die Karte, um deine Nadel zu setzen.",
+      "ro": "Atinge harta ca să pui acul."
+    },
+    "territory.teamName": {
+      "en": "Team {team}",
+      "nl": "Team {team}",
+      "de": "Team {team}",
+      "ro": "Echipa {team}"
+    },
+    "territory.teamVotes": {
+      "en": "Your team votes: the most chosen country",
+      "nl": "Je team stemt: het meest gekozen land",
+      "de": "Dein Team stimmt ab: das meistgewählte Land",
+      "ro": "Echipa votează: țara aleasă de cei mai mulți"
+    },
+    "territory.teamsCountry": {
+      "en": "{team}’s: a battle",
+      "nl": "van {team}: een strijd",
+      "de": "von {team}: ein Kampf",
+      "ro": "a echipei {team}: o luptă"
+    },
+    "territory.theAnswer": {
+      "en": "The answer: {answer}",
+      "nl": "Het antwoord: {answer}",
+      "de": "Die Antwort: {answer}",
+      "ro": "Răspunsul: {answer}"
+    },
+    "territory.theirTurn": {
+      "en": "It is their turn",
+      "nl": "Ze zijn aan de beurt",
+      "de": "Sie sind dran",
+      "ro": "E rândul lor"
+    },
+    "territory.theyWereBest": {
+      "en": "They were the best team",
+      "nl": "Ze waren het beste team",
+      "de": "Sie waren das beste Team",
+      "ro": "Au fost cea mai bună echipă"
+    },
+    "territory.third": {
+      "en": "3rd",
+      "nl": "3e",
+      "de": "3.",
+      "ro": "Locul 3"
+    },
+    "territory.turnOf": {
+      "en": "{team}’s turn",
+      "nl": "{team} is aan de beurt",
+      "de": "{team} ist dran",
+      "ro": "Rândul echipei {team}"
+    },
+    "territory.voteOne": {
+      "en": "1 vote",
+      "nl": "1 stem",
+      "de": "1 Stimme",
+      "ro": "1 vot"
+    },
+    "territory.votes": {
+      "en": "{count} votes",
+      "nl": "{count} stemmen",
+      "de": "{count} Stimmen",
+      "ro": "{count} voturi"
+    },
+    "territory.whereGo": {
+      "en": "Where will they go?",
+      "nl": "Waar gaan ze heen?",
+      "de": "Wohin gehen sie?",
+      "ro": "Unde vor merge?"
+    },
+    "territory.whereGoText": {
+      "en": "Guess with your team. Right: +{points} each.",
+      "nl": "Gok met je team. Goed: +{points} per persoon.",
+      "de": "Tippt mit eurem Team. Richtig: +{points} für jeden.",
+      "ro": "Ghiciți cu echipa. Corect: +{points} fiecare."
+    },
+    "territory.whoWins": {
+      "en": "Who wins this one?",
+      "nl": "Wie wint deze?",
+      "de": "Wer gewinnt diesen?",
+      "ro": "Cine câștigă asta?"
+    },
+    "territory.whoWinsText": {
+      "en": "Guess right: +{points} for you.",
+      "nl": "Goed geraden: +{points} voor jou.",
+      "de": "Richtig getippt: +{points} für dich.",
+      "ro": "Ghicește corect: +{points} pentru tine."
+    },
+    "territory.won": {
+      "en": "{team} won the round",
+      "nl": "{team} won de ronde",
+      "de": "{team} hat die Runde gewonnen",
+      "ro": "{team} a câștigat runda"
+    },
+    "territory.wonIt": {
+      "en": "won the battle",
+      "nl": "won de strijd",
+      "de": "hat gewonnen",
+      "ro": "a câștigat lupta"
+    },
+    "territory.youCaptain": {
+      "en": "You’re the captain. Your team’s picks show here.",
+      "nl": "Jij bent de captain. De keuzes van je team staan hier.",
+      "de": "Du bist Kapitän. Die Wahl deines Teams steht hier.",
+      "ro": "Tu ești căpitanul. Alegerile echipei apar aici."
+    },
+    "territory.youWonLine": {
+      "en": "You won the round. Pick a country next to yours.",
+      "nl": "Jullie wonnen de ronde. Kies een land naast het jullie.",
+      "de": "Ihr habt die Runde gewonnen. Wählt ein Land neben eurem.",
+      "ro": "Ați câștigat runda. Alegeți o țară vecină cu a voastră."
+    },
+    "territory.yourMove": {
+      "en": "Your team’s move",
+      "nl": "Jullie zet",
+      "de": "Euer Zug",
+      "ro": "Mutarea echipei"
+    },
+    "territory.yourNumber": {
+      "en": "Your number",
+      "nl": "Jouw getal",
+      "de": "Deine Zahl",
+      "ro": "Numărul tău"
+    },
+    "territory.yourTeamCountries": {
+      "en": "Your team: {count} countries",
+      "nl": "Jullie team: {count} landen",
+      "de": "Euer Team: {count} Länder",
+      "ro": "Echipa ta: {count} țări"
+    },
+    "territory.yourTurnLine": {
+      "en": "Your turn. Pick a country next to yours.",
+      "nl": "Jullie beurt. Kies een land naast het jullie.",
+      "de": "Ihr seid dran. Wählt ein Land neben eurem.",
+      "ro": "E rândul vostru. Alegeți o țară vecină cu a voastră."
+    },
+    "territory.yoursBattle": {
+      "en": "yours",
+      "nl": "van jullie",
+      "de": "eures",
+      "ro": "a voastră"
+    },
     "tryout.balls": {
       "en": "Balls"
     },
@@ -42279,6 +43653,60 @@
       "de": "{count} innerhalb · außerhalb halbieren sich die Punkte alle {distance} ab dem Rand",
       "ro": "{count} înăuntru · în afară, punctele se înjumătățesc la fiecare {distance} de la margine"
     },
+    "where-in-the-world.askBikes": {
+      "en": "How many share bikes are free in {name} right now?",
+      "nl": "Hoeveel deelfietsen zijn er nu vrij in {name}?",
+      "de": "Wie viele Leihräder sind gerade in {name} frei?",
+      "ro": "Câte biciclete de închiriat sunt libere acum în {name}?"
+    },
+    "where-in-the-world.askKm2": {
+      "en": "How big is {name}, in km²?",
+      "nl": "Hoe groot is {name}, in km²?",
+      "de": "Wie groß ist {name}, in km²?",
+      "ro": "Cât de mare e {name}, în km²?"
+    },
+    "where-in-the-world.askMetres": {
+      "en": "How high is {name} above the sea?",
+      "nl": "Hoe hoog ligt {name} boven zee?",
+      "de": "Wie hoch liegt {name} über dem Meer?",
+      "ro": "La ce înălțime e {name} față de mare?"
+    },
+    "where-in-the-world.askOsm": {
+      "en": "How many {thing} are there in {name}?",
+      "nl": "Hoeveel {thing} zijn er in {name}?",
+      "de": "Wie viele {thing} gibt es in {name}?",
+      "ro": "Câte {thing} sunt în {name}?"
+    },
+    "where-in-the-world.askOwnFallback": {
+      "en": "How many?",
+      "nl": "Hoeveel?",
+      "de": "Wie viele?",
+      "ro": "Câte?"
+    },
+    "where-in-the-world.askPeople": {
+      "en": "How many people live in {name}?",
+      "nl": "Hoeveel mensen wonen er in {name}?",
+      "de": "Wie viele Menschen leben in {name}?",
+      "ro": "Câți oameni locuiesc în {name}?"
+    },
+    "where-in-the-world.askSeats": {
+      "en": "How many seats does {name} have?",
+      "nl": "Hoeveel zitplaatsen heeft {name}?",
+      "de": "Wie viele Plätze hat {name}?",
+      "ro": "Câte locuri are {name}?"
+    },
+    "where-in-the-world.askTemperature": {
+      "en": "How warm is it in {name} right now?",
+      "nl": "Hoe warm is het nu in {name}?",
+      "de": "Wie warm ist es gerade in {name}?",
+      "ro": "Cât de cald e acum în {name}?"
+    },
+    "where-in-the-world.askTime": {
+      "en": "What time is it in {name} now?",
+      "nl": "Hoe laat is het nu in {name}?",
+      "de": "Wie spät ist es jetzt in {name}?",
+      "ro": "Cât e ceasul acum în {name}?"
+    },
     "where-in-the-world.cityWasAnswer": {
       "en": "the city was the answer",
       "nl": "de stad was het antwoord",
@@ -42333,17 +43761,83 @@
       "de": "Schreib das Rätsel jedes Orts im Fenster Orte.",
       "ro": "Scrie ghicitoarea fiecărui loc în fereastra Locuri."
     },
+    "where-in-the-world.clueStreet": {
+      "en": "Street view",
+      "nl": "Street view",
+      "de": "Street View",
+      "ro": "Street view"
+    },
     "where-in-the-world.clueTilePicture": {
       "en": "Picture",
       "nl": "Afbeelding",
       "de": "Bild",
       "ro": "Imagine"
     },
+    "where-in-the-world.compassWas": {
+      "en": "{km} km {direction} of {from}",
+      "nl": "{km} km ten {direction} van {from}",
+      "de": "{km} km {direction} von {from}",
+      "ro": "la {km} km {direction} de {from}"
+    },
+    "where-in-the-world.countSub": {
+      "en": "Map + number = your points",
+      "nl": "Kaart + getal = je punten",
+      "de": "Karte + Zahl = deine Punkte",
+      "ro": "Hartă + număr = punctele tale"
+    },
     "where-in-the-world.countryWasAnswer": {
       "en": "the country was the answer",
       "nl": "het land was het antwoord",
       "de": "das Land war die Antwort",
       "ro": "țara era răspunsul"
+    },
+    "where-in-the-world.dirEast": {
+      "en": "east",
+      "nl": "oost",
+      "de": "Osten",
+      "ro": "est"
+    },
+    "where-in-the-world.dirNorth": {
+      "en": "north",
+      "nl": "noord",
+      "de": "Norden",
+      "ro": "nord"
+    },
+    "where-in-the-world.dirNortheast": {
+      "en": "northeast",
+      "nl": "noordoost",
+      "de": "Nordosten",
+      "ro": "nord-est"
+    },
+    "where-in-the-world.dirNorthwest": {
+      "en": "northwest",
+      "nl": "noordwest",
+      "de": "Nordwesten",
+      "ro": "nord-vest"
+    },
+    "where-in-the-world.dirSouth": {
+      "en": "south",
+      "nl": "zuid",
+      "de": "Süden",
+      "ro": "sud"
+    },
+    "where-in-the-world.dirSoutheast": {
+      "en": "southeast",
+      "nl": "zuidoost",
+      "de": "Südosten",
+      "ro": "sud-est"
+    },
+    "where-in-the-world.dirSouthwest": {
+      "en": "southwest",
+      "nl": "zuidwest",
+      "de": "Südwesten",
+      "ro": "sud-vest"
+    },
+    "where-in-the-world.dirWest": {
+      "en": "west",
+      "nl": "west",
+      "de": "Westen",
+      "ro": "vest"
     },
     "where-in-the-world.drawAnother": {
       "en": "Draw another",
@@ -42357,11 +43851,101 @@
       "de": "gezogen aus {pack}",
       "ro": "tras din {pack}"
     },
+    "where-in-the-world.edAlsoAsk": {
+      "en": "Also ask",
+      "nl": "Vraag ook",
+      "de": "Auch fragen",
+      "ro": "Întreabă și"
+    },
     "where-in-the-world.edAnswerIs": {
       "en": "The answer is",
       "nl": "Het antwoord is",
       "de": "Die Antwort ist",
       "ro": "Răspunsul este"
+    },
+    "where-in-the-world.edAskBikes": {
+      "en": "Free share bikes now (live)",
+      "nl": "Vrije deelfietsen nu (live)",
+      "de": "Freie Leihräder jetzt (live)",
+      "ro": "Biciclete libere acum (live)"
+    },
+    "where-in-the-world.edAskKm2": {
+      "en": "Area in km²",
+      "nl": "Oppervlakte in km²",
+      "de": "Fläche in km²",
+      "ro": "Suprafață în km²"
+    },
+    "where-in-the-world.edAskLiveHint": {
+      "en": "Fetched when the place starts and kept for the round. A place without it counts only the map.",
+      "nl": "Opgehaald als de plek begint en vastgehouden voor de ronde. Een plek zonder telt alleen de kaart.",
+      "de": "Beim Start des Orts abgerufen und für die Runde behalten. Ein Ort ohne Wert zählt nur die Karte.",
+      "ro": "Preluat când începe locul și păstrat pe rundă. Un loc fără el numără doar harta."
+    },
+    "where-in-the-world.edAskMetres": {
+      "en": "Height above the sea",
+      "nl": "Hoogte boven zee",
+      "de": "Höhe über dem Meer",
+      "ro": "Înălțimea față de mare"
+    },
+    "where-in-the-world.edAskNothing": {
+      "en": "Nothing, only the pin",
+      "nl": "Niets, alleen de speld",
+      "de": "Nichts, nur die Nadel",
+      "ro": "Nimic, doar acul"
+    },
+    "where-in-the-world.edAskOsm": {
+      "en": "Things on the map (OpenStreetMap)",
+      "nl": "Dingen op de kaart (OpenStreetMap)",
+      "de": "Dinge auf der Karte (OpenStreetMap)",
+      "ro": "Lucruri pe hartă (OpenStreetMap)"
+    },
+    "where-in-the-world.edAskOwn": {
+      "en": "Your own question",
+      "nl": "Je eigen vraag",
+      "de": "Deine eigene Frage",
+      "ro": "Întrebarea ta"
+    },
+    "where-in-the-world.edAskOwnHint": {
+      "en": "Give each place its question and number in the Places window.",
+      "nl": "Geef elke plek zijn vraag en getal in het venster Plekken.",
+      "de": "Gib jedem Ort seine Frage und Zahl im Fenster Orte.",
+      "ro": "Dă fiecărui loc întrebarea și numărul în fereastra Locuri."
+    },
+    "where-in-the-world.edAskPeople": {
+      "en": "People living there",
+      "nl": "Hoeveel mensen er wonen",
+      "de": "Wie viele Menschen dort leben",
+      "ro": "Câți oameni locuiesc acolo"
+    },
+    "where-in-the-world.edAskSeats": {
+      "en": "Seats (stadiums)",
+      "nl": "Zitplaatsen (stadions)",
+      "de": "Plätze (Stadien)",
+      "ro": "Locuri (stadioane)"
+    },
+    "where-in-the-world.edAskTemperature": {
+      "en": "How warm it is now (live)",
+      "nl": "Hoe warm het nu is (live)",
+      "de": "Wie warm es jetzt ist (live)",
+      "ro": "Cât de cald e acum (live)"
+    },
+    "where-in-the-world.edAskTime": {
+      "en": "What time it is there (live)",
+      "nl": "Hoe laat het daar is (live)",
+      "de": "Wie spät es dort ist (live)",
+      "ro": "Cât e ceasul acolo (live)"
+    },
+    "where-in-the-world.edBrushes": {
+      "en": "Two brush sizes",
+      "nl": "Twee penseelmaten",
+      "de": "Zwei Pinselgrößen",
+      "ro": "Două mărimi de pensulă"
+    },
+    "where-in-the-world.edBrushesHint": {
+      "en": "And a rubber.",
+      "nl": "En een gum.",
+      "de": "Und ein Radiergummi.",
+      "ro": "Și o radieră."
     },
     "where-in-the-world.edCity": {
       "en": "A city",
@@ -42375,6 +43959,18 @@
       "de": "Eine Stadt",
       "ro": "Un oraș"
     },
+    "where-in-the-world.edCompassOnly": {
+      "en": "No map, only a compass",
+      "nl": "Geen kaart, alleen een kompas",
+      "de": "Keine Karte, nur ein Kompass",
+      "ro": "Fără hartă, doar o busolă"
+    },
+    "where-in-the-world.edCompassOnlyHint": {
+      "en": "Much harder.",
+      "nl": "Veel moeilijker.",
+      "de": "Viel schwerer.",
+      "ro": "Mult mai greu."
+    },
     "where-in-the-world.edCountry": {
       "en": "A country",
       "nl": "Een land",
@@ -42387,6 +43983,12 @@
       "de": "Ein Land",
       "ro": "O țară"
     },
+    "where-in-the-world.edCountsFor": {
+      "en": "Counts for",
+      "nl": "Telt voor",
+      "de": "Zählt für",
+      "ro": "Contează cât"
+    },
     "where-in-the-world.edDragArea": {
       "en": "The gold outline is the answer. Drag the flag to move where its name sits.",
       "nl": "De gouden omtrek is het antwoord. Sleep de vlag om te kiezen waar de naam staat.",
@@ -42398,6 +44000,30 @@
       "nl": "Sleep de vlag of tik op de kaart om de plek precies goed te zetten.",
       "de": "Ziehe die Fahne oder tippe auf die Karte, um den Ort genau festzulegen.",
       "ro": "Trage steagul sau atinge harta ca să pui locul exact unde este."
+    },
+    "where-in-the-world.edEach": {
+      "en": "Each one found",
+      "nl": "Elk gevonden land",
+      "de": "Jedes gefundene Land",
+      "ro": "Fiecare găsit"
+    },
+    "where-in-the-world.edFrom": {
+      "en": "From",
+      "nl": "Vanaf",
+      "de": "Von",
+      "ro": "De la"
+    },
+    "where-in-the-world.edFromSearch": {
+      "en": "Search city A",
+      "nl": "Zoek stad A",
+      "de": "Stadt A suchen",
+      "ro": "Caută orașul A"
+    },
+    "where-in-the-world.edHalf": {
+      "en": "Half",
+      "nl": "De helft",
+      "de": "Die Hälfte",
+      "ro": "Jumătate"
     },
     "where-in-the-world.edHalve": {
       "en": "Points halve every",
@@ -42441,11 +44067,29 @@
       "de": "Die Antwort auf der Karte: Ziehe die Fahne oder tippe auf die Karte, um sie zu verschieben",
       "ro": "Răspunsul pe hartă: trage steagul sau atinge harta ca să-l muți"
     },
+    "where-in-the-world.edNear": {
+      "en": "A neighbour scores",
+      "nl": "Een buurland scoort",
+      "de": "Ein Nachbar zählt",
+      "ro": "Un vecin punctează"
+    },
     "where-in-the-world.edNoPlaces": {
       "en": "No places found. Drag the flag on the map instead.",
       "nl": "Geen plaatsen gevonden. Sleep in plaats daarvan de vlag op de kaart.",
       "de": "Keine Orte gefunden. Ziehe stattdessen die Fahne auf der Karte.",
       "ro": "Nu s-au găsit locuri. Trage în schimb steagul pe hartă."
+    },
+    "where-in-the-world.edOsmThing": {
+      "en": "What to count",
+      "nl": "Wat tellen",
+      "de": "Was zählen",
+      "ro": "Ce să numeri"
+    },
+    "where-in-the-world.edOutside": {
+      "en": "Outside the lines costs",
+      "nl": "Buiten de lijnen kost",
+      "de": "Außerhalb der Linien kostet",
+      "ro": "În afara liniilor costă"
     },
     "where-in-the-world.edPickArea": {
       "en": "Search for a place and pick it: its outline becomes the answer.",
@@ -42519,6 +44163,24 @@
       "de": "Das Gebiet beim Raten zeigen",
       "ro": "Arată zona în timpul ghicitului"
     },
+    "where-in-the-world.edShowKm": {
+      "en": "Show the kilometres",
+      "nl": "Toon de kilometers",
+      "de": "Kilometer zeigen",
+      "ro": "Arată kilometrii"
+    },
+    "where-in-the-world.edShowKmHint": {
+      "en": "Off: only warmer or colder.",
+      "nl": "Uit: alleen warmer of kouder.",
+      "de": "Aus: nur wärmer oder kälter.",
+      "ro": "Oprit: doar mai cald sau mai rece."
+    },
+    "where-in-the-world.edSliderStep": {
+      "en": "Slider step",
+      "nl": "Stap van de schuif",
+      "de": "Reglerschritt",
+      "ro": "Pasul glisorului"
+    },
     "where-in-the-world.edSpot": {
       "en": "A spot",
       "nl": "Een plek",
@@ -42555,6 +44217,36 @@
       "de": "Ort",
       "ro": "Loc"
     },
+    "where-in-the-world.edTenth": {
+      "en": "A tenth",
+      "nl": "Een tiende",
+      "de": "Ein Zehntel",
+      "ro": "O zecime"
+    },
+    "where-in-the-world.edThird": {
+      "en": "A third",
+      "nl": "Een derde",
+      "de": "Ein Drittel",
+      "ro": "O treime"
+    },
+    "where-in-the-world.edToHint": {
+      "en": "To: the places above. The arrow's tip is the guess.",
+      "nl": "Naar: de plekken hierboven. De punt van de pijl is de gok.",
+      "de": "Nach: die Orte oben. Die Pfeilspitze ist der Tipp.",
+      "ro": "Spre: locurile de mai sus. Vârful săgeții e răspunsul."
+    },
+    "where-in-the-world.edTurn": {
+      "en": "Turn the shape",
+      "nl": "Draai de vorm",
+      "de": "Form drehen",
+      "ro": "Rotește forma"
+    },
+    "where-in-the-world.edTurnHint": {
+      "en": "Not north-up any more.",
+      "nl": "Niet meer met het noorden boven.",
+      "de": "Nicht mehr mit Norden oben.",
+      "ro": "Nu mai e cu nordul în sus."
+    },
     "where-in-the-world.edUnnamedSpot": {
       "en": "A spot on the map",
       "nl": "Een plek op de kaart",
@@ -42566,6 +44258,18 @@
       "nl": "Spelers kunnen op hun telefoon wisselen; het gedeelde scherm toont deze.",
       "de": "Spieler können auf dem Handy wechseln; der gemeinsame Bildschirm zeigt diese.",
       "ro": "Jucătorii pot schimba pe telefon; ecranul comun o arată pe aceasta."
+    },
+    "where-in-the-world.edWithin": {
+      "en": "Found within",
+      "nl": "Gevonden binnen",
+      "de": "Gefunden innerhalb",
+      "ro": "Găsit în"
+    },
+    "where-in-the-world.edWrong": {
+      "en": "A wrong tap costs",
+      "nl": "Een foute tik kost",
+      "de": "Ein falscher Tipp kostet",
+      "ro": "O atingere greșită costă"
     },
     "where-in-the-world.flat": {
       "en": "Flat map",
@@ -42585,11 +44289,29 @@
       "de": "vom Ziel nach außen: die nächsten Pins erscheinen zuerst",
       "ro": "de la răspuns în afară: cele mai apropiate pinuri apar primele"
     },
+    "where-in-the-world.found": {
+      "en": "Found",
+      "nl": "Gevonden",
+      "de": "Gefunden",
+      "ro": "Găsit"
+    },
+    "where-in-the-world.foundOf": {
+      "en": "{found} of {total}",
+      "nl": "{found} van {total}",
+      "de": "{found} von {total}",
+      "ro": "{found} din {total}"
+    },
     "where-in-the-world.globe": {
       "en": "Globe",
       "nl": "Wereldbol",
       "de": "Globus",
       "ro": "Glob"
+    },
+    "where-in-the-world.groupMaps": {
+      "en": "Maps",
+      "nl": "Kaarten",
+      "de": "Karten",
+      "ro": "Hărți"
     },
     "where-in-the-world.hintBlind": {
       "en": "No map: only the grid. Equator and 0° are brighter",
@@ -42639,6 +44361,42 @@
       "de": "Die ganze Welt sehen",
       "ro": "Vezi toată lumea"
     },
+    "where-in-the-world.hotCold": {
+      "en": "Cold",
+      "nl": "Koud",
+      "de": "Kalt",
+      "ro": "Rece"
+    },
+    "where-in-the-world.hotColder": {
+      "en": "Colder",
+      "nl": "Kouder",
+      "de": "Kälter",
+      "ro": "Mai rece"
+    },
+    "where-in-the-world.hotHot": {
+      "en": "Hot!",
+      "nl": "Heet!",
+      "de": "Heiß!",
+      "ro": "Fierbinte!"
+    },
+    "where-in-the-world.hotNotFound": {
+      "en": "Not found · {count} taps",
+      "nl": "Niet gevonden · {count} tikken",
+      "de": "Nicht gefunden · {count} Tipps",
+      "ro": "Negăsit · {count} atingeri"
+    },
+    "where-in-the-world.hotWarm": {
+      "en": "Warm",
+      "nl": "Warm",
+      "de": "Warm",
+      "ro": "Cald"
+    },
+    "where-in-the-world.hotWarmer": {
+      "en": "Warmer",
+      "nl": "Warmer",
+      "de": "Wärmer",
+      "ro": "Mai cald"
+    },
     "where-in-the-world.hpComing": {
       "en": "Coming up",
       "nl": "Hierna",
@@ -42674,6 +44432,24 @@
       "nl": "Overslaan",
       "de": "Überspringen",
       "ro": "Sari peste"
+    },
+    "where-in-the-world.hpStill": {
+      "en": "Photo for everyone",
+      "nl": "Foto voor iedereen",
+      "de": "Foto für alle",
+      "ro": "Fotografie pentru toți"
+    },
+    "where-in-the-world.hpStreetFails": {
+      "en": "Street view isn’t loading for {count} of {total}",
+      "nl": "Street view laadt niet voor {count} van {total}",
+      "de": "Street View lädt bei {count} von {total} nicht",
+      "ro": "Street view nu se încarcă pentru {count} din {total}"
+    },
+    "where-in-the-world.hpStreetFailsText": {
+      "en": "They got a photo of the same place, so everyone can play on.",
+      "nl": "Zij kregen een foto van dezelfde plek, dus iedereen kan doorspelen.",
+      "de": "Sie haben ein Foto vom selben Ort bekommen, also können alle weiterspielen.",
+      "ro": "Au primit o fotografie a aceluiași loc, așa că toți pot juca mai departe."
     },
     "where-in-the-world.hpSwap": {
       "en": "Swap this place",
@@ -43077,6 +44853,12 @@
       "de": "Nächster Ort · Ort {n} von {count}",
       "ro": "Locul următor · locul {n} din {count}"
     },
+    "where-in-the-world.noAnswer": {
+      "en": "No answer",
+      "nl": "Geen antwoord",
+      "de": "Keine Antwort",
+      "ro": "Niciun răspuns"
+    },
     "where-in-the-world.noPin": {
       "en": "No pin",
       "nl": "Geen speld",
@@ -43107,11 +44889,119 @@
       "de": "Du bekommst 0 Punkte für diesen Ort.",
       "ro": "Primești 0 puncte pentru acest loc."
     },
+    "where-in-the-world.noTapsYet": {
+      "en": "No taps yet",
+      "nl": "Nog geen tikken",
+      "de": "Noch keine Tipps",
+      "ro": "Încă nicio atingere"
+    },
     "where-in-the-world.north": {
       "en": "North is up",
       "nl": "Het noorden is boven",
       "de": "Norden ist oben",
       "ro": "Nordul este sus"
+    },
+    "where-in-the-world.numBillion": {
+      "en": "{n} billion",
+      "nl": "{n} miljard",
+      "de": "{n} Milliarden",
+      "ro": "{n} miliarde"
+    },
+    "where-in-the-world.numDegrees": {
+      "en": "{n} °C",
+      "nl": "{n} °C",
+      "de": "{n} °C",
+      "ro": "{n} °C"
+    },
+    "where-in-the-world.numHint10": {
+      "en": "The slider jumps ×10 per mark: you only need the right size.",
+      "nl": "De schuif springt ×10 per streepje: je hebt alleen de juiste grootte nodig.",
+      "de": "Der Regler springt ×10 pro Strich: du brauchst nur die richtige Größe.",
+      "ro": "Glisorul sare ×10 la fiecare reper: îți trebuie doar ordinul de mărime."
+    },
+    "where-in-the-world.numHint2": {
+      "en": "Points halve every time you are 2× off.",
+      "nl": "De punten halveren elke keer dat je 2× ernaast zit.",
+      "de": "Die Punkte halbieren sich jedes Mal, wenn du 2× daneben liegst.",
+      "ro": "Punctele se înjumătățesc de fiecare dată când greșești de 2×."
+    },
+    "where-in-the-world.numHintClock": {
+      "en": "Points halve every hour off.",
+      "nl": "De punten halveren per uur ernaast.",
+      "de": "Die Punkte halbieren sich jede Stunde daneben.",
+      "ro": "Punctele se înjumătățesc la fiecare oră greșeală."
+    },
+    "where-in-the-world.numHintDegrees": {
+      "en": "Points halve every 3 °C off.",
+      "nl": "De punten halveren per 3 °C ernaast.",
+      "de": "Die Punkte halbieren sich alle 3 °C daneben.",
+      "ro": "Punctele se înjumătățesc la fiecare 3 °C greșeală."
+    },
+    "where-in-the-world.numKicker": {
+      "en": "Real data · {source}",
+      "nl": "Echte gegevens · {source}",
+      "de": "Echte Daten · {source}",
+      "ro": "Date reale · {source}"
+    },
+    "where-in-the-world.numKickerLive": {
+      "en": "Live · {source}",
+      "nl": "Live · {source}",
+      "de": "Live · {source}",
+      "ro": "Live · {source}"
+    },
+    "where-in-the-world.numKickerOwn": {
+      "en": "The host’s question",
+      "nl": "De vraag van de host",
+      "de": "Die Frage des Hosts",
+      "ro": "Întrebarea gazdei"
+    },
+    "where-in-the-world.numKm2": {
+      "en": "{n} km²",
+      "nl": "{n} km²",
+      "de": "{n} km²",
+      "ro": "{n} km²"
+    },
+    "where-in-the-world.numMetres": {
+      "en": "{n} m",
+      "nl": "{n} m",
+      "de": "{n} m",
+      "ro": "{n} m"
+    },
+    "where-in-the-world.numMillion": {
+      "en": "{n} million",
+      "nl": "{n} miljoen",
+      "de": "{n} Millionen",
+      "ro": "{n} milioane"
+    },
+    "where-in-the-world.numNext": {
+      "en": "Next: the number",
+      "nl": "Volgende: het getal",
+      "de": "Weiter: die Zahl",
+      "ro": "Mai departe: numărul"
+    },
+    "where-in-the-world.numStep": {
+      "en": "{n} of {count}",
+      "nl": "{n} van {count}",
+      "de": "{n} von {count}",
+      "ro": "{n} din {count}"
+    },
+    "where-in-the-world.numStepLine": {
+      "en": "Step 2 of 2 · your pin is locked in",
+      "nl": "Stap 2 van 2 · je speld staat vast",
+      "de": "Schritt 2 von 2 · deine Nadel ist fest",
+      "ro": "Pasul 2 din 2 · acul tău e fixat"
+    },
+    "where-in-the-world.numberLabel": {
+      "en": "Number",
+      "nl": "Getal",
+      "de": "Zahl",
+      "ro": "Număr"
+    },
+    "where-in-the-world.numberSource": {
+      "en": "Source: {source}",
+      "nl": "Bron: {source}",
+      "de": "Quelle: {source}",
+      "ro": "Sursă: {source}"
     },
     "where-in-the-world.offBy": {
       "en": "You were off by",
@@ -43149,11 +45039,101 @@
       "de": "Nur du siehst das",
       "ro": "Doar tu vezi asta"
     },
+    "where-in-the-world.osmBikeParking": {
+      "en": "bike racks",
+      "nl": "fietsenrekken",
+      "de": "Fahrradständer",
+      "ro": "rastele de biciclete"
+    },
+    "where-in-the-world.osmBridges": {
+      "en": "bridges",
+      "nl": "bruggen",
+      "de": "Brücken",
+      "ro": "poduri"
+    },
+    "where-in-the-world.osmCafes": {
+      "en": "cafés",
+      "nl": "cafés",
+      "de": "Cafés",
+      "ro": "cafenele"
+    },
+    "where-in-the-world.osmDrinkingWater": {
+      "en": "drinking fountains",
+      "nl": "drinkwaterpunten",
+      "de": "Trinkbrunnen",
+      "ro": "cișmele"
+    },
+    "where-in-the-world.osmPlaygrounds": {
+      "en": "playgrounds",
+      "nl": "speeltuinen",
+      "de": "Spielplätze",
+      "ro": "locuri de joacă"
+    },
+    "where-in-the-world.osmTrafficSignals": {
+      "en": "traffic lights",
+      "nl": "verkeerslichten",
+      "de": "Ampeln",
+      "ro": "semafoare"
+    },
     "where-in-the-world.outsideBy": {
       "en": "You were outside by",
       "nl": "Je zat erbuiten met",
       "de": "Du lagst außerhalb um",
       "ro": "Ai fost în afară cu"
+    },
+    "where-in-the-world.outsideLabel": {
+      "en": "Painted outside",
+      "nl": "Erbuiten gekleurd",
+      "de": "Außerhalb gemalt",
+      "ro": "Pictat în afară"
+    },
+    "where-in-the-world.paintBig": {
+      "en": "Big brush",
+      "nl": "Grote penseel",
+      "de": "Großer Pinsel",
+      "ro": "Pensulă mare"
+    },
+    "where-in-the-world.paintOutside": {
+      "en": "{share}% outside",
+      "nl": "{share}% erbuiten",
+      "de": "{share}% außerhalb",
+      "ro": "{share}% în afară"
+    },
+    "where-in-the-world.paintRight": {
+      "en": "{share}% right",
+      "nl": "{share}% goed",
+      "de": "{share}% richtig",
+      "ro": "{share}% corect"
+    },
+    "where-in-the-world.paintRubber": {
+      "en": "Rubber",
+      "nl": "Gum",
+      "de": "Radiergummi",
+      "ro": "Radieră"
+    },
+    "where-in-the-world.paintSmall": {
+      "en": "Small brush",
+      "nl": "Kleine penseel",
+      "de": "Kleiner Pinsel",
+      "ro": "Pensulă mică"
+    },
+    "where-in-the-world.paintThisOne": {
+      "en": "this one",
+      "nl": "deze",
+      "de": "dieses",
+      "ro": "aceasta"
+    },
+    "where-in-the-world.paintTools": {
+      "en": "Brushes",
+      "nl": "Penselen",
+      "de": "Pinsel",
+      "ro": "Pensule"
+    },
+    "where-in-the-world.paintUndo": {
+      "en": "Undo",
+      "nl": "Ongedaan maken",
+      "de": "Rückgängig",
+      "ro": "Anulează"
     },
     "where-in-the-world.photoBy": {
       "en": "Photo by {name}",
@@ -43371,6 +45351,18 @@
       "de": "Diese Auswahl hat nur {count} Orte.",
       "ro": "Această alegere are doar {count} locuri."
     },
+    "where-in-the-world.plFindFailed": {
+      "en": "Finding photos did not work. Try again in a moment.",
+      "nl": "Foto’s zoeken lukte niet. Probeer het zo opnieuw.",
+      "de": "Fotos finden hat nicht geklappt. Versuch es gleich noch einmal.",
+      "ro": "Căutarea fotografiilor nu a mers. Încearcă din nou puțin mai târziu."
+    },
+    "where-in-the-world.plFindFrom": {
+      "en": "Find photos from",
+      "nl": "Zoek foto’s bij",
+      "de": "Fotos finden bei",
+      "ro": "Caută fotografii pe"
+    },
     "where-in-the-world.plFootHand": {
       "en": "Search a place, or tap the map. Everyone gets the same places.",
       "nl": "Zoek een plaats, of tik op de kaart. Iedereen krijgt dezelfde plaatsen.",
@@ -43424,6 +45416,18 @@
       "nl": "Blijft als je andere trekt",
       "de": "Bleibt, wenn du andere ziehst",
       "ro": "Rămâne când tragi altele"
+    },
+    "where-in-the-world.plLandmarkBy": {
+      "en": "Landmark photo: {by}",
+      "nl": "Foto van een bezienswaardigheid: {by}",
+      "de": "Foto einer Sehenswürdigkeit: {by}",
+      "ro": "Fotografie de obiectiv: {by}"
+    },
+    "where-in-the-world.plLater": {
+      "en": "Later",
+      "nl": "Later",
+      "de": "Später",
+      "ro": "Mai târziu"
     },
     "where-in-the-world.plLess": {
       "en": "Fewer places",
@@ -43503,6 +45507,12 @@
       "de": "{name} behalten",
       "ro": "Păstrează {name}"
     },
+    "where-in-the-world.plLooking": {
+      "en": "Looking for a photo…",
+      "nl": "Foto zoeken…",
+      "de": "Foto wird gesucht…",
+      "ro": "Se caută o fotografie…"
+    },
     "where-in-the-world.plMapHintHand": {
       "en": "Drag a pin to move it, or tap the map to add one",
       "nl": "Sleep een speld om hem te verplaatsen, of tik op de kaart om er een toe te voegen",
@@ -43515,11 +45525,41 @@
       "de": "Mehr Orte",
       "ro": "Mai multe locuri"
     },
+    "where-in-the-world.plNeedsKey": {
+      "en": "Needs a key",
+      "nl": "Sleutel nodig",
+      "de": "Schlüssel nötig",
+      "ro": "Necesită o cheie"
+    },
+    "where-in-the-world.plNoKeyStreet": {
+      "en": "Street view needs a Mapillary token: the owner adds it in Admin › Street view.",
+      "nl": "Street view heeft een Mapillary-token nodig: de eigenaar voegt die toe in Beheer › Street view.",
+      "de": "Street View braucht ein Mapillary-Token: Der Besitzer fügt es unter Admin › Street View hinzu.",
+      "ro": "Street view are nevoie de un token Mapillary: proprietarul îl adaugă în Admin › Street view."
+    },
+    "where-in-the-world.plNoKeySurprise": {
+      "en": "Without a Mapillary token only Wikimedia Commons is asked.",
+      "nl": "Zonder Mapillary-token wordt alleen Wikimedia Commons gevraagd.",
+      "de": "Ohne Mapillary-Token wird nur Wikimedia Commons gefragt.",
+      "ro": "Fără un token Mapillary se caută doar pe Wikimedia Commons."
+    },
     "where-in-the-world.plNoLocation": {
       "en": "No location in this photo",
       "nl": "Geen locatie in deze foto",
       "de": "Kein Ort in diesem Foto",
       "ro": "Nicio locație în această fotografie"
+    },
+    "where-in-the-world.plNoPhoto": {
+      "en": "No photo nearby: pick another place",
+      "nl": "Geen foto in de buurt: kies een andere plek",
+      "de": "Kein Foto in der Nähe: wähl einen anderen Ort",
+      "ro": "Nicio fotografie în apropiere: alege alt loc"
+    },
+    "where-in-the-world.plNoStreet": {
+      "en": "No street nearby: pick another place",
+      "nl": "Geen straat in de buurt: kies een andere plek",
+      "de": "Keine Straße in der Nähe: wähl einen anderen Ort",
+      "ro": "Nicio stradă în apropiere: alege alt loc"
     },
     "where-in-the-world.plNow": {
       "en": "Now",
@@ -43538,6 +45578,18 @@
       "nl": "1 ronde",
       "de": "1 Runde",
       "ro": "1 rundă"
+    },
+    "where-in-the-world.plOwnNumber": {
+      "en": "The number",
+      "nl": "Het getal",
+      "de": "Die Zahl",
+      "ro": "Numărul"
+    },
+    "where-in-the-world.plOwnQuestion": {
+      "en": "Question for place {number}",
+      "nl": "Vraag bij plek {number}",
+      "de": "Frage zu Ort {number}",
+      "ro": "Întrebarea pentru locul {number}"
     },
     "where-in-the-world.plOwnerAfter": {
       "en": "After the reveal",
@@ -43616,6 +45668,12 @@
       "nl": "Het antwoord is",
       "de": "Die Antwort ist",
       "ro": "Răspunsul este"
+    },
+    "where-in-the-world.plPhotoBy": {
+      "en": "Photo: {by}",
+      "nl": "Foto: {by}",
+      "de": "Foto: {by}",
+      "ro": "Fotografie: {by}"
     },
     "where-in-the-world.plPhotoFailed": {
       "en": "{name} is not a photo we can use (JPEG or PNG).",
@@ -43725,6 +45783,60 @@
       "de": "{count} Runden",
       "ro": "{count} runde"
     },
+    "where-in-the-world.plSrcCommons": {
+      "en": "Wikimedia Commons",
+      "nl": "Wikimedia Commons",
+      "de": "Wikimedia Commons",
+      "ro": "Wikimedia Commons"
+    },
+    "where-in-the-world.plSrcCommonsHint": {
+      "en": "Free · landmarks, when no street photo is near",
+      "nl": "Gratis · bezienswaardigheden, als er geen straatfoto in de buurt is",
+      "de": "Kostenlos · Sehenswürdigkeiten, wenn kein Straßenfoto in der Nähe ist",
+      "ro": "Gratuit · obiective, când nu e nicio fotografie de stradă aproape"
+    },
+    "where-in-the-world.plSrcGoogle": {
+      "en": "Google Street View",
+      "nl": "Google Street View",
+      "de": "Google Street View",
+      "ro": "Google Street View"
+    },
+    "where-in-the-world.plSrcGoogleHint": {
+      "en": "Best coverage · with the owner’s own Google key",
+      "nl": "Beste dekking · met de eigen Google-sleutel van de eigenaar",
+      "de": "Beste Abdeckung · mit dem eigenen Google-Schlüssel des Besitzers",
+      "ro": "Cea mai bună acoperire · cu cheia Google a proprietarului"
+    },
+    "where-in-the-world.plSrcMapillary": {
+      "en": "Mapillary street photos",
+      "nl": "Straatfoto’s van Mapillary",
+      "de": "Straßenfotos von Mapillary",
+      "ro": "Fotografii de stradă Mapillary"
+    },
+    "where-in-the-world.plSrcMapillaryHint": {
+      "en": "Free · credit shown on screen",
+      "nl": "Gratis · bronvermelding op het scherm",
+      "de": "Kostenlos · Nachweis auf dem Bildschirm",
+      "ro": "Gratuit · creditul apare pe ecran"
+    },
+    "where-in-the-world.plStreetBy": {
+      "en": "Street: Mapillary · {by}",
+      "nl": "Straat: Mapillary · {by}",
+      "de": "Straße: Mapillary · {by}",
+      "ro": "Stradă: Mapillary · {by}"
+    },
+    "where-in-the-world.plStreetNow": {
+      "en": "Each place gets a street near it now; places drawn live in the room come later.",
+      "nl": "Elke plek krijgt nu een straat in de buurt; live in de kamer trekken komt later.",
+      "de": "Jeder Ort bekommt jetzt eine Straße in der Nähe; live im Raum ziehen kommt später.",
+      "ro": "Fiecare loc primește acum o stradă în apropiere; extragerea live în cameră vine mai târziu."
+    },
+    "where-in-the-world.plSurpriseNow": {
+      "en": "Each place gets a real photo near it now; a place with none nearby is swapped for another.",
+      "nl": "Elke plek krijgt nu een echte foto in de buurt; een plek zonder wordt gewisseld.",
+      "de": "Jeder Ort bekommt jetzt ein echtes Foto in der Nähe; ein Ort ohne wird getauscht.",
+      "ro": "Fiecare loc primește acum o fotografie reală din apropiere; un loc fără este schimbat."
+    },
     "where-in-the-world.plTabHand": {
       "en": "Pick them myself",
       "nl": "Zelf kiezen",
@@ -43742,6 +45854,12 @@
       "nl": "Foto’s van spelers",
       "de": "Fotos der Spieler",
       "ro": "Fotografiile jucătorilor"
+    },
+    "where-in-the-world.plTabSurprise": {
+      "en": "Surprise me",
+      "nl": "Verras me",
+      "de": "Überrasch mich",
+      "ro": "Surprinde-mă"
     },
     "where-in-the-world.plTitle": {
       "en": "Places",
@@ -43791,6 +45909,156 @@
       "de": "{place} von {total}",
       "ro": "{place} din {total}"
     },
+    "where-in-the-world.playAllFound": {
+      "en": "All {total} found!",
+      "nl": "Alle {total} gevonden!",
+      "de": "Alle {total} gefunden!",
+      "ro": "Toate cele {total} găsite!"
+    },
+    "where-in-the-world.playChange": {
+      "en": "Change",
+      "nl": "Wijzigen",
+      "de": "Ändern",
+      "ro": "Schimbă"
+    },
+    "where-in-the-world.playCompassLine": {
+      "en": "Drag from {from}: the tip is your guess",
+      "nl": "Sleep vanaf {from}: de punt is je gok",
+      "de": "Zieh von {from} aus: die Spitze ist dein Tipp",
+      "ro": "Trage din {from}: vârful e răspunsul tău"
+    },
+    "where-in-the-world.playCompassQ": {
+      "en": "{to} from {from}",
+      "nl": "{to} vanaf {from}",
+      "de": "{to} von {from} aus",
+      "ro": "{to} față de {from}"
+    },
+    "where-in-the-world.playCountryLine": {
+      "en": "Tap a country, tap again to change",
+      "nl": "Tik op een land, tik opnieuw om te wijzigen",
+      "de": "Tippe auf ein Land, tippe erneut zum Ändern",
+      "ro": "Atinge o țară, atinge din nou ca să schimbi"
+    },
+    "where-in-the-world.playDone": {
+      "en": "I’m done",
+      "nl": "Ik ben klaar",
+      "de": "Ich bin fertig",
+      "ro": "Am terminat"
+    },
+    "where-in-the-world.playDoneTitle": {
+      "en": "Done · {found} of {total} found",
+      "nl": "Klaar · {found} van {total} gevonden",
+      "de": "Fertig · {found} von {total} gefunden",
+      "ro": "Gata · {found} din {total} găsite"
+    },
+    "where-in-the-world.playFlagQ": {
+      "en": "Which country has this flag?",
+      "nl": "Welk land heeft deze vlag?",
+      "de": "Welches Land hat diese Flagge?",
+      "ro": "Ce țară are acest steag?"
+    },
+    "where-in-the-world.playHotFound": {
+      "en": "Found it in {count} taps!",
+      "nl": "Gevonden in {count} tikken!",
+      "de": "In {count} Tipps gefunden!",
+      "ro": "Găsit din {count} atingeri!"
+    },
+    "where-in-the-world.playHotFoundOne": {
+      "en": "Found it in one tap!",
+      "nl": "Gevonden in één tik!",
+      "de": "Mit einem Tipp gefunden!",
+      "ro": "Găsit dintr-o atingere!"
+    },
+    "where-in-the-world.playHotLine": {
+      "en": "Every tap says warmer or colder",
+      "nl": "Elke tik zegt warmer of kouder",
+      "de": "Jeder Tipp sagt wärmer oder kälter",
+      "ro": "Fiecare atingere spune mai cald sau mai rece"
+    },
+    "where-in-the-world.playHotOut": {
+      "en": "No taps left",
+      "nl": "Geen tikken meer",
+      "de": "Keine Tipps mehr",
+      "ro": "Nu mai ai atingeri"
+    },
+    "where-in-the-world.playHotQ": {
+      "en": "Find the hidden city",
+      "nl": "Vind de verborgen stad",
+      "de": "Finde die versteckte Stadt",
+      "ro": "Găsește orașul ascuns"
+    },
+    "where-in-the-world.playHotRetry": {
+      "en": "No answer came: tap again",
+      "nl": "Geen antwoord gekomen: tik opnieuw",
+      "de": "Keine Antwort gekommen: tippe erneut",
+      "ro": "Nu a venit niciun răspuns: atinge din nou"
+    },
+    "where-in-the-world.playHotTaps": {
+      "en": "Your taps",
+      "nl": "Je tikken",
+      "de": "Deine Tipps",
+      "ro": "Atingerile tale"
+    },
+    "where-in-the-world.playHotTry": {
+      "en": "Tap the map to try",
+      "nl": "Tik op de kaart om te proberen",
+      "de": "Tippe auf die Karte zum Versuchen",
+      "ro": "Atinge harta ca să încerci"
+    },
+    "where-in-the-world.playNeighboursLine": {
+      "en": "{found} of {total} found · a wrong tap costs {seconds} s",
+      "nl": "{found} van {total} gevonden · een foute tik kost {seconds} s",
+      "de": "{found} von {total} gefunden · ein falscher Tipp kostet {seconds} s",
+      "ro": "{found} din {total} găsite · o atingere greșită costă {seconds} s"
+    },
+    "where-in-the-world.playNeighboursLineFree": {
+      "en": "{found} of {total} found",
+      "nl": "{found} van {total} gevonden",
+      "de": "{found} von {total} gefunden",
+      "ro": "{found} din {total} găsite"
+    },
+    "where-in-the-world.playNeighboursQ": {
+      "en": "Tap every neighbour of {country}",
+      "nl": "Tik elk buurland van {country} aan",
+      "de": "Tippe jeden Nachbarn von {country} an",
+      "ro": "Atinge fiecare vecin al țării {country}"
+    },
+    "where-in-the-world.playPaintHint": {
+      "en": "One finger paints, two fingers move the map",
+      "nl": "Eén vinger kleurt, twee vingers schuiven de kaart",
+      "de": "Ein Finger malt, zwei Finger bewegen die Karte",
+      "ro": "Un deget pictează, două degete mută harta"
+    },
+    "where-in-the-world.playPaintLine": {
+      "en": "Cover it all, and as little else as you can",
+      "nl": "Bedek alles, en zo min mogelijk daarbuiten",
+      "de": "Deck alles ab, und so wenig anderes wie möglich",
+      "ro": "Acoperă tot, și cât mai puțin în afară"
+    },
+    "where-in-the-world.playPaintQ": {
+      "en": "Paint {name}",
+      "nl": "Kleur {name} in",
+      "de": "Male {name} aus",
+      "ro": "Colorează {name}"
+    },
+    "where-in-the-world.playPicks": {
+      "en": "Countries tapped",
+      "nl": "Aangetikte landen",
+      "de": "Angetippte Länder",
+      "ro": "Țări atinse"
+    },
+    "where-in-the-world.playShapeQ": {
+      "en": "Which country has this shape?",
+      "nl": "Welk land heeft deze vorm?",
+      "de": "Welches Land hat diese Form?",
+      "ro": "Ce țară are această formă?"
+    },
+    "where-in-the-world.playTapCountry": {
+      "en": "Tap a country first",
+      "nl": "Tik eerst op een land",
+      "de": "Tippe zuerst auf ein Land",
+      "ro": "Atinge mai întâi o țară"
+    },
     "where-in-the-world.playersCount": {
       "en": "{count} players",
       "nl": "{count} spelers",
@@ -43802,6 +46070,108 @@
       "nl": "{name} wijst hier",
       "de": "{name} zeigt hierhin",
       "ro": "{name} arată aici"
+    },
+    "where-in-the-world.presetCompass": {
+      "en": "Which way?",
+      "nl": "Welke kant op?",
+      "de": "Welche Richtung?",
+      "ro": "În ce direcție?"
+    },
+    "where-in-the-world.presetCompassD": {
+      "en": "Draw the arrow from one city to another.",
+      "nl": "Trek de pijl van de ene stad naar de andere.",
+      "de": "Zieh den Pfeil von einer Stadt zur anderen.",
+      "ro": "Trage săgeata de la un oraș la altul."
+    },
+    "where-in-the-world.presetCount": {
+      "en": "Where and how many",
+      "nl": "Waar en hoeveel",
+      "de": "Wo und wie viele",
+      "ro": "Unde și câți"
+    },
+    "where-in-the-world.presetCountD": {
+      "en": "Pin the place, then guess its number.",
+      "nl": "Prik de plek en raad dan het getal.",
+      "de": "Pinne den Ort, dann rate seine Zahl.",
+      "ro": "Fixează locul, apoi ghicește numărul."
+    },
+    "where-in-the-world.presetFlag": {
+      "en": "Whose flag?",
+      "nl": "Wiens vlag?",
+      "de": "Wessen Flagge?",
+      "ro": "Al cui steag?"
+    },
+    "where-in-the-world.presetFlagD": {
+      "en": "Tap the country this flag belongs to.",
+      "nl": "Tik het land aan waar deze vlag bij hoort.",
+      "de": "Tippe auf das Land, zu dem diese Flagge gehört.",
+      "ro": "Atinge țara căreia îi aparține steagul."
+    },
+    "where-in-the-world.presetHot": {
+      "en": "Hot and cold",
+      "nl": "Warm en koud",
+      "de": "Heiß und kalt",
+      "ro": "Cald și rece"
+    },
+    "where-in-the-world.presetHotD": {
+      "en": "Every tap says warmer or colder.",
+      "nl": "Elke tik zegt warmer of kouder.",
+      "de": "Jeder Tipp sagt wärmer oder kälter.",
+      "ro": "Fiecare atingere spune mai cald sau mai rece."
+    },
+    "where-in-the-world.presetNeighbours": {
+      "en": "Neighbours",
+      "nl": "Buurlanden",
+      "de": "Nachbarn",
+      "ro": "Vecini"
+    },
+    "where-in-the-world.presetNeighboursD": {
+      "en": "Tap every country next door.",
+      "nl": "Tik elk buurland aan.",
+      "de": "Tippe jedes Nachbarland an.",
+      "ro": "Atinge fiecare țară vecină."
+    },
+    "where-in-the-world.presetPaint": {
+      "en": "Paint it",
+      "nl": "Kleur het in",
+      "de": "Mal es aus",
+      "ro": "Colorează"
+    },
+    "where-in-the-world.presetPaintD": {
+      "en": "Colour in the Sahara, the Alps, the Nile.",
+      "nl": "Kleur de Sahara, de Alpen, de Nijl in.",
+      "de": "Mal die Sahara, die Alpen, den Nil aus.",
+      "ro": "Colorează Sahara, Alpii, Nilul."
+    },
+    "where-in-the-world.presetPin": {
+      "en": "Where in the world",
+      "nl": "Waar ter wereld",
+      "de": "Wo auf der Welt",
+      "ro": "Unde în lume"
+    },
+    "where-in-the-world.presetShape": {
+      "en": "Whose shape?",
+      "nl": "Wiens vorm?",
+      "de": "Wessen Form?",
+      "ro": "A cui formă?"
+    },
+    "where-in-the-world.presetShapeD": {
+      "en": "Tap the country with this outline.",
+      "nl": "Tik het land aan met deze omtrek.",
+      "de": "Tippe auf das Land mit diesem Umriss.",
+      "ro": "Atinge țara cu acest contur."
+    },
+    "where-in-the-world.presetStreet": {
+      "en": "Street view",
+      "nl": "Street view",
+      "de": "Street View",
+      "ro": "Street view"
+    },
+    "where-in-the-world.presetStreetD": {
+      "en": "Look around a real street, then drop a pin.",
+      "nl": "Kijk rond in een echte straat en zet dan een speld.",
+      "de": "Schau dich in einer echten Straße um, dann setz eine Nadel.",
+      "ro": "Privește în jur pe o stradă reală, apoi pune un ac."
     },
     "where-in-the-world.ptByDistance": {
       "en": "By distance",
@@ -43941,6 +46311,90 @@
       "de": "Wiederholen",
       "ro": "Din nou"
     },
+    "where-in-the-world.resultAway": {
+      "en": "{country} · {count} countries away",
+      "nl": "{country} · {count} landen verder",
+      "de": "{country} · {count} Länder weiter",
+      "ro": "{country} · la {count} țări"
+    },
+    "where-in-the-world.resultNextDoor": {
+      "en": "{country} · next door",
+      "nl": "{country} · ernaast",
+      "de": "{country} · nebenan",
+      "ro": "{country} · vecin"
+    },
+    "where-in-the-world.resultRight": {
+      "en": "Right!",
+      "nl": "Goed!",
+      "de": "Richtig!",
+      "ro": "Corect!"
+    },
+    "where-in-the-world.revealCountries": {
+      "en": "{count} countries",
+      "nl": "{count} landen",
+      "de": "{count} Länder",
+      "ro": "{count} țări"
+    },
+    "where-in-the-world.revealCountryFoot": {
+      "en": "Right: 1,000 · a neighbour: {near} · two countries away: {two} · further: less",
+      "nl": "Goed: 1.000 · een buurland: {near} · twee landen verder: {two} · verder: minder",
+      "de": "Richtig: 1.000 · ein Nachbar: {near} · zwei Länder weiter: {two} · weiter: weniger",
+      "ro": "Corect: 1.000 · un vecin: {near} · la două țări: {two} · mai departe: mai puțin"
+    },
+    "where-in-the-world.revealHotChip": {
+      "en": "Fewest taps wins",
+      "nl": "Minste tikken wint",
+      "de": "Die wenigsten Tipps gewinnen",
+      "ro": "Cele mai puține atingeri câștigă"
+    },
+    "where-in-the-world.revealHotSub": {
+      "en": "was the hidden city",
+      "nl": "was de verborgen stad",
+      "de": "war die versteckte Stadt",
+      "ro": "era orașul ascuns"
+    },
+    "where-in-the-world.revealMissed": {
+      "en": "{country} was the one most people missed",
+      "nl": "{country} werd het vaakst gemist",
+      "de": "{country} wurde am häufigsten vergessen",
+      "ro": "{country} a fost cea mai ratată"
+    },
+    "where-in-the-world.revealNeighboursSub": {
+      "en": "points for each one found, fastest first on a tie",
+      "nl": "punten voor elk gevonden land, bij gelijkspel de snelste eerst",
+      "de": "Punkte für jedes gefundene Land, bei Gleichstand der Schnellste zuerst",
+      "ro": "puncte pentru fiecare găsit, la egalitate cel mai rapid primul"
+    },
+    "where-in-the-world.revealNeighboursTitle": {
+      "en": "{country}’s neighbours",
+      "nl": "De buren van {country}",
+      "de": "Die Nachbarn von {country}",
+      "ro": "Vecinii țării {country}"
+    },
+    "where-in-the-world.revealNextDoor": {
+      "en": "Next door still scores",
+      "nl": "Ernaast scoort ook",
+      "de": "Nebenan zählt auch",
+      "ro": "Vecinul tot punctează"
+    },
+    "where-in-the-world.revealPaintChip": {
+      "en": "Score = how much you got right",
+      "nl": "Score = hoeveel je goed had",
+      "de": "Punkte = wie viel du richtig hattest",
+      "ro": "Scor = cât ai nimerit"
+    },
+    "where-in-the-world.revealPaintSub": {
+      "en": "Gold is the real area",
+      "nl": "Goud is het echte gebied",
+      "de": "Gold ist das echte Gebiet",
+      "ro": "Auriul e zona reală"
+    },
+    "where-in-the-world.revealShowing": {
+      "en": "Showing {name}’s painting",
+      "nl": "Het schilderij van {name}",
+      "de": "Das Bild von {name}",
+      "ro": "Pictura lui {name}"
+    },
     "where-in-the-world.revealSteps": {
       "en": "The reveal",
       "nl": "De onthulling",
@@ -44019,6 +46473,42 @@
       "de": "Die Auflösung auf der Karte",
       "ro": "Dezvăluirea pe hartă"
     },
+    "where-in-the-world.said": {
+      "en": "said {number}",
+      "nl": "zei {number}",
+      "de": "sagte {number}",
+      "ro": "a zis {number}"
+    },
+    "where-in-the-world.screenArrows": {
+      "en": "{count} of {total} have an arrow",
+      "nl": "{count} van {total} hebben een pijl",
+      "de": "{count} von {total} haben einen Pfeil",
+      "ro": "{count} din {total} au o săgeată"
+    },
+    "where-in-the-world.screenCompassHow": {
+      "en": "Drag an arrow from {from} on your phone. Its tip is your guess.",
+      "nl": "Sleep een pijl vanaf {from} op je telefoon. De punt is je gok.",
+      "de": "Zieh auf deinem Handy einen Pfeil von {from} aus. Die Spitze ist dein Tipp.",
+      "ro": "Trage o săgeată din {from} pe telefon. Vârful e răspunsul tău."
+    },
+    "where-in-the-world.screenCompassQ": {
+      "en": "From {from}, which way is {to}, and how far?",
+      "nl": "Vanaf {from}: welke kant op ligt {to}, en hoe ver?",
+      "de": "Von {from} aus: in welcher Richtung liegt {to}, und wie weit?",
+      "ro": "Din {from}: în ce direcție e {to}, și cât de departe?"
+    },
+    "where-in-the-world.screenCountryHow": {
+      "en": "Tap the country on your phone. Next door still scores.",
+      "nl": "Tik het land aan op je telefoon. Ernaast scoort ook.",
+      "de": "Tippe das Land auf deinem Handy an. Nebenan zählt auch.",
+      "ro": "Atinge țara pe telefon. Vecinul tot punctează."
+    },
+    "where-in-the-world.screenHotHow": {
+      "en": "Fewest taps to get within {km} km wins",
+      "nl": "Wie in de minste tikken binnen {km} km komt, wint",
+      "de": "Wer mit den wenigsten Tipps auf {km} km herankommt, gewinnt",
+      "ro": "Câștigă cine ajunge la {km} km din cele mai puține atingeri"
+    },
     "where-in-the-world.screenHow": {
       "en": "Drop a pin on the map on your phone. The closer you are, the more points.",
       "nl": "Prik een speld op de kaart op je telefoon. Hoe dichterbij, hoe meer punten.",
@@ -44030,6 +46520,24 @@
       "nl": "Het antwoord op de kaart",
       "de": "Die Antwort auf der Karte",
       "ro": "Răspunsul pe hartă"
+    },
+    "where-in-the-world.screenNeighboursHow": {
+      "en": "Tap every country next door on your phone. A wrong tap costs time.",
+      "nl": "Tik elk buurland aan op je telefoon. Een foute tik kost tijd.",
+      "de": "Tippe auf deinem Handy jedes Nachbarland an. Ein falscher Tipp kostet Zeit.",
+      "ro": "Atinge fiecare țară vecină pe telefon. O atingere greșită costă timp."
+    },
+    "where-in-the-world.screenPicked": {
+      "en": "{count} of {total} picked a country",
+      "nl": "{count} van {total} kozen een land",
+      "de": "{count} von {total} haben ein Land gewählt",
+      "ro": "{count} din {total} au ales o țară"
+    },
+    "where-in-the-world.screenPlaying": {
+      "en": "{count} of {total} are done",
+      "nl": "{count} van {total} zijn klaar",
+      "de": "{count} von {total} sind fertig",
+      "ro": "{count} din {total} au terminat"
     },
     "where-in-the-world.sea": {
       "en": "The sea",
@@ -44054,6 +46562,12 @@
       "nl": "Alleen kustlijnen",
       "de": "Nur Küsten",
       "ro": "Doar coastele"
+    },
+    "where-in-the-world.seeFlag": {
+      "en": "See the flag big",
+      "nl": "Bekijk de vlag groot",
+      "de": "Flagge groß ansehen",
+      "ro": "Vezi steagul mare"
     },
     "where-in-the-world.seeFog": {
       "en": "Fog of war",
@@ -44091,17 +46605,173 @@
       "de": "Alle Stecknadeln",
       "ro": "Pinii tuturor"
     },
+    "where-in-the-world.stepsAway": {
+      "en": "{count} countries away",
+      "nl": "{count} landen verder",
+      "de": "{count} Länder weiter",
+      "ro": "la {count} țări"
+    },
+    "where-in-the-world.stepsFar": {
+      "en": "far off",
+      "nl": "ver weg",
+      "de": "weit weg",
+      "ro": "departe"
+    },
+    "where-in-the-world.stepsNext": {
+      "en": "next door",
+      "nl": "ernaast",
+      "de": "nebenan",
+      "ro": "vecin"
+    },
+    "where-in-the-world.stepsRight": {
+      "en": "right",
+      "nl": "goed",
+      "de": "richtig",
+      "ro": "corect"
+    },
     "where-in-the-world.stillInFog": {
       "en": "still in the fog",
       "nl": "nog in de mist",
       "de": "noch im Nebel",
       "ro": "încă în ceață"
     },
+    "where-in-the-world.streetBack": {
+      "en": "Back to the street",
+      "nl": "Terug naar de straat",
+      "de": "Zurück zur Straße",
+      "ro": "Înapoi la stradă"
+    },
+    "where-in-the-world.streetEveryone": {
+      "en": "{count} of {total} locked in · everyone looks around on their own phone",
+      "nl": "{count} van {total} vastgezet · iedereen kijkt rond op de eigen telefoon",
+      "de": "{count} von {total} eingeloggt · alle schauen sich auf dem eigenen Handy um",
+      "ro": "{count} din {total} au blocat · fiecare se uită în jur pe telefonul lui"
+    },
+    "where-in-the-world.streetHint": {
+      "en": "Drag to look",
+      "nl": "Sleep om te kijken",
+      "de": "Zum Umschauen ziehen",
+      "ro": "Trage ca să privești"
+    },
+    "where-in-the-world.streetHintWalk": {
+      "en": "Drag to look · ▲ walks",
+      "nl": "Sleep om te kijken · ▲ loopt",
+      "de": "Zum Umschauen ziehen · ▲ geht",
+      "ro": "Trage ca să privești · ▲ mergi"
+    },
+    "where-in-the-world.streetHostLooks": {
+      "en": "Only the host looks around: drag on the host’s phone or screen, tap ▲ to walk",
+      "nl": "Alleen de host kijkt rond: sleep op de telefoon of het scherm van de host, tik op ▲ om te lopen",
+      "de": "Nur der Host schaut sich um: auf Handy oder Bildschirm des Hosts ziehen, ▲ tippen zum Gehen",
+      "ro": "Doar gazda se uită în jur: trage pe telefonul sau ecranul gazdei, atinge ▲ ca să mergi"
+    },
+    "where-in-the-world.streetLine": {
+      "en": "Look around, then drop your pin on the map",
+      "nl": "Kijk rond en zet dan je speld op de kaart",
+      "de": "Schau dich um, dann setz deine Nadel auf die Karte",
+      "ro": "Uită-te în jur, apoi pune acul pe hartă"
+    },
+    "where-in-the-world.streetLook": {
+      "en": "Look around",
+      "nl": "Rondkijken",
+      "de": "Umschauen",
+      "ro": "Privește în jur"
+    },
+    "where-in-the-world.streetMap": {
+      "en": "Map",
+      "nl": "Kaart",
+      "de": "Karte",
+      "ro": "Hartă"
+    },
+    "where-in-the-world.streetMissing": {
+      "en": "Some places have no street yet: Choose places finds one near each place.",
+      "nl": "Sommige plekken hebben nog geen straat: Plekken kiezen zoekt er een bij elke plek.",
+      "de": "Manche Orte haben noch keine Straße: Orte wählen sucht eine bei jedem Ort.",
+      "ro": "Unele locuri nu au încă o stradă: Alege locurile caută una lângă fiecare loc."
+    },
+    "where-in-the-world.streetRetry": {
+      "en": "Try again",
+      "nl": "Opnieuw",
+      "de": "Noch mal",
+      "ro": "Încearcă din nou"
+    },
+    "where-in-the-world.streetStillLine": {
+      "en": "Look at the photo, then drop your pin",
+      "nl": "Bekijk de foto en zet dan je speld",
+      "de": "Schau dir das Foto an, dann setz deine Nadel",
+      "ro": "Uită-te la fotografie, apoi pune acul"
+    },
+    "where-in-the-world.streetStillText": {
+      "en": "Street view isn’t loading.",
+      "nl": "Street view laadt niet.",
+      "de": "Street View lädt nicht.",
+      "ro": "Street view nu se încarcă."
+    },
+    "where-in-the-world.streetStillTitle": {
+      "en": "A photo this time",
+      "nl": "Deze keer een foto",
+      "de": "Diesmal ein Foto",
+      "ro": "De data asta, o fotografie"
+    },
+    "where-in-the-world.streetTabs": {
+      "en": "Look around or the map",
+      "nl": "Rondkijken of de kaart",
+      "de": "Umschauen oder die Karte",
+      "ro": "Privește în jur sau harta"
+    },
+    "where-in-the-world.streetToMap": {
+      "en": "Go to the map",
+      "nl": "Naar de kaart",
+      "de": "Zur Karte",
+      "ro": "Mergi la hartă"
+    },
+    "where-in-the-world.streetWalk": {
+      "en": "Players can walk",
+      "nl": "Spelers kunnen lopen",
+      "de": "Spieler können gehen",
+      "ro": "Jucătorii pot merge"
+    },
+    "where-in-the-world.streetWalkHint": {
+      "en": "Off: they look around from one spot.",
+      "nl": "Uit: ze kijken rond vanaf één plek.",
+      "de": "Aus: Sie schauen sich von einer Stelle aus um.",
+      "ro": "Oprit: se uită în jur dintr-un singur loc."
+    },
+    "where-in-the-world.streetWhere": {
+      "en": "Where are you?",
+      "nl": "Waar ben je?",
+      "de": "Wo bist du?",
+      "ro": "Unde ești?"
+    },
+    "where-in-the-world.streetWho": {
+      "en": "Who looks around",
+      "nl": "Wie kijkt er rond",
+      "de": "Wer schaut sich um",
+      "ro": "Cine se uită în jur"
+    },
+    "where-in-the-world.streetWhoAll": {
+      "en": "Everyone, on the phone",
+      "nl": "Iedereen, op de telefoon",
+      "de": "Alle, auf dem Handy",
+      "ro": "Toți, pe telefon"
+    },
+    "where-in-the-world.streetWhoHost": {
+      "en": "Only the host",
+      "nl": "Alleen de host",
+      "de": "Nur der Host",
+      "ro": "Doar gazda"
+    },
     "where-in-the-world.tapFirst": {
       "en": "Tap the map first",
       "nl": "Tik eerst op de kaart",
       "de": "Tippe zuerst auf die Karte",
       "ro": "Atinge întâi harta"
+    },
+    "where-in-the-world.tapsSoFar": {
+      "en": "{count} taps",
+      "nl": "{count} tikken",
+      "de": "{count} Tipps",
+      "ro": "{count} atingeri"
     },
     "where-in-the-world.teamAverage": {
       "en": "average {distance}",
@@ -44174,6 +46844,18 @@
       "nl": "Waar ligt {name}?",
       "de": "Wo liegt {name}?",
       "ro": "Unde este {name}?"
+    },
+    "where-in-the-world.wrongCount": {
+      "en": "{count} wrong",
+      "nl": "{count} fout",
+      "de": "{count} falsch",
+      "ro": "{count} greșite"
+    },
+    "where-in-the-world.wrongLabel": {
+      "en": "Wrong taps",
+      "nl": "Foute tikken",
+      "de": "Falsche Tipps",
+      "ro": "Atingeri greșite"
     },
     "where-in-the-world.you": {
       "en": "You",

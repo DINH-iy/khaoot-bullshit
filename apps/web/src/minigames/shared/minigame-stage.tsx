@@ -5,7 +5,7 @@ import { MinigameRace } from './frame/screen-frame.js';
 import { MinigameTeamRace, teamScored } from './frame/team-frame.js';
 import { translate as kitText } from '../../i18n/texts.js';
 import { Icon } from '../../presentation/icons.js';
-import type { GeoPoint, Stroke } from '@party/contracts';
+import type { GeoPoint, HotWord, Stroke } from '@party/contracts';
 import type { LiveStrokes } from '../../drawing/live-strokes.js';
 import { defaultLook, isStepMinigame, MinigameValueSchema, ROULETTE_BET_FLOOR, rouletteBetLimit, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
 import { translate, useTexts } from '../../i18n/texts.js';
@@ -28,7 +28,10 @@ import { GraphChart } from '../draw-the-graph/graph-chart.js';
 import { DotBoard } from '../count-the-dots/count-dots.js';
 import { betSummary } from '../red-or-black-roulette/roulette.js';
 import { GeoPhone } from '../where-in-the-world/phone.js';
+import { GeoPlayPhone } from '../where-in-the-world/phone-modes.js';
+import { GeoPlayScreen } from '../where-in-the-world/screen-modes.js';
 import { GeoScreenGuessing } from '../where-in-the-world/screen.js';
+import type { StreetLook } from '../where-in-the-world/street-look.js';
 import './minigames.css';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -38,7 +41,11 @@ export interface MinigameLive { strokes: LiveStrokes; sendStroke: (message: { st
   /** Where in the world? in teams: teammates pointing at spots, and pointing yourself (page 48, board 08). */
   points?: { stageRunId: string; playerId: string; at: GeoPoint; until: number }[]; sendPoint?: (stageRunId: string, at: GeoPoint) => void;
   /** Whether this phone is connected (a map pin locked in without a connection waits on the phone, board 12). */
-  connected?: boolean }
+  connected?: boolean;
+  /** Street view (page 45): where the host looks, and the phones that could not load the street (the host's). */
+  look?: StreetLook | null; sendLook?: (look: StreetLook) => void; streetFails?: { stageRunId: string; playerIds: string[] } | null; sendStreetFail?: (stageRunId: string) => void;
+  /** Hot & cold (page 44): everyone's last tap (screens), and a tap answered with how warm it is (phones). */
+  probes?: { stageRunId: string; taps: Record<string, { n: number; found: boolean; at?: GeoPoint }> } | null; sendProbe?: (stageRunId: string, at: GeoPoint) => Promise<{ word: HotWord; km?: number } | null> }
 
 /**
  * A running minigame. Phones get the controls (or their own result once sent);
@@ -85,8 +92,11 @@ export function MinigameStage({ state, stage, offset, canPlay, disabled, onResul
   const changeable = minigame.game === 'heads-or-tails' && stage.status === 'ACTIVE';
   // Where in the world?: the map stays, locked in or not (Move my pin until time is up); the screen shows who is in, never the pins.
   if (minigame.game === 'where-in-the-world') return state.role === 'player'
-    ? (state.view.status === 'PAUSED' ? <p className="mg-paused" role="status">{t('phase.paused')}</p> : <GeoPhone state={state} stage={stage} offset={offset} disabled={disabled} canPlay={canPlay && Boolean(minigame.startsAt)} onResult={send} live={live} />)
-    : <GeoScreenGuessing state={state} stage={stage} offset={offset} />;
+    ? (state.view.status === 'PAUSED' ? <p className="mg-paused" role="status">{t('phase.paused')}</p> : (['flag', 'shape', 'neighbours', 'hot-cold', 'paint'] as (string | undefined)[]).includes((settings as { play?: string }).play)
+      ? <GeoPlayPhone state={state} stage={stage} offset={offset} disabled={disabled} canPlay={canPlay && Boolean(minigame.startsAt)} onResult={send} live={live} />
+      : <GeoPhone state={state} stage={stage} offset={offset} disabled={disabled} canPlay={canPlay && Boolean(minigame.startsAt)} onResult={send} live={live} />)
+    : (settings as { play?: string }).play && (settings as { play?: string }).play !== 'pin' ? <GeoPlayScreen state={state} stage={stage} live={live} />
+    : <GeoScreenGuessing state={state} stage={stage} offset={offset} live={live} />;
   if (state.role === 'player' && framed && own?.success && !changeable) {
     // The kit's Done: “Done! 142 taps” for a game whose result reads as one line; the game's own picture stays under it.
     return <FramedContext.Provider value={{ state, stage, result: framedResult(own.data) }}>{side()}</FramedContext.Provider>;

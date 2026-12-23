@@ -8,6 +8,7 @@ import { mapColours, type MapColours } from '../presentation/map-colours.js';
 import { GlMap } from './gl-map.js';
 import { SimpleMap } from './simple-map.js';
 import { FogLayer } from './fog.js';
+import { PaintLayer } from './paint.js';
 import { loadMapShapes } from './load-shapes.js';
 import { EDITOR_COLOURS } from './map-style.js';
 import type { MapShapes } from './countries.js';
@@ -75,6 +76,7 @@ export function GameMap(props: MapProps) {
     <span className="geo-globe-glow" aria-hidden="true" />
     <span className="geo-globe-sea" aria-hidden="true" />
     {renderer && (kind === 'gl' ? <GlMap key="gl" {...renderer} /> : <SimpleMap key="simple" {...renderer} />)}
+    {renderer && props.paint && <PaintLayer api={api} paint={props.paint} />}
     {renderer && props.fog && <FogLayer api={api} fog={props.fog} colour={colours!.fog} />}
     {!renderer && !failed && <span className="geo-map-loading" aria-hidden="true" />}
     {failed && <p className="geo-map-failed" role="status"><Icon name="globe" />{t('failed')}</p>}

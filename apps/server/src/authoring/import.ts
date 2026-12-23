@@ -464,6 +464,8 @@ export function importDefinition(input: string): Json | null {
     ...(BreakPictureSchema.safeParse(raw['breakPicture']).success ? { breakPicture: raw['breakPicture'] } : {}),
     ...(raw['birthdayVote'] === true ? { birthdayVote: true } : {}),
     ...(raw['questionCounter'] === true ? { questionCounter: true } : {}),
+    // Territory (page 46, board 11): checked with the game's schema like the rest.
+    ...(isObject(raw['territory']) ? { territory: raw['territory'] } : {}),
     // The host's quick time button in seconds (default 30).
     ...(IdleCloseMinutesSchema.safeParse(raw['idleCloseMinutes']).success ? { idleCloseMinutes: raw['idleCloseMinutes'] } : {}),
     ...(Number.isFinite(Number(raw['quickTime'])) && raw['quickTime'] !== undefined ? { quickTimeSeconds: Math.max(5, Math.min(600, Math.round(Number(raw['quickTime'])))) } : {}),

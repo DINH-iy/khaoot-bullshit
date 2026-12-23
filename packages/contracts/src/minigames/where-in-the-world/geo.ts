@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MAX_GEO_PLACES, PackDrawSchema } from '../../geo/packs.js';
+import { GEO_PLAYS, GeoCountSchema, GeoFromSchema, GeoNumberSchema, GeoRulesSchema } from './modes.js';
 
 /**
  * Where in the world? (page 42): every player drops one pin on a map; the closer to the answer, the more points.
@@ -96,7 +97,17 @@ export const GeoSettingsSchema = z.strictObject({
   // A pack the places were drawn from; `live`: every room draws its own when the scene starts (`places` are examples).
   draw: PackDrawSchema.optional(),
   // The clue of a drawn place: its name on the screens (the place's own picture or text otherwise).
-  clue: z.enum(['name', 'photo', 'text']).optional(),
+  clue: z.enum(['name', 'photo', 'text', 'street']).optional(),
+  // Street view as the clue (pages 45 and 46): who looks around (everyone on their phone, or only the host on the shared
+  // screen) and whether players may walk along the street (off: they look around from one spot).
+  street: z.strictObject({ who: z.enum(['everyone', 'host']).optional(), walk: z.boolean().optional() }).optional(),
+  // Surprise me (page 43, board 05): pack places with a real photo near each, found in the editor from these sources.
+  surprise: z.strictObject({ mapillary: z.boolean().optional(), commons: z.boolean().optional() }).optional(),
+  // Spare places found in the editor with their street or photo, for the host's Swap (owner, 23 Dec 2026: lookups only
+  // in the editor). Never sent to a phone or screen.
+  spares: z.array(z.lazy(() => GeoRoundSchema)).max(10).optional(),
+  // Set for each run (never authored): the street or found photo's credit of the place being played, for the screens.
+  shown: z.strictObject({ street: z.strictObject({ id: z.string().regex(/^\d{1,24}$/), pano: z.boolean() }).optional(), credit: z.lazy(() => GeoCreditSchema).optional() }).optional(),
   // The map's reveal (page 46, Reveal panel): everyone's pins, the lines to the answer, the fly-in to the closest three, its speed.
   // Several places: the scene's points are a total, split evenly over the places (page 46, owner 22 Dec), not points for each place.
   split: z.boolean().optional(),
@@ -105,6 +116,15 @@ export const GeoSettingsSchema = z.strictObject({
   // Players add their own photos in the lobby (owner, 22 Dec 2026); they are played after the scene's own places.
   players: z.lazy(() => GeoPlayersPhotosSchema).optional(),
   reveal: z.strictObject({ pins: z.boolean().optional(), lines: z.boolean().optional(), fly: z.boolean().optional(), speed: z.enum(['slow', 'normal', 'fast']).optional() }).optional(),
+  // The other map games (page 44, modes.ts): how this scene is played (a pin when absent) and its rules.
+  play: z.enum(GEO_PLAYS).optional(),
+  rules: GeoRulesSchema.optional(),
+  // Which way?: city A for every place (a place may have its own `start`).
+  start: GeoFromSchema.optional(),
+  // Where & how many: after the pin, a number about the place (page 44, board 31).
+  count: GeoCountSchema.optional(),
+  // Set for each run (never authored, never sent): the run's country (flag, shape, neighbours) and the real number.
+  secret: z.strictObject({ code: z.string().regex(/^[A-Z0-9]{3}$/).optional(), number: z.number().finite().optional(), numberSource: z.string().max(120).optional(), question: z.string().max(160).optional(), playMs: z.number().int().min(0).optional() }).optional(),
 });
 export type GeoSettings = z.infer<typeof GeoSettingsSchema>;
 
@@ -124,8 +144,28 @@ export const GeoRoundSchema = z.strictObject({
   country: z.string().regex(/^[A-Z0-9]{3}$/).optional(),
   // A locked place stays when the others are drawn again.
   kept: z.boolean().optional(),
+  // Street view (page 45): the Mapillary picture near the place, a 360° panorama or not, with its credit; `picture` is
+  // then a still of it in the library (the photo a phone falls back on, page 48 board 11, and the reveal's small picture).
+  street: z.strictObject({ id: z.string().regex(/^\d{1,24}$/), pano: z.boolean(), credit: z.lazy(() => GeoCreditSchema) }).optional(),
+  // A photo found for Surprise me (page 43, board 05): where it is from, and its credit, shown while it shows.
+  credit: z.lazy(() => GeoCreditSchema).optional(),
+  // Which way?: this place's own city A (the scene's `start` otherwise).
+  start: GeoFromSchema.optional(),
+  // Where & how many: the place's own number (the author's question, or a value from the data filled in by the editor).
+  number: GeoNumberSchema.optional(),
 });
 export type GeoRound = z.infer<typeof GeoRoundSchema>;
+/** A found photo's credit (its licence asks for it): Mapillary or Wikimedia Commons, the photographer, the licence. */
+export const GeoCreditSchema = z.strictObject({ source: z.enum(['mapillary', 'commons']), by: z.string().trim().max(80), licence: z.string().trim().max(40) });
+export type GeoCredit = z.infer<typeof GeoCreditSchema>;
+/** “Mapillary · CC BY-SA · @lisboa_walks” (the boards' credit line). */
+export const geoCreditLine = (credit: GeoCredit) => [credit.source === 'mapillary' ? 'Mapillary' : 'Wikimedia Commons', credit.licence, credit.by].filter(Boolean).join(' · ');
+/** Spare places with their street or photo, kept for the host's Swap (the schema above allows this many). */
+export const GEO_MAX_SPARES = 10;
+/** Street view: a phone whose street has not loaded in this time gets the still photo instead (page 48, board 11). */
+export const GEO_STREET_TIMEOUT_MS = 5000;
+/** Street view and found photos only search this close to a place (page 43: within 50 m). */
+export const GEO_STREET_RADIUS_M = 50;
 /**
  * A place in the host's Places list (page 48, board 13; only the host gets it): its name and spot, and whether Swap
  * (another place from the scene's pack) and Remove (a place to come is left out tonight) may be used on it.
@@ -234,6 +274,35 @@ export function outlineContains(outline: GeoOutline, point: GeoPoint): boolean {
   return polygonsOf(outline).some(([edge, ...holes]) => ringHolds(edge!, point) && !holes.some(hole => ringHolds(hole, point)));
 }
 
+/**
+ * How much of the real area was painted, and how much was painted outside it, both as a share of the real area. The
+ * map is sampled on a grid (about 110 cells across the area and the painting together), each cell weighted by its
+ * size on the globe; a brush dot covers the cells within its radius.
+ */
+export function paintShares(outline: GeoOutline, dots: readonly [number, number, number][]): { share: number; outside: number } {
+  const rings = outline.type === 'Polygon' ? [outline.coordinates[0]!] : outline.coordinates.map(polygon => polygon[0]!);
+  let west = 180, east = -180, south = 90, north = -90;
+  for (const ring of rings) for (const [lon, lat] of ring) { west = Math.min(west, lon); east = Math.max(east, lon); south = Math.min(south, lat); north = Math.max(north, lat); }
+  for (const [lat, lon, km] of dots) {
+    const dLat = km / 110.57; const dLon = km / (111.32 * Math.max(0.05, Math.cos(lat * Math.PI / 180)));
+    west = Math.min(west, lon - dLon); east = Math.max(east, lon + dLon); south = Math.max(-90, Math.min(south, lat - dLat)); north = Math.min(90, Math.max(north, lat + dLat));
+  }
+  const width = Math.max(1e-6, east - west); const height = Math.max(1e-6, north - south);
+  const cell = Math.max(width, height) / 110; const columns = Math.max(1, Math.ceil(width / cell)); const lines = Math.max(1, Math.ceil(height / cell));
+  let area = 0, covered = 0, outside = 0;
+  for (let row = 0; row < lines; row++) {
+    const lat = south + (row + 0.5) * cell; const weight = Math.cos(lat * Math.PI / 180); const kmPerLon = 111.32 * weight;
+    // The dots near this line, once per line (a dot further than its radius north or south cannot reach it).
+    const near = dots.filter(([dotLat, , km]) => Math.abs(dotLat - lat) * 110.57 <= km);
+    for (let column = 0; column < columns; column++) {
+      const lon = west + (column + 0.5) * cell;
+      const inside = outlineContains(outline, { lat, lon });
+      const painted = near.some(([dotLat, dotLon, km]) => { const dx = (lon - dotLon) * kmPerLon; const dy = (lat - dotLat) * 110.57; return dx * dx + dy * dy <= km * km; });
+      if (inside) { area += weight; if (painted) covered += weight; } else if (painted) outside += weight;
+    }
+  }
+  return area > 0 ? { share: covered / area, outside: outside / area } : { share: 0, outside: dots.length ? 1 : 0 };
+}
 /** The nearest point on an outline's edges (holes included) and its distance in km. */
 export function nearestEdge(outline: GeoOutline, point: GeoPoint): { at: GeoPoint; km: number } {
   let best = { at: point, km: Infinity };
@@ -312,10 +381,11 @@ export function geoCircle(center: GeoPoint, km: number, steps = 96): [number, nu
  * not a ruler (page 42), cut at `progress` (0–1) while it grows. [lon, lat] positions with continuous longitudes
  * (no jump at the date line), ready for a map line.
  */
-export function flightPath(from: GeoPoint, to: GeoPoint, progress = 1, steps = 64): [number, number][] {
+export function flightPath(from: GeoPoint, to: GeoPoint, progress = 1, steps = 64, bowed = true): [number, number][] {
   const a = vector(from); const b = vector(to); const total = angle(a, b);
   if (total < 1e-9 || progress <= 0) return [[from.lon, from.lat]];
-  const normal = unit(cross(a, b)); const bow = Math.min(0.12, total * 0.16);
+  // `bowed` false: straight along the great circle (Which way?'s arrows, page 44).
+  const normal = unit(cross(a, b)); const bow = bowed ? Math.min(0.12, total * 0.16) : 0;
   const count = Math.max(1, Math.round(steps * Math.min(1, progress)));
   const points: [number, number][] = [];
   for (let index = 0; index <= count; index++) {
@@ -343,3 +413,15 @@ export const GeoPlaceSchema = GeoPlaceHitSchema.extend({ outline: GeoOutlineSche
 export type GeoPlace = z.infer<typeof GeoPlaceSchema>;
 /** The search box's question: at least two letters. */
 export const GeoPlaceQuerySchema = z.strictObject({ q: z.string().trim().min(2).max(80) });
+
+/** Admin › Street view: the owner's Mapillary token (a client token, "MLY|…"), shown again only by its end. */
+export const MapillaryKeyAddSchema = z.object({ token: z.string().trim().min(10).max(300).regex(/^[A-Za-z0-9|_-]+$/) }).strict();
+export const MapillaryKeyListedSchema = z.union([z.object({ set: z.literal(false) }).strict(), z.object({ set: z.literal(true), ending: z.string().max(4), addedAt: z.iso.datetime() }).strict()]);
+export type MapillaryKeyListed = z.infer<typeof MapillaryKeyListedSchema>;
+/** The editor asks for a street (street view) or a photo (Surprise me, from the sources switched on) near each place. */
+export const GeoFindSchema = z.object({ kind: z.enum(['street', 'surprise']), places: z.array(z.object({ at: GeoPointSchema }).strict()).min(1).max(MAX_GEO_PLACES + 10),
+  mapillary: z.boolean().optional(), commons: z.boolean().optional() }).strict();
+const GeoFoundSchema = z.object({ picture: z.object({ id: z.uuid() }).strict(), credit: GeoCreditSchema,
+  street: z.object({ id: z.string().regex(/^\d{1,24}$/), pano: z.boolean() }).strict().optional() }).strict();
+export const GeoFindReplySchema = z.object({ mapillary: z.boolean(), found: z.array(GeoFoundSchema.nullable()) }).strict();
+export type GeoFound = z.infer<typeof GeoFoundSchema>;

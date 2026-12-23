@@ -33,6 +33,8 @@ export function arcadeDefinition(game: ArcadeGame, teams: ArcadeTeams | null, ch
   const info = MINIGAMES[game];
   return parseDefinition({
     formatVersion: 2, title: `Arcade: ${info.name}`, startNodeKey: 'play', presentation: { texts: LEADER_TEXTS },
+    // A map round has no host to show the answer (page 49): it shows as soon as everyone locked in or time is up.
+    ...(game === 'where-in-the-world' ? { autoRevealSeconds: 0 } : {}),
     nodes: [{ key: 'play', stages: [{
       // Draw the Graph: a chart of the graph library (its own question); the stock sample has none of its own.
       key: 'play', kind: 'minigame', prompt: chart?.graph ? chart.question : info.name, game, durationMs: (chosen?.seconds ?? info.defaultSeconds) * 1000, ...(explain ? { explain: {} } : { ready: false }), // the arcade keeps the leader's start (until 8.3)

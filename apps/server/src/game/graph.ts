@@ -1,6 +1,6 @@
 import { drawnStage, type GameDefinition, type StageDefinition } from './definition.js';
 import { GameError } from './errors.js';
-import { placeStage, readGeoPlace } from '../minigames/where-in-the-world/places.js';
+import { placeStage, readGeoLive, readGeoPlace, singleStage } from '../minigames/where-in-the-world/places.js';
 
 // The game's flow as a graph. Format 1 is a single line of nodes. Format 2 adds
 // route choices: a node whose only stage is a `route` stage, with one outgoing
@@ -36,7 +36,8 @@ export function locateRunStage(definition: GameDefinition, run: { nodeKey: strin
   if (!located || located.stage.kind !== 'minigame') return located;
   // Where in the world? with several places: the run plays one of them (where-in-the-world/places.ts).
   const place = located.stage.game === 'where-in-the-world' ? readGeoPlace(run.presentation) : null;
-  if (place) return { ...located, stage: placeStage(located.stage, place) };
+  if (place) return { ...located, stage: placeStage(located.stage, place, readGeoLive(run.presentation)) };
+  if (located.stage.game === 'where-in-the-world') return { ...located, stage: singleStage(located.stage, readGeoLive(run.presentation)) };
   if (!located.stage.draw) return located;
   const drawn = (run.presentation as { minigameDraw?: { index?: unknown } } | null)?.minigameDraw?.index;
   return typeof drawn === 'number' ? { ...located, stage: drawnStage(located.stage, drawn) } : located;

@@ -20,6 +20,8 @@ None open. The owner answered all 19 on 11 December 2026 and the duel tie on 21 
 - *Phase 5:* (13) a room language for everyone (host's Room settings), the shared screen included.
 - *Postponed (owner, 12 Dec):* translating with an AI provider, and a grandma/grandpa mode (the Simple editor exists; whether authors switch it on themselves or a lighter full editor comes later).
 
+- *Open, 23 Dec (5.15):* the arcade's map rounds show the place's name as the clue. Photos (Mapillary, Commons) and street view would need the server to look places up when an arcade round starts, while the owner decided (5.12) that lookups happen only in the editor. Options: (a) keep the name only; (b) let arcade rounds look up a photo when each place is drawn, with the name when none is found; (c) keep a ready set of looked-up places for the arcade, refreshed by a script.
+
 ## 2. Not built yet
 
 - *Gallery of a finished game (built 20 Dec, owner's choices: everyone gets everything, a gallery page, also from My games, names shown):* no board. The page (`/?gallery=`), *Played games* in My games, the host's *Open gallery* row under the screen and the phones' *Photos, drawings & more* on the end screen follow DESIGN.md (app tokens on the page and in the host's controls; the phone button in the game's look, as *Auto-play* beside it). Open:
@@ -108,9 +110,30 @@ None open. The owner answered all 19 on 11 December 2026 and the duel tie on 21 
 **Map rounds, several places (5.9, built 22 Dec)**
 - Not seen on a real phone, TV or the Pi; photo upload not tried with photos straight from an iPhone: only JPEG and PNG are accepted (HEIC, WebP and GIF are refused because their location cannot be removed yet), and whether Safari turns HEIC into JPEG with its location kept is unchecked.
 - The pack files are built from GeoNames and Wikidata once (`npm run geo:packs`); there is no reminder to rebuild them.
-- *Surprise me* comes with 5.12; Street view, Players can walk and *Then guess a number* with 5.12–5.13.
 - 5.12 decisions (owner, 22 Dec): the Mapillary token goes in Admin (Keys, in the database; street view and Mapillary photos stay off without it); phones look around with MapillaryJS, loaded only for street view rounds; Google Street View comes later, not in 5.12.
-- The game card has no *Maps* group yet.
+- 5.12 live draws (owner, 23 Dec): street view and Surprise me look places up only in the editor (by hand or *Draw now*); *Live in the room* is not offered with these clues yet, and the host's Swap takes spare places found in the editor.
+- 5.13–5.15 decisions (owner, 23 Dec): build all seven map games (flag, shape, which way, neighbours, hot & cold, paint it, where & how many), in that order. Where & how many uses Wikidata facts, OpenStreetMap counts (both fetched when the packs are built) and the live feeds (Open-Meteo, local time, GBFS bike share, fetched when the round starts and frozen), plus the author's own question. Flags: a script downloads the public-domain SVGs from Wikimedia Commons once, committed. Paint it: Natural Earth regions (deserts, ranges, seas) and countries or groups of countries. Territory: battle questions in en, nl, de and ro; maps for every continent and the world, each with its regions. Today's five: not now. Build 5.12 to 5.15 straight through overnight, no commits.
+
+**Map games in the arcade (5.15, built 23 Dec, partly)**
+- Built: the eight map games in Choose a game and Play alone, their settings, rounds that move on by themselves (the answer as soon as everyone is in, the next place 8 s later, the leader's Next and Another place), the answer on every phone, the result page with every place, the laptop layout. Not built: **Territory as one game** and the **country duel** (page 49, boards 16–24). Territory as one game needs teams that stay the same over its turns and a Territory step that moves on without a host (its pick, battle and result now wait for the host's Next); the country duel is a new head-to-head game with the battle questions. Proposal: build both as their own step.
+- Not played in a real lobby or tested against the database: the rules are tested by `apps/server/test/arcade/results.test.ts` (settings, results), not the one-second mover (`rounds.moveOn`) or the result page's places. Not seen on a real phone, laptop or the Pi.
+- Map rounds give no best results for the leaderboards: drawn places differ per round. The brief says “best results count only when played alone with the standard settings”; that needs the same places for everyone (like Today's five).
+- The countdown to the next place uses the server's time when the answer arrived; a phone that reloads during the answer counts from then.
+
+**Territory (5.14, built 23 Dec)**
+- Not played through in a real room: the rules are tested by their own tests (contracts and server, pure rules), not by a database-backed room test, and not seen on a real phone, TV or the Pi, nor compared with boards 44, 46/11–13 and 48/15–20 by `npm run design:compare`.
+- The battle questions come from our own country data and the place packs (`npm run geo:battles`): a country without a capital in the packs (Israel, Vatican City) gets no capital questions, and countries with several capitals (China, Spain, France, Italy, Norway) leave the capital choice out. The numbers are as good as the packs' Wikidata and GeoNames facts.
+- Territory cannot be undone: its commands (a pick, *{team} wins*, *Skip*, *Another question*) and a Next inside its step offer no *Undo* (the country and the points stay).
+- The battle questions' texts are in en, nl, de and ro; a game in another language shows English.
+
+**The other map games (5.13, built 23 Dec)**
+- Not seen on a real phone, TV or the Pi, and not compared with boards 44/01–13, 31, 32 and 46/01, 10, 14 by `npm run design:compare` (no browser run tonight). Paint it's two-finger move and zoom is our own (MapLibre's own gestures are off while painting); on a real phone it may feel stiffer than the map elsewhere.
+- Not tried against the real Open-Meteo and bike-share feeds during a round (tested with their documented replies). The OpenStreetMap counts (`npm run geo:counts`) ask the public Overpass service slowly, one city at a time: tonight's run had counted only part of the World cities pack; a city without counts gets no OSM number (only the map counts). Rerun it to fill the rest; it keeps what it has.
+- Neighbours: the right answers are the country's neighbours on our map, which are public (the phone colours right taps green as they come), so a player could look them up; the country itself is the question anyway.
+- Flags: four countries have no flag we may use (Saint Barthélemy, Western Sahara, Oman, North Korea); Whose flag? never draws them. The flags folder is 3.4 MB in the repo.
+- The Paint it reveal flips through the paintings by itself (4 s each, the same on every screen) instead of the host flipping (board 13).
+- Which way? *From* is a place search plus the round's places as *To*; *Draw both by chance* (`pair`) is in the rules schema but not offered yet.
+- Hot & cold: the server checks every tap's word; the taps sent with the answer are scored again by the server, but a phone could send taps it never asked about (it would only cost it taps).
 
 **What players see (5.10, built 22 Dec)**
 - *Taps cost points* counts the taps the phone sends with its pin: the fog is drawn on the phone, so the server cannot see taps that are not sent. In a team round the taps cost nothing yet (the team's points come from its combined result).
@@ -118,10 +141,17 @@ None open. The owner answered all 19 on 11 December 2026 and the duel tie on 21 
 
 **When it goes differently (5.11, built 22 Dec)**
 - Players' photos from the lobby (built 22 Dec, the owner's choice: in the lobby): the photo's owner sits their own place out (my choice: they know where it is). Only the owner can drop a pin for a photo without a location; board 43/07 shows the host doing it in the editor, the host does not get a list of the phones' photos in the room. A photo the room played is not in the gallery yet. The phone's *Your photos* card has no board.
-- Street view failing over to a photo (48/11, 14) comes with Street view (5.13); battles and Territory (48/15–20) with 5.14–5.15.
 - A pin sent late counts by the moment the phone says Lock in was pressed (before time was up, within ten minutes, before the reveal); a phone could claim an earlier moment, which gains it only extra time while the host waits.
 - Skip and Swap of the place being played cannot be undone; teammates' pins move when they settle (about half a second), the pointing ring is passed on live.
 - Not seen on a real phone, TV or the Pi; joining halfway, team pins, a big group's phone result and no connection checked by tests only.
+
+**Street view and Surprise me (5.12, built 23 Dec)**
+- Not tried against the real Mapillary and Wikimedia services (no token here): the lookups are tested with their documented replies, MapillaryJS was built but never seen running a street. Check with a real token: a street loads on a phone, walking, the shared screen following the host, and the 5-second fallback.
+- *Live in the room* is not offered with street view or Surprise me (owner, 23 Dec: lookups only in the editor); Swap takes from three spares found in the editor, so a fourth swap has none.
+- Following the host (Only the host) is sent as the picture and where in it the host looks, ten times a second at most; not measured on a slow TV.
+- Board 45/02's own ▲ ▼ buttons are MapillaryJS's arrows on the street; the Google key stays *Later*.
+- MapillaryJS 4.1.2 is the last stable release (Nov 2023) and brings an old three.js; `npm audit` shows nothing for either.
+- No credits page yet (see Everywhere); Mapillary and Wikimedia Commons are credited on each picture.
 
 **Minigame tryout (8.5, built 22 Dec)**
 - 8-ball's shared screen does not fit a 16:9 frame (1440 × 810): its bottom row (Side A, Side B) is cut off. Seen in the tryout; the editor's game preview uses the same size.

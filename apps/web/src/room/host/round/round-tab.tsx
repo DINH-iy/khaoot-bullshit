@@ -8,6 +8,7 @@ import { ChecksTool } from './checks-tool.js';
 import { DuelTool } from './duel-tool.js';
 import { GeoHostNext } from '../../../minigames/where-in-the-world/host-next.js';
 import { GeoHostPlaces } from '../../../minigames/where-in-the-world/host-places.js';
+import { TerritoryHost } from '../../../territory/territory-host.js';
 import './round-tools.css';
 
 type Send = (type: string, extra?: Record<string, unknown>) => void;
@@ -17,7 +18,7 @@ type Send = (type: string, extra?: Record<string, unknown>) => void;
  * sheet under the screen). Before page 40 these panels sat under the screen and pushed the controls down. A round's
  * tool works while the room runs; paused, it waits.
  */
-export function RoundTab({ state, tool, disabled, send }: { state: RoomSnapshot; tool: RoundTool | null; disabled: boolean; send: Send }) {
+export function RoundTab({ state, tool, disabled, send, streetFails = [] }: { state: RoomSnapshot; tool: RoundTool | null; disabled: boolean; send: Send; streetFails?: string[] }) {
   const t = useTexts('round-tools'); const stage = state.view.stage;
   if (!tool || !stage) return <p className="hr-empty">{t('nothing')}</p>;
   const props = { state, stage, disabled: disabled || state.view.status !== 'RUNNING', send };
@@ -29,6 +30,7 @@ export function RoundTab({ state, tool, disabled, send }: { state: RoomSnapshot;
     {tool.kind === 'checks' && <ChecksTool {...props} />}
     {tool.kind === 'duel' && <DuelTool {...props} />}
     {tool.kind === 'place' && <GeoHostNext stage={stage} disabled={props.disabled} send={(type, body) => send(type, body)} />}
-    {tool.kind === 'places' && stage.minigame?.geoPlaces && <GeoHostPlaces stage={stage} places={stage.minigame.geoPlaces} disabled={props.disabled} send={(type, body) => send(type, body)} />}
+    {tool.kind === 'territory' && stage.territory && <TerritoryHost stage={stage} view={stage.territory} disabled={props.disabled} send={send} />}
+    {tool.kind === 'places' && stage.minigame?.geoPlaces && <GeoHostPlaces stage={stage} places={stage.minigame.geoPlaces} disabled={props.disabled} streetFails={streetFails} players={stage.eligibleCount || state.players.length} send={(type, body) => send(type, body)} />}
   </div>;
 }

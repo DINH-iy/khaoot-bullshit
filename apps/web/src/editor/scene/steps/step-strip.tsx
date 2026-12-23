@@ -14,10 +14,10 @@ export function stepName(t: T, step: StepKey): string {
   // The author's own slides after the first are numbered: Your own slide 2, 3…
   if (step.name === 'custom' && step.slide) return `${t('custom')} ${step.slide + 1}`;
   return t(step.name === 'title' ? 'title' : step.name === 'explain' ? 'explain' : step.name === 'scores' ? (step.side === 'before' ? 'scoresFirst' : 'scores')
-    : step.name === 'right' ? 'right' : step.name === 'points' ? 'points' : step.name === 'custom' ? 'custom' : 'leader');
+    : step.name === 'right' ? 'right' : step.name === 'points' ? 'points' : step.name === 'custom' ? 'custom' : step.name === 'territory' ? 'territory' : 'leader');
 }
 const menuLine = (t: T, step: StepKey) => t(step.name === 'title' ? 'menuTitle' : step.name === 'explain' ? 'menuExplain' : step.name === 'scores' ? (step.side === 'before' ? 'menuFirst' : 'menuScores')
-  : step.name === 'right' ? 'menuRight' : step.name === 'points' ? 'menuPoints' : step.name === 'custom' ? 'menuCustom' : 'menuLeader');
+  : step.name === 'right' ? 'menuRight' : step.name === 'points' ? 'menuPoints' : step.name === 'custom' ? 'menuCustom' : step.name === 'territory' ? 'menuTerritory' : 'menuLeader');
 
 /** How wide the bar's full row is (px), for its container query: thumbnails, then stacks, then chips (board SceneBarOverflow). */
 const bucket = (width: number) => Math.min(1500, Math.max(550, Math.round(width / 50) * 50));
@@ -40,7 +40,8 @@ function barWidths(before: number, after: number) {
 /** A part of the scene in the bar's scene box: Question › Reveal, or Pick teams' Make teams › Set up › Final teams. */
 /** `skipped`: greyed, as the room skips it (Set up with nothing to set up); it can still be chosen to see its settings. */
 export type ScenePhase = { key: string; label: string; icon: IconName; on: boolean; pick: () => void; disabled?: boolean; skipped?: boolean; title?: string };
-export function StepStrip({ stage, sceneName, sceneLine, sceneIcon, selected, select, add, remove, preview, thumb, phone, readOnly, reveal, revealing, setRevealing, phases, places }: {
+export function StepStrip({ stage, sceneName, sceneLine, sceneIcon, selected, select, add, remove, preview, thumb, phone, readOnly, reveal, revealing, setRevealing, phases, places, territory = false }: {
+  /** Territory is on in Game settings › Teams: its step is offered (page 46, board 12). */ territory?: boolean;
   stage: Stage; sceneName: string; sceneLine: string; sceneIcon: IconName; selected: StepKey | undefined; select: (step: StepKey | undefined) => void;
   add: (step: StepKey) => void; remove: (step: StepKey) => void; preview: (step: StepKey | undefined) => void; thumb: (step: StepKey) => ReactNode; phone: boolean; readOnly: boolean;
   /** The scene can show its reveal on the canvas (a round with answers to pick). */ reveal?: boolean;
@@ -59,7 +60,7 @@ export function StepStrip({ stage, sceneName, sceneLine, sceneIcon, selected, se
   useEffect(() => () => clearTimeout(hoverTimer.current), []);
   const close = () => { setMenu(undefined); hover(undefined, true); };
   const openMenu = (side: 'before' | 'after') => { setOpened(undefined); if (menu === side) close(); else setMenu(side); };
-  const items = menu ? stepChoices(stage, menu) : [];
+  const items = menu ? stepChoices(stage, menu).filter(step => step.name !== 'territory' || territory) : [];
   const list = menu && <StepMenu side={menu} phone={phone} t={t} onClose={close} onLeave={() => { if (!phone) hover(undefined); }}>
     {items.map(step => { const added = hasStep(stage, step);
       return <button key={step.name} type="button" role={phone ? undefined : 'menuitem'} className="step-menu-item ui-press" aria-disabled={added || undefined}

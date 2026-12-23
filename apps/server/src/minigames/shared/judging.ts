@@ -1,4 +1,4 @@
-import type { GeoPoint, MinigameSettings, RouletteBets } from '@party/contracts';
+import type { GeoPlayValue, GeoPoint, MinigameSettings, RouletteBets } from '@party/contracts';
 import type { Fairness } from './fairness.js';
 import type { MinigameRun } from './rules.js';
 
@@ -15,6 +15,8 @@ export interface ClaimedResult {
   open?: true | undefined;
   /** Where in the world? with fog of war: the phone's fog taps. */
   taps?: number | undefined;
+  /** The other map games: the phone's answer beside the pin (modes.ts). */
+  geo?: GeoPlayValue | undefined;
 }
 
 export interface JudgedResult {
@@ -30,6 +32,7 @@ export interface JudgedResult {
   pin?: GeoPoint;
   open?: true;
   taps?: number;
+  geo?: GeoPlayValue;
 }
 
 export type ResultJudge = (input: {

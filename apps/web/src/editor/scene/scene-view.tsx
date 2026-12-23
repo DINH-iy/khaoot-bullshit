@@ -291,7 +291,8 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   // The author's own step (owner, 16 Dec 2026): chosen on the shared screen, the canvas edits it as an empty slide of its own.
   // A chosen step on the shared screen is edited on the canvas (owner, 16 Dec 2026: "Texts + own boxes", "On the canvas"):
   // its own boxes and pictures over the step as the room draws it, its heading and line typed in place.
-  const ownStep = !live && !stepHover && chosenStep && canvasDevice === 'sharedScreen' && !phone ? chosenStep : undefined;
+  // Territory's step has its own map and parts: no text boxes or pictures of the author's own on it.
+  const ownStep = !live && !stepHover && chosenStep && chosenStep.name !== 'territory' && canvasDevice === 'sharedScreen' && !phone ? chosenStep : undefined;
   // A map scene with several places (page 46, board 02): Place 1 of 8 under the canvas picks the place it shows.
   const [placeChoice, setPlaceChoice] = useState<{ part: string; index: number }>();
   const placeCount = editorPlaces(rawPart);
@@ -703,7 +704,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
         sceneIcon={sceneIcon(currentText.kind, currentText.input)} selected={chosenStep} select={selectStep} add={addStep} remove={removeStep} preview={setStepHover}
         thumb={step => <StepPreview definition={definition} node={current} index={index} step={step} device="sharedScreen" thumb />} phone={phone} readOnly={readOnly}
         reveal={canReveal} revealing={revealing} setRevealing={on => setRevealChoice(on ? scenePart : undefined)} phases={teamPhases}
-        places={placeCount > 1 ? { index: placeIndex, count: placeCount, pick: next => setPlaceChoice({ part: scenePart, index: next }) } : undefined} />}
+        places={placeCount > 1 ? { index: placeIndex, count: placeCount, pick: next => setPlaceChoice({ part: scenePart, index: next }) } : undefined} territory={Boolean(definition['territory'])} />}
       {problems.some(issue => issue.stageIndex === null || issue.stageIndex === index) && <p className="canvas-problem"><Icon name="triangle-alert" size={15} />{shownProblem!.message}
         {!readOnly && shownSmall && <button type="button" className="canvas-problem-fit" onClick={() => void fitText(shownSmall as FitTarget)}>
           <Icon name="sparkles" size={14} />{tools('suggestFit')}</button>}</p>}

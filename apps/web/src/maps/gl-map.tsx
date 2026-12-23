@@ -19,7 +19,7 @@ const EMPTY = { type: 'FeatureCollection', features: [] } as const;
 const SLOW_MS = 5000;
 
 export function GlMap(props: RendererProps) {
-  const { view, pins = [], flag = null, area = null, rings = null, paths = [], tags = [], interactive = true, colours } = props;
+  const { view, pins = [], flag = null, area = null, rings = null, paths = [], tags = [], marks = [], interactive = true, colours } = props;
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState<Ready | null>(null);
   const latest = useRef(props); latest.current = props;
@@ -98,7 +98,7 @@ export function GlMap(props: RendererProps) {
   useEffect(() => {
     if (!ready) return;
     for (const [layer, paint] of Object.entries(paintFor(colours))) if (ready.map.getLayer(layer)) for (const [property, value] of Object.entries(paint)) ready.map.setPaintProperty(layer, property as never, value as never);
-    for (const layer of ['rings-fill', 'rings-line', 'area-glow', 'area-fill', 'area-line']) ready.map.setPaintProperty(layer, layer.endsWith('fill') ? 'fill-color' : 'line-color', colours.hit);
+    for (const layer of ['area-glow', 'area-fill', 'area-line']) ready.map.setPaintProperty(layer, layer.endsWith('fill') ? 'fill-color' : 'line-color', colours.hit);
   }, [ready, colourKey]);
   const padKey = JSON.stringify(props.viewPadding ?? null);
   useEffect(() => {
@@ -155,20 +155,26 @@ export function GlMap(props: RendererProps) {
   flagMove.current = props.onFlagMove ?? null;
   useTags(ready, tags);
   useEffect(() => { if (ready) source(ready.map, 'area').setData(area ? { type: 'Feature', properties: {}, geometry: area } : EMPTY); }, [ready, area]);
+  // Countries and areas in a colour (the other map games): one source, each feature with its own colour and fill.
+  const markKey = marks.map(mark => `${mark.id}:${mark.color}:${mark.fill ?? 0.45}:${mark.line ?? 2}`).join('|');
   useEffect(() => {
     if (!ready) return;
-    const circles = rings ? [300, 1000].map(km => splitAtDateLine(geoCircle(rings.center, km))) : [];
-    const properties = { opacity: rings?.opacity ?? 0 };
+    source(ready.map, 'marks').setData({ type: 'FeatureCollection', features: marks.map(mark => ({ type: 'Feature', properties: { color: mark.color, fill: mark.fill ?? 0.45, line: mark.line ?? 2 }, geometry: mark.outline })) } as never);
+  }, [ready, markKey]);
+  useEffect(() => {
+    if (!ready) return;
+    const circles = rings ? (rings.km ?? [300, 1000]).map(km => splitAtDateLine(geoCircle(rings.center, km))) : [];
+    const properties = { opacity: rings?.opacity ?? 0, color: rings?.color ?? colours.hit };
     source(ready.map, 'rings').setData({ type: 'FeatureCollection', features: circles.map(circle => ({ type: 'Feature', properties, geometry: { type: 'MultiPolygon', coordinates: circle.polygons } })) });
     source(ready.map, 'ring-lines').setData({ type: 'FeatureCollection', features: circles.map(circle => ({ type: 'Feature', properties, geometry: { type: 'MultiLineString', coordinates: circle.lines } })) });
-  }, [ready, rings?.center.lat, rings?.center.lon, rings?.opacity]);
-  const pathKey = paths.map(path => `${path.id}:${path.progress.toFixed(3)}:${path.opacity.toFixed(2)}:${path.to.lat},${path.to.lon}`).join('|');
+  }, [ready, rings?.center.lat, rings?.center.lon, rings?.opacity, rings?.km?.join(), rings?.color, colours.hit]);
+  const pathKey = paths.map(path => `${path.id}:${path.progress.toFixed(3)}:${path.opacity.toFixed(2)}:${path.from.lat},${path.from.lon}:${path.to.lat},${path.to.lon}:${path.color}:${path.width ?? 3}:${path.arrow ? 1 : 0}`).join('|');
   useEffect(() => {
     if (!ready) return;
-    const lines = paths.filter(path => path.progress > 0).map(path => ({ path, coordinates: flightPath(path.from, path.to, path.progress) }));
-    source(ready.map, 'paths').setData({ type: 'FeatureCollection', features: lines.map(({ path, coordinates }) => ({ type: 'Feature', properties: { color: path.color, opacity: path.opacity }, geometry: { type: 'LineString', coordinates } })) });
-    // The growing tip of each path, until it lands.
-    source(ready.map, 'path-heads').setData({ type: 'FeatureCollection', features: lines.filter(({ path }) => path.progress < 1).map(({ path, coordinates }) => ({ type: 'Feature', properties: { color: path.color }, geometry: { type: 'Point', coordinates: coordinates.at(-1)! } })) });
+    const lines = paths.filter(path => path.progress > 0).map(path => ({ path, coordinates: flightPath(path.from, path.to, path.progress, 64, !path.arrow) }));
+    source(ready.map, 'paths').setData({ type: 'FeatureCollection', features: lines.map(({ path, coordinates }) => ({ type: 'Feature', properties: { color: path.color, opacity: path.opacity, width: path.width ?? 3 }, geometry: { type: 'LineString', coordinates } })) });
+    // The growing tip of each path until it lands; an arrow keeps its head.
+    source(ready.map, 'path-heads').setData({ type: 'FeatureCollection', features: lines.filter(({ path }) => path.progress < 1 || path.arrow).map(({ path, coordinates }) => ({ type: 'Feature', properties: { color: path.color, size: path.arrow ? 6 : 4.5 }, geometry: { type: 'Point', coordinates: coordinates.at(-1)! } })) });
   }, [ready, pathKey]);
 
   return <div ref={host} className="geo-map-canvas" role="application" aria-label={props.label} />;
@@ -191,16 +197,18 @@ function globeOnScreen(map: MapLibreMap): { x: number; y: number; r: number } {
 }
 
 function addLayers(map: MapLibreMap) {
-  for (const id of ['area', 'rings', 'ring-lines', 'paths', 'path-heads']) map.addSource(id, { type: 'geojson', data: EMPTY });
+  for (const id of ['area', 'rings', 'ring-lines', 'paths', 'path-heads', 'marks']) map.addSource(id, { type: 'geojson', data: EMPTY });
   const gold = '#FFC53D';
-  map.addLayer({ id: 'rings-fill', type: 'fill', source: 'rings', paint: { 'fill-color': gold, 'fill-opacity': ['*', 0.05, ['get', 'opacity']] } });
-  map.addLayer({ id: 'rings-line', type: 'line', source: 'ring-lines', paint: { 'line-color': gold, 'line-width': 1.5, 'line-dasharray': [3, 3], 'line-opacity': ['*', 0.6, ['get', 'opacity']] } });
+  map.addLayer({ id: 'marks-fill', type: 'fill', source: 'marks', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['get', 'fill'] } });
+  map.addLayer({ id: 'marks-line', type: 'line', source: 'marks', layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'line'] } });
+  map.addLayer({ id: 'rings-fill', type: 'fill', source: 'rings', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['*', 0.05, ['get', 'opacity']] } });
+  map.addLayer({ id: 'rings-line', type: 'line', source: 'ring-lines', paint: { 'line-color': ['get', 'color'], 'line-width': 1.5, 'line-dasharray': [3, 3], 'line-opacity': ['*', 0.6, ['get', 'opacity']] } });
   map.addLayer({ id: 'area-glow', type: 'line', source: 'area', paint: { 'line-color': gold, 'line-width': 12, 'line-opacity': 0.22, 'line-blur': 4 } });
   map.addLayer({ id: 'area-fill', type: 'fill', source: 'area', paint: { 'fill-color': gold, 'fill-opacity': 0.24 } });
   map.addLayer({ id: 'area-line', type: 'line', source: 'area', paint: { 'line-color': gold, 'line-width': 2.5 }, layout: { 'line-join': 'round' } });
   map.addLayer({ id: 'paths-glow', type: 'line', source: 'paths', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': 9, 'line-opacity': ['*', 0.22, ['get', 'opacity']] } });
-  map.addLayer({ id: 'paths-line', type: 'line', source: 'paths', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': 3, 'line-opacity': ['get', 'opacity'] } });
-  map.addLayer({ id: 'path-heads', type: 'circle', source: 'path-heads', paint: { 'circle-color': ['get', 'color'], 'circle-radius': 4.5 } });
+  map.addLayer({ id: 'paths-line', type: 'line', source: 'paths', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'width'], 'line-opacity': ['get', 'opacity'] } });
+  map.addLayer({ id: 'path-heads', type: 'circle', source: 'path-heads', paint: { 'circle-color': ['get', 'color'], 'circle-radius': ['get', 'size'] } });
 }
 
 /** The pins as groups on screen, worked out again whenever the map moves (one frame at a time). */

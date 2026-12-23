@@ -1,9 +1,10 @@
-import { ARCADE_ROUND_HISTORY, PlayerLookSchema, defaultLook, MINIGAMES, MINIGAME_KEYS, isArcadeGame, isMinigameKey, type ArcadeGame, type MinigameKey, type SessionView } from '@party/contracts';
+import { ARCADE_ROUND_HISTORY, GEO_FULL_POINTS_MILLI, PlayerLookSchema, defaultLook, MINIGAMES, MINIGAME_KEYS, isArcadeGame, isMinigameKey, type ArcadeGame, type MinigameKey, type SessionView } from '@party/contracts';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import type { Transaction } from '../game/model.js';
 import { rankValue } from '../minigames/shared/rules.js';
 import { lookOf, present } from './lobbies.js';
 import { payArcadeWins } from '../side-games/earnings.js';
+import { readGeoPlace } from '../minigames/where-in-the-world/places.js';
 
 // What a round leaves behind: one row per member who played it, from the
 // round's revealed results (the host's view of the room). The lobby's running
@@ -32,6 +33,8 @@ export function roundResults(view: SessionView, game: ArcadeGame, seats: Seat[])
   }
   if (answer?.kind !== 'minigame') return [];
   const teams = stage.teams && !stage.teams.forming ? stage.teams.teams : null;
+  // A map round of several places (page 49): what counts is everything the round gave, the room's own totals.
+  if (game === 'where-in-the-world' && stage.minigame?.geoPlace) return placesResults(view, seats, teams);
   const ranked = MINIGAMES[game].better !== 'none';
   return seats.map(seat => {
     const points = awarded(seat.playerId);
@@ -42,6 +45,46 @@ export function roundResults(view: SessionView, game: ArcadeGame, seats: Seat[])
     // Brick Rally clear times are only comparable within the same map.
     const bestKey = game !== 'brick-rally' && !teams && ranked && value !== null ? rankValue(game, MINIGAMES[game].defaults, { value }) : null;
     return { memberId: seat.memberId, personId: seat.personId, place, pointsMilli: points < 0n ? 0n : points, value, bestKey };
+  });
+}
+
+/**
+ * A map round's results: each seat's points over all its places, ranked by them (in teams, by the team's total). No
+ * value for the leaderboards: a round of drawn places is not the same for everyone who plays it.
+ */
+function placesResults(view: SessionView, seats: Seat[], teams: { teamId: string | null; memberIds: string[] }[] | null): ResultRow[] {
+  const total = (playerId: string) => BigInt(view.standings.find(row => row.playerId === playerId)?.amountMilli ?? '0');
+  const rankOf = (amounts: bigint[], amount: bigint) => 1 + amounts.filter(other => other > amount).length;
+  const teamTotal = (teamId: string | null) => BigInt(view.teamStandings.find(row => row.teamId === teamId)?.amountMilli ?? '0');
+  const players = seats.map(seat => total(seat.playerId)); const teamAmounts = (teams ?? []).map(team => teamTotal(team.teamId));
+  return seats.map(seat => {
+    const points = total(seat.playerId); const team = teams?.find(entry => entry.memberIds.includes(seat.playerId));
+    const place = teams ? (team ? rankOf(teamAmounts, teamTotal(team.teamId)) : null) : rankOf(players, points);
+    return { memberId: seat.memberId, personId: seat.personId, place, pointsMilli: points < 0n ? 0n : points, value: null, bestKey: null };
+  });
+}
+
+/**
+ * A map round's places for its result page (page 49, board 11), revealed ones only, in the order they were played: the
+ * place's name, every seat's points for it and, for a pin, how far off it was. A swapped place (its points dropped) is left out.
+ */
+async function roundPlaces(client: PrismaClient, sessionId: string) {
+  const runs = await client.stageRun.findMany({ where: { sessionId, revealedAt: { not: null } }, orderBy: { number: 'asc' }, select: { id: true, presentation: true } });
+  const shown = runs.flatMap(run => { const place = readGeoPlace(run.presentation); const name = place?.drawn?.answer.name;
+    return place && name && !place.skipped ? [{ id: run.id, name }] : []; }).slice(0, 20);
+  if (!shown.length) return [];
+  const ids = shown.map(run => run.id);
+  const [awards, answers] = await Promise.all([
+    client.scoreEntry.groupBy({ by: ['stageRunId', 'recipientPlayerId'], where: { sessionId, stageRunId: { in: ids }, recipientPlayerId: { not: null } }, _sum: { amountMilli: true } }),
+    client.submission.findMany({ where: { sessionId, stageRunId: { in: ids }, playerId: { not: null } }, select: { stageRunId: true, playerId: true, value: true } }),
+  ]);
+  return shown.map(run => {
+    const players = new Set([...awards.filter(row => row.stageRunId === run.id).map(row => row.recipientPlayerId!), ...answers.filter(row => row.stageRunId === run.id).map(row => row.playerId!)]);
+    return { name: run.name, rows: [...players].map(playerId => {
+      const points = awards.find(row => row.stageRunId === run.id && row.recipientPlayerId === playerId)?._sum.amountMilli ?? 0n;
+      const value = answers.find(row => row.stageRunId === run.id && row.playerId === playerId)?.value as { value?: unknown; pin?: unknown } | undefined;
+      return { playerId, pointsMilli: (points < 0n ? 0n : points).toString(), value: value?.pin && Number.isInteger(value.value) && (value.value as number) >= 0 ? value.value as number : null };
+    }) };
   });
 }
 
@@ -111,7 +154,7 @@ export async function leaderboard(client: PrismaClient, viewer: string | null = 
  * the round's number and each seat's lobby total from the rounds before this one.
  */
 export async function roundSummary(client: PrismaClient, sessionId: string, now = new Date()) {
-  const round = await client.arcadeRound.findUnique({ where: { sessionId }, select: { id: true, number: true, lobbyId: true,
+  const round = await client.arcadeRound.findUnique({ where: { sessionId }, select: { id: true, number: true, lobbyId: true, game: true,
     lobby: { select: { title: true, locked: true, passwordHash: true, leaderId: true } }, seats: { select: { playerId: true, memberId: true } } } });
   if (!round) return null;
   const [sums, members] = await Promise.all([
@@ -124,5 +167,12 @@ export async function roundSummary(client: PrismaClient, sessionId: string, now 
     leaderName: members.find(member => member.id === round.lobby.leaderId)?.displayName ?? null,
     members: members.filter(member => present(member, now) || round.seats.some(seat => seat.memberId === member.id)).map(member => ({ displayName: member.displayName, look: lookOf(member) })),
     totals: round.seats.map(seat => ({ playerId: seat.playerId, totalMilli: (before.get(seat.memberId) ?? 0n).toString() })),
+    ...(round.game === 'where-in-the-world' ? await placesSummary(client, sessionId) : {}),
   };
+}
+
+/** The places of a map round and the most its places could score (1,000 points each, the map's standard). */
+async function placesSummary(client: PrismaClient, sessionId: string) {
+  const places = await roundPlaces(client, sessionId);
+  return { places, maxMilli: places.length ? String(BigInt(places.length) * BigInt(GEO_FULL_POINTS_MILLI)) : null };
 }

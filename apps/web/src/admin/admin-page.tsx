@@ -6,6 +6,7 @@ import { PacksPage } from './packs/packs-page.js';
 import { JoinPage } from './join/join-page.js';
 import { CoversPage } from './covers/covers-page.js';
 import { KlipyKeysPanel } from './klipy-keys-panel.js';
+import { MapillaryKeyPanel } from './mapillary-key-panel.js';
 import { RolesPanel } from './people/roles.js';
 import { RoomsPage } from './system/rooms-page.js';
 import { HealthPage } from './system/health-page.js';
@@ -19,7 +20,7 @@ import { replaceWithHome } from '../navigation.js';
 import './admin.css';
 
 const PANELS: Record<AdminSection, ComponentType> = {
-  people: PeoplePanel, roles: RolesPanel, feedback: FeedbackPage, packs: PacksPage, minigames: CoversPage, look: JoinPage, gifs: KlipyKeysPanel,
+  people: PeoplePanel, roles: RolesPanel, feedback: FeedbackPage, packs: PacksPage, minigames: CoversPage, look: JoinPage, gifs: KlipyKeysPanel, maps: MapillaryKeyPanel,
   rooms: RoomsPage, health: HealthPage, logs: LogsPage, storage: StoragePage, actions: ActionsPage,
 };
 

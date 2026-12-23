@@ -173,3 +173,7 @@
 .room .ar-leader .popover-panel .ar-stop { color: #f87171; }
 .ar-leader .ar-screen { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0 10px 8px 44px; }
 .ar-leader .arcade-round-confirm { padding: 12px 10px 6px; }
+
+/* The green New label beside the Maps heading (page 49, boards 01 and 15). */
+.room .al-new, .al-new { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, #3ccf7a 20%, transparent); color: #5fe39a;
+  font-size: .625rem; font-weight: 700; letter-spacing: 0; text-transform: none; vertical-align: 1px; }

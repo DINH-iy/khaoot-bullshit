@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { countryName, geoAnswerName, geoRounds, GeoPlaceHitSchema, GeoPlaceSchema, MAX_GEO_PLACES, PACK_AREAS, PACK_LEVELS, PACK_SOURCES, PLACE_PACKS, PlaceSummarySchema, GeoRoundSchema, COUNTRIES, GEO_PHOTOS_PER_PLAYER,
+import { countryName, geoAnswerName, geoRounds, GeoPlaceHitSchema, GeoPlaceSchema, MAX_GEO_PLACES, PACK_AREAS, PACK_LEVELS, PACK_SOURCES, PLACE_PACKS, PlaceSummarySchema, GeoRoundSchema, COUNTRIES, GEO_PHOTOS_PER_PLAYER, GeoFindReplySchema, packSourceCredit, type GeoFound,
   type GeoPlayersPhotos, type GeoAnswer, type GeoPlaceHit, type GeoPoint, type GeoRound, type MinigameSettings, type PackArea, type PackDraw, type PackLevel, type PlacePackKey } from '@party/contracts';
 import { z } from 'zod';
 import { useTexts } from '../../i18n/texts.js';
@@ -13,9 +13,9 @@ import { PlacesWorld, toWorld, useDragPin } from './places-world.js';
 import './editor-places.css';
 
 type Settings = MinigameSettings<'where-in-the-world'>;
-type Tab = 'pack' | 'hand' | 'photos';
+type Tab = 'pack' | 'surprise' | 'hand' | 'photos';
 /** A row of the list: the round to save, and what the editor knows about it (a photo's own place, a pack place's level). */
-interface Row { key: string; round: GeoRound; level?: 1 | 2 | 3; photo?: { at: GeoPoint | null; town: { at: GeoPoint; name: string } | null; file: string } }
+interface Row { key: string; round: GeoRound; level?: 1 | 2 | 3; lookup?: 'pending' | 'found' | 'none'; photo?: { at: GeoPoint | null; town: { at: GeoPoint; name: string } | null; file: string } }
 const DrawReplySchema = z.object({ available: z.number(), places: z.array(z.object({ round: GeoRoundSchema, summary: PlaceSummarySchema })) });
 const PhotoReplySchema = z.object({ media: z.object({ id: z.string().uuid() }), at: z.object({ lat: z.number(), lon: z.number() }).nullable(), country: z.string().nullable(),
   town: PlaceSummarySchema.nullable() });
@@ -55,15 +55,23 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { const element = dialog.current; element?.showModal(); return () => element?.close(); }, []);
   const start = settings.draw?.live ? [] : geoRounds(settings);
-  const [tab, setTab] = useState<Tab>(settings.draw ? 'pack' : settings.players || start.some(round => round.from === 'photo') ? 'photos' : 'hand');
+  const [tab, setTab] = useState<Tab>(settings.surprise ? 'surprise' : settings.draw ? 'pack' : settings.players || start.some(round => round.from === 'photo') ? 'photos' : 'hand');
   // A scene of players' photos only keeps a stand-in answer, no places of its own.
   const [rows, setRows] = useState<Row[]>(() => settings.players && !settings.places?.length ? [] : start.map(round => rowOf(round)));
   const [pack, setPack] = useState<PlacePackKey>(settings.draw?.pack ?? 'world-cities');
+  // Surprise me (page 43, board 05): a pack whose places each get a real photo, from the sources switched on.
+  const packLike = tab === 'pack' || tab === 'surprise';
+  const [sources, setSources] = useState({ mapillary: settings.surprise?.mapillary !== false, commons: settings.surprise?.commons !== false });
+  // Street view (page 45) or Surprise me: each place's street or photo is looked up here, never in the room.
+  const lookup: 'street' | 'surprise' | null = tab === 'surprise' ? 'surprise' : settings.clue === 'street' && tab !== 'photos' ? 'street' : null;
+
   const [level, setLevel] = useState<PackLevel>(settings.draw?.level ?? 'medium');
   const [area, setArea] = useState<PackArea | undefined>(settings.draw?.area);
-  const [live, setLive] = useState(settings.draw?.live === true);
+  const [liveChoice, setLive] = useState(settings.draw?.live === true);
+  const finder = useFinder(lookup, sources, language);
   const [count, setCount] = useState(settings.draw?.count ?? Math.max(1, start.length || 8));
   const [selected, setSelected] = useState(0);
+  const live = liveChoice && !lookup;
   const [busy, setBusy] = useState(false); const [problem, setProblem] = useState<string | null>(null);
   const [pinFor, setPinFor] = useState<string | null>(null);
   const [photoAnswer, setPhotoAnswer] = useState<'spot' | 'town'>('spot');
@@ -101,19 +109,39 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
   };
   const changeCount = (next: number) => {
     const value = Math.max(1, Math.min(MAX_GEO_PLACES, next)); setCount(value);
-    if (value < rows.length) setRows(rows.slice(0, value)); else if (tab === 'pack') void draw(value, rows);
+    if (value < rows.length) setRows(rows.slice(0, value)); else if (packLike) void draw(value, rows);
   };
   // A live draw shows a few examples; the first time the pack tab opens with no places, it draws them.
-  useEffect(() => { if (tab === 'pack' && rows.length === 0) void draw(live ? Math.min(4, count) : count, []); }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (packLike && rows.length === 0) void draw(live ? Math.min(4, count) : count, []); }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Each place without its street or photo yet is looked up; a pack place with none nearby is drawn again (board 43/05).
+  const redraws = useRef(0);
+  useEffect(() => {
+    if (!lookup || finder.noKey && lookup === 'street') return;
+    const wanted = rows.filter(row => !row.lookup && !hasFound(row, lookup));
+    if (!wanted.length) return;
+    const keys = new Set(wanted.map(row => row.key));
+    setRows(current => current.map(row => keys.has(row.key) ? { ...row, lookup: 'pending' } : row));
+    void finder.find(wanted.map(row => row.round.answer.at)).then(found => {
+      const byKey = new Map(wanted.map((row, index) => [row.key, found[index] ?? null]));
+      setRows(current => current.map(row => { if (!byKey.has(row.key)) return row; const hit = byKey.get(row.key);
+        return hit ? { ...row, round: withFound(row.round, hit, lookup), lookup: 'found' } : { ...row, lookup: 'none' }; }));
+      for (const row of wanted) if (!byKey.get(row.key) && row.round.from === 'pack' && redraws.current < 40) { redraws.current++; void redrawOne(row.key); }
+    }).catch(() => { setProblem(g('plFindFailed')); setRows(current => current.map(row => keys.has(row.key) ? { ...row, lookup: 'none' } : row)); });
+  }, [lookup, rows, finder.noKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const update = (key: string, change: (row: Row) => Row) => setRows(current => current.map(row => row.key === key ? change(row) : row));
   const remove = (key: string) => { setRows(current => current.filter(row => row.key !== key)); setCount(value => Math.max(1, value - 1)); };
   const add = (round: GeoRound) => { if (rows.length >= MAX_GEO_PLACES) return; setRows(current => [...current, rowOf(round)]); setSelected(rows.length); setCount(rows.length + 1); };
   const move = (index: number, at: GeoPoint) => setRows(current => current.map((row, position) => position === index ? { ...row, round: { ...row.round, answer: { ...row.round.answer, at }, from: row.round.from === 'pack' ? 'hand' : row.round.from ?? 'hand' } as GeoRound } : row));
 
-  const apply = () => {
-    const { places: _places, draw: _draw, players: _players, ...rest } = settings;
-    if (tab === 'pack' && live) {
+  const apply = async () => {
+    const { places: _places, draw: _draw, players: _players, surprise: _surprise, spares: _spares, ...base } = settings;
+    // Spare places for the host's Swap, found now (owner, 23 Dec 2026: no lookups during a game).
+    const spares = lookup && packLike ? await finder.spares({ pack, level, area }, rows.flatMap(row => row.round.packId ? [row.round.packId] : [])) : [];
+    const rest = { ...base, ...(tab === 'surprise' ? { surprise: sources } : {}), ...(spares.length ? { spares } : {}) };
+    if (tab === 'surprise' && rest.clue && rest.clue !== 'photo') delete rest.clue;
+    if (packLike && live) {
       const drawn: PackDraw = { pack, level, ...(area ? { area } : {}), count, live: true };
       onApply({ ...rest, answer: rows[0]?.round.answer ?? settings.answer, draw: drawn, clue: settings.clue ?? 'name' }); return;
     }
@@ -121,21 +149,30 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
     const fromPlayers = tab === 'photos' && players ? { players } : {};
     if (!places.length && fromPlayers.players) { onApply({ ...rest, ...fromPlayers }); return; }
     if (!places.length) return;
-    onApply({ ...rest, answer: places[0]!.answer, places, ...fromPlayers, ...(tab === 'pack' ? { draw: { pack, level, ...(area ? { area } : {}), count: places.length } } : {}) });
+    onApply({ ...rest, answer: places[0]!.answer, places, ...fromPlayers, ...(packLike ? { draw: { pack, level, ...(area ? { area } : {}), count: places.length } } : {}) });
   };
 
-  const tabs: { key: Tab; icon: 'package' | 'hand' | 'camera'; label: string }[] = [
-    { key: 'pack', icon: 'package', label: g('plTabPack') }, { key: 'hand', icon: 'hand', label: g('plTabHand') }, { key: 'photos', icon: 'camera', label: g('plTabPhotos') }];
-  const examples = tab === 'pack' && live;
+  const tabs: { key: Tab; icon: 'package' | 'hand' | 'camera' | 'image'; label: string }[] = [
+    { key: 'hand', icon: 'hand', label: g('plTabHand') }, { key: 'pack', icon: 'package', label: g('plTabPack') },
+    { key: 'surprise', icon: 'camera', label: g('plTabSurprise') }, { key: 'photos', icon: 'image', label: g('plTabPhotos') }];
+  const examples = packLike && live;
   const pinBox: [number, number] = [600, 362]; const offset: [number, number] = [-23, -68];
   const dragging = useDragPin(move, 612, pinBox, offset);
   const pinning = rows.find(row => row.key === pinFor);
   const phone = useMatches(PHONE); const [options, setOptions] = useState(false);
   const gameName = useTexts('editor-catalog')('where-in-the-world');
-  const canApply = !busy && (examples || rows.length > 0 || (tab === 'photos' && players !== null)) && !rows.some(row => row.photo && !row.photo.at);
-  const credit = tab === 'pack' && PACK_SOURCES[pack] !== 'ours' ? g('plCredit', { source: PACK_SOURCES[pack] === 'geonames' ? 'GeoNames (CC BY 4.0)' : 'Wikidata (CC0)' }) : null;
+  const canApply = !busy && !finder.busy && !(lookup && rows.some(row => row.lookup !== 'found' && !(lookup === 'street' && row.round.street) && !(lookup === 'surprise' && row.round.credit))) && (examples || rows.length > 0 || (tab === 'photos' && players !== null)) && !rows.some(row => row.photo && !row.photo.at);
+  const credit = packLike && packSourceCredit(PACK_SOURCES[pack]) ? g('plCredit', { source: packSourceCredit(PACK_SOURCES[pack])! }) : null;
   const tabBar = <div className="places-tabs" role="tablist" aria-label={g('plFrom')}>{tabs.map(entry => <button key={entry.key} type="button" role="tab" aria-selected={tab === entry.key}
     className="ui-press" onClick={() => setTab(entry.key)}><Icon name={entry.icon} size={14} />{entry.label}</button>)}</div>;
+  // Find photos from (board 43/05): Mapillary and Wikimedia Commons; Google Street View comes later (owner, 22 Dec 2026).
+  const surpriseChoice = <div className="places-sources"><span className="places-sources-label">{g('plFindFrom')}</span>
+    <SwitchRow label={g('plSrcMapillary')} hint={g('plSrcMapillaryHint')} on={sources.mapillary && !finder.noKey} disabled={finder.noKey} {...(finder.noKey ? { locked: g('plNeedsKey') } : {})}
+      onChange={on => { setSources(current => ({ ...current, mapillary: on })); setRows(current => current.map(row => row.lookup === 'none' ? { ...row, lookup: undefined } : row) as Row[]); }} surface={phone ? 'phone' : 'desktop'} />
+    <SwitchRow label={g('plSrcCommons')} hint={g('plSrcCommonsHint')} on={sources.commons}
+      onChange={on => { setSources(current => ({ ...current, commons: on })); setRows(current => current.map(row => row.lookup === 'none' ? { ...row, lookup: undefined } : row) as Row[]); }} surface={phone ? 'phone' : 'desktop'} />
+    <SwitchRow label={g('plSrcGoogle')} hint={g('plSrcGoogleHint')} on={false} disabled locked={g('plLater')} onChange={() => undefined} surface={phone ? 'phone' : 'desktop'} />
+  </div>;
   const packPicks = <>
     <div className="places-picks">
       <label><span>{g('plPack')}</span><select value={pack} onChange={event => choose({ pack: event.currentTarget.value as PlacePackKey })}>
@@ -148,8 +185,10 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
           .map(country => <option key={country.code} value={`country:${country.code}`}>{countryName(country.code, language as never)}</option>)}</optgroup></select></label>
       {!phone && <button type="button" className="ui-press places-draw" disabled={busy || examples} onClick={drawOthers}><Icon name="shuffle" size={15} />{g('plDrawOthers')}</button>}
     </div>
-    <Segmented label={g('plWhen')} value={live ? 'live' : 'now'} onChange={value => { setLive(value === 'live'); if (value === 'live') void draw(Math.min(4, count), []); else void draw(count, []); }}
-      choices={[{ value: 'now', label: g('plNow') }, { value: 'live', label: g('plLive') }]} />
+    {lookup ? <p className="hint"><Icon name="info" size={14} /> {g(lookup === 'street' ? 'plStreetNow' : 'plSurpriseNow')}</p> : <Segmented label={g('plWhen')} value={live ? 'live' : 'now'} onChange={value => { setLive(value === 'live'); if (value === 'live') void draw(Math.min(4, count), []); else void draw(count, []); }}
+      choices={[{ value: 'now', label: g('plNow') }, { value: 'live', label: g('plLive') }]} />}
+    {tab === 'surprise' && surpriseChoice}
+    {lookup && finder.noKey && <p className="hint warn" role="status">{g(lookup === 'street' ? 'plNoKeyStreet' : 'plNoKeySurprise')}</p>}
   </>;
   const photoChoice = <Segmented label={g('plPhotoAnswer')} value={photoAnswer} onChange={value => { setPhotoAnswer(value as 'spot' | 'town'); setRows(current => current.map(row => photoRound(row, value as 'spot' | 'town'))); }}
     choices={[{ value: 'spot', label: g('plPhotoSpot') }, { value: 'town', label: g('plPhotoTown') }]} />;
@@ -162,13 +201,17 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
         choices={Array.from({ length: GEO_PHOTOS_PER_PLAYER.max }, (_, index) => ({ value: String(index + 1), label: String(index + 1) }))} />
     </>}
   </div>;
+  /** “Photo: Mapillary · @kenji_t”, “No street nearby”, or Looking… (board 43/05). */
+  const foundLine = (row: Row, kind: 'street' | 'surprise') => row.lookup === 'pending' ? g('plLooking') : row.lookup === 'none' ? g(kind === 'street' ? 'plNoStreet' : 'plNoPhoto')
+    : kind === 'street' && row.round.street ? g('plStreetBy', { by: row.round.street.credit.by || 'Mapillary' })
+    : row.round.credit ? g(row.round.credit.source === 'commons' ? 'plLandmarkBy' : 'plPhotoBy', { by: [row.round.credit.source === 'commons' ? 'Wikimedia Commons' : 'Mapillary', row.round.credit.by].filter(Boolean).join(' · ') }) : null;
   const pinDialog = pinning && <PinDialog row={pinning} onCancel={() => setPinFor(null)} onPlace={answer => { update(pinning.key, row => ({ ...row, round: { ...row.round, answer }, photo: { ...row.photo!, at: answer.at } })); setPinFor(null); }} />;
 
   // On a phone (board 43/09): a page of its own. Back keeps the changes, as every phone editor page does; Change opens where the places come from.
   if (phone) {
-    const source = tab === 'pack' ? g('plFromPack', { pack: g(`plPack_${pack}` as never) }) : tab === 'photos' ? g('plTabPhotos') : g('plByHand');
+    const source = packLike ? g('plFromPack', { pack: g(`plPack_${pack}` as never) }) : tab === 'photos' ? g('plTabPhotos') : g('plByHand');
     const shown = examples ? count : rows.length;
-    const detail = tab === 'pack' ? [typeof area === 'object' ? countryName(area.country, language as never) : area ? g(`plArea_${area}` as never) : g('plEverywhere'),
+    const detail = packLike ? [typeof area === 'object' ? countryName(area.country, language as never) : area ? g(`plArea_${area}` as never) : g('plEverywhere'),
       g(`plLevel_${level}` as never), live ? g('plLiveCount', { count }) : g(shown === 1 ? 'plOneRound' : 'plRounds', { count: shown })]
       : [g(shown === 1 ? 'plOneRound' : 'plRounds', { count: shown })];
     const close = () => { if (canApply) apply(); else onCancel(); };
@@ -177,11 +220,11 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
         <span className="places-phone-title"><h2 id={id}>{gameName}</h2><small>{g('plTitle')}</small></span></header>
       <div className="places-phone-body">
         <div className="places-source">
-          <span className="places-source-icon" aria-hidden="true">{tab === 'pack' ? '🌍' : <Icon name={tab === 'photos' ? 'camera' : 'hand'} size={18} />}</span>
+          <span className="places-source-icon" aria-hidden="true">{packLike ? '🌍' : <Icon name={tab === 'photos' ? 'camera' : 'hand'} size={18} />}</span>
           <span className="places-source-text"><b>{source}</b><small>{detail.filter(Boolean).join(' · ')}</small></span>
           <button type="button" className="ui-press" aria-expanded={options} onClick={() => setOptions(value => !value)}>{g(options ? 'plDone' : 'plChange')}</button>
         </div>
-        {options && <div className="places-options">{tabBar}{tab === 'pack' ? packPicks : tab === 'photos' ? <>{photoChoice}{playersChoice}<PhotoDrop busy={busy} onFiles={files => void upload(files)} /></> : null}
+        {options && <div className="places-options">{tabBar}{packLike ? packPicks : tab === 'photos' ? <>{photoChoice}{playersChoice}<PhotoDrop busy={busy} onFiles={files => void upload(files)} /></> : null}
           {tab !== 'photos' && !examples && <PlaceSearch disabled={rows.length >= MAX_GEO_PLACES} onPick={add} />}{credit && <small className="places-credit">{credit}</small>}</div>}
         {examples && <p className="places-live" role="note"><Icon name="dices" size={16} /><span><strong>{g('plLiveTitle')}</strong>{g('plLiveText')}</span></p>}
         {rows.length > 0 && <ol className="places-phone-rows">{rows.map(row => {
@@ -189,7 +232,7 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
           const full = [name, country].filter(Boolean).join(', ');
           const kind = g(row.round.answer.kind === 'city' || (row.round.from === 'pack' && CITY_PACKS.has(pack)) ? 'kindCity' : row.round.answer.kind === 'country' || (row.round.from === 'pack' && pack === 'countries') ? 'kindCountry' : 'kindSpot');
           const rowLevel = row.level ? (['easy', 'medium', 'hard'] as const)[row.level - 1]! : row.round.from === 'pack' && level !== 'mixed' ? level : null;
-          const sub = row.photo ? (row.photo.at ? g('plFoundIn', { place: full }) : g('plNoLocation')) : [kind, rowLevel ? g(`plLevel_${rowLevel}`) : null].filter(Boolean).join(' · ');
+          const sub = row.photo ? (row.photo.at ? g('plFoundIn', { place: full }) : g('plNoLocation')) : lookup && foundLine(row, lookup) ? foundLine(row, lookup)! : [kind, rowLevel ? g(`plLevel_${rowLevel}`) : null].filter(Boolean).join(' · ');
           return <li key={row.key}>
             {row.round.picture ? <img className="places-phone-photo" src={`/api/media/${row.round.picture.id}`} alt="" />
               : <PlacesWorld className="places-phone-map" width={540} box={[52, 34]} center={row.round.answer.at}>{place => <i className="places-dot" style={place(row.round.answer.at)} />}</PlacesWorld>}
@@ -203,9 +246,9 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
         {problem && <p className="hint warn" role="status">{problem}</p>}
       </div>
       <footer>
-        {tab === 'pack' && <button type="button" className="places-phone-again ui-press" disabled={busy || examples} onClick={drawOthers}><Icon name="dice" size={18} />{g('plDrawAll')}</button>}
+        {packLike && <button type="button" className="places-phone-again ui-press" disabled={busy || examples} onClick={drawOthers}><Icon name="dice" size={18} />{g('plDrawAll')}</button>}
         <button type="button" className="places-phone-add ui-press" disabled={busy || rows.length >= MAX_GEO_PLACES}
-          onClick={() => { if (tab === 'pack') changeCount(count + 1); else setOptions(true); }}><Icon name="plus" size={18} />{g('plAddRound')}</button>
+          onClick={() => { if (packLike) changeCount(count + 1); else setOptions(true); }}><Icon name="plus" size={18} />{g('plAddRound')}</button>
       </footer>
       {pinDialog}
     </dialog>;
@@ -227,12 +270,12 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
             </PlacesWorld>
             {!examples && <span className="places-map-hint"><Icon name="pointer" size={14} />{g('plMapHintHand')}</span>}
           </div>}
-        {tab === 'pack' && packPicks}
+        {packLike && packPicks}
         {tab === 'photos' && <>{photoChoice}{playersChoice}</>}
       </div>
       <div className="places-right">
         <div className="places-count"><span>{g(examples ? 'plLiveCount' : 'plInOrder', { count: examples ? count : rows.length })}</span>
-          {tab === 'pack' && <span className="places-stepper">
+          {packLike && <span className="places-stepper">
             <button type="button" className="ui-press" aria-label={g('plLess')} disabled={count <= 1 || busy} onClick={() => changeCount(count - 1)}><Icon name="minus" size={14} /></button>
             <b>{count}</b>
             <button type="button" className="ui-press" aria-label={g('plMore')} disabled={count >= MAX_GEO_PLACES || busy} onClick={() => changeCount(count + 1)}><Icon name="plus" size={14} /></button></span>}</div>
@@ -246,11 +289,11 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
             <PlacesWorld className="places-row-map" width={432} box={[48, 32]} center={row.round.answer.at}>
               {place => <i className="places-dot" style={place(row.round.answer.at)} />}</PlacesWorld>
             <span className="places-row-name"><b>{name}</b>
-              <small data-tone={row.photo && !row.photo.at ? 'warn' : row.photo ? 'ok' : undefined}>
-                {row.photo ? (row.photo.at ? g('plFoundIn', { place: [name, country].filter(Boolean).join(', ') }) : g('plNoLocation')) : country}</small></span>
+              <small data-tone={(row.photo && !row.photo.at) || row.lookup === 'none' ? 'warn' : row.photo ? 'ok' : undefined}>
+                {row.photo ? (row.photo.at ? g('plFoundIn', { place: [name, country].filter(Boolean).join(', ') }) : g('plNoLocation')) : lookup ? foundLine(row, lookup) ?? country : country}</small></span>
             {examples ? <span className="places-example">{g('plExample')}</span>
               : row.photo && !row.photo.at ? <button type="button" className="ui-press places-drop-pin" onClick={() => setPinFor(row.key)}><Icon name="map-pin" size={14} />{g('plDropPin')}</button>
-              : tab === 'pack' && <button type="button" className="places-icon" aria-pressed={row.round.kept === true} aria-label={g(row.round.kept ? 'plUnlock' : 'plLock', { name })} title={g(row.round.kept ? 'plKept' : 'plRedrawn')}
+              : packLike && <button type="button" className="places-icon" aria-pressed={row.round.kept === true} aria-label={g(row.round.kept ? 'plUnlock' : 'plLock', { name })} title={g(row.round.kept ? 'plKept' : 'plRedrawn')}
                 onClick={event => { event.stopPropagation(); update(row.key, current => { const { kept, ...round } = current.round; return { ...current, round: kept ? round : { ...round, kept: true } }; }); }}>
                 <Icon name={row.round.kept ? 'lock' : 'shuffle'} size={16} /></button>}
             {!examples && <button type="button" className="places-icon places-trash" aria-label={g('plRemove', { name })} title={g('plRemove', { name })}
@@ -259,6 +302,15 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
         {settings.clue === 'text' && !examples && rows[selected] && <label className="places-riddle">{g('plRiddleFor', { number: selected + 1 })}
           <textarea rows={2} maxLength={240} value={rows[selected]!.round.text ?? ''} placeholder={g('plRiddlePlaceholder')}
             onChange={event => { const text = event.currentTarget.value; update(rows[selected]!.key, row => { const { text: _text, ...round } = row.round; return { ...row, round: text.trim() ? { ...round, text } : round }; }); }} /></label>}
+        {settings.count?.ask === 'own' && !examples && rows[selected] && (() => { const row = rows[selected]!; const number = row.round.number;
+          const setNumber = (next: { question?: string | undefined; value?: number }) => update(row.key, current => { const { number: _number, ...round } = current.round;
+            const merged = { value: next.value ?? current.round.number?.value ?? 0, ...('question' in next ? (next.question ? { question: next.question } : {}) : current.round.number?.question ? { question: current.round.number.question } : {}), ...(current.round.number?.source ? { source: current.round.number.source } : {}) };
+            return { ...current, round: merged.question || merged.value ? { ...round, number: merged } : round }; });
+          return <div className="places-own">
+            <label>{g('plOwnQuestion', { number: selected + 1 })}<input type="text" maxLength={160} value={number?.question ?? ''} placeholder={g('askOwnFallback')}
+              onChange={event => setNumber({ question: event.currentTarget.value.trim() ? event.currentTarget.value : undefined })} /></label>
+            <label>{g('plOwnNumber')}<input type="number" inputMode="decimal" value={number?.value ?? ''} onChange={event => setNumber({ value: Number(event.currentTarget.value) || 0 })} /></label>
+          </div>; })()}
         {problem && <p className="hint warn" role="status">{problem}</p>}
         {examples && <p className="hint"><Icon name="info" size={14} /> {g('plLiveHost')}</p>}
       </div>
@@ -288,6 +340,39 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
   }
 }
 
+const hasFound = (row: Row, lookup: 'street' | 'surprise') => lookup === 'street' ? Boolean(row.round.street) : Boolean(row.round.credit);
+/** A place with the street or photo found for it, its still as the place's picture. */
+function withFound(round: GeoRound, found: GeoFound, lookup: 'street' | 'surprise'): GeoRound {
+  const { street: _street, credit: _credit, ...rest } = round;
+  return lookup === 'street' && found.street ? { ...rest, picture: found.picture, street: { ...found.street, credit: found.credit } } : { ...rest, picture: found.picture, credit: found.credit };
+}
+
+/**
+ * The editor's lookups for street view and Surprise me (owner, 23 Dec 2026: only here, never in a room): the server
+ * asks Mapillary (with the owner's token) and Wikimedia Commons, keeps a still of each in the library, and says
+ * whether there is a Mapillary token at all.
+ */
+function useFinder(lookup: 'street' | 'surprise' | null, sources: { mapillary: boolean; commons: boolean }, language: string) {
+  const [busy, setBusy] = useState(false); const [noKey, setNoKey] = useState(false);
+  useEffect(() => { if (lookup) void roomApi<{ mapillary: boolean }>('/api/host/geo/sources').then(data => setNoKey(!data.mapillary)).catch(() => undefined); }, [lookup]);
+  const find = async (ats: GeoPoint[]) => {
+    if (!lookup) return ats.map(() => null);
+    const reply = GeoFindReplySchema.parse(await roomApi<unknown>('/api/host/geo/find', { kind: lookup, places: ats.map(at => ({ at })), ...sources }, 'POST', 90_000));
+    setNoKey(!reply.mapillary); return reply.found;
+  };
+  /** Three spare places from the pack with their street or photo, for the host's Swap. */
+  const spares = async (choice: { pack: PlacePackKey; level: PackLevel; area: PackArea | undefined }, exclude: string[]): Promise<GeoRound[]> => {
+    if (!lookup) return [];
+    setBusy(true);
+    try {
+      const drawn = DrawReplySchema.parse(await roomApi<unknown>('/api/host/geo/packs/draw', { pack: choice.pack, level: choice.level, ...(choice.area ? { area: choice.area } : {}), count: 5, language, exclude }));
+      const found = await find(drawn.places.map(place => place.round.answer.at));
+      return drawn.places.flatMap((place, index) => found[index] ? [withFound(place.round, found[index]!, lookup)] : []).slice(0, 3);
+    } catch { return []; } finally { setBusy(false); }
+  };
+  return { busy, noKey, find, spares };
+}
+
 /** A photo's answer: where it was taken, or the town nearest to that. */
 function photoRound(row: Row, answer: 'spot' | 'town'): Row {
   if (!row.photo?.at) return row;
@@ -308,7 +393,7 @@ function PhotoDrop({ busy, onFiles }: { busy: boolean; onFiles: (files: File[]) 
 }
 
 /** “Add a place”: our own place search (never an outside geocoder), as in the old answer editor. */
-function PlaceSearch({ disabled, onPick, autoFocus }: { disabled: boolean; onPick: (round: GeoRound) => void; autoFocus?: boolean }) {
+export function PlaceSearch({ disabled, onPick, autoFocus, placeholder }: { disabled: boolean; onPick: (round: GeoRound) => void; autoFocus?: boolean; placeholder?: string | undefined }) {
   const g = useTexts('where-in-the-world'); const listId = useId();
   const [query, setQuery] = useState(''); const [hits, setHits] = useState<GeoPlaceHit[] | null>(null); const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -328,7 +413,7 @@ function PlaceSearch({ disabled, onPick, autoFocus }: { disabled: boolean; onPic
   };
   return <div className="places-search">
     <label><Icon name="search" size={16} /><span className="visually-hidden">{g('plAdd')}</span>
-      <input type="search" value={query} disabled={disabled} placeholder={g('plAdd')} autoComplete="off" role="combobox" autoFocus={autoFocus}
+      <input type="search" value={query} disabled={disabled} placeholder={placeholder ?? g('plAdd')} autoComplete="off" role="combobox" autoFocus={autoFocus}
         aria-expanded={Boolean(hits?.length)} aria-controls={listId} onChange={event => setQuery(event.currentTarget.value)} /></label>
     {hits && hits.length > 0 && <ul id={listId} role="listbox" aria-label={g('plAdd')}>{hits.map(hit => <li key={hit.id} role="option" aria-selected={false}>
       <button type="button" onClick={() => void pick(hit)}><strong>{hit.name}</strong><span>{[hit.region, hit.country].filter(Boolean).join(', ')}</span></button></li>)}</ul>}

@@ -1,12 +1,13 @@
 import { CountUp, useListMotion, useSlidingChoice } from '../ui/motion-hooks.js';
 import { useEffect, useRef, useState } from 'react';
-import { ARCADE_PASSWORD_MIN, ARCADE_PASSWORD_MAX, ARCADE_MAX_TEAMS, ArcadeLobbyViewSchema, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, SHARED_SCREEN_MINIGAMES, SOLO_MINIGAMES, TEAM_MINIGAMES, isHeadToHeadKey, isMinigameKey, type ArcadeGame, type ArcadeGameSettings, type ArcadeLobbyView, type ArcadePick, type ArcadeTeams, type GraphLibraryEntry, ArcadeGraphsSchema } from '@party/contracts';
+import { ARCADE_PASSWORD_MIN, ARCADE_PASSWORD_MAX, ARCADE_MAX_TEAMS, ArcadeLobbyViewSchema, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, ARCADE_GEO_PLAYS, SHARED_SCREEN_MINIGAMES, SOLO_MINIGAMES, arcadeGeoPlay, arcadeSettings, TEAM_MINIGAMES, isHeadToHeadKey, isMinigameKey, type ArcadeGame, type ArcadeGameSettings, type ArcadeLobbyView, type ArcadePick, type ArcadeTeams, type GraphLibraryEntry, ArcadeGraphsSchema } from '@party/contracts';
 import { newId, roomApi } from '../room/api.js';
 import { isUnavailablePageError, navigate, replaceWithHome } from '../navigation.js';
 import { CopyButton, useQr } from '../room/join-qr.js';
 import { Avatar } from '../players/avatar.js';
 import { gameName, gameDescription } from '../presentation/game-names.js';
 import { GameCover } from '../presentation/game-cover.js';
+import { MAP_GAME, mapIcon, mapName, mapStart } from './map-games.js';
 import { Icon } from '../presentation/icons.js';
 import { BottomSheet } from '../room-extras/bottom-sheet.js';
 import { useSiteLookFrame } from '../presentation/site-look.js';
@@ -288,8 +289,12 @@ function PickRound({ lobbyId, players, pick, chooser, onPick, onStart }: {
   // Switching back to teams brings back the last number of teams the leader chose.
   const [lastCount, setLastCount] = useState(Math.max(2, own.teamCount));
   const summary = arcadeSettingsSummary(game, chosen);
-  const tile = <><GameCover game={game} />
-    <span className="al-game-text"><strong>{duel ? t('duel', { game: gameName(game) }) : gameName(game)}</strong><small>{gameDescription(game)}</small></span></>;
+  // The map games (page 49) are one game played eight ways: the tile names the way, with its places and minutes.
+  const mapPlay = game === MAP_GAME ? arcadeGeoPlay(chosen?.values) : null;
+  const mapRound = mapPlay ? arcadeSettings(game, chosen) : null; const mapCount = Number((mapRound?.values['draw'] as { count?: number } | undefined)?.count ?? 0);
+  const tile = <><GameCover game={game} icon={mapPlay ? mapIcon(mapPlay) : undefined} />
+    <span className="al-game-text"><strong>{duel ? t('duel', { game: gameName(game) }) : mapPlay ? mapName(mapPlay) : gameName(game)}</strong>
+      <small>{mapPlay ? t('mapRound', { count: mapCount, minutes: Math.max(1, Math.round(mapCount * ((mapRound?.seconds ?? 30) + 12) / 60)) }) : gameDescription(game)}</small></span></>;
   return <form id="arcade-pick" className="al-card al-next" aria-labelledby="pick-heading"
     onSubmit={event => { event.preventDefault(); if (enough) onStart?.(game, count ? { count, formation } : null, game === 'draw-the-graph' ? graph : undefined, chosen); }}>
     <div className="al-next-head"><h2 id="pick-heading" className="al-kicker">{t('nextRound')}</h2>
@@ -319,12 +324,17 @@ function PickRound({ lobbyId, players, pick, chooser, onPick, onStart }: {
         options={[{ value: 'random' as const, text: t('random'), name: t('randomTeams') }, { value: 'players' as const, text: t('playersPick'), name: t('playersPickTeams') }]} />
     </>}
     {game === 'draw-the-graph' && <GraphChoice lobbyId={lobbyId} value={graph} disabled={watching} onChange={value => choose({ graph: value })} />}
-    {isMinigameKey(game) && SHARED_SCREEN_MINIGAMES.includes(game) && <p className="al-note"><Icon name="tv" /> {t('noTv')}</p>}
+    {isMinigameKey(game) && SHARED_SCREEN_MINIGAMES.includes(game) && game !== MAP_GAME && <p className="al-note"><Icon name="tv" /> {t('noTv')}</p>}
     {!enough && <p className="al-note">{duel ? t('duelNeedsTwo') : t('teamsNeed', { count })}</p>}
     {/* The leader's Play: pinned at the bottom of the screen (see .al-action). */}
     {onStart && <div className="al-action"><button type="submit" className="al-play" disabled={!enough}><Icon name="play" /> {t('playGame', { game: gameName(game) })}</button></div>}
     {choosing && <BottomSheet title={t('chooseGame')} onClose={() => setChoosing(false)} roomy>
-      {([['minigames', 'minigamesN', MINIGAME_KEYS], ['headToHead', 'headToHeadN', HEAD_TO_HEAD_KEYS]] as const).map(([group, heading, keys]) =>
+      {/* Maps first (page 49, board 01): each way of playing the map game is a tile of its own; it starts from its standard settings. */}
+      <div role="group" aria-label={t('maps')} className="ah-solo"><p className="ah-solo-label">{t('mapsN', { count: ARCADE_GEO_PLAYS.length })}<span className="al-new">{t('new')}</span></p>
+        <div className="ah-solo-grid">{ARCADE_GEO_PLAYS.map(play => <button key={play} type="button" className="ah-solo-game al-pick" aria-pressed={mapPlay === play}
+          onClick={() => { choose({ game: MAP_GAME, settings: { ...settings, [MAP_GAME]: { values: mapStart(play) } } }); setChoosing(false); }}>
+          <GameCover game={MAP_GAME} icon={mapIcon(play)} /><span className="ah-solo-name">{mapName(play)}</span></button>)}</div></div>
+      {([['minigames', 'minigamesN', MINIGAME_KEYS.filter(key => key !== MAP_GAME)], ['headToHead', 'headToHeadN', HEAD_TO_HEAD_KEYS]] as const).map(([group, heading, keys]) =>
         <div key={group} role="group" aria-label={t(group)} className="ah-solo"><p className="ah-solo-label">{t(heading, { count: keys.length })}</p>
           <div className="ah-solo-grid">{keys.map(key => <button key={key} type="button" className="ah-solo-game al-pick" aria-pressed={key === game}
             onClick={() => { choose({ game: key }); setChoosing(false); }}>

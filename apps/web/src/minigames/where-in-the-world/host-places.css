@@ -23,3 +23,10 @@
 .geo-host-places-icon:hover:not(:disabled) { background: var(--ui-hover, rgb(255 255 255 / .06)); color: var(--ui-text); }
 .geo-host-places-icon.is-danger { color: var(--ui-danger, #ef4444); }
 .geo-host-places-note { font-size: .8125rem; line-height: 1.45; color: var(--ui-muted); }
+
+/* Street view not loading for some phones (page 48, board 14). */
+.geo-host-places-now.is-warn { border: 1px solid color-mix(in srgb, #F5A524 70%, transparent); background: color-mix(in srgb, #F5A524 8%, transparent); }
+.geo-host-places-warn { display: flex; gap: 10px; margin: 0 0 10px; }
+.geo-host-places-warn .app-icon { flex: none; margin-top: 2px; color: #F5A524; }
+.geo-host-places-warn span { display: flex; flex-direction: column; gap: 2px; }
+.geo-host-places-warn small { color: var(--ui-muted); }

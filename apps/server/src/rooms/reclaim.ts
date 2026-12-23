@@ -92,6 +92,11 @@ export const RoomStateSchema = z.object({
   geoUsed: z.array(z.string().max(40)).max(2000).optional(),
   // Map rounds: the photos players added in the lobby, with their places (never sent to phones before the reveal).
   geoPhotos: z.array(GeoRoomPhotoSchema).max(MAX_ROOM_PHOTOS).optional(),
+  // Territory (game/territory/territory.ts): who owns each country for the whole game, the steps played, whose turn it is,
+  // the region bonuses paid, the battle questions asked, and the teams' last lineup and points setting.
+  territory: z.object({ owners: z.record(z.string().regex(/^[A-Z0-9]{3}$/), GameIdSchema), rounds: z.number().int().min(0), turn: z.number().int().min(0),
+    bonuses: z.array(z.string().max(80)).max(400), used: z.array(z.string().max(60)).max(3000), lineupId: GameIdSchema.optional(),
+    points: z.enum(['team', 'members', 'both']).optional(), ended: z.literal(true).optional() }).strict().optional(),
 }).strict();
 export type RoomState = z.infer<typeof RoomStateSchema>;
 export const readRoomState = (value: unknown): RoomState => { const parsed = RoomStateSchema.safeParse(value); return parsed.success ? parsed.data : RoomStateSchema.parse({}); };

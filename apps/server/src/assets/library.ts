@@ -5,7 +5,7 @@ import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { FontLibrarySchema, FontUploadResultSchema, GameIdSchema, GoogleFontImportSchema, ImportYouTubeAudioSchema, cleanFolder, LIBRARY_LIMITS, LibraryItemSchema, MediaLibrarySchema, SheetUploadSchema, TrimAudioSchema, UpdateLibraryItemSchema, type FontUploadResult, type RoomReply, type SceneMediaKind } from '@party/contracts';
+import { FontLibrarySchema, FontUploadResultSchema, GameIdSchema, GoogleFontImportSchema, ImportYouTubeAudioSchema, cleanFolder, LIBRARY_LIMITS, LibraryItemSchema, MediaLibrarySchema, SheetUploadSchema, TrimAudioSchema, UpdateLibraryItemSchema, GeoFindSchema, geoCreditLine, type GeoPoint, type FontUploadResult, type RoomReply, type SceneMediaKind } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { GameMediaKind, PrismaClient } from '../generated/prisma/client.js';
 import type { OwnerAccess } from '../hosting/owner-access.js';
@@ -15,6 +15,8 @@ import { withMp3, youtubeAudioSource } from './audio-tools.js';
 import { libraryUsage, lockMediaLibrary } from './usage.js';
 import { photoLocation, photoPlace, withoutMetadata } from '../geo/photo.js';
 import { placeSummary } from '../geo/packs.js';
+import { downloadStill, findCommons, findMapillary } from '../geo/street.js';
+import { readMapillaryToken } from '../site/mapillary-key.js';
 import { addSheet, answerSheets, answersWithIds } from './sheets.js';
 import { defaultMediaDirectory, removeStored, sendStored, sniffMedia, storeUpload, UploadTooLarge, type UploadRules } from './media.js';
 
@@ -204,6 +206,41 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
       const row = await addFile(source, family, editor.personId, `https://fonts.google.com/specimen/${encodeURIComponent(family).replace(/%20/g, '+')}`, { font: true });
       return { ok: true, data: fontResult(row) };
     } catch (error) { return owner.fail(reply, error instanceof UploadTooLarge ? new RoomError('FILE_TOO_LARGE') : error); }
+    finally { if (counted) active--; }
+  });
+
+  // Street view and Surprise me (pages 43 and 45; owner, 23 Dec 2026: looked up only here, in the editor): a street or a
+  // photo near each place. Its still goes into the library under a plain name, cleaned of metadata, with its credit.
+  app.get('/api/host/geo/sources', async (request, reply) => {
+    try { await owner.requirePermission(request, 'games.make'); return { ok: true, data: { mapillary: Boolean(await readMapillaryToken(client)) } }; }
+    catch (error) { return owner.fail(reply, error); }
+  });
+  app.post('/api/host/geo/find', async (request, reply) => {
+    let counted = false;
+    try {
+      const editor = await owner.requirePermission(request, 'games.make', 'edit');
+      const input = GeoFindSchema.safeParse(request.body); roomAssert(input.success, 'INVALID_COMMAND');
+      roomAssert(limiter.allow(`geo-find:${editor.personId ?? 'owner'}`, 20), 'RATE_LIMITED');
+      roomAssert(active < MAX_ACTIVE_UPLOADS, 'RATE_LIMITED'); active++; counted = true;
+      const token = await readMapillaryToken(client);
+      const { kind, mapillary = true, commons = true } = input.data;
+      if (kind === 'street' && !token) return { ok: true, data: { mapillary: false, found: input.data.places.map(() => null) } };
+      const one = async (at: GeoPoint) => {
+        try {
+          const picture = (token && (kind === 'street' || mapillary) ? await findMapillary(at, token, { pano: false }) : null)
+            ?? (kind === 'surprise' && commons ? await findCommons(at) : null);
+          if (!picture) return null;
+          const clean = withoutMetadata(await downloadStill(picture.still, LIBRARY_LIMITS.image));
+          if (!clean || sniffMedia(clean.subarray(0, 64))?.kind !== 'IMAGE') return null;
+          const row = await addFile(Readable.from([clean]), kind === 'street' ? 'Street photo' : 'Found photo', editor.personId, `${geoCreditLine(picture.credit)} · ${picture.page}`);
+          return { picture: { id: row.id }, credit: picture.credit, ...(picture.street ? { street: picture.street } : {}) };
+        } catch (error) { if (error instanceof RoomError && error.code === 'STORAGE_FULL') throw error; return null; }
+      };
+      // A few at a time, so a long list neither waits for each in turn nor floods the outside services.
+      const found: (Awaited<ReturnType<typeof one>>)[] = new Array(input.data.places.length).fill(null); let next = 0;
+      await Promise.all(Array.from({ length: 3 }, async () => { while (next < input.data.places.length) { const at = next++; found[at] = await one(input.data.places[at]!.at); } }));
+      return { ok: true, data: { mapillary: Boolean(token), found } };
+    } catch (error) { return owner.fail(reply, error); }
     finally { if (counted) active--; }
   });
 

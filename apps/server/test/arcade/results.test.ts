@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, SOLO_MINIGAMES, TEAM_MINIGAMES, arcadeSettings, type SessionView } from '@party/contracts';
+import { ARCADE_GEO_PLAYS, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, SOLO_MINIGAMES, TEAM_MINIGAMES, arcadeSettings, type SessionView } from '@party/contracts';
 import { arcadeDefinition, arcadeRoundFits } from '../../src/arcade/definition.js';
 import { roundResults } from '../../src/arcade/results.js';
 import { assertExecutable } from '../../src/game/definition.js';
@@ -89,5 +89,50 @@ describe('arcade rounds', () => {
       { memberId: 'm-a', personId: 'p-a', place: 1, pointsMilli: 10000n, value: 250, bestKey: null },
       { memberId: 'm-b', personId: null, place: 1, pointsMilli: 10000n, value: null, bestKey: null },
       { memberId: 'm-c', personId: null, place: 2, pointsMilli: 0n, value: 300, bestKey: null }]);
+  });
+
+  describe('map games (page 49)', () => {
+    it('always draws the places live on the server, so the leader playing along never knows them', () => {
+      for (const play of ARCADE_GEO_PLAYS) {
+        const values = play === 'pin' ? {} : play === 'count' ? { count: { ask: 'people' } } : { play };
+        const round = arcadeSettings('where-in-the-world', { values })!;
+        expect(round.values['draw']).toMatchObject({ live: true });
+        expect(round.values['clue']).toBe('name');
+        expect(() => assertExecutable(arcadeDefinition('where-in-the-world', null, undefined, true, round))).not.toThrow();
+      }
+    });
+
+    it('leaves out places picked by hand, players\' photos, spare places and own numbers the leader sends along', () => {
+      const answer = { kind: 'spot', at: { lat: 48.8566, lon: 2.3522 }, name: 'Paris' };
+      const round = arcadeSettings('where-in-the-world', { values: { answer, places: [{ answer }], players: { add: true }, spares: [{ answer }], clue: 'photo', street: { who: 'everyone' },
+        count: { ask: 'own' }, draw: { pack: 'capitals', count: 99, live: false, area: 'europe', level: 'hard' } } })!;
+      const json = JSON.stringify(round.values);
+      expect(json).not.toContain('Paris');
+      expect(round.values).not.toHaveProperty('places'); expect(round.values).not.toHaveProperty('players'); expect(round.values).not.toHaveProperty('spares'); expect(round.values).not.toHaveProperty('street');
+      expect(round.values['draw']).toEqual({ pack: 'capitals', area: 'europe', level: 'hard', count: 10, live: true });
+      expect(round.values['count']).toEqual({ ask: 'people' });
+    });
+
+    it('only draws from packs that fit the game, with its standard number of places', () => {
+      expect(arcadeSettings('where-in-the-world', { values: { play: 'flag', draw: { pack: 'world-cities' } } })!.values['draw']).toMatchObject({ pack: 'countries', count: 5 });
+      expect(arcadeSettings('where-in-the-world', { values: { play: 'paint' } })!.values['draw']).toMatchObject({ pack: 'areas', count: 3 });
+      expect(arcadeSettings('where-in-the-world')!.values['draw']).toEqual({ pack: 'world-cities', level: 'medium', count: 5, live: true });
+    });
+
+    it('shows the answer as soon as everyone is in or time is up, with no host to reveal it', () => {
+      expect(arcadeDefinition('where-in-the-world', null).autoRevealSeconds).toBe(0);
+      expect(arcadeDefinition('reaction', null).autoRevealSeconds).toBeUndefined();
+    });
+
+    it('counts every place of a map round: the room\'s totals, ranked, and no best result to compare', () => {
+      const view = { stage: { reveal: { answer: { kind: 'minigame', game: 'where-in-the-world', entries: [] }, awards: [{ playerId: ids.a, amountMilli: '900000' }], teamAwards: [] },
+        minigame: { geoPlace: { index: 4, count: 5 } }, teams: null },
+        standings: [{ playerId: ids.a, amountMilli: '4120000' }, { playerId: ids.b, amountMilli: '4310000' }, { playerId: ids.c, amountMilli: '4120000' }], teamStandings: [] } as unknown as SessionView;
+      expect(roundResults(view, 'where-in-the-world', seats)).toEqual([
+        { memberId: 'm-a', personId: 'p-a', place: 2, pointsMilli: 4_120_000n, value: null, bestKey: null },
+        { memberId: 'm-b', personId: null, place: 1, pointsMilli: 4_310_000n, value: null, bestKey: null },
+        { memberId: 'm-c', personId: null, place: 2, pointsMilli: 4_120_000n, value: null, bestKey: null },
+      ]);
+    });
   });
 });

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { randomInt } from 'node:crypto';
 import {
-  AREA_CONTINENTS, countryInfo, countryName, decodeCountries, levelFits, PACK_SOURCES, type CountryTopology, type GameLanguage, type GeoAnswer, type GeoOutline,
+  AREA_CONTINENTS, PLACE_PACKS, countryInfo, countryName, decodeCountries, levelFits, PACK_SOURCES, packSourceCredit, type CountryTopology, type GameLanguage, type GeoAnswer, type GeoOutline,
   type PackArea, type PackLevel, type PackPlace, type PlacePackFile, type PlacePackKey, type PlaceSummary, MAX_OUTLINE_POINTS,
 } from '@party/contracts';
 import topology from '@party/contracts/data/countries.topo.json' with { type: 'json' };
@@ -42,6 +42,12 @@ export function drawPlaces(key: PlacePackKey, area: PackArea | undefined, level:
 }
 
 export const packPlace = (key: PlacePackKey, id: string): PackPlace | undefined => packFile(key).places.find(place => place.id === id);
+let everyPlace: Map<string, PackPlace> | null = null;
+/** A place of any pack by its id (a place's facts, the number of Where & how many). */
+export function findPackPlace(id: string): PackPlace | undefined {
+  everyPlace ??= new Map(PLACE_PACKS.flatMap(key => packFile(key).places.map(place => [place.id, place] as const)));
+  return everyPlace.get(id);
+}
 
 /** How a place is listed (the editor, the host): its name and country in the screen's language. */
 export function placeSummary(place: PackPlace, language: GameLanguage = 'en'): PlaceSummary {
@@ -66,7 +72,19 @@ export function placeAnswer(place: PackPlace): GeoAnswer {
     const outline = countryOutline(place.country);
     if (outline) return { kind: 'country', at, name: named('en'), names, outline };
   }
+  // An area of the Areas pack (Paint it): its own outline, its own name (no country after it).
+  if (place.kind === 'area') {
+    const outline = areaOutline(place.id); const own = (language: GameLanguage) => place.names[language] ?? place.names.en;
+    if (outline) return { kind: 'region', at, name: own('en'), names: Object.fromEntries(LANGUAGES.map(language => [language, own(language)])), outline };
+  }
   return { kind: 'spot', at, name: named('en'), names };
+}
+
+let areaOutlines: Record<string, GeoOutline> | null = null;
+/** An area's outline (apps/server/data/place-packs/areas-outlines.json, scripts/geo/build-areas.ts), read when first asked. */
+export function areaOutline(id: string): GeoOutline | null {
+  areaOutlines ??= JSON.parse(readFileSync(`${FOLDER}areas-outlines.json`, 'utf8')) as Record<string, GeoOutline>;
+  return areaOutlines[id] ?? null;
 }
 
 const shapes = { hi: decodeCountries((topology as unknown as { hi: CountryTopology }).hi), lo: decodeCountries((topology as unknown as { lo: CountryTopology }).lo) };
@@ -80,4 +98,4 @@ function countryOutline(code: string): GeoOutline | null {
 }
 
 /** A pack's name for its credit line. */
-export const packCredit = (key: PlacePackKey) => PACK_SOURCES[key] === 'geonames' ? 'GeoNames (CC BY 4.0)' : PACK_SOURCES[key] === 'wikidata' ? 'Wikidata (CC0)' : null;
+export const packCredit = (key: PlacePackKey) => packSourceCredit(PACK_SOURCES[key]);

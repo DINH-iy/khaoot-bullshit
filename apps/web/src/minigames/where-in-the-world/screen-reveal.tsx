@@ -1,16 +1,22 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import './geo.css';
-import { GEO_REVEAL_END_S, GEO_STEP_START_S, geoCircle, geoDistanceKm, geoRevealTime, measurePin, type GeoAnswer, type GeoPoint, type GeoReveal, type GeoRevealAction, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
+import { compassWord, geoBearing, GEO_REVEAL_END_S, GEO_STEP_START_S, geoCircle, geoDistanceKm, geoRevealTime, measurePin, type GeoAnswer, type GeoPoint, type GeoReveal, type GeoRevealAction, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { Avatar } from '../../players/avatar.js';
 import { Icon } from '../../presentation/icons.js';
 import { GameMap, type MapApi, type MapCamera } from '../../maps/game-map.js';
 import { geoKm, geoPoints, playerPin } from './people.js';
+import { useScreenBleed } from './screen-bleed.js';
+import { useLanguage } from '../../i18n/language.js';
+import { asGameLanguage } from '../../i18n/game-language.js';
+import { COMPASS_KEYS } from './compass.js';
+import { countQuestion, formatCount } from './count.js';
+import { NumberLine } from './number-line.js';
 import { cameraBetween, eastOf, revealFrame, stepEnd, turnStart } from './reveal-timeline.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Answer = Extract<NonNullable<Stage['reveal']>['answer'], { kind: 'minigame' }>;
-interface Row { id: string; name: string; color: string; label: string; look: RoomSnapshot['players'][number]['look']; pin: GeoPoint | null; to: GeoPoint | null; inside: boolean; tenths: number | null; points: string; late?: boolean }
+interface Row { id: string; name: string; color: string; label: string; look: RoomSnapshot['players'][number]['look']; pin: GeoPoint | null; to: GeoPoint | null; inside: boolean; tenths: number | null; points: string; late?: boolean; said?: number | undefined }
 /** A team in a team round's ranks (board 09): its result, its best member (best pin counts) and its points. */
 interface TeamRow { id: string; name: string; color: string; tenths: number | null; best: Row | null; points: string; inside: boolean }
 /** The most rows the ranked list shows; past it, eight and “and N more” (page 48, board 06). */
@@ -35,6 +41,12 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
   const insideCounts = settings.inside !== false;
   const isArea = Boolean(target && target.kind !== 'spot' && insideCounts);
   const halve = stage.minigame?.scoring?.kind === 'halve' ? stage.minigame.scoring.distance : null;
+  // Which way? (board 07): every arrow from city A against the real one. Where & how many (board 32): the number too.
+  const language = asGameLanguage(useLanguage()) ?? 'en';
+  const compassFrom = settings.play === 'compass' && settings.start ? { at: settings.start.at, name: settings.start.names?.[language] ?? settings.start.name } : null;
+  const countView = settings.count && stage.minigame?.geoCount ? countQuestion(settings.count, stage.minigame.geoCount.question, target?.names?.[language] ?? target?.name ?? '', language) : null;
+  const number = settings.count && answer.geoNumber && stage.minigame?.geoCount ? { value: answer.geoNumber.value, source: answer.geoNumber.source, scale: stage.minigame.geoCount.scale, ask: settings.count.ask,
+    text: formatCount(answer.geoNumber.value, stage.minigame.geoCount.scale, settings.count.ask, language) } : null;
 
   const rows = useMemo<Row[]>(() => {
     const points = new Map<string, bigint>();
@@ -43,7 +55,7 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
       const person = playerPin(state, entry.playerId);
       const measured = entry.pin && target ? measurePin(target, entry.pin, insideCounts) : null;
       return { id: entry.playerId!, name: person.name, color: person.color, label: person.label, look: person.look, pin: entry.pin ?? null, to: measured?.to ?? null,
-        inside: Boolean(measured?.inside), tenths: entry.pin ? entry.value : null, points: geoPoints(points.get(entry.playerId!) ?? 0n) };
+        inside: Boolean(measured?.inside), tenths: entry.pin ? entry.value : null, points: geoPoints(points.get(entry.playerId!) ?? 0n), said: entry.geo?.number };
     }).sort((a, b) => (a.tenths ?? Infinity) - (b.tenths ?? Infinity) || a.name.localeCompare(b.name));
   }, [answer.entries, stage.reveal?.awards, state.players, target, insideCounts]);
   // Everyone else in the room at the bottom (board 04): no pin (0 points, no line), then who joined too late for this place.
@@ -110,18 +122,7 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
   const api = useRef<MapApi | null>(null); const [ready, setReady] = useState(false);
   // The map fills the whole screen behind the head (board GG: the globe is sized and placed against the full screen),
   // its centre kept left of where the ranked list comes and a little low.
-  const card = useRef<HTMLElement>(null); const [bleed, setBleed] = useState<CSSProperties>({}); const [box, setBox] = useState({ width: 0, height: 0 });
-  useLayoutEffect(() => {
-    const element = card.current; if (!element) return;
-    // Only over a shared screen of its own (the TV, the host's preview of it); anywhere else the map keeps its own box.
-    const screen = element.closest<HTMLElement>('.room.kit-screen') ?? element;
-    // Layout offsets, not on-screen boxes: the screen may still be sliding in (a transform) when this runs.
-    const measure = () => { const at = offsetIn(element, screen); const width = screen.clientWidth; const height = screen.clientHeight;
-      setBleed({ top: -at.top, left: -at.left, right: at.left + element.offsetWidth - width, bottom: at.top + element.offsetHeight - height });
-      setBox(previous => previous.width === width && previous.height === height ? previous : { width, height }); };
-    measure(); const observer = new ResizeObserver(measure); observer.observe(element); observer.observe(screen);
-    return () => observer.disconnect();
-  }, []);
+  const { card, bleed, box } = useScreenBleed();
   // Board GG: the globe about 0.37–0.39 of the screen high; the flat map the whole world across the screen.
   const flat = settings.view === 'flat';
   const world = flat ? Math.log2(Math.max(1, box.width) / 512) : Math.log2(Math.max(1, 0.395 * Math.max(1, box.height) * 2 * Math.PI / 512));
@@ -169,8 +170,10 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
       flag={!isArea && (view.answer > 0 || fogged) ? { at: target.at, scale: fogged ? 1 : view.answer } : null}
       area={isArea && view.answer > 0 && target.kind !== 'spot' ? target.outline : null}
       rings={!isArea && view.labels > 0 ? { center: target.at, opacity: view.labels } : null}
-      paths={shown.lines === false ? [] : pinned.flatMap((row, index) => row.inside || (bestIds && !bestIds.has(row.id)) ? [] : [{ id: row.id, from: row.pin, to: row.to, color: row.color, progress: view.paths[index]?.progress ?? 0, opacity: view.paths[index]?.opacity ?? 0 }])}
-      tags={view.labels > 0 ? [{ id: 'answer', at: target.at, text: target.name ?? g('theAnswer'), opacity: view.labels },
+      paths={compassFrom ? [...pinned.map((row, index) => ({ id: row.id, from: compassFrom.at, to: row.pin, color: row.color, progress: view.paths[index]?.progress ?? 0, opacity: view.paths[index]?.opacity ?? 0, arrow: true, width: 2.5 })),
+        ...(view.answer > 0 ? [{ id: 'real', from: compassFrom.at, to: target.at, color: '#FFC53D', progress: view.answer, opacity: 1, arrow: true, width: 6 }] : [])]
+        : shown.lines === false ? [] : pinned.flatMap((row, index) => row.inside || (bestIds && !bestIds.has(row.id)) ? [] : [{ id: row.id, from: row.pin, to: row.to, color: row.color, progress: view.paths[index]?.progress ?? 0, opacity: view.paths[index]?.opacity ?? 0 }])}
+      tags={view.labels > 0 ? [...(compassFrom ? [{ id: 'from', at: compassFrom.at, text: compassFrom.name, opacity: 1 }] : []), { id: 'answer', at: target.at, text: target.name ?? g('theAnswer'), opacity: view.labels },
         ...tagged.map(row => ({ id: row.id, at: row.pin, text: `${row.name} · ${tagDistance(row)}`, points: row.points, opacity: view.labels }))] : []} />
       {fogged && <div className="geo-reveal-title is-fog"><strong>{g('fogLifts')}</strong><span>{g('fogLiftsSub')}</span></div>}
       {fogged && <ol className="geo-ranks" aria-live="polite">
@@ -182,7 +185,9 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
           <span className="geo-rank-who"><strong>…</strong><span>{g('stillInFog')}</span></span></li>}
       </ol>}
       <div className="geo-reveal-title" style={{ opacity: view.answer > 0 && !fogged ? 1 : 0 }}>
-        <strong>{target.name ?? g('theAnswer')}</strong><span>{g(target.kind === 'spot' || !insideCounts ? 'wasAnswer' : target.kind === 'city' ? 'cityWasAnswer' : target.kind === 'region' ? 'regionWasAnswer' : 'countryWasAnswer')}
+        {/* Street view (page 45): the street stays as a small picture next to the answer. */}
+        {(stage.minigame?.settings as { clue?: string } | undefined)?.clue === 'street' && stage.media?.kind === 'image' && <img className="geo-reveal-still" src={stage.media.url} alt="" />}
+        <strong>{target.name ?? g('theAnswer')}{number ? ` · ${number.text}` : ''}</strong><span>{compassFrom ? g('compassWas', { km: Math.round(geoDistanceKm(compassFrom.at, target.at)).toLocaleString('en-US'), direction: g(COMPASS_KEYS[compassWord(geoBearing(compassFrom.at, target.at))]), from: compassFrom.name }) : number ? g('countSub') : g(target.kind === 'spot' || !insideCounts ? 'wasAnswer' : target.kind === 'city' ? 'cityWasAnswer' : target.kind === 'region' ? 'regionWasAnswer' : 'countryWasAnswer')}
           {stage.minigame?.geoBy ? ` · ${g('photoBy', { name: playerPin(state, stage.minigame.geoBy).name })}` : ''}</span>
       </div>
       {chip && <p className="geo-reveal-chip" style={{ opacity: view.answer > 0 && !fogged ? 1 : 0 }}>{chip}</p>}
@@ -195,11 +200,12 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
         </li>) : cap(listed).shown.map((row, index) => <li key={row.id} className={`${index === 0 && row.tenths !== null ? 'is-first' : ''}${row.tenths === null ? ' is-none' : ''}`.trim() || undefined}>
           <span className="geo-rank-number">{row.tenths === null ? '–' : index + 1}</span>
           <Avatar look={row.look} size={30} />
-          <span className="geo-rank-who"><strong>{row.name}</strong><span>{row.late ? g('joinedJustNow') : distance(row)}</span></span>
+          <span className="geo-rank-who"><strong>{row.name}</strong><span>{row.late ? g('joinedJustNow') : number && row.said !== undefined ? `${distance(row)} · ${g('said', { number: formatCount(row.said, number.scale, number.ask) })}` : distance(row)}</span></span>
           <span className={`geo-rank-points${index < 3 && row.points.startsWith('+') ? ' is-top' : ''}`}>{row.points}</span>
         </li>)}
         {(teamRows ? cap(teamRows).more : cap(listed).more) > 0 && <li className="geo-rank-more">{g('rankMore', { count: teamRows ? cap(teamRows).more : cap(listed).more })}</li>}
       </ol>
+      {number && countView && <NumberLine view={number} rows={pinned.length ? rows : []} question={countView} />}
       <div className="geo-reveal-foot">
         <div className="geo-steps" role="group" aria-label={g('revealSteps')}>
           {STEPS.map(step => {
@@ -225,12 +231,4 @@ function outlineCorners(outline: Extract<GeoAnswer, { outline: unknown }>['outli
   let south = 90, north = -90, west = 180, east = -180;
   for (const ring of rings) for (const [lon, lat] of ring) { south = Math.min(south, lat!); north = Math.max(north, lat!); west = Math.min(west, lon!); east = Math.max(east, lon!); }
   return east - west > 180 ? [] : [{ lat: south, lon: west }, { lat: north, lon: east }];
-}
-
-/** Where an element sits inside an ancestor, by layout (transforms left out). */
-function offsetIn(element: HTMLElement, ancestor: HTMLElement): { top: number; left: number } {
-  let top = 0, left = 0; let at: HTMLElement | null = element;
-  while (at && at !== ancestor && ancestor.contains(at)) { top += at.offsetTop; left += at.offsetLeft; at = at.offsetParent as HTMLElement | null; }
-  if (at !== ancestor) { const own = element.getBoundingClientRect(); const all = ancestor.getBoundingClientRect(); return { top: own.top - all.top, left: own.left - all.left }; }
-  return { top, left };
 }

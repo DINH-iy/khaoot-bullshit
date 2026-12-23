@@ -9,12 +9,14 @@ import { SceneScreenFields } from '../fields/screen-fields.js';
 import { screenLook, withScreen } from '../scene-screens.js';
 import { PLAYED_KINDS, rightOf, stepIcon, stepValue, titleOf, withSettings, withStep, type StepKey } from './step-model.js';
 import { stepName } from './step-strip.js';
+import { stepSettings, TERRITORY_SECONDS, type SceneAfter, type TerritoryStep } from '@party/contracts';
+import { StepperRow } from '../../../ui/stepper-row.js';
 
 type T = (key: TextKeyOf<'scene-steps'>, values?: Record<string, string | number>) => string;
 
 /** A step's line in the panel (board ST_editor). */
 const about = (t: T, step: StepKey) => t(step.name === 'title' ? 'aboutTitle' : step.name === 'explain' ? 'aboutExplain' : step.name === 'scores' ? (step.side === 'before' ? 'aboutFirst' : 'aboutScores')
-  : step.name === 'right' ? 'aboutRight' : step.name === 'points' ? 'aboutPoints' : step.name === 'custom' ? 'aboutCustom' : 'aboutLeader');
+  : step.name === 'right' ? 'aboutRight' : step.name === 'points' ? 'aboutPoints' : step.name === 'custom' ? 'aboutCustom' : step.name === 'territory' ? 'aboutTerritory' : 'aboutLeader');
 
 /** What the title card says by default: the scene's kind (Quiz, Challenge…), as the room shows it. */
 export const titleDefault = (definition: Definition, stage: Stage) => cardText(definition, { key: '\u0000step', stages: [stage] }).label;
@@ -53,7 +55,16 @@ export function StepPanel({ definition, node, stage, step, edit, remove, useElse
           onChange={event => edit(withSettings(stage, step, { line: event.target.value.trim() ? event.target.value : undefined }), 'step-title-line')} /></label>
       </>}
       {/* Every step's own heading and small line (this scene only); the canvas types them in place too. */}
-      {step.name !== 'title' && step.name !== 'custom' && <>
+      {step.name === 'territory' && (() => { const own = stepSettings<TerritoryStep>((stage['after'] as SceneAfter | undefined)?.territory);
+        return <>
+          <label>{t('ownHeading')}<input type="text" maxLength={60} disabled={readOnly} value={own.heading ?? ''} placeholder={t('territoryHeading')}
+            onChange={event => edit(withSettings(stage, step, { heading: event.target.value.trim() ? event.target.value : undefined }), 'step-territory-heading')} /></label>
+          <StepperRow label={t('territorySeconds')} value={own.seconds ?? TERRITORY_SECONDS.standard} min={TERRITORY_SECONDS.min} max={TERRITORY_SECONDS.max} unit="s" disabled={readOnly}
+            onChange={value => edit(withSettings(stage, step, { seconds: value === TERRITORY_SECONDS.standard ? undefined : value }), 'step-territory-seconds')} />
+          {switchRow(t('territoryBattles'), shownHint(t('territoryBattlesHint')), own.battles !== false, on => edit(withSettings(stage, step, { battles: on ? undefined : false }), 'step-territory-battles'), 'battles')}
+          <p className="hint">{definition['territory'] ? t('territoryGame') : t('territoryOff')}</p>
+        </>; })()}
+      {step.name !== 'title' && step.name !== 'custom' && step.name !== 'territory' && <>
         <label>{t('ownHeading')}<input type="text" maxLength={60} disabled={readOnly} value={own.heading ?? ''} placeholder={standardHeading(step)}
           onChange={event => edit(withOwn(stage, step, { heading: event.target.value.trim() ? event.target.value : undefined }), `step-${step.name}-heading`)} /></label>
         {step.name !== 'explain' && !(step.side === 'after' && step.name === 'scores') && <label>{t('ownLineOver')}<input type="text" maxLength={120} disabled={readOnly} value={own.line ?? ''} placeholder={t('lineUnderPlaceholder')}

@@ -6,6 +6,7 @@ import { GraphHueSchema, GraphLineSchema, GraphRoundViewSchema, GraphSettingsSch
 import { CutGuessSchema, CutSettingsSchema, CutTargetSchema } from '../cut-the-line/target.js';
 import { MAX_GEO_PLACES, PACK_LEVELS, PLACE_PACKS } from '../../geo/packs.js';
 import { MinigameScoringSchema, type Closeness, type MinigameScoring } from './scoring.js';
+import { COMPASS_HALVE_KM, GeoPlayValueSchema } from '../where-in-the-world/modes.js';
 import { GEO_DEFAULT_SETTINGS, GEO_FULL_POINTS_MILLI, GEO_HALVE_DEFAULT, GeoAnswerSchema, GeoPlaceViewSchema, GeoPointSchema, GeoSettingsSchema } from '../where-in-the-world/geo.js';
 import { COURSE_HEIGHT, COURSE_WIDTH, raceCourseHasRoute } from '../speed-run/course.js';
 import { BrickSettingsSchema, BrickTraceSchema } from '../brick-rally/brick-rally.js';
@@ -117,8 +118,9 @@ export const minigameTiebreak = (game: MinigameKey, chosen?: MinigameTiebreak): 
  */
 export function minigameScoring(game: MinigameKey, scoring: unknown, settings?: unknown): MinigameScoring | null {
   if (game === 'where-in-the-world' && scoring === undefined) {
-    const kind = GeoSettingsSchema.safeParse(settings).data?.answer.kind ?? 'spot';
-    return { kind: 'halve', distance: GEO_HALVE_DEFAULT[kind], pointsMilli: GEO_FULL_POINTS_MILLI };
+    const parsed = GeoSettingsSchema.safeParse(settings).data; const kind = parsed?.answer.kind ?? 'spot';
+    // Which way?: points halve every 500 km from the real city (page 44).
+    return { kind: 'halve', distance: parsed?.play === 'compass' ? COMPASS_HALVE_KM : GEO_HALVE_DEFAULT[kind], pointsMilli: GEO_FULL_POINTS_MILLI };
   }
   const closeness = MINIGAMES[game].closeness; const parsed = MinigameScoringSchema.safeParse(scoring);
   return closeness && parsed.success && parsed.data.distance <= closeness.max ? parsed.data : null;
@@ -307,6 +309,8 @@ export const MinigameValueSchema = z.object({ kind: z.literal('minigame'), value
   won: z.literal(true).optional(), brickTrace: BrickTraceSchema.optional(),
   // Where in the world?: the pin (the server puts its distance from the answer in value, in tenths of a km).
   pin: GeoPointSchema.optional(),
+  // The other map games (modes.ts): the tapped country, the taps, the painting, the number, and what the server read in them.
+  geo: GeoPlayValueSchema.optional(),
   // Where in the world?: a pin dropped or moved but not locked in (page 48: it still counts when time is up, but the
   // screens' “locked in” and the round's “everyone is in” leave it out). Sent again without it by Lock in.
   open: z.literal(true).optional(),
@@ -347,6 +351,8 @@ export const PublicMinigameSchema = z.object({
     kind: z.enum(['city', 'spot', 'country']), used: z.array(z.partialRecord(z.enum(['en', 'nl', 'de', 'ro']), z.string().max(120))).max(12) }).optional(),
   // A player's own photo (page 42): whose it is (now or on the reveal, as the scene says), and to its owner `geoOwn`.
   geoBy: z.string().uuid().optional(),
+  // Street view (page 45): the owner's Mapillary client token, for the viewer on a screen that shows the street.
+  geoStreetToken: z.string().max(300).optional(),
   geoOwn: z.literal(true).optional(),
   // Joined while this place was played (page 48, board 03): `in` with 10 seconds or more left (they play it), `wait` otherwise.
   geoJoin: z.enum(['in', 'wait']).optional(),
@@ -354,9 +360,20 @@ export const PublicMinigameSchema = z.object({
   geoLate: z.array(z.string().uuid()).max(512).optional(),
   // A team round, only to the team's own members: the teammates' pins while guessing (page 48, board 08).
   geoTeam: z.array(z.strictObject({ playerId: z.string().uuid(), pin: GeoPointSchema, locked: z.boolean() })).max(64).optional(),
+  // The other map games (page 44). Whose flag?: the flag's address (by the run, so it does not name the country).
+  geoFlag: z.string().regex(/^\/api\/geo\/flags\/[0-9a-f-]{36}$/).optional(),
+  // Whose shape?: the outline as a picture (an SVG path in a 1000 × 1000 box, without latitudes or longitudes).
+  geoShape: z.string().max(60_000).optional(),
+  // Neighbours: the country whose neighbours are tapped (it is the question).
+  geoCountry: z.string().regex(/^[A-Z0-9]{3}$/).optional(),
+  // Where & how many: the number's question and how it is guessed (never the number).
+  geoCount: z.strictObject({ question: z.string().max(200), scale: z.enum(['log', 'degrees', 'clock']), step: z.union([z.literal(2), z.literal(10)]), source: z.string().max(120).optional(),
+    missing: z.literal(true).optional() }).optional(),
   // Only the host's view: this place and the places to come, with what Swap and Remove may do (page 48, board 13).
   geoPlaces: z.strictObject({
     current: GeoPlaceViewSchema, coming: z.array(GeoPlaceViewSchema).max(MAX_GEO_PLACES), live: z.boolean(), skippable: z.boolean(),
+    // Street view is the clue now (Photo for everyone may switch it to the still photo, page 48 board 14).
+    street: z.boolean().optional(),
   }).optional(),
   graph: GraphRoundViewSchema.optional(),
   dots: z.object({ guessAt: z.string().datetime(), pattern: DotPatternSchema.optional() }).strict().optional(),
@@ -372,11 +389,14 @@ export const PublicMinigameSchema = z.object({
 export const MinigameRevealSchema = z.object({
   kind: z.literal('minigame'), game: z.enum(MINIGAME_KEYS as [MinigameKey, ...MinigameKey[]]),
   entries: z.array(z.object({ playerId: z.string().uuid().nullable(), teamId: z.string().uuid().nullable(), value: z.number().int().nullable(), place: z.number().int().min(1).nullable(),
-    stroke: z.array(z.number().int()).optional(), cut: CutGuessSchema.optional(), angle: AngleGuessSchema.optional(), dotGuess: DotGuessSchema.optional(), graphLine: GraphLineSchema.optional(), graphHue: GraphHueSchema.optional(), bets: RouletteTableBetsSchema.optional(), pin: GeoPointSchema.optional() }).strict()),
+    stroke: z.array(z.number().int()).optional(), cut: CutGuessSchema.optional(), angle: AngleGuessSchema.optional(), dotGuess: DotGuessSchema.optional(), graphLine: GraphLineSchema.optional(), graphHue: GraphHueSchema.optional(), bets: RouletteTableBetsSchema.optional(), pin: GeoPointSchema.optional(), geo: GeoPlayValueSchema.optional() }).strict()),
   doorsMilli: z.array(Milli).nullable(), graph: GraphDataSchema.optional(), word: z.string().max(30).optional(), undercover: UndercoverRevealSchema.optional(), dotCount: z.number().int().positive().optional(), coin: CoinSideSchema.optional(), roulette: RoulettePocketSchema.optional(),
   // Roulette: this game's earlier spins, newest first (the shared screen's last numbers).
   recentPockets: z.array(RoulettePocketSchema).max(7).optional(),
   dotReveal: z.strictObject({ pattern: DotPatternSchema, startedAt: z.string().datetime() }).optional(),
   // Where in the world?: the answer, once revealed.
   geoAnswer: GeoAnswerSchema.optional(),
+  // The other map games: the country's code (flag, shape, neighbours) and Where & how many's real number, once revealed.
+  geoCode: z.string().regex(/^[A-Z0-9]{3}$/).optional(),
+  geoNumber: z.strictObject({ value: z.number().finite(), source: z.string().max(120).optional() }).optional(),
 }).strict();

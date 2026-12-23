@@ -1,3 +1,5 @@
+import type { GeoSettings } from '@party/contracts';
+import { MAP_GAME, MAP_PRESETS, mapPresetFor, mapPresetHint, mapPresetKey, mapPresetName, mapPresetOf, mapPresetSettings } from '../../controls/map-presets.js';
 import { Icon } from '../../controls/icons.js';
 import { GameSymbol } from '../../../presentation/game-symbol.js';
 import { StepperRow } from '../../../ui/stepper-row.js';
@@ -99,15 +101,24 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
   if (!inDraw && Array.isArray(stage['draw'])) return <div className="minigame-fields">{drawChoice}</div>;
   const gameButton = !inDraw && <button type="button" className="small-button" onClick={() => setPicking(true)}>{t(known ? 'changeMinigame' : 'chooseMinigame')}</button>;
   const compact = compactGraph && game === 'draw-the-graph' && Boolean(settings);
-  const picker = picking && <ChoiceDialog title={t('chooseTitle')} intro={t('chooseIntro')} value={known ? game : undefined}
-      choices={MINIGAME_KEYS.map(key => ({ value: key, label: gameName(key), description: gameDescription(key), icon: 'gamepad-2' as const }))}
+  // The nine map games are one game with presets (map-presets.ts): the chosen one is read from the scene's settings.
+  const chosen = known ? (game === MAP_GAME ? mapPresetFor(stage['settings'] as Partial<GeoSettings> | undefined) : game) : undefined;
+  const chosenPreset = chosen ? mapPresetOf(chosen) : null;
+  const chosenName = chosenPreset ? mapPresetName(chosenPreset) : known && game === MAP_GAME ? translate('where-in-the-world', 'presetPin') : known ? gameName(game) : '';
+  const chosenHint = chosenPreset ? mapPresetHint(chosenPreset) : known ? gameDescription(game) : '';
+  const picker = picking && <ChoiceDialog title={t('chooseTitle')} intro={t('chooseIntro')} value={chosen}
+      choices={MINIGAME_KEYS.flatMap(key => [{ value: key, label: key === MAP_GAME ? translate('where-in-the-world', 'presetPin') : gameName(key), description: gameDescription(key), icon: 'gamepad-2' as const },
+        ...(key === MAP_GAME ? MAP_PRESETS.map(preset => ({ value: mapPresetKey(preset), label: mapPresetName(preset), description: mapPresetHint(preset), icon: 'gamepad-2' as const })) : [])])}
       groups={MINIGAME_GROUPS.map(group => ({ key: group.key, name: group.name, values: group.games }))}
-      onPick={next => { setPicking(false); if (next !== game) edit(current => withMinigame(current, next as MinigameKey, definition), 'game'); }} onClose={() => setPicking(false)} />;
+      onPick={next => { setPicking(false); if (next === chosen) return; const preset = mapPresetOf(next);
+        if (preset) edit(current => ({ ...withMinigame(current, MAP_GAME, definition), settings: mapPresetSettings(preset) }), 'game');
+        else if (next === MAP_GAME && game === MAP_GAME) edit(current => { const copy = { ...current }; delete copy['settings']; return copy; }, 'game');
+        else edit(current => withMinigame(current, next as MinigameKey, definition), 'game'); }} onClose={() => setPicking(false)} />;
   // The game card on top of the Game tab (board Minigame): what it is, how long, and Change game… / Try alone.
   if (part === 'card') return <div className="game-card">
     {known ? <><div className="game-card-head"><span className="game-card-symbol" aria-hidden="true"><GameSymbol game={game} /></span>
-      <span className="game-card-names"><strong>{gameName(game)}</strong><small>{[MINIGAME_GROUPS.find(group => group.games.includes(game))?.name, ...geoCardLine(game, settings, stage['durationMs'], b), ...(game === 'where-in-the-world' ? [] : [b('aboutSeconds', { seconds: MINIGAMES[game].defaultSeconds })])].filter(Boolean).join(' · ')}</small></span></div>
-      <p>{gameDescription(game)}</p></> : <p>{t('chooseIntro')}</p>}
+      <span className="game-card-names"><strong>{chosenName}</strong><small>{[MINIGAME_GROUPS.find(group => group.games.includes(game))?.name, ...geoCardLine(game, settings, stage['durationMs'], b), ...(game === 'where-in-the-world' ? [] : [b('aboutSeconds', { seconds: MINIGAMES[game].defaultSeconds })])].filter(Boolean).join(' · ')}</small></span></div>
+      <p>{chosenHint}</p></> : <p>{t('chooseIntro')}</p>}
     <div className="game-card-actions"><button type="button" className="ui-press" aria-haspopup="dialog" onClick={() => setPicking(true)}>{b(known ? 'changeGame' : 'chooseGame')}</button>
       {known && onTry && <button type="button" className="ui-press" aria-haspopup="dialog" onClick={onTry}><Icon name="play" size={11} />{b('tryAlone')}</button>}</div>
     {picker}

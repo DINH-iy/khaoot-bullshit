@@ -26,7 +26,7 @@ const landPath = (shapes: MapShapes) => shapes.land.features.map(feature => outl
 const bordersPath = (shapes: MapShapes, dashed: boolean) => shapes.borders.features.filter(feature => feature.properties.dashed === dashed).flatMap(feature => feature.geometry.coordinates.map(linePath)).join('');
 
 export function SimpleMap(props: RendererProps) {
-  const { pins = [], flag = null, area = null, rings = null, paths = [], tags = [], interactive = true, colours, shapes } = props;
+  const { pins = [], flag = null, area = null, rings = null, paths = [], tags = [], marks = [], interactive = true, colours, shapes } = props;
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const start = props.initial ?? { center: { lat: 22, lon: 10 }, zoom: WORLD_ZOOM.phone };
@@ -166,7 +166,8 @@ export function SimpleMap(props: RendererProps) {
   const set = camera.zoom < 3 ? drawn.lo : drawn.hi;
   const lineColour = (share: number) => `color-mix(in srgb, ${colours.line} ${share}%, transparent)`;
   const shownFlag = flag ? { ...flag, at: flagAt ?? flag.at } : null;
-  const ringShapes = rings ? [300, 1000].map(km => ringPath(geoCircle(rings.center, km))) : [];
+  const ringShapes = rings ? (rings.km ?? [300, 1000]).map(km => ringPath(geoCircle(rings.center, km))) : [];
+  const ringColour = rings?.color ?? colours.hit;
   return <div ref={box} className="geo-map-canvas geo-simple" role="application" aria-label={props.label} style={{ touchAction: 'none', background: colours.sea1 }}
     onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up}>
     <svg width={size.width} height={size.height} aria-hidden="true" style={{ position: 'absolute', inset: 0 }}>
@@ -182,11 +183,14 @@ export function SimpleMap(props: RendererProps) {
             <path d={set.dashed} fill="none" stroke={lineColour(40)} strokeWidth={1.4} strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
           </>}
         </>}
-        {ringShapes.map(d => <g key={d} opacity={rings!.opacity}><path d={d} fill={colours.hit} fillOpacity={0.05} /><path d={d} fill="none" stroke={colours.hit} strokeOpacity={0.6} strokeWidth={1.5} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" /></g>)}
+        {marks.map(mark => <path key={mark.id} d={outlinePath(mark.outline)} fill={mark.color} fillOpacity={mark.fill ?? 0.45} stroke={mark.color} strokeWidth={mark.line ?? 2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />)}
+        {ringShapes.map(d => <g key={d} opacity={rings!.opacity}><path d={d} fill={ringColour} fillOpacity={0.05} /><path d={d} fill="none" stroke={ringColour} strokeOpacity={0.6} strokeWidth={1.5} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" /></g>)}
         {area && <g><path d={outlinePath(area)} fill={colours.hit} fillOpacity={0.24} stroke={colours.hit} strokeWidth={2.5} vectorEffect="non-scaling-stroke" strokeLinejoin="round" /></g>}
-        {paths.filter(path => path.progress > 0).map(path => { const d = linePath(flightPath(path.from, path.to, path.progress));
+        {paths.filter(path => path.progress > 0).map(path => { const line = flightPath(path.from, path.to, path.progress, 64, !path.arrow); const d = linePath(line);
+          const tip = toUnit({ lon: line.at(-1)![0], lat: line.at(-1)![1] });
           return <g key={path.id} opacity={path.opacity}><path d={d} fill="none" stroke={path.color} strokeOpacity={0.22} strokeWidth={9} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-            <path d={d} fill="none" stroke={path.color} strokeWidth={3} strokeLinecap="round" vectorEffect="non-scaling-stroke" /></g>; })}
+            <path d={d} fill="none" stroke={path.color} strokeWidth={path.width ?? 3} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            {path.arrow && <circle cx={tip.x * UNIT} cy={tip.y * UNIT} r={6 / k} fill={path.color} />}</g>; })}
       </g>)}
     </svg>
     {screenPins.filter(({ pin }) => !grouped.has(pin.id)).map(({ pin, x, y }) => <div key={pin.id} className="geo-pin-anchor geo-simple-at" style={{ left: x, top: y }}>

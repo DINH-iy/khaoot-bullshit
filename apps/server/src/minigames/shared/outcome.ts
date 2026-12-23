@@ -1,4 +1,5 @@
-import { AwardMilliSchema, COIN_SIDES, type MinigameScoring, type MinigameTiebreak, isSharedPrediction, MinigameValueSchema, rouletteMatches, rouletteNet, rouletteStake, SubmissionValueSchema, type MinigameKey, type MinigameSettings, type RouletteBets, type GeoPoint, type GeoMap, geoTapCostMilli } from '@party/contracts';
+import { ranksByPoints, playPoints } from '../where-in-the-world/modes.js';
+import { AwardMilliSchema, COIN_SIDES, type MinigameScoring, type MinigameTiebreak, isSharedPrediction, MinigameValueSchema, rouletteMatches, rouletteNet, rouletteStake, SubmissionValueSchema, type MinigameKey, type MinigameSettings, type RouletteBets, type GeoPoint, type GeoMap, type GeoPlayValue, type GeoSettings, geoTapCostMilli } from '@party/contracts';
 import { route, type Award, type TeamContext } from '../../game/teams/teams.js';
 import { places, rankValue, teamValue, type MinigameRun } from './rules.js';
 import { closenessPoints, quickBonus } from './closeness.js';
@@ -7,7 +8,7 @@ export interface MinigameRules { game: MinigameKey; settings: MinigameSettings; 
 interface Row { playerId: string | null; teamId: string | null; value: unknown; receivedAt?: Date }
 export interface Outcome {
   /** Team rows first (in a team round), each with the team's result; then every player's own result. */
-  entries: { playerId: string | null; teamId: string | null; value: number | null; place: number | null; stroke?: number[]; cut?: number; angle?: number; dotGuess?: number; graphLine?: number[]; bets?: RouletteBets; pin?: GeoPoint }[];
+  entries: { playerId: string | null; teamId: string | null; value: number | null; place: number | null; stroke?: number[]; cut?: number; angle?: number; dotGuess?: number; graphLine?: number[]; bets?: RouletteBets; pin?: GeoPoint; geo?: GeoPlayValue }[];
   awards: Award[];
 }
 
@@ -20,8 +21,8 @@ export function minigameOutcome(rules: MinigameRules, rows: Row[], context: Team
   const results = rows.map(row => { const value = SubmissionValueSchema.safeParse(row.value); const parsed = value.success ? MinigameValueSchema.safeParse(value.data) : null;
     return parsed?.success ? { ...row, result: parsed.data } : null; }).filter(row => row !== null);
   const raw = (result: { value: number; early?: true | undefined }) => result.early ? null : result.value;
-  const details = ({ stroke, cut, angle, dotGuess, graphLine, pin }: ReturnType<typeof MinigameValueSchema.parse>) => ({
-    ...(stroke ? { stroke } : {}), ...(cut === undefined ? {} : { cut }), ...(angle === undefined ? {} : { angle }),
+  const details = ({ stroke, cut, angle, dotGuess, graphLine, pin, geo }: ReturnType<typeof MinigameValueSchema.parse>) => ({
+    ...(geo ? { geo } : {}), ...(stroke ? { stroke } : {}), ...(cut === undefined ? {} : { cut }), ...(angle === undefined ? {} : { angle }),
     ...(dotGuess === undefined ? {} : { dotGuess }), ...(graphLine ? { graphLine } : {}), ...(pin ? { pin } : {}),
   });
   const ranked = rules.game !== 'lucky-doors';
@@ -100,16 +101,22 @@ export function minigameOutcome(rules: MinigameRules, rows: Row[], context: Team
   // Closeness scoring pays by the result itself; places still order the results (and name the round's winner).
   const earned = (place: number | undefined, score: number | null) => rules.scoring ? closenessPoints(rules.game, rules.scoring, score) : pointsFor(place);
   const reason = rules.scoring ? 'Minigame closeness' : 'Minigame place';
+  // The other map games (where-in-the-world/modes.ts) pay by their own rule and rank by those points; Neighbours settles
+  // a tie by the moment of the last tap.
+  const geo = rules.game === 'where-in-the-world' ? rules.settings as GeoSettings : null;
+  const playEarned = (row: typeof results[number]) => geo ? playPoints(geo, rules.scoring, row.result) : null;
+  const byPoints = geo !== null && ranksByPoints(geo);
+  const lastTap = (row: typeof results[number]) => row.result.geo?.picks?.at(-1)?.ms ?? Infinity;
   if (!context) {
-    const score = (row: typeof results[number]) => rankValue(rules.game, rules.settings, row.result);
-    const placed = ranked ? places(results, score, timedTiebreak ? submittedAt : undefined) : new Map();
+    const score = (row: typeof results[number]) => byPoints ? (row.result.early ? null : -Number((playEarned(row) ?? 0n) / 1000n)) : rankValue(rules.game, rules.settings, row.result);
+    const placed = ranked ? places(results, score, geo?.play === 'neighbours' ? lastTap : timedTiebreak ? submittedAt : undefined) : new Map();
     const entries = results.map(row => ({ playerId: row.playerId, teamId: null, value: raw(row.result), place: placed.get(row) ?? null, ...details(row.result) }))
       .sort((a, b) => (a.place ?? 999) - (b.place ?? 999));
     // Faster scores more (By distance): a bonus on top for a result that scores.
     const bonus = (row: typeof results[number]) => rules.scoring && score(row) !== null ? quickBonus(rules.scoring, run?.startsAt, rules.playMs ?? null, row.receivedAt) : 0n;
     // Fog of war with Taps cost points: 20 off for every tap after the third, never below nothing.
     const cost = (row: typeof results[number]) => rules.game === 'where-in-the-world' ? geoTapCostMilli((rules.settings as { map?: GeoMap }).map, row.result.taps) : 0n;
-    const amount = (row: typeof results[number]) => { const total = earned(placed.get(row), score(row)) + bonus(row) - cost(row); return total > 0n ? total : 0n; };
+    const amount = (row: typeof results[number]) => { const total = (playEarned(row) ?? earned(placed.get(row), score(row))) + bonus(row) - cost(row); return total > 0n ? total : 0n; };
     const awards = results.flatMap(row => row.playerId ? route({ amountMilli: amount(row), stageRunId, awardKey: `minigame:${stageRunId}:${row.playerId}`, reason }, { playerId: row.playerId }, null) : []);
     return { entries, awards };
   }
@@ -130,7 +137,10 @@ export function minigameOutcome(rules: MinigameRules, rows: Row[], context: Team
     const captainRow = own.find(row => !row.playerId && row.teamId === teamId);
     return { teamId, score, time, captainRow };
   });
-  const placed = places(teams, team => team.score, timedTiebreak ? team => team.time : undefined);
+  // The other map games in teams: the team's best answer pays (its own rule), and the teams are ranked by it.
+  const bestOf = (team: typeof teams[number]) => results.filter(row => row.teamId === team.teamId || (row.playerId && context.teamOf.get(row.playerId) === team.teamId))
+    .reduce((best, row) => { const points = playEarned(row) ?? 0n; return points > best ? points : best; }, 0n);
+  const placed = places(teams, team => byPoints ? -Number(bestOf(team) / 1000n) : team.score, timedTiebreak && !byPoints ? team => team.time : undefined);
   const magnitude = (score: number | null) => score === null ? null : Math.abs(score);
   const entries = [
     ...teams.map(team => ({ playerId: null, teamId: team.teamId, value: team.captainRow ? raw(team.captainRow.result) : magnitude(team.score), place: placed.get(team) ?? null,
@@ -139,6 +149,7 @@ export function minigameOutcome(rules: MinigameRules, rows: Row[], context: Team
     ...results.filter(row => row.playerId).map(row => ({ playerId: row.playerId, teamId: row.teamId ?? (row.playerId ? context.teamOf.get(row.playerId) ?? null : null), value: raw(row.result), place: null, ...details(row.result) })),
   ];
   // A team's closeness points come from its combined result, like its place.
-  const awards = teams.flatMap(team => route({ amountMilli: earned(placed.get(team), team.score), stageRunId, awardKey: `minigame:${stageRunId}:team:${team.teamId}`, reason }, { teamId: team.teamId }, context));
+  const teamEarned = (team: typeof teams[number]) => byPoints ? bestOf(team) : earned(placed.get(team), team.score);
+  const awards = teams.flatMap(team => route({ amountMilli: teamEarned(team), stageRunId, awardKey: `minigame:${stageRunId}:team:${team.teamId}`, reason }, { teamId: team.teamId }, context));
   return { entries, awards };
 }

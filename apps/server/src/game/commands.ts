@@ -9,6 +9,7 @@ import { withRoomWords } from './room-settings.js';
 import { cardsChoosable, resultCardsMode, drawnStage, effectivePlay, endTeamsStages, isShowOnly, isVoteSource, judging, minigameRules, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
 import { earned, revealAwards } from './scoring/place-awards.js';
 import { keepPick, sendPicks } from './picks.js';
+import { openTerritory, readTerritory, saveTerritory, territoryCommand, territoryEnd, territoryNext } from './territory/territory.js';
 import { checkBet, decideDuel, duelists, duelPlay, endTimedPool, openDuel, openPoolTryout, openTeamPool, pickDuelists, pickTimedPoolWinner, readDuel, tieDuel } from './duel.js';
 import { matchOutcome } from '../head-to-head/match.js';
 import { judgeResult, readMinigameRun, startMinigame, type MinigameRun } from '../minigames/shared/rules.js';
@@ -603,6 +604,14 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     return { ...empty, stageRunId: stage.id, decision: decisionFor(definition, stage, choice, { optionKey: command.optionKey, reason: tie ? 'TIE_BREAK' : 'HOST' },
       { voterCount, counts, leaders: leadersOf(counts), resolution: 'host', random: null, closedBy: 'decide' }) };
   }
+  if (command.type.startsWith('territory.')) {
+    // Territory (page 44 item 7): only while this scene's Territory step is on screen.
+    const step = readStep(stage.presentation);
+    requireGame(stage.revealedAt && step?.side === 'after' && stepsOf(entry.stage, 'after')[step.index] === 'territory', 'INVALID_STATE');
+    if (command.type === 'territory.pick' || command.type === 'territory.answer' || command.type === 'territory.winner') requireGame(actor.role === 'player', 'FORBIDDEN');
+    const awards = await territoryCommand(tx, session, definition, stage, actor.role === 'player' ? actor.playerId : null, command as Parameters<typeof territoryCommand>[5], now);
+    return { ...empty, stageRunId: stage.id, awards };
+  }
   // A Round scene that moves on by itself: its countdown ending is Next.
   const movesOn = command.type === 'stage.timeout' && stage.status === 'ACTIVE' && roundMovesOn(entry.stage);
   if (movesOn) requireGame(stage.deadlineAt && now.getTime() >= closesAt(stage.deadlineAt, graceFor(entry.stage)), 'INVALID_STATE');
@@ -671,13 +680,28 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     // each of them before the game moves on (after the last card of a scene that plays several). Next on a scene that was
     // not revealed yet shows the reveal first: its steps follow on the next Next, never in its place.
     if (revealsNow && !done && !more && !skipAfter && stepsOf(entry.stage, 'after').length) return { ...empty, awards, stageRunId: stage.id };
-    const afterStep = more || skipAfter ? null : nextStep(entry.stage, readStep(stage.presentation), 'after');
+    // Territory's step: Next decides a running pick or battle question as it stands, and asks the next question after a level one.
+    const shownStep = readStep(stage.presentation);
+    if (command.type === 'stage.advance' && !revealsNow && shownStep?.side === 'after' && stepsOf(entry.stage, 'after')[shownStep.index] === 'territory') {
+      const decidedNow = await territoryNext(tx, session, definition, stage, now);
+      if (decidedNow) return { ...empty, awards: decidedNow, stageRunId: stage.id };
+    }
+    let afterStep = more || skipAfter ? null : nextStep(entry.stage, shownStep, 'after');
+    // Opening Territory's step: who moves and what they may take. Off, or a round without teams: the step is passed over.
+    while (afterStep && stepsOf(entry.stage, 'after')[afterStep.index] === 'territory') {
+      const opened = await openTerritory(tx, session, definition, stage, entry.stage);
+      if (opened) { await saveTerritory(tx, session, stage, opened, now, { step: afterStep }); return { ...empty, awards, stageRunId: stage.id }; }
+      afterStep = nextStep(entry.stage, afterStep, 'after');
+    }
     if (afterStep) {
-      await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: withStep(stage.presentation, afterStep) as object } });
+      await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: withStep(stage.presentation, afterStep) as object, ...(readTerritory(stage.presentation)?.timed ? timerColumns(null, false, now) : {}) } });
       return { ...empty, awards, stageRunId: stage.id };
     }
     const finished = entry.stage.kind === 'whowrote' && cards?.cards.length && !moreCards(cards) ? { whoWroteDone: stage.id } : {};
     if (next === 'END') {
+      // Territory's end screen first (board 25): most countries wins, and the points per country.
+      const ended = command.type === 'stage.advance' ? await territoryEnd(tx, session, definition, stage, now) : null;
+      if (ended) return { ...empty, awards: [...awards, ...ended], stageRunId: stage.id };
       await tx.gameSession.update({ where: { id: session.id }, data: { status: 'FINISHED', endedAt: now, currentNodeKey: null } });
       return { ...empty, awards, ...finished };
     }
@@ -699,6 +723,11 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
       requireGame(stage.deadlineAt && now.getTime() >= stage.deadlineAt.getTime(), 'INVALID_STATE');
       await startExplained(tx, stage, entry.stage, session.state, now);
       return { ...empty, stageRunId: stage.id };
+    }
+    if (command.type === 'stage.timeout' && stage.status === 'CLOSED' && stage.revealedAt && readTerritory(stage.presentation)?.timed) {
+      // Territory's pick or battle question: time is up.
+      const awards = await territoryNext(tx, session, definition, stage, now, true);
+      return { ...empty, stageRunId: stage.id, awards: awards ?? [] };
     }
     if (command.type === 'stage.timeout' && stage.status === 'CLOSED' && entry.stage.kind === 'duel') {
       requireGame(!stage.revealedAt && stage.deadlineAt && now >= stage.deadlineAt, 'INVALID_STATE');

@@ -16,6 +16,9 @@ import { HostInviteCard, HostLobbyChecks } from './host-lobby.js';
 import { StageTimer, useRemaining } from './stage-timer.js';
 import { RoundBackdropLayer, RoundCard, RoundIntro, useRoundCard } from './round-card.js';
 import { SceneStepCard, scoreboardStep, StepChips } from './scene-step.js';
+import { TerritoryCard } from '../territory/territory-card.js';
+
+const TERRITORY_STEP = { side: 'after', name: 'territory' } as const;
 import { afterRevealSound, useRevealHold, useScoreHold } from '../room-extras/score-hold.js';
 import { ConnectionMenu, FloatingScores, HostDialog, Popover, RoundBar } from './room-chrome.js';
 import { Icon } from '../presentation/icons.js';
@@ -63,7 +66,7 @@ import { useMe } from '../people/use-me.js';
 import { JoinScreen, type JoinProblems } from './join-screen.js';
 import { hostMenuHref, useHostAccess } from '../owner/use-host-access.js';
 import { ArcadeLeaderMenu, ArcadeLeaderNext, useArcadeRound } from '../arcade/arcade-round.js';
-import { ArcadeResult, arcadeResultShown } from '../arcade/arcade-result.js';
+import { ArcadeResult, arcadeResultShown, useArcadeMapDone } from '../arcade/arcade-result.js';
 import './room.css';
 import { LookContext, themeClass, useThemeStyle, useBuiltLook, useLook, useMoment, type LookInput } from '../presentation/look.js';
 import { useSiteThemeState } from '../presentation/site-look.js';
@@ -259,7 +262,9 @@ export function RoomScreen() {
   const idleWheel = wheel?.ready ?? (stage?.info && wheel?.spin?.closed ? wheel.spin : null);
   // A step before the scene or after its reveal (scene-step.tsx): the scoreboard steps are the Scoreboard, the others a card of their own.
   const sceneStep = state && (state.view.status === 'RUNNING' || state.view.status === 'PAUSED') ? stage?.step : undefined;
-  const stepCard = sceneStep && !scoreboardStep(sceneStep) ? sceneStep : undefined;
+  // Territory's step after a team round, and its end screen after the last scene (territory/territory-card.tsx).
+  const territoryShown = Boolean(stage?.territory && state && (state.view.status === 'RUNNING' || state.view.status === 'PAUSED') && (sceneStep?.name === 'territory' || stage.territory.phase === 'end'));
+  const stepCard = territoryShown ? sceneStep ?? TERRITORY_STEP : sceneStep && !scoreboardStep(sceneStep) ? sceneStep : undefined;
   const roundCard = useRoundCard(stage, room.clockOffset);
   // A Round scene in its graphic, or a show scene drawn in one without being a round (`plain`: no round number or name).
   // An explicit opening cue (including Off) takes precedence over the graphic's built-in score.
@@ -269,6 +274,8 @@ export function RoomScreen() {
   const remaining = useRemaining(stage, room.clockOffset); const timeUp = remaining === 0 && stage?.pausedRemainingMs === null;
   // A minigame in the game kit's frame (canvas page 22): its moment (How to play, 3-2-1, Play, Done, Result, Paused).
   const kitMoment = useMinigameMoment(state, stage, room.clockOffset);
+  // An arcade map round's last answer gives way to the result page a few seconds later (page 49).
+  const mapDone = useArcadeMapDone(state);
   // A party choice that draws a minigame shows the same draw as a one-scene draw (step 5.2): the kit's frame, its Draw moment.
   const mgMoment = stage?.kind === 'route' && stage.route?.method === 'draw' && (state?.view.status === 'RUNNING' || state?.view.status === 'PAUSED') ? 'draw' as const : sceneStep ? null : kitMoment;
   // Time is up with an answer chosen or typed but not sent (a choice, text, an order, an upload, a route vote): send it
@@ -395,7 +402,7 @@ export function RoomScreen() {
   const waitingForRoomLook = firstCode.current === roomCode && roomLook?.code !== roomCode;
   // Hooks before the early returns below.
   // The host put the scores on screen between rounds (decision 14): the scoreboard instead of the round, until Next.
-  const scoresNow = Boolean(state?.settings.scoresShown && (state.view.status === 'RUNNING' || state.view.status === 'PAUSED')) || scoreboardStep(sceneStep);
+  const scoresNow = Boolean(state?.settings.scoresShown && (state.view.status === 'RUNNING' || state.view.status === 'PAUSED')) || (scoreboardStep(sceneStep) && !territoryShown);
   // …and when they come off again, the round fades back in (the scoreboard fades in by itself).
   // A sound before the scoreboard (the Scoreboard moment): the scoreboard waits until it has built up (score-hold.ts).
   const scoresHeld = useScoreHold(state);
@@ -455,7 +462,8 @@ export function RoomScreen() {
   const lostConnection = room.shownConnection === 'Disconnected — reconnecting' || room.shownConnection === 'Connection unavailable';
   const me = state?.players.find(player => player.id === state.selfPlayerId);
   const poolAim = { store: room.poolAims, send: room.sendPoolAim };
-  const minigameLive = { go: room.go, progress: room.progress, sendTaps: room.sendTaps, strokes: room.liveStrokes, sendStroke: room.sendStroke, points: room.points, sendPoint: room.sendPoint, connected };
+  const minigameLive = { go: room.go, progress: room.progress, sendTaps: room.sendTaps, strokes: room.liveStrokes, sendStroke: room.sendStroke, points: room.points, sendPoint: room.sendPoint, connected,
+    look: room.look, sendLook: room.sendLook, streetFails: room.streetFails, sendStreetFail: room.sendStreetFail, probes: room.probes, sendProbe: room.sendProbe };
   const saved = stage?.kind === 'duel' ? translate('social', 'betPlaced') : t((stage?.kind === 'vote' || stage?.kind === 'route' ? (captainAnswers(stage?.teams ?? null) ? 'vote.savedTeam' : 'vote.saved') : captainAnswers(stage?.teams ?? null) ? 'answer.savedTeam' : 'answer.saved') as TextKey);
 
   // The one big button the host needs right now, plus the less frequent ones.
@@ -674,7 +682,8 @@ export function RoomScreen() {
             <LobbySeats players={state.players} listRef={playersRef} label={r('playersJoined')} />
           </div></>}
     </section>}
-    {stage && stepCard && <SceneStepCard state={state} stage={stage} step={stepCard} screen={screenLike}
+    {stage && stepCard && territoryShown && stage.territory && <TerritoryCard state={state} stage={stage} view={stage.territory} screen={screenLike} remaining={remaining} disabled={disabled} send={command} />}
+    {stage && stepCard && !territoryShown && <SceneStepCard state={state} stage={stage} step={stepCard} screen={screenLike}
       backdrop={screenLook?.graphic && (screenLike || role === 'player') ? <RoundBackdropLayer graphic={screenLook.graphic === 'beams' ? undefined : screenLook.graphic} /> : null} />}
     {stage && !scoresNow && !stepCard && <section ref={stageRef} className={`stage-card kind-${stage.kind}${stage.minigame?.graph ? ' round-graph' : stage.minigame?.dots ? ' round-dots' : ''}`} aria-labelledby="stage-heading">
       {roundCard && stage.round && <RoundCard round={stage.round} />}
@@ -1030,6 +1039,7 @@ export function RoomScreen() {
   const hostScreen = (screen: React.ReactNode) => state && <HostRoom rootRef={roomRoot} className={`room room-host hr-app ui-scheme${connected ? '' : ' offline'}`} style={appScheme}
     state={state} stage={stage} remaining={stage && stage.status === 'ACTIVE' ? remaining : null} disabled={disabled} connection={{ ok: connected, slow: slowConnection(room.samples) }}
     unconfirmed={room.late && room.pending ? room.pending.type : null} onSaved={settingSaved}
+    streetFails={room.streetFails && room.streetFails.stageRunId === stage?.id ? room.streetFails.playerIds : []}
     send={command} onTimer={change => timer(change)} step={primary} skip={nextAlso ? () => command('stage.advance', { stageRunId: stage!.id }) : null}
     onReopen={running && stage?.status === 'CLOSED' && !stage.revealed && !poolDuel && !showOnly && !stage.route?.decision && stage.route?.method !== 'host'
       ? ms => command('stage.reopen', { stageRunId: stage.id, durationMs: ms }) : null}
@@ -1059,8 +1069,8 @@ export function RoomScreen() {
     onPick={index => { const [type, extra] = draw.pick(index); command(type, extra); }} />;
   if (hostLayout && state) return providers(<>{hostScreen(<>{roomBar}{roundHead}<div className="room-grid"><div className="room-main">{mainContent}</div></div>{screenOverlays}</>)}{overlays}{settingsDialog}{inviteDialog}{playersDialog}{pickDialog}</>);
   // An arcade round's result of a one-number game: the arcade's own result page (boards Arc_result, Arc_resultWait).
-  if (role === 'player' && state && arcadeResultShown(state)) return providers(<><ArcadeResult state={state} disabled={disabled} className={`${connected ? '' : 'offline '}${lookClass}`} style={lookStyle} />{overlays}</>);
-  const page = <main ref={roomRoot} className={`room room-${role}${state?.view.status === 'LOBBY' ? ' in-lobby' : ''}${myTeamColor ? ' in-team' : ''}${quietHead || teamPhone || explainPhone || zoomPhone || mgPhone || stepPhone ? ' q-phone' : ''}${stepPhone ? ' t-phone' : ''}${mgPhone ? ` kit-phone${mgAsks ? ' mg-asks' : ''}` : ''}${zoomPhone ? ' z-phone' : ''}${verdictPhone ? ' r-phone' : ''}${screenClasses}${role === 'player' && state && finaleShown(state) && !state.arcade ? ' f-phone' : ''}${scorePhone ? ' s-phone' : ''}${roundPhone ? ' g-phone' : ''}${connected ? '' : ' offline'} ${lookClass}`} style={myTeamColor ? { ...lookStyle, '--my-team': myTeamColor } as React.CSSProperties : lookStyle}>
+  if (role === 'player' && state && arcadeResultShown(state, mapDone)) return providers(<><ArcadeResult state={state} disabled={disabled} className={`${connected ? '' : 'offline '}${lookClass}`} style={lookStyle} />{overlays}</>);
+  const page = <main ref={roomRoot} className={`room room-${role}${state?.arcade ? ' in-arcade' : ''}${state?.view.status === 'LOBBY' ? ' in-lobby' : ''}${myTeamColor ? ' in-team' : ''}${quietHead || teamPhone || explainPhone || zoomPhone || mgPhone || stepPhone ? ' q-phone' : ''}${stepPhone ? ' t-phone' : ''}${mgPhone ? ` kit-phone${mgAsks ? ' mg-asks' : ''}` : ''}${zoomPhone ? ' z-phone' : ''}${verdictPhone ? ' r-phone' : ''}${screenClasses}${role === 'player' && state && finaleShown(state) && !state.arcade ? ' f-phone' : ''}${scorePhone ? ' s-phone' : ''}${roundPhone ? ' g-phone' : ''}${connected ? '' : ' offline'} ${lookClass}`} style={myTeamColor ? { ...lookStyle, '--my-team': myTeamColor } as React.CSSProperties : lookStyle}>
     {roomBar}
     {state?.hostPhone && role === 'player' && state.view.status !== 'FINISHED' && <div className="host-phone-controls">
       <Popover label={rounds('controls')} text={rounds('controls')} closeOnAction>

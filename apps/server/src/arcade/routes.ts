@@ -198,5 +198,9 @@ export function registerArcade(app: FastifyInstance, client: PrismaClient, confi
   const sweeper = setInterval(() => { sweeping ??= rounds.sweep().then(count => { if (count) app.log.info({ event: 'arcade_lobbies_closed', count }, 'Quiet arcade lobbies closed'); })
     .catch(() => app.log.warn({ event: 'arcade_sweep_failed' }, 'Closing quiet arcade lobbies failed')).finally(() => { sweeping = undefined; }); }, 60_000);
   sweeper.unref();
-  app.addHook('preClose', async () => { clearInterval(sweeper); await sweeping; });
+  // Map rounds' places move on by themselves a few seconds after each answer: checked every second.
+  let moving: Promise<unknown> | undefined;
+  const mover = setInterval(() => { moving ??= rounds.moveOn().catch(() => app.log.warn({ event: 'arcade_move_on_failed' }, 'Moving arcade map rounds on failed')).finally(() => { moving = undefined; }); }, 1000);
+  mover.unref();
+  app.addHook('preClose', async () => { clearInterval(sweeper); clearInterval(mover); await sweeping; await moving; });
 }

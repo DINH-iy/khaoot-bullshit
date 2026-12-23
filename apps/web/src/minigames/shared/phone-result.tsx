@@ -23,6 +23,8 @@ import { minigameResult, tenths } from './result-label.js';
 import { MinigameResults } from './shared-result.js';
 import { teamScored, useTeamResult } from './frame/team-frame.js';
 import { GeoPhoneResult } from '../where-in-the-world/phone-result.js';
+import { ArcadeMapReveal, ArcadePlaceBar } from '../../arcade/arcade-map-reveal.js';
+import { GeoPlayResult } from '../where-in-the-world/phone-result-modes.js';
 import './phone-result.css';
 import './frame/frame.css';
 
@@ -63,6 +65,10 @@ export function MinigamePhoneResult({ stage, state, answer, reveal, label, offse
   const inTeam = useTeamResult(state, stage, answer, reading => reading === null ? '—' : game === 'tap-race' ? kit('tapsN', { count: reading }) : minigameResult(game, reading, settings, true));
   const teamResult = teamScored(stage) ? inTeam : null;
   // Where in the world?: the map with your pin, the answer and how far off you were (boards GG, GEO).
+  // In the arcade (page 49) no screen shows the answer: every phone does, and the round moves on by itself.
+  const arcadePlaces = Boolean(state.arcade && stage.minigame?.geoPlace);
+  if (game === 'where-in-the-world' && ['flag', 'shape', 'neighbours', 'hot-cold', 'paint'].includes(String((stage.minigame?.settings as { play?: string } | undefined)?.play))) return arcadePlaces ? <><GeoPlayResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} /><ArcadePlaceBar state={state} stage={stage} /></> : <GeoPlayResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} />;
+  if (game === 'where-in-the-world' && arcadePlaces) return <ArcadeMapReveal state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} />;
   if (game === 'where-in-the-world') return <GeoPhoneResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} />;
   if (answer.dotCount !== undefined) {
     const result = <><DotPhoneResult count={answer.dotCount} guess={own?.dotGuess} points={points} label={text('results.title')} />{everyone}</>;

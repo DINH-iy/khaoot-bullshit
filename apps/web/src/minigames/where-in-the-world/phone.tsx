@@ -1,17 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import './geo.css';
-import { MinigameValueSchema, type GeoPoint, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
+import { MinigameValueSchema, compassWord, geoBearing, geoCreditLine, geoDistanceKm, type GeoPoint, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { Icon } from '../../presentation/icons.js';
 import type { Result } from '../shared/countdown.js';
 import { GameMap, WORLD_ZOOM, type MapApi, type MapDetail } from '../../maps/game-map.js';
 import { useLanguage } from '../../i18n/language.js';
 import { asGameLanguage } from '../../i18n/game-language.js';
-import { clueLine, geoPlaceLine, geoQuestion, playerPin } from './people.js';
+import { clueLine, geoPlaceLine, geoQuestion, playerPin, streetOf } from './people.js';
+import { Compass, StreetView, useStreetFallback } from './street-view.js';
 import { countryAt } from './place-lookup.js';
 import { ENDING_MS, useRemaining } from '../../room/stage-timer.js';
 import { fogLift, geoMapView } from './map-view.js';
 import type { MinigameLive } from '../shared/minigame-stage.js';
+import { NumberSheet, startCount } from './number-step.js';
+import { countQuestion } from './count.js';
+import { COMPASS_KEYS } from './compass.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 
@@ -27,17 +31,25 @@ export function GeoPhone({ state, stage, offset = 0, disabled, canPlay, onResult
   const settings = stage.minigame!.settings as Partial<MinigameSettings<'where-in-the-world'>>;
   const own = state.view.ownSubmission ? MinigameValueSchema.safeParse(state.view.ownSubmission.value).data : undefined;
   const sent = own?.pin;
+  // Which way? (page 44, board 06): the pin is the arrow's tip, drawn from city A; the rings around A help judge it.
+  const start = settings.play === 'compass' ? settings.start : undefined;
+  // Where & how many (board 31): after the pin, the number. The pin stays open until the number is locked in too.
+  const countView = settings.count && stage.minigame?.geoCount && !stage.minigame.geoCount.missing ? stage.minigame.geoCount : null;
+  const [numberStep, setNumberStep] = useState(false);
+  const [number, setNumber] = useState<number | null>(own?.geo?.number ?? null);
   const [pin, setPin] = useState<GeoPoint | null>(sent ?? null);
   // Locked in when the server has this phone's pin without the open mark, until Move my pin opens it again.
   const [moving, setMoving] = useState(false);
   // Lock in pressed on this phone: locked at once, also while the connection is gone and the pin waits here (board 12).
   const [lockedHere, setLockedHere] = useState<string | null>(null);
   const locked = (Boolean(sent) && own?.open !== true && !moving) || lockedHere !== null;
+  const asking = Boolean(countView) && numberStep && !locked;
   const offline = live?.connected === false;
   const [view, setView] = useState<'globe' | 'flat'>(settings.view ?? 'globe');
   // What players see (page 44, boards 26–29). Fog of war: every tap clears around it (and drops the pin there); the
   // clears are kept for this round on this phone, so a reload does not bring the fog back.
-  const look = geoMapView(settings.map);
+  // Which way?'s hard mode (No map, only a compass): the blind map, only the grid, north and the rings around city A.
+  const look = geoMapView(settings.play === 'compass' && settings.rules?.compassOnly ? { ...settings.map, see: 'blind' } : settings.map);
   const fogKey = `geo-fog:${stage.id}`;
   const [clears, setClears] = useState<GeoPoint[]>(() => { try { return JSON.parse(sessionStorage.getItem(fogKey) ?? '[]') as GeoPoint[]; } catch { return []; } });
   useEffect(() => { if (look.see === 'fog') try { sessionStorage.setItem(fogKey, JSON.stringify(clears)); } catch { /* private mode: the fog only lasts this page */ } }, [clears, fogKey, look.see]);
@@ -49,6 +61,8 @@ export function GeoPhone({ state, stage, offset = 0, disabled, canPlay, onResult
   // The detail did not come (or this phone has the simple map): say so once, the pin works the same (board WD “The map is slow”).
   const [detail, setDetail] = useState<MapDetail>('idle');
   const m = useTexts('maps');
+  const startName = start ? start.names?.[language] ?? start.name : '';
+  const clue = stage.minigame?.geoClue; const targetName = clue ? clue.names?.[language] ?? clue.name : '';
   const me = playerPin(state, state.selfPlayerId);
   // Joining halfway (page 48, board 03): with too little time left, this place is watched and the next one played.
   const join = stage.minigame?.geoJoin;
@@ -85,7 +99,7 @@ export function GeoPhone({ state, stage, offset = 0, disabled, canPlay, onResult
   }, [pin?.lat, pin?.lon, settings.showCountry, language]);
 
   const zoomedOut = zoom < 3.2;
-  const hint = locked ? null : team ? g('holdToPoint') : look.see === 'fog' ? g('hintFog') : look.see === 'blind' ? g('hintBlind') : pin ? g('hintFine') : view === 'flat' ? g('hintDrag') : zoomedOut ? g('hintSpin') : g('hintTap');
+  const hint = locked || asking ? null : team ? g('holdToPoint') : look.see === 'fog' ? g('hintFog') : look.see === 'blind' ? g('hintBlind') : pin ? g('hintFine') : view === 'flat' ? g('hintDrag') : zoomedOut ? g('hintSpin') : g('hintTap');
   const mode = look.see === 'full' ? null : { coast: { icon: 'waves', text: g('seeCoast') }, fog: { icon: 'cloud', text: g('seeFog') }, blind: { icon: 'eye-off', text: g('seeBlind') } }[look.see];
   const fog = look.see === 'fog' ? { clears, km: look.fogKm, lift: look.fogLifts ? fogLift(stage.minigame?.startsAt, stage.deadlineAt, remaining) : 0 } : null;
   const waiting = Math.max(0, stage.eligibleCount - stage.submittedCount);
@@ -95,18 +109,45 @@ export function GeoPhone({ state, stage, offset = 0, disabled, canPlay, onResult
   // Coastlines only and blind never name the country under the pin: that is what they leave out (page 44, boards 27, 29).
   const place = settings.showCountry === false || look.see === 'coast' || look.see === 'blind' ? null : country ?? g('sea');
   const area = stage.minigame?.geoArea && stage.minigame.geoArea.kind !== 'spot' ? stage.minigame.geoArea.outline : null;
+  // Street view (page 45): Look around and Map; a street that does not load becomes its still photo (page 48, board 11).
+  const found = streetOf(stage);
+  const fallback = useStreetFallback(stage.id, live?.sendStreetFail);
+  const [tab, setTab] = useState<'look' | 'map'>('look');
+  const [bearing, setBearing] = useState(0);
+  const still = stage.media?.kind === 'image' ? stage.media : null;
+  const looking = found.street && !fallback.still && tab === 'look' && !locked;
+  const walk = settings.street?.walk !== false;
 
-  return <div className="geo-phone">
+  return <div className={`geo-phone${found.street ? ' has-street' : ''}`}>
     <GameMap view={view} label={g('mapLabel')} pinSize={[44, 44]} area={area} see={look.see} names={look.names} fog={fog}
-      initial={{ center: { lat: 22, lon: 10 }, zoom: WORLD_ZOOM.phone }} interactive={!locked}
+      initial={start ? { center: start.at, zoom: 3 } : { center: { lat: 22, lon: 10 }, zoom: WORLD_ZOOM.phone }} interactive={!locked}
+      {...(start ? { flag: { at: start.at, scale: 0.7 }, rings: { center: start.at, opacity: 0.55, km: [500, 1000, 2000], color: '#ffffff' },
+        tags: [{ id: 'start', at: start.at, text: startName, opacity: 1 }],
+        paths: pin ? [{ id: 'arrow', from: start.at, to: pin, color: '#F5A524', progress: 1, opacity: 1, arrow: true, width: 4 }] : [] } : {})}
       pins={[...mates.map(mate => ({ id: mate.playerId, at: mate.pin, color: mate.person.color, label: mate.person.label, name: mate.person.name, scale: 0.8 })),
         ...pointing.map(item => ({ id: `point:${item.playerId}`, at: item.at, color: playerPin(state, item.playerId).color, label: '', ring: true })),
         ...(ownPoint ? [{ id: 'point:own', at: ownPoint.at, color: me.color, label: '', ring: true }] : []),
-        ...(pin ? [{ id: 'own', at: pin, color: me.color, label: me.label, own: !locked }] : [])]} dragPin={open && !locked ? 'own' : null}
-      onTap={at => { if (!open || locked) return; if (look.see === 'fog') setClears(current => [...current, at].slice(-999)); drop(at); }} onPinMove={at => drop(at)}
+        ...(pin ? [{ id: 'own', at: pin, color: me.color, label: me.label, own: !locked }] : [])]} dragPin={open && !locked && !asking ? 'own' : null}
+      onTap={at => { if (!open || locked || asking) return; if (look.see === 'fog') setClears(current => [...current, at].slice(-999)); drop(at); }} onPinMove={at => drop(at)}
       {...(team && open && !locked ? { onHold: point } : {})}
       onReady={ready => { api.current = ready; ready.onZoom(setZoom); }} onDetail={setDetail}>
-      <GeoClue stage={stage} state={state}>{lastSeconds ? g('noPinYet') : offline && lockedHere ? g('lockedOnPhone') : teamLine}</GeoClue>
+      <GeoClue stage={stage} state={state} street={found.street ? (fallback.still ? 'still' : 'look') : null} question={start ? g('playCompassQ', { to: targetName, from: startName }) : undefined}>{lastSeconds ? g('noPinYet') : offline && lockedHere ? g('lockedOnPhone') : asking ? g('numStepLine') : start && !locked ? g('playCompassLine', { from: startName }) : teamLine}</GeoClue>
+      {found.street && !fallback.still && !locked && <div className="geo-street-tabs" role="tablist" aria-label={g('streetTabs')}>
+        <button type="button" role="tab" aria-selected={tab === 'look'} onClick={() => setTab('look')}><Icon name="eye" />{g('streetLook')}</button>
+        <button type="button" role="tab" aria-selected={tab === 'map'} onClick={() => setTab('map')}><Icon name="map" />{g('streetMap')}</button></div>}
+      {found.street && fallback.still && <div className="geo-street-fallback">
+        <p className="geo-notice geo-notice-warn" role="status"><Icon name="image" /><span className="geo-notice-text"><strong>{g('streetStillTitle')}</strong><span>{g('streetStillText')}</span></span>
+          <button type="button" className="geo-retry" onClick={fallback.retry}>{g('streetRetry')}</button></p>
+        {still && <img className="geo-street-still" src={still.url} alt="" />}
+      </div>}
+      {looking && found.token && found.street && <div className="geo-street-layer">
+        <StreetView key={fallback.attempt} token={found.token} imageId={found.street.id} walk={walk} interactive onFail={fallback.fail} onBearing={setBearing} />
+        <Compass bearing={bearing} />
+        {found.credit && <p className="geo-credit">{geoCreditLine(found.credit)}</p>}
+        <p className="geo-street-hint"><i aria-hidden="true" />{g(walk ? 'streetHintWalk' : 'streetHint')}</p>
+        <button type="button" className="geo-street-go" onClick={() => setTab('map')}><Icon name="map" />{g('streetToMap')}</button>
+      </div>}
+      {found.street && !fallback.still && tab === 'map' && still && !locked && <button type="button" className="geo-street-thumb" aria-label={g('streetBack')} onClick={() => setTab('look')}><img src={still.url} alt="" /></button>}
       {stage.minigame?.geoOwn ? <p className="geo-notice geo-notice-ok" role="status"><Icon name="camera" /><span className="geo-notice-text"><strong>{g('photoOwnTitle')}</strong><span>{g('photoOwnText')}</span></span></p>
         : join && !pin && !lastSeconds ? <p className={`geo-notice${join === 'in' ? ' geo-notice-ok' : ''}`} role="status"><Icon name={join === 'in' ? 'check' : 'clock'} /><span className="geo-notice-text">
         <strong>{g('joinedTitle', { name: joinName })}</strong><span>{join === 'in' ? placeOf ? g('joinedPlay', placeOf) : g('joinedPlayOne') : placeOf && placeOf.n < placeOf.count ? g('joinedWait') : g('joinedWaitLast')}</span></span></p>
@@ -124,7 +165,8 @@ export function GeoPhone({ state, stage, offset = 0, disabled, canPlay, onResult
         <button type="button" aria-label={g('zoomOut')} title={g('zoomOut')} onClick={() => api.current?.zoomBy(-1.1)}><Icon name="minus" /></button>
         <button type="button" aria-label={g('home')} title={g('home')} onClick={() => api.current?.home()}><Icon name="house" /></button>
       </div>}
-      {pin && place && !locked && <p className="geo-country"><Icon name="map-pin" />{place}</p>}
+      {pin && start && !locked && !asking && <p className="geo-readout" role="status"><b>{g('km', { km: Math.round(geoDistanceKm(start.at, pin)).toLocaleString('en-US') })}</b><span><Icon name="arrow-right" turn={geoBearing(start.at, pin) - 90} />{g(COMPASS_KEYS[compassWord(geoBearing(start.at, pin))])}</span></p>}
+      {pin && place && !start && !locked && !asking && <p className="geo-country"><Icon name="map-pin" />{place}</p>}
       {pointer && !locked && <p className="geo-pointing" role="status"><i style={{ background: pointer.color }} aria-hidden="true" />{g('pointsHere', { name: pointer.name })}</p>}
       <div className="geo-action">
         {locked && offline && lockedHere ? <div className="geo-sheet geo-offline" role="status">
@@ -135,27 +177,37 @@ export function GeoPhone({ state, stage, offset = 0, disabled, canPlay, onResult
         : locked ? <div className="geo-sheet" role="status">
           <div className="geo-sheet-line"><span className="geo-sheet-check" aria-hidden="true"><Icon name="check" /></span>
             <span className="geo-sheet-text"><strong>{g('lockedIn')}</strong><span>{g(waiting ? 'waitingMore' : 'waitingNone', { place: place ?? '', count: waiting }).replace(/^ · /, '')}</span></span></div>
-          {stage.status === 'ACTIVE' && <button type="button" className="geo-secondary" disabled={!open} onClick={() => { setMoving(true); setLockedHere(null); if (pin) onResult({ value: 0, pin, open: true, ...taps }); }}><Icon name="move" />{g('movePin')}</button>}
+          {stage.status === 'ACTIVE' && <button type="button" className="geo-secondary" disabled={!open} onClick={() => { setMoving(true); setLockedHere(null); setNumberStep(false); if (pin) onResult({ value: 0, pin, open: true, ...taps }); }}><Icon name="move" />{g('movePin')}</button>}
         </div>
+          : asking && countView && settings.count ? <div className="geo-number-sheet">
+            <NumberSheet count={settings.count} view={countView} language={language} question={countQuestion(settings.count, countView.question, targetName, language)}
+              value={number ?? startCount(settings.count, countView)} onChange={setNumber} disabled={!open} />
+            <button type="button" className="geo-lock" disabled={!pin || !open} onClick={() => {
+              if (!pin) return; const lockedAt = new Date(Date.now() + offset).toISOString(); const guess = number ?? startCount(settings.count!, countView);
+              setNumber(guess); onResult({ value: 0, pin, lockedAt, geo: { number: guess }, ...taps }); setMoving(false); setLockedHere(lockedAt); setNumberStep(false); }}>
+              <Icon name="lock" />{g('lockIn')}</button></div>
           : <button type="button" className="geo-lock" disabled={!pin || !open} onClick={() => {
             if (!pin) return;
+            if (countView) { setNumberStep(true); return; }
             // The moment of Lock in goes with the pin: should it reach the server after time is up (no connection), it still counts.
             const lockedAt = new Date(Date.now() + offset).toISOString();
             onResult({ value: 0, pin, lockedAt, ...taps }); setMoving(false); setLockedHere(lockedAt); }}>
-            <Icon name={pin ? 'lock' : 'map-pin'} />{pin ? g('lockIn') : g('tapFirst')}</button>}
+            <Icon name={pin ? (countView ? 'arrow-right' : 'lock') : 'map-pin'} />{pin ? (countView ? g('numNext') : g('lockIn')) : g('tapFirst')}</button>}
       </div>
     </GameMap>
   </div>;
 }
 
 /** The clue on top: the round's picture (tap to see it big), its question, and the line under it. */
-export function GeoClue({ stage, state, children }: { stage: Stage; state?: RoomSnapshot; children?: React.ReactNode }) {
+export function GeoClue({ stage, state, street = null, question, children }: { stage: Stage; state?: RoomSnapshot; street?: 'look' | 'still' | null; question?: string | undefined; children?: React.ReactNode }) {
   const g = useTexts('where-in-the-world'); const [big, setBig] = useState(false); const language = useLanguage(); const place = geoPlaceLine(stage);
-  const picture = stage.media?.kind === 'image' ? stage.media : null; const line = children ?? clueLine(stage);
+  // Street view: the street is the clue (its still shows under the clue when it did not load), so no picture button.
+  const picture = stage.media?.kind === 'image' && !street ? stage.media : null;
+  const line = children ?? (street === 'look' ? g('streetLine') : street === 'still' ? g('streetStillLine') : clueLine(stage));
   return <>
     <div className="geo-clue">
       {picture && <button type="button" className="geo-clue-picture" aria-label={g('seePicture')} onClick={() => setBig(true)}><img src={picture.url} alt="" /></button>}
-      <span className="geo-clue-text"><strong>{geoQuestion(stage, language, state)}</strong>{(line || place) && <span>{[place, line].filter(Boolean).join(' · ')}</span>}</span>
+      <span className="geo-clue-text"><strong>{question ?? (street ? g('streetWhere') : geoQuestion(stage, language, state))}</strong>{(line || place) && <span>{[place, line].filter(Boolean).join(' · ')}</span>}</span>
     </div>
     {big && picture && <button type="button" className="geo-picture-big" aria-label={g('closePicture')} onClick={() => setBig(false)}><img src={picture.url} alt={picture.alt ?? ''} /></button>}
   </>;

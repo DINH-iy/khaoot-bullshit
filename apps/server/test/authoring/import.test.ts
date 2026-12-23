@@ -115,7 +115,13 @@ describe('importing a game from text', () => {
     // Several places drawn live in every room, the name as the clue, a faster reveal, and halving's extras.
     expect(stage('cities')).toMatchObject({ kind: 'minigame', game: 'where-in-the-world', settings: { draw: { pack: 'world-cities', level: 'medium', count: 5, live: true }, clue: 'name', split: true, map: { see: 'fog', fogKm: 900, tapCost: true }, reveal: { speed: 'fast' } },
       scoring: { kind: 'halve', distance: 1500, pointsMilli: '1000000', full: 25 } });
-    expect(maxPathStages(inspectDefinition(definition).definition!)).toBe(24);
+    // The other map games (page 44): Whose flag? from the Countries pack, and the pin with a number after it.
+    expect(stage('flags')).toMatchObject({ kind: 'minigame', game: 'where-in-the-world', settings: { play: 'flag', draw: { pack: 'countries', count: 5, live: true }, rules: { near: 700 } } });
+    expect(stage('how-many')).toMatchObject({ kind: 'minigame', game: 'where-in-the-world', settings: { count: { ask: 'people', step: 10, share: 'half' } } });
+    // Territory (page 46, boards 11–12): the game's map and battle time, and its step after the team round.
+    expect(definition).toMatchObject({ territory: { map: 'europe', battleSeconds: 25 } });
+    expect(stage('draw-relay')).toMatchObject({ after: { territory: { seconds: 25 } } });
+    expect(maxPathStages(inspectDefinition(definition).definition!)).toBe(26);
   });
 
   it('gives writing, upload and drawing rounds host points with maxPoints (and places); without them they stay votable', () => {

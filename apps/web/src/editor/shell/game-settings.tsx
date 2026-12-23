@@ -15,6 +15,7 @@ import { useTexts } from '../../i18n/texts.js';
 import { Dropdown } from '../../ui/dropdown.js';
 import { PHONE, useMatches } from './bar-model.js';
 import { StepperRow } from '../../ui/stepper-row.js';
+import { TerritorySettingsPart } from './territory-settings.js';
 
 type Change = (next: Definition, group?: string) => void;
 // The parts of Game settings (board EditorDialog), each one of the groups below by its `memory` name.
@@ -42,7 +43,7 @@ function TeamsNote({ definition }: { definition: Definition }) {
  */
 export function GameSettingsPanel({ definition, onChange, onLook, onMusic, onClose, readOnly = false, problems = [], start }: { start?: Part | undefined; definition: Definition; onChange: Change; onLook: () => void; onMusic: (tab?: 'moments') => void; onClose: () => void; readOnly?: boolean; problems?: { message: string; path: string }[] }) {
   // Each problem shows in the group where it is fixed (by the setting it is about); anything else under General.
-  const GROUP: Record<string, string> = { finale: 'awards', wheels: 'wheels', fields: 'fields', quickTimeSeconds: 'host', getReadySeconds: 'host', idleCloseMinutes: 'host', autoRevealSeconds: 'host', birthdayVote: 'host', room: 'room', sideGames: 'side', chips: 'side' };
+  const GROUP: Record<string, string> = { territory: 'teams', finale: 'awards', wheels: 'wheels', fields: 'fields', quickTimeSeconds: 'host', getReadySeconds: 'host', idleCloseMinutes: 'host', autoRevealSeconds: 'host', birthdayVote: 'host', room: 'room', sideGames: 'side', chips: 'side' };
   const problemsIn = (group: string) => problems.filter(problem => (GROUP[problem.path.split('.')[0] ?? ''] ?? 'general') === group).map(problem => problem.message);
   const heading = useRef<HTMLHeadingElement>(null); const t = useTexts('editor-settings'); const management = useTexts('roomManagement'); const rounds = useTexts('roundControls');
   const phone = useTexts('phone-feedback');
@@ -93,6 +94,7 @@ export function GameSettingsPanel({ definition, onChange, onLook, onMusic, onClo
     </Section>
     <Section title={t('teams')} memory="Teams" summary={t(teamGame ? 'teamsMade' : 'everyone')}>
       <TeamsNote definition={definition} />
+      <TerritorySettingsPart definition={definition} onChange={onChange} />
     </Section>
     {/* Only what differs from the defaults is stored: side games on, chips off. */}
     <Section title={t('side')} memory="Side games & chips" problems={problemsIn('side')} summary={t(definition['sideGames'] === false ? 'noSide' : definition['chips'] === true ? 'sideChips' : 'sideFun')}>

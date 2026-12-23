@@ -1,4 +1,4 @@
-import { defaultLook, formatKm, LOOK_COLORS, type GeoAnswer, type RoomSnapshot } from '@party/contracts';
+import { defaultLook, formatKm, LOOK_COLORS, type GeoAnswer, type GeoCredit, type RoomSnapshot } from '@party/contracts';
 import { translate } from '../../i18n/texts.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -40,6 +40,12 @@ export function geoQuestion(stage: Stage, language: string, state?: RoomSnapshot
   const clue = stage.minigame?.geoClue;
   if (!clue) return stage.prompt ?? '';
   return translate('where-in-the-world', 'whereIs', { name: clue.names?.[language as 'en'] ?? clue.name });
+}
+/** The street (or found photo's credit) of the place on show, and the token its viewer needs (page 45). */
+export function streetOf(stage: Stage): { street: { id: string; pano: boolean } | null; credit: GeoCredit | null; token: string | null } {
+  const shown = (stage.minigame?.settings as { shown?: { street?: { id: string; pano: boolean }; credit?: GeoCredit } } | undefined)?.shown;
+  const token = stage.minigame?.geoStreetToken ?? null;
+  return { street: shown?.street && token ? shown.street : null, credit: shown?.credit ?? null, token };
 }
 /** “Place 2 of 8” when a scene plays several places. */
 export const geoPlaceLine = (stage: Stage): string | null => {

@@ -5,6 +5,7 @@ import { GameCover } from '../../presentation/game-cover.js';
 import { GAME_COVERS } from '../../presentation/game-covers.js';
 import { useTexts } from '../../i18n/texts.js';
 import { MINIGAME_GROUPS } from './minigame-groups.js';
+import { MAP_PRESET_ICONS } from './map-presets.js';
 import { PrefabMenu, type SceneChoice } from './scene-palette.js';
 import { SCENE_GROUPS, SCENE_TYPES, SCENE_VARIANTS, type SceneType } from '../model.js';
 import './scene-picker.css';
@@ -37,11 +38,11 @@ export function ScenePicker({ label, where, onPick, onCancel, onPrefab, quickKey
   const typeItem = (type: SceneType): Item => { const info = SCENE_TYPES.find(entry => entry.type === type)!; const group = SCENE_GROUPS.find(entry => entry.types.includes(type));
     return { key: type, type, icon: info.icon, name: info.name, hint: info.hint, tint: TINTS[group?.key ?? ''] ?? 'violet', opens: Boolean(SCENE_VARIANTS[type]) }; };
   const variantItems = (type: SceneType): Item[] => (SCENE_VARIANTS[type] ?? []).map(variant => ({ key: `${type}:${variant.key}`, type, variant: variant.key, name: variant.name, hint: variant.hint, tint: 'green',
-    icon: variant.key in GAME_COVERS ? GAME_COVERS[variant.key as ArcadeGame].icon : SCENE_TYPES.find(entry => entry.type === type)!.icon }));
+    icon: MAP_PRESET_ICONS[variant.key] ?? (variant.key in GAME_COVERS ? GAME_COVERS[variant.key as ArcadeGame].icon : SCENE_TYPES.find(entry => entry.type === type)!.icon) }));
   const current = level ? SCENE_TYPES.find(entry => entry.type === level)! : null;
   // The left column: the categories of scenes, or (inside Minigame) the sorts of games.
   const categories = useMemo(() => level ? (level === 'minigame' ? [{ key: 'all', name: c('all'), icon: 'game' as IconName, count: variantItems(level).length },
-      ...MINIGAME_GROUPS.map((group, index) => ({ key: group.key, name: group.name, icon: (['bolt', 'target', 'brush', 'dice', 'word', 'cup'] as IconName[])[index] ?? 'game', count: group.games.length }))] : [])
+      ...MINIGAME_GROUPS.map((group, index) => ({ key: group.key, name: group.name, icon: (['bolt', 'target', 'brush', 'dice', 'word', 'cup', 'globe'] as IconName[])[index] ?? 'game', count: group.games.length }))] : [])
     : [...(recent.length ? [{ key: 'recent', name: t('recent'), icon: 'clock' as IconName, count: recent.length }] : []),
       ...SCENE_GROUPS.map(group => ({ key: group.key, name: group.name, icon: ({ rounds: 'quiz', games: 'game', between: 'film' } as Record<string, IconName>)[group.key] ?? 'prefab', count: group.types.length })),
       ...(onPrefab ? [{ key: 'prefabs', name: t('yourPrefabs'), icon: 'prefab' as IconName, count: null }] : [])],
@@ -98,7 +99,7 @@ export function ScenePicker({ label, where, onPick, onCancel, onPrefab, quickKey
   };
   useEffect(() => { list.current?.querySelector('.on')?.scrollIntoView({ block: 'nearest' }); }, [index]);
   const heading = current ? `${label} · ${current.name}` : label;
-  const game = shown?.variant && (isMinigameKey(shown.variant) || shown.variant in GAME_COVERS) ? shown.variant as ArcadeGame : null;
+  const game = shown?.variant && (isMinigameKey(shown.variant) || shown.variant in GAME_COVERS) ? shown.variant as ArcadeGame : shown?.variant?.startsWith('where-in-the-world:') ? 'where-in-the-world' : null;
   const group = shown ? SCENE_GROUPS.find(entry => entry.types.includes(shown.type)) : undefined;
   // What the preview draws and says per type (board FlowDesktopAdd): answer tiles, bars or the type's icon; a longer line; a few facts.
   const games = (SCENE_VARIANTS['minigame'] ?? []).length;

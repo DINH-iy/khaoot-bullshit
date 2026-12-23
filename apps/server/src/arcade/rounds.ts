@@ -12,6 +12,7 @@ import { joinToken, newToken, roomAssert, tokenHash } from '../rooms/security.js
 import { arcadeDefinition, arcadeRoundFits } from './definition.js';
 import { ensureLeader, lockLobby, present, QUIET_MS, type Lobbies } from './lobbies.js';
 import { recordResults, roundResults } from './results.js';
+import { moreGeoPlaces, readGeoPlace } from '../minigames/where-in-the-world/places.js';
 import { chooseGraph, libraryIdOf } from '../minigames/draw-the-graph/library.js';
 
 // Rounds: each is an ordinary room with one game scene, hosted by the
@@ -22,9 +23,11 @@ import { chooseGraph, libraryIdOf } from '../minigames/draw-the-graph/library.js
 
 const ARCADE = { issuer: 'urn:arcade', subject: 'arcade' };
 const PLAYER_ACCESS_MS = 4 * 60 * 60 * 1000;
-const HOST_STEPS: Record<Exclude<ArcadeAction, 'begin' | 'resume' | 'end'>, string> = {
-  'confirm-teams': 'teams.confirm', 'shuffle-teams': 'teams.shuffle', start: 'stage.explained', close: 'stage.close', reveal: 'stage.reveal',
+const HOST_STEPS: Record<Exclude<ArcadeAction, 'begin' | 'resume' | 'end' | 'another'>, string> = {
+  'confirm-teams': 'teams.confirm', 'shuffle-teams': 'teams.shuffle', start: 'stage.explained', close: 'stage.close', reveal: 'stage.reveal', next: 'stage.advance',
 };
+/** A map round's answer stays this long on every phone, then the next place starts (page 49: “8 seconds”). */
+export const ARCADE_PLACE_ANSWER_MS = 8000;
 const seatKey = (memberId: string) => `arcade:${memberId}`;
 
 /** Ends a room at once, closing a round still open, and tells its screens. */
@@ -195,7 +198,36 @@ export function createRounds(client: PrismaClient, config: Config, service: Retu
       // A break or a server restart pauses the room; the leader continues it.
       if (action === 'resume') { roomAssert(view.status === 'PAUSED', 'INVALID_STATE'); await hostStep(round.sessionId, round.session.hostId, 'session.resume'); return; }
       roomAssert(view.stage && view.stage.id === stageRunId, 'INVALID_STATE');
-      await hostStep(round.sessionId, round.session.hostId, HOST_STEPS[action], { stageRunId });
+      if (action === 'next' || action === 'another') {
+        // Only a map round's places: Next once a place is revealed and more are to come; Another place while one is played.
+        const run = await client.stageRun.findUniqueOrThrow({ where: { id: stageRunId }, select: { presentation: true, revealedAt: true } });
+        const place = readGeoPlace(run.presentation);
+        roomAssert(round.game === 'where-in-the-world' && place && (action === 'next' ? run.revealedAt && moreGeoPlaces(run.presentation) : !run.revealedAt), 'INVALID_STATE');
+        if (action === 'another') { await hostStep(round.sessionId, round.session.hostId, 'stage.geoPlaces', { stageRunId, action: 'swap', index: place.index }); return; }
+      }
+      await hostStep(round.sessionId, round.session.hostId, HOST_STEPS[action as keyof typeof HOST_STEPS], { stageRunId });
+    },
+    /**
+     * Map rounds move on by themselves (page 49, “nothing waits for a person”): a revealed place with more to come goes
+     * to the next one ARCADE_PLACE_ANSWER_MS after its answer showed. The last place stays on its results for the leader.
+     */
+    async moveOn(now = new Date()) {
+      const due = await client.$queryRaw<{ sessionId: string; stageRunId: string; hostId: string }[]>`
+        SELECT round."sessionId", stage.id AS "stageRunId", room."hostId"
+        FROM arcade_rounds round JOIN game_sessions room ON room.id = round."sessionId"
+        CROSS JOIN LATERAL (SELECT id, "revealedAt", presentation FROM stage_runs WHERE "sessionId" = room.id ORDER BY number DESC LIMIT 1) stage
+        WHERE round."endedAt" IS NULL AND round.game = 'where-in-the-world' AND room.status = 'RUNNING'
+          AND stage."revealedAt" IS NOT NULL AND stage."revealedAt" <= ${new Date(now.getTime() - ARCADE_PLACE_ANSWER_MS)}
+          AND stage.presentation -> 'geoPlace' IS NOT NULL
+        LIMIT 30`;
+      let moved = 0;
+      for (const entry of due) {
+        const run = await client.stageRun.findUnique({ where: { id: entry.stageRunId }, select: { presentation: true } });
+        if (!run || !moreGeoPlaces(run.presentation)) continue;
+        try { await hostStep(entry.sessionId, entry.hostId, 'stage.advance', { stageRunId: entry.stageRunId }); moved++; }
+        catch (error) { if (!(error instanceof GameError)) throw error; /* The leader moved on first, or the round ended. */ }
+      }
+      return moved;
     },
     /** Closes lobbies nobody was seen in for 15 minutes; a round still open there ends without results. */
     async sweep(now = new Date()) {

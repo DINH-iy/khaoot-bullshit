@@ -2,7 +2,7 @@ import { BrickMapFields } from '../minigames/brick-rally/map-fields.js';
 import { BrickLivesField } from '../minigames/brick-rally/rule-fields.js';
 import type { ReactNode } from 'react';
 import {
-  ARCADE_SECONDS_MAX, ARCADE_SECONDS_MIN, BRICK_MAX_SECONDS, DOT_COUNT_MAX, DOT_VIEW_MAX_SECONDS, DOT_VIEW_MIN_SECONDS, POOL_FELTS, POOL_SHOT_SECONDS, ROULETTE_BET_FLOOR, arcadeSettings,
+  ARCADE_GEO_PACKS, ARCADE_GEO_PLACES, ARCADE_SECONDS_MAX, ARCADE_SECONDS_MIN, BRICK_MAX_SECONDS, GEO_FOG_KM, PACK_AREAS, arcadeGeoPlay, type GeoMap, type PackDraw, DOT_COUNT_MAX, DOT_VIEW_MAX_SECONDS, DOT_VIEW_MIN_SECONDS, POOL_FELTS, POOL_SHOT_SECONDS, ROULETTE_BET_FLOOR, arcadeSettings,
   isHeadToHeadKey, type ArcadeGame, type ArcadeGameSettings, type BrickSettings,
 } from '@party/contracts';
 import { Icon } from '../presentation/icons.js';
@@ -25,6 +25,14 @@ export const settingsChanged = (chosen: ArcadeGameSettings | undefined) => Boole
 export function arcadeSettingsSummary(game: ArcadeGame, chosen: ArcadeGameSettings | undefined): string {
   if (!chosen || !settingsChanged(chosen)) return '';
   const now = arcadeSettings(game, chosen); if (!now) return '';
+  // A map round (page 49, board 04: “Fog, 700 km”): what differs from the standard, in the board's few words.
+  if (game === 'where-in-the-world') {
+    const map = now.values['map'] as GeoMap | undefined; const draw = now.values['draw'] as PackDraw;
+    const see = map?.see && map.see !== 'full' ? translate('arcade-settings', map.see === 'coast' ? 'mapCoast' : map.see === 'fog' ? 'mapFog' : 'mapBlind') : '';
+    return [see && map?.see === 'fog' ? `${see}, ${(map.fogKm ?? GEO_FOG_KM.standard).toLocaleString('en')} km` : see,
+      typeof draw.area === 'string' ? translate('where-in-the-world', `plArea_${draw.area}` as never) : '', chosen.values?.['draw'] && (chosen.values['draw'] as Values)['count'] !== undefined ? translate('arcade-settings', 'mapSummary', { count: draw.count }) : '',
+      chosen.seconds !== undefined ? translate('arcade-settings', 'seconds', { count: now.seconds ?? 0 }) : ''].filter(Boolean).join(' · ') || translate('arcade-settings', 'ownSettings');
+  }
   const own = Object.keys(chosen.values ?? {});
   // Tap race's race length has a short name of its own; any other changed setting reads as "Own settings".
   const race = game === 'tap-race' && own.includes('seconds') ? translate('arcade-settings', 'race', { count: Number(now.values['seconds']) }) : '';
@@ -61,7 +69,7 @@ const points = (milli: unknown) => Math.round(Number(milli ?? 0) / 1000);
  * the whole new choice to `onChange`. `disabled` for everyone but the leader.
  */
 export function ArcadeGameSettingsFields({ game, chosen, disabled, onChange }: { game: ArcadeGame; chosen: ArcadeGameSettings | undefined; disabled: boolean; onChange: Change }) {
-  const t = useTexts('arcade-settings');
+  const t = useTexts('arcade-settings'); const geo = useTexts('where-in-the-world');
   const randomFixed = [{ value: 'random' as const, text: t('random') }, { value: 'fixed' as const, text: t('fixed') }];
   const onOff = (on: string, off: string) => [{ value: 'on', text: t('on'), name: on }, { value: 'off', text: t('off'), name: off }];
   const wordLanguages = [{ value: 'en', text: 'EN', name: t('wordsEn') }, { value: 'nl', text: 'NL', name: t('wordsNl') }, { value: 'de', text: 'DE', name: t('wordsDe') }, { value: 'ro', text: 'RO', name: t('wordsRo') }];
@@ -72,7 +80,7 @@ export function ArcadeGameSettingsFields({ game, chosen, disabled, onChange }: {
   const setValues = (patch: Values) => onChange({ ...chosen, values: Object.fromEntries(Object.entries({ ...own, ...patch }).filter(([, value]) => value !== undefined)) as ArcadeGameSettings['values'] });
   const fields: ReactNode[] = [];
   const add = (node: ReactNode) => fields.push(node);
-  if (now.seconds !== null) add(<Stepper key="seconds" label={t('roundTime')} value={now.seconds} min={ARCADE_SECONDS_MIN} max={game === 'brick-rally' ? BRICK_MAX_SECONDS : ARCADE_SECONDS_MAX} step={5} unit="s" disabled={disabled}
+  if (now.seconds !== null && game !== 'where-in-the-world') add(<Stepper key="seconds" label={t('roundTime')} value={now.seconds} min={ARCADE_SECONDS_MIN} max={game === 'brick-rally' ? BRICK_MAX_SECONDS : ARCADE_SECONDS_MAX} step={5} unit="s" disabled={disabled}
     onChange={value => onChange({ ...chosen, seconds: value })} />);
   switch (game) {
     case 'brick-rally':
@@ -155,6 +163,36 @@ export function ArcadeGameSettingsFields({ game, chosen, disabled, onChange }: {
         options={[{ value: 'realistic', text: t('real') }, { value: 'arcade', text: t('arcade') }, { value: 'heavy', text: t('heavy') }]} onChange={preset => setValues({ ballBehavior: { preset } })} />);
       add(<Choice key="clock" label={t('shotClock')} value={Number(values['shotSeconds'] ?? 30)} disabled={disabled}
         options={POOL_SHOT_SECONDS.map(value => ({ value, text: value ? t('shotN', { count: value }) : t('off'), name: value ? t('shotSeconds', { count: value }) : t('noShotClock') }))} onChange={shotSeconds => setValues({ shotSeconds })} />);
+      break;
+    }
+    case 'where-in-the-world': {
+      // A map round without a host (page 49, board 03): where the server draws the places from, how hard, the map, how
+      // many places and the time for each. Never the places themselves: the leader plays along.
+      const play = arcadeGeoPlay(own); const draw = values['draw'] as PackDraw; const map = (values['map'] ?? {}) as GeoMap;
+      const ownDraw = (own['draw'] ?? {}) as Values; const ownMap = (own['map'] ?? {}) as Values;
+      const setDraw = (patch: Values) => setValues({ draw: Object.fromEntries(Object.entries({ ...ownDraw, ...patch }).filter(([, value]) => value !== undefined)) });
+      const setMap = (patch: Values) => { const next = Object.fromEntries(Object.entries({ ...ownMap, ...patch }).filter(([, value]) => value !== undefined)); setValues({ map: Object.keys(next).length ? next : undefined }); };
+      const packs = ARCADE_GEO_PACKS[play];
+      if (packs.length > 1) add(<Choice key="pack" label={t('mapPlaces')} value={draw.pack} disabled={disabled} options={packs.map(pack => ({ value: pack, text: geo(`plPack_${pack}` as never) }))}
+        onChange={pack => setDraw({ pack: pack === packs[0] ? undefined : pack })} />);
+      if (draw.pack !== 'netherlands') add(<Choice key="area" label={t('mapWhere')} value={typeof draw.area === 'string' ? draw.area : 'world'} disabled={disabled}
+        options={PACK_AREAS.map(area => ({ value: area, text: area === 'world' ? t('mapWorld') : geo(`plArea_${area}` as never) }))} onChange={area => setDraw({ area: area === 'world' ? undefined : area })} />);
+      add(<Choice key="level" label={t('mapHowHard')} value={draw.level ?? 'medium'} disabled={disabled}
+        options={[{ value: 'easy', text: t('mapEasy') }, { value: 'medium', text: t('mapMedium') }, { value: 'hard', text: t('mapHard') }]} onChange={level => setDraw({ level: level === 'medium' ? undefined : level })} />);
+      add(<Choice key="clue" label={t('mapClue')} value="name" disabled options={[{ value: 'name', text: t('mapClueName') }]} onChange={() => {}} />);
+      add(<p key="clue-note" className="arcade-meta">{t('mapClueNote')}</p>);
+      if (play === 'pin' || play === 'count' || play === 'compass') {
+        const see = map.see ?? 'full';
+        add(<Choice key="map" label={t('mapTheMap')} value={see} disabled={disabled}
+          options={[{ value: 'full', text: t('mapFull') }, { value: 'coast', text: t('mapCoast') }, { value: 'fog', text: t('mapFog') }, { value: 'blind', text: t('mapBlind') }]}
+          onChange={value => setMap({ see: value === 'full' ? undefined : value, ...(value === 'fog' ? {} : { fogKm: undefined }) })} />);
+        if (see === 'fog') add(<Stepper key="fog" label={t('mapTapClears')} value={map.fogKm ?? GEO_FOG_KM.standard} min={GEO_FOG_KM.min} max={GEO_FOG_KM.max} step={100} unit="km" disabled={disabled}
+          format={value => value.toLocaleString('en')} onChange={fogKm => setMap({ fogKm: fogKm === GEO_FOG_KM.standard ? undefined : fogKm })} />);
+      }
+      add(<Stepper key="count" label={t('mapHowMany')} value={draw.count} min={ARCADE_GEO_PLACES.min} max={ARCADE_GEO_PLACES.max} disabled={disabled} onChange={count => setDraw({ count })} />);
+      if (now.seconds !== null) add(<Stepper key="seconds" label={t('mapTimeEach')} value={now.seconds} min={ARCADE_SECONDS_MIN} max={120} step={5} unit="s" disabled={disabled}
+        onChange={value => onChange({ ...chosen, seconds: value })} />);
+      add(<p key="nobody" className="arcade-meta">{t('mapNobodyKnows')}</p>);
       break;
     }
     default: break;

@@ -99,3 +99,4 @@
 /* Fog of war (fog.tsx): over the map and its pins, under the screen's own parts; the phone's own pin stays above it. */
 .geo-fog { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
 .geo-map.has-fog .geo-pin-anchor:has(.is-own) { z-index: 1; }
+.geo-paint { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }

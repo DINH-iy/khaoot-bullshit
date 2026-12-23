@@ -7,6 +7,7 @@ import { GameMap, WORLD_ZOOM, type MapApi } from '../../maps/game-map.js';
 import { geoKm, geoPoints, playerPin } from './people.js';
 import { GeoClue } from './phone.js';
 import { Icon } from '../../presentation/icons.js';
+import { formatCount } from './count.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Answer = Extract<NonNullable<Stage['reveal']>['answer'], { kind: 'minigame' }>;
@@ -27,6 +28,7 @@ export function GeoPhoneResult({ state, stage, answer, awardMilli, label }: { st
   const closest = players.find(entry => entry.place === 1 && entry.value !== null);
   const closestName = closest ? playerPin(state, closest.playerId).name : null;
   const isArea = target && target.kind !== 'spot' && inside;
+  const count = (stage.minigame?.settings as Partial<MinigameSettings<'where-in-the-world'>> | undefined)?.count;
   const fit = (api: MapApi) => {
     if (!target) return;
     const points = [target.at, ...(own?.pin ? [own.pin] : []), ...(measured ? [measured.to] : [])];
@@ -54,6 +56,7 @@ export function GeoPhoneResult({ state, stage, answer, awardMilli, label }: { st
           </div>
           <dl className="geo-result-facts">
             <div><dt>{g('place')}</dt><dd>{own.place ? g('placeOf', { place: ordinal(own.place), total: players.length }) : '—'}</dd></div>
+            {count && answer.geoNumber && stage.minigame?.geoCount && <div><dt>{g('numberLabel')}</dt><dd>{[own.geo?.number !== undefined ? g('said', { number: formatCount(own.geo.number, stage.minigame.geoCount.scale, count.ask) }) : '—', formatCount(answer.geoNumber.value, stage.minigame.geoCount.scale, count.ask)].join(' · ')}</dd></div>}
             <div><dt>{g('closest')}</dt><dd>{closest && closestName ? g('closestValue', { name: closestName, distance: closest.value === 0 ? g('spotOn') : geoKm(closest.value ?? 0) }) : '—'}</dd></div>
           </dl>
         </div>}

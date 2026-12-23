@@ -10,7 +10,8 @@ import { estimateClockOffset, type ClockSample } from './clock-offset.js';
 import { isUnavailablePageError } from '../navigation.js';
 import { deviceLog, note, sendGameOver, setLogRoom } from '../diagnostics/recorder.js';
 const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
-import { MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, HeartbeatReplySchema, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot } from '@party/contracts';
+import { StreetLookSchema, type StreetLook } from '../minigames/where-in-the-world/street-look.js';
+import { MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, HeartbeatReplySchema, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
 
 /** How long an action may wait for the server before it shows as “Not confirmed yet”. */
 const LATE_MS = 2500;
@@ -40,6 +41,11 @@ export function useRoom(sessionId: string | undefined, display = false) {
   const [displayMusic, setDisplayMusic] = useState<MusicProgress>();
   const [challengeTick, setChallengeTick] = useState(0);
   const [points, setPoints] = useState<{ stageRunId: string; playerId: string; at: { lat: number; lon: number }; until: number }[]>([]);
+  // Street view (page 45): where the host looks (shared screens, Only the host), and which phones could not load it (the host).
+  const [look, setLook] = useState<StreetLook | null>(null);
+  const [streetFails, setStreetFails] = useState<{ stageRunId: string; playerIds: string[] } | null>(null);
+  // Hot & cold (page 44, board 11): everyone's last tap for the shared screen (never the warm words), by player.
+  const [probes, setProbes] = useState<{ stageRunId: string; taps: Record<string, { n: number; found: boolean; at?: { lat: number; lon: number } }> } | null>(null);
   const [go, setGo] = useState<{ stageRunId: string; goAt: string; receivedAt: number } | null>(null); const [progress, setProgress] = useState<{ stageRunId: string; counts: { playerId: string; count: number }[] } | null>(null);
   // The soundboard: the latest sound to play (screens), and until when this phone waits before its next one (server time).
   // The host's latest play, pause or restart for the shared screen's media.
@@ -236,6 +242,18 @@ export function useRoom(sessionId: string | undefined, display = false) {
       setPoints(current => [...current.filter(item => item.playerId !== point.playerId && item.until > Date.now()), point].slice(-32));
       setTimeout(() => { if (mounted) setPoints(current => current.filter(item => item.until > Date.now())); }, 3050);
     });
+    socket.on('geo.look', (data: unknown) => { const parsed = StreetLookSchema.safeParse(data); if (mounted && parsed.success) setLook(parsed.data); });
+    socket.on('geo.streetFail', (data: { stageRunId?: unknown; playerId?: unknown }) => {
+      if (!mounted || typeof data?.stageRunId !== 'string' || typeof data.playerId !== 'string') return;
+      const { stageRunId, playerId } = data as { stageRunId: string; playerId: string };
+      setStreetFails(current => current?.stageRunId === stageRunId ? { stageRunId, playerIds: [...new Set([...current.playerIds, playerId])].slice(-512) } : { stageRunId, playerIds: [playerId] });
+    });
+    socket.on('geo.probe', (data: { stageRunId?: unknown; playerId?: unknown; n?: unknown; found?: unknown; at?: { lat?: unknown; lon?: unknown } }) => {
+      if (!mounted || typeof data?.stageRunId !== 'string' || typeof data.playerId !== 'string' || typeof data.n !== 'number') return;
+      const at = typeof data.at?.lat === 'number' && typeof data.at.lon === 'number' ? { lat: data.at.lat, lon: data.at.lon } : undefined;
+      const tap = { n: data.n, found: data.found === true, ...(at ? { at } : {}) }; const { stageRunId, playerId } = data as { stageRunId: string; playerId: string };
+      setProbes(current => ({ stageRunId, taps: { ...(current?.stageRunId === stageRunId ? current.taps : {}), [playerId]: tap } }));
+    });
     socket.on('room.reaction', (data: unknown) => { if (mounted) reactions.add(data); });
     socket.on('room.music-progress', (data: unknown) => {
       const progress = MusicProgressSchema.nullable().safeParse(data);
@@ -272,7 +290,17 @@ export function useRoom(sessionId: string | undefined, display = false) {
   }, [sessionId, display, remember, storageKey, liveStrokes, reactions, poolAims]);
   return { snapshot, displayMusic, denied: deniedSession !== undefined && deniedSession === sessionId, seatTaken, attempt, connection, shownConnection, message, samples, reconnects, pending, saving, clockOffset,
     /** The pending action was not confirmed in time (or waits for the connection): it is kept and sent again by itself. */
-    late: Boolean(pending) && late, confirmMs, go, progress, challengeTick, points,
+    late: Boolean(pending) && late, confirmMs, go, progress, challengeTick, points, look, streetFails, probes,
+    /** Hot & cold: a tap on the map, answered by the server with how warm it is (null: no answer in time). */
+    async sendProbe(stageRunId: string, at: { lat: number; lon: number }): Promise<{ word: HotWord; km?: number } | null> {
+      const socket = socketRef.current; if (!socket?.connected) return null;
+      try { const reply = await socket.timeout(4000).emitWithAck('geo.probe', { stageRunId, at }) as { ok?: boolean; word?: HotWord; km?: number };
+        return reply?.ok && reply.word ? { word: reply.word, ...(typeof reply.km === 'number' ? { km: reply.km } : {}) } : null; } catch { return null; }
+    },
+    /** Where the host looks in a street (Only the host looks around); never stored. */
+    sendLook(next: StreetLook) { socketRef.current?.volatile.emit('geo.look', next); },
+    /** This phone could not load the street: the host hears it (page 48, board 14). */
+    sendStreetFail(stageRunId: string) { socketRef.current?.emit('geo.streetFail', { stageRunId }); },
     /** Point at a spot for your teammates (a map round in teams); never stored. */
     sendPoint(stageRunId: string, at: { lat: number; lon: number }) { socketRef.current?.volatile.emit('geo.point', { stageRunId, at }); },
     /** A tap race's running count; fire-and-forget, the final result is the saved one. */

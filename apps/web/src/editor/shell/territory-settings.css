@@ -1,0 +1,47 @@
+/* Game settings › Teams › Territory (page 46, board 11) and its Battle questions dialog (board 13): app colours. */
+.terr-set { display: grid; gap: 0; margin-top: 12px; border-top: 1px solid var(--line, rgba(255, 255, 255, .08)); }
+.terr-set-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line, rgba(255, 255, 255, .08)); }
+.terr-set-main { border-bottom: 0; }
+.terr-set-words { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.terr-set-words > span { font-weight: 600; }
+.terr-set-words small { color: var(--muted, #a1a1aa); font-size: 12px; }
+.terr-set-new { margin-left: 6px; padding: 2px 6px; border-radius: 6px; background: rgba(74, 222, 128, .15); color: #4ade80; font-size: 11px; font-weight: 600; vertical-align: middle; }
+.terr-set-top { display: grid; grid-template-columns: minmax(0, 250px) 1fr; gap: 18px; padding: 6px 0 14px; border-bottom: 1px solid var(--line, rgba(255, 255, 255, .08)); }
+.terr-set-preview { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; }
+.terr-set-scale { position: absolute; inset: 0 auto auto 0; width: 1000px; transform: scale(.25); transform-origin: 0 0; pointer-events: none; }
+.terr-set-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; align-content: start; }
+.terr-set-pick label { display: grid; gap: 6px; font-size: 13px; }
+.terr-set-note { grid-column: 1 / -1; margin: 0; color: var(--muted, #a1a1aa); font-size: 13px; }
+@media (max-width: 720px) { .terr-set-top { grid-template-columns: 1fr; } .terr-set-row { flex-wrap: wrap; } }
+
+.terr-q-layer { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; }
+.terr-q-outside { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); }
+.terr-q { position: relative; width: min(1040px, calc(100vw - 32px)); height: min(710px, calc(100vh - 32px)); display: grid; grid-template-rows: auto 1fr auto; border-radius: 16px;
+  background: var(--panel, #1f1d2b); border: 1px solid var(--line, rgba(255, 255, 255, .08)); overflow: hidden; }
+.terr-q-head { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--line, rgba(255, 255, 255, .08)); }
+.terr-q-head h2 { margin: 0; font-size: 17px; }
+.terr-q-head > span { color: var(--muted, #a1a1aa); font-size: 14px; flex: 1; }
+.terr-q-body { display: grid; grid-template-columns: 250px 1fr; min-height: 0; }
+.terr-q-countries { display: grid; grid-template-rows: auto 1fr; gap: 10px; padding: 14px; border-right: 1px solid var(--line, rgba(255, 255, 255, .08)); min-height: 0; }
+.terr-q-find { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line, rgba(255, 255, 255, .12)); }
+.terr-q-find input { flex: 1; min-width: 0; border: 0; background: none; color: inherit; font: inherit; outline: none; }
+.terr-q-countries ul { list-style: none; margin: 0; padding: 0; overflow: auto; }
+.terr-q-countries button { width: 100%; display: flex; justify-content: space-between; padding: 11px 12px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.terr-q-countries button[aria-pressed='true'] { background: rgba(255, 255, 255, .08); }
+.terr-q-countries small { color: var(--muted, #a1a1aa); }
+.terr-q-main { padding: 18px 20px; overflow: auto; min-height: 0; }
+.terr-q-main-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.terr-q-main-head h3 { margin: 0; font-size: 17px; }
+.terr-q-list { list-style: none; margin: 0; padding: 0; }
+.terr-q-list li { display: grid; grid-template-columns: 28px 1fr minmax(140px, 36%) auto; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line, rgba(255, 255, 255, .08)); }
+.terr-q-list li.is-off { opacity: .55; }
+.terr-q-icon { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: rgba(255, 255, 255, .06); color: var(--accent, #a78bfa); }
+.terr-q-answer { display: grid; }
+.terr-q-answer small { color: var(--muted, #a1a1aa); font-size: 12px; }
+.terr-q-own { display: grid; gap: 10px; margin-top: 14px; padding: 14px; border-radius: 12px; background: rgba(255, 255, 255, .04); }
+.terr-q-own label { display: grid; gap: 4px; font-size: 13px; }
+.terr-q-own-foot { display: flex; justify-content: flex-end; gap: 8px; }
+.terr-q-foot { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-top: 1px solid var(--line, rgba(255, 255, 255, .08)); }
+.terr-q-foot > span { flex: 1; color: var(--muted, #a1a1aa); font-size: 13px; }
+@media (max-width: 720px) { .terr-q-body { grid-template-columns: 1fr; grid-template-rows: 200px 1fr; } .terr-q-countries { border-right: 0; border-bottom: 1px solid var(--line, rgba(255, 255, 255, .08)); }
+  .terr-q-list li { grid-template-columns: 28px 1fr auto; } .terr-q-answer { grid-column: 2; } }

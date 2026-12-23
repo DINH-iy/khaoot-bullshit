@@ -45,7 +45,9 @@ export async function closeExpiredStages(client: PrismaClient, service: TimeoutE
   for (const [id, until] of backoff) if (until <= at) backoff.delete(id);
   // Rounds with a longer grace (drawings) are found here too early; their close refuses until it is due, and a later pass closes them.
   const cutoff = new Date(at - ACCEPTANCE_GRACE_MS - SETTLE_MS);
-  const due = await client.stageRun.findMany({ where: { OR: [{ status: 'ACTIVE', deadlineAt: { lte: cutoff } }, { status: 'CLOSED', deadlineAt: { lte: new Date(at - SETTLE_MS) }, revealedAt: null }],
+  const due = await client.stageRun.findMany({ where: { OR: [{ status: 'ACTIVE', deadlineAt: { lte: cutoff } }, { status: 'CLOSED', deadlineAt: { lte: new Date(at - SETTLE_MS) }, revealedAt: null },
+    // Territory's pick or battle question after the reveal (its run says so; no other revealed scene keeps a deadline that ends anything).
+    { status: 'CLOSED', deadlineAt: { lte: new Date(at - SETTLE_MS) }, revealedAt: { not: null }, presentation: { path: ['territory', 'timed'], equals: true } }],
     session: { status: 'RUNNING' }, ...(backoff.size ? { id: { notIn: [...backoff.keys()] } } : {}) },
     select: { id: true, sessionId: true, session: { select: { hostId: true } } }, orderBy: { deadlineAt: 'asc' }, take: 50 });
   let closed = 0; let failed = 0;

@@ -7,6 +7,7 @@ import { TimerStyleSchema, ColorSchema, GAME_LANGUAGES, PresentationSchema, Them
 import { MINIGAME_KEYS, MinigameRevealSchema, MinigameValueSchema, PublicMinigameSchema, type MinigameKey } from './minigames/shared/catalog.js';
 import { GraphPlaybackActionSchema, GraphPlaybackSchema } from './minigames/draw-the-graph/graph.js';
 import { GeoLobbyPhotosSchema, GeoRevealActionSchema, GeoRevealSchema } from './minigames/where-in-the-world/geo.js';
+import { BattleValueSchema, TerritoryStepSchema, TerritoryViewSchema, type TerritoryStep } from './geo/territory.js';
 import { PoolBallBehaviorSchema, PoolMatchSecondsSchema, PoolStartSchema } from './minigames/eight-ball/pool.js';
 import { PlayerLookSchema } from './players.js';
 import { DrawingSchema } from './drawing.js';
@@ -161,7 +162,8 @@ export const TeamScreenSchema = z.object({ make: TeamScreenText.optional(), setu
   steps: z.array(z.string().trim().max(24)).max(3).optional(), hideSteps: z.literal(true).optional() }).strict();
 export type TeamScreen = z.infer<typeof TeamScreenSchema>;
 export const BEFORE_STEPS = ['title', 'scores', 'custom'] as const;
-export const AFTER_STEPS = ['right', 'points', 'scores', 'leader', 'custom'] as const;
+// 'territory': Territory's step (page 46, board 12); only offered while Territory is on in Game settings › Teams.
+export const AFTER_STEPS = ['right', 'points', 'scores', 'leader', 'territory', 'custom'] as const;
 export type BeforeStep = typeof BEFORE_STEPS[number];
 export type AfterStep = typeof AFTER_STEPS[number];
 /**
@@ -195,11 +197,12 @@ export type CustomSlide = true | CustomStep;
 /** One slide (games saved before), or a list of them played in order. */
 export type CustomSlides = CustomSlide | CustomSlide[];
 export type SceneBefore = { title?: true | TitleStep | undefined; scores?: true | StepOwn | undefined; custom?: CustomSlides | undefined };
-export type SceneAfter = { right?: true | RightStep | undefined; points?: true | StepOwn | undefined; scores?: true | StepOwn | undefined; leader?: true | StepOwn | undefined; custom?: CustomSlides | undefined };
+export type SceneAfter = { right?: true | RightStep | undefined; points?: true | StepOwn | undefined; scores?: true | StepOwn | undefined; leader?: true | StepOwn | undefined; territory?: true | TerritoryStep | undefined; custom?: CustomSlides | undefined };
 const CustomSlide = z.union([z.literal(true), CustomStepSchema as z.ZodType<CustomStep>]);
 const CustomSlidesSchema = z.union([CustomSlide, z.array(CustomSlide).min(1).max(MAX_CUSTOM_SLIDES)]);
 export const SceneBeforeSchema: z.ZodType<SceneBefore> = z.object({ title: z.union([z.literal(true), TitleStepSchema]).optional(), scores: OwnStep.optional(), custom: CustomSlidesSchema.optional() }).strict();
-export const SceneAfterSchema: z.ZodType<SceneAfter> = z.object({ right: z.union([z.literal(true), RightStepSchema]).optional(), points: OwnStep.optional(), scores: OwnStep.optional(), leader: OwnStep.optional(), custom: CustomSlidesSchema.optional() }).strict();
+export const SceneAfterSchema: z.ZodType<SceneAfter> = z.object({ right: z.union([z.literal(true), RightStepSchema]).optional(), points: OwnStep.optional(), scores: OwnStep.optional(), leader: OwnStep.optional(),
+  territory: z.union([z.literal(true), TerritoryStepSchema as z.ZodType<TerritoryStep>]).optional(), custom: CustomSlidesSchema.optional() }).strict();
 /** A side's own slides in order (none, one from games saved before, or the list). */
 export const customSlides = (value: CustomSlides | undefined): CustomSlide[] => Array.isArray(value) ? value : value ? [value] : [];
 /** A step's settings: its object, or none for `true`. */
@@ -351,11 +354,20 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   z.object({ ...hostEnvelope, type: z.literal('stage.graphPlayback'), stageRunId: GameIdSchema, action: GraphPlaybackActionSchema }).strict(),
   // Where in the world?: the reveal's step on the shared screen (1 everyone's pins, 2 the answer, 3 closest three), or Replay.
   z.object({ ...hostEnvelope, type: z.literal('stage.geoReveal'), stageRunId: GameIdSchema, action: GeoRevealActionSchema }).strict(),
+  // Territory (page 44 item 7, page 48 boards 15–19). Players: tap a country to take (the moving team) or guess where it
+  // goes (the others); answer a battle question (`lock`: the captain's answer for the team); guess who wins a battle.
+  // The host: decide a battle, ask another question, or let the move go.
+  z.object({ ...envelope, type: z.literal('territory.pick'), stageRunId: GameIdSchema, code: z.string().regex(/^[A-Z0-9]{3}$/), take: z.literal(true).optional() }).strict(),
+  z.object({ ...envelope, type: z.literal('territory.answer'), stageRunId: GameIdSchema, value: BattleValueSchema, lock: z.literal(true).optional() }).strict(),
+  z.object({ ...envelope, type: z.literal('territory.winner'), stageRunId: GameIdSchema, teamId: GameIdSchema }).strict(),
+  z.object({ ...hostEnvelope, type: z.literal('territory.decide'), stageRunId: GameIdSchema, teamId: GameIdSchema }).strict(),
+  z.object({ ...hostEnvelope, type: z.literal('territory.another'), stageRunId: GameIdSchema }).strict(),
+  z.object({ ...hostEnvelope, type: z.literal('territory.skip'), stageRunId: GameIdSchema }).strict(),
   // A map scene drawn live: the host draws another place for the one coming up (`current` before it starts, `next` after a reveal).
   z.object({ ...hostEnvelope, type: z.literal('stage.geoRedraw'), stageRunId: GameIdSchema, which: z.enum(['current', 'next']) }).strict(),
   // A map scene's Places (page 48, board 13): `swap` a place for another from the pack (the one being played starts again),
   // `skip` the place being played (nobody gets points for it), `remove` a place to come.
-  z.object({ ...hostEnvelope, type: z.literal('stage.geoPlaces'), stageRunId: GameIdSchema, action: z.enum(['swap', 'skip', 'remove']), index: z.number().int().min(0).max(99) }).strict(),
+  z.object({ ...hostEnvelope, type: z.literal('stage.geoPlaces'), stageRunId: GameIdSchema, action: z.enum(['swap', 'skip', 'remove', 'still']), index: z.number().int().min(0).max(99) }).strict(),
   // The next result card, or with `back` the one before (owner, 16 Dec 2026: back and forward through the cards).
   // `index` (page 40): straight to that card (a click on its tile); `back` and `index` are not sent together.
   z.object({ ...hostEnvelope, type: z.literal('stage.nextResult'), stageRunId: GameIdSchema, back: z.literal(true).optional(), index: z.number().int().min(0).max(MAX_RESULT_CARDS - 1).optional() }).strict()
@@ -486,7 +498,7 @@ export type UndoStep = typeof UNDO_STEPS[number];
 /** Round commands available to the phone holding delegated host controls. */
 export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.skipSteps', 'stage.stepBack', 'stage.celebrate', 'stage.reveal', 'stage.nextResult', 'stage.resultCards', 'answers.show', 'answers.card'] as const;
 /** Commands available to an ordinary player. */
-export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'submission.pick', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'duel.move', 'duel.resign', 'duel.draw'];
+export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'submission.pick', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'duel.move', 'duel.resign', 'duel.draw', 'territory.pick', 'territory.answer', 'territory.winner'];
 export const CommandReceiptSchema = z.object({
   formatVersion: z.literal(1), commandId: GameIdSchema, sessionId: GameIdSchema,
   revision: RevisionSchema, type: z.enum(GameCommandSchema.options.map(option => option.shape.type.value)),
@@ -526,6 +538,8 @@ export const StageRevealSchema = z.object({
   ]).nullable(),
   awards: z.array(z.object({ playerId: GameIdSchema, amountMilli: SignedMilliSchema }).strict()),
   teamAwards: z.array(z.object({ teamId: GameIdSchema, amountMilli: SignedMilliSchema }).strict()),
+  // When it was revealed (server time): an arcade map round moves on to its next place a few seconds later.
+  at: z.string().datetime().optional(),
   // Answers the host overruled (quiz and ordering rounds): whose, and whether it now counts as correct.
   verdicts: z.array(z.object({ playerId: GameIdSchema.nullable(), teamId: GameIdSchema.nullable(), correct: z.boolean() }).strict()).optional(),
   // The host only: every answer of a quiz or ordering round, to overrule one. `correct`: what the round itself
@@ -764,6 +778,8 @@ export const PublicStageSchema = z.object({
   graphPlayback: GraphPlaybackSchema.optional(),
   // Where in the world?: the reveal's step (screens and the host, once revealed).
   geoReveal: GeoRevealSchema.optional(),
+  // Territory's step after a team round, and its end screen (TerritoryViewSchema).
+  territory: TerritoryViewSchema.optional(),
   // `index`: the card on show among the cards this screen gets (the room never gets skipped or hidden ones, page 40).
   resultCards: z.object({ mode: ResultCardsSchema, revealedAt: z.string().datetime(), index: z.number().int().min(0) }).strict().optional(),
   // The host's marks per result card (page 40, stage.resultCard), one by one or all at once: `skipped` and `hidden` reach

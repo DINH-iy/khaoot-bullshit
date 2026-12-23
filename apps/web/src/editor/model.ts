@@ -1,3 +1,4 @@
+import { MAP_GAME, MAP_PRESETS, mapPresetHint, mapPresetKey, mapPresetName, mapPresetOf, mapPresetSettings } from './controls/map-presets.js';
 import type { IconName } from '../presentation/icon-paths.js';
 import { choiceLayout, HEAD_TO_HEAD_KEYS, isHeadToHeadKey, isMinigameKey, MINIGAME_KEYS, MINIGAMES, TEAM_MINIGAMES, TEAM_ONLY_MINIGAMES, type SceneTextStyle, type EditorLayout, type MinigameKey, type PrefabContent } from '@party/contracts';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
@@ -214,7 +215,9 @@ const wheelEntries = () => (['w1', 'w2', 'w3', 'w4', 'w5', 'w6'] as const).map(k
  */
 export interface SceneVariant { key: string; name: string; hint: string }
 export const SCENE_VARIANTS: Partial<Record<SceneType, SceneVariant[]>> = {
-  minigame: MINIGAME_KEYS.map(key => ({ key, get name() { return gameName(key); }, get hint() { return gameDescription(key); } })),
+  minigame: MINIGAME_KEYS.flatMap(key => [{ key, get name() { return key === MAP_GAME ? translate('where-in-the-world', 'presetPin') : gameName(key); }, get hint() { return gameDescription(key); } },
+    // The other map games, right after Where in the world? (page 46, board 01).
+    ...(key === MAP_GAME ? MAP_PRESETS.map(preset => ({ key: mapPresetKey(preset), get name() { return mapPresetName(preset); }, get hint() { return mapPresetHint(preset); } })) : [])]),
   // How a duel is won: any contest in the room (the host names the winner), or a head-to-head game on the two phones.
   duel: [{ key: 'host', get name() { return t('vHost'); }, get hint() { return t('vHostHint'); } },
     ...HEAD_TO_HEAD_KEYS.map(key => ({ key, get name() { return gameName(key); }, get hint() { return t('vOnPhones', { description: gameDescription(key).toLowerCase() }); } }))],
@@ -281,6 +284,8 @@ export function withDuelContest(stage: Stage, choice: string): Stage {
 export function newStage(type: SceneType, definition: Definition, variant?: string): Stage {
   const stage = baseStage(type, definition);
   if (type === 'minigame' && variant && isMinigameKey(variant)) return minigameStage(variant, definition);
+  const preset = type === 'minigame' && variant ? mapPresetOf(variant) : null;
+  if (preset) return { ...minigameStage(MAP_GAME, definition), prompt: mapPresetName(preset), settings: mapPresetSettings(preset) };
   if (type === 'duel' && variant && isHeadToHeadKey(variant)) return withDuelContest(stage, variant);
   return stage;
 }

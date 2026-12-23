@@ -5,6 +5,9 @@ import { HEAD_TO_HEAD_KEYS, isHeadToHeadKey, parseHeadToHeadSettings, type HeadT
 import { PlayerLookSchema } from './players.js';
 import { BRICK_MAX_SECONDS } from './minigames/brick-rally/brick-rally.js';
 import { GraphLibraryEntrySchema, GraphLibraryIdSchema } from './minigames/draw-the-graph/graph.js';
+import { GEO_DEFAULT_SETTINGS } from './minigames/where-in-the-world/geo.js';
+import { GEO_ASKS, OSM_THINGS } from './minigames/where-in-the-world/modes.js';
+import { PACK_AREAS, PACK_LEVELS, type PlacePackKey } from './geo/packs.js';
 
 /**
  * The arcade: lobbies anyone opens to play minigames and duels together, outside a game.
@@ -58,6 +61,48 @@ export type ArcadeGameSettings = z.infer<typeof ArcadeGameSettingsSchema>;
 // Picked in the game's own way, never from the settings sheet: the graph library's chart, a drawn speed-run course.
 // Galgje's own words and Undercover's word pairs stay out: the lobby shows the leader's choices to everyone, and one of them would be the answer.
 const NOT_IN_ARCADE = ['graph', 'course', 'words', 'pairs'];
+/**
+ * The map games in the arcade (page 49): Where in the world? played eight ways. Street view is not among them: its
+ * streets are looked up in the editor only (owner, 23 Dec 2026), and an arcade round has no editor.
+ */
+export const ARCADE_GEO_PLAYS = ['pin', 'flag', 'shape', 'compass', 'neighbours', 'hot-cold', 'paint', 'count'] as const;
+export type ArcadeGeoPlay = typeof ARCADE_GEO_PLAYS[number];
+/** The packs each map game can draw from in the arcade; the first is its standard one. */
+export const ARCADE_GEO_PACKS: Record<ArcadeGeoPlay, readonly PlacePackKey[]> = {
+  pin: ['world-cities', 'capitals', 'landmarks', 'islands', 'mountains', 'stadiums', 'netherlands'], count: ['world-cities', 'capitals'],
+  compass: ['world-cities', 'capitals', 'landmarks'], 'hot-cold': ['capitals', 'world-cities', 'landmarks'],
+  flag: ['countries'], shape: ['countries'], neighbours: ['countries'], paint: ['areas'],
+};
+/** How many places an arcade map round plays (page 49: standard 5; a game of slow places 3). */
+export const ARCADE_GEO_PLACES = { min: 1, max: 10 } as const;
+export const arcadeGeoStandardCount = (play: ArcadeGeoPlay) => play === 'neighbours' || play === 'hot-cold' || play === 'paint' ? 3 : 5;
+/** Which of the map games these settings are (the plain pin when nothing says otherwise). */
+export function arcadeGeoPlay(values: Record<string, unknown> | undefined): ArcadeGeoPlay {
+  const play = values?.['play'];
+  if (typeof play === 'string' && play !== 'pin' && (ARCADE_GEO_PLAYS as readonly string[]).includes(play)) return play as ArcadeGeoPlay;
+  return values?.['count'] ? 'count' : 'pin';
+}
+const record = (value: unknown): Record<string, unknown> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+/**
+ * A map round without a host (page 49, “nobody may know the answers”): the leader plays along, so the places are
+ * always drawn live by the server from a pack, an area and a level; places picked by hand, players' photos, spare
+ * places, own numbers and street view are left out, and the clue is the place's name, shown only once it starts.
+ */
+function arcadeGeo(values: Record<string, unknown>): Record<string, unknown> {
+  const play = arcadeGeoPlay(values); const draw = record(values['draw']); const packs = ARCADE_GEO_PACKS[play];
+  const pack = packs.includes(draw['pack'] as PlacePackKey) ? draw['pack'] as PlacePackKey : packs[0]!;
+  const area = (PACK_AREAS as readonly unknown[]).includes(draw['area']) && draw['area'] !== 'world' ? { area: draw['area'] } : {};
+  const level = (PACK_LEVELS as readonly unknown[]).includes(draw['level']) ? draw['level'] : 'medium';
+  const count = Number.isInteger(draw['count']) ? Math.min(ARCADE_GEO_PLACES.max, Math.max(ARCADE_GEO_PLACES.min, draw['count'] as number)) : arcadeGeoStandardCount(play);
+  const asked = record(values['count']); const ask = (GEO_ASKS as readonly unknown[]).includes(asked['ask']) && asked['ask'] !== 'own' && (asked['ask'] !== 'osm' || (OSM_THINGS as readonly unknown[]).includes(asked['osm'])) ? asked['ask'] : 'people';
+  return {
+    answer: GEO_DEFAULT_SETTINGS.answer, clue: 'name', draw: { pack, ...area, level, count, live: true },
+    ...(play === 'pin' || play === 'count' ? {} : { play }),
+    ...(play === 'count' ? { count: { ...asked, ask, ...(ask === 'osm' ? {} : { osm: undefined }) } } : {}),
+    ...(play === 'compass' ? { start: values['start'] ?? { at: { lat: 52.3676, lon: 4.9041 }, name: 'Amsterdam' } } : {}),
+    ...Object.fromEntries(['map', 'rules', 'view', 'reveal', 'inside', 'showCountry'].filter(key => values[key] !== undefined).map(key => [key, values[key]])),
+  };
+}
 /** What a round of this game plays with (the standard settings filled in), or null when the chosen ones do not fit the game. */
 export function arcadeSettings(game: ArcadeGame, chosen?: ArcadeGameSettings): { seconds: number | null; values: Record<string, unknown> } | null {
   const values = Object.fromEntries(Object.entries(chosen?.values ?? {}).filter(([key]) => !NOT_IN_ARCADE.includes(key)));
@@ -65,7 +110,7 @@ export function arcadeSettings(game: ArcadeGame, chosen?: ArcadeGameSettings): {
     const parsed = parseHeadToHeadSettings(game, values);
     return parsed && chosen?.seconds === undefined ? { seconds: null, values: parsed } : null;
   }
-  const parsed = MinigameSettingsSchemas[game].safeParse({ ...MINIGAMES[game].defaults, ...values });
+  const parsed = MinigameSettingsSchemas[game].safeParse(game === 'where-in-the-world' ? JSON.parse(JSON.stringify(arcadeGeo(values))) : { ...MINIGAMES[game].defaults, ...values });
   const seconds = chosen?.seconds ?? MINIGAMES[game].defaultSeconds;
   return parsed.success ? { seconds: game === 'brick-rally' ? Math.min(seconds, BRICK_MAX_SECONDS) : seconds, values: parsed.data as Record<string, unknown> } : null;
 }
@@ -80,7 +125,9 @@ export const StartArcadeRoundSchema = z.object({ roundId: GameIdSchema, game: Ar
 export const ArcadeAgainSchema = z.object({ roundId: GameIdSchema }).strict();
 export const ArcadeGraphsSchema = z.object({ graphs: z.array(GraphLibraryEntrySchema) }).strict();
 /** What the leader does in a round's room. `stageRunId` binds the action to the round step the leader saw. */
-export const ARCADE_ACTIONS = ['begin', 'resume', 'confirm-teams', 'shuffle-teams', 'start', 'close', 'reveal', 'end'] as const;
+// `next`: a map round's next place now (it moves on by itself a few seconds after the answer); `another`: Another place,
+// the place being played replaced for everyone (its points dropped).
+export const ARCADE_ACTIONS = ['begin', 'resume', 'confirm-teams', 'shuffle-teams', 'start', 'close', 'reveal', 'end', 'next', 'another'] as const;
 export type ArcadeAction = typeof ARCADE_ACTIONS[number];
 export const ArcadeActSchema = z.object({ action: z.enum(ARCADE_ACTIONS), stageRunId: GameIdSchema.nullable() }).strict();
 
@@ -131,6 +178,10 @@ export const ArcadeRoundSummarySchema = z.object({
   title: z.string(), locked: z.boolean(), protected: z.boolean(), number: z.number().int().min(1), leaderName: z.string().nullable(),
   members: z.array(z.object({ displayName: z.string(), look: PlayerLookSchema }).strict()),
   totals: z.array(z.object({ playerId: GameIdSchema, totalMilli: MilliSchema }).strict()),
+  // A map round (page 49, board 11): its places once they are revealed, in order, each with every seat's points and
+  // (a pin) how far off in tenths of a km; `max`: the most a place could score, for “4,120 of 5,000”.
+  places: z.array(z.object({ name: z.string().max(200), rows: z.array(z.object({ playerId: GameIdSchema, pointsMilli: MilliSchema, value: z.number().int().min(0).nullable() }).strict()) }).strict()).max(20).default([]),
+  maxMilli: MilliSchema.nullable().default(null),
 }).strict();
 export type ArcadeRoundSummary = z.infer<typeof ArcadeRoundSummarySchema>;
 

@@ -5,6 +5,7 @@ import { Segmented } from '../../editor/controls/segmented.js';
 import { SwitchRow } from '../../ui/switch-row.js';
 import { GeoPlacesCard } from './editor-places.js';
 import { FogSwitch } from './editor-map.js';
+import { GeoPlayRules } from './editor-rules.js';
 
 type Settings = MinigameSettings<'where-in-the-world'>;
 type Clue = NonNullable<Settings['clue']>;
@@ -33,12 +34,17 @@ export function GeoEditorFields({ settings, compact = false, onSettings }: {
   };
   const kindChoices = [{ value: 'spot' as const, label: g('edSpotA') }, { value: 'city' as const, label: g('edCityA') }, { value: 'region' as const, label: g('edRegionA') }, { value: 'country' as const, label: g('edCountryA') }];
   const clueChoices = [{ value: 'name' as const, label: g('clueName'), icon: 'type' as const }, { value: 'photo' as const, label: g('clueTilePicture'), icon: 'image' as const },
-    { value: 'text' as const, label: g('clueRiddle'), icon: 'text' as const }];
+    { value: 'text' as const, label: g('clueRiddle'), icon: 'text' as const }, { value: 'street' as const, label: g('clueStreet'), icon: 'eye' as const }];
+  // Street view (page 46, board 06): who looks around, and whether players may walk along the street.
+  const street = settings.street ?? {};
+  const setStreet = (next: NonNullable<Settings['street']>) => { const copy = { ...settings }; if (Object.keys(next).length) copy.street = next; else delete copy.street; onSettings(copy, 'street'); };
+  const missing = clue === 'street' && rounds.some(round => !round.street);
   // A kind without an outline for some place: those places stay spots.
   const noOutline = kind !== 'spot' && rounds.some(round => round.answer.kind === 'spot');
 
   return <div className="geo-editor">
     <GeoPlacesCard settings={settings} onSettings={onSettings} />
+    <GeoPlayRules settings={settings} onSettings={onSettings} />
     {compact ? <div className="field-pair geo-editor-pair">
       <label>{g('clue')}<select value={clue} onChange={event => setClue(event.currentTarget.value as Clue)}>
         {clueChoices.map(choice => <option key={choice.value} value={choice.value}>{choice.label}</option>)}</select></label>
@@ -50,6 +56,13 @@ export function GeoEditorFields({ settings, compact = false, onSettings }: {
     </>}
     {noOutline && <p className="hint">{g('edPickArea')}</p>}
     {clue === 'text' && <p className="hint">{g('clueRiddleHint')}</p>}
+    {missing && <p className="hint warn">{g('streetMissing')}</p>}
+    {clue === 'street' && !compact && <>
+      <Segmented label={g('streetWho')} value={street.who ?? 'everyone'} onChange={value => { const { who: _who, ...rest } = street; setStreet(value === 'everyone' ? rest : { ...rest, who: 'host' }); }}
+        choices={[{ value: 'everyone', label: g('streetWhoAll') }, { value: 'host', label: g('streetWhoHost') }]} />
+      <SwitchRow label={g('streetWalk')} hint={g('streetWalkHint')} on={street.walk !== false}
+        onChange={on => { const { walk: _walk, ...rest } = street; setStreet(on ? rest : { ...rest, walk: false }); }} />
+    </>}
     {compact && <FogSwitch settings={settings} onSettings={onSettings} />}
     {!compact && <>
       {kind !== 'spot' && <SwitchRow label={g('edInside')} hint={g('edInsideHint')} on={settings.inside !== false}

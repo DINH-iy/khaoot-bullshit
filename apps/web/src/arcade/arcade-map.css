@@ -1,0 +1,33 @@
+/* A map round in the arcade (page 49): the answer on every phone (board 09), the count of places, the leader's Next. */
+.amr .geo-clue { padding-right: 64px; }
+.amr-count { position: absolute; z-index: 3; top: 22px; right: 22px; min-width: 40px; padding: 4px 8px; border-radius: 8px; background: color-mix(in srgb, var(--r-text, #fff) 10%, transparent);
+  color: var(--r-text); font-size: calc(13px * var(--r-scale, 1)); font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
+.amr-action { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.amr-sheet { align-self: stretch; gap: 2px; }
+.amr-title { font-size: calc(18px * var(--r-scale, 1)); font-weight: 800; }
+.amr-sub { color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); }
+.amr-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.amr-list li { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border: 1.5px solid transparent; border-radius: 12px;
+  background: color-mix(in srgb, var(--r-text, #fff) 6%, transparent); }
+.amr-list li.is-own { border-color: var(--m-hit, #FFC53D); }
+.amr-place { min-width: 18px; color: var(--r-muted); font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.amr-face { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 800; }
+.amr-who { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.amr-who strong { font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.amr-who small { color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); }
+.amr-list li.is-own .amr-points { color: var(--m-hit, #FFC53D); }
+.amr-points { font-size: calc(15px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
+.room .amr-next { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: 0; padding: 0 14px; border: 0; border-radius: 10px;
+  background: var(--r-accent); color: var(--r-accent-ink); font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; }
+.room .amr-next .app-icon { width: 16px; height: 16px; }
+.amr-bar { position: absolute; z-index: 4; top: 76px; left: 12px; right: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 14px;
+  border-radius: 12px; background: color-mix(in srgb, var(--r-bg1, #0E0E13) 88%, transparent); color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); }
+
+/* Playing on a laptop (board 25): the map fills the window, the clue sits beside it in a card at the top left. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .in-arcade .geo-phone .geo-clue { right: auto; width: 360px; top: 24px; left: 24px; flex-direction: column; align-items: stretch; padding: 12px; }
+  .in-arcade .geo-phone .geo-clue-picture { width: 100%; height: 200px; }
+  .in-arcade .geo-phone .geo-action { left: auto; right: 24px; width: 380px; }
+  .in-arcade .amr .geo-clue { padding-right: 12px; }
+  .amr-count { top: 32px; right: auto; left: 336px; }
+}

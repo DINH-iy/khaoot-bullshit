@@ -11,6 +11,7 @@ import { TeamStandings, teamName } from './teams.js';
 import { OwnVerdict } from './answer-checks.js';
 import { GraphReplayControls } from '../minigames/draw-the-graph/replay-controls.js';
 import { GeoScreenReveal } from '../minigames/where-in-the-world/screen-reveal.js';
+import { GeoPlayReveal } from '../minigames/where-in-the-world/reveal-modes.js';
 import { MinigamePhoneResult } from '../minigames/shared/phone-result.js';
 import { MinigameResults } from '../minigames/shared/shared-result.js';
 import { MinigamePodium } from '../minigames/shared/frame/screen-frame.js';
@@ -187,6 +188,7 @@ export function StageResults({ state, stage: given, offset = 0, onNext, onGraphP
     const label = p('roundResults');
     if (state.role === 'player') return <MinigamePhoneResult stage={stage} state={state} answer={answer} reveal={reveal} label={label} offset={offset} />;
     // Where in the world?: the reveal on the globe, in three steps the host moves (page 42).
+    if (answer.game === 'where-in-the-world' && ['flag', 'shape', 'neighbours', 'hot-cold', 'paint'].includes(String((stage.minigame?.settings as { play?: string } | undefined)?.play))) return <GeoPlayReveal state={state} stage={stage} answer={answer} offset={offset} />;
     if (answer.game === 'where-in-the-world') return <GeoScreenReveal state={state} stage={stage} answer={answer} offset={offset} onAction={onGeoReveal} disabled={disabled || state.view.status !== 'RUNNING'} />;
     // The game kit's result on the shared screen (board MgTvResult): a podium and places 4–9, for games whose result is one number.
     const settings = (stage.minigame?.settings ?? MINIGAMES[answer.game].defaults) as MinigameSettings;

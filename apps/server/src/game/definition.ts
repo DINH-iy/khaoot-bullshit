@@ -1,4 +1,4 @@
-import { TeamScreenSchema, WHEEL_NOTES, HideChipsSchema, ROUND_GRAPHICS, RoundGraphicSchema, SceneScreensSchema, SceneBeforeSchema, SceneAfterSchema, ScenePhoneSchema, BreakPictureSchema, RoundPartsSchema, AwardSecondsSchema, FinaleLookSchema, StoredGraphsSchema, HostNotesSchema, AutoRevealSecondsSchema, ColorSchema, GameRoomSettingsSchema, pointsAtStake, IdleCloseMinutesSchema, PoolMatchSecondsSchema, ResultCardsSchema, VotingModeSchema, MAX_BALLOT_SELECTIONS } from '@party/contracts';
+import { TerritorySettingsSchema, TeamScreenSchema, WHEEL_NOTES, HideChipsSchema, ROUND_GRAPHICS, RoundGraphicSchema, SceneScreensSchema, SceneBeforeSchema, SceneAfterSchema, ScenePhoneSchema, BreakPictureSchema, RoundPartsSchema, AwardSecondsSchema, FinaleLookSchema, StoredGraphsSchema, HostNotesSchema, AutoRevealSecondsSchema, ColorSchema, GameRoomSettingsSchema, pointsAtStake, IdleCloseMinutesSchema, PoolMatchSecondsSchema, ResultCardsSchema, VotingModeSchema, MAX_BALLOT_SELECTIONS } from '@party/contracts';
 import { MAX_ABOUT_OPTIONS, MAX_LIKELY_STATEMENTS, MAX_ANSWER_SOURCES, SHOWN_ANSWER_LAYOUTS, SHOWN_ANSWER_NAMES, JudgingCriteriaSchema, PlaceholderFieldsSchema, PhoneShowsSchema, configuredPlacePoints, GET_READY_MAX, GuessNumberSchema, minigamePlacePoints, SlideImagesSchema, TimerStyleSchema } from '@party/contracts';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
@@ -219,6 +219,8 @@ export const GameDefinitionSchema = z.object({
   formatVersion: z.union([z.literal(1), z.literal(2)]), title: z.string().trim().min(1).max(160), startNodeKey: GameKeySchema,
   // Game-wide defaults; a stage's own `play` overrides `play` for that round.
   teams: FormationSchema.optional(), play: PlaySchema.optional(),
+  // Territory (page 46, board 11): teams win countries during the whole game (contracts TerritorySettingsSchema).
+  territory: TerritorySettingsSchema.optional(),
   // The game's texts, look and animations; defaults fill in anything left out.
   presentation: PresentationSchema.optional(),
   // Wheels of fortune that scenes can spin, and the statistics of the end-of-game show (left out: the standard set; empty: no show).
