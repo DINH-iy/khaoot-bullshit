@@ -87,6 +87,7 @@ export function territoryMap(key: TerritoryMapKey): TerritoryMap {
 
 // ---------- settings ----------
 export const TERRITORY_SECONDS = { min: 5, max: 120, standard: 20 } as const;
+export const TERRITORY_PICKS = ['captain', 'vote', 'turns'] as const;
 export const TERRITORY_POINTS = { max: 5000, region: 300, country: 100, guess: 50 } as const;
 export const BATTLE_KINDS = ['choice', 'number', 'pin'] as const;
 export type BattleKind = typeof BATTLE_KINDS[number];
@@ -113,12 +114,13 @@ export const BattleQuestionIdSchema = z.string().regex(/^[A-Z0-9]{3}-[a-z0-9-]{2
 /**
  * Game settings › Teams › Territory (page 46, board 11). Left out: the standard. `start`: one country each (standard) or
  * none (the first move may be anywhere). `who`: the best team of the round (standard) or every team in turn. `picks`: the
- * captain (standard) or the team's votes. `battles: false`: only free countries can be taken. `off`: ready-made battle
+ * captain (standard), the team's votes, or taking turns (page 49, board 19: every move another player of the team picks,
+ * and sees what the others would take; the same player answers a battle for the team). `battles: false`: only free countries can be taken. `off`: ready-made battle
  * questions switched off; `own`: the author's own.
  */
 export const TerritorySettingsSchema = z.strictObject({
   map: z.enum(TERRITORY_MAPS),
-  start: z.enum(['one', 'none']).optional(), who: z.enum(['best', 'turns']).optional(), picks: z.enum(['captain', 'vote']).optional(),
+  start: z.enum(['one', 'none']).optional(), who: z.enum(['best', 'turns']).optional(), picks: z.enum(TERRITORY_PICKS).optional(),
   battles: z.literal(false).optional(),
   battleSeconds: z.number().int().min(TERRITORY_SECONDS.min).max(TERRITORY_SECONDS.max).optional(),
   regionBonus: z.number().int().min(0).max(TERRITORY_POINTS.max).optional(),
@@ -209,6 +211,7 @@ export function teamAnswer(values: readonly BattleValue[]): BattleValue | null {
 const Id = z.uuid();
 const Code = z.string().regex(/^[A-Z0-9]{3}$/);
 const Texts = z.strictObject({ en: z.string().max(200), nl: z.string().max(200).optional(), de: z.string().max(200).optional(), ro: z.string().max(200).optional() });
+export const BattleTextsSchema = Texts;
 export type BattleTexts = z.infer<typeof Texts>;
 const TeamCount = z.array(z.strictObject({ key: z.string().max(40), count: z.number().int().min(0) })).max(400);
 /**
@@ -222,12 +225,24 @@ export const TerritoryViewSchema = z.strictObject({
   map: z.enum(TERRITORY_MAPS), round: z.number().int().min(0), owners: z.record(Code, Id),
   // Every team in the game (so a team's land keeps its colour and letter even in a round it does not play), in order.
   teams: z.array(z.strictObject({ teamId: Id, name: z.string().max(60), color: z.string().regex(/^#[0-9a-f]{6}$/), countries: z.number().int().min(0), members: z.array(Id).max(100), captainId: Id.nullable() })).max(12),
-  phase: z.enum(['pick', 'battle', 'result', 'end']),
+  // `tiebreak`: the game's end with two or more teams level on countries: one number question for them, the closest wins.
+  phase: z.enum(['pick', 'battle', 'result', 'tiebreak', 'end']),
   mover: Id.nullable(), why: z.enum(['best', 'turns', 'nobody', 'comeback']).optional(),
   candidates: z.array(Code).max(300), battles: z.boolean(),
   votes: TeamCount.optional(), ownVote: Code.nullable().optional(), guesses: TeamCount.optional(), ownGuess: z.string().max(40).nullable().optional(),
   captain: z.boolean().optional(), target: Code.nullable().optional(), taken: z.enum(['free', 'battle', 'none']).optional(),
   heading: z.string().max(60).optional(), seconds: z.number().int().min(0).max(TERRITORY_SECONDS.max).optional(),
+  // Taking turns (picks: 'turns'): who picks for each team now, and for the moving team who picks its next move; the
+  // moving team's own taps by name (board 19: “Joris and Sam would take Switzerland”). `turns`: the Territory steps the game has.
+  pickers: z.array(z.strictObject({ teamId: Id, playerId: Id })).max(12).optional(), nextPicker: Id.nullable().optional(),
+  teamVotes: z.array(z.strictObject({ playerId: Id, code: Code })).max(100).optional(), turns: z.number().int().min(1).max(200).optional(),
+  tiebreak: z.strictObject({
+    teams: z.array(Id).min(2).max(12), question: z.strictObject({ kind: z.literal('number'), text: Texts, unit: z.enum(BATTLE_UNITS).optional() }), country: Code,
+    locked: z.array(Id).max(12), answered: z.array(z.strictObject({ teamId: Id, count: z.number().int().min(0), of: z.number().int().min(0) })).max(12),
+    teamPicks: z.array(z.strictObject({ playerId: Id, value: BattleValueSchema })).max(100).optional(), ownPick: BattleValueSchema.nullable().optional(),
+    answer: z.strictObject({ number: z.number() }).optional(), answers: z.array(z.strictObject({ teamId: Id, value: BattleValueSchema.nullable() })).max(12).optional(),
+    winner: Id.optional(), source: z.string().max(80).optional(),
+  }).optional(),
   battle: z.strictObject({
     attacker: Id, defender: Id, number: z.number().int().min(1).max(99),
     // The question in every game language (phones show their own; English when missing), its choices in the same order.

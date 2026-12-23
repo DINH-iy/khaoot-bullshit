@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import './geo.css';
 import {
-  COUNTRIES, countryAtPoint, geoRule, GEO_PROBES_MAX, MinigameValueSchema, type CountryShape, type GeoPlayValue, type GeoPoint, type HotWord, type MinigameSettings, type RoomSnapshot,
+  COUNTRIES, countryAtPoint, geoNoBorders, geoRule, GEO_PROBES_MAX, MinigameValueSchema, type CountryShape, type GeoPlayValue, type GeoPoint, type HotWord, type MinigameSettings, type RoomSnapshot,
 } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { useLanguage } from '../../i18n/language.js';
@@ -59,8 +59,11 @@ const answerable = (code: string) => COUNTRIES.find(country => country.code === 
 /** The phone's frame: the map edge to edge, the clue on top (its picture, question and line), the action at the bottom. */
 function PlayFrame({ stage, picture, question, line, hint, children, action, map }: { stage: Stage; picture: ReactNode; question: string; line?: string | null | undefined; hint?: string | null | undefined; children?: ReactNode; action: ReactNode; map: Omit<React.ComponentProps<typeof GameMap>, 'view' | 'label' | 'children'> }) {
   const g = useTexts('where-in-the-world'); const place = geoPlaceLine(stage);
+  // No borders (an extra challenge): only the coastlines while playing.
+  const settings = stage.minigame?.settings as Partial<MinigameSettings<'where-in-the-world'>> | undefined;
   return <div className="geo-phone">
-    <GameMap view="globe" label={g('mapLabel')} pinSize={[34, 38]} initial={{ center: { lat: 22, lon: 10 }, zoom: WORLD_ZOOM.phone }} {...map}>
+    <GameMap view="globe" label={g('mapLabel')} pinSize={[34, 38]} initial={{ center: { lat: 22, lon: 10 }, zoom: WORLD_ZOOM.phone }} {...map}
+      {...(geoNoBorders(settings?.play, settings?.map) ? { see: 'coast' as const } : {})}>
       <div className="geo-clue">
         {picture}
         <span className="geo-clue-text"><strong>{question}</strong>{(line || place) && <span>{[place, line].filter(Boolean).join(' · ')}</span>}</span>
@@ -104,6 +107,8 @@ function CountryPhone(props: PlayProps) {
   const locked = Boolean(own) && !sentOpen && !changing;
   useEffect(() => { if (own && !sentOpen) { setPick(geo?.country ?? null); setChanging(false); } }, [own?.open, geo?.country]);
   const waiting = useWaiting(stage);
+  // No borders: the tapped country lights up but is not named (as with Coastlines in the pin game).
+  const named = !geoNoBorders(settings.play, settings.map);
   const tap = (at: GeoPoint) => {
     if (!open || locked || !shapes) return;
     const code = countryAtPoint(shapes, at); if (!code || !answerable(code)) return;
@@ -115,11 +120,11 @@ function CountryPhone(props: PlayProps) {
   const picture = settings.play === 'shape' ? (shape ? <ClueShape path={shape} /> : <ClueIcon icon="shapes" />) : flag ? <ClueFlag src={flag} /> : <ClueIcon icon="flag" />;
   return <PlayFrame stage={stage} picture={picture} question={g(settings.play === 'shape' ? 'playShapeQ' : 'playFlagQ')} line={locked ? null : g('playCountryLine')}
     map={{ marks, interactive: !locked, onTap: tap }}
-    action={locked ? <LockedSheet title={g('lockedIn')} text={[pick ? countryName(pick, language) : '', waiting].filter(Boolean).join(' · ')} change={stage.status === 'ACTIVE' && open ? g('playChange') : undefined}
+    action={locked ? <LockedSheet title={g('lockedIn')} text={[pick && named ? countryName(pick, language) : '', waiting].filter(Boolean).join(' · ')} change={stage.status === 'ACTIVE' && open ? g('playChange') : undefined}
       onChange={() => { setChanging(true); onResult({ value: 0, geo: { country: pick }, open: true }); }} />
       : <button type="button" className="geo-lock" disabled={!pick || !open} onClick={() => { if (!pick) return; onResult({ value: 0, geo: { country: pick }, lockedAt: new Date(Date.now() + props.offset).toISOString() }); setChanging(false); }}>
         <Icon name={pick ? 'lock' : 'pointer'} />{pick ? g('lockIn') : g('playTapCountry')}</button>}>
-    {pick && !locked && <p className="geo-country"><i className="geo-country-swatch" style={{ background: me.color }} aria-hidden="true" />{countryName(pick, language)}</p>}
+    {pick && !locked && named && <p className="geo-country"><i className="geo-country-swatch" style={{ background: me.color }} aria-hidden="true" />{countryName(pick, language)}</p>}
   </PlayFrame>;
 }
 

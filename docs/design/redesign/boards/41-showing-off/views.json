@@ -1,0 +1,67 @@
+{
+ "01-shared-screen-a-picture-one-by-one-reactions-float-up": {
+  "title": "Shared screen · a picture, one by one (reactions float up)",
+  "w": 1440,
+  "h": 810
+ },
+ "02-shared-screen-a-drawing-one-by-one": {
+  "title": "Shared screen · a drawing, one by one",
+  "w": 1440,
+  "h": 810
+ },
+ "03-shared-screen-a-video-plays": {
+  "title": "Shared screen · a video plays",
+  "w": 1440,
+  "h": 810
+ },
+ "04-shared-screen-a-video-won-t-load-it-skips-by-itself": {
+  "title": "Shared screen · a video won’t load: it skips by itself",
+  "w": 1440,
+  "h": 810
+ },
+ "05-shared-screen-all-at-once-the-wall-with-places": {
+  "title": "Shared screen · all at once: the wall with places",
+  "w": 1440,
+  "h": 810
+ },
+ "06-shared-screen-vote-numbered-no-names": {
+  "title": "Shared screen · vote: numbered, no names",
+  "w": 1440,
+  "h": 810
+ },
+ "07-shared-screen-the-vote-s-winner": {
+  "title": "Shared screen · the vote’s winner",
+  "w": 1440,
+  "h": 810
+ },
+ "08-phone-yours-is-on-screen": {
+  "title": "Phone · yours is on screen",
+  "w": 390,
+  "h": 844
+ },
+ "09-phone-someone-else-s-is-on-react": {
+  "title": "Phone · someone else’s is on: react",
+  "w": 390,
+  "h": 844
+ },
+ "10-phone-vote-on-pictures": {
+  "title": "Phone · vote on pictures",
+  "w": 390,
+  "h": 844
+ },
+ "11-gallery-page-everything-players-made-download-all": {
+  "title": "Gallery page · everything players made, download all",
+  "w": 1440,
+  "h": 900
+ },
+ "12-gallery-page-one-picture-opened": {
+  "title": "Gallery page · one picture opened",
+  "w": 1440,
+  "h": 900
+ },
+ "13-phone-gallery": {
+  "title": "Phone · gallery",
+  "w": 390,
+  "h": 844
+ }
+}

@@ -60,7 +60,7 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
           await authorize(tx, session, actor.data);
           if (!PLAYER_COMMANDS.includes(command.type)) requireHost(actor.data);
           if (actor.data.role === 'host' && actor.data.actingPlayerId) requireGame((HOST_PHONE_COMMANDS as readonly GameCommand['type'][]).includes(command.type), 'FORBIDDEN');
-          if (command.type === 'stage.autoReveal') requireGame(actor.data.role === 'host' && !actor.data.credentialProof && !actor.data.actingPlayerId, 'FORBIDDEN');
+          if ((command.type === 'stage.autoReveal' || command.type === 'stage.cardFailed')) requireGame(actor.data.role === 'host' && !actor.data.credentialProof && !actor.data.actingPlayerId, 'FORBIDDEN');
           const previous = await tx.gameCommand.findUnique({ where: { sessionId_actorKey_commandKey: { sessionId: session.id, actorKey: key, commandKey: command.commandId } } });
           if (previous) {
             requireGame(previous.requestHash === requestHash, 'COMMAND_KEY_REUSED');

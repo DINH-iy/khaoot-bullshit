@@ -142,7 +142,8 @@ async function makeGame(host, headers, make, randomUUID) {
   }
   const created = (await (await host.request.post(games, { headers, data: { gameId, title: make.title ?? 'Music Mayhem', startFrom: null, copyOf: null } })).json()).data;
   const round = ROUNDS[make.kind ?? 'tiles'](make.answers ?? 4); const parts = make.parts ?? 1;
-  const stages = Array.from({ length: parts }, (_, i) => ({ key: 'p' + (i + 1), kind: 'collect', durationMs: 20000, ...round, ...(make.cards ? { resultCards: make.cards } : {}) }));
+  // `stages`: the scene's stages as they are (an upload round and a vote on it, page 41); the vote's source is node `q`.
+  const stages = make.stages ?? Array.from({ length: parts }, (_, i) => ({ key: 'p' + (i + 1), kind: 'collect', durationMs: 20000, ...round, ...(make.cards ? { resultCards: make.cards } : {}) }));
   // `then: 'scoreboard'`: a scoreboard scene after the rounds.
   const board = make.then === 'scoreboard' ? [{ key: 'sb', stages: [{ key: 'main', kind: 'scoreboard', prompt: 'Scoreboard', show: 'players', durationMs: null }] }] : [];
   const definition = { ...created.definition, ...(make.getReady ? { getReadySeconds: make.getReady } : {}), ...(make.preset ? { presentation: { ...(created.definition.presentation ?? {}), theme: { preset: make.preset } } } : {}), startNodeKey: 'q', edges: board.length ? [{ key: 'e1', from: 'q', to: 'sb' }] : [], nodes: [{ key: 'q', stages }, ...board], room: { saveOnTap: make.saveOnTap !== false, autoClose: false } };
@@ -201,7 +202,7 @@ for (const entry of manifest) {
       else await act(who === 'host' ? lastHost : /^o\d+$/.test(who) ? others[Number(who.slice(1))] : page, action); }
     for (const step of entry.after ?? []) await act(lastHost, step);
     // `vote`: after the host's steps the other phones vote for the first answer they may choose, then the host goes on with `finish`.
-    if (entry.vote) { for (const phone of others) { await phone.locator('.ballot input:enabled').first().check({ timeout: 3000 }).catch(() => {}); await phone.getByRole('button', { name: 'Save vote' }).click({ timeout: 2000 }).catch(() => {}); }
+    if (entry.vote) { for (const phone of others) { await phone.locator('.ballot input:enabled').first().check({ timeout: 3000 }).catch(() => {}); await phone.locator('.ballot-submit').first().click({ timeout: 2000 }).catch(() => {}); }
       for (const step of entry.finish ?? []) await act(lastHost, step); }
     for (const action of entry.then ?? []) await act(page, action);
     if (entry.after) await page.waitForTimeout(1200);

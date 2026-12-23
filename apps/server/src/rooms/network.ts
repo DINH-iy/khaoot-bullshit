@@ -44,6 +44,8 @@ import { arcadeLink } from '../arcade/link.js';
 import { recordProblem } from '../diagnostics/problems.js';
 import { LastHour } from '../diagnostics/last-hour.js';
 
+const CardFailedSchema = z.object({ stageRunId: GameIdSchema, cardId: GameIdSchema }).strict();
+
 export function registerRoomNetworking(app: FastifyInstance, client: PrismaClient, config: Config, verifier?: TokenVerifier) {
   const gateway = createRoomGateway(client, config); const limiter = new RateLimiter();
   let shuttingDown = false; let publishing = false;
@@ -597,6 +599,17 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
       if (!limiter.allow(`media-status:${original.id}`, 12, 1000)) return;
       const status = MediaStatusSchema.safeParse(input);
       if (status.success) io.to(`host:${id}`).volatile.emit('room.media-status', status.data);
+    });
+    // The shared screen could not play the video card on show for 8 s (page 41): the room skips it. Run as the room's
+    // own host, like the timed reveal; the server checks that card is the one on show, so a late or repeated report does nothing.
+    if (original.role === 'display') socket.on('room.card-failed', (input: unknown) => {
+      if (!limiter.allow(`card-failed:${original.id}`, 4, 10_000)) return;
+      const report = CardFailedSchema.safeParse(input); if (!report.success) return;
+      void (async () => {
+        const principal = await current(); if (principal.role !== 'display') return;
+        const room = await client.gameSession.findUniqueOrThrow({ where: { id }, select: { hostId: true } });
+        await service.execute({ role: 'host', creatorId: room.hostId }, { formatVersion: 1, type: 'stage.cardFailed', commandId: crypto.randomUUID(), sessionId: id, ...report.data });
+      })().catch(() => undefined);
     });
     socket.on('room.sync', (input: unknown, ack: unknown) => {
       if (typeof ack !== 'function') return;

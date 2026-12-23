@@ -56,9 +56,16 @@ export function stepHeading(view: TerritoryView, language: GameLanguage, t: T): 
   const mover = teamById(view, view.mover)?.name ?? ''; const target = nameOf(view.target, language);
   const battle = view.battle;
   if (view.phase === 'end') {
-    const top = view.end?.[0]; const tie = view.end && view.end.length > 1 && view.end[1]!.countries === top?.countries;
+    // Level at the top without a tie question (none left): a shared win.
+    const top = view.end?.[0]; const tie = !view.tiebreak?.winner && view.end && view.end.length > 1 && view.end[1]!.countries === top?.countries;
     return { chip: t('chipEnd'), heading: tie ? t('endTie') : t('endWins', { team: teamById(view, top?.teamId)?.name ?? '' }),
       line: t('endLine', { count: top?.countries ?? 0, points: view.perCountry ?? 0 }) };
+  }
+  if (view.tiebreak) {
+    // The tie question at the end (owner, 23 Dec 2026): one number question for the teams level at the top.
+    const tie = view.tiebreak; const chip = t('chipTie');
+    if (tie.winner) return { chip, heading: t('tieWon', { team: teamById(view, tie.winner)?.name ?? '' }), line: t('theAnswer', { answer: formatAmount(tie.answer?.number ?? 0, tie.question.unit, language) }) };
+    return { chip, heading: inLanguage(tie.question.text, language), line: t('tieLine', { teams: tie.teams.map(id => teamById(view, id)?.name ?? '').join(', ') }) };
   }
   if (battle && battle.number > 0 && view.taken === 'battle') {
     const chip = t('chipBattle', { country: target, number: battle.number });

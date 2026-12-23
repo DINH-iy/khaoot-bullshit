@@ -1,0 +1,123 @@
+/* Showing off what players made (page 41, SO_board): the shared screen's cards one by one, the wall, the vote and its
+   winner. Sizes are the board's at 1440×810 (--qu); colours, fonts and corners stay the game's style, except the gold of
+   places and medals, which means the same in every style (as the map rounds' gold). */
+.so-screen { --so-gold: #FFC53D; --so-gold-ink: #1A1206; position: relative; flex: 1; display: flex; flex-direction: column; gap: calc(16 * var(--qu)); min-height: 0; }
+.so-head { flex: none; }
+.so-count { color: var(--r-text); font-variant-numeric: tabular-nums; }
+
+/* One by one: the thing big on the left, who made it on the right. */
+.so-track { position: relative; flex: 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; overflow: clip; overflow-clip-margin: calc(90 * var(--qu)); }
+.so-card { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: calc(44 * var(--qu)); min-height: 0; }
+.so-big { position: relative; flex: none; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); width: calc(720 * var(--qu)); height: calc(470 * var(--qu)); max-height: 100%; overflow: hidden;
+  border-radius: min(calc(22 * var(--qu)), var(--r-radius)); background: color-mix(in srgb, var(--r-text) 6%, #000); box-shadow: 0 calc(30 * var(--qu)) calc(70 * var(--qu)) rgb(0 0 0 / .5); }
+.so-big.kind-video { width: calc(760 * var(--qu)); }
+.so-big.kind-drawing { width: calc(680 * var(--qu)); background: #fff; }
+.so-big.kind-text { box-sizing: border-box; place-items: center; padding: calc(40 * var(--qu)); background: var(--r-surface); }
+.so-big > :is(img, video, svg) { grid-area: 1 / 1; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; border-radius: 0; box-shadow: none; }
+.so-big.is-winner { width: calc(640 * var(--qu)); height: calc(440 * var(--qu)); box-shadow: 0 calc(30 * var(--qu)) calc(70 * var(--qu)) rgb(0 0 0 / .5), 0 0 0 calc(6 * var(--qu)) var(--so-gold); }
+.so-text { font-size: calc(40 * var(--qf)); font-weight: 800; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.so-side { flex: none; display: flex; flex-direction: column; gap: calc(14 * var(--qu)); width: calc(300 * var(--qu)); min-width: 0; }
+.so-byline { color: var(--r-muted); font-size: calc(15 * var(--qf)); font-weight: 700; }
+.so-maker { display: flex; align-items: center; gap: calc(14 * var(--qu)); min-width: 0; font-size: calc(38 * var(--qf)); line-height: 1.1; }
+.so-maker strong { font-weight: 800; overflow-wrap: anywhere; }
+.so-maker .avatar, .so-team-face { flex: none; border-radius: 50%; }
+.so-side .so-maker .avatar { width: calc(58 * var(--qu)) !important; height: calc(58 * var(--qu)) !important; }
+.so-team-face { display: grid; place-items: center; color: #fff; font-weight: 800; font-size: .45em; }
+.so-caption { color: var(--r-muted); font-size: calc(19 * var(--qf)); line-height: 1.4; overflow-wrap: anywhere; }
+.so-pill { align-self: flex-start; display: flex; align-items: center; height: calc(40 * var(--qu)); padding: 0 calc(16 * var(--qu)); border-radius: 999px; background: var(--so-gold); color: var(--so-gold-ink);
+  font-size: calc(20 * var(--qf)); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.so-dots { flex: none; display: flex; justify-content: center; gap: calc(6 * var(--qu)); padding-bottom: calc(10 * var(--qu)); }
+.so-dots span { width: calc(8 * var(--qu)); height: calc(8 * var(--qu)); border-radius: 999px; background: color-mix(in srgb, var(--r-text) 18%, transparent); }
+.so-dots span[data-state="seen"] { background: var(--r-muted); }
+.so-dots span[data-state="now"] { width: calc(26 * var(--qu)); background: var(--r-text); }
+.so-card[data-slide="leaving"] { pointer-events: none; }
+
+/* Badges on pictures: GIF, a video's length, a ballot number. */
+.so-badge { position: absolute; display: flex; align-items: center; gap: 4px; height: calc(22 * var(--qu)); padding: 0 calc(7 * var(--qu)); border-radius: calc(7 * var(--qu)); background: rgb(0 0 0 / .6); color: #fff;
+  font-size: calc(11 * var(--qf)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.so-badge svg { width: 1em; height: 1em; }
+.so-badge-gif { left: calc(14 * var(--qu)); top: calc(14 * var(--qu)); height: calc(26 * var(--qu)); font-size: calc(13 * var(--qf)); }
+.so-badge-kind { right: calc(8 * var(--qu)); bottom: calc(8 * var(--qu)); }
+.so-num { left: calc(8 * var(--qu)); top: calc(8 * var(--qu)); justify-content: center; min-width: calc(30 * var(--qu)); height: calc(30 * var(--qu)); box-sizing: border-box; background: var(--r-accent); color: var(--r-accent-ink); font-size: calc(16 * var(--qf)); }
+
+/* A video playing: its bar along the foot; while it loads, a spinner and when it will be skipped. */
+.so-video-bar { grid-area: 1 / 1; align-self: end; display: flex; align-items: center; gap: calc(14 * var(--qu)); padding: calc(40 * var(--qu)) calc(22 * var(--qu)) calc(18 * var(--qu));
+  background: linear-gradient(transparent, rgb(0 0 0 / .65)); color: #fff; font-size: calc(16 * var(--qf)); font-weight: 700; }
+.so-video-bar button.so-video-button { display: grid; place-items: center; width: auto; min-width: 0; height: auto; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; cursor: pointer; }
+.so-video-time { font-variant-numeric: tabular-nums; }
+.so-video-track { flex: 1; height: calc(6 * var(--qu)); border-radius: 3px; background: rgb(255 255 255 / .3); overflow: hidden; }
+.so-video-track > span { display: block; height: 100%; border-radius: inherit; background: #fff; }
+.so-video-wait { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(16 * var(--qu)); background: var(--r-surface); color: var(--r-text); text-align: center; }
+.so-video-wait strong { font-size: calc(24 * var(--qf)); font-weight: 700; }
+.so-video-skip { display: flex; align-items: center; gap: calc(8 * var(--qu)); height: calc(32 * var(--qu)); padding: 0 calc(14 * var(--qu)); border-radius: 999px; background: color-mix(in srgb, var(--r-text) 8%, transparent);
+  color: var(--r-muted); font-size: calc(15 * var(--qf)); font-weight: 600; }
+.so-spinner { width: calc(44 * var(--qu)); height: calc(44 * var(--qu)); box-sizing: border-box; border: calc(4 * var(--qu)) solid color-mix(in srgb, var(--r-accent) 25%, transparent); border-top-color: var(--r-accent); border-radius: 50%; }
+
+/* Reactions from the phones float up on the right. */
+.so-floats { position: absolute; right: 0; bottom: 0; width: calc(240 * var(--qu)); height: 70%; pointer-events: none; }
+.so-float { position: absolute; bottom: 0; right: calc(var(--so-x) * var(--qu)); font-size: calc(34 * var(--qf)); opacity: 0; }
+.so-float.sticker { padding: 2px calc(10 * var(--qu)); border-radius: 999px; background: var(--r-surface); font-size: calc(16 * var(--qf)); font-weight: 800; }
+.so-confetti { position: absolute; right: calc(80 * var(--qu)); bottom: calc(90 * var(--qu)); display: flex; gap: calc(40 * var(--qu)); font-size: calc(34 * var(--qf)); pointer-events: none; }
+
+/* The winner: ties stand side by side, each with its name and votes under it. */
+.so-winner .so-card[data-count] { gap: calc(36 * var(--qu)); }
+.so-tie { display: flex; flex-direction: column; align-items: center; gap: calc(16 * var(--qu)); margin: 0; min-width: 0; }
+.so-tie .so-big.is-winner { width: calc(400 * var(--qu)); height: calc(300 * var(--qu)); }
+.so-tie figcaption { display: flex; flex-direction: column; align-items: center; gap: calc(10 * var(--qu)); }
+.so-tie .so-maker { font-size: calc(26 * var(--qf)); }
+.so-tie .so-pill { align-self: center; }
+
+/* All at once: the wall. */
+.so-wall { align-items: center; gap: calc(20 * var(--qu)); padding: calc(16 * var(--qu)) calc(34 * var(--qu)) 0; }
+.so-wall > .so-head { align-self: stretch; margin: calc(-16 * var(--qu)) calc(-34 * var(--qu)) 0; }
+.so-wall-head { flex: none; display: flex; flex-direction: column; align-items: center; gap: calc(15 * var(--qu)); text-align: center; }
+.so-kicker { color: var(--so-gold); font-size: calc(15 * var(--qf)); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.so-wall-title { margin: 0; font-size: calc(40 * var(--qf)); font-weight: 800; line-height: 1.15; }
+.so-wall-grid { --so-room: calc(500 * var(--qu)); align-self: stretch; display: grid; grid-template-columns: repeat(var(--so-columns), minmax(0, 1fr)); align-content: start; gap: calc(16 * var(--qu)); margin: calc(14 * var(--qu)) 0 0; padding: 0; list-style: none; }
+.so-tile { display: flex; flex-direction: column; gap: calc(8 * var(--qu)); min-width: 0; }
+.so-tile-pic { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; border-radius: min(calc(14 * var(--qu)), var(--r-radius));
+  height: min(calc(168 * var(--qu)), calc((var(--so-room) - (var(--so-rows) - 1) * 16 * var(--qu)) / var(--so-rows) - 32 * var(--qu))); background: color-mix(in srgb, var(--r-text) 6%, #000); }
+.so-tile-pic.kind-drawing { background: #fff; }
+.so-tile-pic.kind-text { box-sizing: border-box; place-items: center; padding: calc(12 * var(--qu)); background: var(--r-surface); }
+.so-tile-pic.kind-text .so-text { font-size: calc(18 * var(--qf)); }
+.so-tile-pic > :is(img, video, svg) { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 0; box-shadow: none; }
+.so-tile-pic.kind-drawing > svg { object-fit: contain; }
+.so-tile[data-first] .so-tile-pic { box-shadow: 0 0 0 calc(4 * var(--qu)) var(--so-gold); }
+.so-medal { position: absolute; right: calc(8 * var(--qu)); top: calc(8 * var(--qu)); display: grid; place-items: center; width: calc(34 * var(--qu)); height: calc(34 * var(--qu)); border-radius: 50%;
+  background: var(--so-gold); color: var(--so-gold-ink); font-size: calc(15 * var(--qf)); font-weight: 800; box-shadow: 0 2px 8px rgb(0 0 0 / .4); }
+.so-medal.place-2 { background: #D4D4D8; }
+.so-medal.place-3 { background: #D97706; }
+.so-tile-by { display: flex; align-items: center; gap: calc(8 * var(--qu)); min-width: 0; font-size: calc(16 * var(--qf)); font-weight: 700; }
+.so-tile-by .avatar, .so-tile-by .so-team-face { width: calc(24 * var(--qu)) !important; height: calc(24 * var(--qu)) !important; }
+.so-tile-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.so-tile-by b { flex: none; color: var(--so-gold); font-variant-numeric: tabular-nums; }
+
+/* The vote on pictures (shared screen): numbered tiles without names, and who has voted along the foot. */
+.so-vote-foot { flex: none; display: flex; align-items: center; gap: calc(12 * var(--qu)); height: calc(46 * var(--qu)); margin: auto 0 calc(-8 * var(--qu)); padding: 0 calc(18 * var(--qu)); border-radius: 999px;
+  background: var(--r-surface); font-size: calc(17 * var(--qf)); font-weight: 700; }
+.so-vote-faces { display: flex; }
+.so-vote-faces .avatar { width: calc(26 * var(--qu)) !important; height: calc(26 * var(--qu)) !important; margin-right: calc(-6 * var(--qu)); border-radius: 50%; box-shadow: 0 0 0 2px var(--r-bg2, #000); }
+.so-vote-faces .avatar.is-waiting { opacity: .35; }
+.so-vote-faces + span { margin-left: calc(6 * var(--qu)); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .so-track > .so-card { animation: card-slide-in 520ms cubic-bezier(.2, .8, .2, 1) both; }
+  .so-track[data-direction="back"] > .so-card { animation-name: card-slide-in-back; }
+  .so-track > .so-card[data-slide="leaving"] { animation: card-slide-out 520ms cubic-bezier(.4, 0, .2, 1) both; }
+  .so-track[data-direction="back"] > .so-card[data-slide="leaving"] { animation-name: card-slide-out-back; }
+  .so-float { animation: so-float 2.4s ease-out both; }
+  .so-confetti > span { animation: so-float 2.4s ease-out infinite; }
+  .so-confetti > span:nth-child(2) { animation-delay: .7s; }
+  .so-confetti > span:nth-child(3) { animation-delay: 1.4s; }
+  .so-spinner { animation: so-spin 1s linear infinite; }
+  .so-tile { animation: q-rise 320ms cubic-bezier(.2, .8, .2, 1) both; }
+  .so-tile-pic > .so-medal { animation: q-pop 360ms 300ms cubic-bezier(.34, 1.56, .64, 1) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .so-card[data-slide="leaving"] { display: none; }
+  /* Reactions still show, without flying: they fade after a moment. */
+  .so-float { opacity: 1; animation: so-fade 2.4s step-end both; }
+}
+@keyframes so-float { 0% { opacity: 0; transform: translateY(calc(20 * var(--qu))) scale(.8); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(calc(-140 * var(--qu))) scale(1.1); } }
+@keyframes so-fade { to { opacity: 0; } }
+@keyframes so-spin { to { transform: rotate(360deg); } }

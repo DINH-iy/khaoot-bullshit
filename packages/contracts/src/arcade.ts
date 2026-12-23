@@ -8,6 +8,7 @@ import { GraphLibraryEntrySchema, GraphLibraryIdSchema } from './minigames/draw-
 import { GEO_DEFAULT_SETTINGS } from './minigames/where-in-the-world/geo.js';
 import { GEO_ASKS, OSM_THINGS } from './minigames/where-in-the-world/modes.js';
 import { PACK_AREAS, PACK_LEVELS, type PlacePackKey } from './geo/packs.js';
+import { TERRITORY_MAPS, TERRITORY_SECONDS } from './geo/territory.js';
 
 /**
  * The arcade: lobbies anyone opens to play minigames and duels together, outside a game.
@@ -15,8 +16,10 @@ import { PACK_AREAS, PACK_LEVELS, type PlacePackKey } from './geo/packs.js';
  * round is a room with one scene that the lobby's members are seated in.
  */
 const MinigameKeySchema = z.enum(MINIGAME_KEYS as [MinigameKey, ...MinigameKey[]]);
-export type ArcadeGame = MinigameKey | HeadToHeadKey;
-export const ArcadeGameSchema = z.enum([...HEAD_TO_HEAD_KEYS, ...MINIGAME_KEYS] as const);
+/** Territory as one game (page 49, boards 16–22): a game of turns of its own, only in the arcade (in a hosted game it is a team mode). */
+export const ARCADE_TERRITORY = 'territory' as const;
+export type ArcadeGame = MinigameKey | HeadToHeadKey | typeof ARCADE_TERRITORY;
+export const ArcadeGameSchema = z.enum([...HEAD_TO_HEAD_KEYS, ...MINIGAME_KEYS, ARCADE_TERRITORY] as const);
 /**
  * The owner's picture as a game's cover (Admin › Minigames, board Adm_covers): a media library picture and the point
  * that stays in view when it is cut to 16:10 (0–100 % across and down). A game without one keeps its drawn cover.
@@ -27,7 +30,7 @@ export const MinigameCoversSchema = z.partialRecord(ArcadeGameSchema, MinigameCo
 export type MinigameCovers = z.infer<typeof MinigameCoversSchema>;
 /** Setting one game's cover; null goes back to the drawn one. */
 export const SetMinigameCoverSchema = z.object({ game: ArcadeGameSchema, cover: MinigameCoverSchema.nullable() }).strict();
-export const isArcadeGame = (value: unknown): value is ArcadeGame => typeof value === 'string' && (isMinigameKey(value) || isHeadToHeadKey(value));
+export const isArcadeGame = (value: unknown): value is ArcadeGame => typeof value === 'string' && (isMinigameKey(value) || isHeadToHeadKey(value) || value === ARCADE_TERRITORY);
 export const ARCADE_PASSWORD_MIN = 4;
 export const ARCADE_PASSWORD_MAX = 64;
 const PasswordSchema = z.string().min(ARCADE_PASSWORD_MIN).max(ARCADE_PASSWORD_MAX).refine(password => password.trim().length > 0);
@@ -103,9 +106,29 @@ function arcadeGeo(values: Record<string, unknown>): Record<string, unknown> {
     ...Object.fromEntries(['map', 'rules', 'view', 'reveal', 'inside', 'showCountry'].filter(key => values[key] !== undefined).map(key => [key, values[key]])),
   };
 }
+/**
+ * Territory as one game (board 17): the map, how many turns, battles on or off, the time to pick, and which short map
+ * question each turn plays (all kinds in turn, or only flags, places or shapes). Alone (2 to 6 players) everyone is a team of one.
+ */
+export const ARCADE_TERRITORY_QUESTIONS = ['all', 'flag', 'pin', 'shape'] as const;
+export type ArcadeTerritoryQuestions = typeof ARCADE_TERRITORY_QUESTIONS[number];
+export const ARCADE_TERRITORY_TURNS = { min: 3, max: 20 } as const;
+export const ARCADE_TERRITORY_QUESTION_SECONDS = 20;
+export const ArcadeTerritorySchema = z.strictObject({
+  map: z.enum(TERRITORY_MAPS), turns: z.number().int().min(ARCADE_TERRITORY_TURNS.min).max(ARCADE_TERRITORY_TURNS.max), battles: z.boolean(),
+  seconds: z.number().int().min(TERRITORY_SECONDS.min).max(TERRITORY_SECONDS.max), questions: z.enum(ARCADE_TERRITORY_QUESTIONS),
+});
+export type ArcadeTerritory = z.infer<typeof ArcadeTerritorySchema>;
+export const ARCADE_TERRITORY_DEFAULTS: ArcadeTerritory = { map: 'europe', turns: 10, battles: true, seconds: TERRITORY_SECONDS.standard, questions: 'all' };
+/** About how long a game of Territory takes: a turn is a question, its answer, a pick and now and then a battle (board 16: “10 turns · 15 min”). */
+export const arcadeTerritoryMinutes = (turns: number) => Math.round(turns * 1.5);
 /** What a round of this game plays with (the standard settings filled in), or null when the chosen ones do not fit the game. */
 export function arcadeSettings(game: ArcadeGame, chosen?: ArcadeGameSettings): { seconds: number | null; values: Record<string, unknown> } | null {
   const values = Object.fromEntries(Object.entries(chosen?.values ?? {}).filter(([key]) => !NOT_IN_ARCADE.includes(key)));
+  if (game === ARCADE_TERRITORY) {
+    const parsed = ArcadeTerritorySchema.safeParse({ ...ARCADE_TERRITORY_DEFAULTS, ...values });
+    return parsed.success && chosen?.seconds === undefined ? { seconds: null, values: parsed.data } : null;
+  }
   if (isHeadToHeadKey(game)) {
     const parsed = parseHeadToHeadSettings(game, values);
     return parsed && chosen?.seconds === undefined ? { seconds: null, values: parsed } : null;
@@ -185,6 +208,6 @@ export const ArcadeRoundSummarySchema = z.object({
 }).strict();
 export type ArcadeRoundSummary = z.infer<typeof ArcadeRoundSummarySchema>;
 
-/** In a round's room: which lobby it belongs to, and whether this phone is the leader who runs it. */
-export const ArcadeLinkSchema = z.object({ lobbyId: GameIdSchema, leader: z.boolean() }).strict();
+/** In a round's room: which lobby it belongs to, whether this phone is the leader who runs it, and the round's game. */
+export const ArcadeLinkSchema = z.object({ lobbyId: GameIdSchema, leader: z.boolean(), game: ArcadeGameSchema.optional() }).strict();
 export type ArcadeLink = z.infer<typeof ArcadeLinkSchema>;

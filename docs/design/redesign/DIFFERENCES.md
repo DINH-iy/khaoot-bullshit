@@ -833,7 +833,7 @@ Compared on the check copy with design:compare: the host during a place (48/13) 
 
 ## 5.14 Territory (pages 44, 46 and 48)
 
-Not compared with `npm run design:compare` yet (no browser run tonight); these are the differences known from building.
+Compared on 23 Dec on the check copy (a script plays lobbies, a map round, Territory and a country duel; board | app | difference in `test-results/design-compare/49/`). Boards 06, 12–14, 19–21, 24 and 25 were not shot (see OPEN_POINTS).
 
 | Where | The board | The app | Why |
 |---|---|---|---|
@@ -851,8 +851,7 @@ Not compared with `npm run design:compare` yet (no browser run tonight); these a
 
 | Where | The board | The app | Why |
 |---|---|---|---|
-| Choose a game (49/01), Play alone (49/15) | *Maps · 10* with Street view and Territory | *Maps · 8*: no Street view, no Territory | Street view needs the editor's lookups (owner, 23 Dec); Territory as one game is not built yet (OPEN_POINTS). |
-| Choose a game (49/01) | *Country duel* under Head-to-head | Not there | Not built yet (OPEN_POINTS). |
+| Choose a game (49/01), Play alone (49/15) | *Maps · 10* with Street view | *Maps · 9*: Territory is there, Street view is not | Street view needs the editor's lookups (owner, 23 Dec). |
 | Game settings (49/03) | *The clue*: Photo, Name, Street view | *Name* only, with a line why | Pack places have no photo; photos and streets are looked up in the editor only (owner, 23 Dec). Asked in OPEN_POINTS §1. |
 | Game settings (49/03) | *Places* chips in one scrolling row | The same chips, only the packs that fit the game; *Where* is left out for the Netherlands pack | A flag round can only draw countries, Paint it only areas. |
 | How it works (49/05) | *Places 5 · Time each 30 s · At most 5,000* | The game's own How to play text | The existing explanation card is reused; the three numbers are on the lobby card and the settings row. |
@@ -861,4 +860,35 @@ Not compared with `npm run design:compare` yet (no browser run tonight); these a
 | Leader's menu (49/10) | *End now and count* shows the result page | It ends the round and counts it; everyone is back in the lobby with the round's results | The arcade's existing end; the lobby shows the last round's top three. |
 | Result page (49/11) | *Your 5 places* with a small flag per place | A pin icon per place | The places are drawn cities; a flag would need the place's country on the result. |
 | Today's five (49/12–14) | Built as a page | Not built | The owner chose no Today's five (23 Dec). |
+| Territory settings (49/17) | Four map chips | All seven Territory maps as chips | Every map Territory has can be played as one game; the chips scroll. |
+| Turn question (49/18) | *Turn 4 of 10* above the question | The where-in-the-world question as it is, no turn count | The question screen is the existing round; the count shows on the pick screen (*Turn x of y*). |
+| Turn questions, *All kinds* | Flag, pin, shape and direction | Flag, pin and shape | A direction question needs a starting place, which a drawn country does not give. |
+| Territory alone (49/16) | Each player's own colour and name | The players as one-person teams, named after them (a second *Mila* reads *Mila 2*) | Territory plays in teams; a player alone is a team of one. At most 6 players alone, more play in teams. |
+| Country duel (49/23) | The country outlined with a dashed gold line | A solid gold outline | The map draws outlines solid; a dashed line on small countries breaks up. |
+| Covers (49/16, 49/20) | Photo covers | Drawn covers: an icon on the game's colours | The covers come from game-covers.ts like every other game; no photos are shipped. |
+| Choose a game (49/01), Play alone (49/15) | Long names (*Where in the world*, *Rock paper scissors*) in smaller type | The name cut off with … | The tiles keep one type size for every game. |
+| Play alone (49/15) | Territory greyed out, *Needs two* | Not there | Play alone only lists what can be played alone. |
+| Lobby (49/16) | *How many teams* 2, 3, 4 | 2 up to 6 (never more than players) | The lobby's existing team choice. |
+| A map round (49/07–10) | The map opens flat on the region; the time in the clue card | The globe first; the time in the head with its bar | The map round's existing phone (page 42); only the arcade is new here. |
+| Leader's menu (49/10) | *Show on a TV*, *Another place* with a *New* chip | *Show on a TV or laptop*, no chip | The menu's existing text; no other menu item carries a New chip. |
+| Country duel (49/23) | The game's header with ☆ Leader | The room's duel bar (*Duel · Country duel*, *THE DUEL IS ON*), as in every arcade duel; *Give up* under the map | Shared by all head-to-head games in the arcade. |
+| Country duel, a choice question | (Board 23 shows a pin question) | The four choices two by two in a slim sheet | So the country stays in view above them. |
 | Laptop (49/25) | Players' chips top right | The map full window with the clue card at the top left; no chips | The room has no list of who locked in on a phone; left for later. |
+
+## 7.14 Showing off (page 41)
+
+Compared with `npm run design:compare` on 23 Dec (manifest `.local/design-check/m714.json`, all 13 views; the rooms there play a picture round and a vote on it in the dark default look).
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Shared screen, every view (41/01–07) | The chip reads *Kerst-selfie · results* | The room's round chip (*Picture round · Kerst-selfie*, *Question 2 of 2 · …*) | **App behaviour**: the same chip as every other screen of the round. |
+| The wall (41/05) | *Everyone's selfies* | *Everyone's pictures* (drawings, videos, uploads) | **No data**: the app does not know what the pictures are of. |
+| Shared screen, one by one and the winner (41/01, 41/07) | The picture fills its frame | The whole picture, with dark bars when its shape differs | A player's picture is never cut on the big screen. The phone (41/08–09) fills its smaller frame instead. |
+| Gallery, one picture opened (41/12) | Rounded corners on the picture | Rounded corners only when the picture fills the space | Same reason: the whole picture is shown. |
+| Phone, while the cards show (41/08–09) | *4 of 9* on the room bar's line | *4 of 9* on its own line under the room bar | **App behaviour**: the room bar belongs to the room, not to this screen. |
+| Phone, while the cards show (41/08) | *The host gave you · 2nd place · +6* | Only when the round gave points | **No data** in rounds without points. |
+| Phone, vote on pictures (41/10) | Title *Vote for the best*, *1 vote* top right | The scene's prompt with the vote's hint line; no count | **Game's text**; the phone's room bar already counts. |
+| Phone gallery (41/13) | No filter chips, no *Download all* | The chips, and *Download all* as an icon button in the head | **App behaviour**: the same page as on a laptop; the button keeps its words for screen readers. |
+| Gallery tiles (41/11) | A video tile shows its length (*▶ 0:12*) | *▶ Video* | **No data**: the gallery does not keep a video's length (only videos sent from 23 Dec carry one). |
+| Gallery rows (41/11) | *Written answers · Team sounds · Results* as download rows | The same rows; written answers open to read, a team sound plays in its row, the standings are under the *Results* chip | **App behaviour**: listening and reading without downloading. |
+| Timed show, a video that won't load | (The board shows a host-led show) | In a timed show the card keeps its time; the room only skips it when the host leads the show | The timed show's clock is shared by every screen, so one card can't be cut short for everyone. |

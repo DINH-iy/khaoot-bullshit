@@ -3,7 +3,9 @@ import { useContext } from 'react';
 import { ExplainPanel } from '../../room/explain-panel.js';
 import { StepTextEdit } from '../../room/scene-step.js';
 import { RevealTiles } from '../../room/reveal-stage.js';
-import { GalleryBoard, ResultCardBoard, StageResults } from '../../room/results.js';
+import { StageResults } from '../../room/results.js';
+import { ShowcaseCards, ShowcaseWall } from '../../room/showcase/screen.js';
+import type { ShowEntry } from '../../room/showcase/entries.js';
 import { MinigameScreenHead } from '../../minigames/shared/frame/screen-frame.js';
 import { Icon } from '../../presentation/icons.js';
 import { questionLabel } from '../../room/question-stage.js';
@@ -128,12 +130,13 @@ export function CardsScreenPreview({ stage, gameTitle, part }: { stage: Record<s
   const content = (index: number) => drawing
     ? <svg className="canvas-sample-doodle" viewBox="0 0 100 90" aria-hidden="true"><path d={DOODLES[index % DOODLES.length]} /></svg>
     : <span className="canvas-sample-upload" aria-hidden="true"><Icon name={index === 1 ? 'clapperboard' : 'image'} size={48} /></span>;
-  const meta = ['+3', '+2', '+1'];
-  const tiles = SAMPLE.map((player, index) => ({ key: player.id, name: player.displayName, playerId: player.id, meta: meta[index]!, content: content(index) }));
+  const gained = ['+3', '+2', '+1'];
+  const entries: ShowEntry[] = SAMPLE.map((player, index) => ({ key: player.id, kind: drawing ? 'drawing' : index === 1 ? 'video' : 'image', assetId: null, text: null, playerId: player.id, teamId: null,
+    name: player.displayName, unnamed: false, own: false, caption: null, durationMs: drawing || index !== 1 ? null : 12_000, gained: gained[index]!, votes: null, score: 3 - index, place: index + 1, sample: content(index) }));
   return <div className="canvas-moment canvas-cards" data-results="" data-sample="">
     {stage['resultCards'] !== undefined
-      ? <ResultCardBoard state={sampleState} stage={roomStage} offset={0} title={title} entries={tiles.map(tile => ({ ...tile, by: drawing ? 'drawnBy' as const : 'sentBy' as const }))} />
-      : <GalleryBoard state={sampleState} title={title} tiles={tiles} />}
+      ? <ShowcaseCards state={sampleState} stage={roomStage} offset={0} title={title} entries={entries} />
+      : <ShowcaseWall state={sampleState} entries={entries} chip={title} kicker={translate('showcase', 'allAtOnce', { title })} />}
   </div>;
 }
 

@@ -46,6 +46,8 @@ function waitingStep(state: RoomSnapshot): { action: ArcadeAction; label: string
   if (stage.teams?.forming) return { action: 'confirm-teams', label: 'Start round', blocked: stage.teams.teams.every(team => team.memberIds.length === 0) };
   if (stage.status === 'ACTIVE' && stage.explain) return { action: 'start', label: `Start (${stage.explain.readyIds.length} of ${state.players.length} ready)` };
   if (stage.duel && !stage.revealed) return stage.status === 'ACTIVE' ? { action: 'close', label: 'Start duel' } : null;
+  // Territory as one game (page 49) moves on by itself, turn by turn; its end screen leads back to the lobby.
+  if (state.arcade?.game === 'territory') return stage.territory?.phase === 'end' ? { action: 'end', label: 'Back to the lobby' } : null;
   // A map round (page 49) shows each answer by itself and moves on by itself; the answer has the leader's Next.
   if (stage.minigame?.geoPlace && (stage.status === 'CLOSED' || stage.revealed) && !(stage.revealed && stage.minigame.geoPlace.index + 1 >= stage.minigame.geoPlace.count)) return null;
   if (stage.status === 'CLOSED' && !stage.revealed) return { action: 'reveal', label: 'Show the results' };
@@ -101,15 +103,15 @@ export function ArcadeLeaderMenu({ state, disabled }: { state: RoomSnapshot; dis
   const { act, busy, error } = useLeaderStep(state); const [stopping, setStopping] = useState(false); const [screen, setScreen] = useState(false);
   const stage = state.view.stage; const off = disabled || busy;
   const playing = state.view.status === 'RUNNING' && stage?.status === 'ACTIVE' && !stage.teams?.forming && !stage.explain;
-  const places = Boolean(stage?.minigame?.geoPlace);
+  const places = Boolean(stage?.minigame?.geoPlace); const territory = state.arcade?.game === 'territory';
   return <Popover label={t('leaderTools')} text={<><Icon name="star" />{t('leader')}</>} className="round-tools ar-leader" closeOnAction>
     <p className="ar-menu-head"><Icon name="star" /> {t('youLead')}</p>
     {error && <p role="alert" className="error">{error}</p>}
     {stage?.teams?.forming && stage.teams.formation === 'random' && <button type="button" className="ar-item" disabled={off} onClick={() => act('shuffle-teams')}><Icon name="refresh-cw" />{t('shuffle')}</button>}
     {/* A map round (page 49, board 10): another place for everyone (this one's points dropped), or end it now and count what was played. */}
     {playing && places && <button type="button" className="ar-item" disabled={off} onClick={() => act('another')}><Icon name="shuffle" />{t('anotherPlace')}</button>}
-    {playing && !stage?.duel && !places && <button type="button" className="ar-item" disabled={off} onClick={() => act('close')}><Icon name="skip-forward" />{t('endNow')}</button>}
-    {places && state.view.status === 'RUNNING' && <button type="button" className="ar-item" disabled={off} onClick={() => act('end')}><Icon name="skip-forward" />{t('endCount')}</button>}
+    {playing && !stage?.duel && !places && !territory && <button type="button" className="ar-item" disabled={off} onClick={() => act('close')}><Icon name="skip-forward" />{t('endNow')}</button>}
+    {(places || territory) && state.view.status === 'RUNNING' && stage?.territory?.phase !== 'end' && <button type="button" className="ar-item" disabled={off} onClick={() => act('end')}><Icon name="skip-forward" />{t('endCount')}</button>}
     <button type="button" className="ar-item" data-keep-open aria-expanded={screen} onClick={() => setScreen(!screen)}><Icon name="tv" />{t('showScreen')}</button>
     {screen && <ArcadeDisplayLink sessionId={state.view.sessionId} />}
     {!stopping ? <button type="button" className="ar-item ar-stop" data-keep-open disabled={off} onClick={() => setStopping(true)}><Icon name="x" />{t('stop')}</button>

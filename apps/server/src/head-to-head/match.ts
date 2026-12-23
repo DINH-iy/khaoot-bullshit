@@ -6,11 +6,12 @@ import { tictactoe } from './tictactoe.js';
 import { creatureDuel } from './creature-duel.js';
 import { chess } from './chess.js';
 import { eightBall } from './eight-ball/rules.js';
+import { countryDuel } from './country-duel.js';
 
 // The registry of head-to-head games. To add a game: its entry in the contracts
 // (head-to-head.ts), a rules module like ./rps.ts, one line here, and its board
 // on the phone. Duels and challenges pick it up from here.
-const RULES: { [K in HeadToHeadKey]: HeadToHeadRules<K, never> } = { rps, tictactoe, chess, 'creature-duel': creatureDuel, 'eight-ball': eightBall } as never;
+const RULES: { [K in HeadToHeadKey]: HeadToHeadRules<K, never> } = { rps, tictactoe, chess, 'creature-duel': creatureDuel, 'eight-ball': eightBall, 'country-duel': countryDuel } as never;
 const rulesFor = <K extends HeadToHeadKey>(game: K) => RULES[game] as unknown as HeadToHeadRules<K, unknown>;
 
 const SeatSchema = z.union([z.literal(0), z.literal(1)]);

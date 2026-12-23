@@ -3,7 +3,7 @@ import { PagedResultList } from '../ui/paged-result-list.js';
 import { scoreboardLayout } from '../ui/growing-lists.js';
 import { Dropdown } from '../ui/dropdown.js';
 import { useText } from '../presentation/look.js';
-import { cloneElement, isValidElement, useEffect, useState, type ReactNode } from 'react';
+import { cloneElement, isValidElement, useState, type ReactNode } from 'react';
 import type { GeoRevealAction, GraphPlaybackAction, MinigameSettings, RoomSnapshot } from '@party/contracts';
 import { MediaView } from './media-upload.js';
 import { BallotContent, SavedVoteBadge, savedVote } from './vote.js';
@@ -30,7 +30,11 @@ import { defaultLook, MINIGAMES, voteChoices } from '@party/contracts';
 import { PhonePoints, PhoneUpload, PhoneVerdict, pointsReveal, RevealTiles } from './reveal-stage.js';
 import { NumberReveal } from './number-input.js';
 import { LookText } from '../presentation/look-text.js';
-import { cardMarks, roomStage } from './result-cards.js';
+import { roomStage } from './result-cards.js';
+import { useCardIndex, cardLengths } from './showcase/card-clock.js';
+import { picturesVote, showEntries } from './showcase/entries.js';
+import { ShowcaseCards, ShowcaseWall, VoteWinner } from './showcase/screen.js';
+import { PhoneOnScreen } from './showcase/phone.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra: Record<string, unknown>) => void;
@@ -74,97 +78,13 @@ function PointsFold({ folded, label, children }: { folded: boolean; label: strin
   return folded ? <details className="results-more"><summary>{label}</summary>{children}</details> : <>{children}</>;
 }
 
-/** Which result card shows now: the host's step, or the time since the reveal in a timed show. */
-function useCardIndex(mode: Stage['resultCards'], count: number, offset: number): number {
-  const [time, setTime] = useState(() => Date.now());
-  useEffect(() => {
-    if (!mode || typeof mode.mode !== 'number') return;
-    const start = Date.parse(mode.revealedAt); const interval = Number(mode.mode) * 1000; let timer: ReturnType<typeof setTimeout>;
-    const schedule = () => { const now = Date.now(); setTime(now); const next = (Math.floor(Math.max(0, now + offset - start) / interval) + 1) * interval;
-      if (next < count * interval) timer = setTimeout(schedule, Math.max(30, start + next - now - offset)); };
-    schedule(); return () => clearTimeout(timer);
-  }, [mode?.mode, mode?.revealedAt, offset, count]);
-  if (!mode || !count) return 0;
-  return Math.min(count - 1, mode.mode === 'manual' ? mode.index : Math.max(0, Math.floor((time + offset - Date.parse(mode.revealedAt)) / (mode.mode * 1000))));
-}
-
-/** What a player or team got this round, as “+3”, or '' for nothing; a team's entry shows its team's points (owner, 17 Dec 2026). */
-function pointsGained(reveal: NonNullable<Stage['reveal']>, playerId: string | null | undefined, teamId?: string | null): string {
-  const award = teamId ? reveal.teamAwards.find(row => row.teamId === teamId) : playerId ? reveal.awards.find(row => row.playerId === playerId) : undefined;
-  return award && award.amountMilli !== '0' ? `${award.amountMilli.startsWith('-') ? '' : '+'}${formatPoints(award.amountMilli)}` : '';
-}
-
-/** `unnamed`: the host left this card's maker off the screen (page 40, “Name on screen”). */
-export type CardEntry = { key: string; content: ReactNode; by: 'drawnBy' | 'sentBy' | 'writtenBy'; name: string; playerId?: string | null | undefined; text?: string | undefined; meta: string; unnamed?: boolean };
-/**
- * Shared screen, results one card at a time (board RTv_cards): the answer large on the left, who made it and what it
- * earned on the right, a dot per card under it.
- */
-export function ResultCardBoard({ state, stage, entries, offset, title }: { state: RoomSnapshot; stage: Stage; entries: CardEntry[]; offset: number; title: string }) {
-  const index = useCardIndex(stage.resultCards, entries.length, offset); const entry = entries[index];
-  const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
-  // A slideshow (owner, 17 Dec 2026): the card that was on screen slides out while the next slides in, from the side it comes from.
-  const [slide, setSlide] = useState<{ index: number; leaving: number | null; forward: boolean }>({ index, leaving: null, forward: true });
-  useEffect(() => {
-    if (index === slide.index) return;
-    setSlide({ index, leaving: slide.index, forward: index > slide.index });
-    const timer = setTimeout(() => setSlide(current => ({ ...current, leaving: null })), 560);
-    return () => clearTimeout(timer);
-  }, [index]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!entry) return null;
-  const card = (shown: CardEntry, phase: 'now' | 'leaving') => {
-    const look = shown.playerId ? state.players.find(player => player.id === shown.playerId)?.look ?? defaultLook(shown.playerId) : null;
-    return <div className="card-board-main" key={shown.key} data-slide={phase} aria-hidden={phase === 'leaving' || undefined}>
-      <div className={`card-board-picture${shown.text !== undefined ? ' is-text' : ''}`}>{shown.content}</div>
-      {(!shown.unnamed || shown.meta) && <div className="card-board-by">{!shown.unnamed && <><span className="card-board-label">{r(shown.by)}</span>
-        <span className="card-board-name">{look && <Avatar look={look} size={56} />}<strong>{shown.name}</strong></span></>}
-        {shown.meta && <span className="card-board-meta">{shown.meta}</span>}</div>}
-    </div>;
-  };
-  const leaving = slide.leaving !== null && slide.leaving !== index ? entries[slide.leaving] : undefined;
-  return <div className="card-board" role="region" aria-label={p('roundResults')}>
-    <div className="q-screen-head"><p className="q-screen-chip">{title}</p>
-      <p className="s-count" role="status">{r('cardOf', { current: index + 1, total: entries.length })}{stage.resultCards?.mode === 'manual' ? ` · ${r('hostClicksOn')}` : ''}</p></div>
-    <div className="card-board-track" data-direction={slide.forward ? 'forward' : 'back'}>{leaving && card(leaving, 'leaving')}{card(entry, 'now')}</div>
-    <div className="card-board-dots" aria-hidden="true">{entries.map((item, at) => <span key={item.key} data-state={at === index ? 'now' : at < index ? 'seen' : undefined} />)}</div>
-  </div>;
-}
-
-/** Shared screen, every upload or drawing at once: a gallery of pictures, each with who made it (and its points) under it. */
-export function GalleryBoard({ state, title, tiles }: { state: RoomSnapshot; title: string; tiles: { key: string; name: string; playerId?: string | null | undefined; meta: string; content: ReactNode; unnamed?: boolean }[] }) {
-  const columns = tiles.length <= 1 ? 1 : tiles.length <= 4 ? 2 : tiles.length <= 9 ? 3 : 4;
-  return <div className="card-board gallery-board" role="region" aria-label={p('roundResults')}>
-    <div className="q-screen-head"><p className="q-screen-chip">{title}</p></div>
-    <ul className="gallery-board-grid" style={{ '--gallery-columns': columns } as React.CSSProperties}>{tiles.map(tile => {
-      const look = tile.playerId ? state.players.find(player => player.id === tile.playerId)?.look ?? defaultLook(tile.playerId) : null;
-      return <li key={tile.key}><div className="card-board-picture">{tile.content}</div>
-        {(!tile.unnamed || tile.meta) && <span className="gallery-board-by">{!tile.unnamed && <>{look && <Avatar look={look} size={36} />}<strong>{tile.name}</strong></>}{tile.meta && <b>{tile.meta}</b>}</span>}</li>; })}</ul>
-  </div>;
-}
-
-function ResultSequence({ mode, items, offset, canAdvance, onNext, disabled }: {
-  mode: Stage['resultCards']; items: ReactNode[]; offset: number; canAdvance: boolean; onNext?: () => void; disabled: boolean;
+/** A list of results shown one at a time (the phones and the host without a board): the card on show and its number. */
+function ResultSequence({ mode, items, offset, canAdvance, onNext, disabled, lengths }: {
+  mode: Stage['resultCards']; items: ReactNode[]; offset: number; canAdvance: boolean; onNext?: () => void; disabled: boolean; lengths: number[];
 }) {
   const t = useTexts('roundControls');
-  const [time, setTime] = useState(() => Date.now());
-  useEffect(() => {
-    if (!mode || typeof mode.mode !== 'number') return;
-    const start = Date.parse(mode.revealedAt);
-    let timer: ReturnType<typeof setTimeout>;
-    const schedule = () => {
-      const now = Date.now();
-      setTime(now);
-      const elapsed = Math.max(0, now + offset - start);
-      const interval = Number(mode.mode) * 1000;
-      const next = (Math.floor(elapsed / interval) + 1) * interval;
-      if (next < items.length * interval) timer = setTimeout(schedule, Math.max(30, start + next - now - offset));
-    };
-    schedule();
-    return () => clearTimeout(timer);
-  }, [mode?.mode, mode?.revealedAt, offset, items.length]);
+  const index = useCardIndex(mode, lengths.length === items.length ? lengths : items.map(() => typeof mode?.mode === 'number' ? mode.mode * 1000 : 0), offset);
   if (!mode || !items.length) return items;
-  const index = Math.min(items.length - 1, mode.mode === 'manual' ? mode.index
-    : Math.max(0, Math.floor((time + offset - Date.parse(mode.revealedAt)) / (mode.mode * 1000))));
   const active = items[index];
   const card = isValidElement<{ className?: string }>(active) ? cloneElement(active, { className: [active.props.className, 'result-card-current'].filter(Boolean).join(' ') }) : active;
   return <>{card}<li className="result-card-controls">
@@ -174,14 +94,18 @@ function ResultSequence({ mode, items, offset, canAdvance, onNext, disabled }: {
 }
 
 /** `board`: the shared screen shows a revealed question in the redesign's layout (reveal-stage.tsx) instead of the list of rows. */
-export function StageResults({ state, stage: given, offset = 0, onNext, onGraphPlayback, onGeoReveal, disabled = false, board = false, cardTitle }: { state: RoomSnapshot; stage: Stage; offset?: number; onNext?: (() => void) | undefined; onGraphPlayback?: (action: GraphPlaybackAction) => void; onGeoReveal?: (action: GeoRevealAction) => void; disabled?: boolean; board?: boolean; cardTitle?: string }) {
+export function StageResults({ state, stage: given, offset = 0, onNext, onGraphPlayback, onGeoReveal, disabled = false, board = false, cardTitle, show }: { state: RoomSnapshot; stage: Stage; offset?: number; onNext?: (() => void) | undefined; onGraphPlayback?: (action: GraphPlaybackAction) => void; onGeoReveal?: (action: GeoRevealAction) => void; disabled?: boolean; board?: boolean; cardTitle?: string;
+  /** Page 41: the phones' reactions floating up on the big screen, a phone sending one, the screen reporting a video that will not play. */
+  show?: { reactions?: ReactionStore | undefined; onReact?: ((reaction: number) => void) | undefined; onCardFailed?: ((cardId: string) => void) | undefined } }) {
   const t = useText();
   // The host's copy of the screen shows the result cards as the room gets them (page 40: skipped and hidden ones left out).
   const stage = state.role === 'host' ? roomStage(given) : given;
   const reveal = stage.reveal; if (!reveal) return null;
   const answer = reveal.answer; const input = stage.input;
   const saved = voteChoices(savedVote(state));
-  const cards = (items: ReactNode[]) => <ResultSequence mode={stage.resultCards} items={items} offset={offset} canAdvance={Boolean(onNext && state.view.status === 'RUNNING' && (state.role === 'host' || state.hostPhone))} {...(onNext ? { onNext } : {})} disabled={disabled} />;
+  const shows = showEntries(state, stage);
+  const lengths = cardLengths(stage.resultCards, (shows ?? []).map(entry => entry.kind === 'video' ? entry.durationMs ?? undefined : undefined));
+  const cards = (items: ReactNode[]) => <ResultSequence mode={stage.resultCards} items={items} offset={offset} lengths={lengths} canAdvance={Boolean(onNext && state.view.status === 'RUNNING' && (state.role === 'host' || state.hostPhone))} {...(onNext ? { onNext } : {})} disabled={disabled} />;
   const label = (key: string) => input?.kind === 'choice' ? input.options.find(option => option.key === key)?.label ?? key : input?.kind === 'order' ? input.items.find(item => item.key === key)?.label ?? key : key;
   const own = state.selfPlayerId ? reveal.awards.find(award => award.playerId === state.selfPlayerId) : undefined;
   if (answer?.kind === 'minigame') {
@@ -208,28 +132,14 @@ export function StageResults({ state, stage: given, offset = 0, onNext, onGraphP
   }
   if (board && answer?.kind === 'choice') return <RevealTiles state={state} stage={stage} answer={answer} />;
   if (board && answer?.kind === 'number' && answer.answer !== null) return <NumberReveal state={state} stage={stage} answer={answer} board />;
-  const unnamed = cardMarks(stage).unnamed;
-  if (board && stage.resultCards && answer && (answer.kind === 'drawing' || answer.kind === 'media' || answer.kind === 'vote')) {
-    const gained = (playerId: string | null | undefined, teamId?: string | null) => pointsGained(reveal, playerId, teamId);
-    const votes = (count: number) => translate('room', count === 1 ? 'votesOne' : 'votesN', { count });
-    const entries: CardEntry[] = answer.kind === 'drawing' ? answer.entries.map(entry => { const name = entry.teamId ? teamName(state, entry.teamId) : nameOf(state, entry.playerId ?? '');
-        return { key: entry.assetId, by: 'drawnBy' as const, name, playerId: entry.playerId, unnamed: unnamed.has(entry.assetId), meta: gained(entry.playerId, entry.teamId), content: <StoredDrawing sessionId={state.view.sessionId} assetIds={[entry.assetId]} label={p('drawingBy', { name })} /> }; })
-      : answer.kind === 'media' ? answer.entries.map(entry => ({ key: entry.assetId, by: 'sentBy' as const, name: nameOf(state, entry.playerId), playerId: entry.playerId, unnamed: unnamed.has(entry.assetId), meta: gained(entry.playerId),
-        content: <MediaView sessionId={state.view.sessionId} media={entry} label={p('uploadFrom', { name: nameOf(state, entry.playerId) })} /> }))
-      : answer.entries.flatMap(row => { const found = stage.ballot?.find(candidate => candidate.submissionId === row.submissionId); if (!found) return [];
-        const name = row.teamId ? teamName(state, row.teamId) : row.playerId ? nameOf(state, row.playerId) : p('formerPlayer'); const kind = found.content.kind;
-        return [{ key: row.submissionId, by: kind === 'text' ? 'writtenBy' as const : kind === 'drawing' ? 'drawnBy' as const : 'sentBy' as const, name, playerId: row.playerId, unnamed: unnamed.has(row.submissionId), ...(kind === 'text' ? { text: found.content.text } : {}),
-          meta: [gained(row.playerId, row.teamId), stage.voteMode === 'ranked' ? '' : votes(row.votes)].filter(Boolean).join(' · '), content: <BallotContent sessionId={state.view.sessionId} entry={found} label={p('entryFrom', { name })} /> }]; });
-    if (entries.length) return <ResultCardBoard state={state} stage={stage} entries={entries} offset={offset} title={cardTitle ?? ''} />;
-  }
-  if (board && answer && (answer.kind === 'drawing' || answer.kind === 'media') && answer.entries.length) {
-    const gained = (playerId: string | null | undefined, teamId?: string | null) => pointsGained(reveal, playerId, teamId);
-    const tiles = answer.kind === 'drawing' ? answer.entries.map(entry => { const name = entry.teamId ? teamName(state, entry.teamId) : nameOf(state, entry.playerId ?? '');
-        return { key: entry.assetId, name, playerId: entry.playerId, unnamed: unnamed.has(entry.assetId), meta: gained(entry.playerId, entry.teamId), content: <StoredDrawing sessionId={state.view.sessionId} assetIds={[entry.assetId]} label={p('drawingBy', { name })} /> }; })
-      : answer.entries.map(entry => ({ key: entry.assetId, name: nameOf(state, entry.playerId), playerId: entry.playerId, unnamed: unnamed.has(entry.assetId), meta: gained(entry.playerId),
-        content: <MediaView sessionId={state.view.sessionId} media={entry} label={p('uploadFrom', { name: nameOf(state, entry.playerId) })} /> }));
-    return <GalleryBoard state={state} title={cardTitle ?? ''} tiles={tiles} />;
-  }
+  // Page 41: showing off what players made. A revealed vote on pictures opens on its winner; then the cards one by one
+  // (the phones follow what is on), or everything at once as a wall.
+  const title = cardTitle ?? '';
+  if (shows?.length && board && stage.resultWinner) return <VoteWinner state={state} entries={shows} title={title} reactions={show?.reactions} />;
+  if (shows?.length && board && stage.resultCards) return <ShowcaseCards state={state} stage={stage} entries={shows} offset={offset} title={title} reactions={show?.reactions} onCardFailed={show?.onCardFailed} />;
+  if (shows?.length && board && (answer?.kind !== 'vote' || picturesVote(stage))) return <ShowcaseWall state={state} entries={shows} chip={title} kicker={translate('showcase', 'allAtOnce', { title })} />;
+  if (shows?.length && state.role === 'player' && stage.resultCards && !stage.resultWinner && state.screenConnected) return <RoundResultsCard title={t('results.title')} label={p('roundResults')} hideHeading>
+    <PhoneOnScreen state={state} stage={stage} entries={shows} offset={offset} onReact={show?.onReact} /></RoundResultsCard>;
   // On a phone, a question with a right answer: your own result first (boards RPhone_right, RPhone_wrong); the rest folds under it.
   const verdict = state.role === 'player' && answer?.kind === 'choice' && answer.correctChoiceKey !== null ? answer : null;
   // Ordering, writing, drawing, a vote or a challenge on a phone: your points first, the same way (reveal-stage.tsx, PhonePoints).

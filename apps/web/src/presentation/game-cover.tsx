@@ -11,10 +11,10 @@ import './game-cover.css';
  * The owner's picture (Admin › Minigames) fills it instead, cut to 16:10 around its chosen point; `picture` shows
  * another one (the admin page's preview), `drawn` always the default. Decorative unless it has a `label`.
  */
-// `icon`: another icon on the game's cover (the arcade's map games are one game played several ways, page 49).
-export function GameCover({ game, picture, focus, drawn = false, label, className, icon }: { game: ArcadeGame; picture?: string | null | undefined; focus?: { x: number; y: number } | undefined;
-  drawn?: boolean; label?: string; className?: string; icon?: IconName | undefined }) {
-  const cover = icon ? { ...GAME_COVERS[game], icon } : GAME_COVERS[game]; const own = useMinigameCovers()[game];
+// `look`: another icon and colours on the game's cover (the arcade's map games are one game played several ways, page 49).
+export function GameCover({ game, picture, focus, drawn = false, label, className, look }: { game: ArcadeGame; picture?: string | null | undefined; focus?: { x: number; y: number } | undefined;
+  drawn?: boolean; label?: string; className?: string; look?: { icon: IconName; glow: string; dark: string } | undefined }) {
+  const cover = look ?? GAME_COVERS[game]; const own = useMinigameCovers()[game];
   const shown = drawn ? null : picture ?? (own ? `/api/media/${own.mediaId}` : null); const point = picture ? focus : own;
   const classes = `game-cover${className ? ` ${className}` : ''}`;
   const named = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true as const };

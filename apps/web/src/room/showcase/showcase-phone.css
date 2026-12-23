@@ -1,0 +1,69 @@
+/* A phone while the results show one by one on the big screen (page 41, “yours is on screen”, “someone else's is on”).
+   Sizes are the board's at 390 wide; colours stay the game's style, the gold of places as on the shared screen. */
+.so-phone { --so-gold: #FFC53D; --so-gold-ink: #1A1206; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.so-phone-count { align-self: flex-end; margin: -6px 0 -10px; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; font-variant-numeric: tabular-nums; }
+.so-phone-title { margin: 0; font-size: calc(26px * var(--r-scale, 1)); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.so-phone-big { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: 200px; overflow: hidden; border-radius: min(18px, var(--r-radius)); background: color-mix(in srgb, var(--r-text) 6%, #000); }
+.so-phone-big.is-mine { height: 250px; box-shadow: 0 0 0 3px var(--so-gold); }
+.so-phone-big.kind-drawing { background: #fff; }
+.so-phone-big.kind-text { box-sizing: border-box; place-items: center; padding: 16px; background: var(--r-surface); }
+.so-phone-big > :is(img, video, svg), .so-phone-thumb > :is(img, video, svg) { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; object-fit: contain; border-radius: 0; box-shadow: none; }
+.so-phone-big .so-text { font-size: calc(20px * var(--r-scale, 1)); font-weight: 800; text-align: center; overflow-wrap: anywhere; }
+.so-phone-tag { position: absolute; left: 10px; top: 10px; display: flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border-radius: 7px; background: var(--so-gold); color: var(--so-gold-ink); font-size: 12px; font-weight: 700; }
+.so-phone-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: min(14px, var(--r-radius)); background: var(--r-surface); }
+.so-phone-thumb { flex: none; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); width: 56px; height: 42px; overflow: hidden; border-radius: 8px; background: color-mix(in srgb, var(--r-text) 6%, #000); }
+.so-phone-thumb.kind-drawing { background: #fff; }
+.so-phone-thumb > :is(img, video), .so-phone-big:not(.kind-drawing) > :is(img, video) { object-fit: cover; }
+.so-phone-thumb .so-text { display: none; }
+.so-phone-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.so-phone-row-text strong { font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; }
+.so-phone-row-text small { color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); }
+.so-phone-pill { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--so-gold); color: var(--so-gold-ink); font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.so-phone-react { display: flex; flex-direction: column; gap: 8px; }
+.so-phone-react-label { color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); font-weight: 700; }
+.so-phone-react-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.so-phone-react-row button.so-phone-react-button { display: grid; box-shadow: none; place-items: center; height: 52px; padding: 0; border: 0; border-radius: min(14px, var(--r-radius)); background: var(--r-surface); font-size: 26px; cursor: pointer; transition: transform 100ms cubic-bezier(.2, .8, .2, 1); }
+.so-phone-react-row button.so-phone-react-button:active { transform: scale(.94); }
+.so-phone-react-row button.so-phone-react-button[aria-pressed="true"] { background: color-mix(in srgb, var(--r-accent) 22%, var(--r-surface)); box-shadow: inset 0 0 0 2px var(--r-accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .so-phone-big { animation: q-rise 320ms cubic-bezier(.2, .8, .2, 1) both; }
+  .so-phone-tag { animation: q-pop 360ms 160ms cubic-bezier(.34, 1.56, .64, 1) both; }
+}
+
+/* Voting on pictures (page 41, “vote on pictures”): two across, the number top left, ✓ top right once chosen,
+   your own faded with “Yours”, a video's length bottom right. */
+.room.q-phone .ballot-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.room.q-phone .ballot-tiles .ballot-entry { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: 104px; padding: 0; border: 0; border-radius: min(14px, var(--r-radius)); overflow: hidden;
+  background: color-mix(in srgb, var(--r-text) 6%, #000); box-shadow: none; }
+.room.q-phone .ballot-tiles .ballot-entry:has(.drawing-view) { background: #fff; }
+.room.q-phone .ballot-tiles .ballot-entry > :is(.media, .drawing-view, img, video) { grid-area: 1 / 1; width: 100%; height: 100%; max-height: none; min-height: 0; object-fit: cover; border-radius: 0; box-shadow: none; }
+.room.q-phone .ballot-tiles .ballot-entry > .drawing-view { object-fit: contain; }
+.room.q-phone .ballot-tiles .ballot-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; min-height: 0; }
+.room.q-phone .ballot-tiles .ballot-num { position: absolute; left: 8px; top: 8px; z-index: 2; display: grid; place-items: center; min-width: 26px; height: 26px; box-sizing: border-box; padding: 0 6px; border-radius: 7px;
+  background: rgb(0 0 0 / .6); color: #fff; font-size: 14px; font-weight: 700; pointer-events: none; }
+.room.q-phone .ballot-tiles .ballot-option.chosen { border: 0; background: color-mix(in srgb, var(--r-text) 6%, #000); box-shadow: 0 0 0 3px var(--r-accent); }
+.room.q-phone .ballot-tiles .ballot-option.chosen .ballot-num { background: var(--r-accent); color: var(--r-accent-ink); }
+.room.q-phone .ballot-tiles .ballot-mark { top: 8px; right: 8px; z-index: 2; width: 28px; height: 28px; border: 0; background: none; opacity: 0; pointer-events: none; }
+.room.q-phone .ballot-tiles .ballot-option.chosen .ballot-mark { opacity: 1; background: var(--r-accent); color: var(--r-accent-ink); }
+.room.q-phone .ballot-tiles .ballot-yours, .room.q-phone .ballot-tiles .ballot-length { position: absolute; right: 8px; bottom: 8px; z-index: 2; display: flex; align-items: center; gap: 4px; height: 22px; padding: 0 7px; border-radius: 7px;
+  background: rgb(0 0 0 / .6); color: #fff; font-size: 11px; font-weight: 700; pointer-events: none; }
+.room.q-phone .ballot-tiles .ballot-yours ~ .ballot-length { display: none; }
+.room.q-phone .ballot-tiles .own-entry { opacity: .45; }
+.ballot-length { display: none; }
+:is(.room.q-phone, .room.q-screen) .ballot-tiles .ballot-length { display: flex; }
+
+/* The caption field under a sent picture, video or drawing: one quiet button until used. */
+.so-caption-add, .so-caption-edit { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--r-text) 18%, transparent); border-radius: 999px;
+  background: var(--r-surface); color: var(--r-text); font: inherit; font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; cursor: pointer; }
+.so-caption-add { align-self: flex-start; }
+.so-caption-edit { flex: none; width: 44px; padding: 0; }
+.so-caption-saved { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: min(14px, var(--r-radius)); background: var(--r-surface); }
+.so-caption-saved-text { flex: 1; min-width: 0; color: var(--r-text); font-size: calc(15px * var(--r-scale, 1)); line-height: 1.35; overflow-wrap: anywhere; }
+.so-caption-form { display: flex; flex-direction: column; gap: 6px; }
+.so-caption-label { font-size: calc(13px * var(--r-scale, 1)); font-weight: 700; color: var(--r-muted); }
+.so-caption-row { display: flex; gap: 8px; }
+.so-caption-row input { flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--r-text) 22%, transparent); border-radius: min(12px, var(--r-radius));
+  background: var(--r-surface); color: var(--r-text); font: inherit; font-size: 16px; }
+.so-caption-row button { flex: none; min-height: 44px; padding: 0 16px; border-radius: min(12px, var(--r-radius)); }
+.so-caption-count { align-self: flex-end; color: var(--r-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.so-caption-under { display: flex; flex-direction: column; margin-top: 12px; }

@@ -5,7 +5,7 @@ import { ARCADE_PASSWORD_MAX, ARCADE_PASSWORD_MIN, defaultLook, ArcadeLeaderboar
 import { BrickRallySolo } from '../minigames/brick-rally/solo.js';
 import { useTexts } from '../i18n/texts.js';
 import { gameName } from '../presentation/game-names.js';
-import { MAP_GAME, mapIcon, mapName, mapStart } from './map-games.js';
+import { MAP_GAME, mapCover, mapName, mapStart } from './map-games.js';
 import { GameCover } from '../presentation/game-cover.js';
 import { GAME_COVERS } from '../presentation/game-covers.js';
 import { Loader } from '../ui/loader.js';
@@ -171,7 +171,7 @@ function PlayAlone({ account, onClose }: { account: Account; onClose: () => void
       <p className="ah-solo-label">{t('maps', { count: ARCADE_GEO_PLAYS.length })}<span className="al-new">{t('new')}</span></p>
       <div className="ah-solo-grid">{ARCADE_GEO_PLAYS.map((way: ArcadeGeoPlay) => <button key={way} type="button" className="ah-solo-game" disabled={busy !== null}
         aria-busy={busy === MAP_GAME || undefined} onClick={() => { void play(MAP_GAME, mapStart(way)); }}>
-        <GameCover game={MAP_GAME} icon={mapIcon(way)} /><span className="ah-solo-name">{mapName(way)}</span></button>)}</div>
+        <GameCover game={MAP_GAME} look={mapCover(way)} /><span className="ah-solo-name">{mapName(way)}</span></button>)}</div>
       <p className="ah-solo-label">{t('minigames', { count: MINIGAME_KEYS.length - 1 })}</p>
       <div className="ah-solo-grid">{MINIGAME_KEYS.filter(game => game !== MAP_GAME).map(game => {
         const problem = aloneProblem(game);

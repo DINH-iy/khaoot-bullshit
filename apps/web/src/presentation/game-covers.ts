@@ -31,4 +31,6 @@ export const GAME_COVERS: Record<ArcadeGame, { icon: IconName; glow: string; dar
   chess: { icon: 'crown', glow: '#a6a09d', dark: '#292524' },
   'creature-duel': { icon: 'paw-print', glow: '#83cb16', dark: '#365314' },
   'eight-ball': { icon: 'circle-dot', glow: '#16a249', dark: '#052e16' },
+  'country-duel': { icon: 'swords', glow: '#f59e0b', dark: '#4c0519' },
+  territory: { icon: 'swords', glow: '#ef4444', dark: '#1d4ed8' },
 };

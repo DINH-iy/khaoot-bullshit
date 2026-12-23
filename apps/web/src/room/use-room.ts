@@ -310,6 +310,8 @@ export function useRoom(sessionId: string | undefined, display = false) {
     /** The host plays, pauses or restarts the scene's media on the shared screen. */
     sendMediaControl(stageRunId: string, action: MediaControl['action']) { socketRef.current?.emit('room.mediaControl', { stageRunId, action }); },
     sendMediaStatus(status: MediaStatus) { socketRef.current?.volatile.emit('room.media-status', status); },
+    // The shared screen could not play the video card on show (page 41): the server skips it for the room.
+    sendCardFailed(stageRunId: string, cardId: string) { socketRef.current?.emit('room.card-failed', { stageRunId, cardId }); },
     /** A sound of the game's soundboard on the shared screen; the server says when this phone may play the next. */
     sendSound(sound: number) { socketRef.current?.emit('room.sound', { sound }); },
     /** The 8-ball shooter's aim while lining up; dropped when the connection is busy, the next one replaces it. */

@@ -38,6 +38,22 @@ A canvas holds at most 40 pages, so page 41 and later live in a second canvas: h
 |---|---|---|---|
 | Showing off what players made: pictures, drawings, videos · one by one, all at once, voting, the gallery | 5880×2788 | [SO_board.jpg](boards/41-showing-off/SO_board.jpg) | [SO_board.dc.html](canvas-src/SO_board.dc.html) (views in [Showcase.dc.html](canvas-src/Showcase.dc.html)) |
 
+Every screen at its real size, for `npm run design:compare -- 41-showing-off/<view> "<url>"` (the gallery views are 1440×900: the board's frame is cut off 34 px lower down):
+
+- [01-shared-screen-a-picture-one-by-one-reactions-float-up](boards/41-showing-off/views/01-shared-screen-a-picture-one-by-one-reactions-float-up.jpg) · 1440×810
+- [02-shared-screen-a-drawing-one-by-one](boards/41-showing-off/views/02-shared-screen-a-drawing-one-by-one.jpg) · 1440×810
+- [03-shared-screen-a-video-plays](boards/41-showing-off/views/03-shared-screen-a-video-plays.jpg) · 1440×810
+- [04-shared-screen-a-video-won-t-load-it-skips-by-itself](boards/41-showing-off/views/04-shared-screen-a-video-won-t-load-it-skips-by-itself.jpg) · 1440×810
+- [05-shared-screen-all-at-once-the-wall-with-places](boards/41-showing-off/views/05-shared-screen-all-at-once-the-wall-with-places.jpg) · 1440×810
+- [06-shared-screen-vote-numbered-no-names](boards/41-showing-off/views/06-shared-screen-vote-numbered-no-names.jpg) · 1440×810
+- [07-shared-screen-the-vote-s-winner](boards/41-showing-off/views/07-shared-screen-the-vote-s-winner.jpg) · 1440×810
+- [08-phone-yours-is-on-screen](boards/41-showing-off/views/08-phone-yours-is-on-screen.jpg) · 390×844
+- [09-phone-someone-else-s-is-on-react](boards/41-showing-off/views/09-phone-someone-else-s-is-on-react.jpg) · 390×844
+- [10-phone-vote-on-pictures](boards/41-showing-off/views/10-phone-vote-on-pictures.jpg) · 390×844
+- [11-gallery-page-everything-players-made-download-all](boards/41-showing-off/views/11-gallery-page-everything-players-made-download-all.jpg) · 1440×900
+- [12-gallery-page-one-picture-opened](boards/41-showing-off/views/12-gallery-page-one-picture-opened.jpg) · 1440×900
+- [13-phone-gallery](boards/41-showing-off/views/13-phone-gallery.jpg) · 390×844
+
 ## 42 Where in the world
 
 | Board | Size | Picture | Source |

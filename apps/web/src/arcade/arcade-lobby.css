@@ -116,7 +116,13 @@
 .al .arcade-stepper-label small { font-size: 12px; font-weight: 500; color: var(--r-muted); }
 .room.al .arcade-stepper button { display: grid; place-items: center; width: 40px; height: 40px; min-height: 40px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: var(--al-tile); color: var(--r-text); box-shadow: none; }
 .al .arcade-stepper output { min-width: 64px; text-align: center; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.al .arcade-game-settings .arcade-segment-row { min-height: 58px; box-shadow: inset 0 -1px 0 var(--al-line); }
+.al .arcade-game-settings > * { min-width: 0; }
+/* Choices as chips under their name (page 49, boards 03 and 17); a long row scrolls sideways. */
+.al .arcade-game-settings .arcade-segment-row { gap: 10px; padding: 13px 0; box-shadow: inset 0 -1px 0 var(--al-line); }
+.al .arcade-game-settings .arcade-segment-label { font-size: 15.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--r-text); }
+.al .arcade-game-settings .arcade-segments { gap: 7px; padding: 0; border: 0; border-radius: 0; background: none; overflow-x: auto; scrollbar-width: none; }
+.room.al .arcade-game-settings .arcade-segments button { flex: none; height: 38px; min-height: 38px; padding: 0 13px; border-radius: 12px; background: var(--al-tile); color: var(--r-text); font-size: 14px; font-weight: 600; box-shadow: inset 0 0 0 1.5px transparent; }
+.room.al .arcade-game-settings .arcade-segments button[aria-pressed=true] { background: color-mix(in srgb, var(--r-accent) 20%, transparent); color: var(--r-text); box-shadow: inset 0 0 0 1.5px var(--r-accent); }
 
 /* Players: the face with its online dot, a tag on the right, away players dimmed. */
 .al-members { list-style: none; margin: 0; padding: 0; display: grid; }
@@ -179,3 +185,10 @@
   .room.al .al-play, .room.al .al-game, .room.al .al-small { transition: transform 90ms cubic-bezier(.2, .8, .2, 1); }
   .room.al .al-play:active:not(:disabled), .room.al .al-game:active, .room.al .al-small:active { transform: scale(.96); }
 }
+
+/* Territory as one game (page 49, board 16): what one turn is, three numbered steps on a card of their own. */
+.room.al .al-turn { margin-top: 22px; gap: 13px; padding: 17px 16px; border-radius: 18px; }
+.al-turn h3 { margin: 0; font-size: 15px; }
+.al-turn ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 13px; }
+.al-turn li { margin: 0; display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.al-turn li span { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 999px; background: rgba(255, 255, 255, .08); font-size: 12px; font-weight: 700; }

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { ArcadeActSchema, arcadeSettings, ArcadeAgainSchema, ArcadePickSchema, GraphSettingsSchema, StartArcadeRoundSchema, isArcadeGame, isHeadToHeadKey, isMinigameKey, type ArcadeAction } from '@party/contracts';
+import { ARCADE_MAX_TEAMS, ARCADE_TERRITORY, ArcadeActSchema, arcadeSettings, ArcadeAgainSchema, ArcadePickSchema, GraphSettingsSchema, StartArcadeRoundSchema, isArcadeGame, isHeadToHeadKey, isMinigameKey, type ArcadeAction } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient, ArcadeMember } from '../generated/prisma/client.js';
 import { contentHash, type GameDefinition } from '../game/definition.js';
@@ -9,9 +9,10 @@ import type { createGameService } from '../game/service.js';
 import { readSessionView } from '../game/views.js';
 import { lockRoom, makeRoomCode, recordRoomChange, type Principal } from '../rooms/gateway.js';
 import { joinToken, newToken, roomAssert, tokenHash } from '../rooms/security.js';
-import { arcadeDefinition, arcadeRoundFits } from './definition.js';
+import { arcadeDefinition, arcadeRoundFits, territoryDefinition } from './definition.js';
 import { ensureLeader, lockLobby, present, QUIET_MS, type Lobbies } from './lobbies.js';
-import { recordResults, roundResults } from './results.js';
+import { recordResults, roundResults, territoryResults } from './results.js';
+import { readTerritory } from '../game/territory/territory.js';
 import { moreGeoPlaces, readGeoPlace } from '../minigames/where-in-the-world/places.js';
 import { chooseGraph, libraryIdOf } from '../minigames/draw-the-graph/library.js';
 
@@ -28,7 +29,27 @@ const HOST_STEPS: Record<Exclude<ArcadeAction, 'begin' | 'resume' | 'end' | 'ano
 };
 /** A map round's answer stays this long on every phone, then the next place starts (page 49: “8 seconds”). */
 export const ARCADE_PLACE_ANSWER_MS = 8000;
+/** Territory as one game: a turn question's answer shows this long before the pick, a pick's or battle question's outcome before what comes next. */
+export const ARCADE_TERRITORY_ANSWER_MS = 6000;
+export const ARCADE_TERRITORY_RESULT_MS = 6000;
+/** Alone in Territory, every player is a team named after them (names unique, as teams need). */
+export function aloneNames(names: string[]): string[] {
+  const used = new Set<string>();
+  return names.map(name => { const base = name.trim().slice(0, 26) || 'Player'; let candidate = base;
+    for (let number = 2; used.has(candidate.toLowerCase()); number++) candidate = `${base} ${number}`;
+    used.add(candidate.toLowerCase()); return candidate; });
+}
 const seatKey = (memberId: string) => `arcade:${memberId}`;
+/**
+ * Territory as one game moves on by itself (page 49, “nothing waits for a person”): a turn question's answer goes to
+ * the pick after ARCADE_TERRITORY_ANSWER_MS; an outcome (a country taken, a battle question or the tie question decided)
+ * to what comes next after ARCADE_TERRITORY_RESULT_MS. A running pick or question ends on its own timer; the end stays.
+ */
+export function territoryDue(presentation: unknown, revealedAt: Date, now: Date): boolean {
+  const run = readTerritory(presentation);
+  if (!run) return revealedAt.getTime() <= now.getTime() - ARCADE_TERRITORY_ANSWER_MS;
+  return run.phase === 'result' && Boolean(run.at) && new Date(run.at!).getTime() <= now.getTime() - ARCADE_TERRITORY_RESULT_MS;
+}
 
 /** Ends a room at once, closing a round still open, and tells its screens. */
 async function finishRoom(tx: Transaction, sessionId: string, now: Date) {
@@ -75,7 +96,9 @@ export function createRounds(client: PrismaClient, config: Config, service: Retu
         let stage = (await readSessionView(client, host, round.sessionId)).stage;
         if (isMinigameKey(round.game) && stage?.status === 'ACTIVE' && !stage.teams?.forming && !stage.explain) { await hostStep(round.sessionId, round.session.hostId, 'stage.close', { stageRunId: stage.id }); stage = (await readSessionView(client, host, round.sessionId)).stage; }
         if (isMinigameKey(round.game) && stage?.status === 'CLOSED' && !stage.revealed) await hostStep(round.sessionId, round.session.hostId, 'stage.reveal', { stageRunId: stage.id });
-        rows = roundResults(await readSessionView(client, host, round.sessionId), round.game, round.seats.map(seat => ({ memberId: seat.memberId, playerId: seat.playerId, personId: seat.member.personId })));
+        const seats = round.seats.map(seat => ({ memberId: seat.memberId, playerId: seat.playerId, personId: seat.member.personId }));
+        rows = round.game === ARCADE_TERRITORY ? await territoryResults(client, round.sessionId, await readSessionView(client, host, round.sessionId), seats)
+          : roundResults(await readSessionView(client, host, round.sessionId), round.game, seats);
       } catch (error) { if (!(error instanceof GameError)) throw error; /* Ends without the results that could not be shown. */ }
     }
     await client.$transaction(async tx => {
@@ -86,6 +109,20 @@ export function createRounds(client: PrismaClient, config: Config, service: Retu
     });
   }
 
+  /** Territory alone: each player into the team named after them, and the teams confirmed (nobody has to make them). */
+  async function seatAlone(roundId: string, hostId: string, names: string[]) {
+    const seats = await client.sessionPlayer.findMany({ where: { sessionId: roundId }, orderBy: { joinedAt: 'asc' }, select: { id: true, displayName: true } });
+    const view = await readSessionView(client, { role: 'host', creatorId: hostId }, roundId);
+    const stage = view.stage; if (!stage?.teams?.forming) return;
+    const taken = new Set<number>();
+    for (const seat of seats) {
+      const wanted = aloneNames(seats.map(entry => entry.displayName))[seats.indexOf(seat)]!;
+      let index = names.indexOf(wanted); if (index < 0 || taken.has(index)) index = names.findIndex((_, position) => !taken.has(position));
+      if (index < 0) break; taken.add(index);
+      await hostStep(roundId, hostId, 'teams.assign', { stageRunId: stage.id, playerId: seat.id, teamIndex: index });
+    }
+    await hostStep(roundId, hostId, 'teams.confirm', { stageRunId: stage.id });
+  }
   async function leaderRound(principal: Principal, now: Date) {
     roomAssert(principal.actor.role === 'player', 'FORBIDDEN');
     const round = await client.arcadeRound.findUnique({ where: { sessionId: principal.sessionId }, include: { session: { select: { hostId: true } } } });
@@ -115,18 +152,24 @@ export function createRounds(client: PrismaClient, config: Config, service: Retu
         roomAssert(await ensureLeader(tx, lobbyId, now) === member.id, 'FORBIDDEN');
         roomAssert(await tx.arcadeRound.count({ where: { lobbyId, endedAt: null } }) === 0, 'ROUND_ON');
         const players = (await tx.arcadeMember.findMany({ where: { lobbyId, leftAt: null }, orderBy: { joinedAt: 'asc' } })).filter(entry => present(entry, now) || entry.id === member.id);
-        roomAssert(players.length >= (teams?.count ?? (isHeadToHeadKey(game) ? 2 : 1)), 'NOT_ENOUGH_PLAYERS');
+        roomAssert(players.length >= (teams?.count ?? (isHeadToHeadKey(game) || game === ARCADE_TERRITORY ? 2 : 1)), 'NOT_ENOUGH_PLAYERS');
+        // Territory alone: everyone their own colour, 2 to 6 players (page 49); more play in teams.
+        roomAssert(game !== ARCADE_TERRITORY || teams || players.length <= ARCADE_MAX_TEAMS, 'TOO_MANY_PLAYERS');
         return players;
       };
-      await client.$transaction(async tx => { await lockLobby(tx, lobbyId); await check(tx); });
+      const ready = await client.$transaction(async tx => { await lockLobby(tx, lobbyId); return check(tx); });
       const host = await creator();
+      const alone = game === ARCADE_TERRITORY && !teams ? aloneNames(ready.map(player => player.displayName)) : null;
       // Draw the Graph plays a chart of the graph library: the one picked, or a random one (another than `avoidGraph`).
       const chart = game === 'draw-the-graph' ? await chooseGraph(client, parsed.data.graph, again?.avoidGraph) : undefined;
-      const gameVersionId = await versionFor(host.id, arcadeDefinition(game, teams, chart && { ...(chart.graph ? { graph: chart.graph } : {}), question: chart.entry.question }, !again, chosen));
+      const gameVersionId = await versionFor(host.id, game === ARCADE_TERRITORY ? territoryDefinition(chosen.values, teams, alone)
+        : arcadeDefinition(game, teams, chart && { ...(chart.graph ? { graph: chart.graph } : {}), question: chart.entry.question }, !again, chosen));
       await service.execute({ role: 'host', creatorId: host.id }, { formatVersion: 1, type: 'session.create', sessionId: roundId, commandId: roundId, expectedRevision: 0, mode: 'REHEARSAL', gameVersionId });
       await client.$transaction(async tx => {
         await lockLobby(tx, lobbyId); await lockRoom(tx, roundId);
         const players = await check(tx);
+        // Alone, the teams were named after the players when the round was asked for: the same players must still be here.
+        roomAssert(!alone || players.length === alone.length, 'INVALID_STATE');
         const number = ((await tx.arcadeRound.aggregate({ where: { lobbyId }, _max: { number: true } }))._max.number ?? 0) + 1;
         await tx.gameSession.update({ where: { id: roundId }, data: { roomCode: makeRoomCode() } });
         await tx.arcadeRound.create({ data: { id: roundId, lobbyId, sessionId: roundId, number, game, teams: teams?.count ?? null, startedAt: now } });
@@ -141,6 +184,7 @@ export function createRounds(client: PrismaClient, config: Config, service: Retu
       });
       // Teams are made, or the minigame explains itself; the leader continues from the room. If this step fails, the leader can begin from there.
       await hostStep(roundId, host.id, 'session.start').catch(error => { if (!(error instanceof GameError)) throw error; });
+      if (alone) await seatAlone(roundId, host.id, alone).catch(error => { if (!(error instanceof GameError)) throw error; });
       return { roundId };
     },
     /**
@@ -212,18 +256,19 @@ export function createRounds(client: PrismaClient, config: Config, service: Retu
      * to the next one ARCADE_PLACE_ANSWER_MS after its answer showed. The last place stays on its results for the leader.
      */
     async moveOn(now = new Date()) {
-      const due = await client.$queryRaw<{ sessionId: string; stageRunId: string; hostId: string }[]>`
-        SELECT round."sessionId", stage.id AS "stageRunId", room."hostId"
+      const soonest = Math.min(ARCADE_PLACE_ANSWER_MS, ARCADE_TERRITORY_ANSWER_MS, ARCADE_TERRITORY_RESULT_MS);
+      const due = await client.$queryRaw<{ sessionId: string; stageRunId: string; hostId: string; game: string }[]>`
+        SELECT round."sessionId", stage.id AS "stageRunId", room."hostId", round.game
         FROM arcade_rounds round JOIN game_sessions room ON room.id = round."sessionId"
         CROSS JOIN LATERAL (SELECT id, "revealedAt", presentation FROM stage_runs WHERE "sessionId" = room.id ORDER BY number DESC LIMIT 1) stage
-        WHERE round."endedAt" IS NULL AND round.game = 'where-in-the-world' AND room.status = 'RUNNING'
-          AND stage."revealedAt" IS NOT NULL AND stage."revealedAt" <= ${new Date(now.getTime() - ARCADE_PLACE_ANSWER_MS)}
-          AND stage.presentation -> 'geoPlace' IS NOT NULL
+        WHERE round."endedAt" IS NULL AND round.game IN ('where-in-the-world', 'territory') AND room.status = 'RUNNING'
+          AND stage."revealedAt" IS NOT NULL AND stage."revealedAt" <= ${new Date(now.getTime() - soonest)}
+          AND (stage.presentation -> 'geoPlace' IS NOT NULL OR round.game = 'territory')
         LIMIT 30`;
       let moved = 0;
       for (const entry of due) {
-        const run = await client.stageRun.findUnique({ where: { id: entry.stageRunId }, select: { presentation: true } });
-        if (!run || !moreGeoPlaces(run.presentation)) continue;
+        const run = await client.stageRun.findUnique({ where: { id: entry.stageRunId }, select: { presentation: true, revealedAt: true } });
+        if (!run?.revealedAt || !(entry.game === ARCADE_TERRITORY ? territoryDue(run.presentation, run.revealedAt, now) : moreGeoPlaces(run.presentation) && run.revealedAt.getTime() <= now.getTime() - ARCADE_PLACE_ANSWER_MS)) continue;
         try { await hostStep(entry.sessionId, entry.hostId, 'stage.advance', { stageRunId: entry.stageRunId }); moved++; }
         catch (error) { if (!(error instanceof GameError)) throw error; /* The leader moved on first, or the round ended. */ }
       }

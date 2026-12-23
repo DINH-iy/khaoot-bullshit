@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { GEO_FOG_KM, type GeoMap, type GeoMapKind, type MinigameSettings } from '@party/contracts';
+import { GEO_FOG_KM, TAP_PLAYS, type GeoMap, type GeoMapKind, type MinigameSettings } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { Icon } from '../../presentation/icons.js';
 import { Segmented } from '../../editor/controls/segmented.js';
@@ -9,8 +9,10 @@ import { geoMapView } from './map-view.js';
 import './editor-map.css';
 
 type Settings = MinigameSettings<'where-in-the-world'>;
-const KINDS: { kind: GeoMapKind; text: 'mapFull' | 'mapCoast' | 'mapFog' | 'mapBlind' }[] = [
+const KINDS: { kind: GeoMapKind; text: 'mapFull' | 'mapCoast' | 'mapFog' | 'mapBlind' | 'mapNoBorders' }[] = [
   { kind: 'full', text: 'mapFull' }, { kind: 'coast', text: 'mapCoast' }, { kind: 'fog', text: 'mapFog' }, { kind: 'blind', text: 'mapBlind' }];
+// The games played by tapping a country or area: the full map or no borders (an extra challenge), nothing else.
+const TAP_KINDS: typeof KINDS = [{ kind: 'full', text: 'mapFull' }, { kind: 'coast', text: 'mapNoBorders' }];
 const STANDARD: Required<Pick<GeoMap, 'names' | 'canSwitch'>> = { names: true, canSwitch: true };
 
 /** The scene's `map` with one change; standards are left out, so a scene that keeps them saves nothing new. */
@@ -51,18 +53,22 @@ export function FogSwitch({ settings, onSettings }: { settings: Settings; onSett
  * whether players may switch it, the names on it, and what the shared screen shows while guessing.
  */
 export function GeoMapFields({ settings, onSettings }: { settings: Settings; onSettings: (next: Settings, field: string) => void }) {
-  const g = useTexts('where-in-the-world'); const look = geoMapView(settings.map);
+  const g = useTexts('where-in-the-world');
+  const tap = settings.play !== undefined && TAP_PLAYS.includes(settings.play);
+  // A tap game shows only Full or No borders (fog and blind from another game count as the full map there).
+  const look = { ...geoMapView(settings.map), ...(tap && settings.map?.see !== 'coast' ? { see: 'full' as const } : {}) };
   const set = (change: Partial<GeoMap>, field: string) => onSettings(withMap(settings, change), field);
   return <div className="geo-map-fields">
     <span className="geo-map-legend" id="geo-map-what">{g('mapWhat')}</span>
     <div className="geo-map-kinds" role="group" aria-labelledby="geo-map-what">
-      {KINDS.map(({ kind, text }) => <button key={kind} type="button" className="geo-map-kind ui-press" aria-pressed={look.see === kind} onClick={() => set({ see: kind }, 'map-see')}>
+      {(tap ? TAP_KINDS : KINDS).map(({ kind, text }) => <button key={kind} type="button" className="geo-map-kind ui-press" aria-pressed={look.see === kind} onClick={() => set({ see: kind }, 'map-see')}>
         <span className={`geo-map-thumb is-${kind}`} aria-hidden="true">
           <PlacesWorld className="geo-map-thumb-world" borders={kind === 'full' || kind === 'fog'} width={760} box={[186, 96]} center={{ lat: 46, lon: 8 }}>{place => <i className="geo-map-thumb-pin" style={place({ lat: 39.5, lon: -8.2 })}>M</i>}</PlacesWorld>
         </span>
         <span className="geo-map-kind-name">{g(text)}</span>
       </button>)}
     </div>
+    {tap && <p className="geo-map-note"><Icon name="map" size={15} />{g('mapNoBordersHint')}</p>}
     {look.see === 'fog' && <>
       <FogRadius settings={settings} onSettings={onSettings} />
       <SwitchRow label={g('mapFogLifts')} hint={g('mapFogLiftsHint')} on={look.fogLifts} onChange={on => set({ fogLifts: on }, 'fog-lifts')} />

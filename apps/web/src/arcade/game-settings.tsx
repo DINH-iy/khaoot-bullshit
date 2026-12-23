@@ -2,9 +2,11 @@ import { BrickMapFields } from '../minigames/brick-rally/map-fields.js';
 import { BrickLivesField } from '../minigames/brick-rally/rule-fields.js';
 import type { ReactNode } from 'react';
 import {
-  ARCADE_GEO_PACKS, ARCADE_GEO_PLACES, ARCADE_SECONDS_MAX, ARCADE_SECONDS_MIN, BRICK_MAX_SECONDS, GEO_FOG_KM, PACK_AREAS, arcadeGeoPlay, type GeoMap, type PackDraw, DOT_COUNT_MAX, DOT_VIEW_MAX_SECONDS, DOT_VIEW_MIN_SECONDS, POOL_FELTS, POOL_SHOT_SECONDS, ROULETTE_BET_FLOOR, arcadeSettings,
+  ARCADE_GEO_PACKS, ARCADE_GEO_PLACES, ARCADE_SECONDS_MAX, ARCADE_SECONDS_MIN, BRICK_MAX_SECONDS, GEO_FOG_KM, PACK_AREAS, TAP_PLAYS, arcadeGeoPlay, type GeoMap, type GeoPlay, type PackDraw, DOT_COUNT_MAX, DOT_VIEW_MAX_SECONDS, DOT_VIEW_MIN_SECONDS, POOL_FELTS, POOL_SHOT_SECONDS, ROULETTE_BET_FLOOR, arcadeSettings,
   isHeadToHeadKey, type ArcadeGame, type ArcadeGameSettings, type BrickSettings,
+  ARCADE_TERRITORY_DEFAULTS, ARCADE_TERRITORY_TURNS, COUNTRY_DUEL_SECONDS, HEAD_TO_HEAD_DEFAULTS, TERRITORY_MAPS, TERRITORY_SECONDS, type TerritoryMapKey,
 } from '@party/contracts';
+import { MAP_KEYS } from '../territory/territory-words.js';
 import { Icon } from '../presentation/icons.js';
 import { translate, useTexts } from '../i18n/texts.js';
 import { POOL_FELT_COLORS } from '../head-to-head/eight-ball/table.js';
@@ -23,12 +25,19 @@ export const settingsChanged = (chosen: ArcadeGameSettings | undefined) => Boole
 
 /** The chosen settings that differ from the standard ones, in a few words for the card ("30 s · Race 15 s", board Arc_leadTeams). */
 export function arcadeSettingsSummary(game: ArcadeGame, chosen: ArcadeGameSettings | undefined): string {
+  // Territory (board 16: “Europe”): always its map, then whatever else differs.
+  if (game === 'territory') {
+    const now = arcadeSettings(game, chosen) ?? arcadeSettings(game)!; const own = Object.keys(chosen?.values ?? {});
+    return [translate('territory', MAP_KEYS[now.values['map'] as TerritoryMapKey]), own.includes('turns') ? translate('arcade-settings', 'turnsN', { count: Number(now.values['turns']) }) : '',
+      own.some(key => key !== 'map' && key !== 'turns') ? translate('arcade-settings', 'ownSettings') : ''].filter(Boolean).join(' · ');
+  }
   if (!chosen || !settingsChanged(chosen)) return '';
   const now = arcadeSettings(game, chosen); if (!now) return '';
   // A map round (page 49, board 04: “Fog, 700 km”): what differs from the standard, in the board's few words.
   if (game === 'where-in-the-world') {
     const map = now.values['map'] as GeoMap | undefined; const draw = now.values['draw'] as PackDraw;
-    const see = map?.see && map.see !== 'full' ? translate('arcade-settings', map.see === 'coast' ? 'mapCoast' : map.see === 'fog' ? 'mapFog' : 'mapBlind') : '';
+    const tap = TAP_PLAYS.includes(arcadeGeoPlay(chosen.values) as GeoPlay);
+    const see = map?.see && map.see !== 'full' ? tap ? translate('where-in-the-world', 'mapNoBorders') : translate('arcade-settings', map.see === 'coast' ? 'mapCoast' : map.see === 'fog' ? 'mapFog' : 'mapBlind') : '';
     return [see && map?.see === 'fog' ? `${see}, ${(map.fogKm ?? GEO_FOG_KM.standard).toLocaleString('en')} km` : see,
       typeof draw.area === 'string' ? translate('where-in-the-world', `plArea_${draw.area}` as never) : '', chosen.values?.['draw'] && (chosen.values['draw'] as Values)['count'] !== undefined ? translate('arcade-settings', 'mapSummary', { count: draw.count }) : '',
       chosen.seconds !== undefined ? translate('arcade-settings', 'seconds', { count: now.seconds ?? 0 }) : ''].filter(Boolean).join(' · ') || translate('arcade-settings', 'ownSettings');
@@ -181,6 +190,9 @@ export function ArcadeGameSettingsFields({ game, chosen, disabled, onChange }: {
         options={[{ value: 'easy', text: t('mapEasy') }, { value: 'medium', text: t('mapMedium') }, { value: 'hard', text: t('mapHard') }]} onChange={level => setDraw({ level: level === 'medium' ? undefined : level })} />);
       add(<Choice key="clue" label={t('mapClue')} value="name" disabled options={[{ value: 'name', text: t('mapClueName') }]} onChange={() => {}} />);
       add(<p key="clue-note" className="arcade-meta">{t('mapClueNote')}</p>);
+      // The tap games: borders on, or none for an extra challenge.
+      if (TAP_PLAYS.includes(play as GeoPlay)) add(<Choice key="map" label={t('mapTheMap')} value={map.see === 'coast' ? 'coast' : 'full'} disabled={disabled}
+        options={[{ value: 'full', text: t('mapFull') }, { value: 'coast', text: geo('mapNoBorders') }]} onChange={value => setMap({ see: value === 'full' ? undefined : value, fogKm: undefined })} />);
       if (play === 'pin' || play === 'count' || play === 'compass') {
         const see = map.see ?? 'full';
         add(<Choice key="map" label={t('mapTheMap')} value={see} disabled={disabled}
@@ -193,6 +205,33 @@ export function ArcadeGameSettingsFields({ game, chosen, disabled, onChange }: {
       if (now.seconds !== null) add(<Stepper key="seconds" label={t('mapTimeEach')} value={now.seconds} min={ARCADE_SECONDS_MIN} max={120} step={5} unit="s" disabled={disabled}
         onChange={value => onChange({ ...chosen, seconds: value })} />);
       add(<p key="nobody" className="arcade-meta">{t('mapNobodyKnows')}</p>);
+      break;
+    }
+    case 'territory': {
+      // Territory as one game (board 17): the map, the turns, battles, the time to pick and which short map question each turn plays.
+      const words = (key: string) => translate('territory', key as never);
+      add(<Choice key="map" label={t('mapTheMap')} value={values['map'] as TerritoryMapKey} disabled={disabled} options={TERRITORY_MAPS.map(map => ({ value: map, text: words(MAP_KEYS[map]) }))}
+        onChange={map => setValues({ map: map === ARCADE_TERRITORY_DEFAULTS.map ? undefined : map })} />);
+      add(<Stepper key="turns" label={t('turns')} value={Number(values['turns'])} min={ARCADE_TERRITORY_TURNS.min} max={ARCADE_TERRITORY_TURNS.max} disabled={disabled}
+        onChange={turns => setValues({ turns: turns === ARCADE_TERRITORY_DEFAULTS.turns ? undefined : turns })} />);
+      add(<Choice key="battles" label={t('battles')} value={values['battles'] ? 'on' : 'off'} disabled={disabled} options={onOff(t('battlesOn'), t('battlesOff'))}
+        onChange={value => setValues({ battles: value === 'on' ? undefined : false })} />);
+      add(<Stepper key="pick" label={t('timeToPick')} value={Number(values['seconds'])} min={TERRITORY_SECONDS.min} max={TERRITORY_SECONDS.max} step={5} unit="s" disabled={disabled}
+        onChange={seconds => setValues({ seconds: seconds === ARCADE_TERRITORY_DEFAULTS.seconds ? undefined : seconds })} />);
+      add(<Choice key="questions" label={t('questions')} value={values['questions'] as string} disabled={disabled}
+        options={[{ value: 'all', text: t('questionsAll') }, { value: 'flag', text: t('questionsFlags') }, { value: 'pin', text: t('questionsPlaces') }, { value: 'shape', text: t('questionsShapes') }]}
+        onChange={questions => setValues({ questions: questions === 'all' ? undefined : questions })} />);
+      break;
+    }
+    case 'country-duel': {
+      // The country duel (page 49, board 23): the map its country is drawn from, the points to win, the time per question.
+      const standard = HEAD_TO_HEAD_DEFAULTS['country-duel'];
+      add(<Choice key="map" label={t('mapTheMap')} value={values['map'] as TerritoryMapKey} disabled={disabled} options={TERRITORY_MAPS.map(map => ({ value: map, text: translate('territory', MAP_KEYS[map]) }))}
+        onChange={map => setValues({ map: map === standard.map ? undefined : map })} />);
+      add(<Choice key="first" label={t('firstTo')} value={Number(values['firstTo'])} disabled={disabled} options={[1, 2, 3, 4, 5].map(value => ({ value, text: String(value), name: t('firstToN', { count: value }) }))}
+        onChange={firstTo => setValues({ firstTo: firstTo === standard.firstTo ? undefined : firstTo })} />);
+      add(<Stepper key="seconds" label={t('perQuestion')} value={Number(values['seconds'])} min={COUNTRY_DUEL_SECONDS.min} max={COUNTRY_DUEL_SECONDS.max} step={5} unit="s" disabled={disabled}
+        onChange={seconds => setValues({ seconds: seconds === standard.seconds ? undefined : seconds })} />);
       break;
     }
     default: break;

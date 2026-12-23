@@ -13,7 +13,7 @@ import { graphLibrary } from '../minigames/draw-the-graph/library.js';
 import { recordProblem } from '../diagnostics/problems.js';
 
 const status: Partial<Record<string, number>> = { UNAUTHORIZED: 401, FORBIDDEN: 403, ORIGIN_REJECTED: 403, RATE_LIMITED: 429, ROOM_NOT_AVAILABLE: 404, AUTH_UNAVAILABLE: 503,
-  LOBBY_PASSWORD_REQUIRED: 403, LOBBY_LOCKED: 409, LOBBY_FULL: 409, ARCADE_FULL: 409, ROUND_ON: 409, NOT_ENOUGH_PLAYERS: 409, INVALID_STATE: 409, REVISION_CONFLICT: 409 };
+  LOBBY_PASSWORD_REQUIRED: 403, LOBBY_LOCKED: 409, LOBBY_FULL: 409, ARCADE_FULL: 409, ROUND_ON: 409, NOT_ENOUGH_PLAYERS: 409, TOO_MANY_PLAYERS: 409, INVALID_STATE: 409, REVISION_CONFLICT: 409 };
 
 /**
  * The arcade's HTTP side. Anyone may open or join a lobby (a guest by typing a name, a person as themselves),

@@ -1,4 +1,4 @@
-import { PlayerLookSchema, SubmissionValueSchema, TeamCelebrationSchema, TEXT_DEFAULTS, type Gallery, type GalleryItem } from '@party/contracts';
+import { defaultLook, PlayerLookSchema, SubmissionValueSchema, TeamCelebrationSchema, TEXT_DEFAULTS, type Gallery, type GalleryItem } from '@party/contracts';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { parseDefinition } from '../game/definition.js';
 import { locateRunStage } from '../game/graph.js';
@@ -43,6 +43,8 @@ export async function readGallery(client: PrismaClient, sessionId: string, reten
     const playerName = new Map(players.map(player => [player.id, player.displayName]));
     const teamName = new Map(teams.map(team => [team.id, team.name]));
     const fileOf = new Map(assets.map(asset => [asset.id, asset]));
+    // A player's own item carries their id, so the page shows their face; a team's item has none.
+    const maker = (entry: { playerId: string | null; teamId: string | null }) => !entry.teamId && entry.playerId && playerName.has(entry.playerId) ? { playerId: entry.playerId } : {};
     const file = (assetId: string) => { const asset = fileOf.get(assetId); return asset && asset.kind in FILE_KINDS ? asset : undefined; };
 
     // Relay drawings: each team's turns, in order, are one picture; a player's team comes from the round's lineup.
@@ -57,10 +59,10 @@ export async function readGallery(client: PrismaClient, sessionId: string, reten
           if (value.data.kind !== 'drawing' || !file(value.data.assetId)) continue;
           const teamId = members.find(member => member.lineupId === run.lineupId && member.playerId === submission.playerId)?.teamId ?? submission.playerId ?? submission.id;
           relay.set(teamId, [...relay.get(teamId) ?? [], { turn: Number(submission.slotKey.slice(5)) || 0, assetId: value.data.assetId }]);
-        } else if (value.data.kind === 'text') items.push({ id: submission.id, kind: 'text', by, text: value.data.text });
+        } else if (value.data.kind === 'text') items.push({ id: submission.id, kind: 'text', by, text: value.data.text, ...maker(submission) });
         else if (value.data.kind === 'media' || value.data.kind === 'drawing') {
           const asset = file(value.data.assetId);
-          if (asset) items.push({ id: submission.id, kind: FILE_KINDS[asset.kind], by, assetIds: [asset.id], contentType: asset.contentType });
+          if (asset) items.push({ id: submission.id, kind: FILE_KINDS[asset.kind], by, assetIds: [asset.id], contentType: asset.contentType, ...maker(submission), ...(value.data.caption ? { caption: value.data.caption } : {}) });
         }
       }
       for (const [teamId, parts] of relay) items.push({ id: teamId, kind: 'drawing', by: teamName.get(teamId) ?? playerName.get(teamId) ?? '',
@@ -72,14 +74,14 @@ export async function readGallery(client: PrismaClient, sessionId: string, reten
     // A player's picture only while it is theirs; a team's sound only while the team uses it (replaced ones are gone soon anyway).
     const pictures = players.flatMap(player => {
       const look = PlayerLookSchema.safeParse(player.look); const asset = look.success && look.data.picture ? file(look.data.picture.assetId) : undefined;
-      return asset && asset.purpose === 'AVATAR' ? [{ id: asset.id, kind: FILE_KINDS[asset.kind], by: player.displayName, assetIds: [asset.id], contentType: asset.contentType }] : [];
+      return asset && asset.purpose === 'AVATAR' ? [{ id: asset.id, kind: FILE_KINDS[asset.kind], by: player.displayName, assetIds: [asset.id], contentType: asset.contentType, playerId: player.id }] : [];
     });
     const sounds = teams.flatMap(team => {
       const upload = TeamCelebrationSchema.safeParse(team.celebration).data?.upload; const asset = upload ? file(upload) : undefined;
       return asset && asset.purpose === 'SOUND' ? [{ id: asset.id, kind: 'audio' as const, by: team.name, assetIds: [asset.id], contentType: asset.contentType }] : [];
     });
     const chat = assets.filter(asset => asset.purpose === 'CHAT')
-      .map(asset => ({ id: asset.id, kind: 'image' as const, by: playerName.get(asset.playerId) ?? '', assetIds: [asset.id], contentType: asset.contentType }));
+      .map(asset => ({ id: asset.id, kind: 'image' as const, by: playerName.get(asset.playerId) ?? '', assetIds: [asset.id], contentType: asset.contentType, ...maker({ playerId: asset.playerId, teamId: null }) }));
 
     // The final scores as the end screen shows them: ties share a place and never skip one.
     const points = new Map(totals.map(row => [row.recipientPlayerId!, row._sum.amountMilli ?? 0n]));
@@ -96,7 +98,9 @@ export async function readGallery(client: PrismaClient, sessionId: string, reten
     const kept = assets.length ? keptUntil(session, retentionDays) : null;
     return {
       sessionId: session.id, title: definition.title.slice(0, 160), startedAt: (runs[0]?.openedAt ?? session.createdAt).toISOString(), endedAt: session.endedAt?.toISOString() ?? null,
-      keptUntil: kept?.toISOString() ?? null, rounds, pictures, sounds, chat,
+      keptUntil: kept?.toISOString() ?? null, rounds, pictures, sounds, chat, playerCount: players.length,
+      // A player who never picked a look has the character every screen draws for them.
+      faces: players.map(player => { const look = PlayerLookSchema.safeParse(player.look); return { playerId: player.id, look: look.success ? look.data : defaultLook(player.id) }; }),
       results: { players: ranked, teams: (await teamStandings(tx, session.id, points)).map(team => ({ name: team.name, amountMilli: team.amountMilli })), awards },
     };
   }, { timeout: 15_000 });

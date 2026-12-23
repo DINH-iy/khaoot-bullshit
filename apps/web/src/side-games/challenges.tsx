@@ -1,7 +1,7 @@
 import { useTexts } from '../i18n/texts.js';
 import { Dropdown } from '../ui/dropdown.js';
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { BRICK_PRESETS, CHALLENGE_GAMES, ChallengeSchema, HEAD_TO_HEAD_DEFAULTS, type BrickRaceSettings, type Challenge, type ChallengeGame, type DrawAnswer, type HeadToHeadMove, type HeadToHeadSettings } from '@party/contracts';
+import { TERRITORY_MAPS, BRICK_PRESETS, CHALLENGE_GAMES, ChallengeSchema, HEAD_TO_HEAD_DEFAULTS, type BrickRaceSettings, type Challenge, type ChallengeGame, type DrawAnswer, type HeadToHeadMove, type HeadToHeadSettings } from '@party/contracts';
 import { newId } from '../room/api.js';
 import { chips, sideApi, isMyTurn, st } from './side-api.js';
 import { rich } from '../i18n/rich.js';
@@ -13,6 +13,7 @@ import { GameSymbol } from '../presentation/game-symbol.js';
 import { Icon } from '../presentation/icons.js';
 import { InviteSettings } from './challenge-invite-settings.js';
 import { PoolChallengeSettings } from './challenge-pool-settings.js';
+import { MAP_KEYS } from '../territory/territory-words.js';
 
 // The boards (and chess) load only when a game is opened.
 const HeadToHead = lazy(() => import('../head-to-head/boards.js').then(module => ({ default: module.HeadToHead })));
@@ -138,11 +139,13 @@ function NewChallenge({ initialGame, initialOpponent, players, balance, busy, on
   const [selectedOpponent, setOpponent] = useState<string | undefined>(initialOpponent); const [game, setGame] = useState(initialGame);
   const opponent = players.find(player => player.id === selectedOpponent) ?? players[0];
   const [stake, setStake] = useState('0'); const [firstTo, setFirstTo] = useState(String(HEAD_TO_HEAD_DEFAULTS.rps.firstTo));
+  const [duel, setDuel] = useState<HeadToHeadSettings<'country-duel'>>(HEAD_TO_HEAD_DEFAULTS['country-duel']);
+  const cd = useTexts('country-duel'); const terr = useTexts('territory');
   // Without chips in the room a challenge is always for fun.
   const amount = withChips ? Math.max(0, Math.round(Number(stake) || 0)) : 0;
   if (!opponent) return <p className="hint">{st('nobodyElse')}</p>;
   const settings = ({
-    rps: { firstTo: Number(firstTo) }, 'creature-duel': { size: Number(size) }, 'brick-rally': { ...brick, preset }, 'eight-ball': pool,
+    rps: { firstTo: Number(firstTo) }, 'creature-duel': { size: Number(size) }, 'brick-rally': { ...brick, preset }, 'eight-ball': pool, 'country-duel': duel,
   } as Partial<Record<ChallengeGame, object>>)[game];
   return <form id="new-challenge" className="challenge-form" onSubmit={event => { event.preventDefault(); onSend({ challengeId: newId(), opponentId: opponent.id, game, stake: amount, settings }); }}>
     <OpponentPicker players={players} value={opponent} onChange={setOpponent} />
@@ -158,6 +161,11 @@ function NewChallenge({ initialGame, initialOpponent, players, balance, busy, on
       {game === 'creature-duel' && <label>{c('teamSize')}<Dropdown value={size} onChange={setSize}
         options={[{ value: '1', label: c('solo') }, { value: '3', label: c('team') }]} /></label>}
       {game === 'eight-ball' && <PoolChallengeSettings value={pool} onChange={setPool} />}
+      {game === 'country-duel' && <><label>{cd('map')}<Dropdown value={duel.map} onChange={map => setDuel({ ...duel, map: map as typeof duel.map })}
+        options={TERRITORY_MAPS.map(map => ({ value: map, label: terr(MAP_KEYS[map]) }))} /></label>
+        <fieldset className="challenge-segments"><legend>{st('firstTo')}</legend>
+          <span>{[1, 2, 3, 4, 5].map(count => <button key={count} type="button" aria-pressed={duel.firstTo === count} aria-label={st(count === 1 ? 'win' : 'wins', { count })}
+            onClick={() => setDuel({ ...duel, firstTo: count })}>{count}</button>)}</span></fieldset></>}
       {game === 'brick-rally' && <><ChallengeMapPicker value={preset} onChange={setPreset} /><BrickRaceRuleFields settings={brick} onChange={setBrick} /></>}
       {withChips && <div className="challenge-stake"><label htmlFor="challenge-stake">{st('stakeShort')}</label>
         <span><button type="button" aria-label={st('stakeLess')} disabled={amount <= 0} onClick={() => setStake(String(Math.max(0, amount - STAKE_STEP)))}><Icon name="minus" size={16} /></button>

@@ -1,13 +1,13 @@
 import { CountUp, useListMotion, useSlidingChoice } from '../ui/motion-hooks.js';
 import { useEffect, useRef, useState } from 'react';
-import { ARCADE_PASSWORD_MIN, ARCADE_PASSWORD_MAX, ARCADE_MAX_TEAMS, ArcadeLobbyViewSchema, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, ARCADE_GEO_PLAYS, SHARED_SCREEN_MINIGAMES, SOLO_MINIGAMES, arcadeGeoPlay, arcadeSettings, TEAM_MINIGAMES, isHeadToHeadKey, isMinigameKey, type ArcadeGame, type ArcadeGameSettings, type ArcadeLobbyView, type ArcadePick, type ArcadeTeams, type GraphLibraryEntry, ArcadeGraphsSchema } from '@party/contracts';
+import { ARCADE_TERRITORY, arcadeTerritoryMinutes, ARCADE_PASSWORD_MIN, ARCADE_PASSWORD_MAX, ARCADE_MAX_TEAMS, ArcadeLobbyViewSchema, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, ARCADE_GEO_PLAYS, SHARED_SCREEN_MINIGAMES, SOLO_MINIGAMES, arcadeGeoPlay, arcadeSettings, TEAM_MINIGAMES, isHeadToHeadKey, isMinigameKey, type ArcadeGame, type ArcadeGameSettings, type ArcadeLobbyView, type ArcadePick, type ArcadeTeams, type GraphLibraryEntry, ArcadeGraphsSchema } from '@party/contracts';
 import { newId, roomApi } from '../room/api.js';
 import { isUnavailablePageError, navigate, replaceWithHome } from '../navigation.js';
 import { CopyButton, useQr } from '../room/join-qr.js';
 import { Avatar } from '../players/avatar.js';
 import { gameName, gameDescription } from '../presentation/game-names.js';
 import { GameCover } from '../presentation/game-cover.js';
-import { MAP_GAME, mapIcon, mapName, mapStart } from './map-games.js';
+import { MAP_GAME, mapCover, mapName, mapStart } from './map-games.js';
 import { Icon } from '../presentation/icons.js';
 import { BottomSheet } from '../room-extras/bottom-sheet.js';
 import { useSiteLookFrame } from '../presentation/site-look.js';
@@ -278,13 +278,15 @@ function PickRound({ lobbyId, players, pick, chooser, onPick, onStart }: {
   };
   const setGameSettings = (next: ArcadeGameSettings) => { const { [game]: _old, ...others } = settings; choose({ settings: next.seconds === undefined && !Object.keys(next.values ?? {}).length ? others : { ...others, [game]: next } }); };
   const duel = isHeadToHeadKey(game);
-  const teamOnly = !duel && TEAM_MINIGAMES.includes(game);
+  // Territory as one game (board 16): alone, everyone their own colour, with 2 to 6 players; more play in teams.
+  const territory = game === ARCADE_TERRITORY;
+  const teamOnly = territory ? players > ARCADE_MAX_TEAMS : !duel && TEAM_MINIGAMES.includes(game);
   // Games always played alone (Undercover, Draw the Graph…) offer no teams.
-  const soloOnly = !duel && SOLO_MINIGAMES.includes(game);
+  const soloOnly = !duel && !territory && SOLO_MINIGAMES.includes(game);
   // Never more teams than players; a team-only minigame needs at least two.
   const most = Math.min(ARCADE_MAX_TEAMS, Math.max(2, players));
   const count = duel || soloOnly ? 0 : teamOnly && teamCount < 2 ? 2 : Math.min(teamCount, most);
-  const enough = players >= Math.max(duel ? 2 : 1, count);
+  const enough = players >= Math.max(duel || territory ? 2 : 1, count);
   const teamCounts = Array.from({ length: most - 1 }, (_, index) => index + 2);
   // Switching back to teams brings back the last number of teams the leader chose.
   const [lastCount, setLastCount] = useState(Math.max(2, own.teamCount));
@@ -292,10 +294,12 @@ function PickRound({ lobbyId, players, pick, chooser, onPick, onStart }: {
   // The map games (page 49) are one game played eight ways: the tile names the way, with its places and minutes.
   const mapPlay = game === MAP_GAME ? arcadeGeoPlay(chosen?.values) : null;
   const mapRound = mapPlay ? arcadeSettings(game, chosen) : null; const mapCount = Number((mapRound?.values['draw'] as { count?: number } | undefined)?.count ?? 0);
-  const tile = <><GameCover game={game} icon={mapPlay ? mapIcon(mapPlay) : undefined} />
+  const turns = territory ? Number(arcadeSettings(game, chosen)?.values['turns'] ?? 10) : 0;
+  const tile = <><GameCover game={game} look={mapPlay ? mapCover(mapPlay) : undefined} />
     <span className="al-game-text"><strong>{duel ? t('duel', { game: gameName(game) }) : mapPlay ? mapName(mapPlay) : gameName(game)}</strong>
-      <small>{mapPlay ? t('mapRound', { count: mapCount, minutes: Math.max(1, Math.round(mapCount * ((mapRound?.seconds ?? 30) + 12) / 60)) }) : gameDescription(game)}</small></span></>;
-  return <form id="arcade-pick" className="al-card al-next" aria-labelledby="pick-heading"
+      <small>{mapPlay ? t('mapRound', { count: mapCount, minutes: Math.max(1, Math.round(mapCount * ((mapRound?.seconds ?? 30) + 12) / 60)) })
+        : territory ? t('territoryRound', { count: turns, minutes: arcadeTerritoryMinutes(turns) }) : gameDescription(game)}</small></span></>;
+  return <><form id="arcade-pick" className="al-card al-next" aria-labelledby="pick-heading"
     onSubmit={event => { event.preventDefault(); if (enough) onStart?.(game, count ? { count, formation } : null, game === 'draw-the-graph' ? graph : undefined, chosen); }}>
     <div className="al-next-head"><h2 id="pick-heading" className="al-kicker">{t('nextRound')}</h2>
       {watching && <p className="al-choosing" role="status"><Icon name="star" /> {t('isChoosing', { name: chooser })}</p>}</div>
@@ -307,7 +311,7 @@ function PickRound({ lobbyId, players, pick, chooser, onPick, onStart }: {
       onClick={() => setSetting(true)}>
       {/* The spoken name starts with what is visible ("Game settings Standard"), then says which game. */}
       <Icon name="settings" /><span>{t('gameSettings')}</span><small>{summary || t('standard')}</small><span className="visually-hidden">, {gameName(game)}</span><Icon name="chevron-right" /></button>}
-    {setting && <BottomSheet title={t('settingsOf', { game: gameName(game) })} onClose={() => setSetting(false)}>
+    {setting && <BottomSheet title={t('settingsOf', { game: gameName(game) })} onClose={() => setSetting(false)} roomy>
       {watching && <p className="al-meta"><Icon name="star" /> {t('setsThese', { name: chooser })}</p>}
       <ArcadeGameSettingsFields game={game} chosen={chosen} disabled={watching} onChange={setGameSettings} />
       {!watching && <div className="al-foot"><button type="button" className="al-quiet" disabled={!settingsChanged(chosen)} onClick={() => setGameSettings({})}>{t('backToStandard')}</button>
@@ -325,22 +329,30 @@ function PickRound({ lobbyId, players, pick, chooser, onPick, onStart }: {
     </>}
     {game === 'draw-the-graph' && <GraphChoice lobbyId={lobbyId} value={graph} disabled={watching} onChange={value => choose({ graph: value })} />}
     {isMinigameKey(game) && SHARED_SCREEN_MINIGAMES.includes(game) && game !== MAP_GAME && <p className="al-note"><Icon name="tv" /> {t('noTv')}</p>}
-    {!enough && <p className="al-note">{duel ? t('duelNeedsTwo') : t('teamsNeed', { count })}</p>}
+    {!enough && <p className="al-note">{duel ? t('duelNeedsTwo') : territory && !count ? t('territoryNeedsTwo') : t('teamsNeed', { count })}</p>}
     {/* The leader's Play: pinned at the bottom of the screen (see .al-action). */}
     {onStart && <div className="al-action"><button type="submit" className="al-play" disabled={!enough}><Icon name="play" /> {t('playGame', { game: gameName(game) })}</button></div>}
     {choosing && <BottomSheet title={t('chooseGame')} onClose={() => setChoosing(false)} roomy>
       {/* Maps first (page 49, board 01): each way of playing the map game is a tile of its own; it starts from its standard settings. */}
-      <div role="group" aria-label={t('maps')} className="ah-solo"><p className="ah-solo-label">{t('mapsN', { count: ARCADE_GEO_PLAYS.length })}<span className="al-new">{t('new')}</span></p>
+      <div role="group" aria-label={t('maps')} className="ah-solo"><p className="ah-solo-label">{t('mapsN', { count: ARCADE_GEO_PLAYS.length + 1 })}<span className="al-new">{t('new')}</span></p>
         <div className="ah-solo-grid">{ARCADE_GEO_PLAYS.map(play => <button key={play} type="button" className="ah-solo-game al-pick" aria-pressed={mapPlay === play}
           onClick={() => { choose({ game: MAP_GAME, settings: { ...settings, [MAP_GAME]: { values: mapStart(play) } } }); setChoosing(false); }}>
-          <GameCover game={MAP_GAME} icon={mapIcon(play)} /><span className="ah-solo-name">{mapName(play)}</span></button>)}</div></div>
-      {([['minigames', 'minigamesN', MINIGAME_KEYS.filter(key => key !== MAP_GAME)], ['headToHead', 'headToHeadN', HEAD_TO_HEAD_KEYS]] as const).map(([group, heading, keys]) =>
+          <GameCover game={MAP_GAME} look={mapCover(play)} /><span className="ah-solo-name">{mapName(play)}</span></button>)}
+          {/* Territory as one game (board 01: “A whole game”). */}
+          <button type="button" className="ah-solo-game al-pick" aria-pressed={territory} onClick={() => { choose({ game: ARCADE_TERRITORY }); setChoosing(false); }}>
+            <GameCover game={ARCADE_TERRITORY} /><span className="ah-solo-name">{gameName(ARCADE_TERRITORY)}</span><small>{t('wholeGame')}</small></button></div></div>
+      {/* Then head-to-head, then the minigames (board 01). */}
+      {([['headToHead', 'headToHeadN', HEAD_TO_HEAD_KEYS], ['minigames', 'minigamesN', MINIGAME_KEYS.filter(key => key !== MAP_GAME)]] as const).map(([group, heading, keys]) =>
         <div key={group} role="group" aria-label={t(group)} className="ah-solo"><p className="ah-solo-label">{t(heading, { count: keys.length })}</p>
           <div className="ah-solo-grid">{keys.map(key => <button key={key} type="button" className="ah-solo-game al-pick" aria-pressed={key === game}
             onClick={() => { choose({ game: key }); setChoosing(false); }}>
             <GameCover game={key} /><span className="ah-solo-name">{gameName(key)}</span>{isMinigameKey(key) && TEAM_MINIGAMES.includes(key) ? <small>{t('teamsTag')}</small> : null}</button>)}</div></div>)}
     </BottomSheet>}
-  </form>;
+  </form>
+  {/* What one turn is (board 16): a card of its own under the round card. */}
+  {territory && <section className="al-card al-turn" aria-labelledby="turn-heading"><h3 id="turn-heading">{t('oneTurn')}</h3>
+    <ol>{(['turnPlay', 'turnPick', 'turnBattle'] as const).map((key, index) => <li key={key}><span aria-hidden="true">{index + 1}</span>{t(key)}</li>)}</ol></section>}
+  </>;
 }
 
 /** Invite (Arc_invite): the QR code on white, the link with Copy, and whether new players can get in (the leader locks it here too). */

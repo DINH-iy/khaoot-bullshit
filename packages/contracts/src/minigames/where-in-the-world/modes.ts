@@ -18,6 +18,10 @@ export type GeoPlay = typeof GEO_PLAYS[number];
 /** Games whose answer is a country of our map (the place is a country; the pack is Countries). */
 export const COUNTRY_PLAYS: readonly GeoPlay[] = ['flag', 'shape', 'neighbours'];
 export const isCountryPlay = (play: GeoPlay | undefined) => play !== undefined && COUNTRY_PLAYS.includes(play);
+/** Games played by tapping countries or areas: their only map choice is the borders on or off (`"map": { "see": "coast" }`). */
+export const TAP_PLAYS: readonly GeoPlay[] = ['flag', 'shape', 'neighbours', 'hot-cold', 'paint'];
+/** Whether a tap game hides the borders (and names) while playing, for an extra challenge; the reveal shows them. */
+export const geoNoBorders = (play: GeoPlay | undefined, map: { see?: string | undefined } | undefined) => play !== undefined && TAP_PLAYS.includes(play) && map?.see === 'coast';
 
 const Code = z.string().regex(/^[A-Z0-9]{3}$/);
 const Point = z.strictObject({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) });

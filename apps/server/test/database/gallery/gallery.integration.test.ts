@@ -44,6 +44,7 @@ async function playedRoom() {
   const stageRunId = (await service.execute(hostActor, { formatVersion: 1, commandId: randomUUID(), sessionId, expectedRevision: await revision(), type: 'session.start' })).stageRunId!;
   const handedIn = (await upload(sessionId, players[0]!.cookie, png)).json().data.assetId as string;
   await service.execute({ role: 'player', playerId: players[0]!.id }, { formatVersion: 1, commandId: randomUUID(), sessionId, type: 'submission.submit', stageRunId, value: { kind: 'media', assetId: handedIn } });
+  await service.execute({ role: 'player', playerId: players[0]!.id }, { formatVersion: 1, commandId: randomUUID(), sessionId, type: 'submission.caption', stageRunId, caption: 'My cat' });
   const notHandedIn = (await upload(sessionId, players[1]!.cookie, png)).json().data.assetId as string;
   return { sessionId, owner, host, players, handedIn, notHandedIn };
 }
@@ -68,8 +69,11 @@ describe('the gallery of a finished game', () => {
     await prisma.$transaction(tx => closeRoom(tx, r.sessionId));
     const gallery = (await get(`/api/rooms/${r.sessionId}/gallery`, ben.cookie)).json().data;
     expect(gallery.rounds).toHaveLength(1);
-    expect(gallery.rounds[0].items).toEqual([expect.objectContaining({ kind: 'image', by: 'Ada', assetIds: [r.handedIn] })]);
-    expect(gallery.chat).toEqual([expect.objectContaining({ kind: 'image', by: 'Ben', assetIds: [kept] })]);
+    // Page 41: each item with its maker's face and caption, and how many played.
+    expect(gallery.rounds[0].items).toEqual([expect.objectContaining({ kind: 'image', by: 'Ada', assetIds: [r.handedIn], playerId: ada.id, caption: 'My cat' })]);
+    expect(gallery.chat).toEqual([expect.objectContaining({ kind: 'image', by: 'Ben', assetIds: [kept], playerId: ben.id })]);
+    expect(gallery.playerCount).toBe(2);
+    expect(gallery.faces.map((face: { playerId: string }) => face.playerId).sort()).toEqual([ada.id, ben.id].sort());
     expect(gallery.results.players.map((row: { name: string }) => row.name).sort()).toEqual(['Ada', 'Ben']);
     expect(gallery.keptUntil).not.toBeNull();
     // Everyone in the room may now fetch the gallery's files; a file never handed in, a removed photo and strangers stay out.

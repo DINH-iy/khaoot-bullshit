@@ -5,6 +5,8 @@ import { rankValue } from '../minigames/shared/rules.js';
 import { lookOf, present } from './lobbies.js';
 import { payArcadeWins } from '../side-games/earnings.js';
 import { readGeoPlace } from '../minigames/where-in-the-world/places.js';
+import { landOf } from '@party/contracts';
+import { readRoom } from '../game/territory/territory.js';
 
 // What a round leaves behind: one row per member who played it, from the
 // round's revealed results (the host's view of the room). The lobby's running
@@ -45,6 +47,26 @@ export function roundResults(view: SessionView, game: ArcadeGame, seats: Seat[])
     // Brick Rally clear times are only comparable within the same map.
     const bestKey = game !== 'brick-rally' && !teams && ranked && value !== null ? rankValue(game, MINIGAMES[game].defaults, { value }) : null;
     return { memberId: seat.memberId, personId: seat.personId, place, pointsMilli: points < 0n ? 0n : points, value, bestKey };
+  });
+}
+
+/**
+ * Territory as one game (page 49, board 22): the place is the team's, by countries (level: the team that won the tie
+ * question first, else the place is shared); the points are everything the room gave the player (turn questions,
+ * right guesses, regions, countries at the end). Read from the room's own state, so a round ended early counts too.
+ */
+export async function territoryResults(client: PrismaClient, sessionId: string, view: SessionView, seats: Seat[]): Promise<ResultRow[]> {
+  const session = await client.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { state: true } });
+  const room = readRoom(session.state);
+  if (!room.lineupId) return [];
+  const members = await client.teamMember.findMany({ where: { lineupId: room.lineupId }, select: { playerId: true, teamId: true } });
+  const teamOf = new Map(members.map(row => [row.playerId, row.teamId]));
+  const teams = [...new Set(members.map(row => row.teamId))];
+  const ahead = (teamId: string, other: string) => landOf(room.owners, other) > landOf(room.owners, teamId) || (landOf(room.owners, other) === landOf(room.owners, teamId) && other === room.tiebreak && other !== teamId);
+  const total = (playerId: string) => BigInt(view.standings.find(row => row.playerId === playerId)?.amountMilli ?? '0');
+  return seats.map(seat => {
+    const team = teamOf.get(seat.playerId); const points = total(seat.playerId);
+    return { memberId: seat.memberId, personId: seat.personId, place: team ? 1 + teams.filter(other => ahead(team, other)).length : null, pointsMilli: points < 0n ? 0n : points, value: null, bestKey: null };
   });
 }
 

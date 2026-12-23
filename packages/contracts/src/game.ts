@@ -299,13 +299,17 @@ export const InputSchema = z.discriminatedUnion('kind', [
 export const ResultCardsSchema = z.union([z.literal('manual'), z.number().int().min(1).max(60)]);
 export const VotingModeSchema = z.enum(['single', 'multi', 'ranked']);
 export const MAX_BALLOT_SELECTIONS = 8;
+/** A player's own line with a picture, video or drawing they sent (page 41, owner 23 Dec 2026): shown once the results are. */
+export const PlayerCaptionSchema = z.string().trim().min(1).max(80);
+/** How long a sent video plays (measured on the phone, so only used for how long its result card stays on screen). */
+export const VideoLengthSchema = z.number().int().min(1).max(600_000);
 export const SubmissionValueSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('choice'), choiceKey: GameKeySchema }).strict(),
   z.object({ kind: z.literal('order'), keys: z.array(GameKeySchema).min(2).max(8) }).strict(),
   z.object({ kind: z.literal('number'), value: GuessNumberSchema }).strict(),
   z.object({ kind: z.literal('text'), text: z.string().trim().min(1).max(2000) }).strict(),
-  z.object({ kind: z.literal('drawing'), assetId: GameIdSchema }).strict(),
-  z.object({ kind: z.literal('media'), assetId: GameIdSchema }).strict(),
+  z.object({ kind: z.literal('drawing'), assetId: GameIdSchema, caption: PlayerCaptionSchema.optional() }).strict(),
+  z.object({ kind: z.literal('media'), assetId: GameIdSchema, caption: PlayerCaptionSchema.optional(), durationMs: VideoLengthSchema.optional() }).strict(),
   // A vote names one entry of the ballot shown for this stage.
   z.object({ kind: z.literal('vote'), submissionId: GameIdSchema }).strict(),
   // Who wrote this?: the player a guesser thinks wrote the card on show (or the person, for an answer given before the game by someone not in the room).
@@ -349,6 +353,10 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   // Shows the closed stage's answer, awards and updated scores to everyone.
   z.object({ ...hostEnvelope, type: z.literal('stage.reveal'), stageRunId: GameIdSchema }).strict(),
   z.object({ ...envelope, type: z.literal('stage.autoReveal'), stageRunId: GameIdSchema }).strict(),
+  // The host goes on from a vote's winner to its result cards (page 41).
+  z.object({ ...hostEnvelope, type: z.literal('stage.winnerShown'), stageRunId: GameIdSchema }).strict(),
+  // The shared screen could not play a video card for 8 s: the room skips it (sent by the server for the screen, page 41).
+  z.object({ ...envelope, type: z.literal('stage.cardFailed'), stageRunId: GameIdSchema, cardId: GameIdSchema }).strict(),
   // The host plays a Round scene's graphic entrance again on every screen (owner, 16 Dec 2026).
   z.object({ ...hostEnvelope, type: z.literal('stage.replayGraphic'), stageRunId: GameIdSchema }).strict(),
   z.object({ ...hostEnvelope, type: z.literal('stage.graphPlayback'), stageRunId: GameIdSchema, action: GraphPlaybackActionSchema }).strict(),
@@ -449,6 +457,8 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   // Concurrent players do not depend on a global session revision. The stage ID
   // binds the answer to its original stage, including after a reconnect.
   z.object({ ...envelope, type: z.literal('submission.submit'), stageRunId: GameIdSchema, value: SubmissionValueSchema }).strict(),
+  // A player's own line with the picture, video or drawing they sent (null takes it away), until the results are shown.
+  z.object({ ...envelope, type: z.literal('submission.caption'), stageRunId: GameIdSchema, caption: PlayerCaptionSchema.nullable() }).strict(),
   // A choice tapped but not sent yet (a room without Save on tap): the server keeps it, and counts it as the answer
   // if the round closes before it is sent. Only the player's own latest pick is kept; it is never shown to anyone.
   z.object({ ...envelope, type: z.literal('submission.pick'), stageRunId: GameIdSchema, choiceKey: GameKeySchema }).strict(),
@@ -496,9 +506,9 @@ export const UNDO_SECONDS = 6;
 export const UNDO_STEPS = ['close', 'reveal', 'next'] as const;
 export type UndoStep = typeof UNDO_STEPS[number];
 /** Round commands available to the phone holding delegated host controls. */
-export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.skipSteps', 'stage.stepBack', 'stage.celebrate', 'stage.reveal', 'stage.nextResult', 'stage.resultCards', 'answers.show', 'answers.card'] as const;
+export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.skipSteps', 'stage.stepBack', 'stage.celebrate', 'stage.reveal', 'stage.nextResult', 'stage.resultCards', 'stage.winnerShown', 'answers.show', 'answers.card'] as const;
 /** Commands available to an ordinary player. */
-export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'submission.pick', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'duel.move', 'duel.resign', 'duel.draw', 'territory.pick', 'territory.answer', 'territory.winner'];
+export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'submission.caption', 'submission.pick', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'duel.move', 'duel.resign', 'duel.draw', 'territory.pick', 'territory.answer', 'territory.winner'];
 export const CommandReceiptSchema = z.object({
   formatVersion: z.literal(1), commandId: GameIdSchema, sessionId: GameIdSchema,
   revision: RevisionSchema, type: z.enum(GameCommandSchema.options.map(option => option.shape.type.value)),
@@ -525,10 +535,11 @@ export const StageRevealSchema = z.object({
     z.object({ kind: z.literal('number'), answer: GuessNumberSchema.nullable(), closest: z.array(z.object({ playerId: GameIdSchema.nullable(), teamId: GameIdSchema.nullable(), value: GuessNumberSchema }).strict()).max(12),
       count: z.number().int().min(0) }).strict(),
     // Uploaded answers are shown to everyone once revealed.
-    z.object({ kind: z.literal('vote'), entries: z.array(z.object({ submissionId: GameIdSchema, playerId: GameIdSchema.nullable(), teamId: GameIdSchema.nullable(), votes: z.number().int().min(0) }).strict()) }).strict(),
-    z.object({ kind: z.literal('media'), entries: z.array(z.object({ playerId: GameIdSchema, assetId: GameIdSchema, mediaKind: MediaKindSchema }).strict()) }).strict(),
+    // `caption`: the maker's own line, `durationMs`: a video's length (page 41); both only when there is one.
+    z.object({ kind: z.literal('vote'), entries: z.array(z.object({ submissionId: GameIdSchema, playerId: GameIdSchema.nullable(), teamId: GameIdSchema.nullable(), votes: z.number().int().min(0), caption: PlayerCaptionSchema.optional() }).strict()) }).strict(),
+    z.object({ kind: z.literal('media'), entries: z.array(z.object({ playerId: GameIdSchema, assetId: GameIdSchema, mediaKind: MediaKindSchema, caption: PlayerCaptionSchema.optional(), durationMs: VideoLengthSchema.optional() }).strict()) }).strict(),
     MinigameRevealSchema,
-    z.object({ kind: z.literal('drawing'), entries: z.array(z.object({ playerId: GameIdSchema.nullable(), teamId: GameIdSchema.nullable(), assetId: GameIdSchema }).strict()) }).strict(),
+    z.object({ kind: z.literal('drawing'), entries: z.array(z.object({ playerId: GameIdSchema.nullable(), teamId: GameIdSchema.nullable(), assetId: GameIdSchema, caption: PlayerCaptionSchema.optional() }).strict()) }).strict(),
     // Who wrote this?: the card's author and each guess (who guessed whom), in the order they came in.
     z.object({ kind: z.literal('whoWrote'), authorId: GameIdSchema, guesses: z.array(z.object({ playerId: GameIdSchema, guessId: GameIdSchema }).strict()) }).strict(),
     // Quiz about a player: which option is the person's own answer, and each player's pick, in the order they came in.
@@ -592,7 +603,7 @@ export const BallotEntrySchema = z.object({
   submissionId: GameIdSchema, own: z.boolean(),
   content: z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('text'), text: z.string().max(2000) }).strict(),
-    z.object({ kind: z.literal('media'), assetId: GameIdSchema, mediaKind: MediaKindSchema }).strict(),
+    z.object({ kind: z.literal('media'), assetId: GameIdSchema, mediaKind: MediaKindSchema, durationMs: VideoLengthSchema.optional() }).strict(),
     z.object({ kind: z.literal('drawing'), assetId: GameIdSchema }).strict(),
   ]),
 }).strict();
@@ -789,6 +800,9 @@ export const PublicStageSchema = z.object({
   teamScreen: TeamScreenSchema.optional(),
   // The host showed the round's winning team (stage.celebrate): the screens play its celebration.
   celebrate: z.literal(true).optional(),
+  // A revealed vote on pictures, drawings or videos opens on the answer with the most votes (page 41, owner 23 Dec 2026)
+  // until the host goes on (stage.winnerShown). Absent once shown, without votes, and in older views.
+  resultWinner: z.literal(true).optional(),
   minigame: PublicMinigameSchema.nullable(),
   // A minigame draw in one scene: the games in it, and once drawn which one, when (server clock, so every screen runs the
   // same shuffle), until when the draw stays on screen before the game's Ready moment, and whether the host picked it.

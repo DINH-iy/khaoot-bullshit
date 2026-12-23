@@ -119,9 +119,17 @@ describe('importing a game from text', () => {
     expect(stage('flags')).toMatchObject({ kind: 'minigame', game: 'where-in-the-world', settings: { play: 'flag', draw: { pack: 'countries', count: 5, live: true }, rules: { near: 700 } } });
     expect(stage('how-many')).toMatchObject({ kind: 'minigame', game: 'where-in-the-world', settings: { count: { ask: 'people', step: 10, share: 'half' } } });
     // Territory (page 46, boards 11–12): the game's map and battle time, and its step after the team round.
-    expect(definition).toMatchObject({ territory: { map: 'europe', battleSeconds: 25 } });
+    expect(definition).toMatchObject({ territory: { map: 'europe', battleSeconds: 25, picks: 'turns' } });
     expect(stage('draw-relay')).toMatchObject({ after: { territory: { seconds: 25 } } });
     expect(maxPathStages(inspectDefinition(definition).definition!)).toBe(26);
+  });
+
+  it('takes a country duel with its map, first-to and seconds (page 49, board 23)', () => {
+    const { issues, definition } = check(JSON.stringify({ title: 'Duel night', scenes: [
+      { id: 'duel', type: 'duel', question: 'Who knows Europe?', game: 'country-duel', settings: { map: 'europe', firstTo: 2, seconds: 15 } },
+    ] }));
+    expect(issues).toEqual([]);
+    expect((definition as { nodes: { stages: Record<string, unknown>[] }[] }).nodes[0]!.stages[0]).toMatchObject({ kind: 'duel', contest: { kind: 'game', game: 'country-duel', settings: { map: 'europe', firstTo: 2, seconds: 15 } } });
   });
 
   it('gives writing, upload and drawing rounds host points with maxPoints (and places); without them they stay votable', () => {

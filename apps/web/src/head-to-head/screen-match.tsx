@@ -5,6 +5,7 @@ import { Avatar } from '../players/avatar.js';
 import { GameCover } from '../presentation/game-cover.js';
 import { gameName } from '../presentation/game-names.js';
 import { Icon } from '../presentation/icons.js';
+import { CountryDuelScreen } from './country-duel-board.js';
 import { useTexts } from '../i18n/texts.js';
 import { CREATURE_ICONS, CREATURE_NAMES } from './creature-board.js';
 import { h } from './h2h-words.js';
@@ -68,12 +69,12 @@ export function ScreenMatch({ view, names, looks, picks, result, pool }: {
   const index = useLoop(total);
 
   const sub = (seat: Seat) => board.game === 'chess' ? h(seat === 0 ? 'white' : 'black')
-    : board.game === 'tictactoe' ? '' : board.game === 'rps' ? h(board.wins[seat] === 1 ? 'oneWin' : 'manyWins', { count: board.wins[seat] })
+    : board.game === 'tictactoe' ? '' : board.game === 'rps' || board.game === 'country-duel' ? h(board.wins[seat] === 1 ? 'oneWin' : 'manyWins', { count: board.wins[seat] })
     : board.game === 'creature-duel' ? board.teams[seat].map(creature => CREATURE_NAMES[creature.kind]).join(', ')
     : board.solids === null ? '' : h(board.solids === seat ? 'solids' : 'stripes');
   const meta = result ? (replay ? h('replayResult', { result }) : result)
     : board.game === 'chess' ? (toMove === null ? h('moveN', { move: Math.floor(board.moves / 2) + 1 }) : h('chessMeta', { move: Math.floor(board.moves / 2) + 1, name: names[toMove] }))
-    : board.game === 'rps' ? h('firstTo', { target: board.firstTo })
+    : board.game === 'rps' || board.game === 'country-duel' ? h('firstTo', { target: board.firstTo })
     : board.game === 'eight-ball' && picks ? h('roomMatch', { count: picks[0] + picks[1] })
     : toMove !== null ? h('toMove', { name: names[toMove] }) : '';
   const side = (seat: Seat) => <div className={`h2hs-player${seat === 1 ? ' end' : ''}${toMove === seat ? ' to-move' : ''}${outcome?.kind === 'win' && outcome.seat === seat ? ' won' : ''}`}>
@@ -90,6 +91,7 @@ export function ScreenMatch({ view, names, looks, picks, result, pool }: {
   else if (board.game === 'rps') body = <div className="h2hs-rps">{([0, 1] as const).map(seat => <div key={seat} className={board.last?.winner === seat ? 'won' : ''}>
     <span className="h2hs-rps-pick" aria-hidden="true">{board.last ? RPS_ICONS[board.last.picks[seat]] : '?'}</span>
     <strong>{board.picked[seat] && !over ? h('picked') : board.last ? (board.last.winner === seat ? h('winsRound', { name: names[seat] }) : '') : h('thinking')}</strong></div>)}</div>;
+  else if (board.game === 'country-duel') body = <CountryDuelScreen board={board} names={names} />;
   else if (board.game === 'creature-duel') {
     // The creature just hit is the one whose side moves now (the other side moved last).
     const hit = board.last && board.last !== 'switch' && board.last !== 'guard' && board.last !== 'mend' ? (toMove ?? null) : null;
@@ -112,7 +114,7 @@ export function ScreenMatch({ view, names, looks, picks, result, pool }: {
   // Mounted on the room itself (inside its look), over the room's bar: the match is the whole screen.
   const frame = <div className={`h2hs h2hs-game-${view.game}`} role="region" aria-label={h('versus', { first: names[0], second: names[1] })}>
     <header className="h2hs-head"><p className="h2hs-chip"><GameCover game={view.game} className="h2hs-cover" />{h('screenChip', { game: gameName(view.game) })}</p>{meta && <p className="h2hs-meta">{meta}</p>}</header>
-    <div className="h2hs-versus">{side(0)}<span className="h2hs-mid">{board.game === 'rps' ? `${board.wins[0]} – ${board.wins[1]}` : outcome?.kind === 'draw' ? <Icon name="equal" /> : h('vs')}</span>{side(1)}</div>
+    <div className="h2hs-versus">{side(0)}<span className="h2hs-mid">{board.game === 'rps' || board.game === 'country-duel' ? `${board.wins[0]} – ${board.wins[1]}` : outcome?.kind === 'draw' ? <Icon name="equal" /> : h('vs')}</span>{side(1)}</div>
     <div className="h2hs-body">{body}</div>
     {replay && <div className="h2hs-replay-bar" aria-hidden="true"><Icon name="play" /><span className="h2hs-track"><span style={{ width: `${total > 1 ? index / (total - 1) * 100 : 100}%` }} /></span>
       <span>{h('moveOf', { move: index, total: total - 1 })}</span></div>}

@@ -12,7 +12,8 @@ type Team = TerritoryView['teams'][number];
 export const teamLetter = (team: Pick<Team, 'name'> | undefined) => (team?.name.trim()[0] ?? '?').toUpperCase();
 export const teamById = (view: TerritoryView, teamId: string | null | undefined) => view.teams.find(team => team.teamId === teamId);
 
-function useShapes(): CountryShape[] | null {
+/** Our own country shapes, once loaded (Territory's map, the country duel). */
+export function useShapes(): CountryShape[] | null {
   const [shapes, setShapes] = useState<CountryShape[] | null>(null);
   useEffect(() => { let current = true; void loadMapShapes().then(loaded => { if (current) setShapes(loaded.hi.shapes); }).catch(() => undefined); return () => { current = false; }; }, []);
   return shapes;

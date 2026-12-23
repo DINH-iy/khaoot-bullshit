@@ -37,7 +37,7 @@ import { recordBests, type BestScope } from '../minigames/shared/bests.js';
 import { everyoneReady, explainsFirst, nextStep, READY_MS, readExplain, readStep, readyFirst, stepsOf, withReady, withStep, withoutExplain } from './explain.js';
 import { answerVerdict } from './scoring/verdicts.js';
 import { stepUndo, undoStep, type StepUndo } from './undo.js';
-import { markCard, readCardMarks } from './result-cards.js';
+import { cardOrder, markCard, readCardMarks } from './result-cards.js';
 import { currentJudgments, judgmentOpen, takeBack } from './scoring/judgments.js';
 import { replacedPoints, requireBenchRoom } from './bench-jump.js';
 import { followedTeams, formingCommand, gameLineupForRound, pickedLineupForRound, readForming, route, startForming, teamContext, type Award, type TeamContext } from './teams/teams.js';
@@ -931,6 +931,29 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
       ...(command.index !== undefined ? { resultCardIndex: command.index } : {}) } as object } });
     return { ...empty, stageRunId: stage.id };
   }
+  if (command.type === 'stage.winnerShown') {
+    // From a vote's winner (page 41) on to its result cards: a timed show counts from now.
+    requireGame(stage.revealedAt && entry.stage.kind === 'vote', 'INVALID_STATE');
+    const presentation = stage.presentation as Record<string, unknown> | null;
+    requireGame(presentation?.['resultWinnerShown'] !== true, 'INVALID_STATE');
+    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...presentation, resultWinnerShown: true, resultCardsFrom: now.toISOString() } as object } });
+    return { ...empty, stageRunId: stage.id };
+  }
+  if (command.type === 'stage.cardFailed') {
+    // The shared screen could not play the video on show for 8 s (page 41): skipped like the host's Skip, and the room
+    // goes on to the next card it may see. Only for the card on show, in a show the host steps through.
+    requireGame(stage.revealedAt && stage.status === 'CLOSED' && resultCardsMode(entry.stage, stage.presentation) === 'manual', 'INVALID_STATE');
+    const presentation = stage.presentation as Record<string, unknown> | null;
+    const order = await cardOrder(tx, stage, entry.stage);
+    const index = typeof presentation?.['resultCardIndex'] === 'number' ? presentation['resultCardIndex'] : 0;
+    const marks = readCardMarks(presentation);
+    requireGame(order[index] === command.cardId && !marks.skipped.includes(command.cardId) && !marks.hidden.includes(command.cardId), 'INVALID_STATE');
+    const next = markCard(marks, command.cardId, { skipped: true });
+    const gone = new Set([...next.skipped, ...next.hidden]);
+    const to = order.findIndex((id, at) => at > index && !gone.has(id));
+    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...presentation, resultCardMarks: next, ...(to >= 0 ? { resultCardIndex: to } : {}) } as object } });
+    return { ...empty, stageRunId: stage.id };
+  }
   if (command.type === 'stage.reveal' || command.type === 'stage.autoReveal') {
     requireGame(stage.status === 'CLOSED' && !stage.revealedAt, 'INVALID_STATE');
     // Announcing a route needs the route to be decided; a duel is shown by naming its winner.
@@ -1111,6 +1134,17 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     if (!sent) await keepPick(tx, stage, by.actorKey, { choiceKey: command.choiceKey, by: actor.playerId, playerId: by.playerId, teamId: by.teamId }, now);
     return { ...empty, stageRunId: stage.id };
   }
+  if (command.type === 'submission.caption') {
+    // The maker's own line with what they sent (page 41): their own picture, video or drawing, until the results show.
+    requireGame(actor.role === 'player', 'FORBIDDEN');
+    requireGame(!stage.revealedAt && (stage.status === 'ACTIVE' || stage.status === 'CLOSED'), 'INVALID_STATE');
+    const sent = await tx.submission.findFirst({ where: { stageRunId: stage.id, slotKey: 'answer', playerId: actor.playerId } });
+    const value = sent ? SubmissionValueSchema.safeParse(sent.value) : null;
+    requireGame(sent && value?.success && (value.data.kind === 'media' || value.data.kind === 'drawing'), 'INVALID_STATE');
+    const { caption: _old, ...rest } = value.data as Extract<SubmissionValue, { kind: 'media' | 'drawing' }>;
+    await tx.submission.update({ where: { id: sent.id }, data: { value: command.caption ? { ...rest, caption: command.caption } : rest, revision: sent.revision + 1 } });
+    return { ...empty, stageRunId: stage.id, submissionId: sent.id };
+  }
   if (command.type === 'submission.submit') {
     requireGame(actor.role === 'player', 'FORBIDDEN');
     const map = entry.stage.kind === 'minigame' && entry.stage.game === 'where-in-the-world';
@@ -1273,7 +1307,9 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     // A sent picture or video can be replaced by another while the round is open (owner, 15 Dec 2026); it earns nothing by itself.
     const replacing = Boolean(prior) && command.value.kind === 'media' && priorValue?.success === true && priorValue.data.kind === 'media' && priorValue.data.assetId !== command.value.assetId;
     if (prior && replacing && asset) {
-      await tx.submission.update({ where: { id: prior.id }, data: { value: command.value, revision: prior.revision + 1, receivedAt: now } });
+      // The caption stays with the answer when its picture is replaced (the player can change it).
+      const caption = command.value.kind === 'media' && !command.value.caption && priorValue.data.kind === 'media' ? priorValue.data.caption : undefined;
+      await tx.submission.update({ where: { id: prior.id }, data: { value: caption ? { ...command.value, caption } : command.value, revision: prior.revision + 1, receivedAt: now } });
       // An answer has one file: the old one is let go (and retired) before the new one is linked.
       await tx.asset.updateMany({ where: { submissionId: prior.id }, data: { submissionId: null, removedAt: now } });
       await tx.asset.update({ where: { id: asset.id }, data: { submissionId: prior.id } });

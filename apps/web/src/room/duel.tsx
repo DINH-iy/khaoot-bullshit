@@ -119,7 +119,9 @@ export function DuelPanel({ state, stage, disabled, send, quiet = false, preview
       pool={pool ? <HeadToHead view={playing} names={[name(a), name(b)]} resultElsewhere={decided} titleElsewhere live={{ match: stage.id, seats: [a, b] }} busy onMove={() => undefined} /> : undefined} />
     </Suspense>;
   }
-  return <div className={`duel${poolPlaying ? ' duel-pool-playing' : ''}`} role="region" aria-label={p('duel')}>
+  // The country duel being played: its map fills the phone, nothing around it (page 49, board 23).
+  const countryPlaying = boardUp && duel.contest.kind === 'game' && duel.contest.game === 'country-duel';
+  return <div className={`duel${poolPlaying ? ' duel-pool-playing' : ''}${countryPlaying ? ' duel-country-playing' : ''}`} role="region" aria-label={p('duel')}>
     <div className={`duel-vs${boardUp ? ' duel-compact' : ''}`}>{[a, b].map((id, index) => { const bets = duel.bets.find(entry => entry.playerId === id)?.count ?? 0;
       return <div key={id} className={`duel-side${winner === id ? ' winner' : winner ? ' loser' : ''}`}>
         {player(id) && <Avatar look={player(id)!.look} size={boardUp ? 32 : 72} />}<strong>{name(id)}</strong>

@@ -2418,6 +2418,12 @@
     "arcade-lobby.older": {
       "en": "Older round"
     },
+    "arcade-lobby.oneTurn": {
+      "en": "One turn",
+      "nl": "Eén beurt",
+      "de": "Ein Zug",
+      "ro": "O tură"
+    },
     "arcade-lobby.online": {
       "en": "Online"
     },
@@ -2583,6 +2589,18 @@
     "arcade-lobby.teamsTag": {
       "en": "Teams"
     },
+    "arcade-lobby.territoryNeedsTwo": {
+      "en": "Territory needs at least two players.",
+      "nl": "Territorium heeft minstens twee spelers nodig.",
+      "de": "Territorium braucht mindestens zwei Spieler.",
+      "ro": "Teritoriu are nevoie de cel puțin doi jucători."
+    },
+    "arcade-lobby.territoryRound": {
+      "en": "{count} turns · {minutes} min",
+      "nl": "{count} beurten · {minutes} min",
+      "de": "{count} Züge · {minutes} Min.",
+      "ro": "{count} ture · {minutes} min"
+    },
     "arcade-lobby.theLeader": {
       "en": "the leader"
     },
@@ -2592,6 +2610,24 @@
     "arcade-lobby.totalIn": {
       "en": "Total in this lobby"
     },
+    "arcade-lobby.turnBattle": {
+      "en": "Someone’s country? A battle about it",
+      "nl": "Land van een ander? Een strijd erover",
+      "de": "Das Land eines anderen? Ein Kampf darum",
+      "ro": "Țara altcuiva? O luptă pentru ea"
+    },
+    "arcade-lobby.turnPick": {
+      "en": "The best team picks a country",
+      "nl": "Het beste team kiest een land",
+      "de": "Das beste Team wählt ein Land",
+      "ro": "Cea mai bună echipă alege o țară"
+    },
+    "arcade-lobby.turnPlay": {
+      "en": "Everyone plays a short map question",
+      "nl": "Iedereen speelt een korte kaartvraag",
+      "de": "Alle spielen eine kurze Kartenfrage",
+      "ro": "Toți joacă o întrebare scurtă pe hartă"
+    },
     "arcade-lobby.unlockButton": {
       "en": "Unlock"
     },
@@ -2600,6 +2636,12 @@
     },
     "arcade-lobby.waitingFor": {
       "en": "Waiting for {name} to start"
+    },
+    "arcade-lobby.wholeGame": {
+      "en": "A whole game",
+      "nl": "Een heel spel",
+      "de": "Ein ganzes Spiel",
+      "ro": "Un joc întreg"
     },
     "arcade-lobby.winOne": {
       "en": "1 win"
@@ -2792,6 +2834,24 @@
     },
     "arcade-settings.balls": {
       "en": "Balls"
+    },
+    "arcade-settings.battles": {
+      "en": "Battles",
+      "nl": "Strijd",
+      "de": "Kämpfe",
+      "ro": "Lupte"
+    },
+    "arcade-settings.battlesOff": {
+      "en": "Battles off: only free countries",
+      "nl": "Strijd uit: alleen vrije landen",
+      "de": "Kämpfe aus: nur freie Länder",
+      "ro": "Lupte oprite: doar țări libere"
+    },
+    "arcade-settings.battlesOn": {
+      "en": "Battles on",
+      "nl": "Strijd aan",
+      "de": "Kämpfe an",
+      "ro": "Lupte pornite"
     },
     "arcade-settings.bestDoor": {
       "en": "Best door"
@@ -3000,6 +3060,42 @@
     "arcade-settings.ownSettings": {
       "en": "Own settings"
     },
+    "arcade-settings.perQuestion": {
+      "en": "Time per question",
+      "nl": "Tijd per vraag",
+      "de": "Zeit pro Frage",
+      "ro": "Timp pe întrebare"
+    },
+    "arcade-settings.questions": {
+      "en": "Questions",
+      "nl": "Vragen",
+      "de": "Fragen",
+      "ro": "Întrebări"
+    },
+    "arcade-settings.questionsAll": {
+      "en": "All kinds",
+      "nl": "Alle soorten",
+      "de": "Alle Arten",
+      "ro": "Toate tipurile"
+    },
+    "arcade-settings.questionsFlags": {
+      "en": "Flags",
+      "nl": "Vlaggen",
+      "de": "Flaggen",
+      "ro": "Steaguri"
+    },
+    "arcade-settings.questionsPlaces": {
+      "en": "Places",
+      "nl": "Plaatsen",
+      "de": "Orte",
+      "ro": "Locuri"
+    },
+    "arcade-settings.questionsShapes": {
+      "en": "Shapes",
+      "nl": "Vormen",
+      "de": "Formen",
+      "ro": "Forme"
+    },
     "arcade-settings.race": {
       "en": "Race {count} s"
     },
@@ -3068,6 +3164,24 @@
     },
     "arcade-settings.timePerTurn": {
       "en": "Time per turn"
+    },
+    "arcade-settings.timeToPick": {
+      "en": "Time to pick",
+      "nl": "Tijd om te kiezen",
+      "de": "Zeit zum Wählen",
+      "ro": "Timp de ales"
+    },
+    "arcade-settings.turns": {
+      "en": "Turns",
+      "nl": "Beurten",
+      "de": "Züge",
+      "ro": "Ture"
+    },
+    "arcade-settings.turnsN": {
+      "en": "{count} turns",
+      "nl": "{count} beurten",
+      "de": "{count} Züge",
+      "ro": "{count} ture"
     },
     "arcade-settings.undercoverN": {
       "en": "{count} undercover"
@@ -6261,6 +6375,144 @@
     "controls.youTapForTeam": {
       "en": "Decide together. You tap for the team."
     },
+    "country-duel.against": {
+      "en": "{a} against {b}",
+      "nl": "{a} tegen {b}",
+      "de": "{a} gegen {b}",
+      "ro": "{a} contra {b}"
+    },
+    "country-duel.answerWas": {
+      "en": "The answer: {answer}",
+      "nl": "Het antwoord: {answer}",
+      "de": "Die Antwort: {answer}",
+      "ro": "Răspunsul: {answer}"
+    },
+    "country-duel.answered": {
+      "en": "{name} answered",
+      "nl": "{name} heeft geantwoord",
+      "de": "{name} hat geantwortet",
+      "ro": "{name} a răspuns"
+    },
+    "country-duel.km": {
+      "en": "{count} km",
+      "nl": "{count} km",
+      "de": "{count} km",
+      "ro": "{count} km"
+    },
+    "country-duel.level": {
+      "en": "Level: no point",
+      "nl": "Gelijk: geen punt",
+      "de": "Gleich: kein Punkt",
+      "ro": "Egalitate: niciun punct"
+    },
+    "country-duel.lockIn": {
+      "en": "Lock in",
+      "nl": "Vastzetten",
+      "de": "Festlegen",
+      "ro": "Blochează"
+    },
+    "country-duel.locked": {
+      "en": "Locked in. Waiting for {name}…",
+      "nl": "Vastgezet. Wachten op {name}…",
+      "de": "Festgelegt. Warten auf {name}…",
+      "ro": "Blocat. Se așteaptă {name}…"
+    },
+    "country-duel.map": {
+      "en": "The map",
+      "nl": "De kaart",
+      "de": "Die Karte",
+      "ro": "Harta"
+    },
+    "country-duel.mapLabel": {
+      "en": "Map of {country}",
+      "nl": "Kaart van {country}",
+      "de": "Karte von {country}",
+      "ro": "Harta: {country}"
+    },
+    "country-duel.nextIn": {
+      "en": "Next question in {seconds}",
+      "nl": "Volgende vraag over {seconds}",
+      "de": "Nächste Frage in {seconds}",
+      "ro": "Următoarea întrebare în {seconds}"
+    },
+    "country-duel.noAnswer": {
+      "en": "No answer",
+      "nl": "Geen antwoord",
+      "de": "Keine Antwort",
+      "ro": "Niciun răspuns"
+    },
+    "country-duel.pointTo": {
+      "en": "{name} wins the point",
+      "nl": "{name} wint het punt",
+      "de": "{name} holt den Punkt",
+      "ro": "{name} câștigă punctul"
+    },
+    "country-duel.ruleChoice": {
+      "en": "Right beats wrong",
+      "nl": "Goed wint van fout",
+      "de": "Richtig schlägt falsch",
+      "ro": "Corect bate greșit"
+    },
+    "country-duel.ruleNumber": {
+      "en": "The closest number gets the point",
+      "nl": "Het dichtstbijzijnde getal krijgt het punt",
+      "de": "Die nächste Zahl holt den Punkt",
+      "ro": "Numărul cel mai apropiat ia punctul"
+    },
+    "country-duel.rulePin": {
+      "en": "The closest pin gets the point",
+      "nl": "De dichtstbijzijnde speld krijgt het punt",
+      "de": "Die nächste Nadel holt den Punkt",
+      "ro": "Acul cel mai apropiat ia punctul"
+    },
+    "country-duel.score": {
+      "en": "{first} {a} · {second} {b} · first to {target}",
+      "nl": "{first} {a} · {second} {b} · eerst tot {target}",
+      "de": "{first} {a} · {second} {b} · wer zuerst {target} hat",
+      "ro": "{first} {a} · {second} {b} · primul la {target}"
+    },
+    "country-duel.seconds": {
+      "en": "Time per question",
+      "nl": "Tijd per vraag",
+      "de": "Zeit pro Frage",
+      "ro": "Timp pe întrebare"
+    },
+    "country-duel.secondsN": {
+      "en": "{count} s",
+      "nl": "{count} s",
+      "de": "{count} s",
+      "ro": "{count} s"
+    },
+    "country-duel.tapMap": {
+      "en": "Tap the map to drop your pin",
+      "nl": "Tik op de kaart om je speld te zetten",
+      "de": "Tippe auf die Karte, um deine Nadel zu setzen",
+      "ro": "Atinge harta ca să pui acul"
+    },
+    "country-duel.thinking": {
+      "en": "{name} is thinking",
+      "nl": "{name} denkt na",
+      "de": "{name} überlegt",
+      "ro": "{name} se gândește"
+    },
+    "country-duel.you": {
+      "en": "You",
+      "nl": "Jij",
+      "de": "Du",
+      "ro": "Tu"
+    },
+    "country-duel.youPoint": {
+      "en": "You win the point",
+      "nl": "Jij wint het punt",
+      "de": "Du holst den Punkt",
+      "ro": "Tu câștigi punctul"
+    },
+    "country-duel.yourNumber": {
+      "en": "Your number",
+      "nl": "Jouw getal",
+      "de": "Deine Zahl",
+      "ro": "Numărul tău"
+    },
     "creature-duel.crush": {
       "en": "Crush · 8 damage",
       "nl": "Verpletter · 8 schade",
@@ -8589,6 +8841,24 @@
       "de": "Zähle die Punkte. Gib deinen Tipp am Handy ab.",
       "ro": "Numără punctele. Confirmă numărul pe telefon."
     },
+    "editor-catalog.country-duel": {
+      "en": "Country duel",
+      "nl": "Landenduel",
+      "de": "Länderduell",
+      "ro": "Duelul țărilor"
+    },
+    "editor-catalog.country-duel.d": {
+      "en": "Questions about one country; the first to 3 wins.",
+      "nl": "Vragen over één land; wie het eerst 3 heeft, wint.",
+      "de": "Fragen zu einem Land; wer zuerst 3 hat, gewinnt.",
+      "ro": "Întrebări despre o singură țară; primul la 3 câștigă."
+    },
+    "editor-catalog.country-duel.h": {
+      "en": "Both answer the same question about one country: a choice, a number or a pin. Right beats wrong, the closest number or pin wins the point. The first to 3 wins.",
+      "nl": "Jullie beantwoorden allebei dezelfde vraag over één land: een keuze, een getal of een speld. Goed wint van fout, het dichtstbijzijnde getal of de dichtstbijzijnde speld wint het punt. Wie het eerst 3 heeft, wint.",
+      "de": "Beide beantworten dieselbe Frage zu einem Land: eine Auswahl, eine Zahl oder eine Nadel. Richtig schlägt falsch, die nächste Zahl oder Nadel holt den Punkt. Wer zuerst 3 hat, gewinnt.",
+      "ro": "Răspundeți amândoi la aceeași întrebare despre o țară: o alegere, un număr sau un ac. Corect bate greșit, numărul sau acul cel mai apropiat câștigă punctul. Primul la 3 câștigă."
+    },
     "editor-catalog.creature-duel": {
       "en": "Creature duel",
       "nl": "Wezenduel",
@@ -8894,6 +9164,12 @@
       "nl": "Als het begint, tik je zo vaak als je kunt op de grote knop tot de tijd om is.",
       "de": "Wenn es losgeht, tippe so oft du kannst auf den großen Knopf, bis die Zeit um ist.",
       "ro": "Când începe, atinge butonul mare cât de des poți până expiră timpul."
+    },
+    "editor-catalog.territory": {
+      "en": "Territory",
+      "nl": "Territorium",
+      "de": "Territorium",
+      "ro": "Teritoriu"
     },
     "editor-catalog.tictactoe": {
       "en": "Tic-tac-toe",
@@ -22031,6 +22307,9 @@
     "gallery.all": {
       "en": "All"
     },
+    "gallery.answersFile": {
+      "en": "{count} answers · text file"
+    },
     "gallery.awards": {
       "en": "Awards"
     },
@@ -22040,14 +22319,26 @@
     "gallery.chat": {
       "en": "Chat photos"
     },
+    "gallery.close": {
+      "en": "Close"
+    },
     "gallery.closedText": {
       "en": "Only people who were in this game can open its gallery, while its files are kept."
     },
     "gallery.closedTitle": {
       "en": "This gallery isn’t open to you"
     },
+    "gallery.download": {
+      "en": "Download"
+    },
     "gallery.downloadAll": {
       "en": "Download all"
+    },
+    "gallery.downloadAllN": {
+      "en": "Download all · {count} files"
+    },
+    "gallery.downloadAnswers": {
+      "en": "Download the answers to {title}"
     },
     "gallery.downloadFailed": {
       "en": "The download didn’t work. Try again."
@@ -22056,6 +22347,9 @@
       "en": "Download {name}’s file"
     },
     "gallery.drawingBy": {
+      "en": "Drawing by {name}"
+    },
+    "gallery.drawingByPlain": {
       "en": "Drawing by {name}"
     },
     "gallery.fileMany": {
@@ -22070,11 +22364,29 @@
     "gallery.keptUntilShort": {
       "en": "kept until {date}"
     },
+    "gallery.lightPlace": {
+      "en": "{place} · {current} of {total}"
+    },
     "gallery.loading": {
       "en": "Opening the gallery…"
     },
+    "gallery.metaDrawings": {
+      "en": "{count} drawings"
+    },
+    "gallery.metaFiles": {
+      "en": "{count} files"
+    },
+    "gallery.metaPictures": {
+      "en": "{count} pictures"
+    },
+    "gallery.metaPicturesVideos": {
+      "en": "{count} pictures and videos"
+    },
     "gallery.name": {
       "en": "Name"
+    },
+    "gallery.next": {
+      "en": "Next"
     },
     "gallery.notOverText": {
       "en": "Everything players made opens here once the game is over."
@@ -22085,7 +22397,19 @@
     "gallery.nothing": {
       "en": "Nobody uploaded, drew or wrote anything in this game."
     },
+    "gallery.openItem": {
+      "en": "Open {name}’s file"
+    },
+    "gallery.openN": {
+      "en": "Open {current} of {total}"
+    },
+    "gallery.pauseSound": {
+      "en": "Pause {name}’s sound"
+    },
     "gallery.pictureBy": {
+      "en": "Picture by {name}"
+    },
+    "gallery.pictureByPlain": {
       "en": "Picture by {name}"
     },
     "gallery.pictures": {
@@ -22093,6 +22417,9 @@
     },
     "gallery.place": {
       "en": "Place"
+    },
+    "gallery.playSound": {
+      "en": "Play {name}’s sound"
     },
     "gallery.played": {
       "en": "Played {date}"
@@ -22124,14 +22451,23 @@
     "gallery.preparing": {
       "en": "Preparing {done} of {total}…"
     },
+    "gallery.previous": {
+      "en": "Previous"
+    },
     "gallery.results": {
       "en": "Results"
     },
     "gallery.resultsFile": {
       "en": "Results file"
     },
+    "gallery.resultsSub": {
+      "en": "Places, points and awards"
+    },
     "gallery.roundN": {
       "en": "Round {number}"
+    },
+    "gallery.roundTitle": {
+      "en": "Round {number} · {title}"
     },
     "gallery.rounds": {
       "en": "Rounds"
@@ -22145,8 +22481,14 @@
     "gallery.soundBy": {
       "en": "Sound of {name}"
     },
+    "gallery.soundOf": {
+      "en": "{name}’s sound"
+    },
     "gallery.sounds": {
       "en": "Team sounds"
+    },
+    "gallery.teamSound": {
+      "en": "Team sound"
     },
     "gallery.teams": {
       "en": "Teams"
@@ -22154,7 +22496,13 @@
     "gallery.title": {
       "en": "{title}: gallery"
     },
+    "gallery.video": {
+      "en": "Video"
+    },
     "gallery.videoBy": {
+      "en": "Video by {name}"
+    },
+    "gallery.videoByPlain": {
       "en": "Video by {name}"
     },
     "gallery.writtenAnswers": {
@@ -40248,6 +40596,156 @@
       "de": "Wer an diesem Spiel arbeiten darf",
       "ro": "Cine poate lucra la acest joc"
     },
+    "showcase.allAtOnce": {
+      "en": "{title} · all at once"
+    },
+    "showcase.answerOn": {
+      "en": "{name}’s answer is on"
+    },
+    "showcase.answerOnPlain": {
+      "en": "An answer is on"
+    },
+    "showcase.captionAdd": {
+      "en": "Add a caption"
+    },
+    "showcase.captionChange": {
+      "en": "Change your caption"
+    },
+    "showcase.captionCount": {
+      "en": "{count} left"
+    },
+    "showcase.captionLabel": {
+      "en": "Your caption (shown with it)"
+    },
+    "showcase.captionPlaceholder": {
+      "en": "Say something about it"
+    },
+    "showcase.captionSave": {
+      "en": "Save"
+    },
+    "showcase.cardOf": {
+      "en": "{current} of {total}"
+    },
+    "showcase.drawingOn": {
+      "en": "{name}’s drawing is on"
+    },
+    "showcase.drawingOnPlain": {
+      "en": "A drawing is on"
+    },
+    "showcase.drawnBy": {
+      "en": "Drawn by"
+    },
+    "showcase.everyoneAnswers": {
+      "en": "Everyone’s answers"
+    },
+    "showcase.everyoneDrawings": {
+      "en": "Everyone’s drawings"
+    },
+    "showcase.everyonePictures": {
+      "en": "Everyone’s pictures"
+    },
+    "showcase.everyoneUploads": {
+      "en": "Everything everyone sent"
+    },
+    "showcase.gifBy": {
+      "en": "GIF by"
+    },
+    "showcase.hostGave": {
+      "en": "The host gave you"
+    },
+    "showcase.mostVotes": {
+      "en": "Most votes"
+    },
+    "showcase.onScreenNow": {
+      "en": "On screen now"
+    },
+    "showcase.pause": {
+      "en": "Pause"
+    },
+    "showcase.pictureBy": {
+      "en": "Picture by"
+    },
+    "showcase.pictureOn": {
+      "en": "{name}’s picture is on"
+    },
+    "showcase.pictureOnPlain": {
+      "en": "A picture is on"
+    },
+    "showcase.placeN": {
+      "en": "{place} place"
+    },
+    "showcase.play": {
+      "en": "Play"
+    },
+    "showcase.reactOnScreen": {
+      "en": "React on the big screen"
+    },
+    "showcase.sendReaction": {
+      "en": "Send {reaction}"
+    },
+    "showcase.shownNth": {
+      "en": "Shown {place}"
+    },
+    "showcase.sound": {
+      "en": "Sound"
+    },
+    "showcase.theVote": {
+      "en": "{title} · the vote"
+    },
+    "showcase.video": {
+      "en": "Video"
+    },
+    "showcase.videoBy": {
+      "en": "Video by"
+    },
+    "showcase.videoLoading": {
+      "en": "{name}’s video is loading"
+    },
+    "showcase.videoLoadingPlain": {
+      "en": "The video is loading"
+    },
+    "showcase.videoOn": {
+      "en": "{name}’s video is on"
+    },
+    "showcase.videoOnPlain": {
+      "en": "A video is on"
+    },
+    "showcase.videoSkips": {
+      "en": "Skips to the next in {seconds} s if it won’t play"
+    },
+    "showcase.voteForN": {
+      "en": "Vote for {number}"
+    },
+    "showcase.voteKicker": {
+      "en": "{title} · vote"
+    },
+    "showcase.voteOne": {
+      "en": "1 vote"
+    },
+    "showcase.voteTitle": {
+      "en": "Vote for the best on your phone"
+    },
+    "showcase.votedFoot": {
+      "en": "{count} of {total} voted · names come after the vote"
+    },
+    "showcase.votesN": {
+      "en": "{count} votes"
+    },
+    "showcase.writtenBy": {
+      "en": "Written by"
+    },
+    "showcase.youGot": {
+      "en": "You got"
+    },
+    "showcase.youOnScreen": {
+      "en": "You’re on the big screen!"
+    },
+    "showcase.yoursLater": {
+      "en": "Yours comes later"
+    },
+    "showcase.yoursShown": {
+      "en": "Yours was on"
+    },
     "side-games.aPack": {
       "en": "a pack",
       "nl": "een pakje",
@@ -42219,6 +42717,12 @@
       "de": "Der Kapitän",
       "ro": "Căpitanul"
     },
+    "territory-settings.picksTurns": {
+      "en": "Taking turns",
+      "nl": "Om de beurt",
+      "de": "Abwechselnd",
+      "ro": "Pe rând"
+    },
     "territory-settings.picksVote": {
       "en": "The team votes",
       "nl": "Het team stemt",
@@ -42345,6 +42849,24 @@
       "de": "Nach {count} Runden",
       "ro": "După {count} runde"
     },
+    "territory.afterTurns": {
+      "en": "after {count} turns",
+      "nl": "na {count} beurten",
+      "de": "nach {count} Zügen",
+      "ro": "după {count} ture"
+    },
+    "territory.allOf": {
+      "en": "all {region}",
+      "nl": "heel {region}",
+      "de": "ganz {region}",
+      "ro": "toată {region}"
+    },
+    "territory.and": {
+      "en": "and",
+      "nl": "en",
+      "de": "und",
+      "ro": "și"
+    },
     "territory.answerIn": {
       "en": "answer is in",
       "nl": "antwoord is binnen",
@@ -42398,6 +42920,12 @@
       "nl": "Gebied · ronde {round}",
       "de": "Territorium · Runde {round}",
       "ro": "Teritoriu · runda {round}"
+    },
+    "territory.chipTie": {
+      "en": "Level at the top: one question",
+      "nl": "Gelijk bovenaan: één vraag",
+      "de": "Gleichstand oben: eine Frage",
+      "ro": "Egalitate în frunte: o întrebare"
     },
     "territory.choosing": {
       "en": "{team} is choosing",
@@ -42663,6 +43191,18 @@
       "de": "ist am Zug",
       "ro": "mută"
     },
+    "territory.nextTurnIs": {
+      "en": "next turn it’s {name}",
+      "nl": "volgende beurt is {name}",
+      "de": "nächstes Mal ist {name} dran",
+      "ro": "data viitoare e rândul lui {name}"
+    },
+    "territory.nextTurnYou": {
+      "en": "next turn it’s you",
+      "nl": "volgende beurt ben jij",
+      "de": "nächstes Mal bist du dran",
+      "ro": "data viitoare e rândul tău"
+    },
     "territory.noAnswer": {
       "en": "no answer",
       "nl": "geen antwoord",
@@ -42734,6 +43274,24 @@
       "nl": "Ze kiezen een vrij land naast het hunne.",
       "de": "Sie wählen ein freies Land neben ihrem.",
       "ro": "Aleg o țară liberă vecină cu a lor."
+    },
+    "territory.pickerLocks": {
+      "en": "{name} locks in for the team. Your team sees your pick.",
+      "nl": "{name} zet het vast voor het team. Je team ziet jouw keuze.",
+      "de": "{name} legt für das Team fest. Dein Team sieht deine Wahl.",
+      "ro": "{name} blochează pentru echipă. Echipa ta îți vede alegerea."
+    },
+    "territory.pickerTakes": {
+      "en": "{name} picks this turn",
+      "nl": "{name} kiest deze beurt",
+      "de": "{name} wählt diesmal",
+      "ro": "{name} alege tura aceasta"
+    },
+    "territory.picksFor": {
+      "en": "{name} picks for {team}",
+      "nl": "{name} kiest voor {team}",
+      "de": "{name} wählt für {team}",
+      "ro": "{name} alege pentru {team}"
     },
     "territory.pillBonus": {
       "en": "{team} owns all of {region}: +{points}",
@@ -42993,6 +43551,12 @@
       "de": "Team {team}",
       "ro": "Echipa {team}"
     },
+    "territory.teamSet": {
+      "en": "{names} set the slider too. Your captain locks in.",
+      "nl": "{names} zetten de schuif ook. Je captain zet het vast.",
+      "de": "{names} stellen den Regler auch ein. Dein Captain legt fest.",
+      "ro": "{names} pun și ei glisorul. Căpitanul tău blochează."
+    },
     "territory.teamVotes": {
       "en": "Your team votes: the most chosen country",
       "nl": "Je team stemt: het meest gekozen land",
@@ -43004,6 +43568,18 @@
       "nl": "van {team}: een strijd",
       "de": "von {team}: ein Kampf",
       "ro": "a echipei {team}: o luptă"
+    },
+    "territory.thatIsBattle": {
+      "en": "That is a battle with {team}.",
+      "nl": "Dat is een strijd met {team}.",
+      "de": "Das ist ein Kampf mit {team}.",
+      "ro": "Asta e o luptă cu {team}."
+    },
+    "territory.thatIsFree": {
+      "en": "It is free.",
+      "nl": "Het is vrij.",
+      "de": "Es ist frei.",
+      "ro": "Este liberă."
     },
     "territory.theAnswer": {
       "en": "The answer: {answer}",
@@ -43029,11 +43605,35 @@
       "de": "3.",
       "ro": "Locul 3"
     },
+    "territory.tieLine": {
+      "en": "{teams} own the most. The closest answer wins the map.",
+      "nl": "{teams} hebben de meeste. Het dichtstbijzijnde antwoord wint de kaart.",
+      "de": "{teams} haben die meisten. Die nächste Antwort gewinnt die Karte.",
+      "ro": "{teams} au cele mai multe. Răspunsul cel mai apropiat câștigă harta."
+    },
+    "territory.tieWatch": {
+      "en": "{teams} are level. One question decides who wins the map.",
+      "nl": "{teams} staan gelijk. Eén vraag beslist wie de kaart wint.",
+      "de": "{teams} sind gleich. Eine Frage entscheidet, wer die Karte gewinnt.",
+      "ro": "{teams} sunt la egalitate. O întrebare decide cine câștigă harta."
+    },
+    "territory.tieWon": {
+      "en": "{team} wins the map",
+      "nl": "{team} wint de kaart",
+      "de": "{team} gewinnt die Karte",
+      "ro": "{team} câștigă harta"
+    },
     "territory.turnOf": {
       "en": "{team}’s turn",
       "nl": "{team} is aan de beurt",
       "de": "{team} ist dran",
       "ro": "Rândul echipei {team}"
+    },
+    "territory.turnOfTurns": {
+      "en": "Turn {turn} of {of}",
+      "nl": "Beurt {turn} van {of}",
+      "de": "Zug {turn} von {of}",
+      "ro": "Tura {turn} din {of}"
     },
     "territory.voteOne": {
       "en": "1 vote",
@@ -43083,17 +43683,41 @@
       "de": "hat gewonnen",
       "ro": "a câștigat lupta"
     },
+    "territory.wouldTake": {
+      "en": "{names} would take {country}.",
+      "nl": "{names} zouden {country} nemen.",
+      "de": "{names} würden {country} nehmen.",
+      "ro": "{names} ar lua {country}."
+    },
+    "territory.youCameWith": {
+      "en": "You came {place}, with {count} countries",
+      "nl": "Je werd {place}, met {count} landen",
+      "de": "Du bist {place} geworden, mit {count} Ländern",
+      "ro": "Ai ieșit pe locul {place}, cu {count} țări"
+    },
     "territory.youCaptain": {
       "en": "You’re the captain. Your team’s picks show here.",
       "nl": "Jij bent de captain. De keuzes van je team staan hier.",
       "de": "Du bist Kapitän. Die Wahl deines Teams steht hier.",
       "ro": "Tu ești căpitanul. Alegerile echipei apar aici."
     },
+    "territory.youPickFor": {
+      "en": "You pick for {team}",
+      "nl": "Jij kiest voor {team}",
+      "de": "Du wählst für {team}",
+      "ro": "Tu alegi pentru {team}"
+    },
     "territory.youWonLine": {
       "en": "You won the round. Pick a country next to yours.",
       "nl": "Jullie wonnen de ronde. Kies een land naast het jullie.",
       "de": "Ihr habt die Runde gewonnen. Wählt ein Land neben eurem.",
       "ro": "Ați câștigat runda. Alegeți o țară vecină cu a voastră."
+    },
+    "territory.youWonWith": {
+      "en": "You won, with {count} countries",
+      "nl": "Je hebt gewonnen, met {count} landen",
+      "de": "Du hast gewonnen, mit {count} Ländern",
+      "ro": "Ai câștigat, cu {count} țări"
     },
     "territory.yourMove": {
       "en": "Your team’s move",
@@ -43112,6 +43736,12 @@
       "nl": "Jullie team: {count} landen",
       "de": "Euer Team: {count} Länder",
       "ro": "Echipa ta: {count} țări"
+    },
+    "territory.yourTeamIs": {
+      "en": "Your team: {names}",
+      "nl": "Jouw team: {names}",
+      "de": "Dein Team: {names}",
+      "ro": "Echipa ta: {names}"
     },
     "territory.yourTurnLine": {
       "en": "Your turn. Pick a country next to yours.",
@@ -44780,6 +45410,18 @@
       "nl": "Nooit op deze kaart: die verraden het antwoord.",
       "de": "Nie auf dieser Karte: sie würden es verraten.",
       "ro": "Niciodată pe această hartă: ar da răspunsul de gol."
+    },
+    "where-in-the-world.mapNoBorders": {
+      "en": "No borders",
+      "nl": "Geen grenzen",
+      "de": "Keine Grenzen",
+      "ro": "Fără granițe"
+    },
+    "where-in-the-world.mapNoBordersHint": {
+      "en": "No borders: only the coastlines while playing, no borders or names; the country you tap lights up without its name. The reveal shows the full map.",
+      "nl": "Geen grenzen: tijdens het spelen alleen de kustlijnen, geen grenzen of namen; het land dat je tikt licht op, zonder naam. De onthulling toont de hele kaart.",
+      "de": "Keine Grenzen: beim Spielen nur die Küstenlinien, keine Grenzen oder Namen; das angetippte Land leuchtet ohne Namen auf. Die Auflösung zeigt die ganze Karte.",
+      "ro": "Fără granițe: în timpul jocului doar liniile de coastă, fără granițe sau nume; țara pe care o atingi se aprinde, fără nume. Dezvăluirea arată harta întreagă."
     },
     "where-in-the-world.mapScreen": {
       "en": "Shared screen while guessing",

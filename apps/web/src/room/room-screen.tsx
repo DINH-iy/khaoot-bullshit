@@ -27,6 +27,9 @@ import { formatGuess, NumberScreen } from './number-input.js';
 import { AnswerChecks } from './answer-checks.js';
 import { JudgePanel, leaderLine, ResultShowPick, Scoreboard, StageResults } from './results.js';
 import { VoteBallot } from './vote.js';
+import { picturesVote } from './showcase/entries.js';
+import { PictureVoteScreen } from './showcase/screen.js';
+import { CaptionField } from './showcase/caption-field.js';
 import { Avatar } from '../players/avatar.js';
 import { SeatReclaim, SeatRequests } from './seat-reclaim.js';
 import { ExpectedPeople, NameRequests } from './room-people.js';
@@ -551,6 +554,8 @@ export function RoomScreen() {
   // The phone's own sent upload, while this visit still has it (the answer names only the file, not its kind).
   // A sent upload; while a replacement is being sent, the new one (the phone already shows it).
   const ownMedia = (submitted => submitted?.kind === 'media' && draft.media ? draft.media : null)(state?.view.ownSubmission?.value);
+  // The player's own line with a sent picture, video or drawing (page 41).
+  const ownCaption = (submitted => submitted?.kind === 'media' || submitted?.kind === 'drawing' ? submitted.caption ?? null : null)(state?.view.ownSubmission?.value);
   // Inside a writing round's card (board QPhone_text): that answers go to a vote without names, else the game's own label.
   const textNote = stage?.revealAfterVote ? translate('question', 'withoutNames') : look.text('answer.legend');
   const ownNumber = state?.view.ownSubmission?.value.kind === 'number' ? state.view.ownSubmission.value.value : null;
@@ -582,12 +587,16 @@ export function RoomScreen() {
     // Ordering, writing, drawing, a vote or a challenge, revealed: your points first (reveal-stage.tsx, PhonePoints).
     || Boolean(showingScene && state?.view.status !== 'FINISHED' && pointsReveal(stage, true))); // Guess the number, revealed: the right number and the closest guesses fill the screen too.
   // Results shown one card at a time (board RTv_cards): drawings, uploads and voted answers, each filling the shared screen.
-  const cardKind = stage?.revealed && state?.view.status !== 'FINISHED' && showingScene ? (kind => stage.resultCards || kind === 'drawing' || kind === 'media' ? kind : undefined)(stage.reveal?.answer?.kind) : undefined;
+  const cardKind = stage?.revealed && state?.view.status !== 'FINISHED' && showingScene ? (kind => stage.resultCards || kind === 'drawing' || kind === 'media' || (kind === 'vote' && (stage.resultWinner || picturesVote(stage))) ? kind : undefined)(stage.reveal?.answer?.kind) : undefined;
+  // Page 41: while the cards show one by one (or a vote's winner), reactions float up beside the picture instead of the corner.
+  const showFloats = Boolean(cardKind && (stage?.resultCards || stage?.resultWinner));
   const cardScreen = screenLike && Boolean(stage) && (cardKind === 'drawing' || cardKind === 'media' || cardKind === 'vote')
     && (stage!.reveal!.answer as { entries: unknown[] }).entries.length > 0
     // Show answers: its cards fill the shared screen the same way (one at a time, or all of them as a wall).
     // Who wrote this?: its card fills the shared screen as well, while guessing and once revealed.
     || (screenLike && Boolean(stage) && (stage!.kind === 'whowrote' || stage!.kind === 'aboutplayer' || stage!.kind === 'mostlikely') && showingScene && !isAuthoredSlide(stage!) && !stage!.media && !stage!.youtube)
+    // A vote on pictures: its numbered wall fills the shared screen while the phones vote (page 41).
+    || (screenLike && Boolean(stage) && stage!.kind === 'vote' && !stage!.revealed && showingScene && picturesVote(stage!))
     || (screenLike && Boolean(stage) && stage!.kind === 'answers' && showingScene && !isAuthoredSlide(stage!) && !stage!.media && !stage!.youtube && (stage!.answers?.entries.some(card => !card.skipped) ?? false));
   // The results of a challenge, ordering, writing or a vote on the shared screen (owner, 16 Dec 2026: they were a card under
   // the room bar that ran off the screen): the reveal's full-screen layout, its chip, the title, then what the round shows
@@ -628,7 +637,7 @@ export function RoomScreen() {
           team={myTeam && myTeamColor ? { name: myTeam.name, color: myTeamColor, captain: myTeam.captainId === state.selfPlayerId } : undefined}
           tools={leaderTools} onAbout={() => setAboutOpen(stage.id)} />
         : mgPhone && mgMoment === 'draw' ? null
-        : mgPhone && mgMoment ? <MinigamePhoneHead stage={stage} moment={mgMoment} remaining={remaining} tools={leaderTools}
+        : mgPhone && mgMoment ? <MinigamePhoneHead stage={stage} moment={mgMoment} remaining={remaining} tools={leaderTools} shownAs={state.arcade?.game === 'territory' ? 'territory' : undefined}
             banner={teamScored(stage) && (mgMoment === 'play' || mgMoment === 'done' || mgMoment === 'result') ? <MinigameTeamBanner stage={stage} selfId={state.selfPlayerId}
               progress={mgMoment === 'play' && room.progress?.stageRunId === stage.id ? room.progress.counts : undefined} /> : undefined} />
         : explainPhone ? <div className="q-head"><div className="q-head-line"><p className="q-head-label">{questionLabel(stage, state.view.title)}</p>
@@ -787,7 +796,8 @@ export function RoomScreen() {
       {stage.kind === 'aboutplayer' && !explaining && <div className="answers-slot-show">{screenLike ? <AboutPlayerBoard state={state} stage={stage} timer={<StageTimer stage={stage} remaining={remaining} />} />
         : role === 'player' ? <AboutPlayerPhone key={stage.id} state={state} stage={stage} disabled={disabled || timeUp} send={command}
           canGuess={!state.view.ownSubmission && stage.status === 'ACTIVE' && running && !timeUp} /> : null}</div>}
-      {stage.kind === 'vote' && !stage.revealed && <div ref={ballotRef} className="ballot-slot"><VoteBallot key={stage.id} state={state} stage={stage} disabled={disabled || timeUp} canVote={role === 'player' && !answerBlock && !state.view.ownSubmission && stage.status === 'ACTIVE' && running}
+      {stage.kind === 'vote' && !stage.revealed && screenLike && picturesVote(stage) && <div className="results-slot"><PictureVoteScreen state={state} stage={stage} title={questionLabel(stage, state.view.title)} /></div>}
+      {stage.kind === 'vote' && !stage.revealed && !(screenLike && picturesVote(stage)) && <div ref={ballotRef} className="ballot-slot"><VoteBallot key={stage.id} state={state} stage={stage} disabled={disabled || timeUp} canVote={role === 'player' && !answerBlock && !state.view.ownSubmission && stage.status === 'ACTIVE' && running}
         onVote={value => command('submission.submit', { stageRunId: stage.id, value })} />{boardScreen && <p className="q-seats-hint">{translate('social', 'screenVoteHint')}</p>}</div>}
       {/* Phones see the count in the top bar (x/y); the host and the shared screen keep the line. */}
       {stage.kind !== 'challenge' && stage.kind !== 'route' && stage.kind !== 'duel' && role !== 'player' && !showOnly && !stage.revealed && !boardScreen && !mgScreen && <p className="progress-line">{t(stage.kind === 'vote' ? 'progress.voted' : 'progress.answered', { count: stage.submittedCount, total: stage.eligibleCount })}{stage.status === 'CLOSED' ? ` · ${t('progress.locked')}` : ''}</p>}
@@ -805,6 +815,7 @@ export function RoomScreen() {
         : <RouteChoice state={state} stage={stage} disabled={disabled} send={command} quiet={Boolean(question)} />}</div>}
       {stage.kind === 'duel' && <div ref={duelRef}><DuelPanel key={stage.id} state={state} stage={stage} disabled={disabled || (poolDuel && stage.status === 'CLOSED' && timeUp && Boolean(stage.deadlineAt))} send={command} quiet={Boolean(question)} preview={hostLayout} /></div>}
       {stage.kind !== 'route' && stage.kind !== 'whowrote' && stage.kind !== 'aboutplayer' && stage.kind !== 'mostlikely' && stage.revealed && (!poolDuel || ((role !== 'player' || !state.screenConnected) && stage.duel?.pick !== 'teams' && stage.reveal?.awards.length)) && <div ref={resultsRef} className="results-slot"><StageResults state={state} stage={stage} board={revealScreen || cardScreen || mgScreen} cardTitle={questionLabel(stage, state.view.title)} offset={room.clockOffset} onNext={() => command('stage.nextResult', { stageRunId: stage.id })}
+        show={{ reactions: state.settings.reactions ? room.reactions : undefined, onReact: room.sendReaction, ...(role === 'display' ? { onCardFailed: (cardId: string) => room.sendCardFailed(stage.id, cardId) } : {}) }}
         onGraphPlayback={action => command('stage.graphPlayback', { stageRunId: stage.id, action })} onGeoReveal={action => command('stage.geoReveal', { stageRunId: stage.id, action })} disabled={disabled} /></div>}
       {((host && !hostLayout) || state.hostPhone) && running && <ResultShowPick stage={stage} disabled={disabled} send={command} />}
       {/* A writing, upload or drawing round with host points: the host gives them under the shown answers. */}
@@ -838,14 +849,17 @@ export function RoomScreen() {
         : role === 'player' && question && stage.input?.kind === 'media' && ownMedia && !stage.revealed && !verdictPhone ? <div className="answer-form q-upload-saved">
           {/* While the round is open the picture can still be replaced (owner, 15 Dec 2026): the new one is sent at once. */}
           {stage.status === 'ACTIVE' && running && !timeUp ? <MediaUpload replaceOnly sessionId={state.view.sessionId} accept={stage.input.accept} value={ownMedia}
-            onChange={media => { if (!media) return; setDraft({ ...draft, media }); command('submission.submit', { stageRunId: stage.id, value: { kind: 'media', assetId: media.assetId } }); }} />
+            onChange={media => { if (!media) return; setDraft({ ...draft, media }); command('submission.submit', { stageRunId: stage.id, value: { kind: 'media', assetId: media.assetId, ...(media.durationMs ? { durationMs: media.durationMs } : {}) } }); }} />
             : <div className="mu-card"><MediaView sessionId={state.view.sessionId} media={ownMedia} label={saved} /></div>}
+          {running && <CaptionField saved={ownCaption} disabled={disabled} onSave={caption => command('submission.caption', { stageRunId: stage.id, caption })} />}
           <SavedBar barRef={savedRef} title={memberSaved ?? saved} sub={progressText(stage, t)} /></div>
         // (Once the verdict is on the phone, “your answer is in” has nothing left to say.)
         : verdictPhone ? null
         // A pick in a room pool match stays lit on its own card (board H2H_pick), so no "saved" panel under it.
         : role === 'player' && state.view.ownSubmission && stage.duel?.contest.kind === 'game' && stage.duel.contest.game === 'eight-ball' && stage.duel.pick !== 'teams' ? null
-        : role === 'player' && state.view.ownSubmission ? <AnswerInScreen barRef={savedRef} title={memberSaved ?? saved} sub={question ? progressText(stage, t) : ''} />
+        : role === 'player' && state.view.ownSubmission ? <><AnswerInScreen barRef={savedRef} title={memberSaved ?? saved} sub={question ? progressText(stage, t) : ''} />
+          {state.view.ownSubmission.value.kind === 'drawing' && !stage.revealed && running
+            && <div className="so-caption-under"><CaptionField saved={ownCaption} disabled={disabled} onSave={caption => command('submission.caption', { stageRunId: stage.id, caption })} /></div>}</>
         // The captain has not answered yet: the tiles stay in view, locked, with who is choosing.
         : memberOfCaptain && stage.status === 'ACTIVE' ? (choiceRound && stage.input ? <form className="answer-form q-member" onSubmit={event => event.preventDefault()}>
           <AnswerInput sessionId={state.view.sessionId} input={stage.input} locked draft={{ ...draft, text: '' }} onChange={() => {}} />
@@ -1022,7 +1036,7 @@ export function RoomScreen() {
         scores={<Scoreboard state={state} disabled={disabled} send={command} />} />}
       {state && role === 'player' && <PointsCelebration customizable={state.view.phoneEffects === true} roundId={stage?.revealed ? stage.id : null} points={ownPoints ? Number(ownPoints) / 1000 : null} label={ownPoints ? formatPoints(ownPoints) : ''} />}
       {/* No score card on the shared screen (owner, 16 Dec 2026: a TV is not clicked); scores show with a Scoreboard step or scene, and at the end. */}
-      {state && role !== 'player' && !hostLayout && state.settings.reactions && !scoreBubbles && <ReactionsOverlay state={state} store={room.reactions} />}
+      {state && role !== 'player' && !hostLayout && state.settings.reactions && !scoreBubbles && !showFloats && <ReactionsOverlay state={state} store={room.reactions} />}
       {/* The soundboard plays where the room's sound plays: the shared screen, or the host's screen without one. */}
       {state && (role === 'display' || (role === 'host' && !state.displayConnected)) && <SoundPlayer state={state} event={room.soundEvent} />}
       {state && (role === 'display' || (role === 'host' && !state.displayConnected)) && <EventSounds state={liveState ?? state} offset={room.clockOffset} />}
@@ -1033,7 +1047,7 @@ export function RoomScreen() {
   const screenOverlays = state && <>
     <WheelOverlay cues={wheelCues(state.settings.eventCues, state.view.music?.scene.cues)} folders={state.view.music?.folders} wheel={state.view.wheel} offset={room.clockOffset} clicks={state.settings.eventSounds !== false && !state.displayConnected} phone={false} />
     <WheelBadge wheel={state.view.wheel} />
-    {state.settings.reactions && !scoreBubbles && <ReactionsOverlay state={state} store={room.reactions} />}
+    {state.settings.reactions && !scoreBubbles && !showFloats && <ReactionsOverlay state={state} store={room.reactions} />}
     <TeamCelebrationShow state={state} playsSound={!state.displayConnected} held={scoresHeld} />
   </>;
   const hostScreen = (screen: React.ReactNode) => state && <HostRoom rootRef={roomRoot} className={`room room-host hr-app ui-scheme${connected ? '' : ' offline'}`} style={appScheme}

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { type MinigameKey, type RoomSnapshot } from '@party/contracts';
+import { type ArcadeGame, type MinigameKey, type RoomSnapshot } from '@party/contracts';
 import { translate, useTexts } from '../../../i18n/texts.js';
 import { useText } from '../../../presentation/look.js';
 import { Icon } from '../../../presentation/icons.js';
@@ -16,8 +16,9 @@ import './frame.css';
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 
 /** The head: cover and name left; “How to play”, the time left or “Results” right; the time bar while playing. */
-export function MinigamePhoneHead({ stage, moment, remaining: clockLeft, tools, banner }: { stage: Stage; moment: Moment; remaining: number | null; tools?: ReactNode;
-  /** A team round (board MgPhoneTeam): who you play for, between the name and the time bar. */ banner?: ReactNode }) {
+export function MinigamePhoneHead({ stage, moment, remaining: clockLeft, tools, banner, shownAs }: { stage: Stage; moment: Moment; remaining: number | null; tools?: ReactNode;
+  /** A team round (board MgPhoneTeam): who you play for, between the name and the time bar. */ banner?: ReactNode;
+  /** The game named in the head instead (an arcade Territory turn is a map question, board 49/18). */ shownAs?: ArcadeGame | undefined }) {
   const k = useTexts('minigame-kit'); const game = stage.minigame!.game as MinigameKey;
   // Stop the clock is about guessing the time: it never shows how much is left.
   const remaining = game === 'stop-clock' ? null : clockLeft;
@@ -26,7 +27,7 @@ export function MinigamePhoneHead({ stage, moment, remaining: clockLeft, tools, 
   const running = moment === 'play' && remaining !== null;
   return <div className="mg-head" role="group" aria-label={translate('room', 'thisRound')}>
     <div className="mg-head-line">
-      <p className="mg-head-name"><GameCover game={game} className="mg-head-cover" /><span>{gameName(game)}</span></p>
+      <p className="mg-head-name"><GameCover game={shownAs ?? game} className="mg-head-cover" /><span>{gameName(shownAs ?? game)}</span></p>
       {right && <p className={`mg-head-right${running && remaining <= 3000 ? ' is-ending' : ''}`}>{running ? <span role="timer" aria-label={translate('room-extras', 'timeLeft')}>{right}</span> : right}</p>}
       {tools}
     </div>

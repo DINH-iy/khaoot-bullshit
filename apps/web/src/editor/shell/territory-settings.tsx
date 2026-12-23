@@ -62,7 +62,7 @@ export function TerritorySettingsPart({ definition, onChange }: { definition: De
         </div>
       </div>
       {segmented(t('who'), t('whoLine'), settings.who ?? 'best', [['best', t('whoBest')], ['turns', t('whoTurns')]], who => set({ who: who === 'best' ? undefined : who }), 'terr-set-who')}
-      {segmented(t('picks'), null, settings.picks ?? 'captain', [['captain', t('picksCaptain')], ['vote', t('picksVote')]], picks => set({ picks: picks === 'captain' ? undefined : picks }), 'terr-set-picks')}
+      {segmented(t('picks'), null, settings.picks ?? 'captain', [['captain', t('picksCaptain')], ['vote', t('picksVote')], ['turns', t('picksTurns')]], picks => set({ picks: picks === 'captain' ? undefined : picks }), 'terr-set-picks')}
       <div className="terr-set-row"><span className="terr-set-words" id="terr-set-battles"><span>{t('battles')}</span><small>{t('battlesLine')}</small></span>
         <button type="button" className="small-button with-icon" onClick={() => setQuestions(true)}><Icon name="circle-help" size={14} />{t('questions')}</button>
         <button type="button" role="switch" className="ui-switch ui-press" aria-checked={settings.battles !== false} aria-labelledby="terr-set-battles" onClick={() => set({ battles: settings.battles === false ? undefined : false })} /></div>

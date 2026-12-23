@@ -12,7 +12,7 @@ import { answersView } from './show/answers.js';
 import { whoWroteReveal, whoWroteView } from './show/who-wrote.js';
 import { aboutPlayerReveal, aboutPlayerView } from './show/about-player.js';
 import { mostLikelyReveal, mostLikelyView } from './show/most-likely.js';
-import { readCardMarks, roomCards } from './result-cards.js';
+import { readCardMarks, roomCards, winnerPending } from './result-cards.js';
 import { currentJudgments } from './scoring/judgments.js';
 import { isVoteSource, resultCardsMode, judging, minigameRules, parseDefinition, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
 import { duelView } from './duel.js';
@@ -144,9 +144,10 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           counts: stageEntry.input.options.map(option => ({ choiceKey: option.key, count: submissions.filter(row => { const value = SubmissionValueSchema.safeParse(row.value); return value.success && value.data.kind === 'choice' && value.data.choiceKey === option.key; }).length })),
           // Who had it right, in the order the answers came in (the rows are sorted by the time they were received).
           ...(stageEntry.scoring.kind === 'correct-choice' && submissions.every(row => row.playerId) ? { correctIds: submissions.filter(row => { const value = SubmissionValueSchema.safeParse(row.value); return value.success && value.data.kind === 'choice' && value.data.choiceKey === (stageEntry.scoring as { correctChoiceKey: string }).correctChoiceKey; }).map(row => row.playerId!) } : {}) }
-        : stageEntry.input.kind === 'media' ? { kind: 'media', entries: (await tx.asset.findMany({ where: { stageRunId: current!.id, submissionId: { not: null } }, select: { id: true, playerId: true, kind: true }, orderBy: { createdAt: 'asc' } })).map(asset => ({ playerId: asset.playerId, assetId: asset.id, mediaKind: asset.kind.toLowerCase() })) }
+        : stageEntry.input.kind === 'media' ? { kind: 'media', entries: (await tx.asset.findMany({ where: { stageRunId: current!.id, submissionId: { not: null } }, select: { id: true, playerId: true, kind: true, submission: { select: { value: true } } }, orderBy: { createdAt: 'asc' } }))
+          .map(asset => ({ playerId: asset.playerId, assetId: asset.id, mediaKind: asset.kind.toLowerCase(), ...madeWith(asset.submission?.value) })) }
         : stageEntry.input.kind === 'drawing' ? { kind: 'drawing', entries: (await tx.submission.findMany({ where: { stageRunId: current!.id, slotKey: 'answer' }, select: { playerId: true, teamId: true, value: true }, orderBy: { receivedAt: 'asc' } }))
-          .map(row => { const value = SubmissionValueSchema.safeParse(row.value); return value.success && value.data.kind === 'drawing' ? { playerId: row.playerId, teamId: row.teamId, assetId: value.data.assetId } : null; }).filter(entry => entry !== null) }
+          .map(row => { const value = SubmissionValueSchema.safeParse(row.value); return value.success && value.data.kind === 'drawing' ? { playerId: row.playerId, teamId: row.teamId, assetId: value.data.assetId, ...madeWith(row.value) } : null; }).filter(entry => entry !== null) }
         : stageEntry.input.kind === 'order' ? { kind: 'order', correctOrder: stageEntry.scoring.kind === 'correct-order' ? stageEntry.scoring.correctOrder : null }
         : stageEntry.input.kind === 'number' ? await numberReveal(tx, current!.id, stageEntry.scoring.kind === 'closest-number' ? stageEntry.scoring.answer : null, submissions.length) : null;
       // A vote stage shows the earlier round's answers as an anonymous ballot.
@@ -162,7 +163,8 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const order = (id: string) => createHash('sha256').update(`${seed}:${id}`).digest('hex');
       const ballot = voteSource?.success ? candidates.map(candidate => {
         const value = SubmissionValueSchema.parse(candidate.value);
-        const content = value.kind === 'text' ? { kind: 'text', text: value.text } : candidate.asset?.kind === 'DRAWING' ? { kind: 'drawing', assetId: candidate.asset.id } : candidate.asset ? { kind: 'media', assetId: candidate.asset.id, mediaKind: candidate.asset.kind.toLowerCase() } : null;
+        const content = value.kind === 'text' ? { kind: 'text', text: value.text } : candidate.asset?.kind === 'DRAWING' ? { kind: 'drawing', assetId: candidate.asset.id }
+          : candidate.asset ? { kind: 'media', assetId: candidate.asset.id, mediaKind: candidate.asset.kind.toLowerCase(), ...(value.kind === 'media' && value.durationMs ? { durationMs: value.durationMs } : {}) } : null;
         return content ? { submissionId: candidate.id, own: ownEntry(candidate), content } : null;
       }).filter(entry => entry !== null).sort((a, b) => order(a.submissionId) < order(b.submissionId) ? -1 : 1) : null;
       const totalsByAnswer = stageEntry?.kind === 'vote' && revealed ? ballotTally(stageEntry, submissions) : null;
@@ -298,7 +300,9 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       if (!revealed && rules?.game === 'relay-drawing' && (rules.settings as MinigameSettings<'relay-drawing'>).animation && own) {
         ownValue = { kind: 'minigame', value: 0 };
       }
-      const voteAnswer = revealed && voteSource?.success ? { kind: 'vote', entries: candidates.map(candidate => ({ submissionId: candidate.id, playerId: candidate.playerId, teamId: candidate.teamId, votes: totalsByAnswer?.get(candidate.id) ?? 0 })).sort((a, b) => b.votes - a.votes || (a.submissionId < b.submissionId ? -1 : 1)) } : null;
+      const voteAnswer = revealed && voteSource?.success ? { kind: 'vote' as const, entries: candidates.map(candidate => ({ submissionId: candidate.id, playerId: candidate.playerId, teamId: candidate.teamId, votes: totalsByAnswer?.get(candidate.id) ?? 0, ...(madeWith(candidate.value).caption ? { caption: madeWith(candidate.value).caption } : {}) })).sort((a, b) => b.votes - a.votes || (a.submissionId < b.submissionId ? -1 : 1)) } : null;
+      // A vote on pictures, drawings or videos opens on its winner (page 41) until the host goes on.
+      const resultWinner = voteAnswer && current && winnerPending(current.presentation, voteAnswer.entries, Boolean(ballot?.some(entry => entry.content.kind !== 'text')));
       // Show answers: the earlier rounds' answers, as much as this screen may see (the host acting as a player is a player here).
       const shownAnswers = current && entry?.stage.kind === 'answers' ? await answersView(tx, definition, current, entry.stage, actor.data.role === 'host' && !actor.data.actingPlayerId) : null;
       // Who wrote this?: the card on show, and once revealed its author and the guesses.
@@ -375,7 +379,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
             ? { countdownUntil: (current.presentation as { drawingStartsAt: string }).drawingStartsAt } : {}),
           ballot: ballot && !fullHost && marks.hidden.length ? ballot.filter(entry => !marks.hidden.includes(entry.submissionId)) : ballot, ...(shownAnswers ? { answers: shownAnswers } : {}), ...(whoWrote ? { whoWrote } : {}), ...(aboutPlayer ? { aboutPlayer } : {}), ...(mostLikely ? { mostLikely } : {}), ...(entry.stage.kind === 'vote' ? { voteMode: entry.stage.voteMode ?? 'single', voteLimit: entry.stage.voteMode && entry.stage.voteMode !== 'single' ? entry.stage.voteLimit ?? 3 : 1 } : {}),
           ...(current.revealedAt && (current.presentation as { celebrate?: unknown } | null)?.celebrate === true ? { celebrate: true as const } : {}),
-          ...(cardsView ? { resultCards: cardsView } : {}), ...(marksView ? { resultMarks: marksView } : {}), minigame, duel: entry.stage.kind === 'duel' ? await duelView(tx, current, entry.stage, viewer) : null, revealAfterVote: entry.stage.kind !== 'route' && isVoteSource(definition, current.nodeKey, current.stageKey),
+          ...(cardsView ? { resultCards: cardsView } : {}), ...(resultWinner ? { resultWinner: true } : {}), ...(marksView ? { resultMarks: marksView } : {}), minigame, duel: entry.stage.kind === 'duel' ? await duelView(tx, current, entry.stage, viewer) : null, revealAfterVote: entry.stage.kind !== 'route' && isVoteSource(definition, current.nodeKey, current.stageKey),
           ...(allStages(definition).some(({ stage }) => (stage.kind === 'whowrote' || stage.kind === 'aboutplayer') && stage.sources.some(source => source.nodeKey === current.nodeKey && source.stageKey === current.stageKey)) ? { guessAfter: true as const } : {}),
           ...(graph && current.revealedAt && sharedScreen && revealEasing !== 'instant' ? { graphPlayback: readGraphPlayback(current.presentation, current.revealedAt) } : {}),
           ...(geoSettings && current.revealedAt && sharedScreen ? { geoReveal: readGeoReveal(current.presentation, current.revealedAt) } : {}),
@@ -547,4 +551,11 @@ async function sceneStepView(tx: Transaction, run: { id: string; presentation: u
 function graphicReplay(presentation: unknown): { replay?: number } {
   const count = (presentation as { graphicReplay?: unknown } | null)?.graphicReplay;
   return typeof count === 'number' && Number.isInteger(count) && count >= 1 && count <= 999 ? { replay: count } : {};
+}
+
+/** What the maker sent with a picture, video or drawing (page 41): their caption and a video's length, when there are. */
+function madeWith(stored: unknown): { caption?: string; durationMs?: number } {
+  const value = SubmissionValueSchema.safeParse(stored);
+  if (!value.success || (value.data.kind !== 'media' && value.data.kind !== 'drawing')) return {};
+  return { ...(value.data.caption ? { caption: value.data.caption } : {}), ...(value.data.kind === 'media' && value.data.durationMs ? { durationMs: value.data.durationMs } : {}) };
 }

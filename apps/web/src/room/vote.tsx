@@ -5,6 +5,8 @@ import { translate, useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { useText } from '../presentation/look.js';
 import { Icon } from '../presentation/icons.js';
 import './social-stages.css';
+import './showcase/showcase-phone.css';
+import { clock } from './showcase/screen.js';
 const p = (key: TextKeyOf<'play'>, values?: Record<string, string | number>) => translate('play', key, values);
 import { StoredDrawing } from '../drawing/drawing-view.js';
 
@@ -48,18 +50,22 @@ export function Ballot({ sessionId, ballot, mode, limit, saved, canVote, disable
   // The name (“Entry 2”) is read out; on rows the number shows it.
   const nameClass = tiles ? 'ballot-name' : 'ballot-name visually-hidden';
   const yours = (entry: Entry) => entry.own && <span className="ballot-yours" aria-hidden="true">{s('yours')}</span>;
+  // A video's length on its tile (page 41): the tile shows a still, the length says it is a video.
+  const length = (entry: Entry) => entry.content.kind === 'media' && entry.content.mediaKind === 'video' && <span className="ballot-length" aria-hidden="true"><Icon name="play" size={10} />{entry.content.durationMs ? clock(entry.content.durationMs) : ''}</span>;
   if (!canVote) return <ul className={layout}>{entries.map(({ entry, name }, index) => {
     const selected = saved.includes(entry.submissionId);
     return <li key={entry.submissionId} className={`ballot-entry${selected ? ' saved-vote' : ''}${entry.own ? ' own-entry' : ''}`}>
       {number(index)}
       <span className={nameClass}>{name}{entry.own ? ' (yours)' : ''}</span>
       <BallotContent sessionId={sessionId} entry={entry} label={name} />
-      {yours(entry)}
+      {yours(entry)}{length(entry)}
       {selected && <SavedVoteBadge />}
     </li>;
   })}</ul>;
   const count = choices.length;
-  const submit = mode === 'single' ? (count ? s('saveVote') : s('pickFirst'))
+  // On pictures (page 41) the button names the number chosen: “Vote for 6”.
+  const chosenNumber = count ? ballot.findIndex(entry => entry.submissionId === choices[0]) + 1 : 0;
+  const submit = mode === 'single' ? (count ? tiles ? translate('showcase', 'voteForN', { number: chosenNumber }) : s('saveVote') : s('pickFirst'))
     : mode === 'ranked' ? (count ? s('saveTop', { count }) : s('tapFirst'))
     : count ? (count === 1 ? s('saveVoteOne') : s('saveVotes', { count })) : s('pickUpTo', { count: limit });
   return <form className="ballot-form" onSubmit={event => { event.preventDefault(); if (choices.length && !disabled) onVote(mode === 'single' ? { kind: 'vote', submissionId: choices[0]! } : { kind: 'vote-list', submissionIds: choices }); }}>
@@ -77,7 +83,7 @@ export function Ballot({ sessionId, ballot, mode, limit, saved, canVote, disable
         {ranked && <span className="visually-hidden" id={rankId}>{chosen + 1}.</span>}
         <span className={nameClass} id={nameId}>{name}{entry.own ? ' (yours)' : ''}</span>
         {entry.content.kind === 'text' ? <span className="ballot-text" id={textId}>{entry.content.text}</span> : <BallotContent sessionId={sessionId} entry={entry} label={name} />}
-        {yours(entry)}
+        {yours(entry)}{length(entry)}
         {!entry.own && <span className="ballot-mark" aria-hidden="true">{chosen >= 0 ? mode === 'ranked' ? chosen + 1 : <Icon name="check" size={16} /> : null}</span>}
       </label>;
     })}</div></fieldset>

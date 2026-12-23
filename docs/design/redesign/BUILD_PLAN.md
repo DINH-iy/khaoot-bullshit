@@ -5,7 +5,7 @@ How the redesign canvases get into the app, step by step. Every step is one smal
 - **★ New** = something the app doesn’t do yet (the full list is in FEATURES.md).
 - Step numbers match the canvas pages; the numbers of finished steps are not reused.
 
-**Built so far (23 December 2026):** steps 1–4, 5.1–5.5, 5.7 (Where in the world?, on the new map), 5.8 (the map foundation), 5.9 (places: packs, by hand, photos, several places in one scene, live draws), 5.10 (what players see: coastlines, fog, blind), 5.11 (when it goes differently, players' photos from the lobby), 5.12 (street view and Surprise me), 5.13 (the other map games), 5.14 (Territory), most of 5.15 (map rounds in the arcade; Territory as one game and the country duel are still to do), 6, 7.1–7.13, 8 and 9. What each one covered is in git history (the tag `redesign-boards` holds the plan with every row); what is still open about them is in OPEN_POINTS.md, and kept differences from their boards in DIFFERENCES.md.
+**Built so far (23 December 2026):** steps 1–4, 5.1–5.5, 5.7 (Where in the world?, on the new map), 5.8 (the map foundation), 5.9 (places: packs, by hand, photos, several places in one scene, live draws), 5.10 (what players see: coastlines, fog, blind), 5.11 (when it goes differently, players' photos from the lobby), 5.12 (street view and Surprise me), 5.13 (the other map games), 5.14 (Territory), 5.15 (map games in the arcade, Territory as one game and the country duel), 6, 7.1–7.14 (7.14: showing off what players made, page 41), 8 and 9. What each one covered is in git history (the tag `redesign-boards` holds the plan with every row); what is still open about them is in OPEN_POINTS.md, and kept differences from their boards in DIFFERENCES.md.
 
 ## Match the board (definition of done)
 
@@ -41,12 +41,10 @@ Every game and every style that exists now must keep working and look the way it
 
 ## Steps still to build
 
-In this order: the map rounds first (5.9 to 5.15, owner 22 Dec); the order of 5.6 and 7.14 is not decided yet.
+The map rounds (5.9 to 5.15) and Showing off (7.14) are built; 5.6 is what is left.
 
 | # | Step | Canvas | Where in the app |
 |---|---|---|---|
-| 5.15 | ★ **Map games in the arcade, the rest**: Territory as one game (turns without a host, teams that stay, picking in turn) and the country duel (head-to-head with the battle questions). The map rounds themselves are built (OPEN_POINTS). | 49 | arcade/*, contracts/arcade.ts, territory |
 | 5.6 | ★ **New minigames** (33 ideas): build them one at a time on the game kit, each as its own step with its phone and TV boards. Start with the ones that reuse existing parts (Hangman with the host’s word, Five Letters, Count the Crowd, Memory Grid, Follow the Signal, Share or Snatch, Secret Auction), then the team games (Codebreaker team vs team, Control Room, Split it Evenly, Shadow Match), then the action games (Stack Attack, Flap, Runner, Kart Dash…). | 35 | minigames/<new-game>/ + contracts + server rules |
-| 7.14 | ★ Showing off (page 41): player pictures, GIFs, videos and drawings one by one and all at once on the shared screen, voting on pictures, the phones while it shows (yours on screen, reactions), and the gallery page with lightbox and Download all. | 20, 41 | results.tsx result cards, vote.tsx, game-gallery/ |
 
 ★ items that need server work as well as screens get their contract and server change in the same step, with tests.

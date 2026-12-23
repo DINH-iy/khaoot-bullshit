@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ARCADE_GEO_PLAYS, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, SOLO_MINIGAMES, TEAM_MINIGAMES, arcadeSettings, type SessionView } from '@party/contracts';
-import { arcadeDefinition, arcadeRoundFits } from '../../src/arcade/definition.js';
+import { ARCADE_GEO_PLAYS, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, SOLO_MINIGAMES, TAP_PLAYS, TEAM_MINIGAMES, arcadeSettings, geoNoBorders, type SessionView } from '@party/contracts';
+import { arcadeDefinition, arcadeRoundFits, territoryDefinition } from '../../src/arcade/definition.js';
+import { aloneNames, territoryDue } from '../../src/arcade/rounds.js';
 import { roundResults } from '../../src/arcade/results.js';
 import { assertExecutable } from '../../src/game/definition.js';
 
@@ -134,5 +135,56 @@ describe('arcade rounds', () => {
         { memberId: 'm-c', personId: null, place: 2, pointsMilli: 4_120_000n, value: null, bestKey: null },
       ]);
     });
+  });
+});
+
+describe('Territory as one game in the arcade (page 49, boards 16–22)', () => {
+  it('its settings fill in the standard, and leave nothing else in', () => {
+    expect(arcadeSettings('territory')).toEqual({ seconds: null, values: { map: 'europe', turns: 10, battles: true, seconds: 20, questions: 'all' } });
+    expect(arcadeSettings('territory', { values: { map: 'asia', turns: 4, questions: 'flag' } })!.values).toMatchObject({ map: 'asia', turns: 4, questions: 'flag' });
+    expect(arcadeSettings('territory', { values: { turns: 99 } })).toBeNull();
+    expect(arcadeSettings('territory', { values: { secret: 'x' } })).toBeNull();
+  });
+  it('is one turn question per turn, in teams made once that stay, with Territory after each and picking in turn', () => {
+    const definition = territoryDefinition({ turns: 4, questions: 'all', map: 'asia' }, { count: 3, formation: 'random' }, null);
+    expect(() => assertExecutable(definition)).not.toThrow();
+    expect(definition.nodes).toHaveLength(4);
+    expect(definition).toMatchObject({ autoRevealSeconds: 0, territory: { map: 'asia', picks: 'turns', battleSeconds: 20 } });
+    const stages = definition.nodes.map(node => node.stages[0]!) as unknown as { game: string; settings: { play?: string; draw: { count: number; live: boolean; area?: string } }; play: { lineup: { kind: string } }; after: unknown }[];
+    expect(stages.map(stage => stage.settings.play)).toEqual(['flag', undefined, 'shape', 'flag']);
+    expect(stages.every(stage => stage.game === 'where-in-the-world' && stage.settings.draw.count === 1 && stage.settings.draw.live && stage.settings.draw.area === 'asia')).toBe(true);
+    expect(stages.map(stage => stage.play.lineup.kind)).toEqual(['reform', 'game', 'game', 'game']);
+    expect(stages.every(stage => JSON.stringify(stage.after) === JSON.stringify({ territory: { seconds: 20 } }))).toBe(true);
+    // Alone: a team of one for every player, named after them.
+    const alone = territoryDefinition({}, null, aloneNames(['Mila', 'Sam', 'mila']));
+    expect(() => assertExecutable(alone)).not.toThrow();
+    expect((alone.nodes[0]!.stages[0] as unknown as { play: { lineup: { form: unknown } } }).play.lineup.form).toMatchObject({ split: { teams: 3 }, formation: 'host', names: ['Mila', 'Sam', 'mila 2'] });
+  });
+  it('moves on by itself: after a turn question’s answer, and after an outcome; never while a pick runs or at the end', () => {
+    const revealed = new Date('2026-12-23T12:00:00Z'); const at = (seconds: number) => new Date(revealed.getTime() + seconds * 1000);
+    expect(territoryDue({}, revealed, at(3))).toBe(false);
+    expect(territoryDue({}, revealed, at(6))).toBe(true);
+    const run = (phase: string) => ({ territory: { phase, at: at(10).toISOString() } });
+    expect(territoryDue(run('pick'), revealed, at(60))).toBe(false);
+    expect(territoryDue(run('result'), revealed, at(12))).toBe(false);
+    expect(territoryDue(run('result'), revealed, at(16))).toBe(true);
+    expect(territoryDue(run('end'), revealed, at(60))).toBe(false);
+  });
+});
+
+describe('No borders in the tap games (an extra challenge)', () => {
+  it('hides the borders only in the games played by tapping a country or area', () => {
+    for (const play of TAP_PLAYS) expect(geoNoBorders(play, { see: 'coast' })).toBe(true);
+    expect(geoNoBorders('flag', undefined)).toBe(false);
+    expect(geoNoBorders('flag', { see: 'fog' })).toBe(false);
+    // The pin games keep their own Coastlines choice (the map style hides the borders there).
+    expect(geoNoBorders('pin', { see: 'coast' })).toBe(false);
+    expect(geoNoBorders('compass', { see: 'coast' })).toBe(false);
+  });
+
+  it('an arcade round keeps the leader’s No borders', () => {
+    const round = arcadeSettings('where-in-the-world', { values: { play: 'flag', map: { see: 'coast' } } });
+    expect(round!.values).toMatchObject({ play: 'flag', map: { see: 'coast' } });
+    expect(geoNoBorders('flag', round!.values['map'] as { see?: string })).toBe(true);
   });
 });

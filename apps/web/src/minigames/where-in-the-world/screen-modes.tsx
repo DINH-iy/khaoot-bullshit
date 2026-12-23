@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import './geo.css';
-import { COUNTRIES, geoRule, type CountryShape, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
+import { COUNTRIES, geoNoBorders, geoRule, type CountryShape, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { useLanguage } from '../../i18n/language.js';
 import { asGameLanguage } from '../../i18n/game-language.js';
@@ -49,6 +49,7 @@ export function GeoPlayScreen({ state, stage, live }: { state: RoomSnapshot; sta
   return <div className={`geo-play-screen is-${play}`}>
     <div className="geo-play-screen-map">
       <GameMap view={play === 'compass' || play === 'neighbours' || play === 'paint' ? 'flat' : 'globe'} label={g('mapLabel')} interactive={false} initial={initial} pins={pins} marks={marks} cluster={false}
+        {...(geoNoBorders(play, settings.map) ? { see: 'coast' as const } : {})}
         {...(side ? { viewPadding: { top: 0, right: 0, bottom: 0, left: 720 } } : {})}
         {...(start ? { flag: { at: start.at, scale: 0.8 }, rings: { center: start.at, opacity: 0.55, km: [500, 1000, 2000], color: '#ffffff' }, tags: [{ id: 'start', at: start.at, text: startName, opacity: 1 }] } : {})} />
     </div>

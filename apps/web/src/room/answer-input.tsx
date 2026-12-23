@@ -19,7 +19,7 @@ export function draftValue(input: Input, draft: Draft): SubmissionValue | null {
   if (input.kind === 'choice') return draft.text ? { kind: 'choice', choiceKey: draft.text } : null;
   if (input.kind === 'text') return draft.text.trim() ? { kind: 'text', text: draft.text } : null;
   if (input.kind === 'order') return draft.order.length === input.items.length ? { kind: 'order', keys: draft.order } : null;
-  if (input.kind === 'media') return draft.media ? { kind: 'media', assetId: draft.media.assetId } : null;
+  if (input.kind === 'media') return draft.media ? { kind: 'media', assetId: draft.media.assetId, ...(draft.media.durationMs ? { durationMs: draft.media.durationMs } : {}) } : null;
   if (input.kind === 'number') return draft.number !== undefined ? { kind: 'number', value: draft.number } : null;
   return null;
 }

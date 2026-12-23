@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { GameIdSchema } from './game.js';
+import { PlayerLookSchema } from './players.js';
 
 const SignedMilliSchema = z.string().regex(/^-?(0|[1-9][0-9]*)$/);
 
@@ -18,6 +19,10 @@ export const GalleryItemSchema = z.object({
   contentType: z.string().max(64).optional(),
   // A written answer.
   text: z.string().max(2000).optional(),
+  // The maker's own line with a picture, video or drawing (page 41).
+  caption: z.string().max(80).optional(),
+  // The player who made it (a team's item has none): their face comes from `faces`.
+  playerId: GameIdSchema.optional(),
 }).strict();
 export type GalleryItem = z.infer<typeof GalleryItemSchema>;
 
@@ -32,6 +37,9 @@ export const GallerySchema = z.object({
   pictures: z.array(GalleryItemSchema).max(500),
   sounds: z.array(GalleryItemSchema).max(100),
   chat: z.array(GalleryItemSchema).max(500),
+  // How many played, and each player's face for the items they made (page 41).
+  playerCount: z.number().int().min(0).optional(),
+  faces: z.array(z.object({ playerId: GameIdSchema, look: PlayerLookSchema }).strict()).max(500).optional(),
   results: z.object({
     players: z.array(z.object({ name: z.string().max(60), place: z.number().int().min(1), amountMilli: SignedMilliSchema }).strict()).max(500),
     teams: z.array(z.object({ name: z.string().max(60), amountMilli: SignedMilliSchema }).strict()).max(60),

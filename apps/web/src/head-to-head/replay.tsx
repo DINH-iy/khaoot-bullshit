@@ -11,7 +11,7 @@ import { PIECES, RPS_ICONS, squaresOf } from './pieces.js';
 // video on the phone. The replay only exists as long as the room: nothing is
 // stored anywhere else unless the player saves the video themselves.
 const SIZE = 320; const FRAME_MS = 900;
-const frameCount = (replay: HeadToHeadReplay) => replay.game === 'rps' ? replay.rounds.length + 1 : replay.game === 'tictactoe' ? replay.moves.length + 1 : replay.frames.length;
+const frameCount = (replay: HeadToHeadReplay) => replay.game === 'rps' ? replay.rounds.length + 1 : replay.game === 'tictactoe' ? replay.moves.length + 1 : replay.game === 'country-duel' ? replay.questions.length + 1 : replay.frames.length;
 
 function draw(ctx: CanvasRenderingContext2D, replay: HeadToHeadReplay, index: number, names: [string, string], result: string) {
   ctx.fillStyle = '#1d1a2b'; ctx.fillRect(0, 0, SIZE, SIZE + 40);
@@ -33,6 +33,15 @@ function draw(ctx: CanvasRenderingContext2D, replay: HeadToHeadReplay, index: nu
     ctx.font = '700 22px system-ui, sans-serif'; ctx.fillText(`${names[0]} ${wins[0]} – ${wins[1]} ${names[1]}`, SIZE / 2, 40);
     if (round) { ctx.font = '96px system-ui, sans-serif'; ctx.fillText(RPS_ICONS[round.picks[0]], SIZE / 4, SIZE / 2); ctx.fillText(RPS_ICONS[round.picks[1]], SIZE * 3 / 4, SIZE / 2);
       ctx.font = '600 16px system-ui, sans-serif'; ctx.fillText(round.winner === null ? h('tie') : h('winsRound', { name: names[round.winner] }), SIZE / 2, SIZE - 40); }
+    return;
+  }
+  if (replay.game === 'country-duel') {
+    // The country duel: the score after each question, the question and who won its point.
+    const done = replay.questions.slice(0, index); const question = done.at(-1);
+    const wins = [0, 1].map(seat => done.filter(entry => entry.winner === seat).length);
+    ctx.font = '700 22px system-ui, sans-serif'; ctx.fillText(`${names[0]} ${wins[0]} – ${wins[1]} ${names[1]}`, SIZE / 2, 40, SIZE - 20);
+    if (question) { ctx.font = '600 16px system-ui, sans-serif'; ctx.fillText(question.question.text.en, SIZE / 2, SIZE / 2 - 10, SIZE - 20);
+      ctx.fillText(question.winner === null ? h('tie') : h('winsRound', { name: names[question.winner] }), SIZE / 2, SIZE - 40, SIZE - 20); }
     return;
   }
   if (replay.game === 'tictactoe') {

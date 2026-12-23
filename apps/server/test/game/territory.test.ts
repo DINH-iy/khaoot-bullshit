@@ -82,3 +82,35 @@ describe('Territory moves and battles (page 44 item 7, page 48 boards 15–19)',
     expect(out.run.battle!.winner).toBe('blue'); expect(out.room.owners.CHE).toBe('blue');
   });
 });
+
+describe('Taking turns (page 49, board 19) and the tie question (owner, 23 Dec 2026)', () => {
+  const turns: TerritorySettings = { map: 'europe', picks: 'turns' };
+  it('every move another player of the team picks, in the order they joined', () => {
+    expect(territoryRules.pickersFor(context, {})).toEqual({ red: 'r1', blue: 'b1', green: 'g1' });
+    expect(territoryRules.pickersFor(context, { red: 1 }).red).toBe('r2');
+    expect(territoryRules.pickersFor(context, { red: 2 }).red).toBe('r1');
+  });
+  it('the picker decides for the team, not its captain; a team vote has nobody deciding', () => {
+    const run = pick(['AUT'], { pickers: { red: 'r2', blue: 'b1' } });
+    expect(territoryRules.deciderOf(turns, run, context, 'red')).toBe('r2');
+    expect(territoryRules.deciderOf(settings, run, context, 'red')).toBe('r1');
+    expect(territoryRules.deciderOf({ map: 'europe', picks: 'vote' }, run, context, 'red')).toBeNull();
+    // At time up the picker's tap counts over the others' taps.
+    const out = territoryRules.closePick(turns, { run: { ...run, votes: { r1: 'AUT', r2: 'CHE' }, candidates: ['AUT', 'CHE'] }, room: room({ DEU: 'red' }), awards: [], timerMs: null }, context, 'stage');
+    expect(out.run.target).toBe('CHE');
+  });
+  it('only a number answer counts in the tie question; the closest team wins it, no answer never does', () => {
+    const country = 'CHE'; const id = questionsFor(country, {}).find(question => question.kind === 'number')!.id;
+    const right = questionsFor(country, {}).find(question => question.id === id)!.number!;
+    const run = pick([], { phase: 'tiebreak', tiebreak: { teams: ['red', 'blue', 'green'], country, asked: { id, kind: 'number' }, picks: {}, locked: {} } });
+    const base = { run, room: room({}), awards: [], timerMs: null };
+    expect(() => territoryRules.tiebreakAnswer(settings, base, context, 'b1', 'blue', { value: { choice: 0 } })).toThrow();
+    let out = territoryRules.tiebreakAnswer(settings, base, context, 'b1', 'blue', { value: { number: right * 2 }, lock: true });
+    out = territoryRules.tiebreakAnswer(settings, out, context, 'r2', 'red', { value: { number: right * 1.1 } });
+    const decided = territoryRules.closeTiebreak(settings, out, context);
+    expect(decided.run.phase).toBe('result');
+    expect(decided.run.tiebreak!.winner).toBe('red');
+    expect(decided.room.tiebreak).toBe('red');
+    expect(decided.run.tiebreak!.answers!.find(answer => answer.teamId === 'green')!.value).toBeNull();
+  });
+});

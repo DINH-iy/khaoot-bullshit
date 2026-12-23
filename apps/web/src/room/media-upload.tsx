@@ -7,7 +7,20 @@ import { translate } from '../i18n/texts.js';
 const x = (key: TextKeyOf<'room-extras'>, values?: Record<string, string | number>) => translate('room-extras', key, values);
 import { UploadedAssetSchema, type MediaKind, type RoomReply } from '@party/contracts';
 
-export interface UploadedMedia { assetId: string; mediaKind: MediaKind }
+/** `durationMs`: a video's length, measured on this phone before sending (page 41: its result card stays that long). */
+export interface UploadedMedia { assetId: string; mediaKind: MediaKind; durationMs?: number | undefined }
+
+/** How long a video plays, read from the file on the phone; undefined when the browser cannot tell. */
+function videoLength(blob: Blob): Promise<number | undefined> {
+  return new Promise(resolve => {
+    const url = URL.createObjectURL(blob); const video = document.createElement('video'); video.preload = 'metadata'; video.muted = true;
+    const done = (value: number | undefined) => { clearTimeout(timer); URL.revokeObjectURL(url); video.removeAttribute('src'); resolve(value); };
+    const timer = setTimeout(() => done(undefined), 4000);
+    video.onloadedmetadata = () => done(Number.isFinite(video.duration) && video.duration > 0 ? Math.min(600_000, Math.max(1, Math.round(video.duration * 1000))) : undefined);
+    video.onerror = () => done(undefined);
+    video.src = url;
+  });
+}
 export const assetUrl = (sessionId: string, assetId: string) => `/api/rooms/${sessionId}/assets/${assetId}`;
 const pickers: Record<MediaKind, string> = { image: 'image/png,image/jpeg,image/webp', gif: 'image/gif', video: 'video/mp4,video/webm,video/quicktime' };
 const names: Record<MediaKind, string> = { image: 'a picture', gif: 'a GIF', video: 'a short video' };
@@ -72,7 +85,10 @@ export function MediaUpload({ sessionId, accept, value, onChange, replaceOnly = 
     const kind: MediaKind = file.type === 'image/gif' ? 'gif' : file.type.startsWith('video/') ? 'video' : 'image';
     const body = await prepare(file);
     setChosen({ url: URL.createObjectURL(body), kind, bytes: body.size });
-    try { onChange(await send(sessionId, body, setProgress)); }
+    try {
+      const [sent, length] = await Promise.all([send(sessionId, body, setProgress), kind === 'video' ? videoLength(body) : Promise.resolve(undefined)]);
+      onChange(length ? { ...sent, durationMs: length } : sent);
+    }
     catch (cause) { if (!replaceOnly) onChange(undefined); setChosen(undefined); setError(x((problems[cause instanceof Error ? cause.message : ''] ?? 'uFailed') as TextKeyOf<'room-extras'>)); }
     finally { setProgress(undefined); for (const input of [photos.current, camera.current]) if (input) input.value = ''; }
   };

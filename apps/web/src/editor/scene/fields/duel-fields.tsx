@@ -1,4 +1,4 @@
-import { DEFAULT_POOL_START, HEAD_TO_HEAD_DEFAULTS, HEAD_TO_HEAD_KEYS, isHeadToHeadKey, placePoints, PoolBallBehaviorSchema, PoolFeltSchema, PoolShotSecondsSchema, POOL_SHOT_SECONDS, DEFAULT_POOL_SHOT_SECONDS, PoolMatchSecondsSchema, DEFAULT_POOL_FELT, POOL_MATCH_MAX_SECONDS, PoolStartSchema, type Places } from '@party/contracts';
+import { TERRITORY_MAPS, DEFAULT_POOL_START, HEAD_TO_HEAD_DEFAULTS, HEAD_TO_HEAD_KEYS, isHeadToHeadKey, placePoints, PoolBallBehaviorSchema, PoolFeltSchema, PoolShotSecondsSchema, POOL_SHOT_SECONDS, DEFAULT_POOL_SHOT_SECONDS, PoolMatchSecondsSchema, DEFAULT_POOL_FELT, POOL_MATCH_MAX_SECONDS, PoolStartSchema, type Places } from '@party/contracts';
 import { PlacesFields } from './places-fields.js';
 import { useState } from 'react';
 import { ChoiceDialog, type CardChoice } from '../../controls/choice-dialog.js';
@@ -12,6 +12,8 @@ const t = (key: TextKeyOf<'editor-fields'>, values?: Record<string, string | num
 import { Segmented } from '../../controls/segmented.js';
 import { Icon } from '../../controls/icons.js';
 import './pool-matchup.css';
+import { Dropdown } from '../../../ui/dropdown.js';
+import { MAP_KEYS } from '../../../territory/territory-words.js';
 
 const points = (milli: unknown) => typeof milli === 'string' ? String(Number(milli) / 1000) : '';
 const milli = (text: string) => { const value = Math.round(Number(text)); return Number.isFinite(value) && value >= 0 ? String(Math.min(value, 999_999_999) * 1000) : '0'; };
@@ -27,6 +29,7 @@ const duelChoices = (): CardChoice[] => [{ value: 'host', label: t('anyContest')
  */
 export function DuelFields({ part, stage, onChange, addTeams }: { part: 'settings' | 'points' | 'contest' | 'matchup' | 'table' | 'card'; stage: Stage; onChange: (next: Stage, field: string) => void; addTeams?: (() => void) | undefined }) {
   const c = useTexts('creature-duel');
+  const cd = useTexts('country-duel'); const terr = useTexts('territory');
   const pool = useTexts('hosted-pool');
   const contest = (stage['contest'] as { kind: 'host' } | { kind: 'game'; game: string; settings?: Record<string, unknown> } | undefined) ?? { kind: 'host' };
   const game = contest.kind === 'game' && isHeadToHeadKey(contest.game) ? contest.game : null;
@@ -115,5 +118,15 @@ export function DuelFields({ part, stage, onChange, addTeams }: { part: 'setting
       onChange={size => set({ contest: { kind: 'game', game: 'creature-duel', settings: { size: Number(size) } } }, 'team-size')} />}
     {game === 'rps' && <Segmented label={t('winsNeeded')} inline value={String((contest as { settings?: { firstTo?: number } }).settings?.firstTo ?? HEAD_TO_HEAD_DEFAULTS.rps.firstTo)}
       choices={['1', '2', '3', '4', '5'].map(count => ({ value: count, label: count }))} onChange={count => set({ contest: { kind: 'game', game: 'rps', settings: { firstTo: Number(count) } } }, 'first-to')} />}
+    {game === 'country-duel' && (() => {
+      // The country duel (page 49, board 23): the map its country is drawn from, the points to win, the time per question.
+      const own = { ...HEAD_TO_HEAD_DEFAULTS['country-duel'], ...(settings as Partial<typeof HEAD_TO_HEAD_DEFAULTS['country-duel']>) };
+      const put = (change: Partial<typeof own>, field: string) => set({ contest: { kind: 'game', game: 'country-duel', settings: { ...own, ...change } } }, field);
+      return <>
+        <label className="ed-inline">{cd('map')}<Dropdown value={own.map} onChange={map => put({ map: map as typeof own.map }, 'duel-map')} options={TERRITORY_MAPS.map(map => ({ value: map, label: terr(MAP_KEYS[map]) }))} /></label>
+        <Segmented label={t('winsNeeded')} inline value={String(own.firstTo)} choices={['1', '2', '3', '4', '5'].map(count => ({ value: count, label: count }))} onChange={count => put({ firstTo: Number(count) }, 'first-to')} />
+        <Segmented label={cd('seconds')} inline value={String(own.seconds)} choices={['10', '20', '30', '45', '60'].map(count => ({ value: count, label: cd('secondsN', { count }) }))} onChange={count => put({ seconds: Number(count) }, 'duel-seconds')} />
+      </>;
+    })()}
   </div>;
 }

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { DrawAnswer, HeadToHeadKey, HeadToHeadMove, HeadToHeadView } from '@party/contracts';
 import { CreatureBoard } from './creature-board.js';
+import { CountryDuelBoard } from './country-duel-board.js';
 import { PoolBoard } from './eight-ball/pool-board.js';
 import type { PoolLive } from './eight-ball/live-aim.js';
 import { Replay } from './replay.js';
@@ -98,7 +99,7 @@ function ChessBoard({ view, board, names, canMove, onMove }: BoardProps<'chess'>
 }
 
 /** The registry of boards: one per head-to-head game, chosen by the game's key. */
-const BOARDS: { [K in HeadToHeadKey]: (props: BoardProps<K>) => ReactNode } = { rps: RpsBoard, tictactoe: TicTacToeBoard, chess: ChessBoard, 'creature-duel': CreatureBoard, 'eight-ball': PoolBoard };
+const BOARDS: { [K in HeadToHeadKey]: (props: BoardProps<K>) => ReactNode } = { rps: RpsBoard, tictactoe: TicTacToeBoard, chess: ChessBoard, 'creature-duel': CreatureBoard, 'eight-ball': PoolBoard, 'country-duel': CountryDuelBoard };
 
 /** The line under the result: how it was won, and the chips. */
 function resultLine(view: HeadToHeadView, names: [string, string], stake: number) {
@@ -107,7 +108,7 @@ function resultLine(view: HeadToHeadView, names: [string, string], stake: number
   const how = outcome.kind === 'draw' ? (outcome.reason === 'agreed' ? h('drawAgreed') : '')
     : outcome.reason === 'resigned' ? h('gaveUpShort', { name: view.seat === other(outcome.seat) ? h('youLabel') : names[other(outcome.seat)] })
     : board.game === 'chess' ? h('checkmateIn', { count: Math.ceil(board.moves / 2) })
-    : board.game === 'rps' ? `${board.wins[view.seat ?? 0]} – ${board.wins[other(view.seat ?? 0)]}` : '';
+    : board.game === 'rps' || board.game === 'country-duel' ? `${board.wins[view.seat ?? 0]} – ${board.wins[other(view.seat ?? 0)]}` : '';
   const chips = !stake || view.seat === null ? '' : outcome.kind === 'draw' ? h('stakesBack') : outcome.seat === view.seat ? h('plusChips', { count: stake.toLocaleString() }) : h('minusChips', { count: stake.toLocaleString() });
   return [how, chips].filter(Boolean).join(' · ');
 }
@@ -141,7 +142,8 @@ export function HeadToHead({ view, names, busy, onMove, onResign, onDraw, onRema
   return <div className={`h2h h2h-${view.game}${titleElsewhere ? '' : ' h2h-framed'}${ending ? ' h2h-ended' : ''}`}>
     {!titleElsewhere && <MatchBar view={view} names={names} shown={shown} stake={stake} />}
     {/* Your turn in green (pulsing); the other player's turn, or a round both play at once, muted. */}
-    {view.game !== 'eight-ball' && turnText && <p className={`h2h-turn${mineNow ? ' mine' : ''}`} role="status">{turnText}</p>}
+    {/* Pool and the country duel show whose go it is on their own board. */}
+    {view.game !== 'eight-ball' && view.game !== 'country-duel' && turnText && <p className={`h2h-turn${mineNow ? ' mine' : ''}`} role="status">{turnText}</p>}
     {ending && view.outcome ? <div className="h2h-end">
       <span className="h2h-end-mark" aria-hidden="true"><Icon name={view.outcome.kind === 'draw' ? 'equal' : 'trophy'} size={80} /></span>
       <p className="h2h-end-title" role="status">{result}</p>
