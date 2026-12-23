@@ -77,7 +77,8 @@ interface City { id: string; name: string; lat: number; lon: number; capital: bo
 async function geonamesCities(): Promise<City[]> {
   const zip = await cached('cities5000.zip', GEONAMES);
   const text = execFileSync('unzip', ['-p', zip, 'cities5000.txt'], { maxBuffer: 1 << 30 }).toString('utf8');
-  return text.split('\n').filter(Boolean).map(line => {
+  // PPLX is a part of a city (a district such as Bucharest's Sector 3, a neighbourhood such as Eindhoven's Tongelre): never a city of its own.
+  return text.split('\n').filter(line => line && line.split('\t')[7] !== 'PPLX').map(line => {
     const f = line.split('\t');
     return { id: f[0]!, name: f[1]!, lat: Number(f[4]), lon: Number(f[5]), capital: f[7] === 'PPLC', iso2: f[8]!, population: Number(f[14]) };
   }).filter(city => city.name && Number.isFinite(city.lat) && Number.isFinite(city.lon));

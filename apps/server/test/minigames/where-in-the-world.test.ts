@@ -174,4 +174,12 @@ describe('Where in the world?: fog of war, taps cost points (page 43)', () => {
     const free = minigameOutcome(rules({ settings: settings(undefined, { map: { see: 'fog' } }) }), [row(ids[1], 0, 8)], null, 'stage');
     expect(free.awards[0]?.amountMilli).toBe(1_000_000n);
   });
+
+  it('charges a team the average tap cost of its members, not nothing', () => {
+    const team = '20000000-0000-4000-8000-000000000001';
+    const context = { members: new Map([[team, [ids[0], ids[1]]]]), teamOf: new Map([[ids[0], team], [ids[1], team]]), answers: 'everyone' } as unknown as TeamContext;
+    // 3 taps are free, 13 cost 200: the team pays 100 off its best pin.
+    const outcome = minigameOutcome(rules({ settings: fog }), [row(ids[0], 0, 3), row(ids[1], 0, 13)], context, 'stage');
+    expect(new Set(outcome.awards.map(award => award.amountMilli))).toEqual(new Set([900_000n]));
+  });
 });

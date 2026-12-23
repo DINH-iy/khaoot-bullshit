@@ -82,9 +82,14 @@ const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 const byAmount = <R extends { amountMilli: string }>(a: R, b: R) => { const d = BigInt(b.amountMilli) - BigInt(a.amountMilli); return d > 0n ? 1 : d < 0n ? -1 : 0; };
 
 /** Who got it right, in the step's order: fastest first on a timed scene unless the author chose most points. */
-function rightOf(step: Step) {
+export function rightOf(step: Step, stage: Pick<Stage, 'teams'>) {
   const order = step.right?.order ?? (step.timed ? 'fastest' : 'points');
-  const right = (step.awards ?? []).filter(award => BigInt(award.amountMilli) > 0n);
+  let right: NonNullable<Step['awards']> = (step.awards ?? []).filter(award => BigInt(award.amountMilli) > 0n);
+  // A team round that gives its points to the teams: everyone in a team that scored got it right, with their team's points.
+  if (!right.length && stage.teams && step.teamAwards?.length) {
+    const scored = new Map(step.teamAwards.filter(award => BigInt(award.amountMilli) > 0n).map(award => [award.teamId, award.amountMilli]));
+    right = stage.teams.teams.flatMap(team => team.teamId && scored.has(team.teamId) ? team.memberIds.map(playerId => ({ playerId, amountMilli: scored.get(team.teamId!)! })) : []).sort(byAmount);
+  }
   if (order === 'fastest') right.sort((a, b) => (a.ms ?? Infinity) - (b.ms ?? Infinity) || byAmount(a, b));
   return { right, order, times: step.right?.times !== false && right.some(award => award.ms !== undefined) };
 }
@@ -203,7 +208,7 @@ function ScreenStep({ state, stage, step, name, t, player }: StepProps) {
     return <>{head(t('beforeSide'), t('scoreboard'))}<List rows={rows.map((row, i) => ({ id: row.playerId, rank: i + 1, who: player(row.playerId), name: player(row.playerId)?.displayName ?? '?', total: row.amountMilli }))} dense /></>;
   }
   if (name === 'right') {
-    const { right, order, times } = rightOf(step);
+    const { right, order, times } = rightOf(step, stage);
     const kick = right.length ? t(right.length === 1 ? 'rightKickOne' : 'rightKickMany', { count: right.length, order: t(order === 'fastest' ? 'orderFastest' : 'orderPoints') }) : t('afterSide');
     if (!right.length) {
       const answer = answerText(stage, step);
@@ -327,7 +332,7 @@ function PhoneStep({ state, stage, step, name, t, player, self }: StepProps & { 
       <span className="st-line">{t('lookUp')}</span>
     </div>;
   }
-  const title = name === 'first' ? t('scoreboard') : name === 'right' ? t(rightOf(step).right.length === 1 ? 'rightOne' : 'right') : name === 'points' ? t('pointsTitle')
+  const title = name === 'first' ? t('scoreboard') : name === 'right' ? t(rightOf(step, stage).right.length === 1 ? 'rightOne' : 'right') : name === 'points' ? t('pointsTitle')
     : t(leadersOf(state, stage, step, player).length > 1 ? 'tied' : 'leader');
   const head = <h2 id="step-heading" className="st-hd st-phone-head st-in">{ownOf(step).heading ?? title}</h2>;
   if (name === 'first') {
@@ -336,7 +341,7 @@ function PhoneStep({ state, stage, step, name, t, player, self }: StepProps & { 
       <ol className="st-prows">{rows.slice(0, 5).map((row, i) => <Row key={row.playerId} rank={i + 1} who={player(row.playerId)} name={player(row.playerId)?.displayName ?? '?'} total={row.amountMilli} me={row.playerId === self} delay={i * 40} />)}</ol></>;
   }
   if (name === 'right') {
-    const { right } = rightOf(step); const at = right.findIndex(award => award.playerId === self);
+    const { right } = rightOf(step, stage); const at = right.findIndex(award => award.playerId === self);
     const answer = answerText(stage, step) ?? '';
     const card = !right.length ? <MeCard icon="x" tone="bad" big={t('nobodyShort')} small={answer ? t('answerWas', { answer }) : ''} />
       : at >= 0 ? <MeCard icon="check" tone="ok" big={t('youGotIt')} pts={plus(right[at]!.amountMilli)}

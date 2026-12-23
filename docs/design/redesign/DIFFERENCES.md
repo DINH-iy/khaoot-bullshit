@@ -42,6 +42,7 @@ Reasons used below:
 
 | Where | The board | The app | Why |
 |---|---|---|---|
+| Canvas on a wide window | (Boards drawn at their own size) | The 16:9 canvas keeps its shape, so a wide window leaves space at its sides | The owner chose to leave it (23 Dec); a smaller step strip or a narrower panel would make room. |
 | Stage | Only the dashed *Add an image, GIF or video* | The panel keeps its own *Add media* too | The panel's button is the keyboard's way to it. |
 | Stage, kind of round | The kicker right over the question | Top centre of the stage | The question can be moved by hand; the kicker has a fixed place. |
 | Scene Music tab (MU_scene) › top | Only the tab: the scene's name and “Question · tab Music” | The scene's header, tabs and the mode as a line (*Its own song*) above the tab | The inspector's own header (another screen's board); the panel is compared from *This scene plays* down. |
@@ -123,7 +124,7 @@ Reasons used below:
 | Versions | A *PUBLISHED* chip; “7 of 20” | No chip; the limit is 60 | No data: a version does not know it was published; 60 is the server's limit. |
 | Copy or export | The short text form in the box; *Download .txt* | The game's exact JSON in the box, *Download .json*; the readable outline as *Download .txt* | The JSON is what Import takes back; the outline is for reading only. |
 | Timer & sliders (LookDesktopTimer) | A *Sliders* part (Blade, Notch, Ring, Dial) | No sliders part; the tab is *Timer* | The owner's decision (14 Dec 2026): Cut the Line draws the board's scissors bar, the only game that used the slider style, so the setting went. |
-| Fonts (LookDesktopFonts), Headings | The question is outlined as a heading (“Questions, titles and big numbers”) | Questions follow **Body text** (“Questions, answers and explanations”); Headings are titles, headings and big numbers | App behaviour: a question's text is body-sized unless its author makes it a heading; moving it would change every game's questions. The board's sample texts stay on the cards. |
+| Fonts (LookDesktopFonts), Headings | The question is outlined as a heading (“Questions, titles and big numbers”) | Questions follow **Body text** (“Questions, answers and explanations”); Headings are titles, headings and big numbers | App behaviour: a question's text is body-sized unless its author makes it a heading; moving it would change every game's questions (owner, 23 Dec: keep Body text). The board's sample texts stay on the cards. |
 | Fonts, preview marks | One outline round the whole answers block, label above it | An outline round each text of the open kind (question and each answer for Body text), the label over the first | The preview marks the texts the kind really changes. |
 | Fonts, weight | Regular, Bold, Heavy | The same three, stored in the look's existing bold switch (the kind's standard weight is no setting) | Keep the data model (owner): old looks read the same. |
 | Fonts, colour swatches | Look's text colour, lilac, pink, gold | Look's text colour, then the look's muted, accent and fourth answer colour | Content: the swatches come from the look being edited. |
@@ -741,6 +742,7 @@ Compared on the check copy's minigame tryout (two phones, iPhone 16) and in the 
 
 | Where | The board | The app | Why |
 |---|---|---|---|
+| A country as the answer (the Brazil board) | Points halve every 500 km | Every 300 km, the standard of the *Europe* preset | Owner, 23 Dec: keep 300 km; an author can change it per scene. |
 | Phone, clue bar | The clock (0:21) in the clue bar | The game kit's phone head keeps the time; the clue bar has the clue only | Every minigame shows its time in the kit's head (page 22); two clocks would disagree for a moment. |
 | Phone, result | *Try again* under the result card | No button | In a room a round is played once; trying again belongs to the editor's *Try alone*. |
 | Shared screen, step 1 | The globe turns from over the pins to the answer during step 1 | Step 1 turns slowly past the pins and holds there; the turn to the answer starts step 2 (4.2–5.1 s, as the flag lands) | Held at step 1, the prototype's globe faced the answer and hid every pin far from it. |
@@ -837,6 +839,7 @@ Compared on 23 Dec on the check copy (a script plays lobbies, a map round, Terri
 
 | Where | The board | The app | Why |
 |---|---|---|---|
+| Phone screens (48/15–20, 49/19–22) | The map edge to edge under a *Territory* head | Inside the room's results frame (the *RESULTS* pill, the map inset) | Owner, 23 Dec: leave it, the phone's menu is being redesigned. |
 | Battle, start (44, 48/15) | *First question in 3* before the first question | The battle opens on its first question | A countdown would add a step for the host for every battle; the question's own timer starts at once. |
 | Map, team letters (44, 48) | Team letters drawn in the countries | A layer of letters on top of the map, placed from the map's own projection | Our map draws countries from our own shapes; the letters follow when it moves or zooms. |
 | Battle, time up (48/17) | *The team's answer* | The most chosen choice, or the middle of the team's numbers or pins | The board does not say how several players make one answer; the middle is fair and can't be pulled by one wild guess. |
@@ -852,7 +855,7 @@ Not compared with `npm run design:compare` yet (no browser run tonight); these a
 | Where | The board | The app | Why |
 |---|---|---|---|
 | Choose a game (49/01), Play alone (49/15) | *Maps · 10* with Street view | *Maps · 9*: Territory is there, Street view is not | Street view needs the editor's lookups (owner, 23 Dec). |
-| Game settings (49/03) | *The clue*: Photo, Name, Street view | *Name* only, with a line why | Pack places have no photo; photos and streets are looked up in the editor only (owner, 23 Dec). Asked in OPEN_POINTS §1. |
+| Game settings (49/03) | *The clue*: Photo, Name, Street view | *Name* only, with a line why | Pack places have no photo; photos and streets are looked up in the editor only (owner, 23 Dec: name only in the arcade, no lookups while playing). |
 | Game settings (49/03) | *Places* chips in one scrolling row | The same chips, only the packs that fit the game; *Where* is left out for the Netherlands pack | A flag round can only draw countries, Paint it only areas. |
 | How it works (49/05) | *Places 5 · Time each 30 s · At most 5,000* | The game's own How to play text | The existing explanation card is reused; the three numbers are on the lobby card and the settings row. |
 | The photo first (49/06) | The photo fills the phone, then *To the map* | The name clue on top of the map | No photo clue in the arcade yet (see above); with a picture the clue's picture still opens big. |

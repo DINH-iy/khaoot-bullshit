@@ -793,8 +793,28 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     await drawMinigame(tx, stage, definition, session, command.index, now);
     return { ...empty, stageRunId: stage.id };
   }
-  // Nothing is ready, started or timed while the cards wait for the draw.
-  if (command.type === 'stage.understood' || command.type === 'stage.explained' || command.type === 'stage.skipSteps' || command.type === 'stage.timer') requireGame(!drawPending(stage.presentation), 'INVALID_STATE');
+  // Nothing is ready or started while the cards wait for the draw. Steps before the scene still go on (owner's list, 23 Dec
+  // 2026): after the last one the cards wait with their draw timer; the host may change that timer while they wait.
+  const waitingDraw = drawPending(stage.presentation);
+  const stepBefore = readStep(stage.presentation)?.side === 'before';
+  if (command.type === 'stage.understood') requireGame(!waitingDraw, 'INVALID_STATE');
+  if (command.type === 'stage.explained' || command.type === 'stage.skipSteps') requireGame(!waitingDraw || stepBefore, 'INVALID_STATE');
+  if (waitingDraw && (command.type === 'stage.explained' || command.type === 'stage.skipSteps')) {
+    requireGame(stage.status === 'ACTIVE' && explaining && !forming, 'INVALID_STATE');
+    const following = command.type === 'stage.explained' ? nextStep(entry.stage, readStep(stage.presentation), 'before') : null;
+    const presentation = withStep(stage.presentation, following);
+    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: presentation as object, ...(following ? {} : timerColumns(DRAW_WAIT_MS, session.status === 'PAUSED', now)) } });
+    return { ...empty, stageRunId: stage.id };
+  }
+  if (waitingDraw && command.type === 'stage.timer') {
+    requireGame(stage.status === 'ACTIVE' && !forming && !stepBefore, 'INVALID_STATE');
+    const change = command.change; const current = remainingMs(stage, now);
+    requireGame(change.kind !== 'add' || current !== null, 'INVALID_STATE');
+    const next = change.kind === 'clear' ? null : change.kind === 'set' ? change.ms : current! + change.ms;
+    requireGame(next === null || next <= MAX_REMAINING_MS, 'INVALID_STATE');
+    await tx.stageRun.update({ where: { id: stage.id }, data: timerColumns(next, session.status === 'PAUSED', now) });
+    return { ...empty, stageRunId: stage.id };
+  }
   if (command.type === 'stage.understood') {
     // A player has read the explanation (once; tapping again changes nothing).
     requireGame(actor.role === 'player' && stage.status === 'ACTIVE' && explaining && readStep(stage.presentation)?.side !== 'before', 'INVALID_STATE');

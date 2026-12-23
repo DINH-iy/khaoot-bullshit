@@ -536,6 +536,40 @@ describe('minigames', () => {
     expect((await view()).stage!.minigame!.startsAt).not.toBeNull();
   });
 
+  it('with steps before a draw, goes through them first, then waits on the cards with its draw timer, which the host may change', async () => {
+    const w = world();
+    const f = await fixture(2, game({ game: 'cut-the-line', ready: true, before: { title: true, scores: true }, draw: [{ game: 'cut-the-line', durationMs: 20_000 }, { game: 'match-the-angle', durationMs: 40_000 }] }));
+    const stageRunId = (await host(w, f, 'session.start')).stageRunId!;
+    const view = async () => (await readSessionView(prisma, { role: 'display' as const, sessionId: f.sessionId }, f.sessionId)).stage!;
+    // The title card: no draw timer yet, and the host cannot change one.
+    expect(await view()).toMatchObject({ step: { side: 'before', name: 'title' }, deadlineAt: null, minigameDraw: { drawn: null } });
+    await expect(host(w, f, 'stage.timer', { stageRunId, change: { kind: 'set', ms: 60_000 } })).rejects.toMatchObject({ code: 'INVALID_STATE' });
+    await host(w, f, 'stage.explained', { stageRunId });
+    expect(await view()).toMatchObject({ step: { side: 'before', name: 'scores' }, deadlineAt: null });
+    w.advance(30_000);
+    // After the last step the cards wait, and the timer draws 20 s later.
+    await host(w, f, 'stage.explained', { stageRunId });
+    const waiting = await view();
+    expect(waiting.step).toBeUndefined();
+    expect(waiting).toMatchObject({ minigameDraw: { drawn: null }, deadlineAt: new Date(w.now() + 20_000).toISOString() });
+    expect(waiting.minigame).toBeNull();
+    // The host gives the cards a minute instead.
+    await host(w, f, 'stage.timer', { stageRunId, change: { kind: 'set', ms: 60_000 } });
+    expect((await view()).deadlineAt).toBe(new Date(w.now() + 60_000).toISOString());
+    await host(w, f, 'stage.draw', { stageRunId });
+    expect((await view()).minigameDraw!.drawn).not.toBeNull();
+  });
+
+  it('skipping the steps before a draw goes straight to its cards and their timer', async () => {
+    const w = world();
+    const f = await fixture(2, game({ game: 'cut-the-line', ready: true, before: { title: true, scores: true }, draw: [{ game: 'cut-the-line', durationMs: 20_000 }, { game: 'match-the-angle', durationMs: 40_000 }] }));
+    const stageRunId = (await host(w, f, 'session.start')).stageRunId!;
+    await host(w, f, 'stage.skipSteps', { stageRunId });
+    const stage = (await readSessionView(prisma, { role: 'display' as const, sessionId: f.sessionId }, f.sessionId)).stage!;
+    expect(stage.step).toBeUndefined();
+    expect(stage).toMatchObject({ minigameDraw: { drawn: null }, deadlineAt: new Date(w.now() + 20_000).toISOString() });
+  });
+
   it('uses one Cut the Line target, keeps it on recovery and awards places by absolute error', async () => {
     const w = world();
     const f = await fixture(4, game({ game: 'cut-the-line', durationMs: 20_000 }));

@@ -57,7 +57,7 @@ export function hostPrimaryStep(state: RoomSnapshot | undefined, texts: StepText
     : running && stage?.status === 'ACTIVE' && stage.teams?.forming && stage.kind === 'teams' ? { kind: 'teams', label: translate('host-room', 'teamsShowStep'), run: () => command('teams.confirm', { stageRunId: stage.id }), ...(stage.teams.naming ? {} : { blocked: stage.teams.teams.every(team => team.memberIds.length === 0) }) }
     : running && stage?.status === 'ACTIVE' && stage.teams?.forming ? { kind: 'teams', label: t('host.startTeams'), run: () => command('teams.confirm', { stageRunId: stage.id }), blocked: stage.teams.teams.every(team => team.memberIds.length === 0) }
     // A minigame draw in one scene waits on its cards: the host draws (*Choose it myself* is next to it, host-room.tsx).
-    : running && stage?.status === 'ACTIVE' && stage.minigameDraw && !stage.minigameDraw.drawn ? { kind: 'draw', label: playText('drawNow'), run: () => command('stage.draw', { stageRunId: stage.id }) }
+    : running && stage?.status === 'ACTIVE' && stage.minigameDraw && !stage.minigameDraw.drawn && stage.step?.side !== 'before' ? { kind: 'draw', label: playText('drawNow'), run: () => command('stage.draw', { stageRunId: stage.id }) }
     // A scene that explains itself first: the host starts it once everyone has read it. A step before it (a title card,
     // the scoreboard) moves on with Next.
     : running && stage?.status === 'ACTIVE' && stage.explain ? { kind: 'explain', label: stage.step?.side === 'before' ? t('host.next') : t('explain.start'), run: () => command('stage.explained', { stageRunId: stage.id }) }

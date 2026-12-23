@@ -149,7 +149,14 @@ export function minigameOutcome(rules: MinigameRules, rows: Row[], context: Team
     ...results.filter(row => row.playerId).map(row => ({ playerId: row.playerId, teamId: row.teamId ?? (row.playerId ? context.teamOf.get(row.playerId) ?? null : null), value: raw(row.result), place: null, ...details(row.result) })),
   ];
   // A team's closeness points come from its combined result, like its place.
-  const teamEarned = (team: typeof teams[number]) => byPoints ? bestOf(team) : earned(placed.get(team), team.score);
+  // Taps cost points: the team pays its rows' average tap cost (a captain's own), so a bigger team is not charged more.
+  const teamCost = (team: typeof teams[number]) => {
+    if (rules.game !== 'where-in-the-world') return 0n;
+    const own = results.filter(row => row.teamId === team.teamId || (row.playerId && context.teamOf.get(row.playerId) === team.teamId));
+    const map = (rules.settings as { map?: GeoMap }).map;
+    return own.length ? own.reduce((sum, row) => sum + geoTapCostMilli(map, row.result.taps), 0n) / BigInt(own.length) : 0n;
+  };
+  const teamEarned = (team: typeof teams[number]) => { const total = (byPoints ? bestOf(team) : earned(placed.get(team), team.score)) - teamCost(team); return total > 0n ? total : 0n; };
   const awards = teams.flatMap(team => route({ amountMilli: teamEarned(team), stageRunId, awardKey: `minigame:${stageRunId}:team:${team.teamId}`, reason }, { teamId: team.teamId }, context));
   return { entries, awards };
 }

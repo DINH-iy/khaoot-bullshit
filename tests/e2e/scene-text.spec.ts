@@ -718,3 +718,45 @@ test('a fitted question keeps its shown size when its box is first narrowed', as
   await expect.poll(async () => Boolean((await saved()).promptPlacement), { timeout: 15_000 }).toBe(true);
   expect((await saved()).promptStyle.scale).toBeLessThan(260);
 });
+
+// Owner, 16 Dec 2026: a text box dragged one notch bigger jumped to a much smaller text. Dragging a box a line taller,
+// whether its text was shrunk to fit or not, never makes the text smaller.
+test('a text box dragged one line taller never shows its text smaller', async ({ page, baseURL }) => {
+  test.skip(test.info().project.name !== 'desktop-chrome');
+  await page.setViewportSize({ width: 1512, height: 945 });
+  await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
+  await expect(page.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
+  const headers = { 'x-party-request': '1', origin: baseURL! };
+  const gameId = randomUUID();
+  const imported = await page.request.post(`${baseURL}/api/host/games/import`, { headers, data: { gameId, text: JSON.stringify({ title: 'Notch', scenes: [
+    { id: 'fit', type: 'upload', question: 'Fotochallenge!\nMaak deze foto zo goed mogelijk na met jouw team.', promptStyle: { scale: 260 } },
+    { id: 'plain', type: 'upload', question: 'Take a photo of something blue' },
+  ] }) } });
+  expect(imported.ok()).toBe(true);
+  await page.goto(`${baseURL}/?host=1&edit=${gameId}`);
+  await page.getByRole('tab', { name: 'Scene editor' }).click();
+  const box = page.locator('.tv-screen [data-text-box-key="promptStyle"]').first();
+  const shownSize = () => box.evaluate(element => parseFloat(getComputedStyle(element.querySelector('.canvas-main-text') ?? element).fontSize));
+  const lineHeight = () => box.evaluate(element => element.getBoundingClientRect().height / Math.max(1, Math.round(element.offsetHeight / (parseFloat(getComputedStyle(element.querySelector('textarea') ?? element).lineHeight) || 20))));
+  const dragTaller = async () => {
+    const grip = (await box.locator('.canvas-box-handle.resize.grip-se').boundingBox())!;
+    const step = await lineHeight();
+    await page.mouse.move(grip.x + 5, grip.y + 5); await page.mouse.down();
+    await page.mouse.move(grip.x + 5, grip.y + 5 + step, { steps: 6 }); await page.mouse.up();
+  };
+  for (const scene of [0, 1]) {
+    if (scene) await page.getByRole('button', { name: /Take a photo of something blue/ }).first().click();
+    await box.click();
+    const before = await shownSize();
+    const height = (await box.boundingBox())!.height;
+    await dragTaller();
+    await page.waitForTimeout(300);
+    expect((await box.boundingBox())!.height).toBeGreaterThan(height + 2);
+    expect(await shownSize()).toBeGreaterThan(before * .9);
+    // And once more, now that it is placed.
+    const placed = await shownSize();
+    await dragTaller();
+    await page.waitForTimeout(300);
+    expect(await shownSize()).toBeGreaterThan(placed * .9);
+  }
+});

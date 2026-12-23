@@ -59,8 +59,8 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
     if (revealAfter && stage?.id === revealAfter && stage.status === 'CLOSED' && step?.kind === 'reveal' && !disabled) { setRevealAfter(null); step.run(); }
     if (revealAfter && stage?.id !== revealAfter) setRevealAfter(null);
   }, [revealAfter, stage?.id, stage?.status, step?.kind, disabled]);
-  // A minigame draw still on its cards: its clock only draws by itself, the host does not change it.
-  const drawWaits = Boolean(stage?.minigameDraw && !stage.minigameDraw.drawn);
+  // A minigame draw still on its cards: its clock draws by itself; the host may change it (not while steps come first).
+  const drawWaits = Boolean(stage?.minigameDraw && !stage.minigameDraw.drawn && stage.step?.side === 'before');
   const timed = Boolean(stage && stage.status === 'ACTIVE' && !stage.teams?.forming && !drawWaits);
   // After the answers close a round that had a clock keeps its time box, at 0:00 and greyed (boards HostRoomClosed, …Revealed).
   const clockShown = Boolean(stage?.timerMs && !['info', 'scoreboard', 'answers'].includes(stage.kind) && !drawWaits);
