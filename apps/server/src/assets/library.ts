@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { z } from 'zod';
 import { recordAction } from '../admin/actions.js';
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
@@ -16,7 +17,8 @@ import { libraryUsage, lockMediaLibrary } from './usage.js';
 import { photoLocation, photoPlace, withoutMetadata } from '../geo/photo.js';
 import { placeSummary } from '../geo/packs.js';
 import { downloadStill, findCommons, findMapillary } from '../geo/street.js';
-import { readMapillaryToken } from '../site/mapillary-key.js';
+import { readGoogleStreetKey, readMapillaryToken } from '../site/mapillary-key.js';
+import { findGoogleStreet, googleStill } from '../geo/google-street.js';
 import { addSheet, answerSheets, answersWithIds } from './sheets.js';
 import { defaultMediaDirectory, removeStored, sendStored, sniffMedia, storeUpload, UploadTooLarge, type UploadRules } from './media.js';
 
@@ -210,10 +212,23 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
   });
 
   // Street view and Surprise me (pages 43 and 45; owner, 23 Dec 2026: looked up only here, in the editor): a street or a
-  // photo near each place. Its still goes into the library under a plain name, cleaned of metadata, with its credit.
+  // photo near each place. A Mapillary or Commons still goes into the library under a plain name, cleaned of metadata,
+  // with its credit. Google comes first when its key is set (owner, 24 Dec 2026), and keeps no still: Google's terms.
   app.get('/api/host/geo/sources', async (request, reply) => {
-    try { await owner.requirePermission(request, 'games.make'); return { ok: true, data: { mapillary: Boolean(await readMapillaryToken(client)) } }; }
+    try { await owner.requirePermission(request, 'games.make'); return { ok: true, data: { mapillary: Boolean(await readMapillaryToken(client)), google: Boolean(await readGoogleStreetKey(client)) } }; }
     catch (error) { return owner.fail(reply, error); }
+  });
+  // A Google street's picture in the editor's list (the author knows the panorama already); Google's, never kept.
+  app.get('/api/host/geo/street-still', async (request, reply) => {
+    try {
+      const editor = await owner.requirePermission(request, 'games.make');
+      const query = z.object({ pano: z.string().regex(/^[A-Za-z0-9_-]{8,128}$/), heading: z.coerce.number().min(0).max(360) }).safeParse(request.query); roomAssert(query.success, 'INVALID_COMMAND');
+      roomAssert(limiter.allow(`geo-still:${editor.personId ?? 'owner'}`, 120), 'RATE_LIMITED');
+      const key = await readGoogleStreetKey(client); if (!key) return reply.code(404).send();
+      const still = await googleStill({ google: query.data.pano, heading: query.data.heading }, 0, key).catch(() => null);
+      if (!still) return reply.code(502).send();
+      return reply.header('content-type', still.type).header('cache-control', 'private, max-age=600').header('x-content-type-options', 'nosniff').send(still.bytes);
+    } catch (error) { return owner.fail(reply, error); }
   });
   app.post('/api/host/geo/find', async (request, reply) => {
     let counted = false;
@@ -222,24 +237,40 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
       const input = GeoFindSchema.safeParse(request.body); roomAssert(input.success, 'INVALID_COMMAND');
       roomAssert(limiter.allow(`geo-find:${editor.personId ?? 'owner'}`, 20), 'RATE_LIMITED');
       roomAssert(active < MAX_ACTIVE_UPLOADS, 'RATE_LIMITED'); active++; counted = true;
-      const token = await readMapillaryToken(client);
-      const { kind, mapillary = true, commons = true } = input.data;
-      if (kind === 'street' && !token) return { ok: true, data: { mapillary: false, found: input.data.places.map(() => null) } };
+      const token = await readMapillaryToken(client); const googleKey = await readGoogleStreetKey(client);
+      const { kind, mapillary = true, commons = true, google = true } = input.data;
+      if (kind === 'street' && !token && !googleKey) return { ok: true, data: { mapillary: false, google: false, found: input.data.places.map(() => null) } };
+      const reason = (error: unknown) => (error instanceof Error ? error.message : 'unknown').replace(/(access_token|key)=[^&\s]+/g, '$1=…').slice(0, 200);
       const one = async (at: GeoPoint) => {
+        // Google first; if Google fails, Mapillary may still have a street, and only when nothing is found does it count as failed.
+        let googleFailed = false;
+        if (googleKey && (kind === 'street' || google)) {
+          try {
+            const street = await findGoogleStreet(at, googleKey);
+            if (street) return { credit: { source: 'google' as const, by: street.by, licence: '' }, street: { google: street.google, heading: street.heading } };
+          } catch (error) { googleFailed = true; app.log.warn({ event: 'geo_find_failed', kind, source: 'google', reason: reason(error) }, 'A street or photo lookup failed'); }
+        }
         try {
           const picture = (token && (kind === 'street' || mapillary) ? await findMapillary(at, token, { pano: false }) : null)
             ?? (kind === 'surprise' && commons ? await findCommons(at) : null);
-          if (!picture) return null;
+          if (!picture) return googleFailed ? 'failed' as const : null;
           const clean = withoutMetadata(await downloadStill(picture.still, LIBRARY_LIMITS.image));
           if (!clean || sniffMedia(clean.subarray(0, 64))?.kind !== 'IMAGE') return null;
           const row = await addFile(Readable.from([clean]), kind === 'street' ? 'Street photo' : 'Found photo', editor.personId, `${geoCreditLine(picture.credit)} · ${picture.page}`);
           return { picture: { id: row.id }, credit: picture.credit, ...(picture.street ? { street: picture.street } : {}) };
-        } catch (error) { if (error instanceof RoomError && error.code === 'STORAGE_FULL') throw error; return null; }
+        } catch (error) {
+          if (error instanceof RoomError && error.code === 'STORAGE_FULL') throw error;
+          // Only the message, without the token or key its address carries.
+          app.log.warn({ event: 'geo_find_failed', kind, reason: reason(error) }, 'A street or photo lookup failed');
+          return 'failed' as const;
+        }
       };
       // A few at a time, so a long list neither waits for each in turn nor floods the outside services.
-      const found: (Awaited<ReturnType<typeof one>>)[] = new Array(input.data.places.length).fill(null); let next = 0;
-      await Promise.all(Array.from({ length: 3 }, async () => { while (next < input.data.places.length) { const at = next++; found[at] = await one(input.data.places[at]!.at); } }));
-      return { ok: true, data: { mapillary: Boolean(token), found } };
+      const results: (Awaited<ReturnType<typeof one>>)[] = new Array(input.data.places.length).fill(null); let next = 0;
+      await Promise.all(Array.from({ length: 3 }, async () => { while (next < input.data.places.length) { const at = next++; results[at] = await one(input.data.places[at]!.at); } }));
+      const failed = results.flatMap((result, index) => result === 'failed' ? [index] : []);
+      const found = results.map(result => result === 'failed' ? null : result);
+      return { ok: true, data: { mapillary: Boolean(token), google: Boolean(googleKey), found, ...(failed.length ? { failed } : {}) } };
     } catch (error) { return owner.fail(reply, error); }
     finally { if (counted) active--; }
   });

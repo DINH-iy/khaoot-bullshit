@@ -741,6 +741,7 @@ Compared on the check copy's minigame tryout (two phones, iPhone 16) and in the 
 | Shared screen, steps | The step buttons on the TV picture | Buttons in the host's preview of the screen (the only part of that preview the host can press, like the graph's Replay); the TV shows the same pills as a status | Nobody presses a TV; the room's step drives every screen. |
 | Shared screen, tags | *Queenstown* | The answer's full name (*Queenstown, New Zealand*) | A game saves one name for the answer. |
 | Shared screen, step 3 | The camera frames the answer and the closest three | It frames the answer's 1,000 km ring and those of the closest three within 4,000 km | Pins across the globe cannot share one view with the answer. |
+| Shared screen, country games' reveal (44/03, 04, 09) | The camera already on the answer | It starts on the whole world, flies in close on the answer country, holds 1.5 s, then widens just enough for the other answers | Owner, 24 Dec 2026: the results should pan to the country and zoom in. |
 | Phone in a hosted room | The clue bar at the top, the map under it, the button at the bottom | The line (the game's name, time) and the time bar above the clue bar; the map runs to the bottom, the button above it | map-rounds.md: a hosted phone keeps the room's line; the map fills the space under it. |
 | Shared screen, head chip | *Round 4 · Where in the world?* | The room's own chip (*Minigame · Where in the world?* outside a round) and *Results* | The chip comes from the room, as on every minigame screen. |
 | Phone, result with a far pin | — (the board's pin is 647 km off) | A pin and answer more than 7,000 km apart: the map looks at the middle of the flight path, whole world in view | No box holds both ends on a globe. |
@@ -780,6 +781,9 @@ Compared on the check copy with design:compare: the Rules tab (46/02), the Place
 | Rules, clue tiles | Street view, Fog of war, Players can walk, *Then guess a number* | Not shown | They come with 5.10, 5.12 and 5.13. |
 | Phone editor, Places (43/09) | Only the list and *Change* | *Change* opens the pack, level, area, *Draw the places*, the search and the credit above the list (*Done* closes them); hand-picked rows have the red bin in place of the dice | The board does not show what *Change* opens; the phone has no room for the window's map, so places are added by search. |
 | Phone editor, Places, back | — | The back arrow keeps the changes | Every page of the phone editor saves as it goes; there is no Cancel on a phone page. |
+| Street view, search | Within 50 m of the place | Within 50 m, else within 200 m; a lookup that fails says *Couldn't look this up* with **Try again** | Owner, 24 Dec 2026: a pin tapped on their own street found nothing; Mapillary's photos often lie further from a tapped spot. |
+| Street view, Google (43/05, 45) | *Google Street View · Later* in Surprise me; street view from Mapillary | Google Street View (Static API, the owner's key in Admin) asked first for street view and Surprise me, Mapillary where Google has none; a Google street plays as four pictures turned with a swipe or **‹** **›**, without walking | Owner, 24 Dec 2026: Mapillary's coverage is patchy; the Static API only for now (an interactive Google viewer may come later). |
+| Places window, size | 1040 px wide, the body 584 px high | Up to 1280 px wide and as high as the screen allows (at least 584 px); the map takes the height the picks leave | Owner, 24 Dec 2026: use the available height; no sideways scroll. |
 
 ## 5.10 What players see (pages 43, 44 and 46)
 

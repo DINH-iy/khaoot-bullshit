@@ -177,7 +177,8 @@ export function GlMap(props: RendererProps) {
   useTags(ready, tags);
   useEffect(() => { if (ready) source(ready.map, 'area').setData(area ? { type: 'Feature', properties: {}, geometry: area } : EMPTY); }, [ready, area]);
   // Countries and areas in a colour (the other map games): one source, each feature with its own colour and fill.
-  const markKey = marks.map(mark => `${mark.id}:${mark.color}:${mark.fill ?? 0.45}:${mark.line ?? 2}`).join('|');
+  // Keyed on the outline too: a mark that keeps its id (the pick, the answer) but shows another country is redrawn.
+  const markKey = marks.map(mark => `${mark.id}:${outlineSerial(mark.outline)}:${mark.color}:${mark.fill ?? 0.45}:${mark.line ?? 2}`).join('|');
   useEffect(() => {
     if (!ready) return;
     source(ready.map, 'marks').setData({ type: 'FeatureCollection', features: marks.map(mark => ({ type: 'Feature', properties: { color: mark.color, fill: mark.fill ?? 0.45, line: mark.line ?? 2 }, geometry: mark.outline })) } as never);
@@ -217,6 +218,9 @@ function globeOnScreen(map: MapLibreMap): { x: number; y: number; r: number } {
   return { x: middle.x, y: middle.y, r };
 }
 
+/** A number per outline object, so a changed outline changes the marks' key without comparing coordinates. */
+const outlineSerials = new WeakMap<object, number>(); let outlineCount = 0;
+const outlineSerial = (outline: object) => { let serial = outlineSerials.get(outline); if (serial === undefined) { serial = ++outlineCount; outlineSerials.set(outline, serial); } return serial; };
 const OWN_SOURCES = ['area', 'rings', 'ring-lines', 'paths', 'path-heads', 'marks'];
 /** A used map without the last map's pins' paths, areas, rings and marks. */
 const clearOwn = (map: MapLibreMap) => { for (const id of OWN_SOURCES) source(map, id).setData(EMPTY as never); };

@@ -9,7 +9,7 @@ import { GameMap, WORLD_ZOOM, type MapApi, type MapDetail } from '../../maps/gam
 import { useLanguage } from '../../i18n/language.js';
 import { asGameLanguage } from '../../i18n/game-language.js';
 import { clueLine, geoPlaceLine, geoQuestion, playerPin, streetOf } from './people.js';
-import { Compass, StreetView, useStreetFallback } from './street-view.js';
+import { Compass, Street, useStreetFallback } from './street-view.js';
 import { countryAt } from './place-lookup.js';
 import { ENDING_MS, useRemaining } from '../../room/stage-timer.js';
 import { fogLift, geoMapView } from './map-view.js';
@@ -141,11 +141,11 @@ export function GeoPhone({ state, stage, offset = 0, disabled, canPlay, onResult
           <button type="button" className="geo-retry" onClick={fallback.retry}>{g('streetRetry')}</button></p>
         {still && <img className="geo-street-still" src={still.url} alt="" />}
       </div>}
-      {looking && found.token && found.street && <div className="geo-street-layer">
-        <StreetView key={fallback.attempt} token={found.token} imageId={found.street.id} walk={walk} interactive onFail={fallback.fail} onBearing={setBearing} />
+      {looking && found.street && <div className="geo-street-layer">
+        <Street key={fallback.attempt} street={found.street} token={found.token} stageRunId={stage.id} walk={walk} interactive onFail={fallback.fail} onBearing={setBearing} />
         <Compass bearing={bearing} />
         {found.credit && <p className="geo-credit">{geoCreditLine(found.credit)}</p>}
-        <p className="geo-street-hint"><i aria-hidden="true" />{g(walk ? 'streetHintWalk' : 'streetHint')}</p>
+        <p className="geo-street-hint"><i aria-hidden="true" />{g(found.street.kind === 'google' ? 'streetHintTurn' : walk ? 'streetHintWalk' : 'streetHint')}</p>
         <button type="button" className="geo-street-go" onClick={() => setTab('map')}><Icon name="map" />{g('streetToMap')}</button>
       </div>}
       {found.street && !fallback.still && tab === 'map' && still && !locked && <button type="button" className="geo-street-thumb" aria-label={g('streetBack')} onClick={() => setTab('look')}><img src={still.url} alt="" /></button>}

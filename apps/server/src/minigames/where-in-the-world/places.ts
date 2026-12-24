@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { COUNTRIES, GEO_JOIN_PLAY_MS, GeoAnswerSchema, GeoRoundSchema, GeoSettingsSchema, MAX_GEO_PLACES, MAX_ROOM_PHOTOS, geoRounds, isCountryPlay, minigameScoring, type GeoAnswer, type GeoPlaceView, type GeoRound, type GeoSettings, type PackDraw } from '@party/contracts';
+import { COUNTRIES, GEO_JOIN_PLAY_MS, GOOGLE_STILL_MEDIA_ID, GeoAnswerSchema, GeoRoundSchema, GeoSettingsSchema, MAX_GEO_PLACES, MAX_ROOM_PHOTOS, geoRounds, isCountryPlay, minigameScoring, type GeoAnswer, type GeoPlaceView, type GeoRound, type GeoSettings, type PackDraw } from '@party/contracts';
 import type { MinigameStage } from '../../game/definition.js';
 import { drawPlaces, packPlace, placeAnswer } from '../../geo/packs.js';
 import { roomPhotos } from './room-photos.js';
@@ -72,12 +72,17 @@ export function placeStage(stage: MinigameStage, run: GeoPlaceRun, live?: GeoLiv
   const { places: _places, draw: _draw, spares: _spares, shown: _shown, ...plain } = settings;
   // Street view or a found photo (page 45; page 43 board 05): what this place shows, and the credit its licence asks for.
   const found = run.drawn ?? round;
-  const street = settings.clue === 'street' && found?.street && !run.still ? { id: found.street.id, pano: found.street.pano } : undefined;
-  // The still of a street is Mapillary's picture too: its credit stays when the host gave everyone the photo.
+  // A Google street (owner, 24 Dec 2026) sends only that it is one; its panorama stays the run's secret, and its pictures,
+  // the still included, come from /api/geo/street/<run>/<view> (street-pictures.ts), so no still is in the library.
+  const google = found?.street && 'google' in found.street ? found.street : null;
+  const street = settings.clue === 'street' && found?.street && !run.still
+    ? google ? { google: true as const, heading: google.heading } : 'id' in found.street ? { id: found.street.id, pano: found.street.pano } : undefined : undefined;
+  // The still of a street is the street's own picture too: its credit stays when the host gave everyone the photo.
   const credit = settings.clue === 'street' && found?.street ? found.street.credit : found?.credit;
-  const rest = street || credit ? { ...plain, shown: { ...(street ? { street } : {}), ...(credit ? { credit } : {}) } } : plain;
+  const shown = street || credit ? { ...plain, shown: { ...(street ? { street } : {}), ...(credit ? { credit } : {}) } } : plain;
+  const rest = google ? { ...shown, secret: { ...shown.secret, street: { google: google.google, heading: google.heading } } } : shown;
   // A player's photo is always the clue: its name would give the place away. A street's still is its stand-in.
-  const still = found?.picture;
+  const still = google ? { id: GOOGLE_STILL_MEDIA_ID } : found?.picture;
   const picture = still && ((round && 'player' in round && round.player) || (settings.clue !== 'name' && settings.clue !== 'text')) ? { media: { id: still.id, kind: 'image' as const } } : {};
   // A riddle as the clue: the place's own line of text is the run's question.
   const text = round?.text && settings.clue === 'text' ? { prompt: round.text } : {};
@@ -107,7 +112,7 @@ function withPlay(settings: GeoSettings, round: GeoRound | undefined, packId: st
   const number = placeNumber(settings, round, packId, live);
   const start = round?.start ?? settings.start;
   const question = settings.count && round?.number?.question ? { question: round.number.question } : {};
-  const secret = { ...(code ? { code } : {}), ...(number ? { number: number.value, numberSource: number.source } : {}), ...question, ...(durationMs ? { playMs: durationMs } : {}) };
+  const secret = { ...settings.secret, ...(code ? { code } : {}), ...(number ? { number: number.value, numberSource: number.source } : {}), ...question, ...(durationMs ? { playMs: durationMs } : {}) };
   return { ...settings, ...(start ? { start } : {}), ...(Object.keys(secret).length ? { secret } : {}) };
 }
 

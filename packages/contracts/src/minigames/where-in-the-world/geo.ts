@@ -102,12 +102,15 @@ export const GeoSettingsSchema = z.strictObject({
   // screen) and whether players may walk along the street (off: they look around from one spot).
   street: z.strictObject({ who: z.enum(['everyone', 'host']).optional(), walk: z.boolean().optional() }).optional(),
   // Surprise me (page 43, board 05): pack places with a real photo near each, found in the editor from these sources.
-  surprise: z.strictObject({ mapillary: z.boolean().optional(), commons: z.boolean().optional() }).optional(),
+  surprise: z.strictObject({ mapillary: z.boolean().optional(), commons: z.boolean().optional(), google: z.boolean().optional() }).optional(),
   // Spare places found in the editor with their street or photo, for the host's Swap (owner, 23 Dec 2026: lookups only
   // in the editor). Never sent to a phone or screen.
   spares: z.array(z.lazy(() => GeoRoundSchema)).max(10).optional(),
   // Set for each run (never authored): the street or found photo's credit of the place being played, for the screens.
-  shown: z.strictObject({ street: z.strictObject({ id: z.string().regex(/^\d{1,24}$/), pano: z.boolean() }).optional(), credit: z.lazy(() => GeoCreditSchema).optional() }).optional(),
+  // A Google street sends only `google` and the way to face first (its panorama is the run's secret, and its pictures
+  // come from /api/geo/street/<run>/<0-3>, owner 24 Dec 2026), never its id.
+  shown: z.strictObject({ street: z.union([z.strictObject({ id: z.string().regex(/^\d{1,24}$/), pano: z.boolean() }),
+    z.strictObject({ google: z.literal(true), heading: z.number().min(0).max(360) })]).optional(), credit: z.lazy(() => GeoCreditSchema).optional() }).optional(),
   // The map's reveal (page 46, Reveal panel): everyone's pins, the lines to the answer, the fly-in to the closest three, its speed.
   // Several places: the scene's points are a total, split evenly over the places (page 46, owner 22 Dec), not points for each place.
   split: z.boolean().optional(),
@@ -124,7 +127,7 @@ export const GeoSettingsSchema = z.strictObject({
   // Where & how many: after the pin, a number about the place (page 44, board 31).
   count: GeoCountSchema.optional(),
   // Set for each run (never authored, never sent): the run's country (flag, shape, neighbours) and the real number.
-  secret: z.strictObject({ code: z.string().regex(/^[A-Z0-9]{3}$/).optional(), number: z.number().finite().optional(), numberSource: z.string().max(120).optional(), question: z.string().max(160).optional(), playMs: z.number().int().min(0).optional() }).optional(),
+  secret: z.strictObject({ street: z.lazy(() => GoogleStreetSchema.omit({ credit: true })).optional(), code: z.string().regex(/^[A-Z0-9]{3}$/).optional(), number: z.number().finite().optional(), numberSource: z.string().max(120).optional(), question: z.string().max(160).optional(), playMs: z.number().int().min(0).optional() }).optional(),
 });
 export type GeoSettings = z.infer<typeof GeoSettingsSchema>;
 
@@ -146,7 +149,10 @@ export const GeoRoundSchema = z.strictObject({
   kept: z.boolean().optional(),
   // Street view (page 45): the Mapillary picture near the place, a 360° panorama or not, with its credit; `picture` is
   // then a still of it in the library (the photo a phone falls back on, page 48 board 11, and the reveal's small picture).
-  street: z.strictObject({ id: z.string().regex(/^\d{1,24}$/), pano: z.boolean(), credit: z.lazy(() => GeoCreditSchema) }).optional(),
+  // A Google street (owner, 24 Dec 2026): its panorama and the heading that faces the place, with no still in the
+  // library (Google's terms do not allow keeping its pictures); the run's pictures come from our server, live.
+  // Surprise me keeps a Google photo here too, as the street its picture comes from.
+  street: z.union([z.strictObject({ id: z.string().regex(/^\d{1,24}$/), pano: z.boolean(), credit: z.lazy(() => GeoCreditSchema) }), z.lazy(() => GoogleStreetSchema)]).optional(),
   // A photo found for Surprise me (page 43, board 05): where it is from, and its credit, shown while it shows.
   credit: z.lazy(() => GeoCreditSchema).optional(),
   // Which way?: this place's own city A (the scene's `start` otherwise).
@@ -156,16 +162,25 @@ export const GeoRoundSchema = z.strictObject({
 });
 export type GeoRound = z.infer<typeof GeoRoundSchema>;
 /** A found photo's credit (its licence asks for it): Mapillary or Wikimedia Commons, the photographer, the licence. */
-export const GeoCreditSchema = z.strictObject({ source: z.enum(['mapillary', 'commons']), by: z.string().trim().max(80), licence: z.string().trim().max(40) });
+export const GeoCreditSchema = z.strictObject({ source: z.enum(['mapillary', 'commons', 'google']), by: z.string().trim().max(80), licence: z.string().trim().max(40) });
 export type GeoCredit = z.infer<typeof GeoCreditSchema>;
 /** “Mapillary · CC BY-SA · @lisboa_walks” (the boards' credit line). */
-export const geoCreditLine = (credit: GeoCredit) => [credit.source === 'mapillary' ? 'Mapillary' : 'Wikimedia Commons', credit.licence, credit.by].filter(Boolean).join(' · ');
+export const geoCreditLine = (credit: GeoCredit) => [credit.source === 'mapillary' ? 'Mapillary' : credit.source === 'google' ? 'Google Street View' : 'Wikimedia Commons', credit.licence, credit.by].filter(Boolean).join(' · ');
+/** A Google Street View panorama (its id, never sent to a phone or screen) and the heading from it to the place. */
+export const GoogleStreetSchema = z.strictObject({ google: z.string().regex(/^[A-Za-z0-9_-]{8,128}$/), heading: z.number().min(0).max(360), credit: GeoCreditSchema });
+export type GoogleStreet = z.infer<typeof GoogleStreetSchema>;
+/** A Google street's four pictures: the way to the place first, then a quarter turn right each. */
+export const GOOGLE_STREET_VIEWS = 4;
+/** The stand-in id of a Google street's still in a run's scene: views turn it into that run's own picture address. */
+export const GOOGLE_STILL_MEDIA_ID = '00000000-0000-4000-8000-00000000600e';
 /** Spare places with their street or photo, kept for the host's Swap (the schema above allows this many). */
 export const GEO_MAX_SPARES = 10;
 /** Street view: a phone whose street has not loaded in this time gets the still photo instead (page 48, board 11). */
 export const GEO_STREET_TIMEOUT_MS = 5000;
 /** Street view and found photos only search this close to a place (page 43: within 50 m). */
 export const GEO_STREET_RADIUS_M = 50;
+/** With nothing within the radius, the search widens to this (a spot tapped in a block, a park or a square). */
+export const GEO_STREET_WIDER_M = 200;
 /**
  * A place in the host's Places list (page 48, board 13; only the host gets it): its name and spot, and whether Swap
  * (another place from the scene's pack) and Remove (a place to come is left out tonight) may be used on it.
@@ -418,10 +433,14 @@ export const GeoPlaceQuerySchema = z.strictObject({ q: z.string().trim().min(2).
 export const MapillaryKeyAddSchema = z.object({ token: z.string().trim().min(10).max(300).regex(/^[A-Za-z0-9|_-]+$/) }).strict();
 export const MapillaryKeyListedSchema = z.union([z.object({ set: z.literal(false) }).strict(), z.object({ set: z.literal(true), ending: z.string().max(4), addedAt: z.iso.datetime() }).strict()]);
 export type MapillaryKeyListed = z.infer<typeof MapillaryKeyListedSchema>;
+/** The owner's Google Maps Platform key for Street View (Admin › Street view), listed like the Mapillary token. */
+export const GoogleStreetKeyAddSchema = z.object({ token: z.string().trim().min(20).max(120).regex(/^[A-Za-z0-9_-]+$/) }).strict();
 /** The editor asks for a street (street view) or a photo (Surprise me, from the sources switched on) near each place. */
 export const GeoFindSchema = z.object({ kind: z.enum(['street', 'surprise']), places: z.array(z.object({ at: GeoPointSchema }).strict()).min(1).max(MAX_GEO_PLACES + 10),
-  mapillary: z.boolean().optional(), commons: z.boolean().optional() }).strict();
-const GeoFoundSchema = z.object({ picture: z.object({ id: z.uuid() }).strict(), credit: GeoCreditSchema,
-  street: z.object({ id: z.string().regex(/^\d{1,24}$/), pano: z.boolean() }).strict().optional() }).strict();
-export const GeoFindReplySchema = z.object({ mapillary: z.boolean(), found: z.array(GeoFoundSchema.nullable()) }).strict();
+  mapillary: z.boolean().optional(), commons: z.boolean().optional(), google: z.boolean().optional() }).strict();
+// A Google find has no picture in the library: `street` says which panorama its pictures come from.
+const GeoFoundSchema = z.object({ picture: z.object({ id: z.uuid() }).strict().optional(), credit: GeoCreditSchema,
+  street: z.union([z.object({ id: z.string().regex(/^\d{1,24}$/), pano: z.boolean() }).strict(), GoogleStreetSchema.omit({ credit: true })]).optional() }).strict();
+/** `failed`: the places whose lookup went wrong (a service down or slow), as against nothing found near them. */
+export const GeoFindReplySchema = z.object({ mapillary: z.boolean(), google: z.boolean().optional(), found: z.array(GeoFoundSchema.nullable()), failed: z.array(z.number().int().min(0)).optional() }).strict();
 export type GeoFound = z.infer<typeof GeoFoundSchema>;

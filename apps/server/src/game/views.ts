@@ -3,7 +3,7 @@ import { explainsFirst, introView, readExplain, readStep, stepsOf } from './expl
 import { readForming } from './teams/teams.js';
 import { roundCardUntil, roundOf } from './rounds.js';
 import { filledView, viewFill } from './placeholders.js';
-import { answerIsIn, afterSteps, beforeSteps, customSlides, stepSettings, MINIGAMES, pointsAtStake, scenePlaceAwards, scoreChip, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type FinaleMusic, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, EventCueSettingsSchema, SubmissionValueSchema, type SessionView } from '@party/contracts';
+import { answerIsIn, afterSteps, beforeSteps, customSlides, stepSettings, MINIGAMES, pointsAtStake, scenePlaceAwards, scoreChip, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type FinaleMusic, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, EventCueSettingsSchema, SubmissionValueSchema, type SessionView, GOOGLE_STILL_MEDIA_ID } from '@party/contracts';
 import { stepView } from '../minigames/shared/steps/engine.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { createHash } from 'node:crypto';
@@ -209,7 +209,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const geoPhoto = geoPlace && geoScene?.kind === 'minigame' ? runPhoto(geoScene, geoPlace) : null;
       const geoBy = geoPhoto && geoSettings?.players && (geoSettings.players.owner === 'now' || (geoSettings.players.owner !== 'never' && revealed)) ? geoPhoto.playerId : null;
       // Street view (page 45): the viewer needs the owner's Mapillary token, on the screens that show the street.
-      const streetToken = geoSettings?.shown?.street && !geoWaiting && !(viewer && geoSettings.street?.who === 'host') ? await mapillaryTokenForRooms(tx) : null;
+      const streetToken = geoSettings?.shown?.street && 'id' in geoSettings.shown.street && !geoWaiting && !(viewer && geoSettings.street?.who === 'host') ? await mapillaryTokenForRooms(tx) : null;
       // Joining halfway (page 48, board 03): a phone that is not in this place yet plays it when it joined in time.
       const geoIds = geoSettings && eligible?.success ? new Set(eligible.data.playerIds) : null;
       const geoJoined = geoIds && viewer && !geoIds.has(viewer) && viewer !== geoPhoto?.playerId && current?.status === 'ACTIVE'
@@ -376,7 +376,9 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           // A zoom-out picture stays off phones until the reveal (they would see it whole): they are told it is on the screen.
           // Street view with Only the host looking around: the players watch the shared screen, their phones get the map only.
           ...(geoSettings?.street?.who === 'host' && geoSettings.shown?.street && viewer && !revealed ? { media: null }
-          : entry.stage.media?.zoomOut && viewer && !revealed ? { media: null, zoomOut: { speed: (stake => stake?.kind === 'round' && stake.upTo)(pointsAtStake(entry.stage)) } } : { media: entry.stage.media ? { ...entry.stage.media, url: geoPhoto?.id === entry.stage.media.id ? `/api/rooms/${session.id}/assets/${geoPhoto.id}` : sceneMediaUrl(entry.stage.media.id) } : null }),
+          : entry.stage.media?.zoomOut && viewer && !revealed ? { media: null, zoomOut: { speed: (stake => stake?.kind === 'round' && stake.upTo)(pointsAtStake(entry.stage)) } } : { media: entry.stage.media ? { ...entry.stage.media, url: geoPhoto?.id === entry.stage.media.id ? `/api/rooms/${session.id}/assets/${geoPhoto.id}`
+            // A Google street's still: this run's own first picture, fetched live (street-pictures.ts).
+            : entry.stage.media.id === GOOGLE_STILL_MEDIA_ID ? `/api/geo/street/${current.id}/0` : sceneMediaUrl(entry.stage.media.id) } : null }),
           info: entry.stage.kind === 'info' ? { title: entry.stage.title } : null, scoreboard: entry.stage.kind === 'scoreboard' ? { show: entry.stage.show, ...(entry.stage.round ? { round: true as const } : {}) } : null,
           ...(current.status === 'ACTIVE' && session.status === 'RUNNING' && typeof (current.presentation as { drawingStartsAt?: unknown }).drawingStartsAt === 'string'
             ? { countdownUntil: (current.presentation as { drawingStartsAt: string }).drawingStartsAt } : {}),

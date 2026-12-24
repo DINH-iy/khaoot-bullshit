@@ -6,7 +6,7 @@ import { fogLift, geoMapView } from './map-view.js';
 import { useTexts } from '../../i18n/texts.js';
 import { Avatar } from '../../players/avatar.js';
 import { clueLine, geoPlaceLine, geoQuestion, streetOf } from './people.js';
-import { Compass, StreetView, useStreetFallback } from './street-view.js';
+import { Compass, Street, useStreetFallback } from './street-view.js';
 import type { MinigameLive } from '../shared/minigame-stage.js';
 import { useLanguage } from '../../i18n/language.js';
 import './geo.css';
@@ -33,12 +33,12 @@ export function GeoScreenGuessing({ state, stage, offset, live }: { state: RoomS
   const withMap = look.screen === 'map';
   // Street view (page 45, boards 01 and 02): the street fills the screen. With Only the host looking around, the host's
   // own preview is the one that moves and the shared screens follow it; otherwise the screen stays where it starts.
-  if (found.street && found.token && !fallback.still) {
+  if (found.street && !fallback.still) {
     const hostLooks = settings?.street?.who === 'host';
     const drives = hostLooks && state.role === 'host'; const follows = hostLooks && state.role !== 'host';
     const followed = follows && live?.look?.stageRunId === stage.id ? live.look : null;
     return <div className="geo-screen-street">
-      <StreetView key={fallback.attempt} token={found.token} imageId={found.street.id} walk={settings?.street?.walk !== false && drives} interactive={drives} look={followed}
+      <Street key={fallback.attempt} street={found.street} token={found.token} stageRunId={stage.id} walk={settings?.street?.walk !== false && drives} interactive={drives} look={followed}
         onLook={drives ? next => live?.sendLook?.({ ...next, stageRunId: stage.id }) : undefined} onFail={fallback.fail} onBearing={setBearing} />
       <Compass bearing={bearing} />
       {geoPlaceLine(stage) && <p className="geo-screen-place">{geoPlaceLine(stage)}</p>}

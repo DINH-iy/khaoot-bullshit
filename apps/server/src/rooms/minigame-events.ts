@@ -19,7 +19,7 @@ const LiveStrokeSchema = z.object({ stageRunId: GameIdSchema, turn: z.number().i
 // Where in the world? in teams: a spot a player points at, held on the map (page 48, board 08).
 const PointSchema = z.object({ stageRunId: GameIdSchema, at: GeoPointSchema }).strict();
 // Street view with Only the host looking around (page 45, board 02): where the host looks, for the shared screens.
-const LookSchema = z.object({ stageRunId: GameIdSchema, imageId: z.string().regex(/^\d{1,24}$/), x: z.number().min(-1).max(2), y: z.number().min(-1).max(2), bearing: z.number().min(-360).max(720), zoom: z.number().min(0).max(4) }).strict();
+const LookSchema = z.object({ stageRunId: GameIdSchema, imageId: z.string().regex(/^(\d{1,24}|g[0-3])$/), x: z.number().min(-1).max(2), y: z.number().min(-1).max(2), bearing: z.number().min(-360).max(720), zoom: z.number().min(0).max(4) }).strict();
 // A phone whose street did not load (page 48, board 14): the host hears how many.
 const StreetFailSchema = z.object({ stageRunId: GameIdSchema }).strict();
 // Hot & cold (page 44): a tap on the map, answered with how warm it is.

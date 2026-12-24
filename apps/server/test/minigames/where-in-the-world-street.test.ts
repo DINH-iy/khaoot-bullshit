@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { GOOGLE_STILL_MEDIA_ID } from '@party/contracts';
 import type { MinigameStage } from '../../src/game/definition.js';
 import { changePlaces, hostPlaces, openPlace, placeStage } from '../../src/minigames/where-in-the-world/places.js';
 
@@ -41,5 +42,19 @@ describe('street view: what a run of the scene shows', () => {
     expect(hostPlaces(scene({}), { index: 0, count: 2 }, true)?.street).toBe(true);
     expect(hostPlaces(scene({}), changed.place, true)?.street).toBeUndefined();
     expect(changePlaces(scene({ clue: 'photo' }), { index: 0, count: 2 }, 'still', 0, {})).toBeNull();
+  });
+
+  it('keeps a Google street’s panorama secret: the screens only hear it is one, and get its still from the run', () => {
+    const google = { source: 'google' as const, by: '© Google', licence: '' };
+    const lisbon = { ...place('Lisbon', 38, 1), picture: undefined, street: { google: 'CAoSLEFGMVFpcE5fake_pano-id', heading: 135, credit: google } };
+    const run = placeStage(scene({ places: [lisbon], play: 'flag' }), { index: 0, count: 1 });
+    expect(shown(run)).toEqual({ street: { google: true, heading: 135 }, credit: google });
+    expect((run.settings as { secret?: unknown }).secret).toMatchObject({ street: { google: 'CAoSLEFGMVFpcE5fake_pano-id', heading: 135 } });
+    expect(run.media).toEqual({ id: GOOGLE_STILL_MEDIA_ID, kind: 'image' });
+    expect(JSON.stringify(shown(run))).not.toContain('CAoSLEFGMVFpcE5fake');
+    // Surprise me's Google photo: the still from the run, no street to look around.
+    const surprise = placeStage(scene({ clue: undefined, surprise: { google: true }, places: [{ ...lisbon, credit: google }] }), { index: 0, count: 1 });
+    expect(shown(surprise)).toEqual({ credit: google });
+    expect(surprise.media).toEqual({ id: GOOGLE_STILL_MEDIA_ID, kind: 'image' });
   });
 });

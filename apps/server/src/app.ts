@@ -29,6 +29,7 @@ import { registerMinigameCovers } from './site/covers.js';
 import { registerKlipyKeys } from './site/klipy-keys.js';
 import { registerMapillaryKey } from './site/mapillary-key.js';
 import { registerFlags } from './minigames/where-in-the-world/flags.js';
+import { registerStreetPictures } from './minigames/where-in-the-world/street-pictures.js';
 import { registerArcade } from './arcade/routes.js';
 import { createLobbies } from './arcade/lobbies.js';
 import { createRounds } from './arcade/rounds.js';
@@ -177,6 +178,7 @@ export function buildApp(config: Config, options: { verifyToken?: TokenVerifier;
     registerKlipyKeys(app, options.database.client, owner);
     registerMapillaryKey(app, options.database.client, owner);
     registerFlags(app, options.database.client);
+    registerStreetPictures(app, options.database.client);
     registerMediaLibrary(app, options.database.client, config, owner);
     registerAdminRoutes(app, options.database.client, config, owner, { metrics, database: options.database,
       connections: () => rooms?.io.engine.clientsCount ?? 0, connectedRoomIds: rooms?.connectedRoomIds ?? (() => []), reconnects: rooms?.reconnectsLastHour ?? (() => 0) });

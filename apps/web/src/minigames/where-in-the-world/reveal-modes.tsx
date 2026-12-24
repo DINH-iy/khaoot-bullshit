@@ -5,7 +5,7 @@ import { useTexts } from '../../i18n/texts.js';
 import { useLanguage } from '../../i18n/language.js';
 import { asGameLanguage } from '../../i18n/game-language.js';
 import { Avatar } from '../../players/avatar.js';
-import { GameMap, type MapApi, type MapMark, type MapPin, type MapTag } from '../../maps/game-map.js';
+import { GameMap, type MapApi, type MapCamera, type MapMark, type MapPin, type MapTag } from '../../maps/game-map.js';
 import { loadMapShapes } from '../../maps/load-shapes.js';
 import { geoPoints, playerPin } from './people.js';
 import { useScreenBleed } from './screen-bleed.js';
@@ -16,6 +16,8 @@ type Answer = Extract<NonNullable<Stage['reveal']>['answer'], { kind: 'minigame'
 interface Row { id: string; name: string; look: RoomSnapshot['players'][number]['look']; color: string; label: string; geo: GeoPlayValue | null; points: bigint; value: number | null }
 const RANK_ROWS = 9;
 const PAINT_EACH_MS = 4000;
+/** How long the camera stays on the answer before it widens to show everyone's answers. */
+const REVEAL_HOLD_MS = 1500;
 
 const countryName = (code: string, language: string) => { const info = COUNTRIES.find(country => country.code === code); return info ? info.names[language as 'en'] ?? info.names.en : code; };
 const labelOf = (code: string): GeoPoint | null => COUNTRIES.find(country => country.code === code)?.label ?? null;
@@ -88,11 +90,25 @@ export function GeoPlayReveal({ state, stage, answer, offset }: { state: RoomSna
     const near = pins.map(pin => pin.at).filter(at => !target || Math.abs(at.lat - target.at.lat) < 30 && Math.abs(at.lon - target.at.lon) < 40);
     return [...corners(answerShape), ...(target ? [target.at] : []), ...near];
   }, [play, Boolean(shapes), answerShape, target, pins.length]);
+  // From the whole world it flies in to the answer close up, holds there, then widens just enough for everyone's answers.
+  const answerBox = useMemo<GeoPoint[]>(() => answerShape && answerShape.box[2] - answerShape.box[0] < 180
+    ? [{ lat: answerShape.box[1], lon: answerShape.box[0] }, { lat: answerShape.box[3], lon: answerShape.box[2] }] : target ? [target.at] : [], [answerShape, target]);
+  // The sequence runs once; a resize or late data during the close-up only updates where the camera widens to.
+  const phase = useRef<'start' | 'close' | 'done'>('start'); const widenTo = useRef<MapCamera | null>(null); const widen = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (widen.current) clearTimeout(widen.current); }, []);
   useEffect(() => {
-    if (!ready || !api.current || !box.height || !focus.length) return;
-    const camera = api.current.cameraFor(focus, { top: Math.round(box.height * 0.22), right: Math.min(380, Math.round(box.width * 0.3)), bottom: Math.round(box.height * 0.14), left: Math.round(box.width * 0.06) }, play === 'hot-cold' ? 5 : 7);
-    if (camera) api.current.flyTo(camera, 1600);
-  }, [ready, box.width, box.height, focus]);
+    const countries = play === 'flag' || play === 'shape' || play === 'neighbours';
+    if (!ready || !api.current || !box.height || !focus.length || countries && code && !shapes) return;
+    const padding = { top: Math.round(box.height * 0.22), right: Math.min(380, Math.round(box.width * 0.3)), bottom: Math.round(box.height * 0.14), left: Math.round(box.width * 0.06) };
+    const all = api.current.cameraFor(focus, padding, play === 'hot-cold' ? 5 : 7); if (!all) return;
+    widenTo.current = all;
+    if (phase.current === 'close') return;
+    const close = phase.current === 'start' && countries ? api.current.cameraFor(answerBox, padding, 6) : null;
+    if (!close) { phase.current = 'done'; api.current.flyTo(all, 1600); return; }
+    phase.current = 'close'; api.current.flyTo(close, 2600);
+    widen.current = setTimeout(() => { phase.current = 'done'; const to = widenTo.current;
+      if (to && Math.abs(to.zoom - close.zoom) >= 0.3) api.current?.flyTo(to, 1400); }, 2600 + REVEAL_HOLD_MS);
+  }, [ready, box.width, box.height, focus, answerBox, Boolean(shapes)]);
 
   const name = code ? countryName(code, language) : target?.names?.[language] ?? target?.name ?? g('theAnswer');
   const title = play === 'neighbours' ? g('revealNeighboursTitle', { country: name }) : name;
@@ -118,7 +134,7 @@ export function GeoPlayReveal({ state, stage, answer, offset }: { state: RoomSna
   const shown = rows.length > RANK_ROWS ? rows.slice(0, RANK_ROWS - 1) : rows; const more = rows.length - shown.length;
   const flag = (play === 'flag' || play === 'neighbours') && stage.minigame?.geoFlag;
   return <section ref={card} className="results-card mg-results-board geo-reveal geo-play-reveal" aria-label={g('screenMapLabel')}>
-    <GameMap view="flat" label={g('screenMapLabel')} interactive={false} pinSize={[28, 34]} style={bleed} initial={{ center: target?.at ?? { lat: 20, lon: 10 }, zoom: 3 }}
+    <GameMap view="flat" label={g('screenMapLabel')} interactive={false} pinSize={[28, 34]} style={bleed} initial={{ center: { lat: 20, lon: target?.at.lon ?? 10 }, zoom: 1.4 }}
       onReady={map => { api.current = map; setReady(true); }} cluster={{}} marks={marks} pins={pins} tags={tags}
       flag={play === 'hot-cold' && target ? { at: target.at, scale: 1 } : null}
       rings={play === 'hot-cold' && target ? { center: target.at, opacity: 0.8, km: [geoRule(settings.rules, 'within')], color: PLAY_COLORS.gold } : null}

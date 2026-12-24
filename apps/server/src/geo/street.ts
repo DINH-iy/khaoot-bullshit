@@ -1,4 +1,4 @@
-import { GEO_STREET_RADIUS_M, geoDistanceKm, type GeoCredit, type GeoPoint } from '@party/contracts';
+import { GEO_STREET_RADIUS_M, GEO_STREET_WIDER_M, geoDistanceKm, type GeoCredit, type GeoPoint } from '@party/contracts';
 import { z } from 'zod';
 
 /**
@@ -27,13 +27,13 @@ export function boxAround(at: GeoPoint, meters: number): [number, number, number
   return [at.lon - dLon, at.lat - dLat, at.lon + dLon, at.lat + dLat];
 }
 
-/** The nearest Mapillary picture within the radius (a panorama when asked), from Mapillary's reply. */
-export function pickMapillary(reply: unknown, at: GeoPoint, { pano }: { pano: boolean }): FoundPicture | null {
+/** The nearest Mapillary picture within `radius` metres (a panorama when asked), from Mapillary's reply. */
+export function pickMapillary(reply: unknown, at: GeoPoint, { pano, radius = GEO_STREET_RADIUS_M }: { pano: boolean; radius?: number }): FoundPicture | null {
   const parsed = MapillaryReplySchema.safeParse(reply); if (!parsed.success) return null;
   const near = parsed.data.data.flatMap(image => {
     const point = image.computed_geometry?.coordinates ?? image.geometry?.coordinates; if (!point || !image.thumb_1024_url) return [];
     const meters = geoDistanceKm(at, { lat: point[1], lon: point[0] }) * 1000;
-    return meters <= GEO_STREET_RADIUS_M && (!pano || image.is_pano) && allowedStill(image.thumb_1024_url) ? [{ image, meters }] : [];
+    return meters <= radius && (!pano || image.is_pano) && allowedStill(image.thumb_1024_url) ? [{ image, meters }] : [];
   }).sort((a, b) => Number(b.image.is_pano === true) - Number(a.image.is_pano === true) || a.meters - b.meters);
   const best = near[0]?.image; if (!best) return null;
   const by = best.creator?.username ? `@${best.creator.username}` : '';
@@ -78,15 +78,22 @@ async function getJson(fetcher: Fetch, url: URL): Promise<unknown> {
   return JSON.parse(text) as unknown;
 }
 
-/** Mapillary's pictures in a 50 m box around the place (panoramas only for street view). */
+/**
+ * The nearest Mapillary picture within 50 m of the place, else within 200 m (a spot tapped in the middle of a block
+ * or a park); panoramas only when asked. A service that fails throws, so it is not taken for “no street here”.
+ */
 export async function findMapillary(at: GeoPoint, token: string, { pano }: { pano: boolean }, fetcher: Fetch = fetch): Promise<FoundPicture | null> {
-  const url = new URL('https://graph.mapillary.com/images');
-  url.searchParams.set('access_token', token);
-  url.searchParams.set('fields', 'id,is_pano,computed_geometry,geometry,creator,thumb_1024_url');
-  url.searchParams.set('bbox', boxAround(at, GEO_STREET_RADIUS_M).map(value => value.toFixed(6)).join(','));
-  url.searchParams.set('limit', '50');
-  if (pano) url.searchParams.set('is_pano', 'true');
-  return pickMapillary(await getJson(fetcher, url), at, { pano });
+  for (const radius of [GEO_STREET_RADIUS_M, GEO_STREET_WIDER_M]) {
+    const url = new URL('https://graph.mapillary.com/images');
+    url.searchParams.set('access_token', token);
+    url.searchParams.set('fields', 'id,is_pano,computed_geometry,geometry,creator,thumb_1024_url');
+    url.searchParams.set('bbox', boxAround(at, radius).map(value => value.toFixed(6)).join(','));
+    url.searchParams.set('limit', '100');
+    if (pano) url.searchParams.set('is_pano', 'true');
+    const found = pickMapillary(await getJson(fetcher, url), at, { pano, radius });
+    if (found) return found;
+  }
+  return null;
 }
 
 /** Commons' freely licensed photos taken within `meters` of the place. */

@@ -228,6 +228,15 @@
 .geo-street-layer { position: absolute; z-index: 2; inset: 0; background: #0b0b10; }
 .geo-street { position: absolute; inset: 0; }
 .geo-street.is-following { pointer-events: none; }
+/* A Google street (owner, 24 Dec 2026): four pictures, one shown, covering the screen; arrows either side turn. */
+.geo-street-google { overflow: hidden; touch-action: pan-y; user-select: none; background: #0b0b10; }
+.geo-street-google img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.geo-street-google img[hidden] { display: none; }
+.room .geo-street-turn { position: absolute; z-index: 3; top: 50%; display: grid; place-items: center; width: 48px; height: 48px; min-height: 0; margin: -24px 0 0; padding: 0; border: 0; border-radius: 999px;
+  background: rgb(23 23 27 / .82); color: #fff; }
+.geo-street-turn.is-left { left: 12px; }
+.geo-street-turn.is-right { right: 12px; }
+.geo-street-turn .app-icon { width: 24px; height: 24px; }
 .geo-compass { position: absolute; z-index: 3; left: 50%; top: 136px; display: flex; gap: 12px; margin: 0; padding: 5px 12px; border-radius: 999px; transform: translateX(-50%);
   background: color-mix(in srgb, #1d2230 82%, transparent); color: rgb(255 255 255 / .55); font-size: 12px; font-weight: 700; letter-spacing: .02em; pointer-events: none; }
 .geo-compass .is-now { color: #fff; }

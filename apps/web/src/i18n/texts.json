@@ -47556,6 +47556,12 @@
       "de": "Foto wird gesucht…",
       "ro": "Se caută o fotografie…"
     },
+    "where-in-the-world.plLookupFailed": {
+      "en": "Couldn't look this up: try again",
+      "nl": "Opzoeken lukte niet: probeer opnieuw",
+      "de": "Suche hat nicht geklappt: versuch es noch mal",
+      "ro": "Căutarea nu a reușit: încearcă din nou"
+    },
     "where-in-the-world.plMapHintHand": {
       "en": "Drag a pin to move it, or tap the map to add one",
       "nl": "Sleep een speld om hem te verplaatsen, of tik op de kaart om er een toe te voegen",
@@ -47584,16 +47590,16 @@
       "ro": "Nicio țară cu numele „{query}”"
     },
     "where-in-the-world.plNoKeyStreet": {
-      "en": "Street view needs a Mapillary token: the owner adds it in Admin › Street view.",
-      "nl": "Street view heeft een Mapillary-token nodig: de eigenaar voegt die toe in Beheer › Street view.",
-      "de": "Street View braucht ein Mapillary-Token: Der Besitzer fügt es unter Admin › Street View hinzu.",
-      "ro": "Street view are nevoie de un token Mapillary: proprietarul îl adaugă în Admin › Street view."
+      "en": "Street view needs a Google key or a Mapillary token: the owner adds one in Admin › Street view.",
+      "nl": "Street view heeft een Google-sleutel of een Mapillary-token nodig: de eigenaar voegt er een toe in Beheer › Street view.",
+      "de": "Street View braucht einen Google-Schlüssel oder ein Mapillary-Token: Der Besitzer fügt eins unter Admin › Street View hinzu.",
+      "ro": "Street view are nevoie de o cheie Google sau un token Mapillary: proprietarul adaugă una în Admin › Street view."
     },
     "where-in-the-world.plNoKeySurprise": {
-      "en": "Without a Mapillary token only Wikimedia Commons is asked.",
-      "nl": "Zonder Mapillary-token wordt alleen Wikimedia Commons gevraagd.",
-      "de": "Ohne Mapillary-Token wird nur Wikimedia Commons gefragt.",
-      "ro": "Fără un token Mapillary se caută doar pe Wikimedia Commons."
+      "en": "Without a Google key or a Mapillary token only Wikimedia Commons is asked.",
+      "nl": "Zonder Google-sleutel of Mapillary-token wordt alleen Wikimedia Commons gevraagd.",
+      "de": "Ohne Google-Schlüssel oder Mapillary-Token wird nur Wikimedia Commons gefragt.",
+      "ro": "Fără o cheie Google sau un token Mapillary se caută doar pe Wikimedia Commons."
     },
     "where-in-the-world.plNoLocation": {
       "en": "No location in this photo",
@@ -47881,10 +47887,10 @@
       "ro": "Gratuit · creditul apare pe ecran"
     },
     "where-in-the-world.plStreetBy": {
-      "en": "Street: Mapillary · {by}",
-      "nl": "Straat: Mapillary · {by}",
-      "de": "Straße: Mapillary · {by}",
-      "ro": "Stradă: Mapillary · {by}"
+      "en": "Street: {by}",
+      "nl": "Straat: {by}",
+      "de": "Straße: {by}",
+      "ro": "Stradă: {by}"
     },
     "where-in-the-world.plStreetNow": {
       "en": "Each place gets a street near it now; places drawn live in the room come later.",
@@ -47927,6 +47933,12 @@
       "nl": "Plaatsen",
       "de": "Orte",
       "ro": "Locuri"
+    },
+    "where-in-the-world.plTryAgain": {
+      "en": "Try again",
+      "nl": "Opnieuw proberen",
+      "de": "Noch mal versuchen",
+      "ro": "Încearcă din nou"
     },
     "where-in-the-world.plUnlock": {
       "en": "Draw again instead of {name}",
@@ -48720,6 +48732,12 @@
       "de": "Zum Umschauen ziehen",
       "ro": "Trage ca să privești"
     },
+    "where-in-the-world.streetHintTurn": {
+      "en": "Swipe or ‹ › to turn",
+      "nl": "Veeg of ‹ › om te draaien",
+      "de": "Wischen oder ‹ › zum Drehen",
+      "ro": "Glisează sau ‹ › ca să te întorci"
+    },
     "where-in-the-world.streetHintWalk": {
       "en": "Drag to look · ▲ walks",
       "nl": "Sleep om te kijken · ▲ loopt",
@@ -48791,6 +48809,18 @@
       "nl": "Naar de kaart",
       "de": "Zur Karte",
       "ro": "Mergi la hartă"
+    },
+    "where-in-the-world.streetTurnLeft": {
+      "en": "Turn left",
+      "nl": "Draai naar links",
+      "de": "Nach links drehen",
+      "ro": "Întoarce la stânga"
+    },
+    "where-in-the-world.streetTurnRight": {
+      "en": "Turn right",
+      "nl": "Draai naar rechts",
+      "de": "Nach rechts drehen",
+      "ro": "Întoarce la dreapta"
     },
     "where-in-the-world.streetWalk": {
       "en": "Players can walk",

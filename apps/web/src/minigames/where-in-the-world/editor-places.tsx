@@ -18,7 +18,7 @@ import './editor-places.css';
 type Settings = MinigameSettings<'where-in-the-world'>;
 type Tab = 'pack' | 'surprise' | 'hand' | 'photos';
 /** A row of the list: the round to save, and what the editor knows about it (a photo's own place, a pack place's level). */
-interface Row { key: string; round: GeoRound; level?: 1 | 2 | 3; lookup?: 'pending' | 'found' | 'none'; photo?: { at: GeoPoint | null; town: { at: GeoPoint; name: string } | null; file: string } }
+interface Row { key: string; round: GeoRound; level?: 1 | 2 | 3; lookup?: 'pending' | 'found' | 'none' | 'failed'; photo?: { at: GeoPoint | null; town: { at: GeoPoint; name: string } | null; file: string } }
 const DrawReplySchema = z.object({ available: z.number(), places: z.array(z.object({ round: GeoRoundSchema, summary: PlaceSummarySchema })) });
 const PhotoReplySchema = z.object({ media: z.object({ id: z.string().uuid() }), at: z.object({ lat: z.number(), lon: z.number() }).nullable(), country: z.string().nullable(),
   town: PlaceSummarySchema.nullable() });
@@ -64,7 +64,7 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
   const [pack, setPack] = useState<PlacePackKey>(settings.draw?.pack ?? 'world-cities');
   // Surprise me (page 43, board 05): a pack whose places each get a real photo, from the sources switched on.
   const packLike = tab === 'pack' || tab === 'surprise';
-  const [sources, setSources] = useState({ mapillary: settings.surprise?.mapillary !== false, commons: settings.surprise?.commons !== false });
+  const [sources, setSources] = useState({ mapillary: settings.surprise?.mapillary !== false, commons: settings.surprise?.commons !== false, google: settings.surprise?.google !== false });
   // Street view (page 45) or Surprise me: each place's street or photo is looked up here, never in the room.
   const lookup: 'street' | 'surprise' | null = tab === 'surprise' ? 'surprise' : settings.clue === 'street' && tab !== 'photos' ? 'street' : null;
 
@@ -121,7 +121,7 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
   // Each place without its street or photo yet is looked up; a pack place with none nearby is drawn again (board 43/05).
   const redraws = useRef(0);
   useEffect(() => {
-    if (!lookup || finder.noKey && lookup === 'street') return;
+    if (!lookup || !finder.keys.mapillary && !finder.keys.google && lookup === 'street') return;
     const wanted = rows.filter(row => !row.lookup && !hasFound(row, lookup));
     if (!wanted.length) return;
     const keys = new Set(wanted.map(row => row.key));
@@ -129,17 +129,26 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
     void finder.find(wanted.map(row => row.round.answer.at)).then(found => {
       const byKey = new Map(wanted.map((row, index) => [row.key, found[index] ?? null]));
       setRows(current => current.map(row => { if (!byKey.has(row.key)) return row; const hit = byKey.get(row.key);
-        return hit ? { ...row, round: withFound(row.round, hit, lookup), lookup: 'found' } : { ...row, lookup: 'none' }; }));
-      for (const row of wanted) if (!byKey.get(row.key) && row.round.from === 'pack' && redraws.current < 40) { redraws.current++; void redrawOne(row.key); }
-    }).catch(() => { setProblem(g('plFindFailed')); setRows(current => current.map(row => keys.has(row.key) ? { ...row, lookup: 'none' } : row)); });
-  }, [lookup, rows, finder.noKey]); // eslint-disable-line react-hooks/exhaustive-deps
+        return hit === 'failed' ? { ...row, lookup: 'failed' } : hit ? { ...row, round: withFound(row.round, hit, lookup), lookup: 'found' } : { ...row, lookup: 'none' }; }));
+      for (const row of wanted) if (byKey.get(row.key) === null && row.round.from === 'pack' && redraws.current < 40) { redraws.current++; void redrawOne(row.key); }
+    }).catch(() => { setProblem(g('plFindFailed')); setRows(current => current.map(row => keys.has(row.key) ? { ...row, lookup: 'failed' } : row)); });
+  }, [lookup, rows, finder.keys.mapillary, finder.keys.google]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const update = (key: string, change: (row: Row) => Row) => setRows(current => current.map(row => row.key === key ? change(row) : row));
   const remove = (key: string) => { setRows(current => current.filter(row => row.key !== key)); setCount(value => Math.max(1, value - 1)); };
   const add = (round: GeoRound) => { if (rows.length >= MAX_GEO_PLACES) return; setRows(current => [...current, rowOf(round)]); setSelected(rows.length); setCount(rows.length + 1); };
   /** A place found by search: added, and the map flies there to fine-tune it. */
   const found = (round: GeoRound) => { add(round); if (!phone) flyTo(round.answer.at); };
-  const move = (index: number, at: GeoPoint) => setRows(current => current.map((row, position) => position === index ? { ...row, round: { ...row.round, answer: { ...row.round.answer, at }, from: row.round.from === 'pack' ? 'hand' : row.round.from ?? 'hand' } as GeoRound } : row));
+  /** A moved pin forgets the street or photo found at its old spot, so it is looked up again where it now is. */
+  const move = (index: number, at: GeoPoint) => setRows(current => current.map((row, position) => {
+    if (position !== index) return row;
+    const moved = { ...row.round, answer: { ...row.round.answer, at }, from: row.round.from === 'pack' ? 'hand' : row.round.from ?? 'hand' } as GeoRound;
+    if (!lookup) return { ...row, round: moved };
+    const { street, credit, picture, ...rest } = moved;
+    const keep = !street && !credit && picture ? { picture } : {};
+    const { lookup: _lookup, ...unlooked } = row;
+    return { ...unlooked, round: { ...rest, ...keep } as GeoRound };
+  }));
 
   const apply = async () => {
     const { places: _places, draw: _draw, players: _players, surprise: _surprise, spares: _spares, ...base } = settings;
@@ -175,11 +184,13 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
     className="ui-press" title={entry.label} onClick={() => setTab(entry.key)}><Icon name={entry.icon} size={14} /><span>{entry.label}</span></button>)}</div>;
   // Find photos from (board 43/05): Mapillary and Wikimedia Commons; Google Street View comes later (owner, 22 Dec 2026).
   const surpriseChoice = <div className="places-sources"><span className="places-sources-label">{g('plFindFrom')}</span>
-    <SwitchRow label={g('plSrcMapillary')} hint={g('plSrcMapillaryHint')} on={sources.mapillary && !finder.noKey} disabled={finder.noKey} {...(finder.noKey ? { locked: g('plNeedsKey') } : {})}
+    <SwitchRow label={g('plSrcMapillary')} hint={g('plSrcMapillaryHint')} on={sources.mapillary && finder.keys.mapillary} disabled={!finder.keys.mapillary} {...(!finder.keys.mapillary ? { locked: g('plNeedsKey') } : {})}
       onChange={on => { setSources(current => ({ ...current, mapillary: on })); setRows(current => current.map(row => row.lookup === 'none' ? { ...row, lookup: undefined } : row) as Row[]); }} surface={phone ? 'phone' : 'desktop'} />
     <SwitchRow label={g('plSrcCommons')} hint={g('plSrcCommonsHint')} on={sources.commons}
       onChange={on => { setSources(current => ({ ...current, commons: on })); setRows(current => current.map(row => row.lookup === 'none' ? { ...row, lookup: undefined } : row) as Row[]); }} surface={phone ? 'phone' : 'desktop'} />
-    <SwitchRow label={g('plSrcGoogle')} hint={g('plSrcGoogleHint')} on={false} disabled locked={g('plLater')} onChange={() => undefined} surface={phone ? 'phone' : 'desktop'} />
+    {/* Google Street View (owner, 24 Dec 2026): asked first when the owner's key is set. */}
+    <SwitchRow label={g('plSrcGoogle')} hint={g('plSrcGoogleHint')} on={sources.google && finder.keys.google} disabled={!finder.keys.google} {...(!finder.keys.google ? { locked: g('plNeedsKey') } : {})}
+      onChange={on => { setSources(current => ({ ...current, google: on })); setRows(current => current.map(row => row.lookup === 'none' ? { ...row, lookup: undefined } : row) as Row[]); }} surface={phone ? 'phone' : 'desktop'} />
   </div>;
   const packPicks = <>
     <PlacePicks pack={pack} level={level} area={area} want={count} onChoose={choose}
@@ -187,7 +198,7 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
     {lookup ? <p className="hint"><Icon name="info" size={14} /> {g(lookup === 'street' ? 'plStreetNow' : 'plSurpriseNow')}</p> : <Segmented label={g('plWhen')} value={live ? 'live' : 'now'} onChange={value => { setLive(value === 'live'); if (value === 'live') void draw(Math.min(4, count), []); else void draw(count, []); }}
       choices={[{ value: 'now', label: g('plNow') }, { value: 'live', label: g('plLive') }]} />}
     {tab === 'surprise' && surpriseChoice}
-    {lookup && finder.noKey && <p className="hint warn" role="status">{g(lookup === 'street' ? 'plNoKeyStreet' : 'plNoKeySurprise')}</p>}
+    {lookup && !finder.keys.mapillary && !finder.keys.google && <p className="hint warn" role="status">{g(lookup === 'street' ? 'plNoKeyStreet' : 'plNoKeySurprise')}</p>}
   </>;
   const photoChoice = <Segmented label={g('plPhotoAnswer')} value={photoAnswer} onChange={value => { setPhotoAnswer(value as 'spot' | 'town'); setRows(current => current.map(row => photoRound(row, value as 'spot' | 'town'))); }}
     choices={[{ value: 'spot', label: g('plPhotoSpot') }, { value: 'town', label: g('plPhotoTown') }]} />;
@@ -201,9 +212,10 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
     </>}
   </div>;
   /** “Photo: Mapillary · @kenji_t”, “No street nearby”, or Looking… (board 43/05). */
-  const foundLine = (row: Row, kind: 'street' | 'surprise') => row.lookup === 'pending' ? g('plLooking') : row.lookup === 'none' ? g(kind === 'street' ? 'plNoStreet' : 'plNoPhoto')
-    : kind === 'street' && row.round.street ? g('plStreetBy', { by: row.round.street.credit.by || 'Mapillary' })
-    : row.round.credit ? g(row.round.credit.source === 'commons' ? 'plLandmarkBy' : 'plPhotoBy', { by: [row.round.credit.source === 'commons' ? 'Wikimedia Commons' : 'Mapillary', row.round.credit.by].filter(Boolean).join(' · ') }) : null;
+  const foundLine = (row: Row, kind: 'street' | 'surprise') => row.lookup === 'pending' ? g('plLooking') : row.lookup === 'failed' ? g('plLookupFailed')
+    : row.lookup === 'none' ? g(kind === 'street' ? 'plNoStreet' : 'plNoPhoto')
+    : kind === 'street' && row.round.street ? g('plStreetBy', { by: [row.round.street.credit.source === 'google' ? 'Google Street View' : 'Mapillary', row.round.street.credit.by].filter(Boolean).join(' · ') })
+    : row.round.credit ? g(row.round.credit.source === 'commons' ? 'plLandmarkBy' : 'plPhotoBy', { by: [row.round.credit.source === 'commons' ? 'Wikimedia Commons' : row.round.credit.source === 'google' ? 'Google Street View' : 'Mapillary', row.round.credit.by].filter(Boolean).join(' · ') }) : null;
   const pinDialog = pinning && <PinDialog row={pinning} onCancel={() => setPinFor(null)} onPlace={answer => { update(pinning.key, row => ({ ...row, round: { ...row.round, answer }, photo: { ...row.photo!, at: answer.at } })); setPinFor(null); }} />;
 
   // On a phone (board 43/09): a page of its own. Back keeps the changes, as every phone editor page does; Change opens where the places come from.
@@ -233,7 +245,7 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
           const rowLevel = row.level ? (['easy', 'medium', 'hard'] as const)[row.level - 1]! : row.round.from === 'pack' && level !== 'mixed' ? level : null;
           const sub = row.photo ? (row.photo.at ? g('plFoundIn', { place: full }) : g('plNoLocation')) : lookup && foundLine(row, lookup) ? foundLine(row, lookup)! : [kind, rowLevel ? g(`plLevel_${rowLevel}`) : null].filter(Boolean).join(' · ');
           return <li key={row.key}>
-            {row.round.picture ? <img className="places-phone-photo" src={`/api/media/${row.round.picture.id}`} alt="" />
+            {stillOf(row.round) ? <img className="places-phone-photo" src={stillOf(row.round)!} alt="" />
               : <PlacesWorld className="places-phone-map" width={540} box={[52, 34]} center={row.round.answer.at}>{place => <i className="places-dot" style={place(row.round.answer.at)} />}</PlacesWorld>}
             <span className="places-row-name"><b>{full}</b><small data-tone={row.photo && !row.photo.at ? 'warn' : undefined}>{sub}</small></span>
             {examples ? <span className="places-example">{g('plExample')}</span>
@@ -286,17 +298,19 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
           const [name = '', country = ''] = nameLines(row.round.answer, language, g('plDropped'));
           return <li key={row.key} data-selected={index === selected || undefined} onClick={() => { setSelected(index); flyTo(row.round.answer.at, 5); }}>
             <span className="places-row-number">{index + 1}</span>
-            {row.round.picture && <img className="places-row-photo" src={`/api/media/${row.round.picture.id}`} alt="" />}
+            {stillOf(row.round) && <img className="places-row-photo" src={stillOf(row.round)!} alt="" />}
             <PlacesWorld className="places-row-map" width={432} box={[48, 32]} center={row.round.answer.at}>
               {place => <i className="places-dot" style={place(row.round.answer.at)} />}</PlacesWorld>
             <span className="places-row-name"><b>{name}</b>
-              <small data-tone={(row.photo && !row.photo.at) || row.lookup === 'none' ? 'warn' : row.photo ? 'ok' : undefined}>
+              <small data-tone={(row.photo && !row.photo.at) || row.lookup === 'none' || row.lookup === 'failed' ? 'warn' : row.photo ? 'ok' : undefined}>
                 {row.photo ? (row.photo.at ? g('plFoundIn', { place: [name, country].filter(Boolean).join(', ') }) : g('plNoLocation')) : lookup ? foundLine(row, lookup) ?? country : country}</small></span>
             {examples ? <span className="places-example">{g('plExample')}</span>
               : row.photo && !row.photo.at ? <button type="button" className="ui-press places-drop-pin" onClick={() => setPinFor(row.key)}><Icon name="map-pin" size={14} />{g('plDropPin')}</button>
               : packLike && <button type="button" className="places-icon" aria-pressed={row.round.kept === true} aria-label={g(row.round.kept ? 'plUnlock' : 'plLock', { name })} title={g(row.round.kept ? 'plKept' : 'plRedrawn')}
                 onClick={event => { event.stopPropagation(); update(row.key, current => { const { kept, ...round } = current.round; return { ...current, round: kept ? round : { ...round, kept: true } }; }); }}>
                 <Icon name={row.round.kept ? 'lock' : 'shuffle'} size={16} /></button>}
+            {row.lookup === 'failed' && <button type="button" className="places-icon" aria-label={g('plTryAgain')} title={g('plTryAgain')}
+              onClick={event => { event.stopPropagation(); setProblem(null); update(row.key, ({ lookup: _lookup, ...current }) => current); }}><Icon name="rotate-cw" size={16} /></button>}
             {!examples && <button type="button" className="places-icon places-trash" aria-label={g('plRemove', { name })} title={g('plRemove', { name })}
               onClick={event => { event.stopPropagation(); remove(row.key); }}><Icon name="trash-2" size={16} /></button>}
           </li>; })}</ol>
@@ -342,24 +356,35 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
 }
 
 const hasFound = (row: Row, lookup: 'street' | 'surprise') => lookup === 'street' ? Boolean(row.round.street) : Boolean(row.round.credit);
-/** A place with the street or photo found for it, its still as the place's picture. */
+/**
+ * A place with the street or photo found for it, its still as the place's picture. A Google find has no still in the
+ * library (Google's terms): the place keeps its panorama as its street, for street view and Surprise me alike.
+ */
 function withFound(round: GeoRound, found: GeoFound, lookup: 'street' | 'surprise'): GeoRound {
-  const { street: _street, credit: _credit, ...rest } = round;
-  return lookup === 'street' && found.street ? { ...rest, picture: found.picture, street: { ...found.street, credit: found.credit } } : { ...rest, picture: found.picture, credit: found.credit };
+  const { street: _street, credit: _credit, picture: _picture, ...rest } = round;
+  if (found.street && 'google' in found.street) return { ...rest, street: { ...found.street, credit: found.credit }, ...(lookup === 'surprise' ? { credit: found.credit } : {}) };
+  const picture = found.picture ? { picture: found.picture } : {};
+  return lookup === 'street' && found.street ? { ...rest, ...picture, street: { ...found.street, credit: found.credit } } : { ...rest, ...picture, credit: found.credit };
 }
+/** The place's picture in the editor: its still in the library, or a Google street's first picture (from our server). */
+const stillOf = (round: GeoRound): string | null => round.picture ? `/api/media/${round.picture.id}`
+  : round.street && 'google' in round.street ? `/api/host/geo/street-still?pano=${encodeURIComponent(round.street.google)}&heading=${round.street.heading}` : null;
 
 /**
  * The editor's lookups for street view and Surprise me (owner, 23 Dec 2026: only here, never in a room): the server
  * asks Mapillary (with the owner's token) and Wikimedia Commons, keeps a still of each in the library, and says
  * whether there is a Mapillary token at all.
  */
-function useFinder(lookup: 'street' | 'surprise' | null, sources: { mapillary: boolean; commons: boolean }, language: string) {
-  const [busy, setBusy] = useState(false); const [noKey, setNoKey] = useState(false);
-  useEffect(() => { if (lookup) void roomApi<{ mapillary: boolean }>('/api/host/geo/sources').then(data => setNoKey(!data.mapillary)).catch(() => undefined); }, [lookup]);
-  const find = async (ats: GeoPoint[]) => {
+function useFinder(lookup: 'street' | 'surprise' | null, sources: { mapillary: boolean; commons: boolean; google: boolean }, language: string) {
+  // Which keys the owner has set (Admin › Street view); assumed set until the server says.
+  const [busy, setBusy] = useState(false); const [keys, setKeys] = useState({ mapillary: true, google: true });
+  useEffect(() => { if (lookup) void roomApi<{ mapillary: boolean; google?: boolean }>('/api/host/geo/sources').then(data => setKeys({ mapillary: data.mapillary, google: data.google === true })).catch(() => undefined); }, [lookup]);
+  /** Each place's street or photo, null with none near it, or 'failed' when the lookup itself went wrong. */
+  const find = async (ats: GeoPoint[]): Promise<(GeoFound | null | 'failed')[]> => {
     if (!lookup) return ats.map(() => null);
     const reply = GeoFindReplySchema.parse(await roomApi<unknown>('/api/host/geo/find', { kind: lookup, places: ats.map(at => ({ at })), ...sources }, 'POST', 90_000));
-    setNoKey(!reply.mapillary); return reply.found;
+    setKeys({ mapillary: reply.mapillary, google: reply.google === true }); const failed = new Set(reply.failed ?? []);
+    return reply.found.map((found, index) => failed.has(index) ? 'failed' : found);
   };
   /** Three spare places from the pack with their street or photo, for the host's Swap. */
   const spares = async (choice: { pack: PlacePackKey; level: PackLevel; area: PackArea | undefined }, exclude: string[]): Promise<GeoRound[]> => {
@@ -368,10 +393,10 @@ function useFinder(lookup: 'street' | 'surprise' | null, sources: { mapillary: b
     try {
       const drawn = DrawReplySchema.parse(await roomApi<unknown>('/api/host/geo/packs/draw', { pack: choice.pack, level: choice.level, ...(choice.area ? { area: choice.area } : {}), count: 5, language, exclude }));
       const found = await find(drawn.places.map(place => place.round.answer.at));
-      return drawn.places.flatMap((place, index) => found[index] ? [withFound(place.round, found[index]!, lookup)] : []).slice(0, 3);
+      return drawn.places.flatMap((place, index) => { const hit = found[index]; return hit && hit !== 'failed' ? [withFound(place.round, hit, lookup)] : []; }).slice(0, 3);
     } catch { return []; } finally { setBusy(false); }
   };
-  return { busy, noKey, find, spares };
+  return { busy, keys, find, spares };
 }
 
 /** A photo's answer: where it was taken, or the town nearest to that. */
@@ -443,7 +468,7 @@ function PinDialog({ row, onCancel, onPlace }: { row: Row; onCancel: () => void;
   const mapApi = useRef<MapApi | null>(null);
   const spot = (at: GeoPoint) => setAnswer({ kind: 'spot', at });
   return <dialog ref={dialog} className="places-pin-dialog" aria-labelledby={id} onCancel={event => { event.preventDefault(); onCancel(); }}>
-    <header>{row.round.picture && <img src={`/api/media/${row.round.picture.id}`} alt="" />}
+    <header>{stillOf(row.round) && <img src={stillOf(row.round)!} alt="" />}
       <span><h2 id={id}>{g('plPinTitle')}</h2><small>{g('plPinText')}</small></span></header>
     <div className="places-pin-map">
       <GameMap view="flat" className="places-map" label={g('plPinMapLabel')} pinSize={[30, 38]} initial={WHOLE_WORLD} names

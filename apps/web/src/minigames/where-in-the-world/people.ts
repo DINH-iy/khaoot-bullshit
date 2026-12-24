@@ -41,11 +41,14 @@ export function geoQuestion(stage: Stage, language: string, state?: RoomSnapshot
   if (!clue) return stage.prompt ?? '';
   return translate('where-in-the-world', 'whereIs', { name: clue.names?.[language as 'en'] ?? clue.name });
 }
-/** The street (or found photo's credit) of the place on show, and the token its viewer needs (page 45). */
-export function streetOf(stage: Stage): { street: { id: string; pano: boolean } | null; credit: GeoCredit | null; token: string | null } {
-  const shown = (stage.minigame?.settings as { shown?: { street?: { id: string; pano: boolean }; credit?: GeoCredit } } | undefined)?.shown;
-  const token = stage.minigame?.geoStreetToken ?? null;
-  return { street: shown?.street && token ? shown.street : null, credit: shown?.credit ?? null, token };
+/** A street a screen can show: Mapillary's (with its token) or a Google street's pictures (owner, 24 Dec 2026). */
+export type ShownStreet = { kind: 'mapillary'; id: string; pano: boolean } | { kind: 'google'; heading: number };
+/** The street (or found photo's credit) of the place on show, and the token a Mapillary viewer needs (page 45). */
+export function streetOf(stage: Stage): { street: ShownStreet | null; credit: GeoCredit | null; token: string | null } {
+  const shown = (stage.minigame?.settings as { shown?: { street?: { id: string; pano: boolean } | { google: true; heading: number }; credit?: GeoCredit } } | undefined)?.shown;
+  const token = stage.minigame?.geoStreetToken ?? null; const raw = shown?.street;
+  const street: ShownStreet | null = !raw ? null : 'google' in raw ? { kind: 'google', heading: raw.heading } : token ? { kind: 'mapillary', id: raw.id, pano: raw.pano } : null;
+  return { street, credit: shown?.credit ?? null, token };
 }
 /** “Place 2 of 8” when a scene plays several places. */
 export const geoPlaceLine = (stage: Stage): string | null => {
