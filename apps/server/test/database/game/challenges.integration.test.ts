@@ -39,7 +39,7 @@ describe('challenges between players', () => {
   it('shows a wallet not used yet with the starting chips, without starting it', async () => {
     const r = await room();
     expect(await r.balance(r.phones[2]!)).toBe(START_CHIPS);
-    expect(await prisma.chipEntry.count({ where: { playerId: r.ids[2] } })).toBe(0);
+    expect(await prisma.chipEntry.count({ where: { playerId: r.ids[2]! } })).toBe(0);
   });
   it('runs both Brick Rally players on one map and pays the fastest verified clear', async () => {
     const r = await room(); const id = randomUUID();

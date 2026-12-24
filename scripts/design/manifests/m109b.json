@@ -1,0 +1,325 @@
+[
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-3-pick",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "r",
+            "type": "party-choice",
+            "question": "Choose your challenge!",
+            "options": [
+              {
+                "label": "Music",
+                "to": "m"
+              },
+              {
+                "label": "Physical",
+                "to": "p"
+              },
+              {
+                "label": "Brain teasers",
+                "to": "b"
+              }
+            ],
+            "decidedBy": "players",
+            "showCounts": "reveal",
+            "seconds": 60
+          },
+          {
+            "id": "m",
+            "type": "cutscene",
+            "title": "Music"
+          },
+          {
+            "id": "p",
+            "type": "cutscene",
+            "title": "Physical"
+          },
+          {
+            "id": "b",
+            "type": "cutscene",
+            "title": "Brains"
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "me|wait:300"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-3-in",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "r",
+            "type": "party-choice",
+            "question": "Choose your challenge!",
+            "options": [
+              {
+                "label": "Music",
+                "to": "m"
+              },
+              {
+                "label": "Physical",
+                "to": "p"
+              },
+              {
+                "label": "Brain teasers",
+                "to": "b"
+              }
+            ],
+            "decidedBy": "players",
+            "showCounts": "reveal",
+            "seconds": 60
+          },
+          {
+            "id": "m",
+            "type": "cutscene",
+            "title": "Music"
+          },
+          {
+            "id": "p",
+            "type": "cutscene",
+            "title": "Physical"
+          },
+          {
+            "id": "b",
+            "type": "cutscene",
+            "title": "Brains"
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "me|eval:document.querySelectorAll('.route-tiles input')[0]?.click()",
+      "me|wait:150",
+      "me|eval:document.querySelector('form button.primary')?.click()",
+      "o0|eval:document.querySelectorAll('.route-tiles input')[1]?.click()",
+      "o0|wait:150",
+      "o0|eval:document.querySelector('form button.primary')?.click()",
+      "me|wait:1500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-3-result",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "r",
+            "type": "party-choice",
+            "question": "Choose your challenge!",
+            "options": [
+              {
+                "label": "Music",
+                "to": "m"
+              },
+              {
+                "label": "Physical",
+                "to": "p"
+              },
+              {
+                "label": "Brain teasers",
+                "to": "b"
+              }
+            ],
+            "decidedBy": "players",
+            "showCounts": "reveal",
+            "seconds": 60
+          },
+          {
+            "id": "m",
+            "type": "cutscene",
+            "title": "Music"
+          },
+          {
+            "id": "p",
+            "type": "cutscene",
+            "title": "Physical"
+          },
+          {
+            "id": "b",
+            "type": "cutscene",
+            "title": "Brains"
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "me|eval:document.querySelectorAll('.route-tiles input')[0]?.click()",
+      "me|wait:150",
+      "me|eval:document.querySelector('form button.primary')?.click()",
+      "o0|eval:document.querySelectorAll('.route-tiles input')[0]?.click()",
+      "o0|wait:150",
+      "o0|eval:document.querySelector('form button.primary')?.click()",
+      "o1|eval:document.querySelectorAll('.route-tiles input')[0]?.click()",
+      "o1|wait:150",
+      "o1|eval:document.querySelector('form button.primary')?.click()",
+      "o2|eval:document.querySelectorAll('.route-tiles input')[1]?.click()",
+      "o2|wait:150",
+      "o2|eval:document.querySelector('form button.primary')?.click()",
+      "o3|eval:document.querySelectorAll('.route-tiles input')[2]?.click()",
+      "o3|wait:150",
+      "o3|eval:document.querySelector('form button.primary')?.click()",
+      "o4|eval:document.querySelectorAll('.route-tiles input')[0]?.click()",
+      "o4|wait:150",
+      "o4|eval:document.querySelector('form button.primary')?.click()",
+      "host|wait:600",
+      "host|click:Close answers",
+      "host|wait:800",
+      "host|click:Announce the route",
+      "host|wait:2500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-3-host",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "r",
+            "type": "party-choice",
+            "question": "Choose your challenge!",
+            "options": [
+              {
+                "label": "Music",
+                "to": "m"
+              },
+              {
+                "label": "Physical",
+                "to": "p"
+              },
+              {
+                "label": "Brain teasers",
+                "to": "b"
+              }
+            ],
+            "decidedBy": "host",
+            "showCounts": "reveal",
+            "seconds": 60
+          },
+          {
+            "id": "m",
+            "type": "cutscene",
+            "title": "Music"
+          },
+          {
+            "id": "p",
+            "type": "cutscene",
+            "title": "Physical"
+          },
+          {
+            "id": "b",
+            "type": "cutscene",
+            "title": "Brains"
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "me|wait:800"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-3-chance",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "r",
+            "type": "party-choice",
+            "question": "Choose your challenge!",
+            "options": [
+              {
+                "label": "Music",
+                "to": "m"
+              },
+              {
+                "label": "Physical",
+                "to": "p"
+              },
+              {
+                "label": "Brain teasers",
+                "to": "b"
+              }
+            ],
+            "decidedBy": "random",
+            "showCounts": "reveal",
+            "seconds": 60
+          },
+          {
+            "id": "m",
+            "type": "cutscene",
+            "title": "Music"
+          },
+          {
+            "id": "p",
+            "type": "cutscene",
+            "title": "Physical"
+          },
+          {
+            "id": "b",
+            "type": "cutscene",
+            "title": "Brains"
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "me|wait:800"
+    ]
+  }
+]

@@ -34,8 +34,9 @@ function EyesMark({ song = false, compact = false }: { song?: boolean; compact?:
 
 function MediaNote({ role, song = false, answering = false }: { role: Role; song?: boolean; answering?: boolean }) {
   const t = useTexts('room-extras'); const m = useTexts('media-stage');
-  // Phones: a strip over the answers while it plays (board MPhone_music), or eyes (ears) up when there is nothing to answer (MPhone_watch, MPhone_listen).
-  if (role === 'player' && answering) return <p className="media-strip"><span className="media-strip-bars" aria-hidden="true"><i /><i /><i /><i /></span>{m('playingOnScreen')}</p>;
+  // Phones: answering while it plays, a small speaker or screen in the top line says so (step 10.9, QuestionHead); with
+  // nothing to answer, eyes (ears) up (MPhone_watch, MPhone_listen).
+  if (role === 'player' && answering) return null;
   if (role === 'player') return <div className="media-eyes">
     <EyesMark song={song} />
     <p className="media-eyes-title">{m(song ? 'listenTitle' : 'eyesTitle')}</p>

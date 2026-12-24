@@ -9,6 +9,12 @@
     "about-player.about": {
       "en": "About {name}"
     },
+    "about-player.aboutYou": {
+      "en": "This one is about you"
+    },
+    "about-player.aboutYouTitle": {
+      "en": "About you"
+    },
     "about-player.answerWas": {
       "en": "The answer:"
     },
@@ -36,6 +42,9 @@
     "about-player.pickFirst": {
       "en": "Pick an answer"
     },
+    "about-player.pickIn": {
+      "en": "Your answer is in"
+    },
     "about-player.picked": {
       "en": "{count}×"
     },
@@ -44,6 +53,9 @@
     },
     "about-player.youKnownN": {
       "en": "{count} players knew you"
+    },
+    "about-player.youKnownNone": {
+      "en": "Nobody knew you"
     },
     "about-player.youKnownOne": {
       "en": "1 player knew you"
@@ -6597,12 +6609,6 @@
       "de": "Festlegen",
       "ro": "Blochează"
     },
-    "country-duel.locked": {
-      "en": "Locked in. Waiting for {name}…",
-      "nl": "Vastgezet. Wachten op {name}…",
-      "de": "Festgelegt. Warten auf {name}…",
-      "ro": "Blocat. Se așteaptă {name}…"
-    },
     "country-duel.map": {
       "en": "The map",
       "nl": "De kaart",
@@ -6680,6 +6686,9 @@
       "nl": "{name} denkt na",
       "de": "{name} überlegt",
       "ro": "{name} se gândește"
+    },
+    "country-duel.waitingFor": {
+      "en": "Waiting for {name}"
     },
     "country-duel.you": {
       "en": "You",
@@ -7313,6 +7322,9 @@
       "nl": "Dik",
       "de": "Dick",
       "ro": "Gros"
+    },
+    "drawing.thickness": {
+      "en": "Thickness"
     },
     "drawing.white": {
       "en": "White",
@@ -25349,9 +25361,6 @@
     "head-to-head.or": {
       "en": " or "
     },
-    "head-to-head.pickCloses": {
-      "en": "Voting closes when the match starts."
-    },
     "head-to-head.pickCount": {
       "en": "{count} picks"
     },
@@ -25375,9 +25384,6 @@
       "nl": "gekozen",
       "de": "gewählt",
       "ro": "a ales"
-    },
-    "head-to-head.pickedWait": {
-      "en": "Picked. Voting closes when the match starts."
     },
     "head-to-head.picks": {
       "en": "rock|paper|scissors",
@@ -25453,9 +25459,6 @@
     },
     "head-to-head.roomMatch": {
       "en": "Room match · {count} picks"
-    },
-    "head-to-head.roomMatchShort": {
-      "en": "Room match"
     },
     "head-to-head.roomPicked": {
       "en": "The room picked"
@@ -25568,12 +25571,6 @@
     "head-to-head.watchAgain": {
       "en": "Watch it again"
     },
-    "head-to-head.watchAndPick": {
-      "en": "Watch the shared screen · {points} points per correct pick"
-    },
-    "head-to-head.watchHere": {
-      "en": "Watch the shared screen"
-    },
     "head-to-head.watchReplay": {
       "en": "Watch the replay",
       "nl": "Bekijk de herhaling",
@@ -25588,9 +25585,6 @@
     },
     "head-to-head.whiteSide": {
       "en": "White"
-    },
-    "head-to-head.whoWinsPool": {
-      "en": "Who wins this pool match?"
     },
     "head-to-head.wins": {
       "en": "{name} wins!",
@@ -29274,10 +29268,13 @@
       "ro": "Folosește personajul meu"
     },
     "look-builder.choosePhoto": {
-      "en": "Choose a photo",
+      "en": "Choose",
       "nl": "Kies een foto",
       "de": "Foto auswählen",
       "ro": "Alege o fotografie"
+    },
+    "look-builder.closeNoSave": {
+      "en": "Close without saving"
     },
     "look-builder.color": {
       "en": "Colour",
@@ -29367,7 +29364,7 @@
       "ro": "Fotografie"
     },
     "look-builder.photoCut": {
-      "en": "Take a selfie or pick a photo. It’s cut to a circle.",
+      "en": "It’s cut to a circle. Everyone in the room sees it; the host can take it away.",
       "nl": "Maak een selfie of kies een foto. Hij wordt rond bijgesneden.",
       "de": "Nimm ein Selfie auf oder wähle ein Foto. Es wird rund zugeschnitten.",
       "ro": "Fă un selfie sau alege o poză. Se decupează în cerc."
@@ -29377,12 +29374,6 @@
       "nl": "Maak een selfie of kies een foto. Iedereen in de kamer kan die zien. De host kan de foto verwijderen.",
       "de": "Mach ein Selfie oder wähle ein Foto. Alle im Raum sehen es. Die Spielleitung kann es entfernen.",
       "ro": "Fă un selfie sau alege o fotografie. Toți cei din cameră o vor vedea. Gazda o poate elimina."
-    },
-    "look-builder.photoSeen": {
-      "en": "Everyone in the room sees it. The host can remove it.",
-      "nl": "Iedereen in de kamer ziet hem. De host kan hem weghalen.",
-      "de": "Alle im Raum sehen es. Der Host kann es entfernen.",
-      "ro": "Toată lumea din cameră o vede. Gazda o poate șterge."
     },
     "look-builder.piercing": {
       "en": "Piercings",
@@ -29427,7 +29418,7 @@
       "ro": "Surprinde-mă"
     },
     "look-builder.takeSelfie": {
-      "en": "Take a selfie",
+      "en": "Selfie",
       "nl": "Maak een selfie",
       "de": "Selfie aufnehmen",
       "ro": "Fă un selfie"
@@ -29518,6 +29509,12 @@
       "nl": "Answer on your phone while it plays.",
       "de": "Answer on your phone while it plays.",
       "ro": "Answer on your phone while it plays."
+    },
+    "media-stage.clipSong": {
+      "en": "A song plays on the shared screen"
+    },
+    "media-stage.clipVideo": {
+      "en": "A video plays on the shared screen"
     },
     "media-stage.ended": {
       "en": "The clip has ended",
@@ -29632,12 +29629,6 @@
       "nl": "Play",
       "de": "Play",
       "ro": "Play"
-    },
-    "media-stage.playingOnScreen": {
-      "en": "Playing on the screen",
-      "nl": "Playing on the screen",
-      "de": "Playing on the screen",
-      "ro": "Playing on the screen"
     },
     "media-stage.plays": {
       "en": "plays {from} to {to}",
@@ -30851,11 +30842,17 @@
     "most-likely.picked": {
       "en": "The room picked: {names}"
     },
+    "most-likely.pickedYou": {
+      "en": "The room picked you"
+    },
     "most-likely.roomPicked": {
       "en": "The room picked:"
     },
     "most-likely.send": {
       "en": "Vote {name}"
+    },
+    "most-likely.voteIn": {
+      "en": "Your vote is in"
     },
     "most-likely.voteN": {
       "en": "{count} votes"
@@ -33355,6 +33352,21 @@
       "nl": "Uitslag van de ronde",
       "de": "Ergebnisse der Runde",
       "ro": "Rezultatele rundei"
+    },
+    "play.routeByChance": {
+      "en": "By chance"
+    },
+    "play.routeByDefault": {
+      "en": "The usual route"
+    },
+    "play.routeByDraw": {
+      "en": "By the draw"
+    },
+    "play.routeByHost": {
+      "en": "By the host"
+    },
+    "play.routeByVote": {
+      "en": "By vote"
     },
     "play.routeChoice": {
       "en": "Route choice",
@@ -48948,6 +48960,9 @@
     "who-wrote.guessAfterClosed": {
       "en": "These answers come back without names: everyone guesses who wrote them."
     },
+    "who-wrote.guessIn": {
+      "en": "Your guess is in"
+    },
     "who-wrote.guessed": {
       "en": "{count} of {total} guessed"
     },
@@ -48981,11 +48996,17 @@
     "who-wrote.send": {
       "en": "Guess {name}"
     },
+    "who-wrote.writtenBy": {
+      "en": "Written by {name}"
+    },
     "who-wrote.wroteIt": {
       "en": "Written by"
     },
     "who-wrote.youFooledN": {
       "en": "You fooled {count} players"
+    },
+    "who-wrote.youFooledNone": {
+      "en": "Nobody was fooled"
     },
     "who-wrote.youFooledOne": {
       "en": "You fooled 1 player"
@@ -49001,6 +49022,9 @@
     },
     "who-wrote.yours": {
       "en": "This one is yours: sit back and see who they think wrote it"
+    },
+    "who-wrote.yoursShort": {
+      "en": "This one is yours"
     },
     "youtube-clip.add": {
       "en": "Add YouTube video",

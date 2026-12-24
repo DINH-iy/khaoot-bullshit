@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import './geo.css';
 import { COUNTRIES, type CountryShape, type GeoAnswer, type GeoPlayValue, type GeoPoint, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
+import { PlaceCard } from '../../room/place-card.js';
 import { useTexts } from '../../i18n/texts.js';
 import { useLanguage } from '../../i18n/language.js';
 import { asGameLanguage } from '../../i18n/game-language.js';
@@ -70,6 +71,7 @@ export function GeoPlayResult({ state, stage, answer, awardMilli, label }: { sta
             {play === 'paint' && geo?.outside ? <div><dt>{g('outsideLabel')}</dt><dd>{g('paintOutside', { share: Math.round(geo.outside / 10) })}</dd></div> : null}
           </dl>
         </div>
+        {!state.arcade && <PlaceCard state={state} stage={stage} />}
       </div>
     </GameMap>
   </div>;

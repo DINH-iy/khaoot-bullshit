@@ -14,7 +14,8 @@ import type { IconName } from '../presentation/icon-paths.js';
 import './head-to-head.css';
 
 type Board<K extends HeadToHeadKey> = Extract<HeadToHeadView['board'], { game: K }>;
-interface BoardProps<K extends HeadToHeadKey> { view: HeadToHeadView; board: Board<K>; names: [string, string]; canMove: boolean; onMove: (move: HeadToHeadMove) => void; statusLabel?: string | undefined; live?: PoolLive | undefined }
+interface BoardProps<K extends HeadToHeadKey> { view: HeadToHeadView; board: Board<K>; names: [string, string]; canMove: boolean; onMove: (move: HeadToHeadMove) => void; statusLabel?: string | undefined; live?: PoolLive | undefined;
+  /** The players' looks, when the page knows them (the country duel's “Waiting for Joris” shows his face). */ looks?: MatchFrame['looks'] | undefined }
 
 const RPS_ORDER = ['rock', 'paper', 'scissors'] as const;
 const RPS_LINE: Record<typeof RPS_ORDER[number], IconName> = { rock: 'grab', paper: 'hand', scissors: 'scissors' };
@@ -139,17 +140,18 @@ function resultLine(view: HeadToHeadView, names: [string, string], stake: number
  * other player (left out in a duel, which shows them itself), whose move it is, the board, ⋯ with how it works, chat,
  * a draw (chess) and giving up, and once it is over the one end screen with the replay and a rematch.
  */
-export function HeadToHead({ view, names, busy, onMove, onResign, onDraw, onRematch, stake = 0, showTurnName = false, live, resultElsewhere = false, titleElsewhere = false, frame }: {
+export function HeadToHead({ view, names, busy, onMove, onResign, onDraw, onRematch, stake = 0, showTurnName = false, live, resultElsewhere = false, titleElsewhere = false, frame, looks: seatLooks }: {
   view: HeadToHeadView; names: [string, string]; busy: boolean; onMove: (move: HeadToHeadMove) => void; onResign?: () => void;
   /** Chess: offer a draw, or answer the other player's offer. */ onDraw?: ((answer: DrawAnswer) => void) | undefined;
   /** After the game: the same game again (challenges). */ onRematch?: (() => void) | undefined;
   /** The chips each player put in (challenges). */ stake?: number;
   /** A challenge's page around the match: the way back, the players' looks, chips, chat and another game. */ frame?: MatchFrame | undefined;
+  /** The players' looks for the match line, outside a challenge (a duel in a room). */ looks?: MatchFrame['looks'] | undefined;
   showTurnName?: boolean; resultElsewhere?: boolean; titleElsewhere?: boolean; live?: PoolLive | undefined }) {
   const [more, setMore] = useState<'menu' | 'give-up' | null>(null); const [showReplay, setShowReplay] = useState(false);
   const Board = BOARDS[view.game] as (props: BoardProps<HeadToHeadKey>) => ReactNode;
   const me = view.seat; const left: Seat = me ?? 0; const right = other(left);
-  const looks = frame?.looks ?? [undefined, undefined];
+  const looks = frame?.looks ?? seatLooks ?? [undefined, undefined];
   const shown = (seat: Seat) => seat === me && !showTurnName ? h('youLabel') : names[seat];
   const board = view.board;
   const theirs = !view.outcome && me !== null && view.turn !== me && view.turn !== 'both' && view.turn !== null;
@@ -183,7 +185,7 @@ export function HeadToHead({ view, names, busy, onMove, onResign, onDraw, onRema
       onAnother={frame?.onAnother} onRematch={onRematch} /> : <>
       {/* In a duel the room names the winner (once, in its banner): the board keeps its result only for layout. */}
       {result && <p className="h2h-result visually-hidden">{result}</p>}
-      <Board view={view} board={view.board} names={names} canMove={!busy && me !== null && !view.outcome} onMove={onMove} statusLabel={result ?? turnText ?? undefined} live={live} />
+      <Board view={view} board={view.board} names={names} canMove={!busy && me !== null && !view.outcome} onMove={onMove} statusLabel={result ?? turnText ?? undefined} live={live} looks={looks} />
       {/* A decided duel: the replay opens only when a player asks for it. */}
       {view.outcome && view.replay && <div className="h2h-replay-toggle">
         <button type="button" className="small-button" aria-expanded={showReplay} onClick={() => setShowReplay(open => !open)}>

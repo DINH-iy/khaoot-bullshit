@@ -1,0 +1,11 @@
+/* A party choice on the phone (step 10.9): the host or chance deciding, then the chosen route big. */
+.route-wait { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-height: max(260px, calc(68 * var(--dvh, 1dvh))); text-align: center; }
+.route-wait-icon { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 50%; background: color-mix(in srgb, var(--r-text) 10%, transparent); color: var(--r-text); }
+.route-wait p { margin: 0; max-width: 300px; font-size: calc(20px * var(--r-scale, 1)); font-weight: 750; line-height: 1.3; }
+.r-route .r-verdict-main { gap: 18px; min-height: max(300px, calc(68 * var(--dvh, 1dvh))); }
+.route-won { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 180px; box-sizing: border-box; margin: 0; padding: 24px;
+  border-radius: min(24px, var(--r-radius, 24px)); background: var(--r-tile); color: var(--a-text, #fff); }
+.route-won strong { font-size: calc(32px * var(--r-scale, 1)); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.route-won-mark { font-size: calc(30px * var(--r-scale, 1)); }
+.r-route .r-poll-bars li { min-height: 64px; }
+@media (prefers-reduced-motion: no-preference) { .route-won { animation: q-pop 420ms cubic-bezier(.2, 1.2, .3, 1) both; } }

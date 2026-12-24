@@ -392,7 +392,7 @@ test('players can save the active look, leave the room, and see host moderation 
     const picture = { name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') };
     await page.getByRole('button', { name: 'Change my look' }).click();
     await settings().getByRole('tab', { name: 'Photo' }).click();
-    await settings().getByLabel('Choose a photo').setInputFiles(picture);
+    await settings().getByLabel('Choose', { exact: true }).setInputFiles(picture);
     await expect(settings().locator('.look-hero img')).toBeVisible();
     await settings().getByRole('tab', { name: 'Character' }).click();
     await settings().getByRole('button', { name: 'Save my look' }).click();
@@ -400,7 +400,7 @@ test('players can save the active look, leave the room, and see host moderation 
 
     await page.getByRole('button', { name: 'Change my look' }).click();
     await settings().getByRole('tab', { name: 'Photo' }).click();
-    await settings().getByLabel('Choose a photo').setInputFiles(picture);
+    await settings().getByLabel('Choose', { exact: true }).setInputFiles(picture);
     await expect(settings().locator('.look-hero img')).toBeVisible();
     await settings().getByRole('button', { name: 'Save my look' }).click();
     await expect(host.locator('.hl-face .avatar-picture img')).toBeVisible();

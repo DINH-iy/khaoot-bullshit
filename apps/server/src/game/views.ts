@@ -339,7 +339,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
             ...(current.status === 'ACTIVE' && !current.deadlineAt && current.pausedRemainingMs === null && !readExplain(current.presentation) && !readForming(current.presentation) ? { clockWaitMs: entry.stage.durationMs } : {}) } : {}),
           deadlineAt: !current.revealedAt ? current.deadlineAt?.toISOString() ?? null : null, pausedRemainingMs: !current.revealedAt ? current.pausedRemainingMs : null,
           // Who answered (never what): the faces next to “7 of 9 answered”. Left out where teams answer as one.
-          ...((entry.stage.kind === 'collect' || entry.stage.kind === 'vote' || entry.stage.kind === 'duel' || entry.stage.kind === 'whowrote' || entry.stage.kind === 'aboutplayer' || entry.stage.kind === 'mostlikely' || entry.stage.kind === 'minigame') && inRows.every(row => row.playerId) ? { answeredIds: inRows.map(row => row.playerId!) } : {}),
+          ...((entry.stage.kind === 'collect' || entry.stage.kind === 'vote' || entry.stage.kind === 'duel' || entry.stage.kind === 'whowrote' || entry.stage.kind === 'aboutplayer' || entry.stage.kind === 'mostlikely' || entry.stage.kind === 'minigame' || entry.stage.kind === 'route') && inRows.every(row => row.playerId) ? { answeredIds: inRows.map(row => row.playerId!) } : {}),
           // Which teams answered (never what), where a captain answers for the team: the chips on the shared screen (board QTv_team).
           ...(context?.answers === 'captain' && submissions.some(row => row.teamId) ? { answeredTeamIds: [...new Set(submissions.flatMap(row => row.teamId ? [row.teamId] : []))] } : {}),
           ...(stageEntryParts(definition, current.nodeKey, current.stageKey)),

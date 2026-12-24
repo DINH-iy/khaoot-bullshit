@@ -1,0 +1,216 @@
+[
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-6-pick",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "where",
+            "type": "minigame",
+            "question": "Where was this photo taken?",
+            "game": "where-in-the-world",
+            "seconds": 60,
+            "settings": {
+              "answer": {
+                "kind": "spot",
+                "at": {
+                  "lat": 48.8566,
+                  "lon": 2.3522
+                },
+                "name": "Paris, France"
+              },
+              "view": "flat"
+            },
+            "scoring": {
+              "kind": "halve",
+              "distance": 1500,
+              "points": 1000
+            }
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:button.mg-ready",
+      "o1|css:button.mg-ready",
+      "o2|css:button.mg-ready",
+      "o3|css:button.mg-ready",
+      "o4|css:button.mg-ready",
+      "me|css:button.mg-ready",
+      "me|wait:3500",
+      "me|wait:500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-6-in",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "where",
+            "type": "minigame",
+            "question": "Where was this photo taken?",
+            "game": "where-in-the-world",
+            "seconds": 60,
+            "settings": {
+              "answer": {
+                "kind": "spot",
+                "at": {
+                  "lat": 48.8566,
+                  "lon": 2.3522
+                },
+                "name": "Paris, France"
+              },
+              "view": "flat"
+            },
+            "scoring": {
+              "kind": "halve",
+              "distance": 1500,
+              "points": 1000
+            }
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:button.mg-ready",
+      "o1|css:button.mg-ready",
+      "o2|css:button.mg-ready",
+      "o3|css:button.mg-ready",
+      "o4|css:button.mg-ready",
+      "me|css:button.mg-ready",
+      "me|wait:3500",
+      "o0|tap:.geo-map-canvas|0.55|0.5",
+      "o0|click:Lock in",
+      "o1|tap:.geo-map-canvas|0.6|0.4",
+      "o1|click:Lock in",
+      "me|tap:.geo-map-canvas|0.5|0.45",
+      "me|wait:400",
+      "me|click:Lock in",
+      "me|wait:1500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-6-result",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "where",
+            "type": "minigame",
+            "question": "Where was this photo taken?",
+            "game": "where-in-the-world",
+            "seconds": 60,
+            "settings": {
+              "answer": {
+                "kind": "spot",
+                "at": {
+                  "lat": 48.8566,
+                  "lon": 2.3522
+                },
+                "name": "Paris, France"
+              },
+              "view": "flat"
+            },
+            "scoring": {
+              "kind": "halve",
+              "distance": 1500,
+              "points": 1000
+            }
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:button.mg-ready",
+      "o1|css:button.mg-ready",
+      "o2|css:button.mg-ready",
+      "o3|css:button.mg-ready",
+      "o4|css:button.mg-ready",
+      "me|css:button.mg-ready",
+      "me|wait:3500",
+      "o0|tap:.geo-map-canvas|0.55|0.5",
+      "o0|click:Lock in",
+      "o1|tap:.geo-map-canvas|0.6|0.4",
+      "o1|click:Lock in",
+      "me|tap:.geo-map-canvas|0.5|0.45",
+      "me|wait:400",
+      "me|click:Lock in",
+      "host|wait:500",
+      "host|click:Close answers",
+      "host|wait:800",
+      "host|click:Reveal results",
+      "host|wait:6000"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-5-video",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "quiz",
+            "question": "Which band is this?",
+            "answers": [
+              "Queen",
+              "ABBA",
+              "Toto",
+              "Muse"
+            ],
+            "correct": "Queen",
+            "points": 10,
+            "seconds": 60,
+            "youtube": {
+              "videoId": "M7lc1UVf-VE"
+            }
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "me|wait:2500"
+    ],
+    "display": true
+  }
+]

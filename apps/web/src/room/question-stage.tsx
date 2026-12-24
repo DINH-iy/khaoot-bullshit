@@ -127,14 +127,18 @@ export function LineBar({ stage, remaining }: { stage: Stage; remaining: number 
 }
 
 /** Phone: the line at the top (page 50: Menu, the round, the time, React) over a thin time bar (boards QPhone_*). */
-export function QuestionHead({ stage, title, remaining, timerRef, team, tools, onAbout, preview = false }: {
+export function QuestionHead({ stage, title, remaining, timerRef, team, tools, onAbout, preview = false, clip }: {
   stage: Stage; title: string; remaining: number | null; timerRef: RefObject<HTMLDivElement | null>; team?: LineTeam | undefined; tools?: ReactNode; onAbout?: () => void; preview?: boolean;
+  /** A song or video plays on the shared screen while this phone answers (step 10.9): a small speaker or screen in the line. */
+  clip?: 'song' | 'video' | undefined;
 }) {
   const t = useText(); const clock = useClock(stage, remaining);
   // Read out, not shown: once the round is closed, how many answered and that answers are locked (while it is open the saved bar has the count).
   const progress = stage.status === 'CLOSED' && stage.eligibleCount > 0 ? `${progressText(stage, t)} · ${t('progress.locked')}` : '';
   const kind = team?.mark ? null : kindMark(stage);
-  return <PhoneLine name={kind ? withRound(stage, title) : questionLabel(stage, title)} mark={team?.mark ?? kind?.mark} sub={team?.sub} crown={team?.crown} onAbout={onAbout} tools={tools} preview={preview}
+  const clipMark = clip && !team?.mark ? <span className="phone-line-mark is-clip" role="img" aria-label={translate('media-stage', clip === 'song' ? 'clipSong' : 'clipVideo')}>
+    <Icon name={clip === 'song' ? 'volume-2' : 'tv'} size={20} /></span> : null;
+  return <PhoneLine name={kind ? withRound(stage, title) : questionLabel(stage, title)} mark={team?.mark ?? clipMark ?? kind?.mark} sub={team?.sub} crown={team?.crown} onAbout={onAbout} tools={tools} preview={preview}
     ending={clock?.state === 'ending' || clock?.state === 'up'} time={<LineClock stage={stage} remaining={remaining} timerRef={timerRef} />}>
     {progress && <p className="visually-hidden q-head-progress">{progress}</p>}
     <LineBar stage={stage} remaining={remaining} />

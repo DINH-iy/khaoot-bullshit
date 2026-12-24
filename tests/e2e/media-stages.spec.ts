@@ -43,10 +43,10 @@ test('the host runs the song on the shared screen from the clip controls, and th
     await expect(host.getByText('Ada · connected', { exact: false })).toBeVisible();
     await host.getByRole('button', { name: 'Start the game' }).click();
 
-    // Only the shared screen plays the song; the phone answers under “Playing on the screen”.
+    // Only the shared screen plays the song; the phone answers with a small speaker in its top line (step 10.9).
     const audio = screen.locator('.stage-media.audio audio');
     await expect(audio).toHaveJSProperty('paused', false);
-    await expect(phone.locator('.media-strip')).toHaveText('Playing on the screen');
+    await expect(phone.getByRole('img', { name: 'A song plays on the shared screen' })).toBeVisible();
     await expect(phone.locator('audio')).toHaveCount(0);
     await expect(phone.getByRole('radio', { name: 'Adele', exact: true })).toBeVisible();
 

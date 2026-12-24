@@ -71,6 +71,8 @@
 .h2hs-table { min-height: 0; min-width: 0; display: flex; flex-direction: column; }
 /* The player cards above say whose turn it is: the table's own pot trays and status line stay off the shared screen. */
 .h2hs-table .pool-pot-trays, .h2hs-table .pool-toolbar { display: none; }
+/* The table sizes itself from its box (container-type: size): the box takes the column's height. */
+.room-display.pool-tv .h2hs-table .pool { flex: 1; }
 .h2hs-picks { display: flex; flex-direction: column; gap: calc(12 * var(--qu)); }
 .h2hs-picks h3 { font-size: calc(18 * var(--qu)); font-weight: 800; }
 .h2hs-pick { display: flex; flex-direction: column; gap: calc(6 * var(--qu)); }

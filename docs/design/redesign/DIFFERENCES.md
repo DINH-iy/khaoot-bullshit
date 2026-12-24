@@ -1027,6 +1027,29 @@ Compared with `npm run design:compare` on 24 Dec (manifest `scripts/design/manif
 
 Compared with `npm run design:compare` on 24 Dec (manifest `scripts/design/manifests/m52c.json`): 51/21 39 % (one challenge where the board has four), 51/22 19 %, 19 rock paper scissors 15 %, 20 both at once 14 %, 21 tic-tac-toe 20 %, 22 chess 27 %, 23 chess waiting 35 %, 24 creature duel 37 %, 25 pool 58 % (above), 26 Brick Rally 45 %, 27 you win 28 %, 28 you lose 28 %, 29 ⋯ 25 %, 30 give up 28 %. The other phone in the script plays its own moves, so some boards show a different move.
 
+## 52 Phones: your look (10.8)
+
+| Where | Board | Built | Why |
+|---|---|---|---|
+| Draw (52/35) | 14 colours, 7 a row | The 16 drawing colours, 8 a row | The drawing palette the rounds use. |
+| Character (52/31) | — | *Character* under the face when a photo or drawing is in use | The way back to the character from a picture. |
+| The host changing a player's look | — | *Cancel · Save* on top, *Surprise me* under the face, as before | The host's screens stay as they are. |
+| With *Players confirm their look* on | Done | *Save my look* | The room waits for it. |
+
+Compared with `npm run design:compare` on 24 Dec (manifest `scripts/design/manifests/m52look.json`): 31 character 27 %, 32 colour 30 %, 33 hats 30 %, 34 photo 17 %, 35 draw 28 % (before the accent tabs; the script's character is a random one, the board's purple).
+
+## 53 Phones: the other rounds (10.9)
+
+No boards: built by the rules of page 53 (pick, answer in, result) and shown to the owner as pictures (manifests `scripts/design/manifests/m109a.json` to `m109e.json`).
+
+| Where | Board | Built | Why |
+|---|---|---|---|
+| Most likely to… | 53/10, 33, 23 | Rebuilt to these boards with the other card rounds | It shares the pick-a-player tiles with Who wrote this?. |
+| 8-ball pool, sideways | — | The match frame keeps the sideways table | The upright table (52/25) is an open point. |
+| Duels with stakes | — | The stake chips stay above the pick | Players need to see what they bet with. |
+| Territory | — | Unchanged | Its own phone was built in 5.14 and has its own boards. |
+| Song and video rounds | 53/36, 37 | The answer is open while the clip plays, with a speaker or screen mark in the top line | There is no setting to open answers after the clip. |
+
 ## 55 Dropdowns: the part itself (11.1, part 1)
 
 Compared on 23 Dec with `npm run design:compare` and side by side at full size: 55/06, 07 and 14 on `?components=dropdowns&view=06` (07, 14; 06 and 07 with `--dark`), 15–18 on `view=15`…`18`, and the phone sheet (55/09, 10) on `?components` at 390 × 844. The places in 55/01–05 and 08–13 are part 2.

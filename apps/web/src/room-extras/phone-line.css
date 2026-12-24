@@ -83,4 +83,5 @@
 .room-player:not(.in-lobby):not(.offline):has(> .phone-line) > .room-bar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); border: 0; padding: 0; }
 .room-player:not(.in-lobby):not(.offline):has(> .phone-line) > .room-bar :is(.brand, .room-connection) { display: none; }
 /* The round's kind (page 53): its colour soft on the surface, the icon a lighter tint of it. */
+.phone-line-mark.is-clip { background: color-mix(in srgb, var(--r-accent) 26%, var(--r-surface)); color: var(--r-text); }
 .phone-line-mark.is-kind { background: color-mix(in srgb, var(--mark) 30%, var(--r-surface)); color: color-mix(in srgb, var(--mark) 60%, var(--r-text)); }

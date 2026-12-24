@@ -348,3 +348,8 @@
 .geo-play-rules:empty { display: none; }
 .geo-play-rules-label { margin: 0; font: var(--ui-text-body); color: var(--ui-muted); }
 .geo-play-rules-label strong { color: var(--ui-text); }
+/* Locked in (step 10.9): the map's own button over page 53's answer row. */
+.geo-locked { display: flex; flex-direction: column; gap: 10px; }
+.geo-locked .geo-secondary { align-self: center; padding: 0 18px; box-shadow: 0 6px 24px rgb(0 0 0 / .35); }
+.geo-locked .answer-status { box-shadow: 0 -10px 40px rgb(0 0 0 / .4); }
+.geo-phone-result .geo-action { display: flex; flex-direction: column; gap: 10px; }

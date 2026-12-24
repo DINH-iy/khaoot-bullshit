@@ -5,6 +5,10 @@ import { withRound } from './question-stage.js';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { Avatar } from '../players/avatar.js';
 import { Icon } from '../presentation/icons.js';
+import { AnswerInput, emptyDraft } from './answer-input.js';
+import { AnswerStatus } from './answer-status.js';
+import { VerdictLayout, VerdictIcon, OptionChip, earnedBy } from './reveal-stage.js';
+import './card-rounds.css';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra?: Record<string, unknown>) => void;
@@ -17,7 +21,6 @@ const player = (state: RoomSnapshot, id: string) => state.players.find(seat => s
 // The card's person: a player, or someone from the answers given before the game (named on the card).
 const nameOf = (state: RoomSnapshot, card: AboutPlayer) => player(state, card.subjectId)?.displayName ?? card.name ?? translate('play', 'formerPlayer');
 const lookOf = (state: RoomSnapshot, id: string) => player(state, id)?.look ?? defaultLook(id);
-const points = (milli: string) => { const value = Number(milli) / 1000; return `${value > 0 ? '+' : ''}${Number.isInteger(value) ? value : value.toFixed(1)}`; };
 const result = (stage: Stage) => stage.reveal?.answer?.kind === 'aboutPlayer' ? stage.reveal.answer : null;
 
 /** Whose card it is and the question, on top of the screen and the phones. */
@@ -54,9 +57,14 @@ export function AboutPlayerBoard({ state, stage, timer }: { state: RoomSnapshot;
   </div>;
 }
 
+/** Past this many characters in an answer, the answers are a list in place of tiles. */
+const LONG_ANSWER = 36;
+
 /**
- * Quiz about a player on a phone: the person and the question, the options to pick from (one choice, one button). The
- * person sees their own answer and sits the card out. Once revealed: the right answer and how your pick did.
+ * Quiz about a player on a phone (step 10.9): that player's face big with “About Joris”, the question and the answers as
+ * the game's own tiles (a list for long answers), one Lock in button. Once picked, as page 53, 02: your tile stays, the
+ * rest fades, and the answer row. The person it is about sees their own answer with “This one is about you”. Once
+ * revealed, as 53/15 and 53/16; for the person it is about, how many knew them and their points.
  */
 export function AboutPlayerPhone({ state, stage, canGuess, disabled, send }: { state: RoomSnapshot; stage: Stage; canGuess: boolean; disabled: boolean; send: Send }) {
   const [choice, setChoice] = useState<number | null>(null);
@@ -65,32 +73,40 @@ export function AboutPlayerPhone({ state, stage, canGuess, disabled, send }: { s
   const mine = state.view.ownSubmission?.value.kind === 'pick' ? state.view.ownSubmission.value.index : null;
   const shown = stage.revealed ? result(stage) : null;
   const self = state.selfPlayerId;
-  const award = self ? stage.reveal?.awards.find(row => row.playerId === self) : undefined;
-  const head = <><p className="s-count" role="status">{q('cardOf', { current: card.index + 1, total: card.total })}</p><Subject state={state} card={card} size={36} /></>;
-  const section = (body: ReactNode) => <section className="answers-show answers-phone who-wrote-phone about-player-phone" aria-label={stage.prompt}>{head}{body}</section>;
+  const input = { kind: 'choice' as const, options: card.options.map((label, index) => ({ key: `a${index}`, label })),
+    ...(card.options.some(text => text.length > LONG_ANSWER) ? { layout: 'list' as const } : {}) };
+  const head = <><p className="ww-count">{q('cardOf', { current: card.index + 1, total: card.total })}</p>
+    <div className="about-head"><Avatar look={lookOf(state, card.subjectId)} size={card.own ? 96 : 72} /><strong>{card.own ? q('aboutYouTitle') : q('about', { name: nameOf(state, card) })}</strong></div>
+    <p className="ww-question about-line">{card.question}</p></>;
   if (shown) {
     const knew = shown.picks.filter(pick => pick.index === shown.answerIndex).length;
-    const line = card.own ? (knew === 1 ? q('youKnownOne') : q('youKnownN', { count: knew }))
-      : mine === null ? q('noPick') : mine === shown.answerIndex ? q('youRight') : q('youWrong');
-    return section(<>
-      <p className="about-answer"><span>{q('answerWas')}</span> <strong>{card.options[shown.answerIndex]}</strong></p>
-      <p className="who-wrote-you" data-right={mine === shown.answerIndex || undefined}>{line}{award && award.amountMilli !== '0' ? <strong> {points(award.amountMilli)}</strong> : null}</p>
-    </>);
+    const right = mine === shown.answerIndex;
+    const knewLine = knew === 0 ? q('youKnownNone') : knew === 1 ? q('youKnownOne') : q('youKnownN', { count: knew });
+    const title = card.own ? knewLine : right ? translate('room', 'correct') : mine === null ? q('noPick') : translate('room', 'notThisTime');
+    return <section className="ww-phone is-result" aria-label={stage.prompt}>
+      <VerdictLayout state={state} stage={stage} className="ww-verdict" kind={card.own ? 'is-none' : right ? 'is-right' : mine === null ? 'is-late' : 'is-wrong'} earned={earnedBy(stage, self)} title={title}
+        label={`${q('answerWas')} ${card.options[shown.answerIndex] ?? ''}`}
+        icon={card.own ? <span className="ww-own-face" aria-hidden="true"><Avatar look={lookOf(state, card.subjectId)} size={96} /></span> : <VerdictIcon name={right ? 'check' : mine === null ? 'timer-off' : 'x'} />}>
+        <span className="r-chips">
+          {!card.own && mine !== null && !right && <OptionChip index={mine} count={card.options.length} wrong>{card.options[mine]}</OptionChip>}
+          <OptionChip index={shown.answerIndex} count={card.options.length}>{card.options[shown.answerIndex]}</OptionChip>
+        </span>
+      </VerdictLayout>
+    </section>;
   }
-  if (card.own) return section(<><p className="about-answer"><span>{q('yourAnswer')}</span> <strong>{card.answerIndex !== undefined ? card.options[card.answerIndex] : ''}</strong></p>
-    <p className="wait-note">{q('yours')}</p></>);
-  if (mine !== null || !canGuess) return section(mine !== null ? <p className="about-answer"><span>{q('yourPick')}</span> <strong>{card.options[mine]}</strong></p> : null);
-  return <form className="answers-show answers-phone who-wrote-phone about-player-phone ballot-form" aria-label={stage.prompt}
+  const tiles = (key: string | null, locked: boolean) => <AnswerInput sessionId={state.view.sessionId} input={input} draft={{ ...emptyDraft(input), text: key ?? '' }}
+    onChange={draft => { const at = Number(draft.text.slice(1)); if (!locked) setChoice(Number.isInteger(at) ? at : null); }} legend={q('pick')} locked={locked} saved={locked && key !== null} />;
+  if (card.own) return <section className="ww-phone is-in about-own" aria-label={stage.prompt}>{head}
+    {card.answerIndex !== undefined && tiles(`a${card.answerIndex}`, true)}
+    <p className="ww-mine"><strong>{q('aboutYou')}</strong></p></section>;
+  if (mine !== null || !canGuess) return <section className="ww-phone is-in" aria-label={stage.prompt}>{head}
+    {tiles(mine === null ? null : `a${mine}`, true)}
+    {mine !== null && <AnswerStatus stage={stage} players={state.players} title={q('pickIn')} sub={q('answered', { count: stage.submittedCount, total: stage.eligibleCount })} />}</section>;
+  return <form className="ww-phone ballot-form" aria-label={stage.prompt}
     onSubmit={event => { event.preventDefault(); if (choice !== null && !disabled) send('submission.submit', { stageRunId: stage.id, value: { kind: 'pick', index: choice } }); }}>
     {head}
-    <fieldset className="who-wrote-pick"><legend>{q('pick')}</legend>
-      {card.options.map((text, index) => <label key={index} className={`who-wrote-option${choice === index ? ' chosen' : ''}`}>
-        <input type="radio" name="answer" value={index} checked={choice === index} disabled={disabled} onChange={() => setChoice(index)} />
-        <span className="about-letter" aria-hidden="true">{LETTERS[index]}</span><span className="who-wrote-option-name">{text}</span>
-        <span className="who-wrote-mark" aria-hidden="true">{choice === index && <Icon name="check" size={16} />}</span>
-      </label>)}
-    </fieldset>
-    <button className="ballot-submit primary" disabled={disabled || choice === null}>{choice === null ? q('pickFirst') : q('send')}</button>
+    {tiles(choice === null ? null : `a${choice}`, disabled)}
+    <button className="ballot-submit primary ww-send" disabled={disabled || choice === null}><Icon name="lock" size={20} />{choice === null ? q('pickFirst') : q('send')}</button>
   </form>;
 }
 

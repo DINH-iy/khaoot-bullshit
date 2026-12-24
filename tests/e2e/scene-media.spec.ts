@@ -460,8 +460,8 @@ test('a song plays in one place only: the host screen when no shared screen is c
     await clip.getByRole('button', { name: 'Replay' }).click();
     await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeLessThan(4);
     await expect(audio).toHaveJSProperty('paused', false);
-    // The phone: “Playing on the screen” over the answers, or “Listen” when there is nothing to answer (boards MPhone_music, MPhone_listen).
-    await expect(phone.locator('.media-strip, .media-eyes')).toHaveText(/Playing on the screen|Listen/);
+    // The phone: the answers with nothing above them, or “Listen” when there is nothing to answer (step 10.9, board MPhone_listen).
+    await expect(phone.locator('.answer-form, .media-eyes').first()).toBeVisible();
     await expect(phone.locator('audio')).toHaveCount(0);
   } finally { await phoneContext.close(); }
 });

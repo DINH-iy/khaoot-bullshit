@@ -87,9 +87,12 @@ test('Who wrote this?: a card at a time, the writer sits out, the others guess, 
       await expect(board).toContainText('Written by');
       await expect(board).toContainText(names[author]!);
       await expect(board).toContainText('1 guessed right');
-      await expect(first.getByText('You guessed right!')).toBeVisible();
-      await expect(second.getByText(`You guessed ${names[guessers[0]!]}`)).toBeVisible();
-      await expect(phones[author]!.getByText('You fooled 1 player')).toBeVisible();
+      // The phones' result (step 10.9): right or wrong, the writer's face and name; a wrong guess's face crossed out.
+      await expect(first.locator('.r-verdict-title')).toHaveText('Correct!');
+      await expect(first.locator('.r-verdict-sub')).toHaveText(`Written by ${names[author]}`);
+      await expect(second.locator('.r-verdict-title')).toHaveText('Not this time');
+      await expect(second.locator('.ww-face.is-wrong')).toHaveText(names[guessers[0]!]!);
+      await expect(phones[author]!.locator('.r-verdict-title')).toHaveText('You fooled 1 player');
       if (card === 0) { await screen.screenshot({ path: test.info().outputPath('screen-revealed.png') }); await first.screenshot({ path: test.info().outputPath('phone-result.png') }); }
       await host.getByRole('button', { name: card < 2 ? /^Next card/ : /^Next/ }).click();
     }

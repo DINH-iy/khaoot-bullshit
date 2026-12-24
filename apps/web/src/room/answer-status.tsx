@@ -23,8 +23,10 @@ const SLOTS = 6;
  * - `in`: the answer is in; `locked`: the round has closed; `offline`: no connection, the answer goes when it is back;
  *   `late`: time is up and this phone did not answer.
  */
-export function AnswerStatus({ stage, players, title, sub, state = 'in', barRef, who }: {
+export function AnswerStatus({ stage, players, title, sub, state = 'in', barRef, who, faceless = false }: {
   stage: Stage; players: readonly Player[]; title: string; sub?: string; state?: 'in' | 'locked' | 'offline' | 'late'; barRef?: Ref<HTMLDivElement> | undefined;
+  /** Only the count, no faces: in Who wrote this the writer does not guess, so a missing face would give them away. */
+  faceless?: boolean;
   /** Someone else than who answered, such as who is ready for how to play. */
   who?: { faces: readonly Player[]; total: number } | undefined;
 }) {
@@ -39,6 +41,7 @@ export function AnswerStatus({ stage, players, title, sub, state = 'in', barRef,
   return <div ref={barRef} role="status" className={`answer-status is-${state}`} data-flash={state === 'in' ? title : undefined}>
     <span className="as-icon" aria-hidden="true"><Icon name={icon} size={22} /></span>
     {state === 'late' ? <span className="as-late" aria-hidden="true">{r('statusTooLate')}</span>
+      : faceless ? <span className="as-faces" aria-hidden="true" />
       : <span className="as-faces" aria-hidden="true">
         {shown.map((player, at) => <span key={player.id} className="as-face" style={{ animationDelay: `${at * 90}ms` }}><Avatar look={player.look} size={30} /></span>)}
         {Array.from({ length: empty }, (_, at) => <span key={`empty-${at}`} className="as-slot" />)}

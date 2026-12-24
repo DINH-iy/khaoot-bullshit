@@ -5,6 +5,10 @@ import { withRound } from './question-stage.js';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { Avatar } from '../players/avatar.js';
 import { Icon } from '../presentation/icons.js';
+import { PlayerPick } from './player-pick.js';
+import { AnswerStatus } from './answer-status.js';
+import { VerdictLayout, VerdictIcon, earnedBy } from './reveal-stage.js';
+import './card-rounds.css';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra?: Record<string, unknown>) => void;
@@ -16,7 +20,6 @@ const MAX_ROWS = 6;
 
 const nameOf = (state: RoomSnapshot, id: string) => state.players.find(seat => seat.id === id)?.displayName ?? translate('play', 'formerPlayer');
 const lookOf = (state: RoomSnapshot, id: string) => state.players.find(seat => seat.id === id)?.look ?? defaultLook(id);
-const points = (milli: string) => { const value = Number(milli) / 1000; return `${value > 0 ? '+' : ''}${Number.isInteger(value) ? value : value.toFixed(1)}`; };
 const result = (stage: Stage) => stage.reveal?.answer?.kind === 'mostLikely' ? stage.reveal.answer : null;
 /** Each voted player with their votes, most first. */
 const counted = (votes: { votedId: string }[]) => {
@@ -51,8 +54,9 @@ export function MostLikelyBoard({ state, stage, timer }: { state: RoomSnapshot; 
 }
 
 /**
- * Most likely to… on a phone: the statement, then every other player to pick (one choice, one button). Once revealed:
- * whom the room picked and whether you voted with the room.
+ * Most likely to… on a phone (page 53: 33 picking, 10 voted, 23 the result): the statement, every other player as a face
+ * to pick and one Vote button; once voted, that face big and the answer row. Once revealed: the room's pick with a crown,
+ * the votes as bars (your vote ticked), the points and the place card.
  */
 export function MostLikelyPhone({ state, stage, canVote, disabled, send }: { state: RoomSnapshot; stage: Stage; canVote: boolean; disabled: boolean; send: Send }) {
   const [choice, setChoice] = useState<string | null>(null);
@@ -61,30 +65,33 @@ export function MostLikelyPhone({ state, stage, canVote, disabled, send }: { sta
   const self = state.selfPlayerId;
   const mine = state.view.ownSubmission?.value.kind === 'likely' ? state.view.ownSubmission.value.playerId : null;
   const shown = stage.revealed ? result(stage) : null;
-  const award = self ? stage.reveal?.awards.find(row => row.playerId === self) : undefined;
-  const head = <><p className="s-count" role="status">{m('cardOf', { current: card.index + 1, total: card.total })}</p><p className="likely-statement">{card.statement}</p></>;
-  const section = (body: ReactNode) => <section className="answers-show answers-phone who-wrote-phone most-likely-phone" aria-label={stage.prompt}>{head}{body}</section>;
+  const head = <><p className="ww-count">{m('cardOf', { current: card.index + 1, total: card.total })}</p><p className="ww-question likely-line">{card.statement}</p></>;
   if (shown) {
     const withRoom = mine !== null && shown.top.includes(mine);
-    return section(<>
-      <p className="about-answer"><span>{m('roomPicked')}</span> <strong>{shown.top.length ? shown.top.map(id => nameOf(state, id)).join(', ') : m('nobody')}</strong></p>
-      <p className="who-wrote-you" data-right={withRoom || undefined}>{mine === null ? m('noVote') : withRoom ? m('withRoom') : m('youVoted', { name: nameOf(state, mine) })}
-        {award && award.amountMilli !== '0' ? <strong> {points(award.amountMilli)}</strong> : null}</p>
-    </>);
+    const rows = counted(shown.votes); const most = rows[0]?.[1] ?? 0;
+    const picked = shown.top.length ? shown.top.map(id => id === self ? m('pickedYou') : nameOf(state, id)) : [m('nobody')];
+    const title = shown.top.length === 1 && shown.top[0] === self ? m('pickedYou') : shown.top.length ? m('picked', { names: picked.join(', ') }) : m('noVotes');
+    const line = mine === null ? m('noVote') : withRoom ? m('withRoom') : m('youVoted', { name: nameOf(state, mine) });
+    return <section className="ww-phone is-result" aria-label={stage.prompt}>
+      <VerdictLayout state={state} stage={stage} className="ww-verdict likely-verdict" kind={withRoom ? 'is-right' : 'is-none'} earned={earnedBy(stage, self)} title={title} label={line}
+        icon={shown.top.length ? <span className="likely-crowned" aria-hidden="true"><span className="likely-crown"><Icon name="crown" size={44} /></span>
+          <span className="likely-faces">{shown.top.slice(0, 3).map(id => <Avatar key={id} look={lookOf(state, id)} size={shown.top.length > 1 ? 72 : 120} />)}</span></span> : <VerdictIcon name="users" />}>
+        {rows.length > 0 && <ol className="likely-bars" aria-hidden="true">{rows.slice(0, MAX_ROWS).map(([id, count]) => <li key={id} data-top={shown.top.includes(id) || undefined}>
+          <Avatar look={lookOf(state, id)} size={30} /><span className="likely-bar"><span style={{ width: `${most ? count / most * 100 : 0}%` }} /></span><b>{count}</b>
+          <span className="likely-tick">{mine === id && <Icon name="check" size={18} />}</span></li>)}</ol>}
+      </VerdictLayout>
+    </section>;
   }
-  if (mine !== null || !canVote) return section(mine !== null ? <p className="who-wrote-author"><Avatar look={lookOf(state, mine)} size={36} /><span>{m('yourVote')} <strong>{nameOf(state, mine)}</strong></span></p> : null);
-  const others = state.players.filter(seat => seat.id !== self);
-  return <form className="answers-show answers-phone who-wrote-phone most-likely-phone ballot-form" aria-label={stage.prompt}
+  if (mine !== null || !canVote) return <section className="ww-phone is-in" aria-label={stage.prompt}>{head}
+    {mine !== null && <><p className="likely-mine"><span className="visually-hidden">{m('yourVote')} </span><Avatar look={lookOf(state, mine)} size={150} /><strong>{nameOf(state, mine)}</strong></p>
+      <AnswerStatus stage={stage} players={state.players} title={m('voteIn')} sub={m('voted', { count: stage.submittedCount, total: stage.eligibleCount })} /></>}
+  </section>;
+  const others = state.players.filter(seat => seat.id !== self).map(seat => ({ id: seat.id, name: seat.displayName, look: seat.look }));
+  return <form className="ww-phone ballot-form likely-pick" aria-label={stage.prompt}
     onSubmit={event => { event.preventDefault(); if (choice && !disabled) send('submission.submit', { stageRunId: stage.id, value: { kind: 'likely', playerId: choice } }); }}>
     {head}
-    <fieldset className="who-wrote-pick"><legend>{m('pick')}</legend>
-      {others.map(seat => <label key={seat.id} className={`who-wrote-option${choice === seat.id ? ' chosen' : ''}`}>
-        <input type="radio" name="player" value={seat.id} checked={choice === seat.id} disabled={disabled} onChange={() => setChoice(seat.id)} />
-        <Avatar look={seat.look} size={36} /><span className="who-wrote-option-name">{seat.displayName}</span>
-        <span className="who-wrote-mark" aria-hidden="true">{choice === seat.id && <Icon name="check" size={16} />}</span>
-      </label>)}
-    </fieldset>
-    <button className="ballot-submit primary" disabled={disabled || !choice}>{choice ? m('send', { name: nameOf(state, choice) }) : m('pickFirst')}</button>
+    <PlayerPick people={others} choice={choice} onChoice={setChoice} disabled={disabled} legend={m('pick')} name="player" fill />
+    <button className="ballot-submit primary ww-send" disabled={disabled || !choice}><Icon name="check" size={22} />{choice ? m('send', { name: nameOf(state, choice) }) : m('pickFirst')}</button>
   </form>;
 }
 

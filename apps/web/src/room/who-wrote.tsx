@@ -6,6 +6,10 @@ import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { Avatar } from '../players/avatar.js';
 import { Icon } from '../presentation/icons.js';
 import { BallotContent } from './vote.js';
+import { PlayerPick } from './player-pick.js';
+import { AnswerStatus } from './answer-status.js';
+import { VerdictLayout, VerdictIcon, earnedBy } from './reveal-stage.js';
+import './card-rounds.css';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra?: Record<string, unknown>) => void;
@@ -17,7 +21,6 @@ const player = (state: RoomSnapshot, id: string) => state.players.find(seat => s
 // A name to pick may be someone who answered before the game and is not in the room (the card's `people`).
 const nameOf = (state: RoomSnapshot, id: string) => player(state, id)?.displayName ?? state.view.stage?.whoWrote?.people?.find(person => person.id === id)?.name ?? translate('play', 'formerPlayer');
 const lookOf = (state: RoomSnapshot, id: string) => player(state, id)?.look ?? defaultLook(id);
-const points = (milli: string) => { const value = Number(milli) / 1000; return `${value > 0 ? '+' : ''}${Number.isInteger(value) ? value : value.toFixed(1)}`; };
 
 /** The card's answer: its text, drawing, picture or video. */
 function CardContent({ state, card, board }: { state: RoomSnapshot; card: WhoWrote; board: boolean }) {
@@ -69,8 +72,11 @@ export function WhoWroteBoard({ state, stage, timer }: { state: RoomSnapshot; st
 }
 
 /**
- * Who wrote this? on a phone: the card, then the names to pick from (one choice, one Send button). The author sees
- * their own card and sits it out. Once revealed: whose it was and how your guess did.
+ * Who wrote this? on a phone (step 10.9): “3 of 12” small, the question, the card big, then the faces to pick from and
+ * “Guess Joris”. Once guessed, the card stays with the face you picked and the answer row, with the count only: the writer
+ * does not guess, so a missing face would give them away. The writer sees their card with “This one is yours”. Once
+ * revealed, the result of page 53: right or wrong, the points, the card small and whose it was (your wrong guess crossed
+ * out), or for the writer how many they fooled.
  */
 export function WhoWrotePhone({ state, stage, canGuess, disabled, send }: { state: RoomSnapshot; stage: Stage; canGuess: boolean; disabled: boolean; send: Send }) {
   const [choice, setChoice] = useState<string | null>(null);
@@ -79,33 +85,43 @@ export function WhoWrotePhone({ state, stage, canGuess, disabled, send }: { stat
   const own = state.view.ownSubmission?.value.kind === 'author' ? state.view.ownSubmission.value.playerId : null;
   const result = stage.revealed ? tally(stage) : null;
   const self = state.selfPlayerId;
-  const award = self ? stage.reveal?.awards.find(row => row.playerId === self) : undefined;
-  const head = <><p className="s-count" role="status">{w('cardOf', { current: card.index + 1, total: card.total })}</p>
-    {card.question && <p className="who-wrote-question">{card.question}</p>}<CardContent state={state} card={card} board={false} /></>;
+  const head = <><p className="ww-count">{w('cardOf', { current: card.index + 1, total: card.total })}</p>
+    {card.question && <p className="ww-question">{card.question}</p>}</>;
+  const face = (id: string, size: number, wrong = false) => <span className={`ww-face${wrong ? ' is-wrong' : ''}`}>
+    <span className="ww-face-ring"><Avatar look={lookOf(state, id)} size={size} />{wrong && <span className="ww-face-x"><Icon name="x" size={16} /></span>}</span>
+    <strong>{nameOf(state, id)}</strong></span>;
   if (result) {
     const mine = result.guesses.find(guess => guess.playerId === self);
-    const line = card.own ? (result.fooled === 1 ? w('youFooledOne') : w('youFooledN', { count: result.fooled }))
-      : mine ? (mine.guessId === result.authorId ? w('youRight') : w('youWrong', { name: nameOf(state, mine.guessId) })) : w('noGuess');
-    return <section className="answers-show answers-phone who-wrote-phone" aria-label={stage.prompt}>{head}
-      <p className="who-wrote-author"><Avatar look={lookOf(state, result.authorId)} size={36} /><span>{w('wroteIt')} <strong>{nameOf(state, result.authorId)}</strong></span></p>
-      <p className="who-wrote-you" data-right={mine?.guessId === result.authorId || undefined}>{line}{award && award.amountMilli !== '0' ? <strong> {points(award.amountMilli)}</strong> : null}</p>
+    const right = Boolean(mine && mine.guessId === result.authorId);
+    const earned = earnedBy(stage, self);
+    const fooled = result.fooled === 0 ? w('youFooledNone') : result.fooled === 1 ? w('youFooledOne') : w('youFooledN', { count: result.fooled });
+    const title = card.own ? fooled : right ? translate('room', 'correct') : mine ? translate('room', 'notThisTime') : w('noGuess');
+    const by = w('writtenBy', { name: nameOf(state, result.authorId) });
+    return <section className="ww-phone is-result" aria-label={stage.prompt}>
+      <VerdictLayout state={state} stage={stage} className="ww-verdict" kind={card.own ? 'is-none' : right ? 'is-right' : mine ? 'is-wrong' : 'is-late'} earned={earned}
+        icon={card.own && self ? <span className="ww-own-face" aria-hidden="true"><Avatar look={lookOf(state, self)} size={96} /></span> : <VerdictIcon name={right ? 'check' : mine ? 'x' : 'timer-off'} />}
+        title={title} label={[by, mine && !right ? w('youWrong', { name: nameOf(state, mine.guessId) }) : ''].filter(Boolean).join(' ')}>
+        <div className="ww-small-card"><CardContent state={state} card={card} board={false} /></div>
+        {!card.own && <span className="ww-faces" aria-hidden="true">{mine && !right && face(mine.guessId, 48, true)}{face(result.authorId, 48)}</span>}
+        {!card.own && <p className="r-verdict-sub" aria-hidden="true">{by}</p>}
+      </VerdictLayout>
     </section>;
   }
-  if (card.own) return <section className="answers-show answers-phone who-wrote-phone" aria-label={stage.prompt}>{head}
-    <p className="wait-note">{w('yours')}</p></section>;
-  if (own || !canGuess) return <section className="answers-show answers-phone who-wrote-phone" aria-label={stage.prompt}>{head}
-    {own && <p className="who-wrote-author"><Avatar look={lookOf(state, own)} size={36} /><span>{w('yourGuess')} <strong>{nameOf(state, own)}</strong></span></p>}</section>;
-  return <form className="answers-show answers-phone who-wrote-phone ballot-form" aria-label={stage.prompt}
+  if (card.own) return <section className="ww-phone" aria-label={stage.prompt}>{head}
+    <div className="ww-card"><CardContent state={state} card={card} board={false} /></div>
+    <p className="ww-mine">{self && <Avatar look={lookOf(state, self)} size={32} />}<strong>{w('yoursShort')}</strong></p></section>;
+  if (own || !canGuess) return <section className="ww-phone is-in" aria-label={stage.prompt}>{head}
+    <div className="ww-card"><CardContent state={state} card={card} board={false} /></div>
+    {own && <p className="ww-picked"><span className="visually-hidden">{w('yourGuess')} </span>{face(own, 56)}</p>}
+    {own && <AnswerStatus stage={stage} players={state.players} title={w('guessIn')} sub={w('guessed', { count: stage.submittedCount, total: stage.eligibleCount })} faceless />}
+  </section>;
+  const people = card.candidates.map(id => ({ id, name: nameOf(state, id), look: lookOf(state, id) }));
+  return <form className="ww-phone ballot-form" aria-label={stage.prompt}
     onSubmit={event => { event.preventDefault(); if (choice && !disabled) send('submission.submit', { stageRunId: stage.id, value: { kind: 'author', playerId: choice } }); }}>
     {head}
-    <fieldset className="who-wrote-pick"><legend>{w('pick')}</legend>
-      {card.candidates.map(id => <label key={id} className={`who-wrote-option${choice === id ? ' chosen' : ''}`}>
-        <input type="radio" name="author" value={id} checked={choice === id} disabled={disabled} onChange={() => setChoice(id)} />
-        <Avatar look={lookOf(state, id)} size={36} /><span className="who-wrote-option-name">{nameOf(state, id)}</span>
-        <span className="who-wrote-mark" aria-hidden="true">{choice === id && <Icon name="check" size={16} />}</span>
-      </label>)}
-    </fieldset>
-    <button className="ballot-submit primary" disabled={disabled || !choice}>{choice ? w('send', { name: nameOf(state, choice) }) : w('pickFirst')}</button>
+    <div className="ww-card"><CardContent state={state} card={card} board={false} /></div>
+    <PlayerPick people={people} choice={choice} onChoice={setChoice} disabled={disabled} legend={w('pick')} name="author" />
+    <button className="ballot-submit primary ww-send" disabled={disabled || !choice}><Icon name="check" size={22} />{choice ? w('send', { name: nameOf(state, choice) }) : w('pickFirst')}</button>
   </form>;
 }
 

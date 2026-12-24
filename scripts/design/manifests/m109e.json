@@ -1,0 +1,197 @@
+[
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-8-answers",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "display": true,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "w",
+            "type": "writing",
+            "question": "What did you dream about last night?",
+            "seconds": 120
+          },
+          {
+            "id": "a",
+            "type": "answers",
+            "title": "Your dreams",
+            "from": [
+              "w"
+            ],
+            "layout": "one",
+            "names": true
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "me|css:textarea",
+      "me|type:A giant flying pancake",
+      "me|css:form button.primary",
+      "o0|css:textarea",
+      "o0|type:Being late for a test",
+      "o0|css:form button.primary",
+      "o1|css:textarea",
+      "o1|type:Swimming with whales",
+      "o1|css:form button.primary",
+      "o2|css:textarea",
+      "o2|type:My cat ran for mayor",
+      "o2|css:form button.primary",
+      "o3|css:textarea",
+      "o3|type:Lost in IKEA forever",
+      "o3|css:form button.primary",
+      "o4|css:textarea",
+      "o4|type:Dancing with a robot",
+      "o4|css:form button.primary",
+      "host|wait:800",
+      "host|click:Close answers",
+      "host|wait:600",
+      "host|click:Reveal results",
+      "host|wait:800",
+      "host|click:Next",
+      "host|wait:2500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-8-answers-all",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "display": true,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "w",
+            "type": "writing",
+            "question": "What did you dream about last night?",
+            "seconds": 120
+          },
+          {
+            "id": "a",
+            "type": "answers",
+            "title": "Your dreams",
+            "from": [
+              "w"
+            ],
+            "layout": "all",
+            "names": true
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "me|css:textarea",
+      "me|type:A giant flying pancake",
+      "me|css:form button.primary",
+      "o0|css:textarea",
+      "o0|type:Being late for a test",
+      "o0|css:form button.primary",
+      "o1|css:textarea",
+      "o1|type:Swimming with whales",
+      "o1|css:form button.primary",
+      "o2|css:textarea",
+      "o2|type:My cat ran for mayor",
+      "o2|css:form button.primary",
+      "o3|css:textarea",
+      "o3|type:Lost in IKEA forever",
+      "o3|css:form button.primary",
+      "o4|css:textarea",
+      "o4|type:Dancing with a robot",
+      "o4|css:form button.primary",
+      "host|wait:800",
+      "host|click:Close answers",
+      "host|wait:600",
+      "host|click:Reveal results",
+      "host|wait:800",
+      "host|click:Next",
+      "host|wait:2500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-8-vote-cards",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "display": true,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "w",
+            "type": "writing",
+            "question": "What did you dream about last night?",
+            "seconds": 120
+          },
+          {
+            "id": "v",
+            "type": "vote",
+            "question": "Best dream?",
+            "votesOn": "w",
+            "resultCards": "manual",
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "me|css:textarea",
+      "me|type:A giant flying pancake",
+      "me|css:form button.primary",
+      "o0|css:textarea",
+      "o0|type:Being late for a test",
+      "o0|css:form button.primary",
+      "o1|css:textarea",
+      "o1|type:Swimming with whales",
+      "o1|css:form button.primary",
+      "o2|css:textarea",
+      "o2|type:My cat ran for mayor",
+      "o2|css:form button.primary",
+      "o3|css:textarea",
+      "o3|type:Lost in IKEA forever",
+      "o3|css:form button.primary",
+      "o4|css:textarea",
+      "o4|type:Dancing with a robot",
+      "o4|css:form button.primary",
+      "host|wait:800",
+      "host|click:Close answers",
+      "host|wait:600",
+      "host|click:Reveal results",
+      "host|wait:2000",
+      "o0|eval:document.querySelector('.ballot input:enabled')?.click()",
+      "o1|eval:document.querySelector('.ballot input:enabled')?.click()",
+      "o2|eval:document.querySelector('.ballot input:enabled')?.click()",
+      "o0|eval:document.querySelector('.ballot-submit')?.click()",
+      "o1|eval:document.querySelector('.ballot-submit')?.click()",
+      "o2|eval:document.querySelector('.ballot-submit')?.click()",
+      "host|click:Close answers",
+      "host|wait:600",
+      "host|click:Reveal results",
+      "host|wait:2500"
+    ]
+  }
+]

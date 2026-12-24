@@ -10,13 +10,15 @@ const p = (key: TextKeyOf<'play'>, values?: Record<string, string | number>) => 
 import { formatPoints } from './results.js';
 import { Icon } from '../presentation/icons.js';
 import { h } from '../head-to-head/h2h-words.js';
+import { EyesOnScreen } from './stage-media.js';
+import { VerdictLayout, earnedBy } from './reveal-stage.js';
 import './social-stages.css';
+import './card-rounds.css';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra: Record<string, unknown>) => void;
 // The game boards (and their replays) load only when a duel is played as a game.
 const HeadToHead = lazy(() => import('../head-to-head/boards.js').then(module => ({ default: module.HeadToHead })));
-const WatchPick = lazy(() => import('../head-to-head/watch-pick.js').then(module => ({ default: module.WatchPick })));
 const ScreenMatch = lazy(() => import('../head-to-head/screen-match.js').then(module => ({ default: module.ScreenMatch })));
 
 /**
@@ -80,14 +82,12 @@ export function DuelPanel({ state, stage, disabled, send, quiet = false, preview
   const showBoard = !pool || duelist || Boolean(state.arcade) || !state.screenConnected || state.role !== 'player';
   // While a board game is being played (chess, tic-tac-toe…): the two players as one compact line, so the board fits.
   const boardUp = Boolean(playing) && showBoard && stage.status === 'CLOSED' && !decided && !pool;
-  // A room pool match on a watcher's phone while picks are open (page 24, H2H_pick): two big cards, a tap picks.
-  if (pool && !teamPool && !duelist && state.role === 'player' && stage.status === 'ACTIVE' && !decided && duel.contest.kind === 'game') {
-    const duelistOf = (id: string) => ({ id, name: name(id), look: player(id)?.look, picks: duel.bets.find(entry => entry.playerId === id)?.count ?? 0 });
-    return <Suspense fallback={null}><WatchPick game={duel.contest.game} duelists={[duelistOf(a), duelistOf(b)]} chosen={own} points={duel.betMilli !== '0' ? votePoints : ''}
-      canPick={canBet && !disabled} onPick={id => send('submission.submit', { stageRunId: stage.id, value: { kind: 'bet', playerId: id } })} /></Suspense>;
-  }
   // Bets open, in the boards' layout (SPhone_duel, SPhone_duelist, STv_duel): two big sides with VS, the stakes, one button at the bottom.
-  if (quiet && !repicking) {
+  // A pool match's watchers bet on the same two cards as every other game (step 10.9).
+  const poolBet = pool && !teamPool && state.role === 'player' && stage.status === 'ACTIVE' && !decided && duel.contest.kind === 'game';
+  // A phone once the duel is decided (step 10.9): the winner with a crown, then how your bet did (a team duel keeps its banner).
+  if (state.role === 'player' && decided && !duel.teamIds && !duel.poolTie) return <DuelVerdict state={state} stage={stage} pair={pair} own={own} gaveUp={gaveUp} betPoints={votePoints} />;
+  if ((quiet || poolBet) && !repicking) {
     const share = (id: string) => total ? Math.round((duel.bets.find(entry => entry.playerId === id)?.count ?? 0) / total * 100) : 50;
     const other = duelist ? pair.find(id => id !== me)! : null;
     return <div className="duel duel-board" role="region" aria-label={p('duel')}>
@@ -121,6 +121,19 @@ export function DuelPanel({ state, stage, disabled, send, quiet = false, preview
   }
   // The country duel being played: its map fills the phone, nothing around it (page 49, board 23).
   const countryPlaying = boardUp && duel.contest.kind === 'game' && duel.contest.game === 'country-duel';
+  // A phone while a board game is played (step 10.9): the players get the Against someone line (10.7) with ⋯; who
+  // watches gets the same line, without buttons.
+  const phoneLine = boardUp && state.role === 'player';
+  // 8-ball on a phone that does not show the table: look at the big screen, nothing else (page 53, 36).
+  if (poolPlaying && !showBoard && state.role === 'player' && !stage.revealed && !duel.poolTie) return <div className="duel" role="region" aria-label={p('duel')}><EyesOnScreen text={poolText('watch')} /></div>;
+  // A board game on a phone: the match line and the board only.
+  if (phoneLine && playing && !duel.poolTie) return <div className={`duel duel-line${countryPlaying ? ' duel-country-playing' : ''}`} role="region" aria-label={p('duel')}>
+    <Suspense fallback={<p role="status">{p('opening')}</p>}>
+      <HeadToHead view={playing} names={[name(a), name(b)]} titleElsewhere={false} looks={[player(a)?.look, player(b)?.look]} live={{ match: stage.id, seats: [a, b] }} busy={disabled || state.view.status !== 'RUNNING'}
+        onMove={(move: HeadToHeadMove) => send('duel.move', { stageRunId: stage.id, move })} onResign={() => send('duel.resign', { stageRunId: stage.id })}
+        onDraw={(answer: DrawAnswer) => send('duel.draw', { stageRunId: stage.id, answer })} />
+    </Suspense>
+  </div>;
   return <div className={`duel${poolPlaying ? ' duel-pool-playing' : ''}${countryPlaying ? ' duel-country-playing' : ''}`} role="region" aria-label={p('duel')}>
     <div className={`duel-vs${boardUp ? ' duel-compact' : ''}`}>{[a, b].map((id, index) => { const bets = duel.bets.find(entry => entry.playerId === id)?.count ?? 0;
       return <div key={id} className={`duel-side${winner === id ? ' winner' : winner ? ' loser' : ''}`}>
@@ -181,4 +194,30 @@ export function PickPair({ players, disabled, onPick, onCancel, pool }: { player
     <div className="actions"><button type="submit" className="primary" disabled={disabled || !a || !b || a === b}>{pool ? poolText('startVotes') : p('startBetting')}</button>
       <button type="button" disabled={disabled} onClick={random}>{p('twoRandom')}</button>{onCancel && <button type="button" className="ghost" onClick={onCancel}>{p('keepPair')}</button>}</div>
   </form>;
+}
+
+/**
+ * Phone, a decided duel (step 10.9): the winner's face with a crown and “Joris wins” (both faces for a tie), then how your
+ * bet did, a tick or a cross with the points, and the place card. Who gave up is said under it.
+ */
+function DuelVerdict({ state, stage, pair, own, gaveUp, betPoints }: { state: RoomSnapshot; stage: Stage; pair: readonly [string, string]; own: string | null; gaveUp: string | null; betPoints: string }) {
+  const t = useText(); const duel = stage.duel!;
+  const player = (id: string) => state.players.find(entry => entry.id === id);
+  const name = (id: string) => player(id)?.displayName ?? '…';
+  const winner = duel.winnerId; const me = state.selfPlayerId;
+  const right = Boolean(own && winner && own === winner);
+  const earned = earnedBy(stage, me);
+  const face = (id: string, size: number) => player(id) ? <Avatar look={player(id)!.look} size={size} /> : null;
+  const title = duel.tie || !winner ? p('duelTie') : winner === me ? h('youWin') : t('duel.won', { name: name(winner) });
+  const bet = own && !duel.tie ? (right ? t('duel.betRight', { points: betPoints }) : t('duel.betWrong')) : own ? p('duelTieBet') : '';
+  return <section className="duel-verdict-page" aria-label={p('duel')}>
+    <VerdictLayout state={state} stage={stage} className="ww-verdict duel-verdict" kind={duel.tie ? 'is-none' : own ? (right ? 'is-right' : 'is-wrong') : winner === me ? 'is-right' : 'is-none'}
+      earned={earned} title={title} label={[gaveUp ? h('gaveUp', { name: gaveUp }) : '', bet].filter(Boolean).join(' ')}
+      icon={duel.tie || !winner ? <span className="duel-verdict-faces" aria-hidden="true">{face(pair[0], 88)}<span className="duel-verdict-eq"><Icon name="equal" size={28} /></span>{face(pair[1], 88)}</span>
+        : <span className="likely-crowned" aria-hidden="true"><span className="likely-crown"><Icon name="crown" size={44} /></span><span className="ww-own-face">{face(winner, 112)}</span></span>}>
+      {gaveUp && <p className="r-verdict-sub" aria-hidden="true">{h('gaveUp', { name: gaveUp })}</p>}
+      {own && !duel.tie && <p className={`duel-bet-line ${right ? 'is-right' : 'is-wrong'}`} aria-hidden="true">
+        <span className="duel-bet-mark"><Icon name={right ? 'check' : 'x'} size={18} /></span>{face(own, 30)}<span>{right ? t('duel.betRight', { points: betPoints }) : t('duel.betWrong')}</span></p>}
+    </VerdictLayout>
+  </section>;
 }

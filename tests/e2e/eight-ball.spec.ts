@@ -224,10 +224,11 @@ test('8-ball plays as a phone challenge and a hosted round with a live TV table'
     await chooseOption(pair.nth(0).getByRole('combobox'), { label: 'Ada' });
     await chooseOption(pair.nth(1).getByRole('combobox'), { label: 'Bo' });
     await host.getByRole('button', { name: 'Open voting' }).click();
-    // A watcher picks on one of two big cards (board H2H_pick); the pick stays lit.
-    await expect(cy.getByText('Who wins this pool match?')).toBeVisible();
+    // A watcher bets on one of the two big cards, as in every duel (step 10.9); the bet stays lit, with the answer row.
     await cy.getByRole('radio', { name: /^Ada/ }).click();
+    await cy.getByRole('button', { name: 'Bet on Ada' }).click();
     await expect(cy.getByRole('radio', { name: /^Ada/ })).toHaveAttribute('aria-checked', 'true');
+    await expect(cy.locator('.answer-status')).toBeVisible();
     await host.getByRole('button', { name: 'Close voting' }).click();
     const table = (page: typeof ada) => page.getByRole('img', { name: 'Pool table' });
     await expect(table(tv)).toBeInViewport({ ratio: 1 });
@@ -275,7 +276,9 @@ test('8-ball plays as a phone challenge and a hosted round with a live TV table'
     await bo.getByRole('button', { name: 'Give up', exact: true }).click();
     await bo.getByRole('dialog', { name: 'Give up?' }).getByRole('button', { name: 'Give up', exact: true }).click();
     await expect(tv.getByRole('region').filter({ hasText: 'Ada wins the duel!' })).toBeVisible();
-    await expect(cy.locator('.duel-result')).toContainText('2');
+    // The watcher's phone (step 10.9): the winner crowned, then the bet with its points.
+    await expect(cy.locator('.r-verdict-title')).toHaveText('Ada wins the duel!');
+    await expect(cy.locator('.duel-bet-line')).toContainText('2');
 
     await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);
     await configure.click();

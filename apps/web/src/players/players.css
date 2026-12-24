@@ -84,3 +84,27 @@
    with the screen) wins, so a photo is never smaller than the faces next to it (owner, 14 Dec 2026). */
 .avatar-picture { width: var(--avatar-size, 40px); height: var(--avatar-size, 40px); display: inline-block; flex: none; border-radius: 50%; overflow: hidden; background: #fff; box-shadow: 0 0 0 2px var(--r-line, rgb(0 0 0 / .2)); }
 .avatar-picture img, .avatar-picture .drawing-view { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; box-shadow: none; }
+
+/* Page 52 (step 10.8, boards 52/31–35): × · Your look · the dice on top; an empty photo is a dashed circle with a camera;
+   Draw has a bigger round pad and one row: thickness as a slider between two dots, the eraser, undo and a red bin. */
+.look-bar.is-phone { grid-template-columns: 44px 1fr 44px; height: 60px; padding-inline: 16px; }
+.room .look-bar.is-phone .look-round { display: grid; place-items: center; justify-self: center; width: 40px; height: 40px; padding: 0; border-radius: 999px;
+  background: color-mix(in srgb, var(--r-text) 9%, transparent); color: var(--r-text); }
+.look-bar.is-phone h2 { font-size: calc(17px * var(--l)); }
+.look-photo-circle.is-empty { display: grid; place-items: center; box-shadow: none; border: 2px dashed color-mix(in srgb, var(--r-text) 30%, transparent); color: color-mix(in srgb, var(--r-text) 75%, transparent);
+  width: 220px; height: 220px; box-sizing: border-box; }
+.look-draw-pad .drawing-surface { width: min(300px, 100%) !important; }
+.look-draw-pad .drawing-row { display: flex; align-items: center; justify-content: center; gap: 10px; width: min(100%, 340px); }
+.drawing-thickness { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.thickness-dot { flex: none; border-radius: 999px; background: var(--r-text); }
+.thickness-dot.is-small { width: 6px; height: 6px; } .thickness-dot.is-big { width: 16px; height: 16px; }
+.drawing-thickness input[type=range] { flex: 1; min-width: 60px; accent-color: var(--r-accent); }
+.room .look-draw-pad .drawing-thickness .drawing-eraser, .room .look-draw-pad .drawing-actions button { display: grid; place-items: center; flex: none; width: 40px; height: 40px; min-height: 0; padding: 0;
+  border: 0; border-radius: 999px; background: color-mix(in srgb, var(--r-text) 9%, transparent); color: var(--r-text); box-shadow: none; }
+.room .look-draw-pad .drawing-thickness .drawing-eraser[aria-pressed=true] { background: var(--r-accent); color: var(--r-accent-ink); outline: 0; }
+.look-draw-pad .drawing-actions { flex-wrap: nowrap; gap: 10px; }
+.look-draw-pad .drawing-actions .tool-label { display: none !important; }
+.look-draw-pad .drawing-actions button:last-child .app-icon { display: block; }
+.room .look-draw-pad .drawing-actions .drawing-clear-bin { background: color-mix(in srgb, #f43f5e 14%, transparent); color: #fb7185; }
+.room .look-modes button[aria-selected=true], .room .look-parts button[aria-selected=true] { background: var(--r-accent); color: var(--r-accent-ink); box-shadow: none; font-weight: 700; }
+.look-draw-pad .drawing-colors { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; width: min(100%, 340px); }

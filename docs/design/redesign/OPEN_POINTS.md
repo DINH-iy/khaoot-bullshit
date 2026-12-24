@@ -16,7 +16,7 @@ None open (the last six were answered on 23 Dec 2026; the kept differences are i
 ## 3. Bugs and work for me
 
 **Bugs**
-- Failing browser specs (desktop, 23 Dec): `hosting` (line 283: the host's *Correct scores* button), `media` (axe: the results card's *Points this round* is an h4 under an h2), `teams` (line 103: the results card shows *Red 10*, not *Red · 10*), `scene-media` (line 208: the editor canvas picture is 0.75 px wide); `group-five` (line 63: Speed run shows a *Left* button at the start), `roulette-menu` (line 61: the side games list has 11 buttons, not 10), `show` (line 207: axe, the host's gallery link `.hr-button` in #c9b8ff on white); `cut-the-line` (line 35: the editor's *Try this scene* phone is 300 high at 320 × 568); re-run `drawing`, `host-controls`; flaky: `network`, `room-features` (the host's 3-second sound note), `question-stage` (line 179: the join form once did not show).
+- Failing browser specs (desktop, 23 Dec): `hosting` (line 283: the host's *Correct scores* button), `media` (axe: the results card's *Points this round* is an h4 under an h2), `teams` (line 103: the results card shows *Red 10*, not *Red · 10*), `scene-media` (line 208: the editor canvas picture is 0.75 px wide); `group-five` (line 63: Speed run shows a *Left* button at the start), `roulette-menu` (line 61: the side games list has 11 buttons, not 10), `show` (line 207: axe, the host's gallery link `.hr-button` in #c9b8ff on white); `cut-the-line` (line 35: the editor's *Try this scene* phone is 300 high at 320 × 568); `eight-ball` (line 242: the shared screen's pool table is 584 px of 960 wide, the test wants over two thirds; since the 21–23 Dec screen layout; line 241, the table 0 high, was fixed in 10.9); re-run `drawing`, `host-controls`; flaky: `network`, `room-features` (the host's 3-second sound note), `question-stage` (line 179: the join form once did not show).
 
 **Not built yet**
 - Language pass: texts from step 3.7 on are English only in nl, de and ro (`npm run texts:missing nl`); also step texts and the phone's own title per scene, the server's Health lines, Game settings part names.
@@ -29,9 +29,10 @@ None open (the last six were answered on 23 Dec 2026; the kept differences are i
 - The editor's phone preview of a vote and a scoreboard lacks the phone's own text line.
 - Music tab: *Volume in this scene* and *Edit the game playlist…* (board MinigameMusic). Mixer: more than one clip on a sound track from the library; a scene song cut by its end moment is not shaded.
 - Pool's upright table with a power bar and spin (H2H_pool).
-- *About this round* in minigames and duels is still the (i) popover; the phones of a party choice and Reactieduel do not look like their boards.
+- *About this round* in minigames and duels is still the (i) popover; Reactieduel's phone does not look like its board.
 - The host's chat keeps the old list.
 - Which way?: *Draw both by chance* (`pair`) is in the rules but not offered. Paint it's reveal flips by itself instead of the host flipping (board 13).
+- Song and video rounds: a setting to open the answers only after the clip (53/36, 37).
 - Territory has no *Undo* for its commands.
 - A photo played in a map round is not in the gallery.
 - `npm run geo:counts` counted only part of the World cities pack: run it again to fill the rest.
@@ -46,7 +47,9 @@ None open (the last six were answered on 23 Dec 2026; the kept differences are i
 - Page 50 (the line): 01 (try it), 12 (answer in), 16 (the dot) and 17 not compared; the line in the 15 built-in styles not looked at.
 - Page 53 (while you answer, 10.5): 33 (pick a player, 10.9), 36 and 37 (answers after the clip, 10.9), 42 (slow) and 43 (gone) and 14 (the pill) not compared; the how-to-play steps are English only (functional change 7 asks for all four languages); not looked at in Dutch, German and Romanian, sideways, with Bigger text on 320×568, or on a real phone.
 - Page 52 (side games, 10.6): the dealt and played states (02, 05, 07–11, 14, 16) not compared (the server shuffles); blackjack's moves and the odds sheet only checked in tests and on 390×844; the new texts are English only; not looked at in Dutch, German and Romanian, sideways, with Bigger text on 320×568, or on a real phone.
-- Page 52 (against someone, 10.7): 8-ball pool upright with power left, fine aim right, potted balls above and Assist/Swap/Rotate in ⋯ (52/25); the creature duel's big pictures beside the health cards (52/24); a replay for Brick Rally; 51/21 compared with one challenge, not four; the 10.7 browser tests (head-to-head, brick-rally, eight-ball) need a build to run; Bigger text, sideways and the other languages not looked at.
+- Page 52 (against someone, 10.7): 8-ball pool upright with power left, fine aim right, potted balls above and Assist/Swap/Rotate in ⋯ (52/25); the creature duel's big pictures beside the health cards (52/24); a replay for Brick Rally; 51/21 compared with one challenge, not four; Bigger text, sideways and the other languages not looked at.
+- Page 53 (the other rounds, 10.9): only 390×844 upright looked at; Bigger text, sideways, 320×568, teams and the other languages not; the Quiz about a player picture is not repeatable (the script's random person); the showcase of vote cards not pictured.
+- Page 52 (your look, 10.8): the look boards in the five styles (36–41) not compared; Bigger text and sideways not looked at.
 - Page 53 (your result, 10.4): 21 (vote) and 23 (pick a player, 10.9) not compared; 18, 19, 22, 26 and 27 compared with other data than the board (other faces and points); the other minigames' results, a phone at the end in the arcade and with teams not looked at; not looked at in Dutch, German and Romanian, sideways, or on a real phone.
 - Page 53 (answer in, 10.3): 01, 04, 06, 07, 09, 10 not compared (a poll, a guess, writing, a vote, pick a player and a minigame need more set-up; pick a player is 10.9); not looked at in Dutch, German and Romanian, sideways, with teams of more than six, or on a real phone.
 - Page 51 (the menu): 06, 11–13, 17, 23–33 not compared (private chat, GIFs and the microphone need a second phone, a GIF key or a microphone); the five styles of 29–33 and German and Romanian not looked at.

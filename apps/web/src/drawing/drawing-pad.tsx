@@ -21,15 +21,15 @@ export const countPoints = (drawing: Drawing) => drawing.strokes.reduce((sum, st
  * a single stroke (Perfect circle). The eraser paints in the paper's white, so it also
  * rubs out what is `under` (every drawing is shown on white).
  */
-export function DrawingPad({ value, onChange, under = [], blind = false, maxStrokes = 400, tools = true, oneStroke = false, disabled = false, label, onStrokeEnd, onStrokeProgress, bringIntoView = false, namedSizes = false, tiles = false, compactColors = false }: {
+export function DrawingPad({ value, onChange, under = [], blind = false, maxStrokes = 400, tools = true, oneStroke = false, disabled = false, label, onStrokeEnd, onStrokeProgress, bringIntoView = false, slider = false, tiles = false, compactColors = false }: {
   value: Drawing; onChange: (drawing: Drawing) => void; under?: readonly Drawing[]; blind?: boolean; maxStrokes?: number; tools?: boolean; oneStroke?: boolean; disabled?: boolean; label: string;
   onStrokeEnd?: (stroke: Stroke, drawing: Drawing) => void;
   /** The stroke being drawn, as it grows (number `strokeId` in the drawing): for showing it live elsewhere. */
   onStrokeProgress?: (stroke: Stroke, strokeId: number) => void;
   /** Scrolls the pad onto the screen when it appears: for timed drawing, where every second counts. */
   bringIntoView?: boolean;
-  /** The sizes show their name next to the dot (Fine, Medium…), as in the look builder. Off everywhere else. */
-  namedSizes?: boolean;
+  /** The thickness as a slider between a small and a big dot, the eraser beside it and start over as a red bin (the look builder, board 52/35). */
+  slider?: boolean;
   /** Pass the pencil (board Mg_relay): the sizes, eraser, undo and start over as one row of named tiles above the colours. */
   tiles?: boolean;
   /** The colours behind one swatch in the tool row (owner, 15 Dec 2026: the drawing takes priority over the tools). */
@@ -93,7 +93,7 @@ export function DrawingPad({ value, onChange, under = [], blind = false, maxStro
   const cannotEdit = disabled || !value.strokes.length;
   const undo = () => onChange({ ...value, strokes: value.strokes.slice(0, -1) });
   const clear = () => onChange({ ...value, strokes: [] });
-  return <div ref={pad} className={`drawing-pad${tiles ? ' tile-tools' : ''}${blind ? ' blind' : ''}${disabled ? ' disabled' : ''}${erasing ? ' erasing' : ''}`}>
+  return <div ref={pad} className={`drawing-pad${tiles ? ' tile-tools' : ''}${slider ? ' slider-tools' : ''}${blind ? ' blind' : ''}${disabled ? ' disabled' : ''}${erasing ? ' erasing' : ''}`}>
     {/* Impossible to miss: in a blind round your own lines stay hidden until you send the drawing. */}
     {blind && <p className="blind-banner"><span aria-hidden="true"><Icon name="eye-off" size={22} /></span><strong>{t('drawing.blindTitle')}</strong><small>{t('drawing.blindHint')}</small></p>}
     <svg ref={surface} className="drawing-surface" style={fitted ? { width: fitted } : undefined} viewBox={`0 0 ${DRAWING_SIZE} ${DRAWING_SIZE}`} role="application" aria-roledescription={d('area')} aria-label={label}
@@ -115,11 +115,18 @@ export function DrawingPad({ value, onChange, under = [], blind = false, maxStro
       <div className="drawing-row">
         {compactColors && <button type="button" className="drawing-swatch" aria-expanded={palette} aria-label={`${t('drawing.colour')}: ${d(COLOR_NAMES[color]!)}`} title={t('drawing.colour')}
           onClick={() => setPalette(!palette)}><span style={{ background: DRAWING_COLORS[color] }} /></button>}
-        <div className="drawing-widths" role="radiogroup" aria-label={t('drawing.size')}>{DRAWING_WIDTHS.map((size, index) => <button key={size} type="button" role="radio" aria-checked={width === index} aria-label={d(WIDTH_NAMES[index]!)} onClick={() => setWidth(index)}>
-          <span style={{ width: Math.max(4, size / 2), height: Math.max(4, size / 2), ...(tiles ? {} : { background: DRAWING_COLORS[ink] }) }} />{(namedSizes || tiles) && <b className="size-name">{d(WIDTH_NAMES[index]!)}</b>}</button>)}
-          <button type="button" className="drawing-eraser" aria-pressed={erasing} disabled={disabled} title={d('eraser')} onClick={() => setErasing(!erasing)}><Icon name="eraser" size={18} /><span className="tool-label">{d('eraser')}</span></button></div>
+        {slider ? <div className="drawing-thickness">
+          <span className="thickness-dot is-small" aria-hidden="true" />
+          <input type="range" min={0} max={DRAWING_WIDTHS.length - 1} step={1} value={width} disabled={disabled} aria-label={d('thickness')}
+            aria-valuetext={d(WIDTH_NAMES[width]!)} onChange={event => setWidth(Number(event.target.value))} />
+          <span className="thickness-dot is-big" aria-hidden="true" />
+          <button type="button" className="drawing-eraser" aria-pressed={erasing} disabled={disabled} aria-label={d('eraser')} title={d('eraser')} onClick={() => setErasing(!erasing)}><Icon name="eraser" size={18} /></button>
+        </div> : <div className="drawing-widths" role="radiogroup" aria-label={t('drawing.size')}>{DRAWING_WIDTHS.map((size, index) => <button key={size} type="button" role="radio" aria-checked={width === index} aria-label={d(WIDTH_NAMES[index]!)} onClick={() => setWidth(index)}>
+          <span style={{ width: Math.max(4, size / 2), height: Math.max(4, size / 2), ...(tiles ? {} : { background: DRAWING_COLORS[ink] }) }} />{tiles && <b className="size-name">{d(WIDTH_NAMES[index]!)}</b>}</button>)}
+          <button type="button" className="drawing-eraser" aria-pressed={erasing} disabled={disabled} title={d('eraser')} onClick={() => setErasing(!erasing)}><Icon name="eraser" size={18} /><span className="tool-label">{d('eraser')}</span></button></div>}
         <div className="drawing-actions"><button type="button" className="ghost small-button" disabled={cannotEdit} title={t('drawing.undo')} onClick={undo}><Icon name="undo-2" size={18} /><span className="tool-label">{t('drawing.undo')}</span></button>
-          <button type="button" className="ghost small-button" disabled={cannotEdit} title={t('drawing.clear')} onClick={clear}><Icon name="rotate-ccw" size={18} /><span className="tool-label">{tiles ? d('clearShort') : t('drawing.clear')}</span></button></div>
+          {slider ? <button type="button" className="ghost small-button drawing-clear-bin" disabled={cannotEdit} aria-label={t('drawing.clear')} title={t('drawing.clear')} onClick={clear}><Icon name="trash-2" size={18} /></button>
+            : <button type="button" className="ghost small-button" disabled={cannotEdit} title={t('drawing.clear')} onClick={clear}><Icon name="rotate-ccw" size={18} /><span className="tool-label">{tiles ? d('clearShort') : t('drawing.clear')}</span></button>}</div>
       </div>
     </div>}
   </div>;

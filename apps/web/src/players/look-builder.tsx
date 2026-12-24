@@ -107,13 +107,21 @@ export function LookBuilder({ initial, name, busy, sessionId, onSave, onCancel, 
   const finishLabel = tab === 'draw' && drawn && drawing.strokes.length ? t('useDrawing') : t(confirm ? 'save' : 'done');
   // Canvas page 08 (boards LookChar, LookColour, LookHat, LookPhoto, LookPhotoSending, LookDraw): a full page with
   // Cancel · Your look · Save on top, the three kinds as a segmented control, and Save my look pinned at the bottom.
+  // × closes without saving: where every choice was used at once, the look goes back to how it was (board 52/31).
+  const close = () => { clearTimeout(applyTimer.current); if (!confirm && onApply && JSON.stringify(look) !== JSON.stringify(initial)) onApply(initial); onCancel(); };
+  // Page 52 (boards 52/31–35): × · Your look · the dice (Surprise me) on top, the three kinds as a segmented control, Done pinned
+  // at the bottom. The host changing a player's look keeps Cancel · Save on top (the host's screens stay as they are).
   return <section className="look-builder" aria-labelledby="look-builder-heading">
-    <header className="look-bar">
-      {confirm ? <button type="button" className="look-bar-cancel" disabled={working} onClick={onCancel}>{t('cancel')}</button> : <span />}
-      <h2 id="look-builder-heading" tabIndex={-1} ref={heading}>{playerId ? t('lookOf', { name }) : t('yourLook')}</h2>
-      {/* Save on top only where the look waits for it; where every choice is used at once, Done at the bottom is enough. */}
-      {confirm ? <button type="button" className="look-bar-save" disabled={busy || working} onClick={() => void finish()}>{t('saveShort')}</button> : <span />}
-    </header>
+    {playerId ? <header className="look-bar">
+      <button type="button" className="look-bar-cancel" disabled={working} onClick={onCancel}>{t('cancel')}</button>
+      <h2 id="look-builder-heading" tabIndex={-1} ref={heading}>{t('lookOf', { name })}</h2>
+      <button type="button" className="look-bar-save" disabled={busy || working} onClick={() => void finish()}>{t('saveShort')}</button>
+    </header> : <header className="look-bar is-phone">
+      <button type="button" className="look-round" disabled={working} aria-label={t('closeNoSave')} onClick={close}><Icon name="x" size={20} /></button>
+      <h2 id="look-builder-heading" tabIndex={-1} ref={heading}>{t('yourLook')}</h2>
+      <button type="button" className="look-round" disabled={working} aria-label={t('surprise')} title={t('surprise')}
+        onClick={() => { setDraftPhoto(undefined); setLook(surprise()); setTab(lastPart.current); }}><Icon name="dices" size={20} /></button>
+    </header>}
     <div className="look-tabs look-modes" role="tablist" aria-label={t('style')}>{MODES.map(entry =>
       <button key={entry} type="button" role="tab" disabled={working} aria-selected={mode === entry}
         onClick={() => setTab(entry === 'body' ? lastPart.current : entry)}>{t(entry)}</button>)}</div>
@@ -122,7 +130,7 @@ export function LookBuilder({ initial, name, busy, sessionId, onSave, onCancel, 
         <div className="look-hero">
           <Avatar look={shown} size={150} label={`${name}: ${describeLook(shown)}`} />
           {shown.picture ? <button type="button" className="look-surprise" onClick={() => { setDraftPhoto(undefined); setLook(character); }}>{t('character')}</button>
-            : <button type="button" className="look-surprise" onClick={() => setLook(surprise())}><Icon name="dices" size={14} />{t('surprise')}</button>}
+            : playerId && <button type="button" className="look-surprise" onClick={() => setLook(surprise())}><Icon name="dices" size={14} />{t('surprise')}</button>}
         </div>
         <div className="look-tabs look-parts" role="tablist" aria-label={t('part')}>{PARTS.map(entry =>
           <button key={entry} type="button" role="tab" aria-selected={tab === entry} onClick={() => { lastPart.current = entry; setTab(entry); }}>{t(entry === 'body' ? 'shape' : entry)}</button>)}</div>
@@ -133,7 +141,8 @@ export function LookBuilder({ initial, name, busy, sessionId, onSave, onCancel, 
         </div>}
       </>}
       {mode === 'photo' && <div className="look-picture">
-        <div className={`look-hero look-photo-circle${working ? ' sending' : ''}`}><Avatar look={shown} size={200} label={`${name}: ${describeLook(shown)}`} />
+        <div className={`look-hero look-photo-circle${working ? ' sending' : ''}${shown.picture?.kind === 'photo' ? '' : ' is-empty'}`}>
+          {shown.picture?.kind === 'photo' ? <Avatar look={shown} size={200} label={`${name}: ${describeLook(shown)}`} /> : <Icon name="camera" size={56} />}
           {working && <span className="look-photo-busy" aria-hidden="true"><Icon name="loader-circle" size={44} className="join-spinner" /></span>}</div>
         <p className="look-note">{working ? t('sending') : t('photoCut')}</p>
         <div className="look-photo-buttons">
@@ -143,10 +152,9 @@ export function LookBuilder({ initial, name, busy, sessionId, onSave, onCancel, 
           <label className="look-file"><Icon name="image" size={18} />{t('choosePhoto')}<input className="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp" disabled={working}
             onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; pickFile(file); }} /></label>
         </div>
-        <p className="look-small">{t('photoSeen')}</p>
       </div>}
       {mode === 'draw' && <div className="look-picture look-draw-pad">
-        <DrawingPad value={drawing} onChange={setDrawing} maxStrokes={200} label={t('drawPicture')} disabled={working} namedSizes />
+        <DrawingPad value={drawing} onChange={setDrawing} maxStrokes={200} label={t('drawPicture')} disabled={working} slider />
       </div>}
     </div>
     <footer className="look-footer">

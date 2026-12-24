@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { COUNTRIES, type GeoPoint, type HeadToHeadMove, type HeadToHeadView } from '@party/contracts';
+import { COUNTRIES, type GeoPoint, type HeadToHeadMove, type HeadToHeadView, type PlayerLook } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
 import { useLanguage } from '../i18n/language.js';
 import { asGameLanguage } from '../i18n/game-language.js';
+import { Avatar } from '../players/avatar.js';
 import { Icon } from '../presentation/icons.js';
 import { GameMap, type MapApi } from '../maps/game-map.js';
 import type { MapMark, MapPin } from '../maps/types.js';
@@ -35,7 +36,8 @@ function useLeft(ms: number, key: string) {
  * for a few seconds with both answers and who won the point, then the next question opens. When time runs out, the phone
  * claims it, so the duel never waits for a player who is gone.
  */
-export function CountryDuelBoard({ view, board, names, canMove, onMove }: { view: HeadToHeadView; board: Board; names: [string, string]; canMove: boolean; onMove: (move: HeadToHeadMove) => void }) {
+export function CountryDuelBoard({ view, board, names, canMove, onMove, looks }: { view: HeadToHeadView; board: Board; names: [string, string]; canMove: boolean; onMove: (move: HeadToHeadMove) => void;
+  looks?: [PlayerLook | undefined, PlayerLook | undefined] | undefined }) {
   const t = useTexts('country-duel'); const language = asGameLanguage(useLanguage()) ?? 'en';
   const me = view.seat; const shapes = useShapes();
   const opensIn = useLeft(board.opensInMs, `${board.number}:open`);
@@ -99,7 +101,8 @@ export function CountryDuelBoard({ view, board, names, canMove, onMove }: { view
           {me === null && <p className="cd-note" role="status">{board.answered.map((done, seat) => t(done ? 'answered' : 'thinking', { name: names[seat as 0 | 1] })).join(' · ')}</p>}
         </div>}
       {me !== null && !last && question && !view.outcome && (locked
-        ? <p className="terr-take is-quiet" role="status"><Icon name="lock" />{t('locked', { name: names[me === 0 ? 1 : 0] })}</p>
+        // Locked in (step 10.9): your answer stays above, and who is still answering, with their face.
+        ? <p className="terr-take is-quiet cd-waiting" role="status">{looks?.[me === 0 ? 1 : 0] ? <Avatar look={looks[me === 0 ? 1 : 0]!} size={30} /> : <Icon name="lock" />}{t('waitingFor', { name: names[me === 0 ? 1 : 0] })}</p>
         : <button type="button" className="terr-take is-accent" disabled={!current || !canMove} onClick={() => current && onMove({ game: 'country-duel', value: current })}><Icon name="lock" />{t('lockIn')}</button>)}
     </div>
   </div>;

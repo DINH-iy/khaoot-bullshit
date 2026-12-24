@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { answerMark, type RoomSnapshot } from '@party/contracts';
-import { Icon } from '../presentation/icons.js';
+import { Icon, type IconName } from '../presentation/icons.js';
 import { Mark } from '../presentation/mark-icons.js';
 import { AnswerOptionLabel } from '../presentation/scene-text.js';
 import { useLook, useText } from '../presentation/look.js';
@@ -101,6 +101,35 @@ export function TeamResult({ state, stage }: { state: RoomSnapshot; stage: Stage
   </div>;
 }
 
+/**
+ * The result of page 53 for a round with an answer of its own (who wrote this, a quiz about a player, most likely to, a
+ * duel's bet): the icon (or a face) with one short line, the points (never “+0”), what it was about, and the place card.
+ * `label`: the long sentence, read out.
+ */
+export function VerdictLayout({ state, stage, kind, icon, title, earned, label, children, className = '' }: {
+  state: RoomSnapshot; stage: Stage; kind: 'is-right' | 'is-wrong' | 'is-late' | 'is-none'; icon: ReactNode; title: string; earned: bigint; label: string;
+  children?: ReactNode; className?: string;
+}) {
+  const t = useText();
+  return <div className={`r-verdict r-result ${kind}${className ? ` ${className}` : ''}`}>
+    <div className="r-verdict-main">
+      {icon}
+      <p className="r-verdict-title">{title}</p>
+      <ResultPoints earned={earned} />
+      {children}
+      <p role="status" className="visually-hidden">{earned !== 0n ? t('results.earned', { points: points(earned) }) : t('results.nothing')} {label}</p>
+    </div>
+    <PlaceCard state={state} stage={stage} />
+  </div>;
+}
+
+/** The verdict's round icon: a tick, a cross or a crossed-out stopwatch. */
+export const VerdictIcon = ({ name }: { name: IconName }) =>
+  <span className="r-verdict-icon" aria-hidden="true"><Icon name={name} size={60} /></span>;
+
+/** This player's points this round, exact (1,000 milli-points are one point). */
+export const earnedBy = (stage: Stage, playerId: string | null | undefined) => BigInt(stage.reveal?.awards.find(award => award.playerId === playerId)?.amountMilli ?? '0');
+
 /** The round's points, big, popping in (page 53): nothing for no points, never “+0”; minus points in red. */
 export function ResultPoints({ earned }: { earned: bigint }) {
   return earned === 0n ? null : <b className={`r-verdict-points${earned < 0n ? ' is-minus' : ''}`} aria-hidden="true">{earned < 0n ? points(earned) : `+${points(earned)}`}</b>;
@@ -108,14 +137,19 @@ export function ResultPoints({ earned }: { earned: bigint }) {
 
 /** An answer as its own tile (the game's colours and marks): the right one with a tick; yours struck through with a cross when wrong. */
 function AnswerChip({ stage, choiceKey, wrong = false }: { stage: Stage; choiceKey: string; wrong?: boolean }) {
-  const { theme } = useLook();
   const options = stage.input?.kind === 'choice' ? stage.input.options : [];
   const index = options.findIndex(option => option.key === choiceKey); const option = options[index];
   if (!option) return null;
-  const mark = answerMark(theme, index, options.length);
+  return <OptionChip index={index} count={options.length} wrong={wrong}><AnswerOptionLabel option={option} /></OptionChip>;
+}
+
+/** One answer tile of `count` (the game's colour and mark for its place), as the result shows it. */
+export function OptionChip({ index, count, wrong = false, children }: { index: number; count: number; wrong?: boolean; children: ReactNode }) {
+  const { theme } = useLook();
+  const mark = answerMark(theme, index, count);
   return <span className={`r-chip${wrong ? ' is-wrong' : ''}`} style={{ '--r-tile': `var(--a${index % 8 + 1})` } as CSSProperties}>
     {mark !== null && <span className="r-chip-mark" aria-hidden="true"><Mark text={mark} /></span>}
-    <span className="r-chip-label"><AnswerOptionLabel option={option} /></span>
+    <span className="r-chip-label">{children}</span>
     <span className="r-chip-tick"><Icon name={wrong ? 'x' : 'check'} size={20} label={r(wrong ? 'wrongMark' : 'correctMark')} /></span>
   </span>;
 }

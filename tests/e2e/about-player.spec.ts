@@ -82,9 +82,11 @@ test('Quiz about a player: a card asks about one player, the others pick their a
       await host.getByRole('button', { name: /^Reveal results/ }).click();
       await expect(board).toContainText('1 knew it');
       await expect(board.locator('.about-options li[data-right]')).toContainText(foods[subject]!);
-      await expect(first.getByText('You knew it!')).toBeVisible();
-      await expect(second.getByText('Not this time')).toBeVisible();
-      await expect(phones[subject]!.getByText('1 player knew you')).toBeVisible();
+      // The phones' result (53/15, 53/16): right or wrong with the answer's tile; the person it is about, how many knew them.
+      await expect(first.locator('.r-verdict-title')).toHaveText('Correct!');
+      await expect(second.locator('.r-verdict-title')).toHaveText('Not this time');
+      await expect(second.locator('.r-chip.is-wrong')).toContainText(wrong);
+      await expect(phones[subject]!.locator('.r-verdict-title')).toHaveText('1 player knew you');
       if (card === 0) { await screen.screenshot({ path: test.info().outputPath('screen-revealed.png') }); await first.screenshot({ path: test.info().outputPath('phone-result.png') }); }
       await host.getByRole('button', { name: card < 2 ? /^Next card/ : /^Next/ }).click();
     }

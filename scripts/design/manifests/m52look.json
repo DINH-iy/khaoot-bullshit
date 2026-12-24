@@ -1,0 +1,165 @@
+[
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "board": "52-phone-side-games/31-your-look-character",
+  "do": [
+   "css:.lobby-me-edit",
+   "wait:800"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "board": "52-phone-side-games/32-your-look-colour",
+  "do": [
+   "css:.lobby-me-edit",
+   "wait:800",
+   "css:.look-parts button:nth-child(2)",
+   "wait:400"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "board": "52-phone-side-games/33-your-look-hats",
+  "do": [
+   "css:.lobby-me-edit",
+   "wait:800",
+   "css:.look-parts button:nth-child(5)",
+   "wait:400"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "board": "52-phone-side-games/34-your-look-photo",
+  "do": [
+   "css:.lobby-me-edit",
+   "wait:800",
+   "css:.look-modes button:nth-child(2)",
+   "wait:400"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "board": "52-phone-side-games/35-your-look-draw",
+  "do": [
+   "css:.lobby-me-edit",
+   "wait:800",
+   "css:.look-modes button:nth-child(3)",
+   "wait:600"
+  ]
+ }
+]

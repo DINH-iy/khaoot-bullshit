@@ -6,6 +6,7 @@ import {
 import { useTexts } from '../../i18n/texts.js';
 import { useLanguage } from '../../i18n/language.js';
 import { asGameLanguage } from '../../i18n/game-language.js';
+import { AnswerStatus } from '../../room/answer-status.js';
 import { Icon, type IconName } from '../../presentation/icons.js';
 import { GameMap, WORLD_ZOOM, type MapApi } from '../../maps/game-map.js';
 import { kmPerPixel } from '../../maps/paint.js';
@@ -87,12 +88,11 @@ function ClueFlag({ src }: { src: string }) {
 const ClueShape = ({ path }: { path: string }) => <span className="geo-clue-picture geo-clue-shape" aria-hidden="true"><svg viewBox="0 0 1000 1000"><path d={path} /></svg></span>;
 const ClueIcon = ({ icon }: { icon: IconName }) => <span className="geo-clue-picture geo-clue-icon" aria-hidden="true"><Icon name={icon} /></span>;
 
-/** “Locked in” with what is waited for, and a way back while the round runs. */
-function LockedSheet({ title, text, change, onChange }: { title: string; text: string; change?: string | undefined; onChange?: (() => void) | undefined }) {
-  return <div className="geo-sheet" role="status">
-    <div className="geo-sheet-line"><span className="geo-sheet-check" aria-hidden="true"><Icon name="check" /></span>
-      <span className="geo-sheet-text"><strong>{title}</strong><span>{text}</span></span></div>
+/** Locked in (step 10.9): a way back while the round runs, over page 53's answer row (who has locked in, the title and what is waited for read out). */
+function LockedSheet({ state, stage, title, text, change, onChange }: { state: RoomSnapshot; stage: Stage; title: string; text: string; change?: string | undefined; onChange?: (() => void) | undefined }) {
+  return <div className="geo-locked">
     {change && onChange && <button type="button" className="geo-secondary" onClick={onChange}><Icon name="pencil" />{change}</button>}
+    <AnswerStatus stage={stage} players={state.players} state={stage.status === 'CLOSED' ? 'locked' : 'in'} title={title} sub={text} />
   </div>;
 }
 function useWaiting(stage: Stage) { const g = useTexts('where-in-the-world'); const waiting = Math.max(0, stage.eligibleCount - stage.submittedCount); return g(waiting ? 'waitingMore' : 'waitingNone', { place: '', count: waiting }).replace(/^ · /, ''); }
@@ -120,7 +120,7 @@ function CountryPhone(props: PlayProps) {
   const picture = settings.play === 'shape' ? (shape ? <ClueShape path={shape} /> : <ClueIcon icon="shapes" />) : flag ? <ClueFlag src={flag} /> : <ClueIcon icon="flag" />;
   return <PlayFrame stage={stage} picture={picture} question={g(settings.play === 'shape' ? 'playShapeQ' : 'playFlagQ')} line={locked ? null : g('playCountryLine')}
     map={{ marks, interactive: !locked, onTap: tap }}
-    action={locked ? <LockedSheet title={g('lockedIn')} text={[pick && named ? countryName(pick, language) : '', waiting].filter(Boolean).join(' · ')} change={stage.status === 'ACTIVE' && open ? g('playChange') : undefined}
+    action={locked ? <LockedSheet state={props.state} stage={stage} title={g('lockedIn')} text={[pick && named ? countryName(pick, language) : '', waiting].filter(Boolean).join(' · ')} change={stage.status === 'ACTIVE' && open ? g('playChange') : undefined}
       onChange={() => { setChanging(true); onResult({ value: 0, geo: { country: pick }, open: true }); }} />
       : <button type="button" className="geo-lock" disabled={!pick || !open} onClick={() => { if (!pick) return; onResult({ value: 0, geo: { country: pick }, lockedAt: new Date(Date.now() + props.offset).toISOString() }); setChanging(false); }}>
         <Icon name={pick ? 'lock' : 'pointer'} />{pick ? g('lockIn') : g('playTapCountry')}</button>}>
@@ -163,7 +163,7 @@ function NeighboursPhone(props: PlayProps) {
   const line = wrongMs ? g('playNeighboursLine', { found, total: right.size, seconds: Math.round(wrongMs / 100) / 10 }) : g('playNeighboursLineFree', { found, total: right.size });
   return <PlayFrame stage={stage} picture={flag ? <ClueFlag src={flag} /> : <ClueIcon icon="flag" />} question={g('playNeighboursQ', { country: name })} line={line}
     map={{ marks, interactive: true, onTap: tap }}
-    action={done ? <LockedSheet title={found === right.size ? g('playAllFound', { total: right.size }) : g('playDoneTitle', { found, total: right.size })} text={waiting} />
+    action={done ? <LockedSheet state={props.state} stage={stage} title={found === right.size ? g('playAllFound', { total: right.size }) : g('playDoneTitle', { found, total: right.size })} text={waiting} />
       : <button type="button" className="geo-lock geo-lock-quiet" disabled={!open} onClick={() => send(picks, true)}><Icon name="check" />{g('playDone')}</button>}>
     {picks.length > 0 && <ul className="geo-picks" aria-label={g('playPicks')}>
       {picks.slice(-6).map(pick => <li key={pick.code} className={right.has(pick.code) ? 'is-right' : 'is-wrong'}><Icon name={right.has(pick.code) ? 'check' : 'x'} />{countryName(pick.code, language)}</li>)}
@@ -200,7 +200,7 @@ function HotPhone(props: PlayProps) {
   const hits = taps.findIndex(item => item.word === 'hot') + 1;
   return <PlayFrame stage={stage} picture={<ClueIcon icon="flame" />} question={g('playHotQ')} line={g('playHotLine')} hint={failed ? g('playHotRetry') : null}
     map={{ pins, rings: last?.km && last.word ? { center: last.at, opacity: 0.7, km: [last.km], color: HOT_COLORS[last.word] } : null, interactive: true, onTap: at => void tap(at), cluster: false }}
-    action={finished ? <LockedSheet title={found ? (hits === 1 ? g('playHotFoundOne') : g('playHotFound', { count: hits })) : out ? g('playHotOut') : g('lockedIn')} text={waiting} />
+    action={finished ? <LockedSheet state={props.state} stage={stage} title={found ? (hits === 1 ? g('playHotFoundOne') : g('playHotFound', { count: hits })) : out ? g('playHotOut') : g('lockedIn')} text={waiting} />
       : <p className="geo-lock geo-lock-quiet" role="status" aria-busy={busy}><Icon name={busy ? 'loader-circle' : 'hand'} />{g('playHotTry')}</p>}>
     {taps.length > 0 && !finished && <ol className="geo-hot-list" aria-label={g('playHotTaps')}>
       {taps.slice(-4).map((item, index, shown) => { const n = taps.length - shown.length + index + 1; return <li key={n}>
@@ -288,7 +288,7 @@ function PaintPhone(props: PlayProps) {
     { id: 'rubber', icon: <Icon name="eraser" />, label: g('paintRubber') }] : [];
   return <PlayFrame stage={stage} picture={<ClueIcon icon="brush" />} question={g('playPaintQ', { name })} line={g('playPaintLine')} hint={locked ? null : g('playPaintHint')}
     map={{ paint: { dots, color: me.color }, interactive: false, onReady: ready => { api.current = ready; } }}
-    action={locked ? <LockedSheet title={g('lockedIn')} text={waiting} change={stage.status === 'ACTIVE' && open ? g('playChange') : undefined} onChange={() => { setChanging(true); sendDraft(dots); }} />
+    action={locked ? <LockedSheet state={props.state} stage={stage} title={g('lockedIn')} text={waiting} change={stage.status === 'ACTIVE' && open ? g('playChange') : undefined} onChange={() => { setChanging(true); sendDraft(dots); }} />
       : <button type="button" className="geo-lock" disabled={!open || dots.length === 0} onClick={() => { onResult({ value: 0, geo: { paint: dots }, lockedAt: new Date(Date.now() + offset).toISOString() }); setChanging(false); }}>
         <Icon name="lock" />{g('lockIn')}</button>}>
     {!locked && <div className="geo-paint-input" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={event => event.preventDefault()}

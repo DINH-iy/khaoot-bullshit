@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import './geo.css';
 import { geoDistanceKm, geoInterpolate, measurePin, type GeoAnswer, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
+import { PlaceCard } from '../../room/place-card.js';
 import { useTexts } from '../../i18n/texts.js';
 import { ordinal } from '../../i18n/ordinal.js';
 import { GameMap, WORLD_ZOOM, type MapApi } from '../../maps/game-map.js';
@@ -60,6 +61,8 @@ export function GeoPhoneResult({ state, stage, answer, awardMilli, label }: { st
             <div><dt>{g('closest')}</dt><dd>{closest && closestName ? g('closestValue', { name: closestName, distance: closest.value === 0 ? g('spotOn') : geoKm(closest.value ?? 0) }) : '—'}</dd></div>
           </dl>
         </div>}
+        {/* Your place in the game under the round's card (step 10.9; not in the arcade, which has its own standing). */}
+        {!state.arcade && <PlaceCard state={state} stage={stage} />}
       </div>
     </GameMap>
   </div>;

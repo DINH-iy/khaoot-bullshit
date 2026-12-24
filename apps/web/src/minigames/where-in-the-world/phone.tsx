@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import './geo.css';
 import { MinigameValueSchema, compassWord, geoBearing, geoCreditLine, geoDistanceKm, type GeoPoint, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
+import { AnswerStatus } from '../../room/answer-status.js';
 import { Icon } from '../../presentation/icons.js';
 import type { Result } from '../shared/countdown.js';
 import { GameMap, WORLD_ZOOM, type MapApi, type MapDetail } from '../../maps/game-map.js';
@@ -174,10 +175,11 @@ export function GeoPhone({ state, stage, offset = 0, disabled, canPlay, onResult
             <span className="geo-sheet-text"><strong>{g('offlineTitle')}</strong><span>{g('offlineText')}</span></span></div>
           <p className="geo-result-note">{g('offlineNote', { time: clockAt(lockedHere, stage) })}</p>
         </div>
-        : locked ? <div className="geo-sheet" role="status">
-          <div className="geo-sheet-line"><span className="geo-sheet-check" aria-hidden="true"><Icon name="check" /></span>
-            <span className="geo-sheet-text"><strong>{g('lockedIn')}</strong><span>{g(waiting ? 'waitingMore' : 'waitingNone', { place: place ?? '', count: waiting }).replace(/^ · /, '')}</span></span></div>
+        // Locked in (step 10.9): Move my pin over page 53's answer row, who has locked in and how many.
+        : locked ? <div className="geo-locked">
           {stage.status === 'ACTIVE' && <button type="button" className="geo-secondary" disabled={!open} onClick={() => { setMoving(true); setLockedHere(null); setNumberStep(false); if (pin) onResult({ value: 0, pin, open: true, ...taps }); }}><Icon name="move" />{g('movePin')}</button>}
+          <AnswerStatus stage={stage} players={state.players} state={stage.status === 'CLOSED' ? 'locked' : 'in'} title={g('lockedIn')}
+            sub={g(waiting ? 'waitingMore' : 'waitingNone', { place: place ?? '', count: waiting }).replace(/^ · /, '')} />
         </div>
           : asking && countView && settings.count ? <div className="geo-number-sheet">
             <NumberSheet count={settings.count} view={countView} language={language} question={countQuestion(settings.count, countView.question, targetName, language)}

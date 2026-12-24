@@ -1,0 +1,71 @@
+/* Phones in the rounds played a card at a time (step 10.9): who wrote this, a quiz about a player, most likely to. */
+.ww-phone { display: flex; flex-direction: column; align-items: stretch; gap: 14px; width: 100%; min-height: 0; }
+.ww-phone.is-result { flex: 1; }
+.ww-count { margin: 0; color: var(--r-muted); font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.ww-question { margin: -6px 0 0; font-size: calc(20px * var(--r-scale, 1)); font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+/* The card big: a text on the game's surface, a drawing or picture on white. */
+.ww-card .answers-phone-card { border-radius: min(20px, var(--r-radius, 20px)); }
+.ww-card .answers-phone-card.is-text { min-height: 150px; padding: 26px 22px; font-size: calc(22px * var(--r-scale, 1)); line-height: 1.35;
+  background: color-mix(in srgb, var(--r-text) 10%, transparent); }
+.ww-phone .ww-send { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 60px; margin: auto 0 0; border-radius: min(18px, var(--r-radius, 18px)); font-size: calc(18px * var(--r-scale, 1)); font-weight: 800; }
+.ww-phone .answer-status { margin-top: auto; }
+/* Your guess under the card. */
+.ww-picked { display: flex; justify-content: center; margin: 4px 0 0; }
+.ww-face { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.ww-face strong { max-width: 120px; font-size: calc(15px * var(--r-scale, 1)); font-weight: 750; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ww-face-ring { position: relative; display: grid; place-items: center; padding: 3px; border-radius: 50%; box-shadow: 0 0 0 3px var(--r-accent); }
+.ww-face.is-wrong .ww-face-ring { box-shadow: none; opacity: .55; }
+.ww-face.is-wrong strong { color: var(--r-muted); text-decoration: line-through; }
+.ww-face-x { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--r-bad, #e11d48); color: #fff; }
+.ww-face-x .app-icon { stroke-width: 3; }
+.ww-mine { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 4px 0 0; padding: 12px 16px; border-radius: 999px;
+  background: color-mix(in srgb, var(--r-accent) 14%, transparent); font-size: calc(16px * var(--r-scale, 1)); }
+/* The result: the card small, whose it was. */
+.ww-verdict .r-verdict-main { gap: 16px; min-height: 0; padding-top: 8px; }
+.ww-verdict .r-verdict-icon { width: 96px; height: 96px; }
+.ww-verdict .r-verdict-points { font-size: calc(80px * var(--r-scale, 1)); }
+.ww-small-card { width: min(100%, 240px); }
+.ww-small-card .answers-phone-card { border-radius: min(16px, var(--r-radius, 16px)); }
+.ww-small-card .answers-phone-card.is-text { min-height: 0; padding: 14px 16px; font-size: calc(16px * var(--r-scale, 1)); background: color-mix(in srgb, var(--r-text) 10%, transparent); }
+.ww-small-card .answers-phone-card:not(.is-text) { max-height: 150px; }
+.ww-faces { display: flex; align-items: flex-start; justify-content: center; gap: 22px; }
+.ww-verdict .r-verdict-sub { margin-top: -6px; }
+.ww-own-face { display: grid; place-items: center; padding: 4px; border-radius: 50%; box-shadow: 0 0 0 4px var(--r-accent); }
+/* Most likely to: the statement, the faces filling the screen, then your vote big (53/10) and the room's pick with a crown (53/23). */
+.likely-pick, .ww-phone.is-in:has(.likely-mine) { flex: 1; }
+.ww-question.likely-line { margin: 0; font-size: calc(24px * var(--r-scale, 1)); }
+.likely-mine { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; margin: 0; }
+.likely-mine strong { font-size: calc(30px * var(--r-scale, 1)); font-weight: 800; overflow-wrap: anywhere; text-align: center; }
+.likely-crowned { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.likely-crown { color: #fbbf24; } .likely-crown .app-icon { fill: currentColor; }
+.likely-faces { display: flex; gap: 12px; }
+.likely-bars { display: grid; gap: 14px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.likely-bars li { display: grid; grid-template-columns: 30px minmax(0, 1fr) 28px 20px; align-items: center; gap: 12px; }
+.likely-bar { height: 14px; border-radius: 999px; background: color-mix(in srgb, var(--r-text) 10%, transparent); overflow: hidden; }
+.likely-bar span { display: block; height: 100%; border-radius: inherit; background: color-mix(in srgb, var(--r-text) 35%, transparent); }
+.likely-bars li[data-top] .likely-bar span { background: var(--r-accent); }
+.likely-bars b { font-size: calc(17px * var(--r-scale, 1)); font-weight: 750; font-variant-numeric: tabular-nums; text-align: end; }
+.likely-tick { color: var(--r-muted); display: grid; place-items: center; }
+/* A quiz about a player: their face big over the question, the game's own answer tiles under it. */
+.about-head { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: -4px; }
+.about-head strong { font-size: calc(17px * var(--r-scale, 1)); font-weight: 750; color: var(--r-muted); }
+.ww-question.about-line { margin: 0; text-align: center; }
+.ww-phone .q-answers { margin: 0; }
+/* The phone's page (main.w-phone): no phase chip, the scene's name read out only (the round shows its count and question). */
+.room.w-plain .round-info .phase-pill { display: none; }
+.room.w-phone #stage-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.room.w-phone .answers-slot-show { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+/* A decided duel (step 10.9): the winner crowned, or both faces for a tie, then your bet. */
+.duel-verdict-page { flex: 1; display: flex; flex-direction: column; }
+.duel-verdict-faces { display: flex; align-items: center; gap: 14px; }
+.duel-verdict-eq { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--r-text) 12%, transparent); }
+.duel-bet-line { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 16px 10px 10px; border-radius: 999px; background: color-mix(in srgb, var(--r-text) 9%, transparent);
+  font-size: calc(16px * var(--r-scale, 1)); font-weight: 700; }
+.duel-bet-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--r-ok); color: var(--r-bg1, #0e0e13); }
+.duel-bet-line.is-wrong .duel-bet-mark { background: var(--r-bad); color: #fff; }
+.duel-bet-mark .app-icon { stroke-width: 3; }
+/* A board game in a room duel on the phone (step 10.9): the Against someone line, the board filling what is left. */
+.room.w-plain .duel-line { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.room.w-plain .duel-line > .h2h { flex: 1; min-height: 0; }
+.room.w-plain .duel-line .cd-board { flex: 1; min-height: 0; }

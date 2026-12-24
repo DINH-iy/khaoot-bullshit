@@ -1,0 +1,662 @@
+[
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-1-pick",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "w",
+            "type": "writing",
+            "question": "What did you dream about last night?",
+            "seconds": 120
+          },
+          {
+            "id": "ww",
+            "type": "who-wrote-this",
+            "from": [
+              "w"
+            ],
+            "seconds": 60,
+            "points": 10,
+            "foolPoints": 5
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:textarea",
+      "o0|type:A giant flying pancake",
+      "o0|css:form button.primary",
+      "o1|css:textarea",
+      "o1|type:Being late for a test",
+      "o1|css:form button.primary",
+      "o2|css:textarea",
+      "o2|type:Swimming with whales",
+      "o2|css:form button.primary",
+      "o3|css:textarea",
+      "o3|type:My cat ran for mayor",
+      "o3|css:form button.primary",
+      "o4|css:textarea",
+      "o4|type:Lost in IKEA forever",
+      "o4|css:form button.primary",
+      "host|wait:800",
+      "host|click:Close answers",
+      "host|wait:600",
+      "host|click:Next",
+      "host|wait:2500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-1-in",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "w",
+            "type": "writing",
+            "question": "What did you dream about last night?",
+            "seconds": 120
+          },
+          {
+            "id": "ww",
+            "type": "who-wrote-this",
+            "from": [
+              "w"
+            ],
+            "seconds": 60,
+            "points": 10,
+            "foolPoints": 5
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:textarea",
+      "o0|type:A giant flying pancake",
+      "o0|css:form button.primary",
+      "o1|css:textarea",
+      "o1|type:Being late for a test",
+      "o1|css:form button.primary",
+      "o2|css:textarea",
+      "o2|type:Swimming with whales",
+      "o2|css:form button.primary",
+      "o3|css:textarea",
+      "o3|type:My cat ran for mayor",
+      "o3|css:form button.primary",
+      "o4|css:textarea",
+      "o4|type:Lost in IKEA forever",
+      "o4|css:form button.primary",
+      "host|wait:800",
+      "host|click:Close answers",
+      "host|wait:600",
+      "host|click:Next",
+      "host|wait:2500",
+      "o0|eval:document.querySelectorAll('.pp-tile input')[0]?.click()",
+      "o0|wait:150",
+      "o0|eval:document.querySelector('.ww-send')?.click()",
+      "o1|eval:document.querySelectorAll('.pp-tile input')[1]?.click()",
+      "o1|wait:150",
+      "o1|eval:document.querySelector('.ww-send')?.click()",
+      "o2|eval:document.querySelectorAll('.pp-tile input')[0]?.click()",
+      "o2|wait:150",
+      "o2|eval:document.querySelector('.ww-send')?.click()",
+      "o3|eval:document.querySelectorAll('.pp-tile input')[1]?.click()",
+      "o3|wait:150",
+      "o3|eval:document.querySelector('.ww-send')?.click()",
+      "o4|eval:document.querySelectorAll('.pp-tile input')[0]?.click()",
+      "o4|wait:150",
+      "o4|eval:document.querySelector('.ww-send')?.click()",
+      "me|eval:document.querySelectorAll('.pp-tile input')[1]?.click()",
+      "me|wait:150",
+      "me|eval:document.querySelector('.ww-send')?.click()",
+      "me|wait:1500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-1-result",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "w",
+            "type": "writing",
+            "question": "What did you dream about last night?",
+            "seconds": 120
+          },
+          {
+            "id": "ww",
+            "type": "who-wrote-this",
+            "from": [
+              "w"
+            ],
+            "seconds": 60,
+            "points": 10,
+            "foolPoints": 5
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:textarea",
+      "o0|type:A giant flying pancake",
+      "o0|css:form button.primary",
+      "o1|css:textarea",
+      "o1|type:Being late for a test",
+      "o1|css:form button.primary",
+      "o2|css:textarea",
+      "o2|type:Swimming with whales",
+      "o2|css:form button.primary",
+      "o3|css:textarea",
+      "o3|type:My cat ran for mayor",
+      "o3|css:form button.primary",
+      "o4|css:textarea",
+      "o4|type:Lost in IKEA forever",
+      "o4|css:form button.primary",
+      "host|wait:800",
+      "host|click:Close answers",
+      "host|wait:600",
+      "host|click:Next",
+      "host|wait:2500",
+      "o0|eval:document.querySelectorAll('.pp-tile input')[0]?.click()",
+      "o0|wait:150",
+      "o0|eval:document.querySelector('.ww-send')?.click()",
+      "o1|eval:document.querySelectorAll('.pp-tile input')[1]?.click()",
+      "o1|wait:150",
+      "o1|eval:document.querySelector('.ww-send')?.click()",
+      "o2|eval:document.querySelectorAll('.pp-tile input')[0]?.click()",
+      "o2|wait:150",
+      "o2|eval:document.querySelector('.ww-send')?.click()",
+      "o3|eval:document.querySelectorAll('.pp-tile input')[1]?.click()",
+      "o3|wait:150",
+      "o3|eval:document.querySelector('.ww-send')?.click()",
+      "o4|eval:document.querySelectorAll('.pp-tile input')[0]?.click()",
+      "o4|wait:150",
+      "o4|eval:document.querySelector('.ww-send')?.click()",
+      "me|eval:document.querySelectorAll('.pp-tile input')[1]?.click()",
+      "me|wait:150",
+      "me|eval:document.querySelector('.ww-send')?.click()",
+      "host|wait:500",
+      "host|click:Close answers",
+      "host|wait:600",
+      "host|click:Reveal results",
+      "host|wait:2500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-1-own",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "w",
+            "type": "writing",
+            "question": "What did you dream about last night?",
+            "seconds": 120
+          },
+          {
+            "id": "ww",
+            "type": "who-wrote-this",
+            "from": [
+              "w"
+            ],
+            "seconds": 60,
+            "points": 10,
+            "foolPoints": 5
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "me|css:textarea",
+      "me|type:A giant flying pancake",
+      "me|css:form button.primary",
+      "host|wait:800",
+      "host|click:Close answers",
+      "host|wait:600",
+      "host|click:Next",
+      "host|wait:2500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-1-own-result",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "w",
+            "type": "writing",
+            "question": "What did you dream about last night?",
+            "seconds": 120
+          },
+          {
+            "id": "ww",
+            "type": "who-wrote-this",
+            "from": [
+              "w"
+            ],
+            "seconds": 60,
+            "points": 10,
+            "foolPoints": 5
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "me|css:textarea",
+      "me|type:A giant flying pancake",
+      "me|css:form button.primary",
+      "host|wait:800",
+      "host|click:Close answers",
+      "host|wait:600",
+      "host|click:Next",
+      "host|wait:2500",
+      "o0|eval:document.querySelectorAll('.pp-tile input')[0]?.click()",
+      "o0|wait:150",
+      "o0|eval:document.querySelector('.ww-send')?.click()",
+      "o1|eval:document.querySelectorAll('.pp-tile input')[1]?.click()",
+      "o1|wait:150",
+      "o1|eval:document.querySelector('.ww-send')?.click()",
+      "o2|eval:document.querySelectorAll('.pp-tile input')[0]?.click()",
+      "o2|wait:150",
+      "o2|eval:document.querySelector('.ww-send')?.click()",
+      "o3|eval:document.querySelectorAll('.pp-tile input')[1]?.click()",
+      "o3|wait:150",
+      "o3|eval:document.querySelector('.ww-send')?.click()",
+      "o4|eval:document.querySelectorAll('.pp-tile input')[0]?.click()",
+      "o4|wait:150",
+      "o4|eval:document.querySelector('.ww-send')?.click()",
+      "host|wait:500",
+      "host|click:Close answers",
+      "host|wait:600",
+      "host|click:Reveal results",
+      "host|wait:2500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-2-pick",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "w",
+            "type": "writing",
+            "question": "What did you dream about last night?",
+            "seconds": 120
+          },
+          {
+            "id": "ap",
+            "type": "quiz-about-players",
+            "from": [
+              "w"
+            ],
+            "seconds": 60,
+            "points": 10,
+            "knownPoints": 5
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:textarea",
+      "o0|type:A giant flying pancake",
+      "o0|css:form button.primary",
+      "o1|css:textarea",
+      "o1|type:Being late for a test",
+      "o1|css:form button.primary",
+      "o2|css:textarea",
+      "o2|type:Swimming with whales",
+      "o2|css:form button.primary",
+      "o3|css:textarea",
+      "o3|type:My cat ran for mayor",
+      "o3|css:form button.primary",
+      "o4|css:textarea",
+      "o4|type:Lost in IKEA forever",
+      "o4|css:form button.primary",
+      "host|wait:800",
+      "host|click:Close answers",
+      "host|wait:600",
+      "host|click:Next",
+      "host|wait:2500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-2-in",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "w",
+            "type": "writing",
+            "question": "What did you dream about last night?",
+            "seconds": 120
+          },
+          {
+            "id": "ap",
+            "type": "quiz-about-players",
+            "from": [
+              "w"
+            ],
+            "seconds": 60,
+            "points": 10,
+            "knownPoints": 5
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:textarea",
+      "o0|type:A giant flying pancake",
+      "o0|css:form button.primary",
+      "o1|css:textarea",
+      "o1|type:Being late for a test",
+      "o1|css:form button.primary",
+      "o2|css:textarea",
+      "o2|type:Swimming with whales",
+      "o2|css:form button.primary",
+      "o3|css:textarea",
+      "o3|type:My cat ran for mayor",
+      "o3|css:form button.primary",
+      "o4|css:textarea",
+      "o4|type:Lost in IKEA forever",
+      "o4|css:form button.primary",
+      "host|wait:800",
+      "host|click:Close answers",
+      "host|wait:600",
+      "host|click:Next",
+      "host|wait:2500",
+      "o0|eval:document.querySelectorAll('.q-tiles input, .q-list input')[0]?.click()",
+      "o0|wait:150",
+      "o0|eval:document.querySelector('.ww-send')?.click()",
+      "o1|eval:document.querySelectorAll('.q-tiles input, .q-list input')[0]?.click()",
+      "o1|wait:150",
+      "o1|eval:document.querySelector('.ww-send')?.click()",
+      "o2|eval:document.querySelectorAll('.q-tiles input, .q-list input')[0]?.click()",
+      "o2|wait:150",
+      "o2|eval:document.querySelector('.ww-send')?.click()",
+      "o3|eval:document.querySelectorAll('.q-tiles input, .q-list input')[0]?.click()",
+      "o3|wait:150",
+      "o3|eval:document.querySelector('.ww-send')?.click()",
+      "o4|eval:document.querySelectorAll('.q-tiles input, .q-list input')[0]?.click()",
+      "o4|wait:150",
+      "o4|eval:document.querySelector('.ww-send')?.click()",
+      "me|eval:document.querySelectorAll('.q-tiles input, .q-list input')[1]?.click()",
+      "me|wait:150",
+      "me|eval:document.querySelector('.ww-send')?.click()",
+      "me|wait:1500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-2-result",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "w",
+            "type": "writing",
+            "question": "What did you dream about last night?",
+            "seconds": 120
+          },
+          {
+            "id": "ap",
+            "type": "quiz-about-players",
+            "from": [
+              "w"
+            ],
+            "seconds": 60,
+            "points": 10,
+            "knownPoints": 5
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:textarea",
+      "o0|type:A giant flying pancake",
+      "o0|css:form button.primary",
+      "o1|css:textarea",
+      "o1|type:Being late for a test",
+      "o1|css:form button.primary",
+      "o2|css:textarea",
+      "o2|type:Swimming with whales",
+      "o2|css:form button.primary",
+      "o3|css:textarea",
+      "o3|type:My cat ran for mayor",
+      "o3|css:form button.primary",
+      "o4|css:textarea",
+      "o4|type:Lost in IKEA forever",
+      "o4|css:form button.primary",
+      "host|wait:800",
+      "host|click:Close answers",
+      "host|wait:600",
+      "host|click:Next",
+      "host|wait:2500",
+      "o0|eval:document.querySelectorAll('.q-tiles input, .q-list input')[0]?.click()",
+      "o0|wait:150",
+      "o0|eval:document.querySelector('.ww-send')?.click()",
+      "o1|eval:document.querySelectorAll('.q-tiles input, .q-list input')[0]?.click()",
+      "o1|wait:150",
+      "o1|eval:document.querySelector('.ww-send')?.click()",
+      "o2|eval:document.querySelectorAll('.q-tiles input, .q-list input')[0]?.click()",
+      "o2|wait:150",
+      "o2|eval:document.querySelector('.ww-send')?.click()",
+      "o3|eval:document.querySelectorAll('.q-tiles input, .q-list input')[0]?.click()",
+      "o3|wait:150",
+      "o3|eval:document.querySelector('.ww-send')?.click()",
+      "o4|eval:document.querySelectorAll('.q-tiles input, .q-list input')[0]?.click()",
+      "o4|wait:150",
+      "o4|eval:document.querySelector('.ww-send')?.click()",
+      "me|eval:document.querySelectorAll('.q-tiles input, .q-list input')[1]?.click()",
+      "me|wait:150",
+      "me|eval:document.querySelector('.ww-send')?.click()",
+      "host|wait:500",
+      "host|click:Close answers",
+      "host|wait:600",
+      "host|click:Reveal results",
+      "host|wait:2500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-ml-pick",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "ml",
+            "type": "most-likely-to",
+            "statements": [
+              "Who falls asleep first?"
+            ],
+            "seconds": 60,
+            "points": 10
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "me|wait:500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-ml-in",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "ml",
+            "type": "most-likely-to",
+            "statements": [
+              "Who falls asleep first?"
+            ],
+            "seconds": 60,
+            "points": 10
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|eval:document.querySelectorAll('.pp-tile input')[0]?.click()",
+      "o0|wait:150",
+      "o0|eval:document.querySelector('.ww-send')?.click()",
+      "o1|eval:document.querySelectorAll('.pp-tile input')[0]?.click()",
+      "o1|wait:150",
+      "o1|eval:document.querySelector('.ww-send')?.click()",
+      "o2|eval:document.querySelectorAll('.pp-tile input')[0]?.click()",
+      "o2|wait:150",
+      "o2|eval:document.querySelector('.ww-send')?.click()",
+      "me|eval:document.querySelectorAll('.pp-tile input')[0]?.click()",
+      "me|wait:150",
+      "me|eval:document.querySelector('.ww-send')?.click()",
+      "me|wait:1500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-ml-result",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "ml",
+            "type": "most-likely-to",
+            "statements": [
+              "Who falls asleep first?"
+            ],
+            "seconds": 60,
+            "points": 10
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|eval:document.querySelectorAll('.pp-tile input')[0]?.click()",
+      "o0|wait:150",
+      "o0|eval:document.querySelector('.ww-send')?.click()",
+      "o1|eval:document.querySelectorAll('.pp-tile input')[1]?.click()",
+      "o1|wait:150",
+      "o1|eval:document.querySelector('.ww-send')?.click()",
+      "o2|eval:document.querySelectorAll('.pp-tile input')[0]?.click()",
+      "o2|wait:150",
+      "o2|eval:document.querySelector('.ww-send')?.click()",
+      "o3|eval:document.querySelectorAll('.pp-tile input')[1]?.click()",
+      "o3|wait:150",
+      "o3|eval:document.querySelector('.ww-send')?.click()",
+      "me|eval:document.querySelectorAll('.pp-tile input')[0]?.click()",
+      "me|wait:150",
+      "me|eval:document.querySelector('.ww-send')?.click()",
+      "host|wait:500",
+      "host|click:Close answers",
+      "host|wait:600",
+      "host|click:Reveal results",
+      "host|wait:2500"
+    ]
+  }
+]

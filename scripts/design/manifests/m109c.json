@@ -1,0 +1,466 @@
+[
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-4-bet",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "d",
+            "type": "duel",
+            "question": "Rock paper scissors!",
+            "pick": "host",
+            "game": "rps",
+            "settings": {
+              "firstTo": 1
+            },
+            "points": 10,
+            "betPoints": 5,
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "host|css:.duel-pick-row label >> nth=0 >> [role=combobox]",
+      "host|css:[role=option]:has-text(\"Joris\")",
+      "host|wait:200",
+      "host|css:.duel-pick-row label >> nth=1 >> [role=combobox]",
+      "host|css:[role=option]:has-text(\"Sam\")",
+      "host|wait:200",
+      "host|click:Start betting",
+      "host|wait:1200",
+      "me|css:.db-side >> nth=0",
+      "me|wait:300"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-4-in",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "d",
+            "type": "duel",
+            "question": "Rock paper scissors!",
+            "pick": "host",
+            "game": "rps",
+            "settings": {
+              "firstTo": 1
+            },
+            "points": 10,
+            "betPoints": 5,
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "host|css:.duel-pick-row label >> nth=0 >> [role=combobox]",
+      "host|css:[role=option]:has-text(\"Joris\")",
+      "host|wait:200",
+      "host|css:.duel-pick-row label >> nth=1 >> [role=combobox]",
+      "host|css:[role=option]:has-text(\"Sam\")",
+      "host|wait:200",
+      "host|click:Start betting",
+      "host|wait:1200",
+      "o2|css:.db-side >> nth=1",
+      "o2|css:.db-submit",
+      "me|css:.db-side >> nth=0",
+      "me|css:.db-submit",
+      "me|wait:1500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-4-duelist",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "d",
+            "type": "duel",
+            "question": "Rock paper scissors!",
+            "pick": "host",
+            "game": "rps",
+            "settings": {
+              "firstTo": 1
+            },
+            "points": 10,
+            "betPoints": 5,
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "host|css:.duel-pick-row label >> nth=0 >> [role=combobox]",
+      "host|css:[role=option]:has-text(\"Mila\")",
+      "host|wait:200",
+      "host|css:.duel-pick-row label >> nth=1 >> [role=combobox]",
+      "host|css:[role=option]:has-text(\"Joris\")",
+      "host|wait:200",
+      "host|click:Start betting",
+      "host|wait:1200",
+      "me|wait:500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-4-play",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "d",
+            "type": "duel",
+            "question": "Rock paper scissors!",
+            "pick": "host",
+            "game": "rps",
+            "settings": {
+              "firstTo": 1
+            },
+            "points": 10,
+            "betPoints": 5,
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "host|css:.duel-pick-row label >> nth=0 >> [role=combobox]",
+      "host|css:[role=option]:has-text(\"Mila\")",
+      "host|wait:200",
+      "host|css:.duel-pick-row label >> nth=1 >> [role=combobox]",
+      "host|css:[role=option]:has-text(\"Joris\")",
+      "host|wait:200",
+      "host|click:Start betting",
+      "host|wait:1200",
+      "host|click:Close answers",
+      "host|wait:1500",
+      "o0|css:.h2h-rps-picks button >> nth=1",
+      "me|wait:800"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-4-watch",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "d",
+            "type": "duel",
+            "question": "Rock paper scissors!",
+            "pick": "host",
+            "game": "rps",
+            "settings": {
+              "firstTo": 1
+            },
+            "points": 10,
+            "betPoints": 5,
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "host|css:.duel-pick-row label >> nth=0 >> [role=combobox]",
+      "host|css:[role=option]:has-text(\"Joris\")",
+      "host|wait:200",
+      "host|css:.duel-pick-row label >> nth=1 >> [role=combobox]",
+      "host|css:[role=option]:has-text(\"Sam\")",
+      "host|wait:200",
+      "host|click:Start betting",
+      "host|wait:1200",
+      "me|css:.db-side >> nth=0",
+      "me|css:.db-submit",
+      "host|click:Close answers",
+      "host|wait:1500",
+      "me|wait:800"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-4-result",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "d",
+            "type": "duel",
+            "question": "Rock paper scissors!",
+            "pick": "host",
+            "game": "rps",
+            "settings": {
+              "firstTo": 1
+            },
+            "points": 10,
+            "betPoints": 5,
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "host|css:.duel-pick-row label >> nth=0 >> [role=combobox]",
+      "host|css:[role=option]:has-text(\"Joris\")",
+      "host|wait:200",
+      "host|css:.duel-pick-row label >> nth=1 >> [role=combobox]",
+      "host|css:[role=option]:has-text(\"Sam\")",
+      "host|wait:200",
+      "host|click:Start betting",
+      "host|wait:1200",
+      "o2|css:.db-side >> nth=1",
+      "o2|css:.db-submit",
+      "me|css:.db-side >> nth=0",
+      "me|css:.db-submit",
+      "host|click:Close answers",
+      "host|wait:1500",
+      "o0|css:.h2h-rps-picks button >> nth=0",
+      "o0|wait:300",
+      "o1|css:.h2h-rps-picks button >> nth=2",
+      "o1|wait:3500",
+      "host|wait:500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-4-pool-bet",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "d",
+            "type": "duel",
+            "question": "Who wins this pool match?",
+            "pick": "host",
+            "game": "eight-ball",
+            "points": 10,
+            "betPoints": 5,
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "host|css:.duel-pick-row label >> nth=0 >> [role=combobox]",
+      "host|css:[role=option]:has-text(\"Joris\")",
+      "host|wait:200",
+      "host|css:.duel-pick-row label >> nth=1 >> [role=combobox]",
+      "host|css:[role=option]:has-text(\"Sam\")",
+      "host|wait:200",
+      "host|click:Open voting",
+      "host|wait:1200",
+      "me|css:.db-side >> nth=0",
+      "me|wait:300"
+    ],
+    "display": true
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-4-pool-watch",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "d",
+            "type": "duel",
+            "question": "Who wins this pool match?",
+            "pick": "host",
+            "game": "eight-ball",
+            "points": 10,
+            "betPoints": 5,
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "host|css:.duel-pick-row label >> nth=0 >> [role=combobox]",
+      "host|css:[role=option]:has-text(\"Joris\")",
+      "host|wait:200",
+      "host|css:.duel-pick-row label >> nth=1 >> [role=combobox]",
+      "host|css:[role=option]:has-text(\"Sam\")",
+      "host|wait:200",
+      "host|click:Open voting",
+      "host|wait:1200",
+      "me|css:.db-side >> nth=0",
+      "me|css:.db-submit",
+      "host|click:Close voting",
+      "host|wait:2000"
+    ],
+    "display": true
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-7-play",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "d",
+            "type": "duel",
+            "question": "Country duel!",
+            "pick": "host",
+            "game": "country-duel",
+            "settings": {
+              "map": "europe",
+              "firstTo": 3,
+              "seconds": 30
+            },
+            "points": 10,
+            "betPoints": 5,
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "host|css:.duel-pick-row label >> nth=0 >> [role=combobox]",
+      "host|css:[role=option]:has-text(\"Mila\")",
+      "host|wait:200",
+      "host|css:.duel-pick-row label >> nth=1 >> [role=combobox]",
+      "host|css:[role=option]:has-text(\"Joris\")",
+      "host|wait:200",
+      "host|click:Start betting",
+      "host|wait:1200",
+      "host|click:Close answers",
+      "host|wait:1500",
+      "me|wait:2500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/33-while-you-answer-pick-a-player",
+    "name": "109-7-locked",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "d",
+            "type": "duel",
+            "question": "Country duel!",
+            "pick": "host",
+            "game": "country-duel",
+            "settings": {
+              "map": "europe",
+              "firstTo": 3,
+              "seconds": 30
+            },
+            "points": 10,
+            "betPoints": 5,
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "host|css:.duel-pick-row label >> nth=0 >> [role=combobox]",
+      "host|css:[role=option]:has-text(\"Mila\")",
+      "host|wait:200",
+      "host|css:.duel-pick-row label >> nth=1 >> [role=combobox]",
+      "host|css:[role=option]:has-text(\"Joris\")",
+      "host|wait:200",
+      "host|click:Start betting",
+      "host|wait:1200",
+      "host|click:Close answers",
+      "host|wait:1500",
+      "me|wait:2500",
+      "me|eval:document.querySelector('.cd-question .terr-options button')?.click()",
+      "me|wait:200",
+      "me|eval:document.querySelector('.terr-take.is-accent')?.click()",
+      "me|wait:1200"
+    ]
+  }
+]

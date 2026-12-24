@@ -79,8 +79,11 @@ test('Most likely to…: a statement per card, everyone votes for another player
       await host.getByRole('button', { name: /^Reveal results/ }).click();
       await expect(board.getByLabel('The room picked: Cy')).toBeVisible();
       await expect(board.locator('.likely-rows li[data-top]')).toContainText('2 votes');
-      await expect(ada.getByText('You voted with the room!')).toBeVisible();
-      await expect(cy.getByText('You voted Bo')).toBeVisible();
+      // The phones' result (53/23): the room's pick crowned, the votes as bars; voting with the room is the right one.
+      await expect(ada.locator('.r-verdict-title')).toHaveText('The room picked: Cy');
+      await expect(ada.locator('.r-result')).toHaveClass(/is-right/);
+      await expect(cy.locator('.r-result')).toHaveClass(/is-none/);
+      await expect(cy.locator('.likely-bars li')).toHaveCount(2);
       if (card === 0) { await screen.screenshot({ path: test.info().outputPath('screen-revealed.png') }); await ada.screenshot({ path: test.info().outputPath('phone-result.png') }); }
       await host.getByRole('button', { name: card < 3 ? /^Next card/ : /^Next/ }).click();
     }

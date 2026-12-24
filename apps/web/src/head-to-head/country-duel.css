@@ -30,3 +30,6 @@
 .cd-question.terr-sheet { padding: 10px; }
 .cd-question .terr-options { margin: 0; grid-template-columns: 1fr 1fr; gap: 8px; }
 .cd-question .terr-options button { min-height: 52px; padding: 8px 10px; gap: 8px; font-size: 14px; line-height: 1.2; }
+/* Under the Against someone line (step 10.9): the line has both players and the score; the top card is the question and its time. */
+.h2h-framed .cd-top .cd-icon, .h2h-framed .cd-top-text small { display: none; }
+.cd-waiting .avatar { flex: none; border-radius: 50%; }
