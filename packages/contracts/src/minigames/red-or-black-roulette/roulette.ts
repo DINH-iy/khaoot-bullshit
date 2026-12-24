@@ -30,8 +30,11 @@ export const RouletteTableBetsSchema = z.array(z.object({
   .refine(bets => new Set(bets.map(entry => entry.guess)).size === bets.length && (bets.length === 1 || bets.every(entry => entry.bet > 0)));
 export type RouletteBets = z.infer<typeof RouletteTableBetsSchema>;
 export const RouletteTableSpinSchema = z.object({ roundId: z.uuid(), bets: RouletteTableBetsSchema }).strict();
+export const ROULETTE_RECENT = 7;
 export const RouletteTableResultSchema = RouletteTableSpinSchema.extend({
   roulette: RoulettePocketSchema, payout: z.number().int().min(0), balance: z.number().int(),
+  // The side game's phone (board 52, 14): where your spins before this one landed, the latest first.
+  recent: z.array(RoulettePocketSchema).max(ROULETTE_RECENT).optional(),
 }).strict();
 export type RouletteTableSpin = z.infer<typeof RouletteTableSpinSchema>;
 export type RouletteTableResult = z.infer<typeof RouletteTableResultSchema>;

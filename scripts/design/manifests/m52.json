@@ -1,0 +1,490 @@
+[
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "51-phone-menus/19-menu-side-games-alone",
+  "do": [
+   "css:.lobby-games li:last-child button",
+   "wait:900"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "51-phone-menus/20-menu-side-games-against-someone",
+  "do": [
+   "css:.lobby-games li:last-child button",
+   "wait:900",
+   "click:Against someone",
+   "wait:500"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/01-solo-slot-machine",
+  "do": [
+   "css:.lobby-games li:last-child button",
+   "wait:900",
+   "css:.side-tiles li:nth-child(1) button",
+   "wait:900"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/03-solo-the-odds",
+  "do": [
+   "css:.lobby-games li:last-child button",
+   "wait:900",
+   "css:.side-tiles li:nth-child(1) button",
+   "wait:700",
+   "css:.slot-odds-row",
+   "wait:900"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/04-solo-heads-or-tails",
+  "do": [
+   "css:.lobby-games li:last-child button",
+   "wait:900",
+   "css:.side-tiles li:nth-child(4) button",
+   "wait:700",
+   "text:10",
+   "wait:600"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/06-blackjack-your-bet",
+  "do": [
+   "css:.lobby-games li:last-child button",
+   "wait:900",
+   "css:.side-tiles li:nth-child(2) button",
+   "wait:900"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/12-blackjack-how-it-works",
+  "do": [
+   "css:.lobby-games li:last-child button",
+   "wait:900",
+   "css:.side-tiles li:nth-child(2) button",
+   "wait:700",
+   "label:How it works",
+   "wait:900"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/13-solo-roulette-your-bets",
+  "do": [
+   "css:.lobby-games li:last-child button",
+   "wait:900",
+   "css:.side-tiles li:nth-child(3) button",
+   "wait:900"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/15-solo-a-pack",
+  "do": [
+   "css:.lobby-games li:last-child button",
+   "wait:900",
+   "css:.side-tiles li:nth-child(5) button",
+   "wait:900"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/17-solo-your-collection",
+  "do": [
+   "css:.lobby-games li:last-child button",
+   "wait:900",
+   "css:.side-tiles li:nth-child(5) button",
+   "wait:700",
+   "css:.pack-book-row",
+   "wait:900"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/18-solo-leaderboard",
+  "do": [
+   "css:.lobby-games li:last-child button",
+   "wait:900",
+   "css:.side-tiles li:nth-child(6) button",
+   "wait:1200"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/07-blackjack-a-pair-split-it",
+  "do": [
+   "css:.lobby-games li:last-child button",
+   "wait:900",
+   "css:.side-tiles li:nth-child(2) button",
+   "wait:900",
+   "click:Deal for 10",
+   "wait:1200"
+  ]
+ }
+]

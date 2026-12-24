@@ -46,7 +46,6 @@
   .mg-personal-result { gap: 6px; }
 }
 
-.mg-clock-result { display: grid; gap: 8px; width: 100%; text-align: center; }
 
 .mg-personal-result[data-game="match-the-angle"] .mg-result-facts > div:last-child dd { color: var(--r-accent); }
 /* The outcome under a coin or wheel that a screenless phone plays itself (it appears once that lands). */
@@ -81,3 +80,27 @@
    (owner, 17 Dec 2026). */
 .room-display .mg-personal-note { font-size: max(.9375rem, calc(.78 * var(--vw, 1vw))); }
 .room-display section:has(> .mg-podium) > h3 { font-size: max(1.17rem, calc(.98 * var(--vw, 1vw))); }
+
+.mg-clock-result { display: grid; gap: 8px; width: 100%; text-align: center; }
+
+/* Page 53 (boards 24, 25): the round's result in the middle, your place in the game pinned under it. */
+.mg-result-page { flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.room.kit-phone .mg-result-page > .mg-personal-result { flex: 1 1 auto; justify-content: center; align-items: center; gap: 26px; padding-top: 16px; }
+.mg-result-page .mg-personal-result > p, .mg-result-page .mg-personal-outcome > p { margin: 0; }
+/* The round's place as a medal: gold, silver and bronze for the first three (as everywhere), a plain disc after them. */
+.mg-medal { flex: none; display: grid; place-items: center; width: 118px; height: 118px; border-radius: 50%; box-shadow: inset 0 0 0 8px rgb(0 0 0 / .16);
+  background: radial-gradient(circle at 35% 30%, #fff8, transparent 45%), color-mix(in srgb, var(--r-text) 14%, transparent); color: var(--r-text);
+  font-family: var(--r-heading-font, inherit); font-size: 58px; font-weight: 800; line-height: 1; animation: mg-pop 420ms var(--ease-spring, cubic-bezier(.34, 1.56, .64, 1)) both; }
+.mg-medal.is-1 { background: radial-gradient(circle at 35% 30%, #fff8, transparent 45%), #FBBF24; color: #3A2603; }
+.mg-medal.is-2 { background: radial-gradient(circle at 35% 30%, #fff8, transparent 45%), #D4D4D8; color: #26262B; }
+.mg-medal.is-3 { background: radial-gradient(circle at 35% 30%, #fff8, transparent 45%), #CD8B4E; color: #2B1A08; }
+.mg-result-page .r-verdict-points { font-size: calc(88px * var(--r-scale, 1)); }
+/* A result with its own picture (the dial, the graph, the circle…): a smaller medal and points, so the picture fits. */
+.mg-personal-result:has(.mg-angle-comparison, .mg-personal-graph, .mg-personal-circle, .mg-personal-drawing, .hangman-reveal, .cut-result, .dot-result) { gap: 14px; }
+.mg-personal-result:has(.mg-angle-comparison, .mg-personal-graph, .mg-personal-circle, .mg-personal-drawing, .hangman-reveal, .cut-result, .dot-result) .mg-medal { width: 64px; height: 64px; font-size: 30px; box-shadow: inset 0 0 0 5px rgb(0 0 0 / .16); }
+.mg-personal-result:has(.mg-angle-comparison, .mg-personal-graph, .mg-personal-circle, .mg-personal-drawing, .hangman-reveal, .cut-result, .dot-result) .r-verdict-points { font-size: calc(48px * var(--r-scale, 1)); }
+@media (max-height: 600px) {
+  .room.kit-phone .mg-result-page > .mg-personal-result { gap: 12px; padding-top: 4px; }
+  .mg-medal { width: 64px; height: 64px; font-size: 30px; box-shadow: inset 0 0 0 5px rgb(0 0 0 / .16); }
+  .mg-result-page .r-verdict-points { font-size: calc(52px * var(--r-scale, 1)); }
+}

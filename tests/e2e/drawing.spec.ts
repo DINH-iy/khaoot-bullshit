@@ -66,11 +66,15 @@ test('players draw blind and vote, draw the roundest circle, and pass the pencil
   await host.getByRole('button', { name: 'Close answers' }).click();
   await goOnAfterClose(host);
   await ada.getByRole('radio', { name: /^Entry \d$/ }).first().check();
-  await ada.getByRole('button', { name: 'Save vote' }).click();
+  await ada.getByRole('button', { name: /^Vote for \d+$/ }).click();
   await host.getByRole('button', { name: 'Close answers' }).click();
   await host.getByRole('button', { name: 'Reveal results' }).click();
-  await expect(host.getByRole('img', { name: /Entry from (Ada|Bo)/ }).first()).toBeVisible();
+  // A revealed vote on pictures opens on its winner (page 41).
+  await expect(host.getByRole('region', { name: 'Most votes' }).getByRole('img', { name: /Drawn by (Ada|Bo)/ })).toBeVisible();
 
+  // Next goes from the winner to the wall; the next Next moves on.
+  await host.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(host.getByRole('region', { name: 'Most votes' })).toHaveCount(0);
   // The doodle to finish is skipped; then the roundest circle.
   await host.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(ada.locator('.drawing-surface path')).not.toHaveCount(0); // the doodle is under the pad

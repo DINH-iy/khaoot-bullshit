@@ -87,9 +87,6 @@
 .stage-card { --slide-copy-inset: 24px; display: grid; gap: 16px; }
 .stage-card h2 { margin: 0; font-size: clamp(1.4rem, calc(3.6 * var(--vw, 1vw)), 2.4rem); line-height: 1.2; }
 .progress-line, .wait-note { margin: 0; color: var(--r-muted); }
-.answer-in { margin: 0; padding: 18px; border-radius: 16px; text-align: center; font-size: 1.3rem; font-weight: 800; background: rgb(94 230 168 / .15); color: var(--r-ok); }
-/* Under a ballot the note keeps the usual gap instead of touching the entries. */
-.answers-slot:has(.ballot) .answer-in { margin-top: 12px; }
 .answer-form { display: grid; gap: 16px; }
 .room .timer { font-size: 1.8rem; margin: 0; }
 .room .timer-ending { color: var(--r-clock-ending, var(--r-bad)); }
@@ -228,7 +225,7 @@
 .who-wrote-option-name { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
 .who-wrote-mark { flex: none; display: grid; place-items: center; width: 26px; height: 26px; box-sizing: border-box; border: 2px solid color-mix(in srgb, var(--r-text) 25%, transparent); border-radius: 50%; }
 .who-wrote-option.chosen .who-wrote-mark { border: 0; background: var(--r-accent); color: var(--r-accent-ink); }
-.who-wrote-phone > .ballot-submit { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 5; min-height: 56px; border-radius: min(18px, var(--r-radius)); font-size: calc(17px * var(--r-scale, 1)); }
+.who-wrote-phone > .ballot-submit { position: sticky; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 5; min-height: 56px; border-radius: min(18px, var(--r-radius)); font-size: calc(17px * var(--r-scale, 1)); }
 .who-wrote-author { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; color: var(--r-muted); }
 .who-wrote-author strong { color: var(--r-text); }
 .who-wrote-you { margin: 0; text-align: center; font-size: calc(18px * var(--r-scale, 1)); font-weight: 800; }
@@ -871,10 +868,6 @@
 .music-credit { opacity: .85; }
 @keyframes music-caption-in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .music-caption { animation: none; } }
-/* The phone's language (join screen top right, and the menu's Language sheet). */
-.language-choices { display: grid; gap: 8px; }
-.language-choices button { min-height: 52px; font-size: 1.05rem; font-weight: 700; }
-.language-choices button[aria-pressed=true] { outline: 3px solid var(--r-accent); }
 
 .room .saved-vote, .room .ballot-option.chosen { border-color: var(--r-accent); background: color-mix(in srgb, var(--r-accent) 18%, transparent); box-shadow: 0 0 0 2px var(--r-accent); }
 .saved-vote-badge { justify-self: start; display: inline-block; padding: .2em .6em; border-radius: 999px; background: var(--r-accent); color: var(--r-accent-ink); font-weight: 700; font-size: .85em; }
@@ -1033,41 +1026,44 @@
 .host-player-filter button { min-height: 36px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--r-line); background: transparent; color: inherit; font-size: .9rem; font-weight: 700; }
 .host-player-filter button[aria-pressed="true"] { background: var(--r-accent); color: var(--r-accent-ink); border-color: var(--r-accent); }
 
-/* The player's phone in the lobby (lobby-phone.tsx), canvas page 15 (LobbyPhone, LobbyPhoneClean): flat on the page, the board's
-   sizes times the look's text size, everything else from the game's style. */
-.room .lobby.lobby-phone { display: flex; flex-direction: column; gap: 18px; padding: 18px 16px 120px !important; background: none !important; border: 0 !important; box-shadow: none !important; }
-.lobby-me { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
-.lobby-me-face { position: relative; display: grid; place-items: center; width: 104px; height: 104px; border-radius: 50%; background: var(--r-surface); box-shadow: 0 0 0 5px var(--r-surface); }
-.lobby-me-face .avatar, .lobby-me-face .avatar-picture { width: 104px; height: 104px; }
-.room button.lobby-me-edit { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 36px; height: 36px; min-height: 0; padding: 0; border: 0; border-radius: 50%;
-  background: var(--r-accent); color: var(--r-accent-ink); box-shadow: 0 0 0 4px var(--r-bg1, #000); }
-.room button.lobby-me-edit::before { content: ""; position: absolute; inset: -4px; }
-.room .lobby-phone h2 { margin: 0; font-size: calc(28px * var(--r-scale, 1)); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
-.lobby-me > p { margin: 0; color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); line-height: 1.45; }
-.room .lobby-me > p.lobby-here { display: flex; align-items: center; gap: 8px; font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
-.lobby-faces { display: flex; padding-left: 6px; }
-.lobby-faces > * { margin-left: -6px; border-radius: 50%; box-shadow: 0 0 0 2px var(--r-bg1, #000); }
-.lobby-faces-more { display: grid; place-items: center; height: 22px; min-width: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: var(--r-surface); color: var(--r-text);
-  font-size: calc(11px * var(--r-scale, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }
-.lobby-games { display: flex; flex-direction: column; gap: 10px; }
-.lobby-games-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.room .lobby-games-head h3 { margin: 0; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
-.lobby-chips { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--r-surface); color: var(--r-text);
-  font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; font-variant-numeric: tabular-nums; }
-.lobby-games-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.lobby-games-grid li { margin: 0; display: flex; }
-.room .lobby-games-grid button { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 0; padding: 14px; border: 0; border-radius: min(18px, var(--r-radius, 18px));
-  background: var(--r-surface); color: var(--r-text); text-align: left; }
-.room .lobby-games-grid button.lobby-games-all { outline: 1.5px dashed color-mix(in srgb, var(--r-text) 25%, transparent); outline-offset: -1.5px; box-shadow: none; }
-.lobby-game-icon { display: flex; gap: 2px; font-size: 28px; line-height: 1; }
-.lobby-game-icon .app-icon { width: 28px; height: 28px; }
-.lobby-games-all .lobby-game-icon, .lobby-games-all .lobby-game-icon .app-icon { font-size: 16px; width: auto; height: 28px; align-items: center; }
-.lobby-games-all .lobby-game-icon .app-icon { width: 16px; height: 16px; }
-.lobby-games-grid strong { font-size: calc(17px * var(--r-scale, 1)); font-weight: 700; overflow-wrap: anywhere; }
-.lobby-games-grid small { color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); font-weight: 500; }
+/* The player's phone in the lobby (lobby-phone.tsx, page 53, 40): you in the middle, big; your side games as four icons;
+   the dock at the foot. The board's sizes times the look's text size, everything else from the game's style. */
+.room.room-player.in-lobby:has(.lobby-phone) { display: flex; flex-direction: column; min-height: calc(100 * var(--dvh, 1dvh)); box-sizing: border-box; }
+.room.room-player.in-lobby:has(.lobby-phone) .room-grid { flex: 1 1 auto; width: 100%; box-sizing: border-box; }
+.room-player.in-lobby .room-main:has(> .lobby-phone) { display: flex; flex-direction: column; min-height: 100%; }
+.room .lobby.lobby-phone { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 0; min-height: 0; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+.lobby-me { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+.lobby-me-face { position: relative; display: block; width: 176px; height: 176px; }
+.lobby-me-face .avatar, .lobby-me-face .avatar-picture { display: block; width: 176px; height: 176px; }
+.room button.lobby-me-edit { position: absolute; right: -4px; bottom: 0; display: grid; place-items: center; width: 48px; height: 48px; min-height: 0; padding: 0; border: 0; border-radius: 50%;
+  background: var(--r-accent); color: var(--r-accent-ink); box-shadow: 0 0 0 5px var(--r-bg1, #000); }
+.room button.lobby-me-edit .app-icon { stroke-width: 2.4; }
+.room .lobby-phone h2 { margin: 0; font-family: var(--r-heading-font, inherit); font-size: calc(34px * var(--r-scale, 1)); font-weight: 800; line-height: 1; overflow-wrap: anywhere; }
+.lobby-dots { display: flex; gap: 9px; }
+.lobby-dots span { width: 11px; height: 11px; border-radius: 50%; background: var(--r-accent); }
 @media (prefers-reduced-motion: no-preference) {
-  .room .lobby-games-grid button { transition: transform 100ms cubic-bezier(.2, .8, .2, 1); }
-  .room .lobby-games-grid button:active { transform: scale(.97); }
+  .lobby-dots span { animation: lobby-dot 1.2s ease-in-out infinite both; } .lobby-dots span:nth-child(2) { animation-delay: 160ms; } .lobby-dots span:nth-child(3) { animation-delay: 320ms; }
+}
+@keyframes lobby-dot { 0%, 80%, 100% { opacity: .35; transform: scale(.85); } 40% { opacity: 1; transform: scale(1); } }
+.lobby-me > p.lobby-wait { margin: 0; color: var(--r-muted); font-size: calc(17px * var(--r-scale, 1)); font-weight: 700; line-height: 1.3; }
+.room button.lobby-here { display: flex; align-items: center; gap: 12px; height: 56px; min-height: 0; margin: 0; padding: 0 18px 0 12px; border: 0; border-radius: 99px;
+  background: color-mix(in srgb, var(--r-text) 8%, transparent); color: var(--r-text); box-shadow: none; font: inherit; font-size: calc(16px * var(--r-scale, 1)); font-weight: 650; }
+.lobby-faces { display: flex; padding-left: 8px; }
+.lobby-faces > * { margin-left: -8px; border-radius: 50%; }
+.lobby-games { margin-top: 32px; }
+.lobby-games ul { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.lobby-games li { flex: 1; min-width: 0; display: flex; }
+.room .lobby-games button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 9px; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: transparent; color: var(--r-text); box-shadow: none; font: inherit; }
+.lobby-game-icon { display: grid; place-items: center; width: 62px; height: 62px; border-radius: min(20px, var(--r-radius, 20px)); background: color-mix(in srgb, var(--tint) 28%, var(--r-surface)); color: color-mix(in srgb, var(--tint) 62%, var(--r-text)); font-size: 32px; line-height: 1; }
+.lobby-game-icon .app-icon { width: 32px; height: 32px; }
+.lobby-game-name { max-width: 100%; font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (prefers-reduced-motion: no-preference) {
+  .room .lobby-games button { transition: transform 100ms cubic-bezier(.2, .8, .2, 1); }
+  .room .lobby-games button:active { transform: scale(.95); }
+}
+@media (max-height: 640px) {
+  .lobby-me { gap: 12px; } .lobby-me-face, .lobby-me-face .avatar, .lobby-me-face .avatar-picture { width: 120px; height: 120px; }
+  .room .lobby-phone h2 { font-size: calc(28px * var(--r-scale, 1)); } .lobby-games { margin-top: 18px; }
 }
 
 /* The scoreboard waiting for its sound (the Scoreboard moment, score-hold.ts): a drum that beats with it, then the rows. */

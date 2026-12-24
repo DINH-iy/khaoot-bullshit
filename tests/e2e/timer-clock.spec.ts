@@ -57,7 +57,8 @@ test('the timer can be a round clock that empties and signals the end, per game 
     await host.getByRole('button', { name: 'Reveal results' }).click();
     await host.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(phone.getByRole('heading', { name: 'And now numbers?' })).toBeVisible();
-    await expect(phone.locator('.chip-timer')).toContainText(/left/);
+    // Numbers in the line at the top (page 50): the time alone.
+    await expect(phone.locator('.phone-line').getByRole('timer', { name: 'Time left' })).toHaveText(/^\d+:\d\d$/);
     await expect(phone.locator('.timer-clock')).toHaveCount(0);
   } finally {
     await context.close();
@@ -91,7 +92,7 @@ test('an answer tapped but not saved still counts when the time runs out', async
 
     // Ada taps “Yes” and never presses Save answer: when the time runs out, the tap is her answer.
     await phone.getByRole('radio', { name: /Yes/ }).check({ force: true });
-    await expect(phone.getByRole('button', { name: 'Save answer' })).toBeEnabled();
+    await expect(phone.getByRole('button', { name: /^(Save|Send)$/ })).toBeEnabled();
     await expect(phone.getByText('Your answer is in!')).toBeVisible({ timeout: 20_000 });
     await expect(phone.getByText('Time’s up. Answer not sent')).toHaveCount(0);
   } finally {

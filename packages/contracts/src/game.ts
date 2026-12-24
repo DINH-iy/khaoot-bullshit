@@ -529,7 +529,9 @@ export const StageRevealSchema = z.object({
   answer: z.discriminatedUnion('kind', [
     // `correctIds`: the players whose own answer was the right one, fastest first (absent in older views, for a poll, and where a team answers as one).
     z.object({ kind: z.literal('choice'), correctChoiceKey: GameKeySchema.nullable(), counts: z.array(z.object({ choiceKey: GameKeySchema, count: z.number().int().min(0) }).strict()),
-      correctIds: z.array(GameIdSchema).optional() }).strict(),
+      correctIds: z.array(GameIdSchema).optional(),
+      // A poll answered by each player (no right answer, no team answers): who picked each answer, shown once revealed (page 53).
+      pickers: z.array(z.object({ choiceKey: GameKeySchema, playerIds: z.array(GameIdSchema) }).strict()).optional() }).strict(),
     z.object({ kind: z.literal('order'), correctOrder: z.array(GameKeySchema).nullable() }).strict(),
     // Guess the number: the right number (null for a round without one) and the closest guesses, closest first.
     z.object({ kind: z.literal('number'), answer: GuessNumberSchema.nullable(), closest: z.array(z.object({ playerId: GameIdSchema.nullable(), teamId: GameIdSchema.nullable(), value: GuessNumberSchema }).strict()).max(12),

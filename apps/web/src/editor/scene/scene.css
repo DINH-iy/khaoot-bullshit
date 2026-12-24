@@ -271,8 +271,8 @@
 .game-card-names { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .game-card-names strong { font: 650 1rem/1.25 var(--ui-font); } .game-card-names small { font: 400 .75rem/1.3 var(--ui-font); color: var(--ui-muted); }
 .game-card p { margin: 0; font: 400 .8125rem/1.45 var(--ui-font); color: var(--ui-muted); }
 .game-card-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
-.editor .scene-editor .scene-props .game-card-actions button { display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; min-height: 0; padding: 0 10px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); font: 600 .8125rem/1 var(--ui-font); cursor: pointer; }
-.editor .scene-editor .scene-props .game-card-actions button:hover { background: var(--ui-hover); }
+.editor .scene-editor .scene-props .game-card-actions > button { display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; min-height: 0; padding: 0 10px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); font: 600 .8125rem/1 var(--ui-font); cursor: pointer; }
+.editor .scene-editor .scene-props .game-card-actions > button:hover { background: var(--ui-hover); }
 .game-rules .minigame-fields { display: flex; flex-direction: column; gap: 14px; }
 .tab-content:has(.game-card) .ed-chosen > strong { display: none; }
 .scene-props section.panel-group { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -471,7 +471,8 @@
 .scene-editor > .scene-stage > .preview > figure:not(.tv) > figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (min-width: 1001px) { .scene-editor > .scene-stage > .preview > :not(figure.tv) { margin-inline: auto; } }
 /* The waveform switch sits on the line of the size field next to it. */
-.editor .scene-editor .scene-props .scene-media-layout > label.choice:not(.ed-checks .choice) { align-items: center; align-self: end; min-height: 44px; padding: 0; } /* as tall as the size dropdown beside it (ui/dropdown.css), so the two line up */
+.editor .scene-editor .scene-props .scene-media-layout > label.choice:not(.ed-checks .choice) { align-items: center; align-self: end; min-height: 40px; padding: 0; }
+@media (max-width: 640px), (pointer: coarse) { .editor .scene-editor .scene-props .scene-media-layout > label.choice:not(.ed-checks .choice) { min-height: 44px; } } /* as tall as the size dropdown beside it (ui/dropdown.css), so the two line up */
 
 /* A question on the stage as the room's shared screen shows it (room/question-stage.css, boards QTv_* and SceneDesktop):
    the board's 1440 × 810 layout scaled to the stage's width. The part's number top left, the clock top right, the kind

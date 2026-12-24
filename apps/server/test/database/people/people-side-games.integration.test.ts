@@ -103,6 +103,23 @@ describe('side games and chips', () => {
     expect(free).toMatchObject({ payout: 0, balance: result.balance });
   });
 
+  it('gives your own last roulette numbers, the latest first, and the same ones again for a repeated spin', async () => {
+    const room = await openRoom();
+    const phone = await join(room.roomCode, 'Wheel watcher');
+    const other = await join(room.roomCode, 'Someone else');
+    const path = `/api/rooms/${room.sessionId}/side/roulette`;
+    const spin = async (who: typeof phone, roundId = randomUUID()) => (await call('POST', path, { roundId, bets: [{ guess: 'low', bet: 0 }] }, who)).json().data;
+    expect((await spin(phone)).recent).toEqual([]);
+    await spin(other);
+    const landed: number[] = [];
+    for (let index = 0; index < 8; index++) landed.unshift((await spin(phone)).roulette);
+    const roundId = randomUUID();
+    const last = await spin(phone, roundId);
+    // Seven at most, newest first, and nothing from the other player.
+    expect(last.recent).toEqual(landed.slice(0, 7));
+    expect((await spin(phone, roundId)).recent).toEqual(last.recent);
+  });
+
   it('settles an entire roulette board atomically and supports green zero as a straight-up bet', async () => {
     const room = await openRoom();
     const phone = await join(room.roomCode, 'Table player');
@@ -218,14 +235,15 @@ describe('side games and chips', () => {
     await expect(prisma.chipEntry.updateMany({ where: { sessionId: room.sessionId }, data: { amount: 1 } })).rejects.toThrow();
   });
 
-  it('plays a blackjack hand to the end, one move per step, with the dealer’s card hidden until then', async () => {
+  it('plays a blackjack hand to the end, one move per step, the dealer’s second card coming after you', async () => {
     const room = await openRoom(); const phone = await join(room.roomCode, 'Dealer fan');
     const start = await call('POST', `/api/rooms/${room.sessionId}/side/blackjack`, { roundId: randomUUID(), bet: 50 }, phone);
     let hand = start.json().data.hand;
     // Starting again while a hand is open picks that hand up.
     if (!hand.outcome) expect((await call('POST', `/api/rooms/${room.sessionId}/side/blackjack`, { roundId: randomUUID(), bet: 10 }, phone)).json().data.hand.roundId).toBe(hand.roundId);
     if (!hand.outcome) {
-      expect(hand.dealer[1]).toBeNull();
+      // No hidden card (the new rules): the dealer has one card until you are done.
+      expect(hand.dealer).toHaveLength(1); expect(hand.hands).toHaveLength(1);
       const stood = await call('POST', `/api/rooms/${room.sessionId}/side/blackjack/move`, { roundId: hand.roundId, step: hand.step, move: 'stand' }, phone);
       const repeated = await call('POST', `/api/rooms/${room.sessionId}/side/blackjack/move`, { roundId: hand.roundId, step: hand.step, move: 'hit' }, phone);
       expect(repeated.json().data).toEqual(stood.json().data);
@@ -234,6 +252,66 @@ describe('side games and chips', () => {
     expect(hand.outcome).not.toBeNull(); expect(hand.dealer.every((card: number | null) => card !== null)).toBe(true);
     const balance = (await call('GET', `/api/rooms/${room.sessionId}/side`, undefined, phone)).json().data.balance;
     expect(balance).toBe(START_CHIPS - hand.bet + hand.payout);
+  });
+
+  it('splits and doubles with the first bet put in once, refuses a move without the chips, and keeps the hand for a phone that comes back', async () => {
+    const room = await openRoom(); const phone = await join(room.roomCode, 'Splitter');
+    const base = `/api/rooms/${room.sessionId}/side/blackjack`;
+    const bet = START_CHIPS / 2;
+    // A blackjack at the deal ends the hand at once: deal again until one is open.
+    let hand = (await call('POST', base, { roundId: randomUUID(), bet }, phone)).json().data.hand;
+    for (let tries = 0; hand.outcome !== null && tries < 5; tries++) hand = (await call('POST', base, { roundId: randomUUID(), bet: 10 }, phone)).json().data.hand;
+    // Fix the cards: two eights against the dealer's nine (rank = card % 13: 7 is an eight, 8 a nine).
+    await prisma.sideRound.update({ where: { id: hand.roundId }, data: { finished: false, payout: 0, step: 0,
+      state: { v: 2, base: bet, active: 0, dealer: [8], hands: [{ cards: [7, 20], bet, doubled: false, splitAces: false, done: false }] } } });
+    const player = await prisma.sessionPlayer.findFirstOrThrow({ where: { sessionId: room.sessionId, displayName: 'Splitter' } });
+    const before = (await call('GET', `/api/rooms/${room.sessionId}/side`, undefined, phone)).json().data;
+    hand = before.blackjack; const extra = hand.bet;
+    await prisma.sideRound.update({ where: { id: hand.roundId }, data: { bet: extra, state: { v: 2, base: extra, active: 0, dealer: [8], hands: [{ cards: [7, 20], bet: extra, doubled: false, splitAces: false, done: false }] } } });
+    hand = (await call('GET', `/api/rooms/${room.sessionId}/side`, undefined, phone)).json().data.blackjack;
+    expect(hand).toMatchObject({ canSplit: before.balance >= extra, canDouble: false, extraBet: extra });
+    const split = await call('POST', `${base}/move`, { roundId: hand.roundId, step: 0, move: 'split' }, phone);
+    expect(split.statusCode).toBe(200);
+    // The phone sends it twice: the second one changes nothing and puts nothing in.
+    const again = await call('POST', `${base}/move`, { roundId: hand.roundId, step: 0, move: 'split' }, phone);
+    expect(again.json().data).toEqual(split.json().data);
+    const bets = await prisma.chipEntry.findMany({ where: { playerId: player.id, roundId: hand.roundId, reason: 'BET' } });
+    expect(bets.map(entry => entry.amount).sort((a, b) => a - b)).toEqual([-extra, -extra]);
+    hand = split.json().data.hand;
+    if (hand.outcome === null) {
+      expect(hand.hands).toHaveLength(2); expect(split.json().data.balance).toBe(before.balance - extra);
+      if (before.balance - extra < extra) {
+        // Not enough chips left to double or split again: dimmed, and the server refuses it without taking anything.
+        expect(hand.canDouble).toBe(false); expect(hand.canSplit ?? false).toBe(false);
+        const refused = await call('POST', `${base}/move`, { roundId: hand.roundId, step: hand.step, move: 'double' }, phone);
+        expect([400, 409]).toContain(refused.statusCode);
+        expect(await prisma.chipEntry.count({ where: { playerId: player.id, roundId: hand.roundId, reason: 'BET' } })).toBe(2);
+      }
+      // Stand on the first hand; a phone that leaves and comes back finds the second hand being played.
+      if (hand.active === 0) hand = (await call('POST', `${base}/move`, { roundId: hand.roundId, step: hand.step, move: 'stand' }, phone)).json().data.hand;
+      if (hand.outcome === null) {
+        const back = (await call('GET', `/api/rooms/${room.sessionId}/side`, undefined, phone)).json().data.blackjack;
+        expect(back).toMatchObject({ roundId: hand.roundId, active: 1, step: hand.step });
+        hand = (await call('POST', `${base}/move`, { roundId: hand.roundId, step: hand.step, move: 'stand' }, phone)).json().data.hand;
+      }
+    }
+    expect(hand.outcome).not.toBeNull();
+    const wallet = (await call('GET', `/api/rooms/${room.sessionId}/side`, undefined, phone)).json().data;
+    expect(wallet.balance).toBe(before.balance - extra + hand.payout);
+    expect(hand.payout).toBe(hand.hands.reduce((sum: number, entry: { payout: number }) => sum + entry.payout, 0));
+  });
+
+  it('finishes a hand dealt before the new rules by the old ones', async () => {
+    const room = await openRoom(); const phone = await join(room.roomCode, 'Old hand');
+    const base = `/api/rooms/${room.sessionId}/side/blackjack`;
+    const hand = (await call('POST', base, { roundId: randomUUID(), bet: 10 }, phone)).json().data.hand;
+    // As it was stored before 24 Dec: both dealer cards, the second hidden; ten and six against a ten and seven.
+    await prisma.sideRound.update({ where: { id: hand.roundId }, data: { finished: false, payout: 0, step: 0, state: { player: [9, 5], dealer: [22, 6], doubled: false, outcome: null } } });
+    const open = (await call('GET', `/api/rooms/${room.sessionId}/side`, undefined, phone)).json().data.blackjack;
+    expect(open).toMatchObject({ dealer: [22, null], canDouble: true }); expect(open.hands).toBeUndefined();
+    expect((await call('POST', `${base}/move`, { roundId: hand.roundId, step: 0, move: 'split' }, phone)).statusCode).toBe(400);
+    const stood = (await call('POST', `${base}/move`, { roundId: hand.roundId, step: 0, move: 'stand' }, phone)).json().data.hand;
+    expect(stood).toMatchObject({ outcome: 'lose', dealer: [22, 6], dealerTotal: 17 });
   });
 
   it('opens a room with side games for fun, unless its game asks for chips or no side games', async () => {

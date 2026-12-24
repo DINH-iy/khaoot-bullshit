@@ -122,7 +122,7 @@ test('the owner styles a game, rewrites its texts and picks animations, and phon
     await expect(phone.getByRole('heading', { name: 'Capital of France?' })).toBeVisible();
     await expect(phone.locator('.stage-card')).toHaveCSS('--r-heading-font', /Didot/);
     await phone.getByRole('radio', { name: 'Paris', exact: true }).check();
-    await phone.getByRole('button', { name: 'Save answer', exact: true }).click();
+    await phone.getByRole('button', { name: /^(Save|Send)$/ }).click();
     await expect(phone.getByText('Locked in, good luck!')).toBeVisible();
     await settled(phone); expect((await new AxeBuilder({ page: phone }).analyze()).violations).toEqual([]);
   } finally { await phoneContext.close(); }

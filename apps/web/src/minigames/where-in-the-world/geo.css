@@ -4,6 +4,9 @@
    The map fills the phone under the kit's head, edge to edge; the clue, the switches and the action float on it. */
 .room.kit-phone .stage-card div:has(> .geo-phone) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
 .geo-phone { flex: 1 1 auto; display: flex; min-height: 420px; margin: 10px -16px 0; }
+/* The map runs to the bottom of the phone (page 50: no bar during the game), under the home bar too; what sits on it keeps
+   clear of the home bar (--geo-safe). */
+.room.kit-phone .geo-phone { --geo-safe: env(safe-area-inset-bottom, 0px); margin-bottom: calc(-20px - env(safe-area-inset-bottom, 0px)); }
 .geo-phone > .geo-map { flex: 1; --geo-credit-bottom: 6px; }
 .geo-surface { background: color-mix(in srgb, var(--r-bg1, #0E0E13) 88%, transparent); box-shadow: 0 8px 24px rgb(0 0 0 / .35); }
 .geo-clue { position: absolute; z-index: 2; left: 12px; right: 12px; top: 12px; display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 16px;
@@ -22,14 +25,14 @@
 .room .geo-switch-option { display: grid; place-items: center; width: 42px; height: 34px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 9px; background: transparent; color: var(--r-text); box-shadow: none; }
 .room .geo-switch-option[aria-pressed="true"] { background: var(--r-accent); color: var(--r-accent-ink); }
 .geo-switch-option .app-icon { width: 18px; height: 18px; }
-.geo-zoom { position: absolute; z-index: 2; right: 12px; bottom: 112px; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--r-bg1, #0E0E13) 88%, transparent); }
+.geo-zoom { position: absolute; z-index: 2; right: 12px; bottom: calc(112px + var(--geo-safe, 0px)); display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--r-bg1, #0E0E13) 88%, transparent); }
 .room .geo-zoom button { display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--r-text); box-shadow: none; }
 .room .geo-zoom button + button { border-top: 1px solid color-mix(in srgb, var(--r-text) 10%, transparent); }
 .geo-zoom .app-icon { width: 18px; height: 18px; }
-.geo-country { position: absolute; z-index: 2; left: 12px; bottom: 112px; display: flex; align-items: center; gap: 8px; height: 40px; max-width: calc(100% - 90px); margin: 0; padding: 0 14px; border-radius: 12px;
+.geo-country { position: absolute; z-index: 2; left: 12px; bottom: calc(112px + var(--geo-safe, 0px)); display: flex; align-items: center; gap: 8px; height: 40px; max-width: calc(100% - 90px); margin: 0; padding: 0 14px; border-radius: 12px;
   background: color-mix(in srgb, var(--r-bg1, #0E0E13) 88%, transparent); font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .geo-country .app-icon { flex: none; width: 16px; height: 16px; color: var(--r-accent); }
-.geo-action { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: 24px; }
+.geo-action { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(24px + var(--geo-safe, 0px)); }
 .room .geo-lock { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 60px; margin: 0; border: 0; border-radius: 16px;
   background: var(--r-accent); color: var(--r-accent-ink); font-size: calc(18px * var(--r-scale, 1)); font-weight: 800; }
 .room .geo-lock:disabled { background: color-mix(in srgb, var(--r-text) 10%, var(--r-bg1, #0E0E13)); color: color-mix(in srgb, var(--r-text) 55%, transparent); opacity: 1; }
@@ -165,7 +168,7 @@
   background: color-mix(in srgb, var(--r-bg1, #0E0E13) 88%, transparent); color: var(--r-muted, #a1a1ab); font: 600 .75rem/1 var(--r-font, inherit); white-space: nowrap; }
 .geo-mode.is-alone { top: 88px; }
 .geo-mode .app-icon { width: 14px; height: 14px; }
-.geo-compass { position: absolute; z-index: 2; right: 72px; bottom: 112px; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%;
+.geo-compass { position: absolute; z-index: 2; right: 72px; bottom: calc(112px + var(--geo-safe, 0px)); display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%;
   background: color-mix(in srgb, var(--r-bg1, #0E0E13) 88%, transparent); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
 .geo-compass svg { width: 34px; height: 34px; }
 .geo-compass b { position: absolute; top: 3px; font: 800 .625rem/1 var(--r-font, inherit); color: #ef4444; }
@@ -184,7 +187,7 @@
 .geo-notice.geo-notice-ok { border-color: color-mix(in srgb, #3DD68C 70%, transparent); }
 .geo-notice.geo-notice-ok .app-icon { color: #3DD68C; }
 /* A teammate pointing at a spot (board 08): a chip with their colour above the action. */
-.geo-pointing { position: absolute; z-index: 2; left: 12px; bottom: 100px; display: flex; align-items: center; gap: 10px; height: 40px; margin: 0; padding: 0 14px; border-radius: 10px;
+.geo-pointing { position: absolute; z-index: 2; left: 12px; bottom: calc(100px + var(--geo-safe, 0px)); display: flex; align-items: center; gap: 10px; height: 40px; margin: 0; padding: 0 14px; border-radius: 10px;
   background: color-mix(in srgb, var(--r-bg1, #0E0E13) 90%, transparent); font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; pointer-events: none; }
 .geo-pointing i { width: 12px; height: 12px; border-radius: 3px; }
 /* No connection (board 12): the pin waits on the phone. */
@@ -228,16 +231,16 @@
 .geo-compass { position: absolute; z-index: 3; left: 50%; top: 136px; display: flex; gap: 12px; margin: 0; padding: 5px 12px; border-radius: 999px; transform: translateX(-50%);
   background: color-mix(in srgb, #1d2230 82%, transparent); color: rgb(255 255 255 / .55); font-size: 12px; font-weight: 700; letter-spacing: .02em; pointer-events: none; }
 .geo-compass .is-now { color: #fff; }
-.geo-phone .geo-credit { position: absolute; z-index: 3; left: 12px; bottom: 156px; margin: 0; padding: 4px 8px; border-radius: 6px; background: rgb(23 23 27 / .82); color: #fff; font-size: 11px; font-weight: 600; }
-.geo-street-hint { position: absolute; z-index: 3; left: 12px; bottom: 100px; display: flex; align-items: center; gap: 8px; height: 40px; margin: 0; padding: 0 14px; border-radius: 12px;
+.geo-phone .geo-credit { position: absolute; z-index: 3; left: 12px; bottom: calc(156px + var(--geo-safe, 0px)); margin: 0; padding: 4px 8px; border-radius: 6px; background: rgb(23 23 27 / .82); color: #fff; font-size: 11px; font-weight: 600; }
+.geo-street-hint { position: absolute; z-index: 3; left: 12px; bottom: calc(100px + var(--geo-safe, 0px)); display: flex; align-items: center; gap: 8px; height: 40px; margin: 0; padding: 0 14px; border-radius: 12px;
   background: rgb(23 23 27 / .88); color: #fff; font-size: calc(13px * var(--r-scale, 1)); font-weight: 700; }
 .geo-street-hint i { width: 10px; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--r-accent) 70%, #fff 30%); }
-.room .geo-street-go { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: 24px; display: flex; align-items: center; justify-content: center; gap: 10px; height: 60px; margin: 0; border: 0; border-radius: 16px;
+.room .geo-street-go { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(24px + var(--geo-safe, 0px)); display: flex; align-items: center; justify-content: center; gap: 10px; height: 60px; margin: 0; border: 0; border-radius: 16px;
   background: rgb(23 23 27 / .92); color: #fff; font-size: calc(17px * var(--r-scale, 1)); font-weight: 800; }
 .geo-street-go .app-icon { width: 20px; height: 20px; }
-.room .geo-street-thumb { position: absolute; z-index: 3; right: 12px; bottom: 112px; width: 146px; height: 96px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 22px rgb(0 0 0 / .45); }
+.room .geo-street-thumb { position: absolute; z-index: 3; right: 12px; bottom: calc(112px + var(--geo-safe, 0px)); width: 146px; height: 96px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 22px rgb(0 0 0 / .45); }
 .geo-street-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.geo-phone.has-street .geo-zoom { bottom: 220px; }
+.geo-phone.has-street .geo-zoom { bottom: calc(220px + var(--geo-safe, 0px)); }
 .geo-street-fallback { position: absolute; z-index: 3; left: 12px; right: 12px; top: 80px; display: flex; flex-direction: column; gap: 10px; }
 .geo-street-fallback .geo-notice { position: static; }
 .geo-notice.geo-notice-warn { border-color: color-mix(in srgb, #F5A524 75%, transparent); }
@@ -267,19 +270,19 @@
 /* A quiet action: Neighbours' I'm done, Hot & cold's “tap the map” (nothing to press yet). */
 .room .geo-lock.geo-lock-quiet { background: color-mix(in srgb, var(--r-text) 10%, var(--r-bg1, #0E0E13)); color: var(--r-text); }
 .room p.geo-lock.geo-lock-quiet { color: color-mix(in srgb, var(--r-text) 85%, transparent); pointer-events: none; }
-.geo-picks { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 96px; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.geo-picks { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: calc(96px + var(--geo-safe, 0px)); display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .geo-picks li { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; font-size: calc(13px * var(--r-scale, 1)); font-weight: 700;
   background: color-mix(in srgb, #4ADE80 16%, var(--r-bg1, #0E0E13)); color: #4ADE80; }
 .geo-picks li.is-wrong { background: color-mix(in srgb, #F87171 16%, var(--r-bg1, #0E0E13)); color: #F87171; }
 .geo-picks .app-icon { width: 14px; height: 14px; stroke-width: 2.6; }
-.geo-hot-list { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 96px; display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 12px 14px; border-radius: 16px; list-style: none;
+.geo-hot-list { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: calc(96px + var(--geo-safe, 0px)); display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 12px 14px; border-radius: 16px; list-style: none;
   background: color-mix(in srgb, var(--r-bg1, #0E0E13) 92%, transparent); }
 .geo-hot-list li { display: flex; align-items: center; gap: 10px; height: 28px; font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; }
 .geo-hot-list b { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; color: #0E0E13; font-size: 12px; }
 .geo-hot-list em { margin-left: auto; color: var(--r-muted); font-style: normal; font-weight: 500; }
 /* Paint it: the painting takes the fingers (one paints, two move the map); the tools sit above Lock in. */
 .geo-paint-input { position: absolute; inset: 0; z-index: 1; touch-action: none; cursor: crosshair; }
-.geo-tools { position: absolute; z-index: 2; left: 50%; bottom: 96px; display: flex; gap: 8px; transform: translateX(-50%); }
+.geo-tools { position: absolute; z-index: 2; left: 50%; bottom: calc(96px + var(--geo-safe, 0px)); display: flex; gap: 8px; transform: translateX(-50%); }
 .room .geo-tools button { display: grid; place-items: center; width: 48px; height: 48px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 12px;
   background: color-mix(in srgb, var(--r-bg1, #0E0E13) 92%, transparent); color: var(--r-text); box-shadow: none; }
 .room .geo-tools button[aria-pressed="true"] { background: var(--r-accent); color: var(--r-accent-ink); }
@@ -288,7 +291,7 @@
 .geo-brush-dot { display: block; width: 20px; height: 20px; border-radius: 50%; background: currentColor; }
 .geo-brush-dot.is-small { width: 10px; height: 10px; }
 /* Which way?: the arrow's length and direction (board 06). */
-.geo-readout { position: absolute; z-index: 2; left: 50%; bottom: 96px; display: flex; align-items: center; gap: 12px; height: 52px; margin: 0; padding: 0 18px; border-radius: 14px; transform: translateX(-50%);
+.geo-readout { position: absolute; z-index: 2; left: 50%; bottom: calc(96px + var(--geo-safe, 0px)); display: flex; align-items: center; gap: 12px; height: 52px; margin: 0; padding: 0 18px; border-radius: 14px; transform: translateX(-50%);
   background: color-mix(in srgb, var(--r-bg1, #0E0E13) 92%, transparent); white-space: nowrap; }
 .geo-readout b { font-size: calc(22px * var(--r-scale, 1)); font-weight: 800; }
 .geo-readout span { display: flex; align-items: center; gap: 6px; padding-left: 12px; border-left: 1px solid color-mix(in srgb, var(--r-text) 18%, transparent); color: var(--r-accent); font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; }

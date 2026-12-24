@@ -35,7 +35,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
   const [message, setMessage] = useState(''); const [samples, setSamples] = useState<number[]>([]); const [reconnects, setReconnects] = useState(0); const [attempt, setAttempt] = useState(0);
   const [pending, setPending] = useState<GameCommand>(); const [saving, setSaving] = useState(false);
   // The action waits longer than LATE_MS for the server (or the connection is down): “Not confirmed yet” (board HostRoomRetry).
-  const [late, setLate] = useState(false); const lateTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined); const [clockOffset, setClockOffset] = useState(0); const [confirmMs, setConfirmMs] = useState<number | null>(null);
+  const [late, setLate] = useState(false); const lateTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined); const [clockOffset, setClockOffset] = useState(0); const [confirmMs, setConfirmMs] = useState<number | null>(null); const [savedAt, setSavedAt] = useState<number | null>(null);
   // Live minigame signals: GO the moment it happens, and the running tap counts of a race.
   // Counts challenge updates pushed to this phone; the challenges sheet reloads when it changes.
   const [displayMusic, setDisplayMusic] = useState<MusicProgress>();
@@ -130,7 +130,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
         retries = 0; clearTimeout(retryTimer);
         // Buttons stay disabled until the screen shows the result, so a quick next press is based on the new state.
         // A confirmed action needs no message; its timing goes to the connection details.
-        remember(); setMessage(''); setConfirmMs(Math.round(performance.now() - start)); return sync();
+        remember(); setMessage(''); setConfirmMs(Math.round(performance.now() - start)); setSavedAt(Date.now()); return sync();
       }).catch(error => {
         if (!mounted) return;
         // Every saved answer advances the room revision, so a host action often
@@ -290,7 +290,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
   }, [sessionId, display, remember, storageKey, liveStrokes, reactions, poolAims]);
   return { snapshot, displayMusic, denied: deniedSession !== undefined && deniedSession === sessionId, seatTaken, attempt, connection, shownConnection, message, samples, reconnects, pending, saving, clockOffset,
     /** The pending action was not confirmed in time (or waits for the connection): it is kept and sent again by itself. */
-    late: Boolean(pending) && late, confirmMs, go, progress, challengeTick, points, look, streetFails, probes,
+    late: Boolean(pending) && late, confirmMs, savedAt, go, progress, challengeTick, points, look, streetFails, probes,
     /** Hot & cold: a tap on the map, answered by the server with how warm it is (null: no answer in time). */
     async sendProbe(stageRunId: string, at: { lat: number; lon: number }): Promise<{ word: HotWord; km?: number } | null> {
       const socket = socketRef.current; if (!socket?.connected) return null;

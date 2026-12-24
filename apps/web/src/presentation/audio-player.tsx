@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { SceneSongClipSchema, type SceneSongClip } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
+import { Dropdown } from '../ui/dropdown.js';
 import { audioClipGain, audioClipRange, backgroundMixLevel, fadeProgress, loopSourceTime, updateAudioClip } from '../room/audio-clip.js';
 import { AudioWaveform } from '../room/audio-waveform.js';
 import { AudioClipHandles } from './audio-clip-handles.js';
@@ -251,13 +252,9 @@ export function AudioPlayer({ url, trackName, clip, level = 1, onChange, childre
       <button type="button" className="primary" aria-label={t(playing ? 'pauseTrack' : 'playTrack')} title={t(playing ? 'pauseTrack' : 'playTrack')}
         disabled={!playing && (range.end <= range.start || (previewMode === 'mixPreview' && !playlistDuration))}
         onClick={playing ? stop : playSelection}><Icon name={playing ? 'pause' : 'play'} /></button>
-      {onChange && <select aria-label={t('previewMode')} value={previewMode} disabled={playing}
-        onChange={event => setPreviewMode(event.currentTarget.value as PreviewMode)}>
-        {backing && <option value="mixPreview" disabled={!playlistDuration}>{t('mixPreview')}</option>}
-        <option value="preview">{t('preview')}</option>
-        <option value="previewEnd">{t('previewEnd')}</option>
-        <option value="fromPlayhead">{t('fromPlayhead')}</option>
-      </select>}
+      {onChange && <Dropdown label={t('previewMode')} value={previewMode} disabled={playing} onChange={value => setPreviewMode(value as PreviewMode)}
+        options={[...(backing ? [{ value: 'mixPreview', label: t('mixPreview'), disabled: !playlistDuration }] : []), { value: 'preview', label: t('preview') },
+          { value: 'previewEnd', label: t('previewEnd') }, { value: 'fromPlayhead', label: t('fromPlayhead') }]} />}
       <span className="audio-preview-time">{labelTime(position)}</span>
       <label className="audio-player-volume"><span>{t('volume')}</span>
         <input type="range" min={0} max={1} step={.01} value={previewVolume} onChange={event => {

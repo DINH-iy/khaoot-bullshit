@@ -139,11 +139,12 @@ test('every hosted minigame opens and reveals a compact phone result in the benc
     'heads-or-tails': '.coin-choices', 'red-or-black-roulette': '.roulette-table',
     'relay-drawing': '.mg-relay', 'brick-rally': '.brick-rally', bus: '.bus-picks', majority: '.majority-picks', hangman: '.hangman-keys',
     // Two bench phones are too few for Undercover: it says so (the three-phone game is tested below).
-    undercover: '.uc-few',
+    undercover: '.uc-few', 'where-in-the-world': '.geo-phone:not(.geo-phone-result)',
   };
   const overflow = (node: Element) => ({
     horizontal: node.scrollWidth - node.clientWidth,
-    underMenu: Math.max(0, Math.ceil(node.getBoundingClientRect().bottom - document.querySelector('.phone-dock-bar')!.getBoundingClientRect().top)),
+    // No bar at the bottom during the game (page 50): the game ends above the screen's edge.
+    underMenu: Math.max(0, Math.ceil(node.getBoundingClientRect().bottom - window.innerHeight)),
   });
   for (const game of MINIGAME_KEYS) {
     await picker.click();
@@ -180,7 +181,7 @@ test('every hosted minigame opens and reveals a compact phone result in the benc
     expect(await active.evaluate(overflow), `${game} play controls`).toEqual({ horizontal: 0, underMenu: 0 });
     await host.getByRole('button', { name: 'Close answers', exact: true }).click();
     await expect(active).toHaveCount(0);
-    const result = phone.locator('.mg-personal-result, .dot-result');
+    const result = phone.locator('.mg-personal-result, .dot-result, .geo-phone-result');
     await expect(result).toBeVisible();
     expect(await result.evaluate(overflow), `${game} result`).toEqual({ horizontal: 0, underMenu: 0 });
     await expect(phone.locator('.mg-podium')).toHaveCount(0);

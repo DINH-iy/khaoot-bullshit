@@ -84,9 +84,11 @@ export interface MapProps {
   onTap?: (at: GeoPoint) => void;
   /** A finger held still on the map for a moment (pointing at a spot in a team round; page 48, board 08). No tap follows it. */
   onHold?: (at: GeoPoint) => void;
-  /** The pin that may be dragged to fine-tune it (the phone's own). */
-  dragPin?: string | null;
-  onPinMove?: (at: GeoPoint) => void;
+  /** The pin that may be dragged to fine-tune it (the phone's own); true: every pin marked `own` (the editor's Places window). */
+  dragPin?: string | true | null;
+  onPinMove?: (at: GeoPoint, id: string) => void;
+  /** A draggable pin clicked without moving it (the editor selects that place); no tap on the map follows it. */
+  onPinTap?: (id: string) => void;
   /** The editor's flag: dragged to set the answer (called when it is let go). */
   onFlagMove?: (at: GeoPoint) => void;
   onReady?: (api: MapApi) => void;

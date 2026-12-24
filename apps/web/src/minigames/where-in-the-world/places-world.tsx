@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import type { GeoOutline, GeoPoint } from '@party/contracts';
 import { loadMapShapes } from '../../maps/load-shapes.js';
 import type { MapShapes } from '../../maps/countries.js';
@@ -54,20 +54,4 @@ export function PlacesWorld({ width, offset, center, box, className, onTap, bord
     {path && <svg aria-hidden="true" viewBox="0 0 1000 1000" style={{ left: shift[0], top: shift[1], width, height: width }}><path d={path.land} />{borders && <path className="places-world-borders" d={path.borders} />}</svg>}
     {children?.(place)}
   </span>;
-}
-
-/** Drag support for a pin over a PlacesWorld: moves while held, hands back the place when let go. */
-export function useDragPin(onMove: (index: number, at: GeoPoint) => void, width: number, box: [number, number], offset: [number, number]) {
-  const drag = useRef<{ index: number; moved: boolean } | null>(null);
-  return (index: number) => ({
-    onPointerDown: (event: ReactPointerEvent<HTMLElement>) => { drag.current = { index, moved: false }; event.currentTarget.setPointerCapture(event.pointerId); event.stopPropagation(); },
-    onPointerMove: (event: ReactPointerEvent<HTMLElement>) => {
-      if (drag.current?.index !== index) return;
-      const world = event.currentTarget.parentElement!.getBoundingClientRect(); const scale = world.width / box[0];
-      drag.current.moved = true;
-      onMove(index, fromWorld(((event.clientX - world.left) / scale - offset[0]) / width, ((event.clientY - world.top) / scale - offset[1]) / width));
-    },
-    onPointerUp: () => { drag.current = null; },
-    onClick: (event: ReactMouseEvent) => event.stopPropagation(),
-  });
 }

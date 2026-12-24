@@ -1,6 +1,5 @@
 import type { GeoSettings } from '@party/contracts';
 import { MAP_GAME, MAP_PRESETS, mapPresetFor, mapPresetHint, mapPresetKey, mapPresetName, mapPresetOf, mapPresetSettings } from '../../controls/map-presets.js';
-import { Icon } from '../../controls/icons.js';
 import { GameSymbol } from '../../../presentation/game-symbol.js';
 import { StepperRow } from '../../../ui/stepper-row.js';
 import { SwitchRow } from '../../../ui/switch-row.js';
@@ -13,12 +12,13 @@ import { SavedGraphSelect } from './saved-graph-select.js';
 import { GraphFields } from './graph-fields.js';
 import { SpeedRunCourseFields } from './speed-run-course.js';
 import { PlacesFields } from './places-fields.js';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { MINIGAME_GROUPS } from '../../controls/minigame-groups.js';
 import { ChoiceDialog } from '../../controls/choice-dialog.js';
 import { updateStage, withMinigame, type Definition, type Node, type Stage } from '../../model.js';
 import { Segmented } from '../../controls/segmented.js';
 import { translate, useTexts, type TextKeyOf } from '../../../i18n/texts.js';
+import { Dropdown } from '../../../ui/dropdown.js';
 import { gameDescription, gameName } from '../../../presentation/game-names.js';
 const t = (key: TextKeyOf<'editor-fields'>, values?: Record<string, string | number>) => translate('editor-fields', key, values);
 import { InfoTip } from '../../controls/info-tip.js';
@@ -39,8 +39,15 @@ const ms = (text: string, min: number, max: number) => Math.round(Math.min(max, 
  * minigame is chosen when the scene is added; it is only asked here for a scene
  * whose minigame is still to be chosen (for example one imported from text).
  */
-export function MinigameFields({ part, definition, node, index, onChange, inDraw = false, compactGraph, graphSource, hideGame = false, onTry }: {
-  hideGame?: boolean; onTry?: (() => void) | undefined;
+/** How the counting speeds up, drawn as its curve (page 55, “with a sample”). */
+const curve = (path: string): CSSProperties => ({ background: `#1d1d22 center / 26px 16px no-repeat url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'><path d='${path}' fill='none' stroke='#a894ff' stroke-width='1.8' stroke-linecap='round'/></svg>`)}")` });
+const EASING_SAMPLES: Record<typeof RevealEasingSchema.options[number], CSSProperties> = {
+  'ease-in': curve('M2 14 C14 14 20 8 24 2'), 'ease-out': curve('M2 14 C6 8 12 2 24 2'), 'ease-in-out': curve('M2 14 C12 14 14 2 24 2'),
+  linear: curve('M2 14 L24 2'), instant: curve('M2 14 L2 2 L24 2'),
+};
+
+export function MinigameFields({ part, definition, node, index, onChange, inDraw = false, compactGraph, graphSource, hideGame = false }: {
+  hideGame?: boolean;
   part: 'settings' | 'points' | 'card'; definition: Definition; node: Node; index: number; onChange: Change; inDraw?: boolean; compactGraph?: boolean; graphSource?: ReactNode;
 }) {
   const a = useTexts('animation-relay'); const b = useTexts('editor-bar'); const panel = useTexts('scene-panel');
@@ -114,13 +121,12 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
         if (preset) edit(current => ({ ...withMinigame(current, MAP_GAME, definition), settings: mapPresetSettings(preset) }), 'game');
         else if (next === MAP_GAME && game === MAP_GAME) edit(current => { const copy = { ...current }; delete copy['settings']; return copy; }, 'game');
         else edit(current => withMinigame(current, next as MinigameKey, definition), 'game'); }} onClose={() => setPicking(false)} />;
-  // The game card on top of the Game tab (board Minigame): what it is, how long, and Change game… / Try alone.
+  // The game card on top of the Game tab (board Minigame): what it is, how long, and Change game… (Try alone went: the scene bar's Try does it).
   if (part === 'card') return <div className="game-card">
     {known ? <><div className="game-card-head"><span className="game-card-symbol" aria-hidden="true"><GameSymbol game={game} /></span>
       <span className="game-card-names"><strong>{chosenName}</strong><small>{[MINIGAME_GROUPS.find(group => group.games.includes(game))?.name, ...geoCardLine(game, settings, stage['durationMs'], b), ...(game === 'where-in-the-world' ? [] : [b('aboutSeconds', { seconds: MINIGAMES[game].defaultSeconds })])].filter(Boolean).join(' · ')}</small></span></div>
       <p>{chosenHint}</p></> : <p>{t('chooseIntro')}</p>}
-    <div className="game-card-actions"><button type="button" className="ui-press" aria-haspopup="dialog" onClick={() => setPicking(true)}>{b(known ? 'changeGame' : 'chooseGame')}</button>
-      {known && onTry && <button type="button" className="ui-press" aria-haspopup="dialog" onClick={onTry}><Icon name="play" size={11} />{b('tryAlone')}</button>}</div>
+    <div className="game-card-actions"><button type="button" className="ui-press" aria-haspopup="dialog" onClick={() => setPicking(true)}>{b(known ? 'changeGame' : 'chooseGame')}</button></div>
     {picker}
   </div>;
   return <div className="minigame-fields">
@@ -131,10 +137,9 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
     {game === 'draw-the-graph' && settings && <GraphFields key={`${node.key}:${index}`} graph={(stage['settings'] as MinigameSettings<'draw-the-graph'> | undefined)?.graph}
       compactControls={compact ? <>{graphSource}{gameButton}</> : undefined} onChange={graph => edit(current => ({ ...current, settings: { ...(current['settings'] as MinigameSettings<'draw-the-graph'> | undefined), graph } }), 'graph-data')} />}
     {(game === 'count-the-dots' || game === 'draw-the-graph') && settings && <label>{t('revealEasing')}
-      <select value={(settings as MinigameSettings<'count-the-dots' | 'draw-the-graph'>).revealEasing ?? DEFAULT_REVEAL_EASING}
-        onChange={event => setSettings({ ...settings, revealEasing: RevealEasingSchema.parse(event.currentTarget.value) }, 'reveal-easing')}>
-        {RevealEasingSchema.options.map(value => <option key={value} value={value}>{t(value)}</option>)}
-      </select>
+      <Dropdown value={(settings as MinigameSettings<'count-the-dots' | 'draw-the-graph'>).revealEasing ?? DEFAULT_REVEAL_EASING}
+        onChange={value => setSettings({ ...settings, revealEasing: RevealEasingSchema.parse(value) }, 'reveal-easing')}
+        options={RevealEasingSchema.options.map(value => ({ value, label: t(value), sample: EASING_SAMPLES[value] }))} />
     </label>}
     {game === 'cut-the-line' && settings && <NumberChoiceFields label={numberText('target')}
       value={(settings as MinigameSettings<'cut-the-line'>).target} min={0} max={100} initial={37} range={[25, 75]}

@@ -25,11 +25,12 @@ function kindOf(stage: Stage): { icon: IconName; word: TextKeyOf<'round-about'> 
 const clock = (ms: number) => { const seconds = Math.round(ms / 1000); return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; };
 
 /**
- * About this round (board Rm_about): opened from the round's name in the phone's head line. What the round is,
- * what to do, its time, who plays and how, and this phone's connection (the room bar is hidden during a round).
+ * About this round (board 51/25): the kind of round (and which part of it), what to do, then its time, who plays and how,
+ * who answers for your team in a captain round, and this phone's connection (the room bar is hidden during a round).
  */
-export function RoundAbout({ stage, title, players, connection, onClose }: {
-  stage: Stage; title: string; players: number; connection: { ok: boolean; slow: boolean; ms: number | null }; onClose: () => void;
+export function RoundAbout({ stage, title, players, connection, captain = null, onClose }: {
+  stage: Stage; title: string; players: number; connection: { ok: boolean; slow: boolean; ms: number | null };
+  captain?: { team: string; name: string } | null; onClose: () => void;
 }) {
   const a = useTexts('round-about'); const t = useText();
   const kind = kindOf(stage); const details = roundDetails(stage, t);
@@ -37,12 +38,13 @@ export function RoundAbout({ stage, title, players, connection, onClose }: {
   const rows: [IconName, string, string, string?][] = [
     ['clock', a('time'), stage.timerMs ? clock(stage.timerMs) : a('noLimit')],
     ['users', a('playing'), `${count === 1 ? a('playerOne') : a('players', { count })}, ${stage.teams && !stage.teams.forming ? a('inTeams') : a('alone')}`],
+    ...(captain ? [['crown', a('answersFor', { team: captain.team }), captain.name] as [IconName, string, string]] : []),
     ['wifi', a('connection'), !connection.ok ? a('offline') : connection.ms === null ? a('measuring') : `${a(connection.slow ? 'slow' : 'good')} · ${connection.ms} ms`, !connection.ok ? 'bad' : connection.slow ? 'slow' : 'good'],
   ];
-  return <BottomSheet title={a(kind.word)} onClose={onClose}
-    leadingAction={<span className="about-tile" aria-hidden="true"><Icon name={kind.icon} size={22} /></span>}>
-    <p className="about-sub">{stage.part ? `${a('roundOf', stage.part)} · ${title}` : title}</p>
+  return <BottomSheet title={stage.part ? a('kindOf', { kind: a(kind.word), ...stage.part }) : a(kind.word)} onClose={onClose} className="round-about">
+    <p className="visually-hidden">{title}</p>
     {details.length ? details.map(([, text]) => <p key={text} className="about-text">{text}</p>) : <p className="about-text">{a(`${kind.word}Hint` as TextKeyOf<'round-about'>)}</p>}
-    <dl className="about-rows">{rows.map(([icon, label, value, tone]) => <div key={label}><dt><Icon name={icon} size={18} />{label}</dt><dd className={tone ? `is-${tone}` : undefined}>{value}</dd></div>)}</dl>
+    <dl className="sheet-rows about-rows">{rows.map(([icon, label, value, tone]) => <div key={label} className="sheet-row"><dt><span className="sheet-row-icon"><Icon name={icon} size={21} /></span>{label}</dt>
+      <dd className={tone ? `is-${tone}` : undefined}>{value}</dd></div>)}</dl>
   </BottomSheet>;
 }

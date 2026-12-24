@@ -10,6 +10,9 @@ import { SimpleMap } from './simple-map.js';
 import { FogLayer } from './fog.js';
 import { PaintLayer } from './paint.js';
 import { loadMapShapes } from './load-shapes.js';
+import { loadMapConfig, loadMapLibrary } from './load-map.js';
+import { warmUpMap } from './map-pool.js';
+import type { GameLanguage } from '@party/contracts';
 import { EDITOR_COLOURS } from './map-style.js';
 import type { MapShapes } from './countries.js';
 import type { MapApi, MapProps } from './types.js';
@@ -38,7 +41,8 @@ export function GameMap(props: MapProps) {
   const onReady = useCallback((ready: MapApi) => { setApi(ready); outerReady.current?.(ready); }, []);
   const language = asGameLanguage(useLanguage()) ?? 'en';
 
-  useEffect(() => { let current = true; void loadMapShapes().then(loaded => { if (current) setShapes(loaded); }, () => { if (current) setFailed(true); }); return () => { current = false; }; }, []);
+  // Everything at once (preloadMap): the library and the tile settings no longer wait for the shapes.
+  useEffect(() => { let current = true; preloadMap(); void loadMapShapes().then(loaded => { if (current) setShapes(loaded); }, () => { if (current) setFailed(true); }); return () => { current = false; }; }, []);
   // The style's map colours, read from the look around the map on every render (a cheap read; it changes with the look).
   useLayoutEffect(() => {
     const next = light || !frame.current ? EDITOR_COLOURS : readColours(frame.current);
@@ -83,6 +87,20 @@ export function GameMap(props: MapProps) {
     {props.children}
     {credit && <span className="geo-credit">© OpenStreetMap</span>}
   </div>;
+}
+
+/**
+ * Starts loading what a map needs (our shapes, and with WebGL the map library and where its tiles come from), all at
+ * once and only once per page: called when a map round is coming (the room, during How to play and 3-2-1) and by
+ * every map, so the globe is drawn as soon as it shows instead of after one download waits for the other. With
+ * `warm` (the room) the map itself is made too, in the game's language.
+ */
+export function preloadMap(warm?: GameLanguage): void {
+  void loadMapShapes().catch(() => undefined);
+  if (!hasWebGl()) return;
+  void loadMapLibrary().catch(() => undefined); void loadMapConfig();
+  // The room also makes the page's map ahead of time, out of sight (map-pool.ts), so play does not wait for it.
+  if (warm) warmUpMap(warm);
 }
 
 /** How long a finger stays still on the map to point at a spot. */

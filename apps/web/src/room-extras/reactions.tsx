@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { REACTIONS, type OwnReaction, type RoomSnapshot, type Sound } from '@party/contracts';
 import { Icon } from '../presentation/icons.js';
+import { SheetRows, SheetTabs } from './sheet-parts.js';
 import { useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { useText } from '../presentation/look.js';
 import { Avatar } from '../players/avatar.js';
@@ -68,7 +69,7 @@ export function OwnReactionView({ reaction }: { reaction: OwnReaction }) {
 /** Kept per player, so phones sharing one browser (the testbench) each keep their own list. */
 const recentKey = (playerId: string | null) => `party_recent_reactions${playerId ? `:${playerId}` : ''}`;
 /** The standard reactions this player sent on this phone, newest first (at most 6; a convenience only). */
-function readRecentReactions(playerId: string | null): number[] {
+export function readRecentReactions(playerId: string | null): number[] {
   try { const parsed = JSON.parse(localStorage.getItem(recentKey(playerId)) ?? '[]') as unknown; return Array.isArray(parsed) ? parsed.filter((value): value is number => Number.isInteger(value) && value >= 0 && value < REACTIONS.length) : []; } catch { return []; }
 }
 function rememberReaction(playerId: string | null, index: number): number[] {
@@ -77,54 +78,78 @@ function rememberReaction(playerId: string | null, index: number): number[] {
   return next;
 }
 
-/** The phone's reaction tray: tap as often as you like (the server limits the pace). Below it, the game's sounds. */
+/**
+ * The same limit as the server (per 10 seconds), kept once for this phone: the line's strip (phone-line.tsx) and the tray
+ * count the same reactions, so the phone can say "slow down" instead of silently dropping.
+ */
+let sentAt: number[] = [];
+const live = (now: number) => { sentAt = sentAt.filter(at => now - at < 10_000); return sentAt; };
+export const reactionPace = {
+  waiting: (limit: number, now = Date.now()) => limit > 0 && live(now).length >= limit,
+  /** Seconds until the next one may go. */
+  wait: (now = Date.now()) => Math.max(1, Math.ceil((10_000 - (now - (live(now)[0] ?? now))) / 1000)),
+  left: (limit: number, now = Date.now()) => Math.max(0, limit - live(now).length),
+  /** Counts a reaction and remembers a standard one as recent; false when the limit holds. */
+  send(limit: number, playerId: string | null, index: number, now = Date.now()) {
+    if (reactionPace.waiting(limit, now)) return false;
+    sentAt = [...live(now), now]; if (index < REACTIONS.length) rememberReaction(playerId, index); return true;
+  },
+};
+
+/**
+ * React (boards 51/14–15): Reactions and Sounds as two tabs. The game's own reactions first, then the standard ones the host
+ * allows, the ones this phone sent last first: emoji six a row, words as pills. Under them how many are left for now.
+ * Sounds: one row each with ▶; they play on the big screen, one at a time.
+ */
 export function ReactionTray({ onSend, choices, limit, playerId = null, own = [], reactions = true, sounds, onSound }: { onSend: (reaction: number) => void; choices: readonly number[]; limit: number; playerId?: string | null;
   own?: readonly OwnReaction[]; reactions?: boolean; sounds?: { list: readonly Sound[]; waitUntil: number; offset: number } | undefined; onSound?: ((sound: number) => void) | undefined }) {
   const t = useText(); const s = useTexts('sounds'); const [sent, setSent] = useState<number | null>(null);
-  // The same limit as the server (per 10 seconds), so the phone can say "slow down" instead of silently dropping.
-  const [recent, setRecent] = useState<number[]>([]); const [now, setNow] = useState(() => Date.now());
+  // The same limit as the server, shared with the line's reactions (reactionPace).
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(timer); }, []);
-  const live = recent.filter(at => now - at < 10_000); const waiting = limit > 0 && live.length >= limit;
+  const waiting = reactionPace.waiting(limit, now);
   // The reactions this phone sent last come first (kept on the phone; only the standard ones, which are the same in every game).
   const [used, setUsed] = useState(() => readRecentReactions(playerId));
-  const send = (index: number) => { const at = Date.now(); const kept = recent.filter(time => at - time < 10_000); if (limit > 0 && kept.length >= limit) return; setRecent([...kept, at]); setNow(at); onSend(index); setSent(index);
-    if (index < REACTIONS.length) setUsed(rememberReaction(playerId, index)); };
-  const button = (index: number, place: string) => { const value = REACTIONS[index]!;
-    return <button key={`${place}-${value}`} type="button" className={/^[A-Z]/.test(value) ? 'sticker' : undefined} aria-label={x('send', { reaction: value })} disabled={waiting} onClick={() => send(index)}>{value}</button>; };
-  const recentShown = used.filter(index => choices.includes(index)).slice(0, 3);
-  // Reactions and sounds as two parts of the sheet, so neither list scrolls under the other.
+  const send = (index: number) => { const at = Date.now(); if (!reactionPace.send(limit, playerId, index, at)) return; setNow(at); onSend(index); setSent(index);
+    if (index < REACTIONS.length) setUsed(readRecentReactions(playerId)); };
+  const allowed = REACTIONS.map((_, index) => index).filter(index => choices.includes(index));
+  const ordered = [...used.filter(index => allowed.includes(index)), ...allowed.filter(index => !used.includes(index))];
+  const word = (value: string) => /^[A-Z]/.test(value);
+  const emoji = ordered.filter(index => !word(REACTIONS[index]!)); const words = ordered.filter(index => word(REACTIONS[index]!));
+  const ownLabel = (reaction: OwnReaction, index: number) => x('send', { reaction: reaction.kind === 'picture' ? `${s('own')} ${index + 1}` : reaction.text });
+  // Reactions and sounds as two tabs, so neither list scrolls under the other.
   const hasSounds = Boolean(sounds && sounds.list.length > 0 && onSound);
   const [tab, setTab] = useState<'reactions' | 'sounds'>(reactions ? 'reactions' : 'sounds');
   const part = reactions && hasSounds ? tab : reactions ? 'reactions' : 'sounds';
+  const left = reactionPace.left(limit, now);
   return <div className="reaction-tray">
-    {reactions && hasSounds && <div className="tray-tabs" role="group" aria-label={t('react.title')}>
-      <button type="button" aria-pressed={part === 'reactions'} onClick={() => setTab('reactions')}>{x('react')}</button>
-      <button type="button" aria-pressed={part === 'sounds'} onClick={() => setTab('sounds')}>{s('sounds')}</button></div>}
+    {reactions && hasSounds && <SheetTabs label={t('react.title')} value={part} onChange={setTab} options={[{ value: 'reactions', label: x('reactions') }, { value: 'sounds', label: s('sounds') }]} />}
     {part === 'reactions' && <>
-      {/* Recent first, then the game's own, then all the standard ones the host allows (canvas board DockReact). */}
-      {recentShown.length > 0 && <><h3 className="reaction-heading">{x('reactRecent')}</h3>
-        <div className="reaction-grid" role="group" aria-label={x('reactRecent')}>{recentShown.map(index => button(index, 'recent'))}</div></>}
-      {own.length > 0 && <><h3 className="reaction-heading">{x('reactOwn')}</h3><div className="reaction-grid own" role="group" aria-label={s('own')}>{own.map((reaction, index) =>
-        <button key={`own-${index}`} type="button" className={`own-${reaction.kind}`} aria-label={x('send', { reaction: reaction.kind === 'picture' ? `${s('own')} ${index + 1}` : reaction.text })}
-          disabled={waiting} onClick={() => send(REACTIONS.length + index)}><OwnReactionView reaction={reaction} /></button>)}</div></>}
-      <h3 className="reaction-heading">{x('reactAll')}</h3>
-      <div className="reaction-grid">{REACTIONS.map((_, index) => choices.includes(index) && button(index, 'all'))}</div>
-      <p className="reaction-foot" role="status"><span>{x('reactShows')}</span>
-        <span>{limit === 0 ? x('noLimit') : waiting ? x('slowDown', { limit, seconds: Math.ceil((10_000 - (now - live[0]!)) / 1000) }) : x('leftForNow', { count: limit - live.length, limit })}</span></p>
-      {sent !== null && <p role="status" className="visually-hidden">Sent {sent < REACTIONS.length ? REACTIONS[sent] : s('own')}</p>}
+      {own.length > 0 && <div className="reaction-grid own" role="group" aria-label={s('own')}>{own.map((reaction, index) =>
+        <button key={`own-${index}`} type="button" className={`own-${reaction.kind}`} aria-label={ownLabel(reaction, index)}
+          disabled={waiting} onClick={() => send(REACTIONS.length + index)}><OwnReactionView reaction={reaction} /></button>)}</div>}
+      {emoji.length > 0 && <div className="reaction-grid" role="group" aria-label={x('reactAll')}>{emoji.map(index =>
+        <button key={index} type="button" aria-label={x('send', { reaction: REACTIONS[index]! })} disabled={waiting} onClick={() => send(index)}>{REACTIONS[index]}</button>)}</div>}
+      {words.length > 0 && <div className="reaction-words">{words.map(index =>
+        <button key={index} type="button" aria-label={x('send', { reaction: REACTIONS[index]! })} disabled={waiting} onClick={() => send(index)}>{REACTIONS[index]}</button>)}</div>}
+      <p className="reaction-foot" role="status"><span className="reaction-foot-text">{waiting ? x('slowDown', { limit, seconds: reactionPace.wait(now) }) : x('reactShows')}</span>
+        {limit > 0 && <><span className="reaction-left">{x('leftCount', { count: left })}</span>
+          <span className="reaction-left-bar" aria-hidden="true"><span style={{ width: `${Math.round(left / limit * 100)}%` }} /></span></>}</p>
+      {sent !== null && <p role="status" className="visually-hidden">{x('sent', { reaction: sent < REACTIONS.length ? REACTIONS[sent]! : s('own') })}</p>}
     </>}
-    {part === 'sounds' && sounds && onSound && <SoundButtons sounds={sounds} onSound={onSound} now={now} titled={!reactions} />}
+    {part === 'sounds' && sounds && onSound && <SoundButtons sounds={sounds} onSound={onSound} now={now} />}
   </div>;
 }
 
-/** The soundboard on a phone: one button per sound, all waiting while this phone or the room has to wait. */
-function SoundButtons({ sounds, onSound, now, titled }: { sounds: { list: readonly Sound[]; waitUntil: number; offset: number }; onSound: (sound: number) => void; now: number; titled: boolean }) {
+/** The soundboard on a phone: one row per sound with ▶, all waiting while this phone or the room has to wait. */
+function SoundButtons({ sounds, onSound, now }: { sounds: { list: readonly Sound[]; waitUntil: number; offset: number }; onSound: (sound: number) => void; now: number }) {
   const s = useTexts('sounds');
   const left = Math.ceil((sounds.waitUntil - (now + sounds.offset)) / 1000);
   return <section className="sound-board" aria-label={s('sounds')}>
-    {titled && <p className="sheet-title"><Icon name="zap" /> {s('sounds')}</p>}
-    <div className="sound-grid">{sounds.list.map((sound, index) => { const name = sound.kind === 'builtin' ? s(sound.name) : sound.label;
-      return <button key={index} type="button" aria-label={s('play', { sound: name })} disabled={left > 0} onClick={() => onSound(index)}>{name}</button>; })}</div>
-    <p className="hint" role="status">{left > 0 ? s('wait', { seconds: left }) : s('ready')}</p>
+    <SheetRows>{sounds.list.map((sound, index) => { const name = sound.kind === 'builtin' ? s(sound.name) : sound.label;
+      return <button key={index} type="button" className="sheet-row sound-row" aria-label={s('play', { sound: name })} disabled={left > 0} onClick={() => onSound(index)}>
+        <span className="sheet-row-icon"><Icon name="volume-2" size={21} /></span><span className="sheet-row-label">{name}</span>
+        <span className="sound-play" aria-hidden="true"><Icon name="play" size={17} /></span></button>; })}</SheetRows>
+    <p className="sheet-foot" role="status">{left > 0 ? s('wait', { seconds: left }) : s('ready')}</p>
   </section>;
 }

@@ -35,7 +35,7 @@ test('a phone counts down Get ready, then guesses a number that the host sees an
     await host.getByRole('button', { name: 'Start the game' }).click();
 
     // First the countdown, with no way to answer yet; then the guess.
-    await expect(phone.locator('.get-ready-chip')).toHaveText('Get ready');
+    await expect(phone.locator('.get-ready.is-phone')).toContainText('Guess the number');
     await expect(phone.locator('.room-grid')).toHaveAttribute('inert', '');
     await expect(phone.locator('.room-grid')).not.toHaveAttribute('inert');
     const guess = phone.getByRole('group', { name: 'Your guess' });

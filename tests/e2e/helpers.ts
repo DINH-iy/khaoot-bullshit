@@ -1,12 +1,12 @@
 import { expect, type FrameLocator, type Locator, type Page } from '@playwright/test';
 
-/** The phone keeps everything else behind one Menu button: opens it (if it is not open yet) and returns its tiles. */
+/** The phone keeps everything else behind one Menu button: opens it (if it is not open yet) and returns the menu sheet (canvas page 51). */
 export async function openPhoneMenu(page: Page): Promise<Locator> {
-  // The menu sheet (boards DockMenu, LobbyPhoneMore): its tiles, head and footer.
+  // The menu sheet (board 51/02): you on top, the Scores and Chat cards, the rows, This phone and Leave.
   const menu = page.getByRole('dialog', { name: 'Menu', exact: true });
-  // The dock's first button, “Menu” in the lobby and in a game (canvas page 21). Right after joining the dock can
-  // be drawn again once the phone knows its seat, which drops a menu opened a moment before: try again until it is open.
-  const button = page.getByRole('navigation', { name: 'Phone menu' }).getByRole('button', { name: /^Menu/ });
+  // “Menu”: the bar's first button in the lobby, the line's first button during the game (canvas page 50). Right after
+  // joining the bar can be drawn again once the phone knows its seat, which drops a menu opened a moment before: try again until it is open.
+  const button = page.locator('nav[aria-label="Phone menu"], .phone-line').getByRole('button', { name: /^Menu/ }).first();
   for (let attempt = 0; attempt < 4 && !(await menu.isVisible()); attempt++) {
     await button.click();
     await menu.waitFor({ state: 'visible', timeout: 2500 }).catch(() => undefined);
@@ -86,17 +86,22 @@ export async function closeRoundsByHand(host: Page) {
   await closeHostFold(host);
 }
 /** Phones keep the scoreboard behind the bottom bar: open it, check what it lists, close it again. */
-export async function expectPhoneScores(page: Page, expected: string[] | string) {
-  await (await openPhoneMenu(page)).getByRole('button', { name: 'Scores', exact: true }).click();
+export async function expectPhoneScores(page: Page, expected: string[] | string, tab?: 'Teams') {
+  await (await openPhoneMenu(page)).locator('.menu-card', { hasText: 'Scores' }).click();
   const sheet = page.getByRole('dialog', { name: 'Scores' });
-  if (Array.isArray(expected)) await expect(sheet.getByRole('listitem')).toContainText(expected); else await expect(sheet).toContainText(expected);
+  if (tab) await sheet.getByRole('group', { name: 'Scores' }).getByRole('button', { name: tab }).click();
+  // A row reads "<place><name>[ · members]<last round's gain><total>": the place, members and gain are left out of what the tests name.
+  const row = (text: string) => { const [, name = text, total = ''] = /^(.*?)(\d+)$/.exec(text) ?? [];
+    return new RegExp(`${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\D*?(?:[+−-]\\d+)?${total}`); };
+  if (Array.isArray(expected)) await expect(sheet.getByRole('listitem')).toContainText(expected.map(row)); else await expect(sheet).toContainText(row(expected));
   await page.keyboard.press('Escape'); await expect(sheet).toHaveCount(0);
 }
 
 /** Opens the shared dropdown and chooses a value from its portaled list. */
 export async function chooseOption(control: Locator, option: string | { label: string }) {
   await control.click();
-  const id = await control.getAttribute('aria-controls');
+  // The open list is named after its field too: take the field itself.
+  const id = await control.and(control.page().getByRole('combobox')).getAttribute('aria-controls');
   expect(id).toBeTruthy();
   const list = control.page().locator(`[id=${JSON.stringify(id)}]`);
   const choice = typeof option === 'string' ? list.locator(`[data-value=${JSON.stringify(option)}]`) : list.getByRole('option', { name: option.label, exact: true });

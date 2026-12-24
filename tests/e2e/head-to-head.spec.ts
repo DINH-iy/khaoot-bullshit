@@ -7,7 +7,7 @@ if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E
 
 test.use({ actionTimeout: 10_000 });
 
-// Page 24 (step 5.5): a chess challenge between two phones ends in an agreed draw, the one who asks gets a rematch
+// Pages 51–52 (step 10.7): a chess challenge between two phones ends in an agreed draw, the one who asks gets a rematch
 // (a new invitation to the other), and giving up asks first on a sheet.
 test('a chess challenge: offer and take a draw, ask for a rematch, give up from the sheet', async ({ page: host, browser, baseURL }) => {
   test.skip(test.info().project.name !== 'desktop-chrome', 'Two phones in separate contexts.');
@@ -33,20 +33,26 @@ test('a chess challenge: offer and take a draw, ask for a rematch, give up from 
   };
   const outgoing = await challenges(ada);
   await outgoing.getByRole('button', { name: 'Challenge someone' }).click();
-  await outgoing.getByRole('group', { name: 'Who' }).getByRole('button', { name: 'Bo', exact: true }).click();
-  await outgoing.getByRole('button', { name: 'Chess', exact: true }).click();
-  await outgoing.getByRole('button', { name: 'Send challenge' }).click();
+  const form = ada.getByRole('dialog', { name: 'Challenge', exact: true });
+  await form.getByRole('group', { name: 'Who' }).getByRole('button', { name: 'Bo', exact: true }).click();
+  await form.getByRole('button', { name: 'Chess', exact: true }).click();
+  await form.getByRole('button', { name: 'Challenge Bo' }).click();
   const incoming = await challenges(bo);
-  await incoming.getByRole('button', { name: 'Accept' }).click();
-  await outgoing.getByRole('button', { name: 'Open', exact: true }).click();
+  // Play on Bo's row accepts and opens the match; on Ada's it opens it.
+  await incoming.getByRole('button', { name: 'Play', exact: true }).click();
+  await outgoing.getByRole('button', { name: 'Play', exact: true }).click();
 
-  // The frame: the game, you against them, your move in green; Ada plays white.
-  await expect(outgoing.locator('.h2h-game')).toContainText('Chess');
-  await expect(outgoing.getByRole('group', { name: 'Ada vs Bo' })).toContainText('white');
+  // The match line (page 52): you against them, the ring on whose move it is; Ada plays white and moves first.
+  await expect(outgoing.getByRole('group', { name: 'Ada vs Bo' })).toContainText('White');
   await expect(outgoing.locator('.h2h-turn.mine')).toHaveText('Your move');
-  // Ada offers a draw; she cannot take her own offer, Bo can.
-  await outgoing.getByRole('button', { name: 'Offer a draw' }).click();
-  await expect(outgoing.getByRole('button', { name: 'Draw offered · take back' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(incoming.locator('.h2h-turn')).toHaveText('Ada is thinking…');
+  // Ada offers a draw from ⋯; she cannot take her own offer, Bo can.
+  await outgoing.getByRole('button', { name: 'More' }).click();
+  await ada.getByRole('dialog', { name: 'Chess with Bo' }).getByRole('button', { name: 'Offer a draw' }).click();
+  await outgoing.getByRole('button', { name: 'More' }).click();
+  await expect(ada.getByRole('dialog', { name: 'Chess with Bo' }).getByRole('button', { name: 'Draw offered · take back' })).toHaveAttribute('aria-pressed', 'true');
+  await ada.keyboard.press('Escape');
+  await expect(ada.getByRole('dialog', { name: 'Chess with Bo' })).toBeHidden();
   await expect(incoming.getByRole('alert')).toContainText('Ada offers a draw');
   await incoming.getByRole('button', { name: 'Accept the draw' }).click();
   for (const sheet of [outgoing, incoming]) {
@@ -59,20 +65,22 @@ test('a chess challenge: offer and take a draw, ask for a rematch, give up from 
   await outgoing.getByRole('button', { name: 'Rematch' }).click();
   await expect(outgoing.getByRole('button', { name: 'Take back' })).toBeVisible();
   await incoming.getByRole('button', { name: 'All challenges', exact: true }).click();
-  await incoming.getByRole('button', { name: 'Accept' }).click();
-  await expect(incoming.locator('.h2h-turn')).toHaveText('Ada’s move');
+  await incoming.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(incoming.locator('.h2h-turn')).toHaveText('Ada is thinking…');
 
-  // Giving up asks first: Keep playing changes nothing; Yes, give up ends it and Ada wins.
-  await incoming.getByRole('button', { name: 'Give up', exact: true }).click();
-  const sheet = bo.getByRole('alertdialog', { name: 'Give up against Ada?' });
+  // Giving up asks first: Keep playing changes nothing; Give up ends it and Ada wins.
+  await incoming.getByRole('button', { name: 'More' }).click();
+  await bo.getByRole('dialog', { name: 'Chess with Ada' }).getByRole('button', { name: 'Give up', exact: true }).click();
+  const sheet = bo.getByRole('dialog', { name: 'Give up?' });
   await expect(sheet).toContainText('Ada wins the match. You can’t undo this.');
   await sheet.getByRole('button', { name: 'Keep playing' }).click();
   await expect(sheet).toBeHidden();
-  await incoming.getByRole('button', { name: 'Give up', exact: true }).click();
-  await sheet.getByRole('button', { name: 'Yes, give up' }).click();
+  await incoming.getByRole('button', { name: 'More' }).click();
+  await bo.getByRole('dialog', { name: 'Chess with Ada' }).getByRole('button', { name: 'Give up', exact: true }).click();
+  await sheet.getByRole('button', { name: 'Give up', exact: true }).click();
   await expect(incoming.locator('.h2h-end-title')).toHaveText('Ada wins!');
   await expect(incoming.locator('.h2h-end-line')).toHaveText('You gave up');
-  await outgoing.getByRole('button', { name: 'Result and replay' }).first().click();
+  await outgoing.getByRole('button', { name: 'Result: Chess with Bo' }).first().click();
   await expect(outgoing.locator('.h2h-end-title')).toHaveText('You win!');
   await expect(outgoing.locator('.h2h-end-line')).toHaveText('Bo gave up');
 });

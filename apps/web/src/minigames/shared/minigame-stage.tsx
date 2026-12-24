@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useRef, type ReactNode } from 'react';
 import type { z } from 'zod';
 import { MinigameDone } from './frame/phone-frame.js';
+import { ClockDone } from '../stop-clock/clock-result.js';
 import { MinigameRace } from './frame/screen-frame.js';
 import { MinigameTeamRace, teamScored } from './frame/team-frame.js';
 import { translate as kitText } from '../../i18n/texts.js';
@@ -67,14 +68,18 @@ export function MinigameStage({ state, stage, offset, canPlay, disabled, onResul
   if (stage.revealed) return null;
   // The kit's Done: “Done! 142 taps” for a game whose result reads as one line; the game's own picture stays under it.
   const framedResult = (value: z.infer<typeof MinigameValueSchema>) => value.early ? t('minigame.tooSoon')
-    : ['count-the-dots', 'cut-the-line', 'match-the-angle', 'draw-the-graph'].includes(minigame.game) || value.bets ? null
+    // Where in the world?: the phone does not know its distance before the reveal (its value is a stand-in 0), so plain “Done!”.
+    : ['count-the-dots', 'cut-the-line', 'match-the-angle', 'draw-the-graph', 'where-in-the-world'].includes(minigame.game) || value.bets ? null
     : minigame.game === 'tap-race' ? kitText('minigame-kit', 'tapsN', { count: value.value }) : minigameResult(minigame.game, value.value, minigame.settings as MinigameSettings, false, value);
+  // Stop the clock (page 53, 11): your time big, the target in a chip under it, instead of the tick and “Done!”.
+  const framedHero = (value: z.infer<typeof MinigameValueSchema>) => minigame.game === 'stop-clock' && value.value != null
+    ? <ClockDone elapsed={value.value} target={(minigame.settings as MinigameSettings<'stop-clock'>).targetMs} /> : undefined;
   if (stage.status === 'CLOSED' && state.role === 'player') {
     // Heads or Tails can wait for the host to flip: say so, instead of a plain "locked".
     const waitsForFlip = minigame.game === 'heads-or-tails' && (minigame.settings as MinigameSettings<'heads-or-tails'>).flip === 'host';
     // In the kit's frame: Done with what this phone did, or "Time's up" when it did nothing (board MgPhoneWait).
     if (framed && !waitsForFlip && !isStepMinigame(minigame.game) && minigame.game !== 'relay-drawing' && minigame.game !== 'undercover')
-      return <MinigameDone state={state} stage={stage} result={own?.success ? framedResult(own.data) : null} />;
+      return <MinigameDone state={state} stage={stage} result={own?.success ? framedResult(own.data) : null} hero={own?.success ? framedHero(own.data) : undefined} />;
     // A step game's Done shows the side's own board (the cards, the door, the word) under it.
     if (framed && isStepMinigame(minigame.game)) return <StepPhone state={state} stage={stage} offset={offset} canPlay={canPlay} disabled framed onMove={onMove} />;
     return <p className="mg-paused" role="status">{waitsForFlip ? translate('coin', 'waitFlip') : t('progress.locked')}</p>;
@@ -99,7 +104,7 @@ export function MinigameStage({ state, stage, offset, canPlay, disabled, onResul
     : <GeoScreenGuessing state={state} stage={stage} offset={offset} live={live} />;
   if (state.role === 'player' && framed && own?.success && !changeable) {
     // The kit's Done: “Done! 142 taps” for a game whose result reads as one line; the game's own picture stays under it.
-    return <FramedContext.Provider value={{ state, stage, result: framedResult(own.data) }}>{side()}</FramedContext.Provider>;
+    return <FramedContext.Provider value={{ state, stage, result: framedResult(own.data), hero: framedHero(own.data) }}>{side()}</FramedContext.Provider>;
   }
   return side();
   // What the phone or screen shows while playing (a plain function, so the controllers keep their state between redraws).
@@ -204,8 +209,9 @@ function MinigameWaiting({ note, className, children }: { note: ReactNode; class
   // In the game kit's frame (board MgPhoneWait): a check, “Done!” with the result, who is still playing.
   // A game's own note (“Guess saved: 99”, “Line saved”) stays under “Done!”; the plain “waiting for the others” is the kit's own line.
   const t = useText(); const own = framed && !framed.result && note !== t('minigame.played') ? note : null;
-  if (framed) return <div className={className}><MinigameDone state={framed.state} stage={framed.stage} result={framed.result} detail={own}>{children}</MinigameDone></div>;
+  // A result “Done!” already names is not shown again under it.
+  if (framed) return <div className={className}><MinigameDone state={framed.state} stage={framed.stage} result={framed.result} hero={framed.hero} detail={own}>{framed.result ? null : children}</MinigameDone></div>;
   return <div className={`mg-done${className ? ` ${className}` : ''}`} role="status">{children}<p className="mg-waiting"><Icon name="check" /><span>{note}</span></p></div>;
 }
 /** Set while a phone's minigame is in the kit's frame: what Done shows (the result in words, for “Done! 142 taps”). */
-const FramedContext = createContext<{ state: RoomSnapshot; stage: Stage; result: ReactNode | null } | null>(null);
+const FramedContext = createContext<{ state: RoomSnapshot; stage: Stage; result: ReactNode | null; hero: ReactNode | undefined } | null>(null);

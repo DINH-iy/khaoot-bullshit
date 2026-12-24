@@ -44,9 +44,9 @@ test('a player builds their own look and plays minigames on the phone; the scree
 
     // Reaction duel: How to play until everyone taps I’m ready (that starts it), then wait for GO and tap.
     await expect(host.getByText('Reaction duel', { exact: true }).first()).toBeVisible();
-    await page.getByRole('button', { name: 'I’m ready' }).click();
+    await page.getByRole('button', { name: 'Ready', exact: true }).click();
     await expect(page.getByText(/1 of 2 ready/)).toBeVisible();
-    await early.getByRole('button', { name: 'I’m ready' }).click();
+    await early.getByRole('button', { name: 'Ready', exact: true }).click();
     await expect(page.getByRole('button', { name: /Don’t tap yet/ })).toBeVisible({ timeout: 10_000 });
     await early.getByRole('button', { name: /Don’t tap yet/ }).click({ timeout: 5_000 });
     await expect(early.getByRole('status').filter({ hasText: 'Too soon!' })).toBeVisible();

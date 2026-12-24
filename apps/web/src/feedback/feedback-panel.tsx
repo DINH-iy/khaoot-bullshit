@@ -6,7 +6,7 @@ import { ElementPicker } from './element-picker.js';
 import { sendFeedbackLog } from '../diagnostics/recorder.js';
 import { Icon, type IconName } from '../presentation/icons.js';
 import { Button } from '../ui/button.js';
-import { useTexts, type TextKeyOf } from '../i18n/texts.js';
+import { translate, useTexts, type TextKeyOf } from '../i18n/texts.js';
 
 const NAME_KEY = 'party-feedback-name';
 const remembered = () => { try { return localStorage.getItem(NAME_KEY) ?? ''; } catch { return ''; } };
@@ -40,7 +40,11 @@ function readAttachment(file: File): Promise<string> {
  * an optional name, and Send (Ctrl/⌘ Enter). With the report go the page's address (without keys), the screen,
  * its size and the browser, and the device's last two minutes; never what was typed into the game.
  */
-export function FeedbackPanel({ onClose, onSent }: { onClose: () => void; onSent?: (sent: boolean) => void }) {
+export function FeedbackPanel({ onClose, onSent, embedded = false, knownName, onPicking }: {
+  onClose: () => void; onSent?: (sent: boolean) => void;
+  /** Inside the phone's menu sheet (board 51/24 *Tell us*): in the game's colours, the sheet's own title and ×, no name box when the room knows you. */
+  embedded?: boolean; knownName?: string | undefined; onPicking?: (picking: boolean) => void;
+}) {
   const t = useTexts('feedback-panel');
   const [kind, setKind] = useState<FeedbackKind>('bug');
   const [title, setTitle] = useState(''); const [details, setDetails] = useState(''); const [name, setName] = useState(remembered);
@@ -52,12 +56,13 @@ export function FeedbackPanel({ onClose, onSent }: { onClose: () => void; onSent
   // One id per report: sending again after a lost reply stores it once.
   const [id, setId] = useState(newId);
   const first = useRef<HTMLInputElement>(null); const fileInput = useRef<HTMLInputElement>(null); const form = useRef<HTMLFormElement>(null);
-  useEffect(() => { if (picking === false && !sent) first.current?.focus(); }, [picking, sent]);
+  useEffect(() => { if (picking === false && !sent && !embedded) first.current?.focus(); }, [picking, sent, embedded]);
+  useEffect(() => { onPicking?.(picking !== false); }, [picking, onPicking]);
   useEffect(() => {
-    if (picking !== false) return;
+    if (picking !== false || embedded) return;
     const key = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
     window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
-  }, [picking, onClose]);
+  }, [picking, onClose, embedded]);
   const picked = useCallback((element: PickedElement) => {
     const entry = { element, screen: screenName() };
     setElements(list => typeof picking === 'number' ? list.map((old, at) => at === picking ? entry : old) : [...list, entry].slice(0, MAX_POINTED));
@@ -70,7 +75,7 @@ export function FeedbackPanel({ onClose, onSent }: { onClose: () => void; onSent
     event?.preventDefault(); if (!ready) return;
     setSending(true); setError('');
     try {
-      const report: NewFeedback = { id, kind, title, details, reporterName: name.trim() || null, context: pageContext(elements.map(entry => entry.element)),
+      const report: NewFeedback = { id, kind, title, details, reporterName: (embedded && knownName ? knownName : name.trim()) || null, context: pageContext(elements.map(entry => entry.element)),
         ...(file ? { attachment: await readAttachment(file) } : {}) };
       await roomApi('/api/feedback', report, 'POST', file ? 60_000 : undefined);
       remember(name.trim()); setSent(true); onSent?.(true); sendFeedbackLog(report.id);
@@ -82,6 +87,9 @@ export function FeedbackPanel({ onClose, onSent }: { onClose: () => void; onSent
   const again = () => { setId(newId()); setTitle(''); setDetails(''); setElements([]); setFile(undefined); setSent(false); onSent?.(false); };
 
   if (picking !== false) return <ElementPicker onPick={picked} onCancel={cancel} />;
+  if (embedded) return <PhoneFeedback {...{ kind, setKind, title, setTitle, details, setDetails, elements, file, sending, sent, error, ready, id }} first={first} fileInput={fileInput}
+    onPick={() => setPicking(null)} onFile={file => { setFile(file); setError(''); }} onTooBig={() => setError(t('problemSize'))} onRemoveFile={() => setFile(undefined)}
+    onRemoveElement={index => setElements(list => list.filter((_, at) => at !== index))} onSend={() => void send()} onAgain={again} onDone={onClose} />;
   return <>
     <div className="fbk-scrim" aria-hidden="true" onClick={onClose} {...{ [FEEDBACK_UI]: '' }} />
     <section className={`feedback-panel${sent ? ' sent' : ''}`} role="dialog" aria-labelledby="feedback-heading" {...{ [FEEDBACK_UI]: '' }}>
@@ -136,4 +144,54 @@ export function FeedbackPanel({ onClose, onSent }: { onClose: () => void; onSent
       </form>}
     </section>
   </>;
+}
+
+const f = (key: TextKeyOf<'phone-menu'>) => translate('phone-menu', key);
+/** Board 51/24's words for the three kinds (Broken, Idea, New game). */
+const PHONE_KINDS: Record<FeedbackKind, TextKeyOf<'phone-menu'>> = { bug: 'fbBroken', feature: 'fbIdea', minigame: 'fbNewGame' };
+
+/**
+ * Feedback inside the phone's menu (board 51/24 *Tell us*): the kind as three tabs, a few words, what happened, Point at it and
+ * Add a picture side by side, Send, and who reads it. In the game's colours and the phone's language.
+ */
+function PhoneFeedback({ kind, setKind, title, setTitle, details, setDetails, elements, file, sending, sent, error, ready, id, first, fileInput, onPick, onFile, onTooBig, onRemoveFile, onRemoveElement, onSend, onAgain, onDone }: {
+  kind: FeedbackKind; setKind: (kind: FeedbackKind) => void; title: string; setTitle: (value: string) => void; details: string; setDetails: (value: string) => void;
+  elements: { element: PickedElement; screen: string }[]; file: File | undefined; sending: boolean; sent: boolean; error: string; ready: boolean; id: string;
+  first: React.RefObject<HTMLInputElement | null>; fileInput: React.RefObject<HTMLInputElement | null>;
+  onPick: () => void; onFile: (file: File) => void; onTooBig: () => void; onRemoveFile: () => void; onRemoveElement: (index: number) => void; onSend: () => void; onAgain: () => void; onDone: () => void;
+}) {
+  const t = useTexts('feedback-panel');
+  if (sent) return <div className="phone-feedback-sent" role="status">
+    <span className="phone-feedback-mark" aria-hidden="true"><Icon name="check" size={30} /></span>
+    <strong>{f('fbThanks')}</strong><p>{f('fbThanksText')}</p><p className="phone-feedback-id">{t('reportId')} <code>{id}</code></p>
+    <div className="phone-feedback-buttons"><button type="button" className="phone-feedback-second" onClick={onAgain}>{f('fbAgain')}</button><button type="button" className="phone-feedback-send" onClick={onDone}>{f('fbDone')}</button></div>
+  </div>;
+  return <form className="phone-feedback" noValidate {...{ [FEEDBACK_UI]: '' }} onSubmit={event => { event.preventDefault(); onSend(); }}>
+    <div className="sheet-tabs" role="radiogroup" aria-label={t('kind')}>
+      {(Object.keys(KINDS) as FeedbackKind[]).map(key => <button key={key} type="button" role="radio" aria-checked={kind === key} aria-pressed={kind === key} onClick={() => setKind(key)}>
+        <span className="sheet-tab-label">{f(PHONE_KINDS[key])}</span></button>)}
+    </div>
+    <label className="phone-feedback-field"><span>{f('fbTitle')}</span>
+      <input ref={first} maxLength={FEEDBACK_TITLE_MAX} placeholder={f('fbTitlePlaceholder')} value={title} onChange={event => setTitle(event.target.value)} /></label>
+    <label className="phone-feedback-field"><span>{f('fbDetails')}</span>
+      <textarea maxLength={FEEDBACK_DETAILS_MAX} rows={4} placeholder={f('fbDetailsPlaceholder')} value={details} onChange={event => setDetails(event.target.value)} /></label>
+    {(elements.length > 0 || file) && <ul className="phone-feedback-chosen">
+      {elements.map(({ element, screen }, index) => <li key={index}><Icon name="pointer" size={16} /><span>{elementWords(element, screen)}</span>
+        <button type="button" className="phone-feedback-remove" aria-label={t('removeOne', { index: index + 1 })} onClick={() => onRemoveElement(index)}><Icon name="x" size={16} /></button></li>)}
+      {file && <li><Icon name="image" size={16} /><span>{file.name}</span>
+        <button type="button" className="phone-feedback-remove" aria-label={t('removeFile')} disabled={sending} onClick={onRemoveFile}><Icon name="x" size={16} /></button></li>}
+    </ul>}
+    <input ref={fileInput} type="file" hidden aria-label={f('fbPicture')} accept={[...FEEDBACK_ATTACHMENT_TYPES, '.mov'].join(',')} disabled={sending} onChange={event => {
+      const selected = event.currentTarget.files?.[0]; if (!selected) return; event.currentTarget.value = '';
+      const video = selected.type.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(selected.name);
+      if (selected.size > (video ? FEEDBACK_VIDEO_MAX : FEEDBACK_IMAGE_MAX)) onTooBig(); else onFile(selected);
+    }} />
+    <div className="phone-feedback-tools">
+      <button type="button" disabled={elements.length >= MAX_POINTED} onClick={onPick}><Icon name="pointer" size={20} />{f('fbPoint')}</button>
+      <button type="button" disabled={sending} onClick={() => fileInput.current?.click()}><Icon name="image" size={20} />{f('fbPicture')}</button>
+    </div>
+    {error && <p role="alert" className="phone-feedback-error">{error}</p>}
+    <button type="submit" className="phone-feedback-send" disabled={!ready} aria-busy={sending || undefined}><Icon name="send" size={20} />{f('fbSend')}</button>
+    <p className="phone-feedback-foot">{f('fbGoesTo')}</p>
+  </form>;
 }

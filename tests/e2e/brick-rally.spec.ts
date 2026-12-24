@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { BRICK_COLUMNS, BRICK_ROWS } from '@party/contracts';
-import { openPhoneMenu, openRoomFor } from './helpers.js';
+import { chooseOption, openPhoneMenu, openRoomFor } from './helpers.js';
 
 test('Brick Rally solo plays and remembers a custom map on a narrow phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 700 });
@@ -17,8 +17,8 @@ test('Brick Rally solo plays and remembers a custom map on a narrow phone', asyn
   await open.click();
   const solo = page.getByRole('dialog', { name: 'Brick Rally' });
   await expect(solo.getByText('Custom map')).toBeVisible();
-  await solo.getByRole('combobox', { name: 'Lives' }).selectOption('3');
-  await solo.getByRole('combobox', { name: 'Timer' }).selectOption('5');
+  await chooseOption(solo.getByRole('combobox', { name: 'Lives' }), '3');
+  await chooseOption(solo.getByRole('combobox', { name: 'Timer' }), '5');
   await solo.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(solo.getByLabel(/Brick Rally board/)).toBeInViewport();
   await expect(solo.getByRole('img', { name: 'Lives left: 3' })).toBeVisible();
@@ -34,8 +34,8 @@ test('Brick Rally solo plays and remembers a custom map on a narrow phone', asyn
   await mapEditor.getByRole('button', { name: 'Apply map' }).click();
   await solo.getByRole('button', { name: 'Close', exact: true }).click();
   await open.click();
-  await expect(solo.getByRole('combobox', { name: 'Lives' })).toHaveValue('3');
-  await expect(solo.getByRole('combobox', { name: 'Timer' })).toHaveValue('5');
+  await expect(solo.getByRole('combobox', { name: 'Lives' })).toHaveAttribute('value', '3');
+  await expect(solo.getByRole('combobox', { name: 'Timer' })).toHaveAttribute('value', '5');
   await solo.getByRole('button', { name: 'Edit map' }).click();
   await expect(mapEditor.getByRole('button', { name: /^Row 1, column 1: Tough brick/ })).toBeVisible();
   await mapEditor.getByRole('button', { name: 'Cancel' }).click();
@@ -53,7 +53,7 @@ test('Arcade players get the same custom Brick Rally map and verified times', as
   await page.getByRole('dialog', { name: 'Choose a game' }).getByRole('button', { name: 'Brick Rally', exact: true }).click();
   await page.getByRole('button', { name: /^Game settings .*Brick Rally$/ }).click();
   const settings = page.getByRole('dialog', { name: 'Brick Rally settings' });
-  await settings.getByRole('combobox', { name: 'Lives' }).selectOption('2');
+  await chooseOption(settings.getByRole('combobox', { name: 'Lives' }), '2');
   await settings.getByRole('button', { name: 'Less round time' }).click();
   await settings.getByRole('button', { name: 'Edit map' }).click();
   const mapEditor = page.getByRole('dialog', { name: 'Edit map' });
@@ -61,7 +61,7 @@ test('Arcade players get the same custom Brick Rally map and verified times', as
   await expect(mapEditor.getByRole('button', { name: 'Apply map' })).toBeDisabled();
   await mapEditor.getByRole('button', { name: 'Row 24, column 21: Empty' }).click();
   await mapEditor.getByRole('button', { name: 'Apply map' }).click();
-  await expect(settings.getByRole('combobox', { name: 'Lives' })).toHaveValue('2');
+  await expect(settings.getByRole('combobox', { name: 'Lives' })).toHaveAttribute('value', '2');
   await expect(settings.getByRole('group', { name: 'Round time' }).locator('output')).toHaveText('85 s');
   await settings.getByRole('button', { name: 'Close' }).click();
 
@@ -126,7 +126,7 @@ test('a hosted Brick Rally scene saves its own painted map', async ({ page, base
   await expect(dialog.getByRole('button', { name: 'Start practice' })).toBeInViewport();
   if (captures) await page.screenshot({ path: join(captures, 'brick-rally-phone-preview.png'), animations: 'disabled' });
   const phone = dialog.locator('.phone-device');
-  await dialog.getByRole('combobox', { name: 'Lives' }).selectOption('3');
+  await chooseOption(dialog.getByRole('combobox', { name: 'Lives' }), '3');
   const openedAt = await phone.boundingBox();
   await dialog.getByRole('button', { name: 'oudje', exact: true }).click();
   await expect(dialog.getByRole('button', { name: 'oudje', exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -194,33 +194,32 @@ test('two phones can invite each other to Brick Rally and finish a shared race',
     }));
     const challenges = async (page: Page) => {
       await (await openPhoneMenu(page)).getByRole('button', { name: /^Challenge/ }).click();
-      return page.getByRole('dialog', { name: 'Challenges' });
+      await expect(page.getByRole('dialog', { name: 'Challenges' })).toBeVisible();
+      return page;
     };
     const outgoing = await challenges(ada);
     const incoming = await challenges(bo);
     await expect(outgoing.getByText(/^None yet/)).toBeVisible();
-    const back = outgoing.getByRole('button', { name: 'All challenges', exact: true });
-    await expect(back).toHaveCount(0);
+    // Challenge someone is the sheet's next page (board 51/22): ‹ leads back to the list.
     await outgoing.getByRole('button', { name: 'Challenge someone' }).click();
-    // A new challenge is its own page: the back arrow leads to the list and the title says what the page is for.
-    await expect(back).toBeVisible();
-    await expect(outgoing.getByRole('heading', { level: 2 })).toHaveText('Challenge someone');
-    await back.click();
-    await expect(outgoing.getByRole('region', { name: 'Your challenges' })).toBeVisible();
+    const form = ada.getByRole('dialog', { name: 'Challenge', exact: true });
+    await expect(form).toBeVisible();
+    await form.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(ada.getByRole('dialog', { name: 'Challenges' })).toBeVisible();
     await screenshot(ada, 'brick-rally-challenges.png');
     const board = (page: Page) => page.getByLabel(/Brick Rally board/);
     const send = async (custom: boolean) => {
       await outgoing.getByRole('button', { name: 'Challenge someone' }).click();
-      await outgoing.getByRole('button', { name: 'Brick Rally', exact: true }).click();
-      // Who: everyone as a tile with their avatar (board Side_newChallenge); the chosen one is pressed.
-      const who = outgoing.getByRole('group', { name: 'Who' });
+      await form.getByRole('button', { name: 'Brick Rally', exact: true }).click();
+      // Who: everyone as their avatar in a row; the chosen one is pressed.
+      const who = form.getByRole('group', { name: 'Who' });
       await expect(who.getByRole('button', { name: 'Cy', exact: true }).locator('.avatar')).toBeVisible();
       if (!custom) await screenshot(ada, 'brick-rally-players.png');
       await who.getByRole('button', { name: 'Bo', exact: true }).click();
       await expect(who.getByRole('button', { name: 'Bo', exact: true })).toHaveAttribute('aria-pressed', 'true');
-      await expect(outgoing.getByRole('button', { name: 'Send challenge to Bo' })).toBeVisible();
+      await expect(form.getByRole('button', { name: 'Challenge Bo' })).toBeVisible();
 
-      const browse = outgoing.getByRole('button', { name: 'Browse maps, Steps' });
+      const browse = form.getByRole('button', { name: 'Browse maps, Steps' });
       const maps = ada.getByRole('dialog', { name: 'Choose map' });
       await browse.click();
       await expect(maps.locator('canvas')).toHaveCount(4);
@@ -233,10 +232,11 @@ test('two phones can invite each other to Brick Rally and finish a shared race',
         await browse.click();
       }
       await maps.getByRole('button', { name: 'Circuit', exact: true }).click();
-      await expect(outgoing.getByRole('button', { name: 'Browse maps, Circuit' })).toBeFocused();
-      await outgoing.getByRole('combobox', { name: 'Lives' }).selectOption('3');
-      await outgoing.getByRole('combobox', { name: 'Timer' }).selectOption('30');
-      await expect(outgoing.getByRole('button', { name: 'Send challenge' })).toBeInViewport({ ratio: 1 });
+      await expect(form.getByRole('button', { name: 'Browse maps, Circuit' })).toBeFocused();
+      await chooseOption(form.getByRole('combobox', { name: 'Lives' }), '3');
+      await chooseOption(form.getByRole('combobox', { name: 'Timer' }), '30');
+      await form.getByRole('button', { name: 'Challenge Bo' }).scrollIntoViewIfNeeded();
+      await expect(form.getByRole('button', { name: 'Challenge Bo' })).toBeInViewport({ ratio: 1 });
       if (custom) {
         // Use a short fixture through the same endpoint so both browsers can clear it with real gameplay.
         await ada.route('**/api/rooms/*/side/challenges', route => {
@@ -244,11 +244,12 @@ test('two phones can invite each other to Brick Rally and finish a shared race',
           return route.continue({ postData: { ...body, settings: { map: ['........', '........', '........', '........', '......S.'] } } });
         }, { times: 1 });
       } else await screenshot(ada, 'brick-rally-invite.png');
-      await outgoing.getByRole('button', { name: 'Send challenge' }).click();
-      await expect(incoming.getByText(/Ada challenges you to Brick Rally/)).toBeVisible();
+      await form.getByRole('button', { name: 'Challenge Bo' }).click();
+      await expect(incoming.getByText('Brick Rally?', { exact: true })).toBeVisible();
       await expect(incoming.locator('dl.challenge-invite-settings dd')).toHaveText(custom ? ['Custom map'] : ['Circuit', '3', '30 s']);
-      await incoming.getByRole('button', { name: 'Accept' }).click();
-      await outgoing.getByRole('button', { name: 'Open', exact: true }).click();
+      // Play accepts and opens the race on Bo's phone; on Ada's it opens it.
+      await incoming.getByRole('button', { name: 'Play', exact: true }).click();
+      await outgoing.getByRole('button', { name: 'Play', exact: true }).click();
       const canvas = (page: Page) => page.getByRole('img', { name: 'Map', exact: true });
       await expect(canvas(ada)).toBeInViewport();
       await expect(canvas(bo)).toBeInViewport();
@@ -256,7 +257,7 @@ test('two phones can invite each other to Brick Rally and finish a shared race',
         .toBe(await canvas(bo).evaluate(node => (node as HTMLCanvasElement).toDataURL()));
       await outgoing.getByRole('button', { name: 'Ready to race' }).click();
       await expect(outgoing.getByText('Waiting for the other player to get ready.')).toBeVisible();
-      await expect(outgoing.getByRole('button', { name: /All challenges/ })).toBeInViewport({ ratio: 1 });
+      await expect(outgoing.getByRole('button', { name: 'All challenges', exact: true })).toBeInViewport({ ratio: 1 });
       if (!custom) await screenshot(ada, 'brick-rally-ready.png');
       await incoming.getByRole('button', { name: 'Ready to race' }).click();
       const timer = (page: Page) => page.getByRole('timer');
@@ -265,23 +266,28 @@ test('two phones can invite each other to Brick Rally and finish a shared race',
     };
 
     await send(false);
-    await expect(outgoing.getByRole('button', { name: 'Give up', exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(outgoing.getByRole('button', { name: 'More' })).toBeInViewport({ ratio: 1 });
     await expect(outgoing.getByText(/[4-6][0-9][0-9] bricks left/)).toBeVisible();
     await expect(outgoing.getByRole('img', { name: /Lives left: [1-3]/ })).toBeVisible();
+    // Both players' progress while they race (board 52/26).
+    await expect(outgoing.getByRole('meter', { name: /^You: \d+% cleared$/ })).toBeVisible();
+    await expect(outgoing.getByRole('meter', { name: /^Bo: \d+% cleared$/ })).toBeVisible();
     await screenshot(ada, 'brick-rally-race.png');
     await ada.setViewportSize({ width: 360, height: 640 });
     await expect(board(ada)).toBeInViewport({ ratio: 1 });
     await ada.setViewportSize(mobile.viewport);
-    await incoming.getByRole('button', { name: 'Give up', exact: true }).click();
-    await incoming.getByRole('button', { name: 'Yes, give up' }).click();
-    await expect(outgoing.getByText('Ada wins (Bo gave up)!')).toBeVisible();
-    await outgoing.getByRole('button', { name: /All challenges/ }).click();
-    await incoming.getByRole('button', { name: /All challenges/ }).click();
+    await incoming.getByRole('button', { name: 'More' }).click();
+    await bo.getByRole('dialog', { name: 'Brick Rally with Ada' }).getByRole('button', { name: 'Give up', exact: true }).click();
+    await bo.getByRole('dialog', { name: 'Give up?' }).getByRole('button', { name: 'Give up', exact: true }).click();
+    await expect(outgoing.locator('.h2h-end-title')).toHaveText('You win!');
+    await expect(outgoing.locator('.h2h-end-line')).toHaveText('Bo gave up');
+    await outgoing.getByRole('button', { name: 'All challenges', exact: true }).click();
+    await incoming.getByRole('button', { name: 'All challenges', exact: true }).click();
 
     await send(true);
-    for (const dialog of [outgoing, incoming]) {
-      await expect(dialog.getByText('A draw!')).toBeVisible();
-      await expect(dialog.getByText('0.933 s', { exact: true })).toHaveCount(2);
+    for (const phone of [outgoing, incoming]) {
+      await expect(phone.locator('.h2h-end-title')).toHaveText('A draw!');
+      await expect(phone.locator('.h2h-end-line')).toHaveText(/^You 0\.933 s · (Ada|Bo) 0\.933 s$/);
     }
     await screenshot(ada, 'brick-rally-result.png');
   } finally { await Promise.all([host.close(), ada.close(), bo.close(), cy.close()]); }

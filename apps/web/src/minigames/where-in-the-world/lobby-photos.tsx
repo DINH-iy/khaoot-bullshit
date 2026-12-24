@@ -5,9 +5,11 @@ import { useTexts } from '../../i18n/texts.js';
 import { Icon } from '../../presentation/icons.js';
 import { roomApi } from '../../room/api.js';
 import { seatHeaders } from '../../room/test-seat.js';
-import { PlacesWorld, toWorld } from './places-world.js';
+import { GameMap, type MapApi, type MapCamera } from '../../maps/game-map.js';
 import './lobby-photos.css';
 
+/** The pin sheet's map at the start: the whole world. */
+const WHOLE_WORLD: MapCamera = { center: { lat: 30, lon: 10 }, zoom: 0 };
 const HitsSchema = z.array(GeoPlaceHitSchema);
 const UploadReplySchema = z.object({ ok: z.literal(true), data: z.object({ id: z.string().uuid(), located: z.boolean() }) });
 
@@ -64,7 +66,7 @@ export function LobbyPhotos({ sessionId, photos }: { sessionId: string; photos: 
   </section>;
 }
 
-/** Drop a pin for a photo without a location: search our own places or tap the world. */
+/** Drop a pin for a photo without a location: search our own places or tap the game's map (down to the streets), then drag the pin to fine-tune it. */
 function PinSheet({ sessionId, url, onCancel, onPlace }: { sessionId: string; url: string; onCancel: () => void; onPlace: (at: GeoPoint, name: string | null) => void }) {
   const g = useTexts('where-in-the-world'); const id = useId(); const listId = useId(); const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { const element = dialog.current; element?.showModal(); return () => element?.close(); }, []);
@@ -77,8 +79,7 @@ function PinSheet({ sessionId, url, onCancel, onPlace }: { sessionId: string; ur
       .then(data => { if (!stale) { setHits(HitsSchema.parse(data)); setFailed(false); } }).catch(() => { if (!stale) { setHits(null); setFailed(true); } }), 250);
     return () => { stale = true; clearTimeout(timer); };
   }, [query, sessionId]);
-  const box: [number, number] = [340, 240]; const width = spot ? 2400 : 360;
-  const p = toWorld(spot?.at ?? { lat: 30, lon: 10 });
+  const mapApi = useRef<MapApi | null>(null);
   return <dialog ref={dialog} className="lobby-pin" aria-labelledby={id} onCancel={event => { event.preventDefault(); onCancel(); }}>
     <header><img src={url} alt="" /><span><h2 id={id}>{g('lpPinTitle')}</h2><small>{g('lpPinText')}</small></span></header>
     <div className="lobby-pin-search">
@@ -86,14 +87,20 @@ function PinSheet({ sessionId, url, onCancel, onPlace }: { sessionId: string; ur
         <input type="search" value={query} placeholder={g('lpSearch')} autoComplete="off" role="combobox" aria-expanded={Boolean(hits?.length)} aria-controls={listId}
           onChange={event => setQuery(event.currentTarget.value)} /></label>
       {hits && hits.length > 0 && <ul id={listId} role="listbox" aria-label={g('lpSearch')}>{hits.map(hit => <li key={hit.id} role="option" aria-selected={false}>
-        <button type="button" onClick={() => { setSpot({ at: hit.at, name: [hit.name, hit.kind === 'country' ? '' : hit.country].filter(Boolean).join(', ') }); setQuery(''); setHits(null); }}>
+        <button type="button" onClick={() => { setSpot({ at: hit.at, name: [hit.name, hit.kind === 'country' ? '' : hit.country].filter(Boolean).join(', ') }); setQuery(''); setHits(null);
+          mapApi.current?.flyTo({ center: hit.at, zoom: hit.kind === 'country' ? 5 : 14 }); }}>
           <strong>{hit.name}</strong><span>{[hit.region, hit.country].filter(Boolean).join(', ')}</span></button></li>)}</ul>}
       {(hits?.length === 0 || failed) && <p className="hint" role="status">{g(failed ? 'edSearchFailed' : 'edNoPlaces')}</p>}
     </div>
     <div className="lobby-pin-map">
-      <PlacesWorld width={width} box={box} offset={[box[0] / 2 - p.x * width, box[1] / 2 - p.y * width]} onTap={at => setSpot({ at, name: null })}>
-        {place => spot && <span className="places-pin-mark" style={place(spot.at)}><Icon name="map-pin" size={30} />{spot.name && <b>{spot.name}</b>}</span>}
-      </PlacesWorld>
+      <GameMap view="flat" label={g('lpPinMapLabel')} pinSize={[34, 40]} initial={WHOLE_WORLD} names
+        pins={spot ? [{ id: 'pin', at: spot.at, color: 'var(--r-accent, #6d4aff)', label: '', own: true, ...(spot.name ? { name: spot.name } : {}) }] : []}
+        dragPin onPinMove={at => setSpot({ at, name: null })} onPinTap={() => undefined} onTap={at => setSpot({ at, name: null })} onReady={api => { mapApi.current = api; }} />
+      <div className="lobby-pin-zoom">
+        <button type="button" aria-label={g('zoomIn')} title={g('zoomIn')} onClick={() => mapApi.current?.zoomBy(1)}><Icon name="plus" size={18} /></button>
+        <button type="button" aria-label={g('zoomOut')} title={g('zoomOut')} onClick={() => mapApi.current?.zoomBy(-1)}><Icon name="minus" size={18} /></button>
+        <button type="button" aria-label={g('home')} title={g('home')} onClick={() => mapApi.current?.flyTo(WHOLE_WORLD, 900)}><Icon name="house" size={18} /></button>
+      </div>
     </div>
     <footer><button type="button" className="ui-press lobby-pin-cancel" onClick={onCancel}>{g('plCancel')}</button>
       <button type="button" className="ui-press lobby-pin-use" disabled={!spot} onClick={() => spot && onPlace(spot.at, spot.name)}>{g('plUsePlace')}</button></footer>

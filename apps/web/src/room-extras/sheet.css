@@ -1,0 +1,80 @@
+/* One sheet for every menu on a phone (canvas page 51): full width from the bottom, the grabber, ‹ back · title · ×, pages that
+   slide inside it. Sizes from the board; colours, corners and fonts from the game's style. Corners follow the style's radius,
+   capped at the board's: cards 18, small parts 14, the sheet's top 28. */
+/* `:not(#_)` on the fields: they must win over the room's general field style (room.css), whichever file loads last. */
+.room .bottom-sheet {
+  --sh-rc: min(18px, var(--r-radius, 18px)); --sh-rs: min(14px, max(0px, calc(var(--r-radius, 18px) - 4px))); --sh-rt: min(28px, calc(var(--r-radius, 18px) + 4px));
+  --sh-fill: color-mix(in srgb, var(--r-text) 7%, transparent);
+  box-sizing: border-box; width: min(560px, 100%); height: auto; max-height: min(calc(92.5 * var(--dvh, 1dvh)), 780px); min-width: 0;
+  display: grid; grid-template: "grip" auto "head" auto "body" minmax(0, 1fr) / minmax(0, 1fr);
+  padding-top: 10px; border: 0; border-radius: var(--sh-rt) var(--sh-rt) 0 0; background: var(--r-surface); color: var(--r-text);
+  box-shadow: 0 -10px 40px rgb(0 0 0 / .35); overflow: hidden; font-family: var(--r-font, inherit);
+}
+.sheet-backdrop { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; padding: calc(12px + env(safe-area-inset-top, 0px)) 0 0; background: rgb(6 5 14 / .6); }
+.sheet-backdrop-roomy { z-index: 42; }
+.sheet-grip { position: relative; grid-area: grip; justify-self: center; width: 40px; height: 5px; margin-bottom: 10px; cursor: ns-resize; touch-action: none; user-select: none; }
+/* A bigger place to grab than the 40 × 5 bar. */
+.sheet-grip::before { content: ""; position: absolute; inset: -10px -24px -8px; }
+.sheet-grip > span { display: block; width: 40px; height: 5px; border-radius: 9px; background: color-mix(in srgb, var(--r-text) 22%, transparent); }
+.sheet-head { grid-area: head; display: flex; align-items: center; gap: 8px; height: 52px; margin: 0 16px 12px; }
+.sheet-head h2 { flex: 1; min-width: 0; margin: 0; padding-left: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--r-heading-font, inherit); font-size: calc(20px * var(--r-scale, 1)); font-weight: 750; outline: 0; }
+.sheet-head.sheet-head-hidden:not(:has(:focus-visible)) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.sheet-body { grid-area: body; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 0 16px calc(26px + env(safe-area-inset-bottom, 0px)); }
+.sheet-page { min-width: 0; display: flex; flex-direction: column; }
+/* Round 44 px buttons: back, close, the pencil, message, challenge. */
+.room .bottom-sheet button.sheet-round { display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 999px;
+  background: color-mix(in srgb, var(--r-text) 10%, transparent); color: var(--r-text); }
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-page.is-fwd { animation: sheet-page-fwd 240ms cubic-bezier(.2, .8, .2, 1) backwards; }
+  .sheet-page.is-bck { animation: sheet-page-bck 240ms cubic-bezier(.2, .8, .2, 1) backwards; }
+  .room .bottom-sheet button:not(:disabled):active { transform: scale(.97); }
+}
+@keyframes sheet-page-fwd { from { opacity: 0; transform: translateX(36px); } }
+@keyframes sheet-page-bck { from { opacity: 0; transform: translateX(-36px); } }
+/* Wider screens: the sheet floats a little above the bottom with all its corners round. */
+@media (min-width: 600px) { .sheet-backdrop { padding: 16px; } .room .bottom-sheet { border-radius: var(--sh-rt); } }
+
+/* Tabs: two or three parts of one page, the chosen one in the accent. */
+.sheet-tabs { flex: none; display: flex; gap: 4px; height: 48px; padding: 4px; box-sizing: border-box; border-radius: var(--sh-rc); background: var(--sh-fill); }
+.room .sheet-tabs > button { position: relative; flex: 1 1 0; min-width: 0; height: 100%; min-height: 0; padding: 0 6px; border: 0; border-radius: var(--sh-rs);
+  background: transparent; color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); font-weight: 650; }
+.room .sheet-tabs > button[aria-pressed=true], .room .sheet-tabs > button[aria-checked=true] { background: var(--r-accent); color: var(--r-accent-ink); }
+.sheet-tab-label { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet-tab-dot { position: absolute; top: 12px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: #ff3d7f; }
+.sheet-tabs + * { margin-top: 14px; }
+/* Rows on one card, a thin line between them. */
+.sheet-rows { list-style: none; margin: 0; padding: 0; border-radius: var(--sh-rc); background: var(--sh-fill); overflow: hidden; }
+.sheet-rows > * + * { border-top: 1px solid color-mix(in srgb, var(--r-text) 8%, transparent); }
+.room .bottom-sheet .sheet-row { box-sizing: border-box; display: flex; align-items: center; gap: 14px; width: 100%; height: 56px; min-height: 56px; padding: 0 14px 0 16px; margin: 0;
+  border: 0; border-radius: 0; background: transparent; color: var(--r-text); font: inherit; text-align: left; }
+.sheet-rows > .sheet-row + .sheet-row { border-top: 1px solid color-mix(in srgb, var(--r-text) 8%, transparent); }
+.sheet-row-icon { flex: none; display: grid; place-items: center; width: 22px; color: var(--r-accent); }
+.sheet-row-icon :is(.app-icon, svg) { width: 21px; height: 21px; }
+.sheet-row-icon .phone-menu-icon { width: auto; height: auto; padding: 0; background: transparent; color: inherit; font-size: 19px; }
+.sheet-row-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(16px * var(--r-scale, 1)); font-weight: 600; }
+.sheet-row-value { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); }
+.sheet-row-chevron { flex: none; color: var(--r-muted); }
+.sheet-row.is-dimmed > :not(.sheet-row-value) { opacity: .5; }
+.sheet-row.is-dimmed .sheet-row-value { opacity: .8; }
+.room .bottom-sheet .sheet-row:disabled { opacity: .5; }
+.sheet-rows-apart { margin-top: 18px; }
+/* A switch row: the whole row toggles; 50 × 30, the knob white. */
+.sheet-switch { position: relative; flex: none; width: 50px; height: 30px; border-radius: 999px; background: color-mix(in srgb, var(--r-text) 22%, transparent); }
+.sheet-switch > span { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .3); }
+.sheet-switch-row[aria-checked=true] .sheet-switch { background: var(--r-accent); }
+.sheet-switch-row[aria-checked=true] .sheet-switch > span { transform: translateX(20px); }
+@media (prefers-reduced-motion: no-preference) { .sheet-switch > span { transition: transform 180ms cubic-bezier(.2, .8, .2, 1); } .sheet-switch { transition: background-color 180ms ease; } }
+.sheet-label { margin: 18px 4px 10px; color: var(--r-muted); font-family: inherit; font-size: calc(14px * var(--r-scale, 1)); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.sheet-languages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.room .sheet-languages > button { height: 52px; min-height: 0; padding: 0 10px; border: 0; border-radius: var(--sh-rc); background: var(--sh-fill); color: var(--r-text);
+  font-size: calc(16px * var(--r-scale, 1)); font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.room .sheet-languages > button[aria-pressed=true] { background: color-mix(in srgb, var(--r-text) 12%, transparent); box-shadow: inset 0 0 0 2px var(--r-accent); }
+.sheet-foot, .sheet-note { margin: 16px 4px 0; color: var(--r-muted); font-size: calc(14px * var(--r-scale, 1)); line-height: 1.45; text-align: center; }
+.sheet-search { flex: none; display: flex; align-items: center; gap: 10px; height: 50px; margin-bottom: 12px; padding: 0 16px; border-radius: 999px; background: color-mix(in srgb, var(--r-text) 8%, transparent); color: var(--r-muted); }
+.room .sheet-search input:not(#_) { flex: 1; min-width: 0; height: 100%; min-height: 0; padding: 0; border: 0; background: transparent; color: var(--r-text); font: inherit; font-size: calc(16px * var(--r-scale, 1)); outline: 0; }
+.sheet-search:focus-within { box-shadow: inset 0 0 0 2px var(--r-accent); }
+.sheet-search input::-webkit-search-cancel-button { appearance: none; }
+/* Feedback: while pointing at something the sheet steps aside; the picker's own bar stays. */
+.sheet-backdrop:has(.bottom-sheet.is-picking) { background: transparent; pointer-events: none; }
+.room .bottom-sheet.is-picking { visibility: hidden; }

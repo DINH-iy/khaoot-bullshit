@@ -21,8 +21,10 @@ export function readBrickRace(raw: unknown): BrickRace {
 }
 
 export function brickRaceView(race: BrickRace, seat: Racer): BrickChallengeView {
+  // A player who has finished counts as nothing left, so the other sees them done without seeing their time.
+  const left = race.left ?? [null, null];
   return {
-    ...race, seat,
+    ...race, seat, left: [race.times[0] !== null ? 0 : left[0], race.times[1] !== null ? 0 : left[1]],
     times: race.outcome ? race.times : [seat === 0 ? race.times[0] : null, seat === 1 ? race.times[1] : null],
   };
 }
@@ -42,6 +44,15 @@ export function submitBrickRaceClear(race: BrickRace, seat: Racer, brickTrace: s
   const elapsed = verifiedBrickClear(race.map, brickTrace, now - Date.parse(race.startsAt), race.lives);
   roomAssert(elapsed !== null, 'INVALID_SUBMISSION');
   race.times[seat] = elapsed;
+}
+
+/** A racing phone's bricks left: only while it races and has not finished; never lower than zero or more than the map holds. */
+export function brickRaceProgress(race: BrickRace, seat: Racer, left: number, now: number) {
+  if (!race.startsAt || now < Date.parse(race.startsAt) || race.outcome || race.times[seat] !== null) return false;
+  const next: [number | null, number | null] = race.left ? [...race.left] : [null, null];
+  if (next[seat] === left) return false;
+  next[seat] = left; race.left = next;
+  return true;
 }
 
 export function brickRaceOutcome(race: BrickRace, now: number): HeadToHeadOutcome | null {

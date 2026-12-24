@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BrickLivesSchema, BrickMapSchema, BrickTimerSchema, BrickTraceSchema } from './minigames/brick-rally/brick-rally.js';
+import { BRICK_COLUMNS, BRICK_ROWS, BrickLivesSchema, BrickMapSchema, BrickTimerSchema, BrickTraceSchema } from './minigames/brick-rally/brick-rally.js';
 import { BATTLE_KINDS, BATTLE_UNITS, BattleTextsSchema, BattleValueSchema, TERRITORY_MAPS } from './geo/territory.js';
 import { GeoPointSchema } from './minigames/where-in-the-world/geo.js';
 import { POOL_MAX_SHOTS, PoolBallBehaviorSchema, PoolBoardSchema, PoolFrameSchema, PoolFeltSchema, PoolShotSchema, PoolShotSecondsSchema, PoolStartSchema, PoolTimeoutSchema } from './minigames/eight-ball/pool.js';
@@ -161,11 +161,16 @@ export const ChallengeDrawSchema = z.strictObject({ answer: DrawAnswerSchema });
 export const ChallengeRematchSchema = z.strictObject({ challengeId: z.uuid() });
 export const BrickChallengeClearSchema = z.strictObject({ brickTrace: BrickTraceSchema });
 const BrickChallengeTime = z.number().int().positive().nullable();
+const BrickLeft = z.number().int().min(0).max(BRICK_COLUMNS * BRICK_ROWS);
+/** A racing phone tells how many bricks it has left, so the other phone can show both players' progress. */
+export const BrickChallengeProgressSchema = z.strictObject({ left: BrickLeft });
 export const BrickChallengeViewSchema = z.strictObject({
   seat: Seat, map: BrickMapSchema, ready: z.tuple([z.boolean(), z.boolean()]),
   lives: BrickLivesSchema.optional(), timerSeconds: BrickTimerSchema.optional(),
   startsAt: z.iso.datetime().nullable(), deadlineAt: z.iso.datetime().nullable(),
   times: z.tuple([BrickChallengeTime, BrickChallengeTime]), outcome: HeadToHeadOutcomeSchema.nullable(),
+  /** Bricks each player still has to clear while they race, as their phones last told it (only shown, never scored). */
+  left: z.tuple([BrickLeft.nullable(), BrickLeft.nullable()]).optional(),
 });
 export type BrickChallengeView = z.infer<typeof BrickChallengeViewSchema>;
 

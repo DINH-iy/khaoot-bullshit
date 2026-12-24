@@ -27,8 +27,8 @@ These rounds have no board of their own. They get the look of page 53. Only the 
    - You can answer while it plays: the normal answer screen with a small speaker or screen icon in the top line, no text block above the answers.
    - Answers open after the clip: 53/37 *Listen* for a song, 53/36 *Look at the big screen* for a video, with “Answers open after the clip”.
    - No shared screen: the player stays on the phone as now. Zoom-out picture: keep the progress and the line about answering early.
-6. **Map rounds and Territory**: keep boards 42 to 49. Only the new top line, the map to the bottom, the answer row after Lock in, the place card at the result. Map buttons sit above the answer row. Territory keeps its own cards.
-7. **Country duel** (`country-duel-board.tsx`): keep boards 49/23 and 49/24 with the *Against someone* line on top. After Lock in your answer stays, with “Waiting for Joris” and his face. Give up and How it works behind ⋯. The end is the end screen from 10.7.
-8. **Showing off and Show answers**: page 41 stays as built. Only the new top line and no bar at the bottom. The six reactions under the picture stay.
+6. **Map rounds and Territory** (`where-in-the-world`, `territory-card.tsx`): keep boards 42 to 49. Only the new top line, the map to the bottom, the answer row after Lock in, the place card at the result. Map buttons sit above the answer row. Territory keeps its own cards.
+7. **Country duel** (`country-duel-board.tsx`): keep boards 49/23 and 49/24 with the *Against someone* line on top (you, the score, the other); the question sits on the map under it, with its time. After Lock in your answer stays, with “Waiting for Joris” and his face. Give up and How it works behind ⋯. The end is the end screen from 10.7.
+8. **Showing off and Show answers** (`showcase/phone.tsx`, `show-answers.tsx`): page 41 stays as built. Only the new top line and no bar at the bottom. The six reactions under the picture stay.
 
 Build them one at a time in this order. Before each: show the owner a picture at 390×844 of picking, answer in, and result.

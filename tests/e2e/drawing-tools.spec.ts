@@ -29,12 +29,13 @@ async function fits(page: Page) {
   // On a phone the colours can wait behind one swatch: then the swatch is what must fit.
   const colours = await page.locator('.drawing-swatch').isVisible() ? '.drawing-swatch' : '.drawing-colors';
   for (const part of ['.drawing-surface', colours, '.drawing-widths', '.drawing-actions']) await expect(page.locator(part)).toBeInViewport({ ratio: 1 });
-  // …and above the floating menu bar.
-  const tools = (await page.locator('.drawing-tools').boundingBox())!; const dock = (await page.locator('.phone-dock-bar').boundingBox())!;
-  expect(tools.y + tools.height).toBeLessThanOrEqual(dock.y);
+  // …and on the screen (no bar at the bottom during the game, page 50).
+  const bottom = page.viewportSize()!.height;
+  const tools = (await page.locator('.drawing-tools').boundingBox())!;
+  expect(tools.y + tools.height).toBeLessThanOrEqual(bottom);
   // The send button too, wherever it is.
   const send = (await page.getByRole('button', { name: 'Send my drawing' }).boundingBox())!;
-  expect(send.y + send.height).toBeLessThanOrEqual(dock.y);
+  expect(send.y + send.height).toBeLessThanOrEqual(bottom);
 }
 
 test('every drawing has the full toolbox with an eraser, and the host can give points for drawings', async ({ page: host, browser, baseURL }) => {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTexts, type TextKeyOf } from '../../../i18n/texts.js';
+import { Dropdown } from '../../../ui/dropdown.js';
 import { Icon } from '../../controls/icons.js';
 import { Sheet } from '../../shell/popover.js';
 import type { IconName } from '../../../presentation/icons.js';
@@ -123,8 +124,8 @@ export function StepStrip({ stage, sceneName, sceneLine, sceneIcon, selected, se
         <span className="stepbar-scene-icon" aria-hidden="true"><Icon name={sceneIcon} size={14} /></span>
         <span className="stepbar-scene-words"><span className="stepbar-scene-title">{sceneName}</span>{!places && <span className="stepbar-scene-line">{sceneLine}</span>}</span></button>
       {places && <label className="stepbar-place"><span className="visually-hidden">{t('placeShown')}</span>
-        <select value={places.index} onChange={event => places.pick(Number(event.currentTarget.value))}>
-          {Array.from({ length: places.count }, (_, index) => <option key={index} value={index}>{t('placeOf', { n: index + 1, count: places.count })}</option>)}</select></label>}
+        <Dropdown value={String(places.index)} onChange={value => places.pick(Number(value))}
+          options={Array.from({ length: places.count }, (_, index) => ({ value: String(index), label: t('placeOf', { n: index + 1, count: places.count }) }))} /></label>}
       <span className="stepbar-phases">
         {phases ? phases.flatMap((phase, index) => [...(index ? [<Icon key={`to-${phase.key}`} name="chevron-right" size={11} />] : []),
           <button key={phase.key} type="button" className="stepbar-phase ui-press" aria-pressed={!selected && phase.on} disabled={phase.disabled} title={phase.title}

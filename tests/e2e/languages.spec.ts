@@ -101,15 +101,16 @@ test('a phone chooses its own language: the game’s standard texts follow it, t
     await phone.getByRole('button', { name: 'Meedoen', exact: true }).click();
     await expect(phone.getByRole('heading', { name: 'Je doet mee, Taalspeler!' })).toBeVisible();
     // The phone's menu switches it back, the host never changed.
-    // The Menu sheet's language tile (it names the phone's language) opens the list of languages.
-    const languageTile = phone.locator('.menu-language');
-    for (let attempt = 0; attempt < 4 && !(await languageTile.isVisible()); attempt++) {
+    // Menu → This phone (board 51/16): the four languages, each in its own words; the chosen one is lit.
+    const thisPhone = phone.getByRole('button', { name: 'Deze telefoon' });
+    for (let attempt = 0; attempt < 4 && !(await thisPhone.isVisible()); attempt++) {
       await phone.getByRole('navigation', { name: 'Telefoonmenu' }).getByRole('button', { name: /^Menu/ }).click();
-      await languageTile.waitFor({ state: 'visible', timeout: 2500 }).catch(() => undefined);
+      await thisPhone.waitFor({ state: 'visible', timeout: 2500 }).catch(() => undefined);
     }
-    await expect(languageTile).toContainText('Nederlands');
-    await languageTile.click();
-    await phone.getByRole('group', { name: 'Taal' }).getByRole('button', { name: 'Deutsch' }).click();
+    await thisPhone.click();
+    const languages = phone.getByRole('group', { name: 'Taal' });
+    await expect(languages.getByRole('button', { name: 'Nederlands' })).toHaveAttribute('aria-pressed', 'true');
+    await languages.getByRole('button', { name: 'Deutsch' }).click();
     await expect(phone.getByRole('heading', { name: 'Du bist dabei, Taalspeler!' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Start the game' })).toBeVisible();
   } finally { await phoneContext.close(); }

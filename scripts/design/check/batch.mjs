@@ -153,8 +153,11 @@ async function makeGame(host, headers, make, randomUUID) {
 }
 for (const entry of manifest) {
   // A page's single view (`views/<name>` of a page folder) needs a `frame` for its size.
-  const board = canvas[entry.board + '.dc.html'] ?? (entry.frame ? {} : null); if (!board) { console.log(entry.board, 'NO BOARD'); continue; }
-  const [fx, fy] = entry.frame ?? [0, 0]; const { w, h } = entry.frame ? { w: entry.frame[2], h: entry.frame[3] } : board; const label = entry.name ?? entry.board;
+  // `board: "<page>/<view>"`: one screen of a page at its real size (boards/<page>/views/<view>.jpg, its size in the page's views.json).
+  const pageView = entry.board.includes('/') ? (([page, view]) => { const list = join(root, 'boards', page, 'views.json'); return existsSync(list) ? { ...JSON.parse(readFileSync(list, 'utf8'))[view], page, view } : null; })(entry.board.split('/')) : null;
+  const board = pageView ?? canvas[entry.board + '.dc.html'] ?? (entry.frame ? {} : null); if (!board) { console.log(entry.board, 'NO BOARD'); continue; }
+  // `size: [w, h]`: the app at another size than the board (other phones, sideways); the picture is then only for looking at.
+  const [fx, fy] = entry.frame ?? [0, 0]; const { w, h } = entry.size ? { w: entry.size[0], h: entry.size[1] } : entry.frame ? { w: entry.frame[2], h: entry.frame[3] } : board; const label = entry.name ?? (pageView ? pageView.view : entry.board);
   // `viewport: [w, h]` + `clip: [x, y]`: the app runs at another size and only the board frame's size at x, y is compared (a side panel).
   const context = await browser.newContext({ viewport: { width: entry.viewport?.[0] ?? w, height: entry.viewport?.[1] ?? h }, storageState: entry.anonymous || (entry.on === 'room' && entry.as !== 'host') ? undefined : statePath, colorScheme: entry.dark ? 'dark' : 'light', hasTouch: (entry.viewport?.[0] ?? w) < 700 });
   const page = await context.newPage(); let note = '';
@@ -188,8 +191,8 @@ for (const entry of manifest) {
     for (const [index, pick] of (entry.picks ?? []).entries()) { if (others[index]) { await others[index].locator('.q-tiles .tile, .q-list .q-row').nth(pick).click({ timeout: 4000 }).catch(() => {}); await others[index].waitForTimeout(150); } }
     // `chat`: [phone, text] in order; phone -1 is this phone, else one of the others. Each opens the chat from the dock's menu and sends.
     for (const [index, text] of entry.chat ?? []) { const phone = index < 0 ? page : others[index]; if (!phone) continue;
-      if (!(await phone.getByRole('dialog', { name: 'Chat', exact: true }).count())) { await phone.locator('.phone-dock-bar .dock-item').first().click({ timeout: 4000 }).catch(() => {}); await phone.getByRole('button', { name: 'Chat', exact: true }).last().click({ timeout: 4000 }).catch(() => {}); }
-      await phone.getByRole('textbox', { name: 'Message' }).fill(text).catch(() => {}); await phone.getByRole('button', { name: 'Send', exact: true }).click({ timeout: 3000 }).catch(() => {}); await phone.waitForTimeout(300); }
+      if (!(await phone.getByRole('dialog', { name: 'Chat', exact: true }).count())) { await phone.getByLabel('Menu', { exact: true }).first().click({ timeout: 4000 }).catch(() => {}); await phone.locator('.menu-card', { hasText: 'Chat' }).first().click({ timeout: 4000 }).catch(() => {}); }
+      await phone.locator('.chat-line input:not([type=file])').fill(text).catch(() => {}); await phone.locator('.chat-send:enabled').waitFor({ timeout: 5000 }).catch(() => {}); await phone.locator('.chat-send').click({ timeout: 3000 }).catch(() => {}); await phone.waitForTimeout(300); }
     for (const action of entry.do ?? []) await act(page, action);
     // `steps`: in order, "host|<act>", "me|<act>" or "others|tap:<n>" (every other phone taps answer n and saves); "o0|<act>" acts on the first other phone ("o1|" the second…), "rest|tap:<n>" on the others but that one.
     for (const step of entry.steps ?? []) { const [who, ...rest] = step.split('|'); const action = rest.join('|');
@@ -209,8 +212,8 @@ for (const entry of manifest) {
   } catch (error) { note = String(error.message).split('\n')[0].slice(0, 140); }
   if (process.env.PROBE) console.log(JSON.stringify(await page.evaluate(sel => [...document.querySelectorAll(sel)].map(el => { const b = el.getBoundingClientRect(); const c = getComputedStyle(el); return `${el.tagName}.${String(el.className).slice(0, 40)} ${Math.round(b.x)},${Math.round(b.y)} ${Math.round(b.width)}x${Math.round(b.height)} ${c.display} ${c.fontSize} g${c.flexGrow} mt${c.marginTop}`; }), process.env.PROBE), null, 1));
   const raw = await page.screenshot({ clip: { x: entry.clip?.[0] ?? 0, y: entry.clip?.[1] ?? 0, width: w, height: h } }); const shot = raw.toString('base64'); if (process.env.FULL) writeFileSync(`${here}view/${label}.app.png`, raw); await context.close();
-  const folder = readdirSync(join(root, 'boards')).find(dir => existsSync(join(root, 'boards', dir, entry.board + '.jpg')));
-  let image = readFileSync(join(root, 'boards', folder, entry.board + '.jpg')).toString('base64');
+  const folder = pageView ? null : readdirSync(join(root, 'boards')).find(dir => existsSync(join(root, 'boards', dir, entry.board + '.jpg')));
+  let image = readFileSync(pageView ? join(root, 'boards', pageView.page, 'views', pageView.view + '.jpg') : join(root, 'boards', folder, entry.board + '.jpg')).toString('base64');
   if (entry.frame) { await sheetPage.setViewportSize({ width: w, height: h });
     image = await sheetPage.evaluate(async ({ image, fx, fy, w, h }) => { const img = new Image(); await new Promise(done => { img.onload = done; img.src = 'data:image/jpeg;base64,' + image; });
       const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, fx, fy, w, h, 0, 0, w, h); return c.toDataURL('image/jpeg', .95).split(',')[1]; }, { image, fx, fy, w, h }); }

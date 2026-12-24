@@ -38,7 +38,7 @@ test('host and phone verify access, save privately, refresh and recover after a 
     await expect(host.getByText('Phone player · connected', { exact: false })).toBeAttached(); // attached: a phone-sized host keeps the list behind the Players button
     await host.getByRole('button', { name: 'Start the game' }).click();
     await page.getByRole('radio', { name: 'Canberra', exact: true }).check();
-    await page.getByRole('button', { name: 'Save answer', exact: true }).click();
+    await page.getByRole('button', { name: /^(Save|Send)$/ }).click();
     await expect(page.getByText('Your answer is in!')).toBeVisible();
     const playerId = (await db.client.sessionPlayer.findFirstOrThrow({ where: { sessionId: f.sessionId } })).id;
     await page.reload();
@@ -47,11 +47,10 @@ test('host and phone verify access, save privately, refresh and recover after a 
     expect(await db.client.scoreEntry.count({ where: { sessionId: f.sessionId } })).toBe(1);
     const cookies = await context.cookies(); expect(cookies.filter(cookie => cookie.name.startsWith('party_')).every(cookie => cookie.httpOnly)).toBe(true);
     expect(await page.evaluate(() => document.cookie)).not.toContain('party_');
-    // In a round the phone has the round's quiet head instead of the room bar: the amber band says the connection
-    // dropped (board StOffline), and the phone reconnects by itself.
+    // In a round the phone has no room bar: a pill says the connection dropped (page 53, 14), and the phone reconnects by itself.
     await context.setOffline(true);
-    const band = page.locator('.offline-banner');
-    await expect(band).toContainText('No connection. Reconnecting…', { timeout: 20000 });
+    const band = page.locator('.pc-conn-pill');
+    await expect(band).toContainText('Reconnecting', { timeout: 20000 });
     await context.setOffline(false);
     await expect(band).toHaveCount(0, { timeout: 20000 });
     await expect(page.getByText('Your answer is in!')).toBeVisible();
@@ -147,7 +146,7 @@ test('the join screen says a wrong code at once, names the room before joining, 
   } finally { await context.close(); }
 });
 
-test('the room header keeps the full logo and puts the connection button at the right on narrow screens', async ({ page }) => {
+test('the phone lobby line shortens a long title and keeps the connection button at the right on narrow screens', async ({ page }) => {
   const title = 'MBO Utrecht: De Ultieme Schoolbattle MetEenExtraLangWoordVoorDeLaatsteRonde';
   const f = await provisionRehearsal(db.client, { ...preparedGame, title, presentation: { theme: { preset: 'mbou' } } });
   await page.setViewportSize({ width: 320, height: 720 });
@@ -156,25 +155,17 @@ test('the room header keeps the full logo and puts the connection button at the 
   await page.getByRole('button', { name: 'Join', exact: true }).click();
   await expect(page.getByRole('heading', { name: `Room ${dashedCode(f.roomCode)}` })).toBeVisible();
 
-  const bar = page.locator('.session-bar');
-  await expect(bar.locator('.room-game')).toContainText(title);
+  // Page 53, 40: the game's name on one line, its code under it, the bars at the right.
+  const bar = page.locator('.pc-lobby-line');
+  await expect(bar.locator('.room-game')).toHaveText(title);
   const positions = await bar.evaluate(element => {
-    const brand = element.querySelector('.brand')!;
-    const range = document.createRange();
-    range.selectNodeContents(brand);
-    const logo = brand.getBoundingClientRect();
-    const title = element.querySelector('.room-game')!.getBoundingClientRect();
-    const connection = element.querySelector('.room-connection button')!.getBoundingClientRect();
+    const name = element.querySelector('.room-game')!; const box = name.getBoundingClientRect();
+    const connection = element.querySelector('.pc-conn-button')!.getBoundingClientRect();
     const rightEdge = element.getBoundingClientRect().right - parseFloat(getComputedStyle(element).paddingRight);
-    return {
-      logoLines: new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size,
-      fitsBetween: logo.right <= title.left && title.right <= connection.left,
-      sameRow: Math.abs(logo.y + logo.height / 2 - connection.y - connection.height / 2) < 1,
-      rightOffset: Math.abs(rightEdge - connection.right),
-    };
+    return { oneLine: box.height < 30, shortened: name.scrollWidth > name.clientWidth, fitsBefore: box.right <= connection.left, rightOffset: Math.abs(rightEdge - connection.right) };
   });
-  expect(positions).toEqual({ logoLines: 1, fitsBetween: true, sameRow: true, rightOffset: 0 });
-  await bar.getByRole('button').click();
-  await expect(bar.getByRole('dialog')).toBeVisible();
+  expect(positions).toEqual({ oneLine: true, shortened: true, fitsBefore: true, rightOffset: 0 });
+  await bar.getByRole('button', { name: 'Connection: Good' }).click();
+  await expect(page.getByRole('dialog', { name: 'Connection: Good' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

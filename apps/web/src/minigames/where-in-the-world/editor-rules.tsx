@@ -3,12 +3,17 @@ import { useTexts } from '../../i18n/texts.js';
 import { Segmented } from '../../editor/controls/segmented.js';
 import { StepperRow } from '../../ui/stepper-row.js';
 import { SwitchRow } from '../../ui/switch-row.js';
+import { Dropdown } from '../../ui/dropdown.js';
+import type { IconName } from '../../presentation/icons.js';
 import { PlaceSearch } from './editor-places.js';
 
 type Settings = MinigameSettings<'where-in-the-world'>;
 const ASK_LABELS: Record<GeoAsk, 'edAskPeople' | 'edAskMetres' | 'edAskSeats' | 'edAskKm2' | 'edAskOsm' | 'edAskTemperature' | 'edAskTime' | 'edAskBikes' | 'edAskOwn'> = {
   people: 'edAskPeople', metres: 'edAskMetres', seats: 'edAskSeats', km2: 'edAskKm2', osm: 'edAskOsm', temperature: 'edAskTemperature', time: 'edAskTime', bikes: 'edAskBikes', own: 'edAskOwn',
 };
+// Each number's icon in Also ask and What to count (page 55, “with icons”).
+const ASK_ICONS: Record<GeoAsk, IconName> = { people: 'users', metres: 'triangle', seats: 'armchair', km2: 'square', osm: 'map-pin', temperature: 'sun', time: 'clock', bikes: 'route', own: 'pencil' };
+const OSM_ICONS: Record<OsmThing, IconName> = { bridges: 'waves', cafes: 'coffee', playgrounds: 'smile', 'traffic-signals': 'circle-dot', 'bike-parking': 'route', 'drinking-water': 'droplet' };
 const OSM_LABELS: Record<OsmThing, 'osmBridges' | 'osmCafes' | 'osmPlaygrounds' | 'osmTrafficSignals' | 'osmBikeParking' | 'osmDrinkingWater'> = {
   bridges: 'osmBridges', cafes: 'osmCafes', playgrounds: 'osmPlaygrounds', 'traffic-signals': 'osmTrafficSignals', 'bike-parking': 'osmBikeParking', 'drinking-water': 'osmDrinkingWater',
 };
@@ -46,11 +51,10 @@ export function GeoPlayRules({ settings, onSettings }: { settings: Settings; onS
         onChange={value => setRule('outside', value, GEO_RULES.outside.standard)} />
     </>}
     {play === 'pin' && <>
-      <label>{g('edAlsoAsk')}<select value={count?.ask ?? ''} onChange={event => { const ask = event.currentTarget.value as GeoAsk | ''; setCount(ask ? { ...(count ?? {}), ask, ...(ask === 'osm' ? { osm: count?.osm ?? 'cafes' } : {}) } as GeoCount : undefined); }}>
-        <option value="">{g('edAskNothing')}</option>
-        {GEO_ASKS.map(ask => <option key={ask} value={ask}>{g(ASK_LABELS[ask])}</option>)}</select></label>
-      {count?.ask === 'osm' && <label>{g('edOsmThing')}<select value={count.osm ?? 'cafes'} onChange={event => setCount({ ...count, osm: event.currentTarget.value as OsmThing })}>
-        {OSM_THINGS.map(thing => <option key={thing} value={thing}>{g(OSM_LABELS[thing])}</option>)}</select></label>}
+      <label>{g('edAlsoAsk')}<Dropdown value={count?.ask ?? ''} onChange={value => { const ask = value as GeoAsk | ''; setCount(ask ? { ...(count ?? {}), ask, ...(ask === 'osm' ? { osm: count?.osm ?? 'cafes' } : {}) } as GeoCount : undefined); }}
+        options={[{ value: '', label: g('edAskNothing'), icon: 'map-pin-off' }, ...GEO_ASKS.map(ask => ({ value: ask, label: g(ASK_LABELS[ask]), icon: ASK_ICONS[ask] }))]} /></label>
+      {count?.ask === 'osm' && <label>{g('edOsmThing')}<Dropdown value={count.osm ?? 'cafes'} onChange={value => setCount({ ...count, osm: value as OsmThing })}
+        options={OSM_THINGS.map(thing => ({ value: thing, label: g(OSM_LABELS[thing]), icon: OSM_ICONS[thing] }))} /></label>}
       {count?.ask === 'own' && <p className="hint">{g('edAskOwnHint')}</p>}
       {count && ['temperature', 'time', 'bikes'].includes(count.ask) && <p className="hint">{g('edAskLiveHint')}</p>}
       {count && count.ask !== 'temperature' && count.ask !== 'time' && <Segmented label={g('edSliderStep')} value={String(count.step ?? 10)} onChange={value => { const { step: _step, ...rest } = count; setCount(value === '10' ? rest : { ...rest, step: 2 }); }}

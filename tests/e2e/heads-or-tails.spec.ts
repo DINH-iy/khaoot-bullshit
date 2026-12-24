@@ -53,9 +53,9 @@ test('Heads or Tails settles a solo stake and reveals one shared coin after priv
     const before = Number((await count.textContent())!.replace(/\D/g, ''));
     await sheet.getByRole('radio', { name: '25', exact: true }).check();
     await sheet.getByRole('button', { name: 'Heads', exact: true }).tap();
-    const solo = sheet.getByText(/^It landed on (Heads|Tails)$/);
+    const solo = sheet.getByText(/^(Heads|Tails)!$/);
     await expect(solo).toBeVisible();
-    const won = (await solo.textContent())!.endsWith('Heads');
+    const won = (await solo.textContent())!.startsWith('Heads');
     await expect(count).toContainText(String(before + (won ? 25 : -25)));
 
     await host.getByRole('button', { name: 'Start the game' }).click();
@@ -85,7 +85,9 @@ test('Heads or Tails settles a solo stake and reveals one shared coin after priv
     await expect(shared).toHaveText(`It landed on ${landedFace}`);
     await expect(display.locator('.coin-scene')).toHaveCount(1);
     await expect(phone.locator('.coin-scene')).toHaveCount(0);
-    await expect(phone.getByText((await shared.textContent())!, { exact: true })).toBeVisible();
+    // The phone shows the coin as it landed, still (page 53, 25), the screen having flipped it.
+    await expect(phone.getByText(landedFace === 'Tails' ? 'It’s tails' : 'It’s heads', { exact: true })).toBeVisible();
+    await expect(phone.locator('.mg-chip')).toContainText('Tails');
     const row = display.locator('.mg-podium li').filter({ hasText: 'Ada' });
     await expect(row).toContainText((await shared.textContent())!.endsWith('Tails') ? 'Correct guess' : 'Wrong guess');
   } finally {
@@ -130,7 +132,8 @@ test('Heads or Tails can wait for the host to flip the coin after the guesses cl
     await expect(phone.getByText('Your guess is locked in. The host flips the coin.')).toBeVisible();
     await expect(host.getByText(/^It landed on (Heads|Tails)$/)).toHaveCount(0);
     await host.getByRole('button', { name: 'Flip the coin' }).click();
-    await expect(phone.getByText(/^It landed on (Heads|Tails)$/)).toBeVisible();
+    // The phone plays the flip itself with no screen watching, or shows the coin as it landed (page 53, 25).
+    await expect(phone.getByText(/^(It landed on (Heads|Tails)|It’s (heads|tails))$/)).toBeVisible();
   } finally {
     await mobile.close();
   }

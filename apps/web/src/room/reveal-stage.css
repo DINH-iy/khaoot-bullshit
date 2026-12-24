@@ -2,48 +2,116 @@
    boards' (times the look's text size); colours, fonts, corners and answer marks stay the game's style. */
 
 /* ── Phone: your own result first ──────────────────────────────────────────────────────────────────────────────── */
-.room.r-phone { display: flex; flex-direction: column; padding-bottom: 0; }
+.room.r-phone { position: relative; display: flex; flex-direction: column; padding-bottom: 0; }
 .room.r-phone:not(.offline) > .room-bar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); border: 0; padding: 0; }
 .room.r-phone:not(.offline) > .room-bar :is(.brand, .room-connection) { display: none; }
 .room.r-phone .room-toasts { top: calc(48px + env(safe-area-inset-top, 0px)); bottom: auto; }
-.room.r-phone .room-grid { flex: 1; display: flex; flex-direction: column; gap: 0; width: 100%; max-width: none; box-sizing: border-box; margin: 0; padding: 0 16px calc(96px + env(safe-area-inset-bottom, 0px)); }
+.room.r-phone .room-grid { flex: 1; display: flex; flex-direction: column; gap: 0; width: 100%; max-width: none; box-sizing: border-box; margin: 0; padding: 0 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
 .room.r-phone :is(.room-main, .answers-slot, .results-slot) { flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 .room.r-phone .stage-card { flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; background: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; }
 /* The question itself is not repeated (the verdict names the answer); it stays for screen readers. */
 .room.r-phone .stage-card > .scene-composition .stage-heading-row > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.room.r-phone .round-results { flex: 1; display: flex; flex-direction: column; gap: 8px; }
-.r-verdict { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
-.r-verdict-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 300px; padding: 0 8px; text-align: center; }
+.room.r-phone .round-results { flex: 1; display: flex; flex-direction: column; gap: 8px; margin-bottom: 0; }
+.r-verdict { flex: 1; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+/* Page 53: the result in one order, centred, the place card pinned under it; a soft glow in the verdict's colour behind. */
+.r-verdict-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; min-height: 300px; padding: 16px 0 0; text-align: center; }
 .r-verdict-main > p { margin: 0; }
+.room.r-phone:has(.r-result:is(.is-wrong, .is-right:not(.r-points))) { isolation: isolate; }
+.room.r-phone:has(.r-result:is(.is-wrong, .is-right:not(.r-points)))::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--r-glow) 30%, transparent), transparent 62%); }
+.room.r-phone:has(.r-result.is-right) { --r-glow: var(--r-ok); } .room.r-phone:has(.r-result.is-wrong) { --r-glow: var(--r-bad); }
 /* Right and wrong are the style's own colours (its "success" and "danger"), the mark in the style's background colour. */
-.r-verdict-icon { display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; color: var(--r-bg1, #fff); }
+.r-verdict-icon { display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; color: var(--r-bg1, #fff); background: color-mix(in srgb, var(--r-text) 12%, transparent); }
 .r-verdict.is-right .r-verdict-icon { background: var(--r-ok, #059669); }
 .r-verdict.is-wrong .r-verdict-icon { background: var(--r-bad, #e11d48); }
+.r-verdict.is-late .r-verdict-icon, .r-verdict.is-none .r-verdict-icon { color: var(--r-muted); }
 .r-verdict-icon .app-icon { stroke-width: 3; }
-.r-verdict-title { font-family: var(--r-heading-font); font-size: calc(34px * var(--r-scale, 1)); font-weight: 800; line-height: 1.15; }
-.r-verdict-points { font-size: calc(54px * var(--r-scale, 1)); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--r-ok); }
-.r-verdict-points.none { color: var(--r-muted); }
-.r-verdict-sub { color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); line-height: 1.45; overflow-wrap: anywhere; }
-.r-place { flex: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: min(18px, var(--r-radius)); background: var(--r-surface); }
-.r-place-rank { font-size: calc(26px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
-.r-place-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.r-place-text strong { font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; }
-.r-place-text small { color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); }
-.r-place-move { display: inline-flex; align-items: center; gap: 2px; font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }
-.r-place-move.up { color: var(--r-ok); } .r-place-move.down { color: var(--r-bad); }
+.r-verdict-title { color: var(--r-text); font-size: calc(21px * var(--r-scale, 1)); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.r-verdict-points { font-family: var(--r-heading-font, inherit); font-size: calc(104px * var(--r-scale, 1)); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--r-ok); }
+.r-verdict-points.is-minus { color: var(--r-bad); }
+.r-verdict-sub { color: var(--r-muted); font-size: calc(17px * var(--r-scale, 1)); font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
+/* The answer as its tile: the game's colour and mark; yours struck through when it was wrong. */
+.r-chips { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 100%; }
+.r-chip { display: flex; align-items: center; gap: 12px; min-height: 60px; max-width: 100%; box-sizing: border-box; padding: 0 12px 0 16px; border-radius: min(16px, var(--r-radius));
+  background: var(--r-tile); color: var(--a-text, #fff); font-size: calc(20px * var(--r-scale, 1)); font-weight: 750; line-height: 1.2; text-align: left; }
+.r-chip.is-wrong { opacity: .5; }
+.r-chip.is-wrong .r-chip-label { text-decoration: line-through; }
+.r-chip-mark { flex: none; display: grid; place-items: center; width: 30px; height: 30px; box-sizing: border-box; border-radius: 50%; border: 2px solid currentColor; font-size: 14px; font-weight: 800; }
+.r-chip-label { min-width: 0; overflow-wrap: anywhere; }
+.r-chip-tick { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--r-ok); color: var(--r-bg1, #0e0e13); }
+.r-chip.is-wrong .r-chip-tick { background: var(--r-bad); }
+.r-chip-tick .app-icon { stroke-width: 3; }
+/* What you wrote, or the entry voted on (53/21). */
+.r-answer-card { width: 100%; box-sizing: border-box; margin: 0; padding: 30px 22px; border-radius: min(24px, var(--r-radius)); background: color-mix(in srgb, var(--r-text) 12%, transparent);
+  font-size: calc(22px * var(--r-scale, 1)); font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.r-vote-card :is(img, video, svg) { max-width: 100%; border-radius: min(14px, var(--r-radius)); }
+.r-hearts { display: flex; align-items: center; justify-content: center; gap: 6px; color: #fb7185; }
+.r-hearts .app-icon { fill: currentColor; stroke: currentColor; }
+.r-hearts b { color: var(--r-text); font-size: calc(26px * var(--r-scale, 1)); font-weight: 800; }
+.r-hearts + .r-verdict-sub { margin-top: -10px; }
+/* Ordering (53/19): your order, a tick or a cross and where the item belongs. */
+.r-order { display: flex; flex-direction: column; gap: 10px; width: 100%; margin: 0; padding: 0; list-style: none; text-align: left; }
+.r-order li { display: flex; align-items: center; gap: 14px; min-height: 64px; box-sizing: border-box; margin: 0; padding: 8px 12px; border-radius: min(18px, var(--r-radius)); background: color-mix(in srgb, var(--r-text) 8%, transparent);
+  font-size: calc(18px * var(--r-scale, 1)); font-weight: 700; }
+.r-order-n { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: min(9px, var(--r-radius)); background: color-mix(in srgb, var(--r-text) 10%, transparent); font-size: calc(16px * var(--r-scale, 1)); font-weight: 750; }
+.r-order-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.r-order-place { color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; text-decoration: line-through; }
+.r-order-mark { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--r-ok); color: var(--r-bg1, #0e0e13); }
+.r-order .is-wrong .r-order-mark { background: var(--r-bad); }
+.r-order-mark .app-icon { stroke-width: 3; }
+/* Guess the number (53/20): the line, the guesses at both ends and yours over it, the right number under it. */
+.r-number { position: relative; width: 100%; height: 150px; }
+.r-number-line { position: absolute; left: 10px; right: 10px; top: 86px; height: 10px; border-radius: 9px; background: color-mix(in srgb, var(--r-text) 14%, transparent); }
+.r-number-guess { position: absolute; bottom: 74px; display: flex; flex-direction: column; align-items: center; gap: 4px; transform: translateX(-50%); color: var(--r-muted); font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; }
+.r-number-guess.is-you { color: var(--r-text); font-size: calc(19px * var(--r-scale, 1)); font-weight: 800; }
+.r-number-guess.is-you .avatar { border-radius: 50%; box-shadow: 0 0 0 2px var(--r-accent); }
+.r-number-right { position: absolute; top: 74px; width: 6px; height: 34px; border-radius: 3px; background: var(--r-ok); transform: translateX(-50%); }
+.r-number-value { position: absolute; top: 116px; display: flex; align-items: center; gap: 6px; transform: translateX(-50%); color: var(--r-ok); font-size: calc(30px * var(--r-scale, 1)); font-weight: 800; white-space: nowrap; }
+.r-number-value .app-icon { stroke-width: 3; }
+/* A drawing or a photo (53/22): yours on a card with the points as a sticker. */
+.r-picture { position: relative; width: min(300px, 82%); }
+.r-picture > :not(.r-sticker) { display: block; width: 100%; border-radius: min(18px, var(--r-radius)); overflow: hidden; }
+.r-sticker { position: absolute; top: -28px; right: -22px; padding: 6px 16px; border-radius: min(16px, var(--r-radius)); background: var(--r-accent); color: var(--r-accent-ink); font-family: var(--r-heading-font, inherit);
+  font-size: calc(36px * var(--r-scale, 1)); font-weight: 800; line-height: 1.2; rotate: 8deg; box-shadow: 0 8px 24px rgb(0 0 0 / .3); }
+.r-sticker.is-minus { background: var(--r-bad); color: #fff; }
+/* A team round (53/26): the team's mark, its players, every team as a bar. */
+.r-team-mark { display: grid; place-items: center; width: 128px; height: 128px; border-radius: min(28px, var(--r-radius)); color: #fff; font-family: var(--r-heading-font, inherit); font-size: 64px; font-weight: 800; }
+.r-team-faces { display: flex; align-items: center; gap: 14px; }
+.r-team-faces > span { display: block; border-radius: 50%; }
+.r-team-faces > .is-you { box-shadow: 0 0 0 2px var(--r-accent); }
+.r-team-faces .avatar { display: block; }
+.r-team .r-verdict-main { gap: 22px; }
+.room button.r-team-bars { flex: none; display: flex; flex-direction: column; gap: 14px; width: 100%; min-height: 0; margin: 0; padding: 16px 16px 16px 16px; border: 0; border-radius: min(18px, var(--r-radius));
+  background: color-mix(in srgb, var(--r-text) 8%, transparent); color: var(--r-text); box-shadow: none; font: inherit; cursor: pointer; }
+.r-team-row { display: flex; align-items: center; gap: 12px; }
+.r-team-chip { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: min(10px, var(--r-radius)); color: #fff; font-size: 17px; font-weight: 800; }
+.r-team-bar { flex: 1; height: 12px; border-radius: 9px; background: color-mix(in srgb, var(--r-text) 14%, transparent); overflow: hidden; }
+.r-team-bar > span { display: block; height: 100%; border-radius: inherit; }
+.r-team-row b { min-width: 54px; text-align: right; font-size: calc(18px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
+/* A poll (53/18): a bar per answer in its colour, the share and who picked it; yours ringed. */
+.r-poll-bars { display: flex; flex-direction: column; gap: 12px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.r-poll-bars li { position: relative; display: flex; align-items: center; gap: 12px; min-height: 92px; box-sizing: border-box; margin: 0; padding: 0 18px; border-radius: min(20px, var(--r-radius)); overflow: hidden;
+  background: color-mix(in srgb, var(--r-text) 8%, transparent); color: var(--r-text); text-align: left; }
+.r-poll-bars li.is-yours { box-shadow: inset 0 0 0 2px var(--r-text); }
+.r-poll-fill { position: absolute; inset: 0 auto 0 0; width: var(--share); background: var(--r-tile); }
+.r-poll-bars li > :not(.r-poll-fill) { position: relative; }
+.r-poll-label { min-width: 0; color: var(--a-text, #fff); font-size: calc(21px * var(--r-scale, 1)); font-weight: 800; overflow-wrap: anywhere; }
+.r-poll-faces { display: flex; padding-left: 4px; }
+.r-poll-faces .avatar { margin-left: -6px; }
+.r-poll-share { margin-left: auto; font-size: calc(24px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+  .r-verdict-icon, .r-verdict-points, .r-sticker { animation: q-pop 420ms cubic-bezier(.2, 1.2, .3, 1) both; }
+  .r-verdict-points { animation-delay: 160ms; }
+  .r-poll-fill { animation: r-grow 700ms cubic-bezier(.2, .8, .2, 1) both; }
+}
+@keyframes r-grow { from { width: 0; } }
+/* Everyone's uploads under yours, only when no shared screen shows them (an arcade round). */
 .room .results-more.r-more { flex: none; border-radius: min(14px, var(--r-radius)); background: color-mix(in srgb, var(--r-text) 6%, transparent); }
 .room .results-more.r-more > summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 16px; list-style: none; color: var(--r-text); font-size: calc(14px * var(--r-scale, 1)); font-weight: 600; }
 .room .results-more.r-more > summary::-webkit-details-marker { display: none; }
-.room .results-more.r-more > summary .app-icon { transition: rotate 150ms ease-out; }
 .room .results-more.r-more[open] > summary .app-icon { rotate: 180deg; }
 .room .results-more.r-more[open] { padding-bottom: 12px; }
 .room .results-more.r-more > :not(summary) { margin-inline: 12px; }
-@media (prefers-reduced-motion: no-preference) {
-  .r-verdict-icon { animation: q-pop 360ms cubic-bezier(.34, 1.56, .64, 1) both; }
-  .r-verdict-title, .r-verdict-points, .r-verdict-sub { animation: q-rise 320ms cubic-bezier(.2, .8, .2, 1) both; }
-  .r-verdict-title { animation-delay: 120ms; } .r-verdict-points { animation-delay: 220ms; } .r-verdict-sub { animation-delay: 320ms; }
-}
-@media (prefers-reduced-motion: reduce) { .room .results-more.r-more > summary .app-icon { transition: none; } }
 
 /* ── Shared screen: the answers as tiles with their share, the right one ringed ────────────────────────────────── */
 .room.r-screen { --qu: min(calc(100 * var(--vw, 1vw)) / 1440, calc(100 * var(--dvh, 1dvh)) / 810); --qf: calc(var(--qu) * var(--r-scale, 1)); display: flex; flex-direction: column; height: calc(100 * var(--dvh, 1dvh)); min-height: 0; padding: 0; overflow: hidden; }
@@ -98,18 +166,30 @@
 .sb-move.up { color: var(--r-ok); } .sb-move.down { color: var(--r-bad); }
 .sb-gain { flex: none; min-width: 56px; text-align: right; color: var(--r-ok); font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }
 .room .scoreboard.sb li[data-you] { background: color-mix(in srgb, var(--r-accent) 22%, var(--r-surface)); box-shadow: 0 0 0 2px var(--r-accent); }
-/* Your own row, kept in view above the dock. */
-.room .scoreboard.sb.sb-you { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 4; margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--r-text) 10%, transparent); background: var(--r-bg2, var(--r-bg1)); }
+/* Your own row, kept in view at the bottom. */
+.room .scoreboard.sb.sb-you { position: sticky; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 4; margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--r-text) 10%, transparent); background: var(--r-bg2, var(--r-bg1)); }
 .room .scoreboard.sb.sb-you li { min-height: 54px; }
 
 /* Phone at a scoreboard scene: the quiet line, the title, the rows. */
 .room.s-phone:not(.offline) > .room-bar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); border: 0; padding: 0; }
 .room.s-phone:not(.offline) > .room-bar :is(.brand, .room-connection) { display: none; }
-.room.s-phone .room-grid { padding: 8px 16px calc(96px + env(safe-area-inset-bottom, 0px)); gap: 0; }
+.room.s-phone .room-grid { padding: 8px 16px calc(20px + env(safe-area-inset-bottom, 0px)); gap: 0; }
 .room.s-phone .room-main { gap: 10px; }
 .room.s-phone .stage-card { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0 !important; border: 0 !important; }
 .room.s-phone .room-main > div > section[aria-labelledby="scores-heading"], .room.s-phone .room-main section.scoreboard-scene { background: none !important; border: 0 !important; padding: 0 !important; }
-.room.s-phone :is(#scores-heading, .scores-heading) { margin: 0 0 10px; font-size: calc(24px * var(--r-scale, 1)); font-weight: 800; line-height: 1.2; }
+/* Page 53, 27: the line names the scoreboard, so the heading and the note are for screen readers; big rows, you ringed,
+   who moved shown by an arrow only (the number stays for screen readers). */
+.room.s-phone :is(#scores-heading, .scores-heading, .sb-you-mark, .sb-move-n) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+.room.s-phone .scoreboard.sb { gap: 10px; padding-top: 18px; }
+.room.s-phone .scoreboard.sb li { gap: 13px; min-height: 72px; padding: 0 18px 0 14px; border-radius: min(18px, var(--r-radius)); background: color-mix(in srgb, var(--r-text) 7%, transparent); }
+.room.s-phone .scoreboard.sb li[data-you] { background: color-mix(in srgb, var(--r-accent) 20%, transparent); box-shadow: inset 0 0 0 3px var(--r-accent); }
+.room.s-phone .sb-place { width: 24px; font-size: calc(20px * var(--r-scale, 1)); }
+.room.room-player.s-phone .scoreboard.sb li[data-top] .sb-place { color: var(--r-accent); }
+.room.s-phone .scoreboard.sb .score-name { flex: 0 1 auto; font-size: calc(18px * var(--r-scale, 1)); font-weight: 700; }
+.room.s-phone .sb-move { margin-right: auto; } .room.s-phone .sb-move .app-icon { width: 18px; height: 18px; stroke-width: 3; }
+.room.s-phone .scoreboard.sb .score-points { margin-left: auto; font-size: calc(21px * var(--r-scale, 1)); }
+.room.s-phone .sb-move + .score-points { margin-left: 0; }
+.room.s-phone .scoreboard.sb.sb-you li { min-height: 72px; }
 
 /* Shared screen at a scoreboard scene: the board's 1440 × 810 layout. */
 .room.s-screen { --qu: min(calc(100 * var(--vw, 1vw)) / 1440, calc(100 * var(--dvh, 1dvh)) / 810); --qf: calc(var(--qu) * var(--r-scale, 1)); display: flex; flex-direction: column; height: calc(100 * var(--dvh, 1dvh)); min-height: 0; padding: 0; overflow: hidden; }
@@ -252,22 +332,15 @@
 @keyframes card-slide-out { to { opacity: 0; transform: translateX(-40%); } }
 @keyframes card-slide-out-back { to { opacity: 0; transform: translateX(40%); } }
 
-/* A picture or video round on a phone: your own upload first, big, framed like the sent upload (QPhone_uploadSaved). */
-.r-upload .r-verdict-main { gap: 12px; }
-.r-upload-own { width: min(100%, 320px); overflow: hidden; border-radius: min(18px, var(--r-radius)); background: var(--r-surface); box-shadow: 0 18px 40px rgb(0 0 0 / .28); }
-.r-upload-own :is(img, video) { display: block; width: 100%; height: auto; max-height: 42dvh; object-fit: contain; border-radius: 0; }
+/* A picture or video round without your own upload: a quiet camera. */
 .r-upload.is-empty .r-verdict-icon { background: var(--r-surface); color: var(--r-muted); }
-/* PhonePoints (ordering, writing, drawing, vote, challenge): no right or wrong, so no points is quiet rather than red. */
-.r-points.is-none .r-verdict-icon { background: var(--r-surface); color: var(--r-muted); }
-.r-points .r-verdict-sub { overflow-wrap: anywhere; }
-.r-upload .r-verdict-title { font-size: calc(28px * var(--r-scale, 1)); }
-.r-upload .r-verdict-points { font-size: calc(44px * var(--r-scale, 1)); }
+.r-upload .r-verdict-main { gap: 40px; }
+.r-picture video, .r-picture img { max-height: 42dvh; object-fit: contain; }
 /* Everyone's uploads, folded under your own: two columns with the name (and the points) under each. */
 .room.r-phone .results-more.r-more .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 4px 12px 0; }
 .room.r-phone .results-more.r-more .gallery li > span { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
 .room.r-phone .results-more.r-more .gallery :is(img, video) { width: 100%; height: 110px; max-height: none; object-fit: cover; border-radius: min(12px, var(--r-radius)); }
 .gallery-points { color: var(--r-ok); font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-motion: no-preference) { .r-upload-own { animation: q-pop 360ms cubic-bezier(.34, 1.56, .64, 1) both; } }
 /* Round results that have no board of their own (a minigame's list such as the bus game, a challenge's categories):
    on the shared screen they grow with the slide (the same units as the redesigned screens) instead of keeping phone sizes. */
 .room-display .round-results { --qu: min(calc(100 * var(--vw, 1vw)) / 1440, calc(100 * var(--dvh, 1dvh)) / 810); --qf: calc(var(--qu) * var(--r-scale, 1));

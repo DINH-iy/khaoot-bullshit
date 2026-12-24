@@ -2,6 +2,7 @@ import { COIN_SIDES, type CoinSide } from '@party/contracts';
 import type { CSSProperties } from 'react';
 import { useTexts } from '../../i18n/texts.js';
 import type { Result } from '../shared/countdown.js';
+import { Icon } from '../../presentation/icons.js';
 import './coin.css';
 
 const mark = (side: CoinSide) => side === 'heads' ? '♛' : '✦';
@@ -41,4 +42,9 @@ export function CoinReveal({ coin, animate }: { coin: CoinSide; animate: boolean
     </span>}
     <p role="status">{t('landed', { side: t(coin) })}</p>
   </div>;
+}
+
+/** The coin as it landed, still (page 53, board 25): a gold coin with the side's mark, a crown for heads and a star for tails. */
+export function CoinFace({ side }: { side: CoinSide }) {
+  return <span className={`coin-still ${side}`} aria-hidden="true"><Icon name={side === 'heads' ? 'crown' : 'star'} size={88} /></span>;
 }

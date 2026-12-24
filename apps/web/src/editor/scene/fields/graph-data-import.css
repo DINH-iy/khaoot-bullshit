@@ -108,7 +108,7 @@
   .graph-import-controls { gap: 8px; }
   .graph-import-chart { gap: 4px; }
   .graph-import-review > .graph-import-chart { grid-row: 1; }
-  .graph-import-controls label:has(select) {
+  .graph-import-controls label:has(select, .ed-dropdown) {
     grid-template-columns: 1fr 1.2fr;
     align-items: center;
     gap: 8px;

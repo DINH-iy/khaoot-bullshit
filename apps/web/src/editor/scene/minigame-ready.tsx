@@ -1,8 +1,6 @@
 import { MINIGAMES, minigamePlacePoints, minigameScoring, parseMinigameSettings, type MinigameKey, type RoomSnapshot } from '@party/contracts';
 import { MinigameScreenHead, MinigameScreenIntro } from '../../minigames/shared/frame/screen-frame.js';
 import { MinigamePhoneHead, MinigamePhoneIntro } from '../../minigames/shared/frame/phone-frame.js';
-import { translate } from '../../i18n/texts.js';
-import { Icon } from '../../presentation/icons.js';
 import { sampleRoom } from '../look/sample-room.js';
 
 type RoomStage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -46,12 +44,9 @@ export function PhoneMinigameReady({ stage, game }: { stage: Record<string, unkn
   const state = sampleRoom({ title: '', prompt: '', options: [], role: 'player', moment: 'question' });
   const shown = readyStage(stage, game);
   return <>
-    <MinigamePhoneHead stage={shown} moment="intro" remaining={READY_MS} />
+    <MinigamePhoneHead stage={shown} moment="intro" remaining={READY_MS} preview />
     <div className="room-grid" inert><div className="room-main"><section className="stage-card kind-minigame">
       <MinigamePhoneIntro state={state} stage={shown} remaining={READY_MS} disabled={false} onReady={() => {}} />
     </section></div></div>
-    <nav className="phone-dock-bar slim" aria-hidden="true">
-      <span className="dock-item dock-menu"><span className="dock-icon"><Icon name="menu" size={20} /></span><small>{translate('room-extras', 'menu')}</small></span>
-    </nav>
   </>;
 }

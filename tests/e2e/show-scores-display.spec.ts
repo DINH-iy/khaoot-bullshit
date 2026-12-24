@@ -35,7 +35,7 @@ test("the host's Show scores shows the real totals on the shared screen in a gam
     await expect(page.getByText('Rea · connected', { exact: false })).toBeAttached();
     await page.getByRole('button', { name: 'Start the game' }).click();
     await phone.getByRole('radio', { name: 'Canberra', exact: true }).check();
-    await phone.getByRole('button', { name: 'Save answer', exact: true }).click();
+    await phone.getByRole('button', { name: /^(Save|Send)$/ }).click();
     await page.getByRole('button', { name: 'Close answers' }).click();
     await page.getByRole('button', { name: 'Reveal results' }).click();
     // The host shows the scores now (Show scores, between rounds).

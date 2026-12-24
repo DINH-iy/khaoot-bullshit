@@ -1,0 +1,86 @@
+/* The line at the top of a phone during the game (phone-line.tsx, canvas page 50 option A, PhoneBar.dc.html).
+   Sizes from the board; colours, corners and fonts from the game's style. */
+.phone-line { display: flex; flex-direction: column; gap: 8px; padding: 8px 16px 0; padding-top: max(8px, env(safe-area-inset-top, 0px)); box-sizing: border-box; }
+.phone-line-row { display: flex; align-items: center; gap: 10px; height: 44px; min-width: 0; }
+/* Round buttons in Party; a style with sharp corners gets its own corners (twice its radius, as its tiles). */
+.room .phone-line-button { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px; margin: 0; padding: 0;
+  border: 0; border-radius: min(999px, calc(var(--r-radius, 22px) * 2)); background: color-mix(in srgb, var(--r-text) 11%, transparent); color: var(--r-text); box-shadow: none; cursor: pointer; }
+.room .phone-line-button:focus-visible, .room .phone-line-break:focus-visible, .room .phone-line-emoji:focus-visible, .room .phone-line-about:focus-visible { outline: 3px solid color-mix(in srgb, var(--r-accent) 60%, transparent); outline-offset: 2px; }
+.room .phone-line-button .app-icon { width: 24px; height: 24px; }
+.room .phone-line-button .phone-menu-icon { width: auto; height: auto; padding: 0; background: transparent; color: inherit; font-size: 22px; line-height: 1; }
+.room .phone-line-button .phone-menu-icon .app-icon { width: 24px; height: 24px; }
+/* Bigger than the button, so a thumb near it still hits it (the board's 4px around). */
+.room :is(.phone-line-button, .phone-line-break)::after { content: ""; position: absolute; inset: -4px; }
+.phone-line-menu { position: relative; flex: none; display: grid; }
+/* The pink dot on Menu: something new (a challenge, your move). */
+.phone-line-dot { position: absolute; top: 0; right: 0; width: 13px; height: 13px; border-radius: 50%; background: #ff3d7f; box-shadow: 0 0 0 3px var(--r-bg, #231a4a); pointer-events: none; }
+
+/* The game's icon in its colour, or your team's letter in the team's colour. */
+.phone-line-mark { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: min(11px, calc(var(--r-radius, 11px) * .7)); overflow: hidden;
+  background: color-mix(in srgb, var(--mark) 78%, var(--mark-dark, var(--mark))); color: #fff; font-size: 18px; font-weight: 800; line-height: 1; }
+.phone-line-mark.is-team { background: var(--mark); }
+.phone-line-mark .app-icon { width: 20px; height: 20px; }
+.phone-line-mark.is-picture img { width: 100%; height: 100%; object-fit: cover; }
+
+.phone-line-text { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.phone-line-name { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--r-text);
+  font-size: calc(16px * var(--r-scale, 1)); line-height: 1.19; font-weight: 700; }
+.room .phone-line-about { display: block; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; box-shadow: none; cursor: pointer; }
+.phone-line-sub { display: flex; align-items: center; gap: 5px; min-width: 0; color: var(--r-muted); font-size: calc(14px * var(--r-scale, 1)); line-height: 1.21; font-weight: 500; }
+.phone-line-sub > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phone-line-sub .app-icon { flex: none; width: 15px; height: 15px; }
+
+/* Someone asked for a break: the count for everyone, one tap joins (lit once you did). */
+.room .phone-line-break { position: relative; display: flex; align-items: center; gap: 6px; flex: none; height: 44px; min-height: 44px; margin: 0; padding: 0 13px 0 11px; border: 0;
+  border-radius: min(999px, calc(var(--r-radius, 22px) * 2)); background: color-mix(in srgb, var(--r-text) 11%, transparent); color: var(--r-text); box-shadow: none;
+  font-size: calc(16px * var(--r-scale, 1)); font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
+.room .phone-line-break[aria-pressed=true] { background: var(--r-accent); color: var(--r-accent-ink); }
+.room .phone-line-break .phone-menu-icon { width: auto; height: auto; padding: 0; background: transparent; color: inherit; font-size: 19px; line-height: 1; }
+.room .phone-line-break .phone-menu-icon .app-icon { width: 21px; height: 21px; }
+
+.phone-line-time { flex: none; color: var(--r-text); font-size: calc(18px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.phone-line-time.is-ending { color: var(--r-clock-ending, var(--r-bad)); }
+.phone-line-time .timer { margin: 0; font-size: inherit; }
+.phone-line-time .timer-clock { width: 1.7rem; height: 1.7rem; }
+/* Arcade: the leader's button shares the line (pages 49, 50). */
+.phone-line-row > .popover { flex: none; }
+
+/* React: the line becomes your last six reactions, + and ×. */
+.phone-line-strip { justify-content: space-between; gap: 0; }
+.room .phone-line-emoji { display: grid; place-items: center; flex: none; width: 42px; height: 44px; min-height: 44px; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none;
+  font-size: 29px; line-height: 1; cursor: pointer; }
+.room .phone-line-emoji:disabled { opacity: .4; cursor: default; }
+.phone-line-emoji > span { display: block; }
+.phone-line-strip-end { display: flex; gap: 0; }
+.phone-line-strip-end > .phone-line-button + .phone-line-button { margin-left: 4px; }
+
+/* The time bar under the line (the round's own: q-head-bar, mg-timebar). */
+.phone-line > :is(.q-head-bar, .mg-timebar) { margin: 0; }
+
+/* Narrow phones (SE first generation): a little less room between the parts, never smaller buttons; the strip keeps five
+   reactions so + and × stay on the screen (the sixth is one tap away under +). */
+@media (max-width: 359px) { .phone-line { padding-left: 12px; padding-right: 12px; } .phone-line-row:not(.phone-line-strip) { gap: 8px; } .room .phone-line-break { padding: 0 10px 0 9px; }
+  .room .phone-line-emoji { width: 40px; font-size: 27px; } .room .phone-line-emoji:nth-of-type(6) { display: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .room :is(.phone-line-button, .phone-line-break, .phone-line-emoji) { transition: transform 100ms cubic-bezier(.2, .8, .2, 1), background-color 150ms ease-out; }
+  .room :is(.phone-line-button, .phone-line-break, .phone-line-emoji):active { transform: scale(.92); }
+  .phone-line-break, .phone-line-dot { animation: phone-line-in 260ms cubic-bezier(.2, 1.4, .4, 1) both; }
+  .phone-line-strip { animation: phone-line-row 220ms cubic-bezier(.2, .8, .2, 1) both; }
+  .phone-line-emoji > .is-sent { animation: phone-line-pop 320ms ease-out; }
+  .phone-line-emoji > .is-sent.odd { animation-name: phone-line-pop-odd; }
+  /* The game starts: the two buttons pop in at the top while the bar slides out (phone-dock.tsx). */
+  .phone-line-enter .phone-line-row > :is(.phone-line-menu, .phone-line-button) { animation: phone-line-in 260ms cubic-bezier(.2, 1.4, .4, 1) 100ms both; }
+}
+@keyframes phone-line-in { from { opacity: 0; transform: scale(.6); } }
+@keyframes phone-line-row { from { opacity: 0; transform: translateX(22px); } }
+@keyframes phone-line-pop { 40% { transform: scale(1.55) rotate(-8deg); } }
+@keyframes phone-line-pop-odd { 40% { transform: scale(1.55) rotate(8deg); } }
+.phone-line-time:empty { display: none; }
+
+/* During the game the line replaces the room bar on every phone screen (results, the end, steps…): the bar stays for
+   screen readers (its heading names the page) but takes no room. Offline, it shows the connection as before. */
+.room-player:not(.in-lobby):not(.offline):has(> .phone-line) > .room-bar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); border: 0; padding: 0; }
+.room-player:not(.in-lobby):not(.offline):has(> .phone-line) > .room-bar :is(.brand, .room-connection) { display: none; }
+/* The round's kind (page 53): its colour soft on the surface, the icon a lighter tint of it. */
+.phone-line-mark.is-kind { background: color-mix(in srgb, var(--mark) 30%, var(--r-surface)); color: color-mix(in srgb, var(--mark) 60%, var(--r-text)); }

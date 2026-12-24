@@ -41,5 +41,7 @@ export function minigameResult(game: MinigameKey, value: number | null, settings
   if (game === 'relay-drawing') return t(value === 1 ? 'vote' : 'voteMany', { value });
   if (game === 'bus') return translate('bus-controls', value === 1 ? 'sip' : 'sips', { count: value });
   if (game === 'majority') return t(value === 0 ? 'left' : 'right');
-  return t('door', { number: value + 1 });
+  if (game === 'lucky-doors') return t('door', { number: value + 1 });
+  // A game without a one-line result (Where in the world?: its distance comes with the reveal) never borrows another's.
+  return t('noResult');
 }

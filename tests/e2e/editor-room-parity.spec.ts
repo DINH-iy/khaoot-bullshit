@@ -100,7 +100,7 @@ test('the editor draws each scene as the room does, on the shared screen and on 
         await step.click(); await screen.waitForTimeout(700);
       }
       // A writing round gets an answer, for the vote to show it.
-      if (scene.type === 'writing') { await phone.getByRole('textbox').first().fill('Socks: never alone.'); await phone.getByRole('button', { name: 'Save answer' }).click(); }
+      if (scene.type === 'writing') { await phone.getByRole('textbox').first().fill('Socks: never alone.'); await phone.getByRole('button', { name: /^(Save|Send)$/ }).click(); }
       await expect(screen.getByText(main).first()).toBeVisible();
       await editor.locator('.scene-list').getByText('title' in scene ? scene.title : sceneText(scene), { exact: false }).first().click();
       const canvas = editor.locator('.tv-screen').first();

@@ -1,4 +1,5 @@
 import { useTexts } from '../../../i18n/texts.js';
+import { Dropdown } from '../../../ui/dropdown.js';
 import type { GraphImport } from './graph-data-import.js';
 
 export function SavedGraphSelect({ entries, onPick }: { entries: readonly GraphImport[]; onPick: (entry: GraphImport) => void }) {
@@ -6,12 +7,9 @@ export function SavedGraphSelect({ entries, onPick }: { entries: readonly GraphI
   const graph = useTexts('draw-the-graph');
   if (!entries.length) return null;
   return <label className="configuration-graph-source">{t('fromLibrary')}
-    <select value="" onChange={event => {
-      const entry = entries[Number(event.currentTarget.value)];
+    <Dropdown value="" placeholder={t('fromLibrary')} onChange={value => {
+      const entry = entries[Number(value)];
       if (entry) onPick(entry);
-    }}>
-      <option value="" disabled>{t('fromLibrary')}</option>
-      {entries.map((entry, index) => <option key={index} value={index}>{entry.question || entry.graph.yLabel || graph('trendQuestion')}</option>)}
-    </select>
+    }} options={entries.map((entry, index) => ({ value: String(index), label: entry.question || entry.graph.yLabel || graph('trendQuestion') }))} />
   </label>;
 }

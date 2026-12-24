@@ -35,18 +35,24 @@ test('Speed run can be played on a phone with a lobby-selected score effect and 
     await phone.goto(`${baseURL}/?code=${code}`);
     await phone.getByLabel('Your name').fill('Ada');
     await phone.getByRole('button', { name: 'Join', exact: true }).click();
-    // In the lobby the menu calls it Settings (board LobbyPhoneMore); the sheet is This phone.
-    await (await openPhoneMenu(phone)).getByRole('button', { name: 'Settings', exact: true }).click();
+    // Menu → This phone (board 51/16).
+    await (await openPhoneMenu(phone)).getByRole('button', { name: 'This phone', exact: true }).click();
     const effects = phone.getByRole('dialog', { name: 'This phone', exact: true });
     await expect(effects.getByRole('switch', { name: 'Sound', exact: true })).toBeVisible();
     await chooseOption(effects.getByLabel('Score effect'), 'glow');
     await phone.keyboard.press('Escape');
 
-    await (await openPhoneMenu(phone)).getByRole('button', { name: 'Chat', exact: true }).click();
+    await (await openPhoneMenu(phone)).locator('.menu-card', { hasText: 'Chat' }).click();
     const chat = phone.getByRole('dialog', { name: 'Chat', exact: true });
-    await chat.getByRole('textbox', { name: 'Message' }).fill('Good race!');
+    await chat.getByRole('textbox', { name: 'Message everyone' }).fill('Good race!');
     await chat.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(chat.getByRole('log')).toContainText('Good race!');
+    // A photo to the room really shows (it once stayed empty: the photo is only given with the app's own request header).
+    const dot = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+    await chat.getByLabel('Send a photo').setInputFiles({ name: 'dot.png', mimeType: 'image/png', buffer: dot });
+    const photo = chat.locator('.chat-picture img');
+    await expect(photo).toBeVisible();
+    await expect.poll(() => photo.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     await chat.getByRole('button', { name: /Close/ }).click();
     await expect(chat).toHaveCount(0);
 
@@ -68,7 +74,9 @@ test('Speed run can be played on a phone with a lobby-selected score effect and 
     await expect(phone.locator('.celebration-glow')).toBeVisible();
     await host.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(host.getByRole('region', { name: 'Shared screen right now' }).getByRole('heading', { name: 'Final scores' })).toBeVisible();
-    await (await openPhoneMenu(phone)).getByRole('button', { name: 'React', exact: true }).click();
+    // The line's React opens the quick strip; its + opens every reaction (boards 50/14, 51/10).
+    await phone.locator('.phone-line').getByRole('button', { name: 'React', exact: true }).click();
+    await phone.getByRole('button', { name: 'All reactions and sounds' }).click();
     await phone.getByRole('button', { name: /Send GG EZ/ }).click();
     await expect(host.locator('.score-reaction')).toHaveText('GG EZ');
     await openHostFold(host, 'Room settings', 'Host tools');

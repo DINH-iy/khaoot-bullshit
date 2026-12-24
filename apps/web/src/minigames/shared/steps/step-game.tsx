@@ -83,7 +83,8 @@ export function StepPhone({ state, stage, offset, canPlay, disabled, onMove, fra
   if (state.view.status === 'PAUSED') return <p className="wait-note" role="status">{t('phase.paused')}</p>;
   if (!steps || !side) return <p className="wait-note">{t(howToPlayKey(game))}</p>;
   const board = renderer.board?.(side, settings, true);
-  const head = <>{side.teamId && <p className="step-team-title">{side.name}</p>}{board}</>;
+  // Your team is in the line at the top (page 50), not as a second heading.
+  const head = board;
   // With no screen watching, the phone also shows how the other sides are doing, as the screen would.
   const others = !state.screenConnected && steps.sides.length > 1
     ? <StepSides state={state} game={game} settings={settings} sides={steps.sides.filter(entry => entry !== side)} now={now} compact /> : null;
@@ -92,7 +93,7 @@ export function StepPhone({ state, stage, offset, canPlay, disabled, onMove, fra
   if (framed && (!side.options || stage.status === 'CLOSED')) return <div className={`step-phone step-${game}`}>
     <MinigameDone state={state} stage={stage} late={Boolean(side.options)} result={!side.options && side.result !== null ? minigameResult(game, side.result, settings) : null}
       detail={!side.options && side.result === null && game !== 'speed-run' ? c('saved') : undefined}>
-      {side.teamId && <p className="step-team-title">{side.name}</p>}{renderer.board?.(side, settings, true)}</MinigameDone>{others}</div>;
+      {renderer.board?.(side, settings, true)}</MinigameDone>{others}</div>;
   if (!side.options) return <div className={`step-phone step-${game}`}>{head}
     <p className="mg-big" role="status">{side.result !== null ? minigameResult(game, side.result, settings) : game === 'speed-run' ? minigameResult(game, null, settings) : c('saved')}</p><p>{t('minigame.played')}</p>{others}</div>;
   if (!canPlay || !minigame.startsAt) return <div className={`step-phone step-${game}`}>{head}<p className="wait-note">{t(howToPlayKey(game))}</p>{others}</div>;

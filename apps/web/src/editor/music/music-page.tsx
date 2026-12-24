@@ -4,6 +4,7 @@ import { COUNTDOWN_SOUND_SECONDS, EVENT_CUE_MAX_SECONDS, MediaLibrarySchema, sce
 import { roomApi } from '../../room/api.js';
 import { useTexts } from '../../i18n/texts.js';
 import { Icon } from '../../presentation/icons.js';
+import { Dropdown } from '../../ui/dropdown.js';
 import { songClock, useSongLengths } from '../../presentation/song-length.js';
 import { usePhone } from '../../ui/use-phone.js';
 import { RoundSoundControls } from '../../room-extras/audio-controls.js';
@@ -211,10 +212,8 @@ function Playlist({ definition, onChange, readOnly, songs, failed, retry, phone,
 
 function PlaysChoice({ track, label, folders, disabled, onChange }: { track: Track; label: string; folders: string[]; disabled: boolean; onChange: (folder: string) => void }) {
   const media = useTexts('editor-media'); const t = useTexts('music-page');
-  return <span className="mp-select"><select aria-label={media('playsFrom', { name: label })} value={track.folder ?? ''} disabled={disabled} onChange={event => onChange(event.currentTarget.value)}>
-    <option value="">{t('thisSong')}</option>
-    {[...new Set([...folders, ...(track.folder ? [track.folder] : [])])].map(folder => <option key={folder} value={folder}>{t('randomFrom', { folder })}</option>)}
-  </select><Icon name="chevron-down" size={14} /></span>;
+  return <span className="mp-select"><Dropdown label={media('playsFrom', { name: label })} value={track.folder ?? ''} disabled={disabled} onChange={onChange}
+    options={[{ value: '', label: t('thisSong') }, ...[...new Set([...folders, ...(track.folder ? [track.folder] : [])])].map(folder => ({ value: folder, label: t('randomFrom', { folder }) }))]} /></span>;
 }
 
 function SwitchLabel({ label, on, disabled, onChange }: { label: string; on: boolean; disabled: boolean; onChange: (on: boolean) => void }) {

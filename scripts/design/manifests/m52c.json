@@ -1,0 +1,744 @@
+[
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "51-phone-menus/21-menu-challenges",
+  "steps": [
+   "o0|css:.dock-menu",
+   "o0|text:Challenges",
+   "o0|wait:700",
+   "o0|click:Challenge someone",
+   "o0|wait:500",
+   "o0|css:.challenge-game-row button:has(.challenge-game-mark[data-game=\"tictactoe\"])",
+   "o0|css:.challenge-send",
+   "o0|wait:1200",
+   "me|css:.dock-menu",
+   "me|text:Challenges",
+   "me|wait:700"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "51-phone-menus/22-menu-challenge-someone",
+  "steps": [
+   "me|css:.dock-menu",
+   "me|text:Challenges",
+   "me|wait:700",
+   "me|click:Challenge someone",
+   "me|wait:700"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/19-against-someone-rock-paper-scissors",
+  "steps": [
+   "me|css:.dock-menu",
+   "me|text:Challenges",
+   "me|wait:700",
+   "me|click:Challenge someone",
+   "me|wait:500",
+   "me|css:.challenge-game-row button:has(.challenge-game-mark[data-game=\"rps\"])",
+   "me|css:.challenge-send",
+   "me|wait:1200",
+   "o0|css:.challenge-alert .challenge-play",
+   "o0|wait:800",
+   "o0|css:.challenge-item.is-incoming .challenge-play",
+   "o0|wait:1400",
+   "me|css:.challenge-item .challenge-play",
+   "me|wait:1400"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/20-against-someone-both-at-once",
+  "steps": [
+   "me|css:.dock-menu",
+   "me|text:Challenges",
+   "me|wait:700",
+   "me|click:Challenge someone",
+   "me|wait:500",
+   "me|css:.challenge-game-row button:has(.challenge-game-mark[data-game=\"rps\"])",
+   "me|css:.challenge-send",
+   "me|wait:1200",
+   "o0|css:.challenge-alert .challenge-play",
+   "o0|wait:800",
+   "o0|css:.challenge-item.is-incoming .challenge-play",
+   "o0|wait:1400",
+   "me|css:.challenge-item .challenge-play",
+   "me|wait:1400",
+   "me|css:.h2h-rps-picks button.is-rock",
+   "me|wait:300",
+   "o0|css:.h2h-rps-picks button.is-scissors",
+   "me|wait:900"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/21-against-someone-tic-tac-toe",
+  "steps": [
+   "me|css:.dock-menu",
+   "me|text:Challenges",
+   "me|wait:700",
+   "me|click:Challenge someone",
+   "me|wait:500",
+   "me|css:.challenge-game-row button:has(.challenge-game-mark[data-game=\"tictactoe\"])",
+   "me|css:.challenge-send",
+   "me|wait:1200",
+   "o0|css:.challenge-alert .challenge-play",
+   "o0|wait:800",
+   "o0|css:.challenge-item.is-incoming .challenge-play",
+   "o0|wait:1400",
+   "me|css:.challenge-item .challenge-play",
+   "me|wait:1400",
+   "me|css:.h2h-ttt-row:nth-child(1) button:nth-child(3)",
+   "me|wait:1300",
+   "o0|css:.h2h-ttt-row:nth-child(1) button:nth-child(1)",
+   "o0|wait:1300",
+   "me|css:.h2h-ttt-row:nth-child(2) button:nth-child(2)",
+   "me|wait:1300"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/22-against-someone-chess-your-move",
+  "steps": [
+   "me|css:.dock-menu",
+   "me|text:Challenges",
+   "me|wait:700",
+   "me|click:Challenge someone",
+   "me|wait:500",
+   "me|css:.challenge-game-row button:has(.challenge-game-mark[data-game=\"chess\"])",
+   "me|css:.challenge-send",
+   "me|wait:1200",
+   "o0|css:.challenge-alert .challenge-play",
+   "o0|wait:800",
+   "o0|css:.challenge-item.is-incoming .challenge-play",
+   "o0|wait:1400",
+   "me|css:.challenge-item .challenge-play",
+   "me|wait:1400",
+   "me|css:.h2h-chess-board .sq[aria-label^=\"g1\"]",
+   "me|wait:500"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/23-against-someone-chess-waiting",
+  "steps": [
+   "me|css:.dock-menu",
+   "me|text:Challenges",
+   "me|wait:700",
+   "me|click:Challenge someone",
+   "me|wait:500",
+   "me|css:.challenge-game-row button:has(.challenge-game-mark[data-game=\"chess\"])",
+   "me|css:.challenge-send",
+   "me|wait:1200",
+   "o0|css:.challenge-alert .challenge-play",
+   "o0|wait:800",
+   "o0|css:.challenge-item.is-incoming .challenge-play",
+   "o0|wait:1400",
+   "me|css:.challenge-item .challenge-play",
+   "me|wait:1400",
+   "me|css:.h2h-chess-board .sq[aria-label^=\"e2\"]",
+   "me|css:.h2h-chess-board .sq[aria-label=\"e4\"]",
+   "me|wait:1200"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/24-against-someone-creature-duel",
+  "steps": [
+   "me|css:.dock-menu",
+   "me|text:Challenges",
+   "me|wait:700",
+   "me|click:Challenge someone",
+   "me|wait:500",
+   "me|css:.challenge-game-row button:has(.challenge-game-mark[data-game=\"creature-duel\"])",
+   "me|css:.challenge-send",
+   "me|wait:1200",
+   "o0|css:.challenge-alert .challenge-play",
+   "o0|wait:800",
+   "o0|css:.challenge-item.is-incoming .challenge-play",
+   "o0|wait:1400",
+   "o0|css:.creature-moves button:nth-child(3)",
+   "o0|wait:1500",
+   "me|css:.challenge-item .challenge-play",
+   "me|wait:1400"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/25-against-someone-8-ball-pool",
+  "steps": [
+   "me|css:.dock-menu",
+   "me|text:Challenges",
+   "me|wait:700",
+   "me|click:Challenge someone",
+   "me|wait:500",
+   "me|css:.challenge-game-row button:has(.challenge-game-mark[data-game=\"eight-ball\"])",
+   "me|css:.challenge-send",
+   "me|wait:1200",
+   "o0|css:.challenge-alert .challenge-play",
+   "o0|wait:800",
+   "o0|css:.challenge-item.is-incoming .challenge-play",
+   "o0|wait:1400",
+   "me|css:.challenge-item .challenge-play",
+   "me|wait:1400"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/26-against-someone-brick-rally",
+  "steps": [
+   "me|css:.dock-menu",
+   "me|text:Challenges",
+   "me|wait:700",
+   "me|click:Challenge someone",
+   "me|wait:500",
+   "me|css:.challenge-game-row button:has(.challenge-game-mark[data-game=\"brick-rally\"])",
+   "me|css:.challenge-send",
+   "me|wait:1200",
+   "o0|css:.challenge-alert .challenge-play",
+   "o0|wait:800",
+   "o0|css:.challenge-item.is-incoming .challenge-play",
+   "o0|wait:1400",
+   "me|css:.challenge-item .challenge-play",
+   "me|wait:1400",
+   "me|css:.brick-challenge .side-go",
+   "me|wait:300",
+   "o0|css:.brick-challenge .side-go",
+   "me|wait:9000"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/27-against-someone-you-win",
+  "steps": [
+   "me|css:.dock-menu",
+   "me|text:Challenges",
+   "me|wait:700",
+   "me|click:Challenge someone",
+   "me|wait:500",
+   "me|css:.challenge-game-row button:has(.challenge-game-mark[data-game=\"tictactoe\"])",
+   "me|css:.challenge-steps.is-stake button:nth-child(3)",
+   "me|css:.challenge-send",
+   "me|wait:1200",
+   "o0|css:.challenge-alert .challenge-play",
+   "o0|wait:800",
+   "o0|css:.challenge-item.is-incoming .challenge-play",
+   "o0|wait:1400",
+   "me|css:.challenge-item .challenge-play",
+   "me|wait:1400",
+   "me|css:.h2h-ttt-row:nth-child(1) button:nth-child(1)",
+   "me|wait:1300",
+   "o0|css:.h2h-ttt-row:nth-child(2) button:nth-child(1)",
+   "o0|wait:1300",
+   "me|css:.h2h-ttt-row:nth-child(1) button:nth-child(2)",
+   "me|wait:1300",
+   "o0|css:.h2h-ttt-row:nth-child(2) button:nth-child(2)",
+   "o0|wait:1300",
+   "me|css:.h2h-ttt-row:nth-child(1) button:nth-child(3)",
+   "me|wait:1300",
+   "me|wait:900"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/28-against-someone-you-lose",
+  "steps": [
+   "me|css:.dock-menu",
+   "me|text:Challenges",
+   "me|wait:700",
+   "me|click:Challenge someone",
+   "me|wait:500",
+   "me|css:.challenge-game-row button:has(.challenge-game-mark[data-game=\"tictactoe\"])",
+   "me|css:.challenge-steps.is-stake button:nth-child(3)",
+   "me|css:.challenge-send",
+   "me|wait:1200",
+   "o0|css:.challenge-alert .challenge-play",
+   "o0|wait:800",
+   "o0|css:.challenge-item.is-incoming .challenge-play",
+   "o0|wait:1400",
+   "me|css:.challenge-item .challenge-play",
+   "me|wait:1400",
+   "me|css:.h2h-ttt-row:nth-child(1) button:nth-child(1)",
+   "me|wait:1300",
+   "o0|css:.h2h-ttt-row:nth-child(2) button:nth-child(1)",
+   "o0|wait:1300",
+   "me|css:.h2h-ttt-row:nth-child(1) button:nth-child(2)",
+   "me|wait:1300",
+   "o0|css:.h2h-ttt-row:nth-child(2) button:nth-child(2)",
+   "o0|wait:1300",
+   "me|css:.h2h-ttt-row:nth-child(3) button:nth-child(3)",
+   "me|wait:1300",
+   "o0|css:.h2h-ttt-row:nth-child(2) button:nth-child(3)",
+   "o0|wait:1300",
+   "me|wait:900"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/29-against-someone-behind",
+  "steps": [
+   "me|css:.dock-menu",
+   "me|text:Challenges",
+   "me|wait:700",
+   "me|click:Challenge someone",
+   "me|wait:500",
+   "me|css:.challenge-game-row button:has(.challenge-game-mark[data-game=\"chess\"])",
+   "me|css:.challenge-send",
+   "me|wait:1200",
+   "o0|css:.challenge-alert .challenge-play",
+   "o0|wait:800",
+   "o0|css:.challenge-item.is-incoming .challenge-play",
+   "o0|wait:1400",
+   "me|css:.challenge-item .challenge-play",
+   "me|wait:1400",
+   "me|label:More",
+   "me|wait:700"
+  ]
+ },
+ {
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:While waiting",
+   "label:Play with chips",
+   "key:Escape",
+   "wait:800"
+  ],
+  "board": "52-phone-side-games/30-against-someone-give-up",
+  "steps": [
+   "me|css:.dock-menu",
+   "me|text:Challenges",
+   "me|wait:700",
+   "me|click:Challenge someone",
+   "me|wait:500",
+   "me|css:.challenge-game-row button:has(.challenge-game-mark[data-game=\"chess\"])",
+   "me|css:.challenge-steps.is-stake button:nth-child(3)",
+   "me|css:.challenge-send",
+   "me|wait:1200",
+   "o0|css:.challenge-alert .challenge-play",
+   "o0|wait:800",
+   "o0|css:.challenge-item.is-incoming .challenge-play",
+   "o0|wait:1400",
+   "me|css:.challenge-item .challenge-play",
+   "me|wait:1400",
+   "me|label:More",
+   "me|wait:500",
+   "me|css:.match-give-up-button",
+   "me|wait:700"
+  ]
+ }
+]

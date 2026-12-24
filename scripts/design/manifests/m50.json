@@ -1,0 +1,715 @@
+[
+ {
+  "board": "50-phone-bar/03-top-line-roulette",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "minigame",
+      "question": "Red or black?",
+      "game": "red-or-black-roulette",
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ],
+  "steps": [
+   "me|css:.mg-ready",
+   "o0|css:.mg-ready",
+   "o1|css:.mg-ready",
+   "o2|css:.mg-ready",
+   "me|wait:5000"
+  ]
+ },
+ {
+  "board": "50-phone-bar/04-top-line-speed-run",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "minigame",
+      "question": "Fastest to the flag",
+      "game": "speed-run",
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ],
+  "steps": [
+   "me|css:.mg-ready",
+   "o0|css:.mg-ready",
+   "o1|css:.mg-ready",
+   "o2|css:.mg-ready",
+   "me|wait:5000"
+  ]
+ },
+ {
+  "board": "50-phone-bar/05-top-line-perfect-circle",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "minigame",
+      "question": "Draw a perfect circle",
+      "game": "perfect-circle",
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ],
+  "steps": [
+   "me|css:.mg-ready",
+   "o0|css:.mg-ready",
+   "o1|css:.mg-ready",
+   "o2|css:.mg-ready",
+   "me|wait:5000"
+  ]
+ },
+ {
+  "board": "50-phone-bar/07-top-line-youre-the-captain",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": true,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ]
+ },
+ {
+  "board": "50-phone-bar/08-top-line-noor-is-the-captain",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": true,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ]
+ },
+ {
+  "board": "50-phone-bar/10-top-line-one-runner-together",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": false,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "minigame",
+      "question": "Fastest to the flag",
+      "game": "speed-run",
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ],
+  "steps": [
+   "me|css:.mg-ready",
+   "o0|css:.mg-ready",
+   "o1|css:.mg-ready",
+   "o2|css:.mg-ready",
+   "me|wait:5000"
+  ]
+ },
+ {
+  "board": "50-phone-bar/14-top-line-tap-react",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ],
+  "do": [
+   "label:React",
+   "wait:500"
+  ]
+ },
+ {
+  "board": "50-phone-bar/15-top-line-someone-asks-for-a-break",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ],
+  "steps": [
+   "o0|label:Menu",
+   "o0|click:Break 0/2",
+   "wait:600"
+  ]
+ },
+ {
+  "board": "50-phone-bar/18-top-line-after-the-round",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ],
+  "do": [
+   "css:.q-tiles .tile >> nth=0",
+   "click:Save"
+  ],
+  "after": [
+   "click:Close answers",
+   "wait:500",
+   "click:Reveal results",
+   "wait:1500"
+  ]
+ },
+ {
+  "board": "50-phone-bar/19-top-line-the-lobby",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  }
+ },
+ {
+  "board": "50-phone-bar/20-top-line-a-small-phone",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ]
+ },
+ {
+  "board": "50-phone-bar/02-top-line-map",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "minigame",
+      "question": "Whose flag?",
+      "game": "where-in-the-world",
+      "seconds": 60,
+      "settings": {
+       "answer": {
+        "kind": "spot",
+        "at": {
+         "lat": 10.48,
+         "lon": -66.9
+        },
+        "name": "Caracas, Venezuela"
+       },
+       "play": "flag",
+       "clue": "name",
+       "map": {
+        "see": "coast"
+       }
+      }
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ],
+  "steps": [
+   "me|css:.mg-ready",
+   "o0|css:.mg-ready",
+   "o1|css:.mg-ready",
+   "o2|css:.mg-ready",
+   "me|wait:5000"
+  ]
+ },
+ {
+  "board": "50-phone-bar/09-top-line-map-everyone-plays",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": false,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "minigame",
+      "question": "Where in the world?",
+      "game": "where-in-the-world",
+      "seconds": 60,
+      "settings": {
+       "answer": {
+        "kind": "spot",
+        "at": {
+         "lat": 10.48,
+         "lon": -66.9
+        },
+        "name": "Caracas, Venezuela"
+       },
+       "play": "flag",
+       "clue": "name",
+       "map": {
+        "see": "coast"
+       }
+      }
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ],
+  "steps": [
+   "me|css:.mg-ready",
+   "o0|css:.mg-ready",
+   "o1|css:.mg-ready",
+   "o2|css:.mg-ready",
+   "me|wait:5000"
+  ]
+ },
+ {
+  "board": "50-phone-bar/06-top-line-draw-the-graph",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "minigame",
+      "question": "How did it go on?",
+      "game": "draw-the-graph",
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ],
+  "steps": [
+   "me|css:.mg-ready",
+   "o0|css:.mg-ready",
+   "o1|css:.mg-ready",
+   "o2|css:.mg-ready",
+   "me|wait:5000"
+  ]
+ },
+ {
+  "board": "50-phone-bar/11-top-line-pass-the-pencil-small-phone",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": false,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "minigame",
+      "question": "Draw it together",
+      "game": "relay-drawing",
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ],
+  "steps": [
+   "me|css:.mg-ready",
+   "o0|css:.mg-ready",
+   "o1|css:.mg-ready",
+   "o2|css:.mg-ready",
+   "me|wait:5000"
+  ]
+ },
+ {
+  "board": "50-phone-bar/13-top-line-hangman",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": false,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "minigame",
+      "question": "Guess the word",
+      "game": "hangman",
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ],
+  "steps": [
+   "me|css:.mg-ready",
+   "o0|css:.mg-ready",
+   "o1|css:.mg-ready",
+   "o2|css:.mg-ready",
+   "me|wait:5000"
+  ]
+ },
+ {
+  "board": "50-phone-bar/12-top-line-your-answer-is-in",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": true,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ],
+  "do": [
+   "css:.q-tiles .tile >> nth=0",
+   "wait:300",
+   "click:Save",
+   "wait:900"
+  ]
+ }
+]

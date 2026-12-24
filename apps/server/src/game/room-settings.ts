@@ -29,16 +29,22 @@ export function wordGamesOf(definition: GameDefinition): WordGame[] {
   for (const { stage } of allStages(definition)) if (stage.kind === 'minigame') { games.add(stage.game); for (const entry of stage.draw ?? []) games.add(entry.game); }
   return (['hangman', 'undercover'] as const).filter(game => games.has(game));
 }
-// A room's game version never changes, so its word games are read once per room.
-const wordGamesBySession = new Map<string, WordGame[]>();
-export async function readWordGames(client: PrismaClient, sessionId: string): Promise<WordGame[]> {
-  const known = wordGamesBySession.get(sessionId); if (known) return known;
+/** Whether the game has a map round (Where in the world?, also one a draw can land on, or Territory): the lobby then preloads the map. */
+export function hasMapRound(definition: GameDefinition): boolean {
+  if (definition.territory) return true;
+  return allStages(definition).some(({ stage }) => stage.kind === 'minigame' && (stage.game === 'where-in-the-world' || (stage.draw ?? []).some(entry => entry.game === 'where-in-the-world')));
+}
+// A room's game version never changes, so what it uses (its word games, a map round) is read once per room.
+interface GameUses { wordGames: WordGame[]; mapRound: boolean }
+const usesBySession = new Map<string, GameUses>();
+export async function readGameUses(client: PrismaClient, sessionId: string): Promise<GameUses> {
+  const known = usesBySession.get(sessionId); if (known) return known;
   const session = await client.gameSession.findUnique({ where: { id: sessionId }, select: { gameVersion: { select: { definition: true } } } });
   const parsed = session ? GameDefinitionSchema.safeParse(session.gameVersion.definition) : null;
-  const games = parsed?.success ? wordGamesOf(parsed.data) : [];
-  if (wordGamesBySession.size >= 1000) wordGamesBySession.clear();
-  wordGamesBySession.set(sessionId, games);
-  return games;
+  const uses = parsed?.success ? { wordGames: wordGamesOf(parsed.data), mapRound: hasMapRound(parsed.data) } : { wordGames: [], mapRound: false };
+  if (usesBySession.size >= 1000) usesBySession.clear();
+  usesBySession.set(sessionId, uses);
+  return uses;
 }
 
 /**

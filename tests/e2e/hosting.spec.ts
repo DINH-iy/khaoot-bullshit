@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { HOST_SCREEN, chooseOption, closeRoundsByHand, expectPhoneScores, openHostFold, openHostTool, dashedCode, openRoomFor, goOnAfterClose } from './helpers.js';
+import { HOST_SCREEN, chooseOption, closeRoundsByHand, expectPhoneScores, openHostFold, openPhoneMenu, openHostTool, dashedCode, openRoomFor, goOnAfterClose } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -66,7 +66,7 @@ test('the test bench keeps adding phones in two columns (past four they scroll) 
 
   const first = page.frameLocator('iframe[title="Phone of Player 1"]');
   await first.getByRole('navigation', { name: 'Phone menu' }).getByRole('button', { name: 'React', exact: true }).click();
-  const tray = first.getByRole('dialog', { name: 'Send a reaction' });
+  const tray = first.getByRole('dialog', { name: 'React', exact: true });
   await expect(tray).toBeVisible();
   expect(await tray.locator('.reaction-grid').last().evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
   await tray.getByRole('button', { name: /TY FOR TUTORIAL/ }).click();
@@ -74,17 +74,12 @@ test('the test bench keeps adding phones in two columns (past four they scroll) 
   await page.setViewportSize({ width: 1050, height: 900 });
   const manage = host.getByRole('button', { name: 'Manage Player 1', exact: true });
   await manage.click();
-  const row = host.locator('.host-player-list > li').filter({ has: manage });
-  await expect(row.getByLabel('Display name')).toHaveValue('Player 1');
-  expect(await row.evaluate(item => {
-    const header = item.querySelector('.host-player-row')!.getBoundingClientRect();
-    const form = item.querySelector('form')!.getBoundingClientRect();
-    const name = item.querySelector('.host-player-name')!;
-    const text = document.createRange();
-    text.selectNodeContents(name);
-    return form.top >= header.bottom && form.right <= item.getBoundingClientRect().right
-      && item.scrollWidth === item.clientWidth && text.getClientRects().length === 1;
-  })).toBe(true);
+  // The lobby's player menu (board LobbyHostRequest): Rename or new photo opens the form in its place, inside the screen.
+  const tools = host.getByRole('dialog', { name: 'Manage Player 1' });
+  await tools.getByRole('button', { name: 'Rename or new photo' }).click();
+  await expect(tools.getByLabel('Display name')).toHaveValue('Player 1');
+  expect(await tools.evaluate(item => { const box = item.getBoundingClientRect();
+    return box.left >= 0 && box.right <= innerWidth && item.scrollWidth <= item.clientWidth; })).toBe(true);
   const reaction = host.locator('.reactions-overlay .reaction').filter({ hasText: 'TY FOR TUTORIAL' });
   await expect(reaction).toContainText('Player 1');
   expect(await reaction.evaluate(element => {
@@ -117,11 +112,11 @@ test('an assigned host phone still answers and can close a round with immediate 
     await controls.getByRole('button', { name: 'Start the game' }).click();
 
     await page.getByRole('radio', { name: 'Saturn', exact: true }).check();
-    await page.getByRole('button', { name: 'Save answer', exact: true }).click();
+    await page.getByRole('button', { name: /^(Save|Send)$/ }).click();
     await expect(page.getByText('Your answer is in!')).toBeVisible();
     await menu.click();
     await controls.getByRole('button', { name: 'Close answers' }).click();
-    await expect(page.getByRole('region', { name: 'Round results' })).toContainText('Correct answer: Saturn');
+    await expect(page.getByRole('region', { name: 'Round results' })).toContainText('Saturn it was');
     // The host's screen shows the shared screen's reveal.
     await expect(host.getByRole('region', { name: 'Shared screen right now' })).toContainText('1 of 1 got it right');
   } finally { await hostContext.close(); }
@@ -165,7 +160,7 @@ test('ranked ballots preserve the saved choices and advance result cards on the 
     await host.getByRole('button', { name: 'Start the game' }).click();
     for (const [phone, joke] of [[ada, 'A joke about a seal'], [bo, 'A joke about a crab']] as const) {
       await phone.getByRole('textbox').fill(joke);
-      await phone.getByRole('button', { name: 'Save answer' }).click();
+      await phone.getByRole('button', { name: /^(Save|Send)$/ }).click();
       await expect(phone.getByText('Your answer is in!')).toBeVisible();
     }
     await host.getByRole('button', { name: 'Close answers' }).click();
@@ -183,10 +178,11 @@ test('ranked ballots preserve the saved choices and advance result cards on the 
     await host.getByRole('button', { name: 'Reveal results' }).click();
 
     const results = voter.getByRole('region', { name: 'Round results' });
-    await expect(results.locator('.ballot-entry')).toHaveCount(1);
-    await expect(results.locator('.ballot-entry')).toContainText('Bo · 2 pts');
-    await expect(results.locator('.ballot-entry')).toContainText('Ada · 1 pts');
-    await expect(results.locator('.result-card-controls')).toContainText('2 of 2');
+    // The phone follows the cards on screen (page 40): the most points first, then the next on the timer.
+    await expect(results.getByRole('region', { name: 'Bo’s answer is on' })).toContainText('1 of 2');
+    await expect(results).toContainText('A joke about a crab');
+    await expect(results.getByRole('region', { name: 'Ada’s answer is on' })).toContainText('2 of 2', { timeout: 15_000 });
+    await expect(results).toContainText('A joke about a seal');
   } finally { await Promise.all(contexts.map(context => context.close())); }
 });
 
@@ -216,23 +212,26 @@ test('owner opens a room from the host menu and stays in control of a timed stag
     await expect(host.getByText('Phone player · connected', { exact: false })).toBeVisible();
     await host.getByRole('button', { name: 'Start the game' }).click();
     const playerTimer = page.getByRole('timer', { name: 'Time left' });
-    await expect(playerTimer).toHaveText(/^0:(1\d|20) left$/);
+    // The phone's line shows the time alone (page 50).
+    await expect(playerTimer).toHaveText(/^0:(1\d|20)$/);
     await expect(page.getByRole('toolbar', { name: 'Round tools' })).toHaveCount(0);
 
     await openHostTool(host, 'Set the time');
     await host.getByRole('button', { name: '+1 min' }).click();
-    await expect(playerTimer).toHaveText(/^1:\d\d left$/);
+    await expect(playerTimer).toHaveText(/^1:\d\d$/);
     await host.locator('.hr-bar').getByRole('button', { name: 'Pause', exact: true }).click();
-    await expect(playerTimer).toHaveText(/^Paused · 1:\d\d left$/);
+    await expect(page.locator('.phone-line-clock.is-paused')).toBeVisible();
+    await expect(playerTimer).toHaveText(/^1:\d\d$/);
     const frozen = await playerTimer.textContent();
     await page.waitForTimeout(1500);
     await expect(playerTimer).toHaveText(frozen!);
     await host.locator('.hr-bar').getByRole('button', { name: 'Resume', exact: true }).click();
-    await expect(playerTimer).toHaveText(/^1:\d\d left$/);
+    await expect(page.locator('.phone-line-clock.is-paused')).toHaveCount(0);
+    await expect(playerTimer).toHaveText(/^1:\d\d$/);
 
     await expect(page.locator('fieldset.tiles').getByRole('radio')).toHaveCount(4);
     await page.getByRole('radio', { name: 'Saturn', exact: true }).check();
-    await page.getByRole('button', { name: 'Save answer', exact: true }).click();
+    await page.getByRole('button', { name: /^(Save|Send)$/ }).click();
     await expect(page.getByText('Your answer is in!')).toBeVisible();
     expect((await new AxeBuilder({ page: host }).analyze()).violations).toEqual([]);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -245,12 +244,12 @@ test('owner opens a room from the host menu and stays in control of a timed stag
     await expect(playerTimer).toHaveCount(0);
     await openHostTool(host, 'More');
     await host.getByRole('menuitem', { name: 'Reopen answers for 30 s' }).click();
-    await expect(playerTimer).toHaveText(/^0:(2\d|30) left$/);
+    await expect(playerTimer).toHaveText(/^0:(2\d|30)$/);
     await expect(page.getByText('Your answer is in!')).toBeVisible();
     await openHostTool(host, 'Set the time');
     await host.getByRole('button', { name: 'Remove the time limit' }).click();
     // No clock runs any more (a narrow phone leaves “No time limit” out, a wide one says it).
-    await expect(playerTimer.filter({ hasText: / left$/ })).toHaveCount(0);
+    await expect(playerTimer.filter({ hasText: /^\d+:\d\d$/ })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
@@ -267,7 +266,7 @@ test('owner opens a room from the host menu and stays in control of a timed stag
     // Moving on revealed round one: the scoreboard now counts the correct Saturn answer.
     await expectPhoneScores(page, ['Phone player (you)10']);
     await page.getByRole('radio', { name: 'Pacific', exact: true }).check();
-    await page.getByRole('button', { name: 'Save answer', exact: true }).click();
+    await page.getByRole('button', { name: /^(Save|Send)$/ }).click();
     await expect(page.getByText('1 of 1 answered')).toBeVisible();
     await host.getByRole('button', { name: 'Close answers' }).click();
     // Locked but not revealed: no answer, no new points yet.
@@ -276,7 +275,7 @@ test('owner opens a room from the host menu and stays in control of a timed stag
     await expectPhoneScores(page, ['Phone player (you)10']);
     await host.getByRole('button', { name: 'Reveal results' }).click();
     const results = page.getByRole('region', { name: 'Round results' });
-    await expect(results).toContainText('Correct answer: Pacific');
+    await expect(results).toContainText('Pacific it was');
     await expect(results).toContainText('You earned 10 points this round.');
     await expectPhoneScores(page, ['Phone player (you)20']);
     await expect(host.getByRole('button', { name: 'Reopen answers' })).toHaveCount(0);
@@ -293,13 +292,14 @@ test('owner opens a room from the host menu and stays in control of a timed stag
     await goOnAfterClose(host);
     const items = page.locator('.order-list .order-label');
     await expect(items).toHaveCount(4);
-    // The buttons also work without using a drag gesture.
+    // The grips also work with the keyboard, without a drag gesture: up and down arrow keys (page 53, 29).
     const wanted = ['Mouse', 'Wolf', 'Horse', 'Hippopotamus'];
+    const grip = (item: string) => page.getByRole('button', { name: new RegExp(`^Move ${item}, place`) });
     for (let target = 0; target < wanted.length; target++) {
-      for (let guard = 0; guard < 4 && (await items.nth(target).textContent()) !== wanted[target]; guard++) await page.getByRole('button', { name: `Move ${wanted[target]} up` }).click();
+      for (let guard = 0; guard < 4 && (await items.nth(target).textContent()) !== wanted[target]; guard++) { await grip(wanted[target]!).focus(); await page.keyboard.press('ArrowUp'); }
     }
     await expect(items).toHaveText(wanted);
-    await expect(page.getByRole('button', { name: 'Move Mouse up' })).toBeDisabled();
+    await expect(grip('Mouse')).toHaveAccessibleName('Move Mouse, place 1: up and down arrow keys');
     await items.nth(1).scrollIntoViewIfNeeded();
     const from = (await items.nth(1).boundingBox())!;
     const to = (await items.nth(0).boundingBox())!;
@@ -319,11 +319,11 @@ test('owner opens a room from the host menu and stays in control of a timed stag
       await page.mouse.up();
     }
     await expect(items).toHaveText(['Wolf', 'Mouse', 'Horse', 'Hippopotamus']);
-    await page.getByRole('button', { name: 'Move Mouse up' }).click();
+    await grip('Mouse').focus(); await page.keyboard.press('ArrowUp');
     await expect(items).toHaveText(wanted);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.getByRole('button', { name: 'Save answer', exact: true }).click();
+    await page.getByRole('button', { name: /^(Save|Send)$/ }).click();
     await expect(page.getByText('Your answer is in!')).toBeVisible();
     await page.reload();
     await expect(page.getByText('Your answer is in!')).toBeVisible();
@@ -415,24 +415,23 @@ test('players can save the active look, leave the room, and see host moderation 
     await host.getByRole('button', { name: 'Replace photo', exact: true }).click();
     await expect(host.locator('.hl-face .avatar-picture img')).not.toHaveAttribute('src', oldPhoto!);
 
-    await page.getByRole('navigation', { name: 'Phone menu' }).getByRole('button', { name: /^Menu/ }).click();
-    const footer = page.locator('.phone-menu-footer');
-    // The lobby's footer (board LobbyPhoneMore): the language, Leave room, and Feedback as a small square.
-    await expect(footer.getByRole('button', { name: 'English' })).toBeVisible();
-    await expect(footer.getByRole('button', { name: 'Feedback' })).toBeVisible();
-    const leave = footer.getByRole('button', { name: 'Leave room', exact: true });
-    // Leave is said in the style's “bad” colour (canvas board DockMenu).
+    const menu = await openPhoneMenu(page);
+    // The menu's foot (board 51/04): This phone, and Leave in the style's “bad” colour.
+    const foot = menu.locator('.menu-foot');
+    await expect(foot.getByRole('button', { name: 'This phone' })).toBeVisible();
+    const leave = foot.getByRole('button', { name: 'Leave', exact: true });
     const bad = await page.evaluate(() => { const probe = document.createElement('span'); probe.style.color = 'var(--r-bad)'; document.querySelector('.room')!.append(probe);
       const color = getComputedStyle(probe).color; probe.remove(); return color; });
     await expect(leave).toHaveCSS('color', bad);
     await leave.click();
-    // A sheet (board DockLeave): Stay goes back to the menu, Leave the room goes to the join screen.
+    // The next page of the same sheet (board 51/18): Stay goes back to the menu, Leave goes to the join screen.
     const confirmation = page.getByRole('dialog', { name: 'Leave the room?' });
-    await expect(confirmation).toContainText('Your seat stays here');
+    await expect(confirmation).toContainText('Come back with the room code');
     await confirmation.getByRole('button', { name: 'Stay' }).click();
     await expect(page).toHaveURL(room);
+    await expect(leave).toBeVisible();
     await leave.click();
-    await confirmation.getByRole('link', { name: 'Leave the room' }).click();
+    await confirmation.getByRole('link', { name: 'Leave', exact: true }).click();
     await expect(page).toHaveURL(new URL('/', baseURL).href);
     await page.goto(room);
     await expect(page.getByRole('heading', { name: `Room ${dashedCode(code)}` })).toBeVisible();

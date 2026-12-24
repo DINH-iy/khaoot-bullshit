@@ -1,0 +1,1188 @@
+[
+ {
+  "board": "51-phone-menus/01-menu-between-rounds",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": false,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60,
+      "next": "q2"
+     },
+     {
+      "id": "q2",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:Host tools",
+   "label:Allow player chat",
+   "key:Escape",
+   "wait:400",
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ],
+  "do": [
+   "css:.q-tiles .tile >> nth=0",
+   "wait:300",
+   "click:Save",
+   "wait:500"
+  ],
+  "picks": [
+   0,
+   0,
+   1
+  ],
+  "chat": [
+   [
+    0,
+    "easy one!"
+   ],
+   [
+    1,
+    "Who picked ABBA 😂"
+   ],
+   [
+    0,
+    "not me"
+   ]
+  ],
+  "after": [
+   "click:Close answers",
+   "wait:500",
+   "click:Reveal results",
+   "wait:1500"
+  ],
+  "then": [
+   "label:Menu",
+   "wait:700"
+  ]
+ },
+ {
+  "board": "51-phone-menus/02-menu-while-you-play",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": true,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60,
+      "next": "q2"
+     },
+     {
+      "id": "q2",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:Host tools",
+   "label:Allow player chat",
+   "key:Escape",
+   "wait:400",
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ],
+  "do": [
+   "label:Menu",
+   "wait:700"
+  ],
+  "chat": [
+   [
+    0,
+    "easy one!"
+   ],
+   [
+    1,
+    "Who picked ABBA 😂"
+   ],
+   [
+    0,
+    "not me"
+   ]
+  ]
+ },
+ {
+  "board": "51-phone-menus/03-menu-without-teams",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60,
+      "next": "q2"
+     },
+     {
+      "id": "q2",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:Host tools",
+   "label:Allow player chat",
+   "key:Escape",
+   "wait:400",
+   "click:Start the game",
+   "wait:2500"
+  ],
+  "do": [
+   "label:Menu",
+   "wait:700"
+  ],
+  "chat": [
+   [
+    0,
+    "easy one!"
+   ],
+   [
+    1,
+    "Who picked ABBA 😂"
+   ],
+   [
+    0,
+    "not me"
+   ]
+  ]
+ },
+ {
+  "board": "51-phone-menus/04-menu-in-the-lobby",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60,
+      "next": "q2"
+     },
+     {
+      "id": "q2",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:Host tools",
+   "label:Allow player chat",
+   "key:Escape",
+   "wait:400"
+  ],
+  "do": [
+   "css:.dock-menu",
+   "wait:700"
+  ]
+ },
+ {
+  "board": "51-phone-menus/05-menu-a-small-phone",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": true,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60,
+      "next": "q2"
+     },
+     {
+      "id": "q2",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:Host tools",
+   "label:Allow player chat",
+   "key:Escape",
+   "wait:400",
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ],
+  "do": [
+   "label:Menu",
+   "wait:700"
+  ],
+  "chat": [
+   [
+    0,
+    "easy one!"
+   ],
+   [
+    1,
+    "Who picked ABBA 😂"
+   ],
+   [
+    0,
+    "not me"
+   ]
+  ],
+  "size": [
+   375,
+   667
+  ]
+ },
+ {
+  "board": "51-phone-menus/07-menu-scores-players",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": false,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60,
+      "next": "q2"
+     },
+     {
+      "id": "q2",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:Host tools",
+   "label:Allow player chat",
+   "key:Escape",
+   "wait:400",
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ],
+  "do": [
+   "css:.q-tiles .tile >> nth=0",
+   "wait:300",
+   "click:Save",
+   "wait:500"
+  ],
+  "picks": [
+   0,
+   1,
+   0
+  ],
+  "after": [
+   "click:Close answers",
+   "wait:500",
+   "click:Reveal results",
+   "wait:1500"
+  ],
+  "then": [
+   "label:Menu",
+   "wait:700",
+   "css:.menu-card >> nth=0",
+   "wait:600"
+  ]
+ },
+ {
+  "board": "51-phone-menus/08-menu-scores-teams",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": false,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60,
+      "next": "q2"
+     },
+     {
+      "id": "q2",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:Host tools",
+   "label:Allow player chat",
+   "key:Escape",
+   "wait:400",
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ],
+  "do": [
+   "css:.q-tiles .tile >> nth=0",
+   "wait:300",
+   "click:Save",
+   "wait:500"
+  ],
+  "picks": [
+   0,
+   1,
+   0
+  ],
+  "after": [
+   "click:Close answers",
+   "wait:500",
+   "click:Reveal results",
+   "wait:1500"
+  ],
+  "then": [
+   "label:Menu",
+   "wait:700",
+   "css:.menu-card >> nth=0",
+   "wait:600",
+   "click:Teams",
+   "wait:500"
+  ]
+ },
+ {
+  "board": "51-phone-menus/09-menu-players",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": true,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60,
+      "next": "q2"
+     },
+     {
+      "id": "q2",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:Host tools",
+   "label:Allow player chat",
+   "key:Escape",
+   "wait:400",
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ],
+  "do": [
+   "label:Menu",
+   "wait:700",
+   "text:Players",
+   "wait:600"
+  ]
+ },
+ {
+  "board": "51-phone-menus/10-menu-chat-everyone",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": true,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60,
+      "next": "q2"
+     },
+     {
+      "id": "q2",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:Host tools",
+   "label:Allow player chat",
+   "key:Escape",
+   "wait:400",
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ],
+  "do": [],
+  "chat": [
+   [
+    0,
+    "easy one!"
+   ],
+   [
+    1,
+    "Who picked ABBA 😂"
+   ],
+   [
+    -1,
+    "not me"
+   ]
+  ]
+ },
+ {
+  "board": "51-phone-menus/14-menu-reactions",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": true,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60,
+      "next": "q2"
+     },
+     {
+      "id": "q2",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:Host tools",
+   "label:Allow player chat",
+   "key:Escape",
+   "wait:400",
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ],
+  "do": [
+   "label:React",
+   "wait:400",
+   "label:All reactions and sounds",
+   "wait:700"
+  ]
+ },
+ {
+  "board": "51-phone-menus/15-menu-sounds",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": true,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60,
+      "next": "q2"
+     },
+     {
+      "id": "q2",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:Host tools",
+   "label:Allow player chat",
+   "key:Escape",
+   "wait:400",
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ],
+  "do": [
+   "label:React",
+   "wait:400",
+   "label:All reactions and sounds",
+   "wait:700",
+   "click:Sounds",
+   "wait:500"
+  ]
+ },
+ {
+  "board": "51-phone-menus/16-menu-this-phone",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": true,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60,
+      "next": "q2"
+     },
+     {
+      "id": "q2",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:Host tools",
+   "label:Allow player chat",
+   "key:Escape",
+   "wait:400",
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ],
+  "do": [
+   "label:Menu",
+   "wait:700",
+   "text:This phone",
+   "wait:600"
+  ]
+ },
+ {
+  "board": "51-phone-menus/18-menu-leave",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": true,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60,
+      "next": "q2"
+     },
+     {
+      "id": "q2",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:Host tools",
+   "label:Allow player chat",
+   "key:Escape",
+   "wait:400",
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ],
+  "do": [
+   "label:Menu",
+   "wait:700",
+   "css:.menu-foot-button.is-leave",
+   "wait:600"
+  ]
+ },
+ {
+  "board": "51-phone-menus/24-menu-tell-us",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": true,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60,
+      "next": "q2"
+     },
+     {
+      "id": "q2",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:Host tools",
+   "label:Allow player chat",
+   "key:Escape",
+   "wait:400",
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ],
+  "do": [
+   "label:Menu",
+   "wait:700",
+   "text:This phone",
+   "wait:500",
+   "css:.sheet-rows-apart .sheet-row >> nth=1",
+   "wait:800"
+  ]
+ },
+ {
+  "board": "51-phone-menus/25-menu-about-this-round",
+  "on": "room",
+  "as": "phone",
+  "players": 4,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": true,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which band sang Bohemian Rhapsody?",
+      "answers": [
+       "Queen",
+       "The Beatles",
+       "ABBA",
+       "Pink Floyd"
+      ],
+      "correct": 0,
+      "seconds": 60,
+      "next": "q2"
+     },
+     {
+      "id": "q2",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Room settings",
+   "tab:Host tools",
+   "label:Allow player chat",
+   "key:Escape",
+   "wait:400",
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ],
+  "do": [
+   "css:.phone-line-about",
+   "wait:700"
+  ]
+ }
+]

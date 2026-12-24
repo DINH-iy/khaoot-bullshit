@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
   BLACKJACK_OUTCOMES, BlackjackMoveSchema, packPrice, BlackjackResultSchema, BlackjackStartSchema, CoinFlipSchema, CoinResultSchema, CoinSideSchema, GameIdSchema, GamblingBoardSchema, PackOpenSchema, PackResultSchema, playerNeeded,
-  ROULETTE_POCKETS, RoulettePocketSchema, RouletteTableBetsSchema, RouletteTableSpinSchema, RouletteTableResultSchema, rouletteReturn,
+  ROULETTE_POCKETS, ROULETTE_RECENT, RoulettePocketSchema, RouletteTableBetsSchema, RouletteTableSpinSchema, RouletteTableResultSchema, rouletteReturn,
   REFILL_BELOW, REFILL_CHIPS, SlotResultSchema, SlotSpinSchema, slotMultiplier, WalletSchema, type GamblerRow, type RoomReply, type SlotSymbol,
 } from '@party/contracts';
 import type { Config } from '../config.js';
@@ -15,7 +15,7 @@ import { flipCoin } from '../minigames/heads-or-tails/coin.js';
 import type { createRoomGateway } from '../rooms/gateway.js';
 import { readRoomState } from '../rooms/reclaim.js';
 import { allowedOrigin, RateLimiter, RoomError, roomAssert } from '../rooms/security.js';
-import { deal, handView, HandStateSchema, move, outcomeOf, payoutFor, spinReels, type HandState, type Outcome } from './rules.js';
+import { canDoubleHand as canDoubleNow, canSplitHand as canSplitNow, handView, HandStateSchema, move, payoutFor, settleTable, spinReels, dealTable, tableMove, tableView, TableStateSchema, type HandState, type Outcome, type TableState } from './rules.js';
 import { readEconomy } from './economy.js';
 import { drawPack, itemsByKey, saleSet, setsOnSale } from './pack-sets.js';
 import { balanceOf, entryFor, lockWallet, startWallet, walletWhere, type Seat } from './wallet.js';
@@ -31,6 +31,10 @@ const StoredTableSchema = z.object({ bets: RouletteTableBetsSchema, roulette: Ro
 const readHand = (round: SideRound): { hand: HandState; outcome: Outcome | null } => {
   const parsed = StoredHandSchema.safeParse(round.state); roomAssert(parsed.success, 'INVALID_STATE');
   const { outcome, ...hand } = parsed.data; return { hand, outcome };
+};
+/** A hand by the new rules (24 Dec 2026), or null for one dealt before them: that one finishes by the old rules. */
+const readTable = (round: SideRound): TableState | null => {
+  const parsed = TableStateSchema.safeParse(round.state); return parsed.success ? parsed.data : null;
 };
 
 /**
@@ -79,7 +83,10 @@ export function registerSideGames(app: FastifyInstance, client: PrismaClient, co
     return round;
   };
   const balance = async (tx: Transaction, seat: Seat) => (await balanceOf(tx, seat)).balance;
-  const handOf = async (tx: Transaction, seat: Seat, round: SideRound) => { const { hand, outcome } = readHand(round); return handView(round, hand, outcome, await balance(tx, seat) >= round.bet); };
+  const handOf = async (tx: Transaction, seat: Seat, round: SideRound) => {
+    const table = readTable(round); if (table) return tableView(round, table, await balance(tx, seat) >= table.base);
+    const { hand, outcome } = readHand(round); return handView(round, hand, outcome, await balance(tx, seat) >= round.bet);
+  };;
 
   app.get('/api/rooms/:sessionId/side', async (request, reply) => {
     try {
@@ -165,23 +172,27 @@ export function registerSideGames(app: FastifyInstance, client: PrismaClient, co
       const bet = bets.reduce((total, entry) => total + entry.bet, 0);
       return { ok: true, data: await play(request, async (tx, seat, chips) => {
         const before = await earlier(tx, seat, roundId, 'roulette');
+        // Where this player's spins before this one landed (the latest first), for the phone's "Before this" row.
+        const recent = async (at: Date) => (await tx.sideRound.findMany({ where: { sessionId: seat.sessionId, playerId: seat.id, game: 'roulette', id: { not: roundId }, createdAt: { lte: at } },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: ROULETTE_RECENT, select: { state: true } }))
+          .flatMap(round => { const stored = StoredTableSchema.safeParse(round.state); return stored.success ? [stored.data.roulette] : []; });
         if (before) {
           const stored = StoredTableSchema.safeParse(before.state);
           roomAssert(stored.success && stored.data.bets.length === bets.length && stored.data.bets.every((entry, index) =>
             entry.guess === bets[index]!.guess && entry.bet === bets[index]!.bet), 'INVALID_COMMAND');
-          return RouletteTableResultSchema.parse({ roundId, ...stored.data, payout: before.payout, balance: await balance(tx, seat) });
+          return RouletteTableResultSchema.parse({ roundId, ...stored.data, payout: before.payout, balance: await balance(tx, seat), recent: await recent(before.createdAt) });
         }
         roomAssert(bet === 0 || chips, 'CHIPS_OFF');
         roomAssert(bet === 0 || await balance(tx, seat) >= bet, 'NOT_ENOUGH_CHIPS');
         const roulette = randomInt(ROULETTE_POCKETS);
         const payout = bets.reduce((total, entry) => total + rouletteReturn(roulette, entry.guess, entry.bet), 0);
         const state = { bets, roulette };
-        await tx.sideRound.create({ data: { id: roundId, ...entryFor(seat), game: 'roulette', finished: true, bet, payout, state } });
+        const created = await tx.sideRound.create({ data: { id: roundId, ...entryFor(seat), game: 'roulette', finished: true, bet, payout, state } });
         if (bet) await tx.chipEntry.createMany({ data: [
           { ...entryFor(seat), roundId, game: 'roulette', reason: 'BET', amount: -bet },
           ...(payout ? [{ ...entryFor(seat), roundId, game: 'roulette', reason: 'PAYOUT' as const, amount: payout }] : []),
         ] });
-        return RouletteTableResultSchema.parse({ roundId, ...state, payout, balance: await balance(tx, seat) });
+        return RouletteTableResultSchema.parse({ roundId, ...state, payout, balance: await balance(tx, seat), recent: await recent(created.createdAt) });
       }) };
     } catch (error) { return fail(reply, error); }
   });
@@ -222,8 +233,8 @@ export function registerSideGames(app: FastifyInstance, client: PrismaClient, co
         // Without chips the hand is played just for fun.
         const bet = chips ? parsed.data.bet : 0;
         roomAssert(await balance(tx, seat) >= bet, 'NOT_ENOUGH_CHIPS');
-        const hand = deal(); const outcome = outcomeOf(hand, false); const payout = payoutFor(outcome, bet);
-        const round = await tx.sideRound.create({ data: { id: roundId, ...entryFor(seat), game: 'blackjack', finished: outcome !== null, bet, payout, state: { ...hand, outcome } } });
+        const table = dealTable(bet); const settled = settleTable(table); const payout = settled ? settled.reduce((sum, hand) => sum + hand.payout, 0) : 0;
+        const round = await tx.sideRound.create({ data: { id: roundId, ...entryFor(seat), game: 'blackjack', finished: settled !== null, bet, payout, state: table } });
         if (chips) await tx.chipEntry.createMany({ data: [{ ...entryFor(seat), roundId, game: 'blackjack', reason: 'BET', amount: -bet }, ...(payout ? [{ ...entryFor(seat), roundId, game: 'blackjack', reason: 'PAYOUT' as const, amount: payout }] : [])] });
         return BlackjackResultSchema.parse({ hand: await handOf(tx, seat, round), balance: await balance(tx, seat) });
       }) };
@@ -237,6 +248,24 @@ export function registerSideGames(app: FastifyInstance, client: PrismaClient, co
         const round = await earlier(tx, seat, roundId, 'blackjack'); roomAssert(round, 'NOT_FOUND');
         // A repeated or out-of-date move changes nothing: the phone gets the hand as it is.
         if (round.finished || round.step !== step) return BlackjackResultSchema.parse({ hand: await handOf(tx, seat, round), balance: await balance(tx, seat) });
+        const table = readTable(round);
+        if (table) {
+          // The new rules: doubling and splitting put the first bet in again, in this same transaction (a repeated
+          // move was turned away above by its step). Without chips the hand is played for fun and nothing is put in.
+          roomAssert(action === 'hit' || action === 'stand' || (action === 'double' ? canDoubleNow(table) : canSplitNow(table)), 'INVALID_COMMAND');
+          const extra = action === 'double' || action === 'split' ? table.base : 0;
+          if (extra > 0) {
+            roomAssert(chips, 'CHIPS_OFF'); roomAssert(await balance(tx, seat) >= extra, 'NOT_ENOUGH_CHIPS');
+            await tx.chipEntry.create({ data: { ...entryFor(seat), roundId, game: 'blackjack', reason: 'BET', amount: -extra } });
+          }
+          const next = tableMove(table, action).state; const settled = settleTable(next);
+          const payout = settled ? settled.reduce((sum, hand) => sum + hand.payout, 0) : 0;
+          const saved = await tx.sideRound.update({ where: { id: roundId }, data: { step: step + 1, bet: round.bet + extra, payout, finished: settled !== null, state: next } });
+          if (payout) await tx.chipEntry.create({ data: { ...entryFor(seat), roundId, game: 'blackjack', reason: 'PAYOUT', amount: payout } });
+          return BlackjackResultSchema.parse({ hand: await handOf(tx, seat, saved), balance: await balance(tx, seat) });
+        }
+        // A hand dealt before the new rules: the old ones (no split).
+        roomAssert(action !== 'split', 'INVALID_COMMAND');
         const { hand } = readHand(round); let bet = round.bet;
         if (action === 'double') {
           roomAssert(hand.player.length === 2 && !hand.doubled, 'INVALID_COMMAND');

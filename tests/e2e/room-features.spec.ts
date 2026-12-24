@@ -17,29 +17,32 @@ test('the host keeps scores secret, players react on the big screen, and a round
     const roomCode = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
     await openHostFold(host, 'Room settings', 'During the game');
     await host.getByLabel('Players see the scores during the game').uncheck();
+    // Closed again: an open dialog hides the rest of the host's screen (the sound note below) from screen readers.
+    await closeHostFold(host);
 
     await page.goto(`/?code=${roomCode}`);
     await page.getByLabel('Your name').fill('Rea');
     await page.getByRole('button', { name: 'Join', exact: true }).click();
     const dock = await openPhoneMenu(page);
-    await expect(dock.getByRole('button', { name: 'Players', exact: true })).toBeVisible();
-    await expect(dock.getByRole('button', { name: 'Scores', exact: true })).toHaveCount(0); // scores are secret
+    await expect(dock.getByRole('button', { name: /^Players/ })).toBeVisible();
+    await expect(dock.locator('.menu-card', { hasText: 'Scores' })).toHaveCount(0); // scores are secret
 
     // A reaction from the phone floats up on the host screen.
-    await (await openPhoneMenu(page)).getByRole('button', { name: 'React' }).click();
-    await page.getByRole('dialog', { name: 'Send a reaction' }).getByRole('button', { name: 'Send 🔥' }).click();
+    await (await openPhoneMenu(page)).getByRole('button', { name: 'Reactions and sounds' }).click();
+    await page.getByRole('dialog', { name: 'React', exact: true }).getByRole('button', { name: 'Send 🔥' }).click();
     await expect(host.locator('.reactions-overlay')).toContainText('🔥');
     // The soundboard under the reactions: the sound plays on the host's screen (no shared screen here), which names who played it.
-    await page.getByRole('dialog', { name: 'Send a reaction' }).getByRole('button', { name: 'Sounds', exact: true }).click();
-    await page.getByRole('dialog', { name: 'Send a reaction' }).getByRole('button', { name: 'Play Air horn on the shared screen' }).click();
+    await page.getByRole('dialog', { name: 'React', exact: true }).getByRole('button', { name: 'Sounds', exact: true }).click();
+    await page.getByRole('dialog', { name: 'React', exact: true }).getByRole('button', { name: 'Play Air horn on the shared screen' }).click();
     await expect(host.getByRole('status').filter({ hasText: '🔊 Rea: Air horn' })).toBeVisible();
-    await expect(page.getByRole('dialog', { name: 'Send a reaction' }).getByText(/Next sound in \d+ s/)).toBeVisible();
-    await expect(page.getByRole('dialog', { name: 'Send a reaction' }).getByRole('button', { name: 'Play Fanfare on the shared screen' })).toBeDisabled();
+    await expect(page.getByRole('dialog', { name: 'React', exact: true }).getByText(/Next sound in \d+ s/)).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'React', exact: true }).getByRole('button', { name: 'Play Fanfare on the shared screen' })).toBeDisabled();
     if (process.env['TEAM_SHOTS']) await page.screenshot({ path: `${process.env['TEAM_SHOTS']}/soundboard-phone.png` });
-    await page.getByRole('dialog', { name: 'Send a reaction' }).getByRole('button', { name: 'Close' }).click();
+    await page.getByRole('dialog', { name: 'React', exact: true }).getByRole('button', { name: 'Close' }).click();
     // The host blocks a reaction: it disappears from the phone.
+    await openHostFold(host, 'Room settings', 'During the game');
     await host.getByRole('button', { name: '🔥, allowed' }).click();
-    await (await openPhoneMenu(page)).getByRole('button', { name: 'React' }).click();
+    await (await openPhoneMenu(page)).getByRole('button', { name: 'Reactions and sounds' }).click();
     await expect(page.getByRole('button', { name: 'Send 🔥' })).toHaveCount(0);
     await page.keyboard.press('Escape');
 
@@ -47,9 +50,9 @@ test('the host keeps scores secret, players react on the big screen, and a round
     await closeHostFold(host);
     await host.getByRole('button', { name: 'Start the game' }).click();
     // A question round: the phone shows the round's own quiet line (the game, the time) instead of the room bar.
-    await expect(page.getByRole('group', { name: 'This round' })).toContainText('left');
+    await expect(page.getByRole('group', { name: 'This round' }).getByRole('timer', { name: 'Time left' })).toHaveText(/^\d+:\d\d$/);
     await page.locator('fieldset').getByRole('radio').first().check();
-    await page.getByRole('button', { name: 'Save answer', exact: true }).click();
+    await page.getByRole('button', { name: /^(Save|Send)$/ }).click();
     await expect(host.getByRole('button', { name: 'Reveal results' })).toBeVisible({ timeout: 6000 });
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     // Secret scores: the host still sees them; the phone gets none until the end.
@@ -59,7 +62,7 @@ test('the host keeps scores secret, players react on the big screen, and a round
     // Allowed again: the phone gets the scoreboard button and an overlay, no scrolling.
     await openHostFold(host, 'Room settings', 'During the game');
     await host.getByLabel('Players see the scores during the game').check();
-    await (await openPhoneMenu(page)).getByRole('button', { name: 'Scores', exact: true }).click();
+    await (await openPhoneMenu(page)).locator('.menu-card', { hasText: 'Scores' }).click();
     await expect(page.getByRole('dialog', { name: 'Scores' })).toContainText('Rea');
   } finally { await hostContext.close(); }
 });

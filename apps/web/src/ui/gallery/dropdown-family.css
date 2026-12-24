@@ -1,0 +1,21 @@
+/* Page 55's dropdown family on the components page (dropdown-family.tsx): the board's frames, columns and type. */
+.dd-family-page { display: flex; flex-direction: column; gap: 40px; max-width: none; margin: 0; padding: 0; background: #2a2a30; min-height: 100dvh; }
+.dd-family-frame { position: relative; box-sizing: border-box; margin: 0; padding: 40px; border: 0; border-radius: 0; overflow: hidden; font-family: var(--ui-font); color: var(--ui-text); }
+.dd-family-frame.is-dark { background: #17171b; }
+.dd-family-frame.is-light { background: #f6f6f7; }
+.dd-family-row { display: flex; gap: 56px; align-items: flex-start; }
+.dd-family-col { flex: none; display: flex; flex-direction: column; }
+.dd-family-col > b { font-size: 17px; font-weight: 700; }
+.dd-family-col > span { margin: 5px 0 16px; font-size: 14px; line-height: 20px; color: var(--ui-muted); }
+.dd-family-segments { display: flex; flex-direction: column; gap: 12px; }
+.dd-family-states { display: flex; flex-wrap: wrap; gap: 34px; }
+.dd-family-state { display: flex; flex-direction: column; gap: 10px; }
+.dd-family-state > span { font-size: 14px; color: var(--ui-muted); }
+/* The states a still picture can't reach by itself: the mouse over it, the keyboard on it, open. */
+.dd-family-state.is-hover .ed-dropdown { border-color: var(--dd-line-strong); }
+.dd-family-state.is-keyboard .ed-dropdown { outline: 2px solid var(--dd-accent); outline-offset: 2px; }
+.dd-family-state.is-open .ed-dropdown { border-color: var(--dd-accent); box-shadow: 0 0 0 1px var(--dd-accent); }
+.dd-family-state.is-open .ed-dropdown-chevron { rotate: 180deg; }
+/* A game's style around the field, as on a player's phone. */
+.dd-family-styled { position: absolute; inset: 0; padding: 40px; background: var(--r-bg1); color: var(--r-text); font-family: var(--r-font); min-height: 0; }
+.dd-family-styled .dd-family-col > span { color: var(--r-muted); }

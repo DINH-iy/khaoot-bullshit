@@ -1,0 +1,298 @@
+[
+ {
+  "board": "53-phone-answer-and-results/02-answer-in-question",
+  "on": "room",
+  "as": "phone",
+  "players": 6,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ],
+  "steps": [
+   "o0|css:.q-tiles .tile >> nth=1",
+   "o0|click:Save answer",
+   "o1|css:.q-tiles .tile >> nth=1",
+   "o1|click:Save answer",
+   "o2|css:.q-tiles .tile >> nth=1",
+   "o2|click:Save answer",
+   "me|css:.q-tiles .tile >> nth=0",
+   "me|click:Save answer",
+   "me|wait:1500"
+  ]
+ },
+ {
+  "board": "53-phone-answer-and-results/03-answer-in-times-up-locked",
+  "on": "room",
+  "as": "phone",
+  "players": 6,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ],
+  "steps": [
+   "o0|css:.q-tiles .tile >> nth=1",
+   "o0|click:Save answer",
+   "o1|css:.q-tiles .tile >> nth=1",
+   "o1|click:Save answer",
+   "o2|css:.q-tiles .tile >> nth=1",
+   "o2|click:Save answer",
+   "o3|css:.q-tiles .tile >> nth=1",
+   "o3|click:Save answer",
+   "me|css:.q-tiles .tile >> nth=0",
+   "me|click:Save answer"
+  ],
+  "after": [
+   "click:Close answers",
+   "wait:1200"
+  ]
+ },
+ {
+  "board": "53-phone-answer-and-results/05-answer-in-put-in-order",
+  "on": "room",
+  "as": "phone",
+  "players": 6,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "order",
+      "question": "Oldest first",
+      "items": [
+       "Pyramids",
+       "Eiffel Tower",
+       "Colosseum"
+      ],
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ],
+  "steps": [
+   "o0|click:Save answer",
+   "o1|click:Save answer",
+   "o2|click:Save answer",
+   "me|click:Save answer",
+   "me|wait:1500"
+  ]
+ },
+ {
+  "board": "53-phone-answer-and-results/08-answer-in-drawing",
+  "on": "room",
+  "as": "phone",
+  "players": 6,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "drawing",
+      "question": "Your boss as an animal",
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ],
+  "steps": [
+   "me|wait:4000",
+   "me|drag:.drawing-surface|80|60",
+   "me|tap:.drawing-surface|0.3|0.3",
+   "me|click:Send my drawing",
+   "me|wait:2500"
+  ]
+ },
+ {
+  "board": "53-phone-answer-and-results/12-answer-in-your-captain-chooses",
+  "on": "room",
+  "as": "phone",
+  "players": 6,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "teams",
+      "type": "pick-teams",
+      "title": "Pick your teams",
+      "teams": 2,
+      "how": "random",
+      "captains": true,
+      "follow": true,
+      "names": [
+       "Jets",
+       "Sharks"
+      ],
+      "next": "q"
+     },
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:1500",
+   "click:Next: Final teams",
+   "wait:800",
+   "click:Next",
+   "wait:2500"
+  ],
+  "steps": [
+   "me|wait:800"
+  ]
+ },
+ {
+  "board": "53-phone-answer-and-results/13-answer-in-too-late",
+  "on": "room",
+  "as": "phone",
+  "players": 6,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 10
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ],
+  "steps": [
+   "o0|css:.q-tiles .tile >> nth=1",
+   "o0|click:Save answer",
+   "o1|css:.q-tiles .tile >> nth=1",
+   "o1|click:Save answer",
+   "o2|css:.q-tiles .tile >> nth=1",
+   "o2|click:Save answer",
+   "o3|css:.q-tiles .tile >> nth=1",
+   "o3|click:Save answer",
+   "o4|css:.q-tiles .tile >> nth=1",
+   "o4|click:Save answer",
+   "me|wait:9000"
+  ]
+ },
+ {
+  "board": "53-phone-answer-and-results/14-answer-in-no-connection",
+  "on": "room",
+  "as": "phone",
+  "players": 6,
+  "make": {
+   "text": {
+    "title": "Friday game night",
+    "scenes": [
+     {
+      "id": "q",
+      "type": "quiz",
+      "question": "Which capital is this?",
+      "answers": [
+       "Canberra",
+       "Sydney",
+       "Perth",
+       "Melbourne"
+      ],
+      "correct": 0,
+      "seconds": 60
+     }
+    ]
+   },
+   "preset": "party"
+  },
+  "host": [
+   "click:Start the game",
+   "wait:2500"
+  ],
+  "steps": [
+   "o0|css:.q-tiles .tile >> nth=1",
+   "o0|click:Save answer",
+   "o1|css:.q-tiles .tile >> nth=1",
+   "o1|click:Save answer",
+   "o2|css:.q-tiles .tile >> nth=1",
+   "o2|click:Save answer",
+   "me|css:.q-tiles .tile >> nth=0",
+   "me|click:Save answer",
+   "me|wait:1200",
+   "me|offline:on",
+   "me|wait:3000"
+  ]
+ }
+]

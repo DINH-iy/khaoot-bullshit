@@ -9,12 +9,14 @@ import { Toast, useToasts } from '../toasts.js';
 import { schemeStyle } from '../../theme.js';
 import { Dialog } from '../dialog.js';
 import { AvatarStack } from '../avatar-stack.js';
-import { HEAD_TO_HEAD_GAMES, MINIGAMES, type ArcadeGame } from '@party/contracts';
+import type { ArcadeGame } from '@party/contracts';
 import { GameCover } from '../../presentation/game-cover.js';
+import { gameName } from '../../presentation/game-names.js';
 import { GAME_COVERS } from '../../presentation/game-covers.js';
 import { CopyButton, SwapIcon, TurnIcon } from '../state-icons.js';
 import { CountUp, useListMotion } from '../motion-hooks.js';
-import { Dropdown } from '../dropdown.js';
+import { Dropdown, type DropdownOption } from '../dropdown.js';
+import { DropdownFamily } from './dropdown-family.js';
 import './components-page.css';
 
 const SWATCHES = ['bg', 'panel', 'soft', 'border', 'text', 'muted', 'accent', 'accent-soft', 'warn'];
@@ -33,8 +35,18 @@ function Swatch({ name }: { name: string }) {
   return <span><i ref={chip} style={{ background: `var(--ui-${name})` }} /><b>{name}</b><code>{hex}</code></span>;
 }
 
+/** A list long enough for search, with each country's Dutch name to find it by (page 55). */
+const COUNTRIES: DropdownOption[] = [['Austria', 'Oostenrijk'], ['Belgium', 'België'], ['Denmark', 'Denemarken'], ['Finland', ''], ['France', 'Frankrijk'], ['Germany', 'Duitsland'],
+  ['Greece', 'Griekenland'], ['Iceland', 'IJsland'], ['Ireland', 'Ierland'], ['Italy', 'Italië'], ['Luxembourg', 'Luxemburg'], ['Netherlands', 'Nederland'], ['Norway', 'Noorwegen'],
+  ['Poland', 'Polen'], ['Portugal', ''], ['Spain', 'Spanje'], ['Sweden', 'Zweden'], ['Switzerland', 'Zwitserland'], ['Åland Islands', 'Åland']]
+  .map(([name, dutch], index) => ({ value: name!, label: name!, keywords: dutch ? [dutch] : [], rank: name === 'Åland Islands' ? 1 : 0,
+    count: { text: String(index ? (index * 7) % 31 : 0), spoken: `${index ? (index * 7) % 31 : 0} places`, warn: index > 0 && (index * 7) % 31 < 8 }, disabled: index === 0 }));
+
 export function ComponentsPage() {
   const t = useTexts('components-page');
+  // ?components=dropdowns: page 55's dropdown family at the boards' sizes (for npm run design:compare).
+  const params = new URLSearchParams(location.search);
+  if (params.get('components') === 'dropdowns') return <DropdownFamily view={params.get('view')} />;
   return <main className="components-page">
     <header><h1>{t('title')}</h1><p>{t('intro')}</p></header>
     <div className="components-halves">
@@ -78,6 +90,7 @@ function Library() {
         options={[{ value: 'all', label: 'All at once' }, { value: 'advance', label: 'I advance' }, { value: 'timed', label: 'Timed' }]} />
       <StepperRow label="Quick time button adds" hint="One tap on +30 s in the round tools" value={quick} onChange={setQuick} unit="s" step={5} min={5} max={300} />
     </div>
+    <DropdownCard />
     <div className="components-card">
       <h3 className="ui-section">{t('rows')}</h3>
       <div className="components-list">
@@ -113,7 +126,7 @@ function Library() {
     <div className="components-card wide">
       <h3 className="ui-section">{t('covers')}</h3>
       <div className="components-covers">{(Object.keys(GAME_COVERS) as ArcadeGame[]).map(game => <figure key={game}>
-        <GameCover game={game} /><figcaption>{game in MINIGAMES ? MINIGAMES[game as keyof typeof MINIGAMES].name : HEAD_TO_HEAD_GAMES[game as keyof typeof HEAD_TO_HEAD_GAMES].name}</figcaption></figure>)}</div>
+        <GameCover game={game} /><figcaption>{gameName(game)}</figcaption></figure>)}</div>
     </div>
     {dialog && <Dialog title="Room settings" sub="Changes apply to this room right away." surface={dialog} onClose={() => setDialog(null)}
       tabs={[{ value: 'game', label: 'During the game' }, { value: 'sound', label: 'Sounds & music' }, { value: 'tools', label: 'Host tools' }]} tab={tab} onTab={setTab}
@@ -153,5 +166,19 @@ function MotionCard() {
     </div>
     <ol ref={list} className="components-scores">{order.map(name => <li key={name} data-flip-key={name}>{name}</li>)}</ol>
     <Dropdown label="Result cards" value={pick} onChange={setPick} options={[{ value: 'all', label: 'All at once' }, { value: 'advance', label: 'I advance' }, { value: 'timed', label: 'Timed' }]} />
+  </div>;
+}
+
+/** Page 55: the dropdown with its extras (the whole family with its lists open: ?components=dropdowns). */
+function DropdownCard() {
+  const t = useTexts('components-page');
+  const [kind, setKind] = useState('street'); const [music, setMusic] = useState('softer'); const [time, setTime] = useState('30'); const [country, setCountry] = useState('Norway');
+  return <div className="components-card">
+    <h3 className="ui-section">{t('ddTitle')}</h3>
+    <Dropdown label={t('ddIcons')} value={kind} onChange={setKind} options={[{ value: 'name', label: 'Name', icon: 'type' }, { value: 'picture', label: 'Picture', icon: 'image' }, { value: 'riddle', label: 'A riddle', icon: 'align-left' }, { value: 'street', label: 'Street view', icon: 'eye' }]} />
+    <Dropdown label={t('ddLine')} value={music} onChange={setMusic} options={[{ value: 'playlist', label: 'The game’s playlist', sub: 'The music just goes on' }, { value: 'softer', label: 'Playlist, softer', sub: 'Quieter while you talk' }, { value: 'silence', label: 'Silence', sub: 'No music in this scene' }]} />
+    <Dropdown label={t('ddGrid')} icon="timer" columns={3} value={time} onChange={setTime} options={[...[5, 10, 15, 30, 45, 60].map(seconds => ({ value: String(seconds), label: `${seconds} s` })), { value: 'none', label: 'Unlimited', wide: true }]} />
+    <Dropdown label={t('ddSearch')} title={t('ddSearchHint')} value={country} onChange={setCountry} options={COUNTRIES} />
+    <div className="components-row"><Dropdown label={t('ddLocked')} locked value="nl" onChange={() => {}} options={[{ value: 'nl', label: 'Netherlands' }]} /><Dropdown label={t('ddWrong')} invalid value="gone" onChange={() => {}} options={[{ value: 'gone', label: 'Folder is gone' }]} /></div>
   </div>;
 }

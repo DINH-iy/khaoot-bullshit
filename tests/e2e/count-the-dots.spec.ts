@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { closeHostFold, closeRoundsByHand, openHostFold, dashedCode, startMinigame } from './helpers.js';
+import { chooseOption, closeHostFold, closeRoundsByHand, openHostFold, dashedCode, startMinigame } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -25,7 +25,7 @@ test('Count the Dots shows one pattern on both displays and accepts a guess whil
   const configuration = host.getByRole('dialog', { name: 'Configure minigame', exact: true });
   await expect(host.getByLabel('Dot viewing time')).toHaveCount(0);
   await configure.click();
-  await expect(configuration.getByLabel('Reveal easing')).toHaveValue('ease-in');
+  await expect(configuration.getByLabel('Reveal easing')).toHaveAttribute('value', 'ease-in');
   await configuration.getByRole('button', { name: 'Change minigame…' }).click();
   const picker = configuration.getByRole('dialog', { name: 'Choose the minigame' });
   const pickerViewport = host.viewportSize()!;
@@ -75,7 +75,7 @@ test('Count the Dots shows one pattern on both displays and accepts a guess whil
   await expect(configure).toBeFocused();
   await host.setViewportSize(desktop);
   await configure.click();
-  await configuration.getByLabel('Reveal easing').selectOption('ease-in-out');
+  await chooseOption(configuration.getByLabel('Reveal easing'), 'ease-in-out');
   // The rules are also in the scene panel behind the dialog: look in the dialog.
   await expect(configuration.getByLabel('Dot viewing time')).toHaveValue('6');
   await configuration.getByRole('button', { name: 'Text & timing' }).click();

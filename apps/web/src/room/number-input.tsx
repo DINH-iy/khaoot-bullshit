@@ -16,35 +16,32 @@ export function formatGuess(value: number, unit?: string): string {
 export const startGuess = (input: NumberRound) => snapGuess(input, (input.min + input.max) / 2);
 
 /**
- * Guess the number on a phone (boards QPhone_number, QPhone_numberClean): the guess big in a card (tap it to type),
- * a slider in the game's accent with the ends and the middle under it, and four nudges (one step and ten steps).
+ * Guess the number on a phone (page 53, 30): the guess big (tap it to type), a thick slider with a white knob and the
+ * ends under it, and one step down or up.
  */
 export function NumberGuess({ input, value, onChange, locked = false }: { input: NumberRound; value: number; onChange: (value: number) => void; locked?: boolean }) {
   const step = input.step ?? 1; const [typing, setTyping] = useState(false); const [typed, setTyped] = useState('');
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => { if (typing) field.current?.select(); }, [typing]);
   const set = (next: number) => onChange(snapGuess(input, next));
-  const finish = () => { const number = Number(typed.replace(/[\s ]/g, '').replace(',', '.')); if (typed.trim() && Number.isFinite(number)) set(number); setTyping(false); };
-  const nudges = [-10 * step, -step, step, 10 * step];
-  const middle = snapGuess(input, (input.min + input.max) / 2);
+  const finish = () => { const number = Number(typed.replace(/[\s ]/g, '').replace(',', '.')); if (typed.trim() && Number.isFinite(number)) set(number); setTyping(false); };
   const share = (value - input.min) / (input.max - input.min);
-  return <fieldset className="q-number" disabled={locked}><legend>{q('yourGuess')}</legend>
+  // (A group, not a fieldset: a fieldset's content does not stretch, so the guess could not sit in the middle.)
+  return <div className="q-number" role="group" aria-label={q('yourGuess')} data-locked={locked || undefined}>
     <div className="q-number-card">
-      <span className="q-number-label" aria-hidden="true">{q('yourGuess')}</span>
       {typing ? <input ref={field} className="q-number-value q-number-type" inputMode="decimal" aria-label={q('typeGuess')} value={typed}
           onChange={event => setTyped(event.target.value)} onBlur={finish} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); finish(); } if (event.key === 'Escape') setTyping(false); }} />
-        : <button type="button" className="q-number-value" aria-label={`${q('typeGuess')}: ${formatGuess(value, input.unit)}`} onClick={() => { setTyped(String(value)); setTyping(true); }}>{formatGuess(value)}</button>}
+        : <button type="button" className="q-number-value" aria-label={`${q('typeGuess')}: ${formatGuess(value, input.unit)}`} disabled={locked} onClick={() => { setTyped(String(value)); setTyping(true); }}>{formatGuess(value)}</button>}
       {input.unit && <span className="q-number-unit" aria-hidden="true">{input.unit}</span>}
     </div>
     <div className="q-number-slider">
-      <input type="range" min={input.min} max={input.max} step={step} value={value} aria-label={q('guessSlider')} aria-valuetext={formatGuess(value, input.unit)}
+      <input type="range" disabled={locked} min={input.min} max={input.max} step={step} value={value} aria-label={q('guessSlider')} aria-valuetext={formatGuess(value, input.unit)}
         style={{ '--q-fill': `${share * 100}%` } as React.CSSProperties} onChange={event => set(Number(event.target.value))} />
-      <span className="q-number-ends" aria-hidden="true"><span>{formatGuess(input.min)}</span><span>{formatGuess(middle)}</span><span>{formatGuess(input.max)}</span></span>
+      <span className="q-number-ends" aria-hidden="true"><span>{formatGuess(input.min)}</span><span>{formatGuess(input.max)}</span></span>
     </div>
-    <div className="q-number-nudges">{nudges.map(amount => <button type="button" key={amount} disabled={locked || (amount < 0 ? value <= input.min : value >= input.max)}
-      onClick={() => set(value + amount)}>{amount < 0 ? `−${formatGuess(-amount)}` : `+${formatGuess(amount)}`}</button>)}</div>
-    <p className="q-number-tip">{q('typeTip')}</p>
-  </fieldset>;
+    <div className="q-number-nudges">{[-step, step].map(amount => <button type="button" key={amount} disabled={locked || (amount < 0 ? value <= input.min : value >= input.max)}
+      aria-label={amount < 0 ? `−${formatGuess(-amount)}` : `+${formatGuess(amount)}`} onClick={() => set(value + amount)}><Icon name={amount < 0 ? 'minus' : 'plus'} size={24} /></button>)}</div>
+  </div>;
 }
 
 /** The shared screen while players guess (board QTv_number): the range as a bar with its ends and middle. */

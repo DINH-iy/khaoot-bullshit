@@ -1,0 +1,390 @@
+[
+  {
+    "board": "53-phone-answer-and-results/29-while-you-answer-put-in-order",
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "order",
+            "question": "Oldest first",
+            "items": [
+              "Pyramids",
+              "Colosseum",
+              "Eiffel Tower"
+            ],
+            "seconds": 60,
+            "points": 10
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "on": "room",
+    "as": "phone",
+    "players": 6
+  },
+  {
+    "board": "53-phone-answer-and-results/30-while-you-answer-number",
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "number",
+            "question": "How many countries touch Germany?",
+            "answer": 9,
+            "min": 0,
+            "max": 20,
+            "step": 1,
+            "seconds": 60,
+            "points": 10
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "on": "room",
+    "as": "phone",
+    "players": 6
+  },
+  {
+    "board": "53-phone-answer-and-results/31-while-you-answer-writing",
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "writing",
+            "question": "Worst thing to say at a wedding",
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "me|css:textarea",
+      "me|wait:300"
+    ],
+    "on": "room",
+    "as": "phone",
+    "players": 6
+  },
+  {
+    "board": "53-phone-answer-and-results/34-while-you-answer-how-to-play",
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "minigame",
+            "question": "Stop the clock",
+            "game": "stop-clock",
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:button.mg-ready",
+      "o1|css:button.mg-ready"
+    ],
+    "on": "room",
+    "as": "phone",
+    "players": 6
+  },
+  {
+    "board": "53-phone-answer-and-results/35-in-between-get-ready",
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "order",
+            "question": "Oldest first",
+            "items": [
+              "Pyramids",
+              "Colosseum",
+              "Eiffel Tower"
+            ],
+            "seconds": 60,
+            "points": 10
+          }
+        ],
+        "getReady": 10
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:6500"
+    ],
+    "on": "room",
+    "as": "phone",
+    "players": 6
+  },
+  {
+    "board": "53-phone-answer-and-results/36-in-between-eyes-up",
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "quiz",
+            "question": "What happens next?",
+            "answers": [
+              "A",
+              "B"
+            ],
+            "correct": "A",
+            "seconds": 60,
+            "media": {
+              "id": "$clip",
+              "kind": "video"
+            }
+          }
+        ]
+      },
+      "preset": "party",
+      "media": {
+        "$clip": "webm:4"
+      }
+    },
+    "display": true,
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "on": "room",
+    "as": "phone",
+    "players": 6
+  },
+  {
+    "board": "53-phone-answer-and-results/37-in-between-listen",
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "quiz",
+            "question": "Name this song",
+            "answers": [
+              "A",
+              "B"
+            ],
+            "correct": "A",
+            "seconds": 60,
+            "media": {
+              "id": "$song",
+              "kind": "audio"
+            }
+          }
+        ]
+      },
+      "preset": "party",
+      "media": {
+        "$song": "wav:20"
+      }
+    },
+    "display": true,
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "on": "room",
+    "as": "phone",
+    "players": 6
+  },
+  {
+    "board": "53-phone-answer-and-results/38-in-between-paused",
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "quiz",
+            "question": "Which capital?",
+            "answers": [
+              "Canberra",
+              "Sydney"
+            ],
+            "correct": "Canberra",
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500",
+      "click:Pause",
+      "wait:1500"
+    ],
+    "on": "room",
+    "as": "phone",
+    "players": 6
+  },
+  {
+    "board": "53-phone-answer-and-results/40-lobby-the-lobby",
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "quiz",
+            "question": "Which capital?",
+            "answers": [
+              "Canberra",
+              "Sydney"
+            ],
+            "correct": "Canberra",
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "on": "room",
+    "as": "phone",
+    "players": 6
+  },
+  {
+    "board": "53-phone-answer-and-results/41-lobby-connection-good",
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "quiz",
+            "question": "Which capital?",
+            "answers": [
+              "Canberra",
+              "Sydney"
+            ],
+            "correct": "Canberra",
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "steps": [
+      "me|css:.pc-conn-button",
+      "me|wait:800"
+    ],
+    "on": "room",
+    "as": "phone",
+    "players": 6
+  },
+  {
+    "board": "53-phone-answer-and-results/39-in-between-break",
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "quiz",
+            "question": "Which capital?",
+            "answers": [
+              "Canberra",
+              "Sydney"
+            ],
+            "correct": "Canberra",
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500",
+      "click:More",
+      "item:Call a break",
+      "wait:1500"
+    ],
+    "on": "room",
+    "as": "phone",
+    "players": 6
+  },
+  {
+    "board": "53-phone-answer-and-results/32-while-you-answer-vote",
+    "on": "room",
+    "as": "phone",
+    "players": 4,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "j",
+            "type": "writing",
+            "question": "Worst thing to say at a wedding",
+            "maxLength": 120,
+            "seconds": 60
+          },
+          {
+            "id": "v",
+            "type": "vote",
+            "question": "Best answer?",
+            "votesOn": "j",
+            "pointsPerVote": 2
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:textarea",
+      "o0|type:Is there Wi-Fi?",
+      "o0|click:Send",
+      "o1|css:textarea",
+      "o1|type:My ex was better",
+      "o1|click:Send",
+      "o2|css:textarea",
+      "o2|type:When do we eat?",
+      "o2|click:Send",
+      "me|css:textarea",
+      "me|type:I object!",
+      "me|click:Send",
+      "host|click:Close answers",
+      "host|wait:1000",
+      "host|click:Next",
+      "host|wait:3500"
+    ]
+  }
+]

@@ -5,6 +5,7 @@ import { useLiveStrokes, type LiveStrokes } from '../../drawing/live-strokes.js'
 import type { MinigameLive } from '../shared/minigame-stage.js';
 import { translate, useTexts } from '../../i18n/texts.js';
 import { PagedResultList } from '../../ui/paged-result-list.js';
+import { AnswerStatus } from '../../room/answer-status.js';
 import { useText } from '../../presentation/look.js';
 import { DrawingPad } from '../../drawing/drawing-pad.js';
 import { Icon } from '../../presentation/icons.js';
@@ -119,7 +120,7 @@ function MyTurn({ sessionId, stageRunId, team, nextName, animation, turn, turnLe
 function RelayVote({ state, relay, mine, disabled, onVote, live }: { state: RoomSnapshot; relay: Relay; mine: Team; disabled: boolean; onVote: (teamId: string) => void; live: MinigameLive }) {
   const t = useText(); const c = useTexts('controls'); const [choice, setChoice] = useState('');
   const own = state.view.ownSubmission ? MinigameValueSchema.safeParse(state.view.ownSubmission.value) : null;
-  if (own?.success) return <p role="status" className="answer-in">{t('vote.saved')}</p>;
+  if (own?.success) return <AnswerStatus stage={state.view.stage!} players={state.players} title={t('vote.saved')} />;
   const others = relay.teams.filter(team => team.teamId !== mine.teamId);
   return <form className="mg-relay-vote" onSubmit={event => { event.preventDefault(); if (choice) onVote(choice); }}>
     <fieldset><legend>{t('minigame.voteBest')}</legend><PagedResultList className="drawing-gallery" pageSize={2} rows={others.map(team => <li key={team.teamId}>
@@ -137,7 +138,7 @@ function AnimationGuess({ state, relay, disabled, onVote }: {
   const words = useAnimationWords();
   const [choice, setChoice] = useState<number>();
   const other = relay.teams.find(team => team.teamId === relay.animation?.targetTeamId);
-  if (state.view.ownSubmission) return <p role="status" className="answer-in">{t('vote.saved')}</p>;
+  if (state.view.ownSubmission) return <AnswerStatus stage={state.view.stage!} players={state.players} title={t('vote.saved')} />;
   if (!other) return <p className="wait-note">{a('needTeams')}</p>;
   if (!other.parts.length) return <p className="wait-note">{a('waiting')}</p>;
   return <form className="mg-relay-vote" onSubmit={event => { event.preventDefault(); if (choice !== undefined) onVote(other.teamId, choice); }}>

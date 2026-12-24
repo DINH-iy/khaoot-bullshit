@@ -36,13 +36,31 @@ export function slotMultiplier(reels: readonly SlotSymbol[]): number {
   if (reels[0] === reels[1] && reels[1] === reels[2]) return SLOT_SYMBOLS.find(symbol => symbol.key === reels[0])!.pays;
   return reels.filter(reel => reel === 'cherry').length === 2 ? TWO_CHERRIES_PAYS : 0;
 }
+/**
+ * The slot machine's odds, worked out from SLOT_SYMBOLS (the odds sheet, board 52): how often each line comes, how often
+ * a spin wins (three of a kind; two cherries only give the bet back) and how many chips of every 100 put in come back.
+ */
+export function slotOdds() {
+  const chance = (weight: number) => weight / SLOT_WEIGHT_TOTAL;
+  const cherry = chance(SLOT_SYMBOLS.find(symbol => symbol.key === 'cherry')!.weight);
+  const lines = [
+    { key: 'two-cherries', symbols: ['cherry', 'cherry'] as SlotSymbol[], pays: TWO_CHERRIES_PAYS, chance: 3 * cherry ** 2 * (1 - cherry) },
+    ...SLOT_SYMBOLS.map(symbol => ({ key: symbol.key, symbols: [symbol.key, symbol.key, symbol.key] as SlotSymbol[], pays: symbol.pays as number, chance: chance(symbol.weight) ** 3 })),
+  ];
+  const win = lines.filter(line => line.pays > 1).reduce((sum, line) => sum + line.chance, 0);
+  const back = lines.reduce((sum, line) => sum + line.chance * line.pays, 0);
+  return { lines, win, back, winOneIn: Math.round(1 / win), backOfHundred: Math.round(back * 100) };
+}
 
 // Packs: each pack holds PACK_SIZE items drawn by rarity. The sets, their prices, items and chances are the
 // owner's settings (packs.ts; Admin → Chips & packs).
 export const PACK_SIZE = 4;
 
-// Blackjack: against the dealer, an endless shuffled shoe, dealer stands on all 17s,
-// blackjack pays 3 to 2, doubling on the first two cards. No splitting or insurance.
+// Blackjack (Holland Casino's rules, owner 24 Dec 2026): six decks shuffled for every hand, the dealer's second card
+// comes after you (no hidden card), the dealer stands on all 17s, blackjack pays 3 to 2, double on a hard 9, 10 or 11
+// (also after a split), split two cards of the same value up to four hands (split aces get one card each), and the
+// dealer's blackjack takes only the first bet. No insurance, surrender or side bets. A hand dealt before this change
+// finishes by the old rules (an endless shoe, a hidden card, double on any two cards, no split).
 export const CardSchema = z.number().int().min(0).max(51);
 export const cardRank = (card: number) => card % 13; // 0 = ace, 10 = jack, 11 = queen, 12 = king
 export const cardSuit = (card: number) => Math.floor(card / 13);
@@ -53,11 +71,24 @@ export function handTotal(cards: readonly number[]): { total: number; soft: bool
   return { total, soft: aces > 0 };
 }
 export const BLACKJACK_OUTCOMES = ['blackjack', 'win', 'lose', 'push', 'bust'] as const;
+/** Most hands one round can be split into. */
+export const BLACKJACK_MAX_HANDS = 4;
+/** One of your hands: its cards, what is on it (the bet, doubled once), and once settled its result. */
+export const BlackjackHandSchema = z.object({
+  cards: z.array(CardSchema), total: z.number().int(), bet: z.number().int().min(0), doubled: z.boolean(),
+  outcome: z.enum(BLACKJACK_OUTCOMES).nullable(), payout: z.number().int().min(0),
+}).strict();
+export type BlackjackHand = z.infer<typeof BlackjackHandSchema>;
 export const BlackjackViewSchema = z.object({
-  // `bet`: 0 for a hand played just for fun (chips off).
+  // `bet`: everything put in this round (0 for a hand played just for fun, chips off); `payout`: everything paid back.
+  // `player`, `playerTotal` and `canDouble` are the hand being played (the last one once over), for phones that know one hand.
   roundId: z.uuid(), step: z.number().int().min(0), bet: z.number().int().min(0),
   player: z.array(CardSchema), dealer: z.array(CardSchema.nullable()), playerTotal: z.number().int(), dealerTotal: z.number().int().nullable(),
   outcome: z.enum(BLACKJACK_OUTCOMES).nullable(), payout: z.number().int().min(0), canDouble: z.boolean(),
+  // The new rules (left out on a hand dealt before them): every hand, which one is played, and whether it can be split.
+  hands: z.array(BlackjackHandSchema).min(1).max(BLACKJACK_MAX_HANDS).optional(), active: z.number().int().min(0).optional(), canSplit: z.boolean().optional(),
+  // What doubling or splitting puts in (the first bet).
+  extraBet: z.number().int().min(0).optional(),
 }).strict();
 export type BlackjackView = z.infer<typeof BlackjackViewSchema>;
 
@@ -69,7 +100,7 @@ export const CoinFlipSchema = z.object({ ...ChanceBet, guess: CoinSideSchema }).
 export const PackOpenSchema = z.object({ roundId: z.uuid(), setId: z.uuid(), preview: z.literal(true).optional() }).strict();
 export const BlackjackStartSchema = z.object({ roundId: z.uuid(), bet: BetSchema }).strict();
 /** `step` is the hand's step the phone saw: a repeated move does nothing twice. */
-export const BlackjackMoveSchema = z.object({ roundId: z.uuid(), step: z.number().int().min(0).max(100), move: z.enum(['hit', 'stand', 'double']) }).strict();
+export const BlackjackMoveSchema = z.object({ roundId: z.uuid(), step: z.number().int().min(0).max(100), move: z.enum(['hit', 'stand', 'double', 'split']) }).strict();
 
 export const SlotResultSchema = z.object({ roundId: z.uuid(), reels: z.array(z.enum(SLOT_SYMBOLS.map(symbol => symbol.key) as [SlotSymbol, ...SlotSymbol[]])).length(3), bet: z.number().int(), payout: z.number().int().min(0), balance: z.number().int() }).strict();
 export type SlotResult = z.infer<typeof SlotResultSchema>;

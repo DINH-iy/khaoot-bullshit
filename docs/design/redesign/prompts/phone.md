@@ -55,7 +55,7 @@ One step at a time, each playable on its own and approved by the owner before th
 - A hand that was open before the update has a hidden dealer card. Finish it by the old rules; don't change or cancel it.
 - Tests: hard 9, 10 and 11 against soft hands and other totals; double after a split; four hands and no fifth; split aces get one card; 10 with king can be split; 21 after a split pays 1 to 1; the dealer's blackjack gives back what was added and takes the first bet; all hands over 21 and the dealer doesn't draw; not enough chips; 3 to 2 on an odd bet rounds as now; leaving and coming back in the middle of the second hand.
 - The shoe is six decks shuffled for each hand, so the same card can come at most six times.
-- Update what the app says about blackjack in *How it works*, using-the-app.md and in all four languages.
+- Update what the app says about blackjack in *How it works* and using-the-app.md (English only, owner 24 Dec).
 
 **Slot odds (10.6)**
 
@@ -83,6 +83,23 @@ One step at a time, each playable on its own and approved by the owner before th
 - Who wrote this, about a player, party choice, duels and bets, music rounds and the country duel have no board of their own. They follow the same status row and result order (10.9). Show the owner a picture of each before finishing it.
 - The extra space (about 56 px, 91 px in team questions) was measured in a browser at phone size, not on real phones.
 - How well people find Break and Chat in the menu hasn't been tested with players.
+
+## Owner's answers (23 December 2026)
+
+- **Blackjack (10.6):** the rule change is approved; build it with the tests above, without stopping for a separate OK.
+- **Unread chat (10.2):** what you have read is kept on the phone (the browser, per room); no database change. Another phone sees older messages as unread once.
+- **Commits:** the owner commits; steps 10.2 to 10.8 are built one after another.
+
+## Owner's answers (24 December 2026)
+
+- **10.5 to 10.9 one after another**, without stopping between steps.
+- **10.9:** build its eight parts one after another without waiting; at the end show the owner the 390×844 pictures (picking, answer in, result) of each part, and fix what the owner doesn't like.
+- **Blackjack's rules text:** English only, like the other new redesign texts (overrides “in all four languages” above).
+- **The host's *Open gallery* link** at the end (too pale on white): fix it along the way.
+
+## Step 10.9 in detail
+
+What each round without a board needs is in [phone-10-9.md](phone-10-9.md).
 
 ---
 

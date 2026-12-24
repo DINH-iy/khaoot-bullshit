@@ -9,7 +9,7 @@
 .room.q-phone.mg-asks .stage-card #stage-heading { order: -1; margin: 14px 0 10px; max-height: none; font-size: calc(20px * var(--r-scale, 1)); line-height: 1.25; text-align: center; }
 .room.q-screen.mg-asks .stage-card #stage-heading { max-width: none; max-height: none; margin: calc(8 * var(--qu)) 0 calc(16 * var(--qu)); font-size: calc(36 * var(--qf)); line-height: 1.15; text-align: center; }
 
-.room-player.kit-phone .room-grid:has(.kind-minigame):not(:has(.round-graph)) { padding: 0 16px calc(96px + env(safe-area-inset-bottom, 0px)); gap: 0; }
+.room-player.kit-phone .room-grid:has(.kind-minigame):not(:has(.round-graph)) { padding: 0 16px calc(20px + env(safe-area-inset-bottom, 0px)); gap: 0; }
 .room-player.kit-phone .kind-minigame:not(.round-graph) { padding: 0 !important; }
 .room:is(.kit-phone, .kit-screen) .answers-slot:empty { display: none; }
 .room.kit-phone .mg-intro-body { padding: 0 8px; }
@@ -57,10 +57,6 @@
 .mg-done-mark .app-icon { width: 46px; height: 46px; stroke-width: 3; }
 .mg-done-mark.is-late { background: var(--r-surface); color: var(--r-muted); }
 .mg-done-title { margin: 0; font-size: calc(28px * var(--r-scale, 1)); font-weight: 800; }
-.mg-done-note { margin: 0; color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); }
-.mg-done-faces { display: flex; padding-left: 8px; margin-top: 4px; }
-.mg-done-faces > :is(.avatar, .mg-done-open) { width: 30px !important; height: 30px !important; margin-left: -8px; border-radius: 50%; box-shadow: 0 0 0 2px var(--r-bg1); }
-.mg-done-open { display: grid; place-items: center; box-sizing: border-box; border: 2px dashed color-mix(in srgb, var(--r-muted) 60%, transparent); font-size: 11px; font-weight: 700; }
 
 .mg-pause { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 28px 60px; text-align: center; }
 .mg-pause-mark { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--r-surface); }
@@ -69,16 +65,10 @@
 .mg-pause-note { margin: 0; color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); line-height: 1.45; }
 
 /* The phone's result (board MgPhoneResult): medal, place and points, then the facts as cards, then where to look. */
-.mg-kit-result { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
-.mg-kit-medal { font-size: clamp(32px, 8svh, 64px); line-height: 1; animation: mg-pop 420ms var(--ease-spring, cubic-bezier(.34, 1.56, .64, 1)) both; }
-.mg-kit-place { margin: 0; font-size: calc(clamp(20px, 4.5svh, 32px) * var(--r-scale, 1)); font-weight: 800; }
-.mg-kit-points { margin: 0; color: var(--r-ok); font-size: calc(clamp(28px, 7svh, 52px) * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.mg-kit-points.is-zero { color: var(--r-muted); }
 .mg-kit-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin: 8px 0 0; padding: 0; }
 .mg-kit-facts > div { display: flex; flex-direction: column; gap: 3px; padding: 14px; border-radius: 16px; background: var(--r-surface); text-align: left; }
 .mg-kit-facts dt { color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); }
 .mg-kit-facts dd { margin: 0; font-size: calc(20px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
-.mg-kit-look { margin: 0; padding: 14px; border-radius: 16px; background: color-mix(in srgb, var(--r-text) 6%, transparent); color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); line-height: 1.45; text-align: center; }
 
 /* ── Shared screen ─────────────────────────────────────────────────────────────────────────────────────────────── */
 .room.kit-screen { --qu: min(calc(100 * var(--vw, 1vw)) / 1440, calc(100 * var(--dvh, 1dvh)) / 810); --qf: calc(var(--qu) * var(--r-scale, 1)); }
@@ -163,16 +153,15 @@
 @keyframes mg-rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes mg-pulse { 50% { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) {
-  :is(.mg-count-number, .mg-intro-cover, .mg-done-mark, .mg-pause-mark svg, .mg-kit-medal, .mg-screen-intro-cover, .mg-screen-intro-name, .mg-screen-intro-how, .mg-screen-intro .mg-facts, .mg-step-face, .mg-rest li) { animation: none; }
+  :is(.mg-count-number, .mg-intro-cover, .mg-done-mark, .mg-pause-mark svg, .mg-medal, .coin-still, .mg-screen-intro-cover, .mg-screen-intro-name, .mg-screen-intro-how, .mg-screen-intro .mg-facts, .mg-step-face, .mg-rest li) { animation: none; }
   :is(.mg-timebar > span, .mg-lane-bar, .mg-screen-ready-track > span) { transition: none; }
   .room .mg-ready:active:not(:disabled) { transform: none; }
 }
 
-/* Done and the result sit in the middle of the phone (boards MgPhoneWait, MgPhoneResult); the note about the screen at the foot. */
+/* Done and the result sit in the middle of the phone (board MgPhoneWait, page 53); the place card at the foot. */
 .room.kit-phone :is(.answers-slot, .stage-card) div:has(.mg-done-moment, .mg-personal-result) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
 .room.kit-phone .mg-done-moment { margin-block: auto; }
 .room.kit-phone .mg-personal-result { flex: 1 1 auto; display: flex; flex-direction: column; }
-.room.kit-phone .mg-personal-result > .mg-kit-result, .room.kit-phone .mg-personal-result > .mg-kit-look { margin-top: auto; }
 /* The podium stands on the foot of the shared screen (board MgTvResult). */
 .room.kit-screen .results-card.mg-results-board { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 .room.kit-screen .stage-card:has(.mg-results-board) { padding-bottom: 0; }
@@ -182,23 +171,16 @@
 .room.kit-screen .answers-slot div:has(.mg-race-board) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
 .mg-done-detail { margin: 0; font-size: calc(17px * var(--r-scale, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }
 
-/* A result with its own picture (the dial, the graph, the circle…): medal, place and points share one row. */
-.mg-personal-result:has(.mg-angle-comparison, .mg-personal-graph, .mg-personal-circle, .mg-personal-drawing, .hangman-reveal, .cut-result, .dot-result) .mg-kit-result { flex-direction: row; justify-content: center; gap: 10px; }
-.mg-personal-result:has(.mg-angle-comparison, .mg-personal-graph, .mg-personal-circle, .mg-personal-drawing, .hangman-reveal, .cut-result, .dot-result) :is(.mg-kit-medal, .mg-kit-place, .mg-kit-points) { font-size: calc(24px * var(--r-scale, 1)); }
 @media (max-height: 700px) {
   .mg-kit-facts { gap: 6px; margin-top: 4px; }
   .mg-kit-facts > div { padding: 8px 10px; border-radius: 12px; }
   .mg-kit-facts dd { font-size: calc(16px * var(--r-scale, 1)); }
-  .mg-kit-look { padding: 8px 12px; }
 }
 /* A phone on its side (about 375 px high): medal, place and points share one row and the cards get thinner. */
 @media (max-height: 480px) {
-  .room.kit-phone .mg-kit-result { flex-direction: row; justify-content: center; gap: 10px; }
-  .room.kit-phone :is(.mg-kit-medal, .mg-kit-place, .mg-kit-points) { font-size: calc(22px * var(--r-scale, 1)); }
   .room.kit-phone .mg-kit-facts { margin-top: 2px; }
   .room.kit-phone .mg-kit-facts > div { padding: 5px 10px; }
   .room.kit-phone .mg-kit-facts dd { font-size: calc(15px * var(--r-scale, 1)); }
-  .room.kit-phone .mg-kit-look { padding: 6px 10px; font-size: calc(12px * var(--r-scale, 1)); }
 }
 
 /* ── A game's Play moment on a phone (canvas page 23) ─────────────────────────────────────────────────────────────
@@ -227,3 +209,46 @@
 .room.kit-screen .answers-slot:has(.mg-tv-fill) { flex-direction: column; justify-content: flex-start; align-items: stretch; min-height: 0; }
 .room.kit-screen .answers-slot div:has(.mg-tv-fill) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
 .mg-tv-fill { text-align: start; }
+
+/* Small chips with a face or a mark and a reading (page 53: the target and your time, your pick). */
+.mg-chips { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 12px; max-width: 100%; }
+.mg-chip { display: flex; align-items: center; gap: 10px; min-height: 52px; box-sizing: border-box; padding: 0 18px; border-radius: 99px; background: color-mix(in srgb, var(--r-text) 9%, transparent);
+  font-size: calc(20px * var(--r-scale, 1)); font-weight: 750; font-variant-numeric: tabular-nums; }
+.mg-chip > :is(.avatar, .app-icon) { flex: none; }
+.mg-chip-target { color: var(--r-accent); }
+.mg-chip-mark { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--r-bad); color: var(--r-bg1, #0e0e13); }
+.mg-chip-mark.is-right { background: var(--r-ok); }
+.mg-chip-mark .app-icon { stroke-width: 3.2; }
+
+/* How to play in three steps (page 53, 34): tinted icon tiles, two chips, Ready with a check, who is ready as faces. */
+.mg-steps-body { gap: 14px; padding: 0 16px; }
+.mg-steps { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.mg-steps li { display: flex; align-items: center; gap: 20px; height: 128px; box-sizing: border-box; margin: 0; padding: 0 22px; border-radius: var(--r-radius);
+  background: color-mix(in srgb, var(--r-text) 7%, transparent); }
+.mg-steps b { font-size: calc(20px * var(--r-scale, 1)); line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
+.mg-step-icon { flex: none; display: grid; place-items: center; width: 82px; height: 82px; border-radius: min(24px, var(--r-radius)); background: color-mix(in srgb, var(--tint) 26%, var(--r-surface)); color: color-mix(in srgb, var(--tint) 65%, var(--r-text)); }
+.mg-chips-big { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+.mg-chips-big li { display: flex; align-items: center; gap: 10px; height: 52px; margin: 0; padding: 0 18px; border-radius: 99px; background: color-mix(in srgb, var(--r-text) 9%, transparent);
+  font-size: calc(20px * var(--r-scale, 1)); font-weight: 750; font-variant-numeric: tabular-nums; }
+.mg-chips-big li .app-icon { color: var(--r-accent); }
+.mg-chips-big li.is-wide { height: auto; min-height: 44px; padding: 8px 16px; border-radius: 22px; font-size: calc(15px * var(--r-scale, 1)); font-weight: 650; }
+.mg-intro.has-steps .mg-action { gap: 16px; padding: 14px 16px 22px; }
+.room .mg-ready { display: flex; align-items: center; justify-content: center; gap: 11px; }
+.room .mg-intro.has-steps .mg-ready { height: 60px; border-radius: var(--r-radius); font-size: calc(18px * var(--r-scale, 1)); font-weight: 750; }
+.room .mg-ready .app-icon { stroke-width: 3; }
+.mg-ready-faces { display: flex; justify-content: center; gap: 6px; height: 30px; }
+.mg-ready-slot { flex: none; box-sizing: border-box; width: 30px; height: 30px; border-radius: 50%; border: 2px dashed color-mix(in srgb, var(--r-text) 26%, transparent); }
+/* Short phones and Bigger text: smaller steps, so Ready stays in view. */
+@media (max-height: 760px) { .mg-steps li { height: 96px; gap: 16px; padding: 0 16px; } .mg-step-icon { width: 64px; height: 64px; } .mg-step-icon .app-icon { width: 34px; height: 34px; } .mg-chips-big { margin-top: 4px; } .mg-chips-big li { height: 44px; font-size: calc(17px * var(--r-scale, 1)); } }
+@media (max-height: 600px) { .mg-steps { gap: 8px; } .mg-steps li { height: 68px; } .mg-step-icon { width: 48px; height: 48px; border-radius: 14px; } .mg-step-icon .app-icon { width: 26px; height: 26px; } .mg-steps b { font-size: calc(17px * var(--r-scale, 1)); } }
+.room.kit-phone .mg-intro.has-steps .mg-steps-body { padding: 0; }
+.room.kit-phone .mg-intro.has-steps .mg-action { padding: 14px 0 0; }
+/* Paused on a phone (page 53, 38): a big pause in a circle, Paused, one short line. Over a round, under its line. */
+.mg-pause:not(.mg-pause-screen) { gap: 0; }
+.mg-pause:not(.mg-pause-screen) .mg-pause-mark { width: 190px; height: 190px; margin-bottom: 24px; background: color-mix(in srgb, var(--r-text) 10%, transparent); color: var(--r-text); }
+.mg-pause:not(.mg-pause-screen) .mg-pause-mark .app-icon { stroke-width: 1.7; animation: mg-pulse 1.6s ease-in-out infinite; }
+.mg-pause:not(.mg-pause-screen) .mg-pause-title { font-size: calc(21px * var(--r-scale, 1)); line-height: 1.3; font-weight: 700; margin-bottom: 24px; }
+.mg-pause:not(.mg-pause-screen) .mg-pause-note { font-size: calc(17px * var(--r-scale, 1)); line-height: 1.3; font-weight: 700; }
+.phone-paused { position: fixed; inset: calc(60px + env(safe-area-inset-top, 0px)) 0 0; z-index: 25; display: flex; flex-direction: column; background: var(--r-bg1, #14102b); background: inherit; }
+@media (prefers-reduced-motion: reduce) { .mg-pause-mark .app-icon { animation: none; } }
+.mg-pause:not(.mg-pause-screen) .mg-pause-mark svg { width: 96px; height: 96px; }

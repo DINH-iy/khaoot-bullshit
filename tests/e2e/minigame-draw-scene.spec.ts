@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
+import { chooseOption } from './helpers.js';
 import { expect, test } from '@playwright/test';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
@@ -34,7 +35,7 @@ test('a minigame draw in one scene shows its games and saves each game’s confi
   await settings.getByRole('button', { name: 'Done' }).click();
   await list.getByRole('button', { name: 'Change the settings of Draw the Graph' }).click();
   const graphSettings = host.getByRole('dialog', { name: 'Draw the Graph in the draw' });
-  await graphSettings.getByLabel('Choose a saved graph').selectOption({ label: 'How many books sold?' });
+  await chooseOption(graphSettings.getByRole('combobox', { name: 'Choose a saved graph' }), { label: 'How many books sold?' });
   await expect(graphSettings.getByRole('checkbox', { name: 'Use my own graph' })).toBeChecked();
   await expect(graphSettings.getByText('Books sold', { exact: true })).toBeVisible();
   await host.screenshot({ path: testInfo.outputPath('saved-graph-in-minigame-draw.png') });

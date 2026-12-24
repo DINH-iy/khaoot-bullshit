@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, type Ref, type RefObject } from 'react';
+import { Fragment, type ReactNode, type RefObject } from 'react';
 import type { RoomSnapshot, ScoreChip, SceneChip } from '@party/contracts';
 import { Icon } from '../presentation/icons.js';
 import { useLook, useText } from '../presentation/look.js';
@@ -7,6 +7,7 @@ import { answeredSeats } from '../ui/growing-lists.js';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { formatPoints } from './results.js';
 import { ENDING_MS, formatRemaining, StageTimer, useTimerTotal } from './stage-timer.js';
+import { PhoneLine } from '../room-extras/phone-line.js';
 import './question-stage.css';
 
 const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
@@ -64,6 +65,20 @@ export function withRound(stage: Pick<Stage, 'round'> | null | undefined, label:
   const round = roundText(stage);
   return round && !label.includes(round) ? `${round} · ${label}` : label;
 }
+/**
+ * The round's kind as a mark in the phone's line instead of words before the title (page 53: an order, a drawing, a vote,
+ * a written answer, a guess). The kind stays the mark's name for screen readers. Null: the line keeps its words.
+ */
+const KIND_MARKS = { order: ['list-ordered', '#A78BFA'], drawing: ['brush', '#F472B6'], vote: ['heart', '#FB7185'], text: ['pencil', '#FB923C'], number: ['sliders-horizontal', '#38BDF8'], scoreboard: ['trophy', '#FACC15'] } as const;
+export function kindMark(stage: Stage): { mark: ReactNode; name: string } | null {
+  if (stage.part || stage.zoomOut || stage.media?.zoomOut) return null;
+  const kind = stage.kind === 'vote' || stage.kind === 'scoreboard' ? stage.kind : stage.kind === 'collect' ? stage.input?.kind : undefined;
+  if (kind !== 'order' && kind !== 'drawing' && kind !== 'vote' && kind !== 'text' && kind !== 'number' && kind !== 'scoreboard') return null;
+  const [icon, color] = KIND_MARKS[kind];
+  const name = kind === 'scoreboard' ? r('scores') : kind === 'vote' ? translate('social', 'voteRound') : kind === 'text' ? r('writingRound') : kind === 'order' ? r('orderRound') : kind === 'number' ? translate('question', 'numberRound') : r('drawingRound');
+  return { name, mark: <span className="phone-line-mark is-kind" role="img" aria-label={name} style={{ '--mark': color } as React.CSSProperties}><Icon name={icon} size={20} /></span> };
+}
+
 function kindLabel(stage: Stage, title: string): string {
   const kind = stage.input?.kind;
   if (stage.kind === 'duel') return `${translate('social', 'duelRound')} · ${stage.prompt}`;
@@ -87,52 +102,43 @@ function useClock(stage: Stage, remaining: number | null) {
     state: up ? 'up' as const : paused ? 'paused' as const : remaining <= ENDING_MS ? 'ending' as const : 'running' as const };
 }
 
-/** Phone: one quiet line (what this is, the time) over a thin time bar (boards QPhone_*). */
-export function QuestionHead({ stage, title, remaining, timerRef, team, tools, onAbout }: {
-  stage: Stage; title: string; remaining: number | null; timerRef: RefObject<HTMLDivElement | null>; team?: { name: string; color: string; captain: boolean } | undefined; tools?: ReactNode; onAbout?: () => void;
-}) {
-  const clock = useClock(stage, remaining); const { theme } = useLook(); const t = useText();
+/** Your team in the phone's line (page 50): its mark, and under the round's name the one thing that matters now. */
+export type LineTeam = { mark: ReactNode; sub: string; crown: boolean };
+
+/** The time in the phone's line: the numbers, or the style's own clock face. Read out as the time left; “Time is up” once it is. */
+export function LineClock({ stage, remaining, timerRef }: { stage: Stage; remaining: number | null; timerRef?: RefObject<HTMLDivElement | null> | undefined }) {
+  const clock = useClock(stage, remaining); const look = useLook(); const { theme } = look;
   // A style whose timer is a clock face (instead of the numbers) keeps that clock on the phone.
-  const ownFace = theme.timerStyle === 'clock' && stage.status === 'ACTIVE';
+  if (theme.timerStyle === 'clock' && stage.status === 'ACTIVE') return <div ref={timerRef} className="phone-line-clock chip-timer"><StageTimer stage={stage} remaining={remaining} /></div>;
+  if (!clock) return null;
+  // The line shows the time alone (0:59); a game whose maker wrote its own timer words (“Hurry! 0:59”) keeps them.
+  const own = clock.state === 'running' || clock.state === 'ending' ? look.own?.('timer.left') : clock.state === 'paused' ? look.own?.('timer.paused') : look.own?.('timer.up');
+  const shown = own ? clock.text : clock.state === 'up' || remaining === null ? formatRemaining(0) : formatRemaining(remaining);
+  // Time is up: a stopwatch crossed out instead of 0:00 (page 53, 13).
+  const face = clock.state === 'up' && !own ? <Icon name="timer-off" size={24} /> : shown;
+  return <div ref={timerRef} className={`phone-line-clock is-${clock.state}`}>{stage.status === 'ACTIVE' ? <span role="timer" aria-label={translate('room-extras', 'timeLeft')}>{face}</span> : <span aria-label={clock.text}>{face}</span>}
+    <span className="visually-hidden" role="status">{clock.state === 'up' ? translate('room-extras', 'timeUp') : ''}</span></div>;
+}
+/** The time bar under the line, when the round has a clock. */
+export function LineBar({ stage, remaining }: { stage: Stage; remaining: number | null }) {
+  const clock = useClock(stage, remaining);
+  return clock ? <span className={`q-head-bar is-${clock.state}`} role="progressbar" aria-label={translate('room-extras', 'timeLeft')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clock.share * 100)}>
+    <span style={{ width: `${clock.share * 100}%` }} /></span> : null;
+}
+
+/** Phone: the line at the top (page 50: Menu, the round, the time, React) over a thin time bar (boards QPhone_*). */
+export function QuestionHead({ stage, title, remaining, timerRef, team, tools, onAbout, preview = false }: {
+  stage: Stage; title: string; remaining: number | null; timerRef: RefObject<HTMLDivElement | null>; team?: LineTeam | undefined; tools?: ReactNode; onAbout?: () => void; preview?: boolean;
+}) {
+  const t = useText(); const clock = useClock(stage, remaining);
   // Read out, not shown: once the round is closed, how many answered and that answers are locked (while it is open the saved bar has the count).
   const progress = stage.status === 'CLOSED' && stage.eligibleCount > 0 ? `${progressText(stage, t)} · ${t('progress.locked')}` : '';
-  return <div className="q-head" role="group" aria-label={r('thisRound')}>
-    <div className="q-head-line">
-      <p className="q-head-label">{team && <span className="q-head-team" style={{ background: team.color }} title={r('yourTeam', { team: team.name })}>
-        <span className="visually-hidden">{r('yourTeamHidden')}{team.name}{team.captain ? ` · ${r('youCaptain')}` : ''}</span></span>}
-        {/* Tap the round's name: About this round (board Rm_about). */}
-        {onAbout ? <button type="button" className="q-head-about" aria-haspopup="dialog" aria-label={`${questionLabel(stage, title)} · ${r('aboutRound')}`} onClick={onAbout}>{questionLabel(stage, title)}</button> : questionLabel(stage, title)}</p>
-      {!clock && !ownFace && stage.kind === 'challenge' && <p className="q-head-time">{translate('social', 'noTimer')}</p>}
-      {ownFace ? <div ref={timerRef} className="q-head-time chip-timer"><StageTimer stage={stage} remaining={remaining} /></div>
-        : clock && <div ref={timerRef} className={`q-head-time chip-timer is-${clock.state}`}>{stage.status === 'ACTIVE' ? <span role="timer" aria-label={translate('room-extras', 'timeLeft')}>{clock.text}</span> : <span>{clock.text}</span>}
-          <span className="visually-hidden" role="status">{clock.state === 'up' ? translate('room-extras', 'timeUp') : ''}</span></div>}
-      {tools}
-    </div>
+  const kind = team?.mark ? null : kindMark(stage);
+  return <PhoneLine name={kind ? withRound(stage, title) : questionLabel(stage, title)} mark={team?.mark ?? kind?.mark} sub={team?.sub} crown={team?.crown} onAbout={onAbout} tools={tools} preview={preview}
+    ending={clock?.state === 'ending' || clock?.state === 'up'} time={<LineClock stage={stage} remaining={remaining} timerRef={timerRef} />}>
     {progress && <p className="visually-hidden q-head-progress">{progress}</p>}
-    {clock && <span className={`q-head-bar is-${clock.state}`} role="progressbar" aria-label={translate('room-extras', 'timeLeft')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clock.share * 100)}>
-      <span style={{ width: `${clock.share * 100}%` }} /></span>}
-  </div>;
-}
-
-/** Phone: the answer is in (boards QPhone_tilesSaved, QPhone_textSaved). The game's own words on top, who else is in under them. */
-export function SavedBar({ title, sub, barRef }: { title: string; sub: string; barRef?: Ref<HTMLDivElement> }) {
-  return <div ref={barRef} role="status" className="answer-in q-saved">
-    <span className="q-saved-icon" aria-hidden="true"><Icon name="check" size={18} /></span>
-    <span className="q-saved-text"><strong>{title}</strong>{sub && <small>{sub}</small>}</span>
-  </div>;
-}
-
-/**
- * Your answer is in, as a screen of its own (owner, 16 Dec 2026: not just a line of text): a big tick in a tile, the title
- * and how many have answered, in the style of the phone's “Eyes on the screen” (board MPhone_zoom). For every round that
- * does not keep your answer on the phone (a drawing sent, an order, a vote).
- */
-export function AnswerInScreen({ title, sub, barRef }: { title: string; sub: string; barRef?: Ref<HTMLDivElement> }) {
-  return <div ref={barRef} role="status" className="answer-in media-eyes answer-in-screen">
-    <span className="media-eyes-tile" aria-hidden="true"><Icon name="check" size={56} /></span>
-    <p className="media-eyes-title">{title}</p>
-    {sub && <p className="media-eyes-text">{sub}</p>}
-  </div>;
+    <LineBar stage={stage} remaining={remaining} />
+  </PhoneLine>;
 }
 
 /** Shared screen: the clock as a ring with the seconds inside (board QTv_*), when the game's style has a ring; any other timer style keeps its own face. */
@@ -288,26 +294,4 @@ const lineBreakBefore = (at: number, count: number) => teamChipLineStarts(count)
 
 export function TeamBadge({ team }: { team: TeamView }) {
   return <span className="q-team-badge" aria-hidden="true" style={{ background: team.color }}>{team.celebration?.emoji ?? team.name.slice(0, 1).toUpperCase()}</span>;
-}
-
-/** Phone, a team round with captains: who answers for your team, and your teammates (boards QPhone_captain, QPhone_member). */
-export function TeamBanner({ stage, players, selfId }: { stage: Stage; players: readonly Player[]; selfId: string | null }) {
-  const teams = stage.teams; const team = teams?.teams.find(entry => entry.index === teams.ownTeamIndex);
-  if (!team) return null;
-  const s = (key: TextKeyOf<'social'>, values?: Record<string, string | number>) => translate('social', key, values);
-  const captain = players.find(player => player.id === team.captainId); const me = team.captainId === selfId;
-  // One slim line (owner, 15 Dec 2026: the card on every screen took room from the answer, a drawing above all): the team's
-  // colour, a crown and who answers; the rest (talk it over, the faces) only for screen readers.
-  return <p className="q-team-banner is-slim" style={{ '--team': team.color } as React.CSSProperties}>
-    <span className="q-team-dot" aria-hidden="true" /><Icon name="crown" size={14} />
-    <span className="q-team-text"><strong>{me ? s('youAnswerFor', { team: team.name }) : s('answersFor', { name: captain?.displayName ?? '…', team: team.name })}</strong>
-      <small className="visually-hidden">{me ? s('talkOver') : s('helpOut', { name: captain?.displayName ?? '…' })}</small></span>
-  </p>;
-}
-
-/** Phone, a teammate while the captain has not answered yet (board QPhone_member). */
-export function CaptainChoosing({ name }: { name: string }) {
-  const s = (key: TextKeyOf<'social'>, values?: Record<string, string | number>) => translate('social', key, values);
-  return <div role="status" className="answer-in q-saved q-choosing"><span className="q-saved-icon q-choosing-icon" aria-hidden="true"><Icon name="crown" size={18} /></span>
-    <span className="q-saved-text"><strong>{s('choosing', { name })}</strong><small>{s('choosingSub')}</small></span></div>;
 }

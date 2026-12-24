@@ -35,11 +35,16 @@ test('a phone and the shared screen say they lost the connection, keep an unsent
     await host.getByRole('button', { name: 'Start the game' }).click();
     await expect(phone.getByRole('radio', { name: '1982', exact: true })).toBeVisible();
 
-    // The phone loses its connection: the amber band says so; the round stays under it.
+    // The phone loses its connection: a pill says it is reconnecting (page 53, 14), the round stays under it; a tap opens
+    // the connection's sheet.
     await phoneContext!.setOffline(true);
-    const banner = phone.locator('.offline-banner');
-    await expect(banner).toContainText('No connection. Reconnecting…');
+    const banner = phone.locator('.pc-conn-pill');
+    await expect(banner).toContainText('Reconnecting');
     await expect(banner).toContainText('Everything you sent is saved.');
+    await banner.click();
+    const sheet = phone.getByRole('dialog', { name: 'Connection: Reconnecting…' });
+    await expect(sheet.getByRole('button', { name: 'Try now' })).toBeVisible();
+    await sheet.getByRole('button', { name: 'Close' }).click();
     await expect(phone.getByRole('heading', { name: 'Which year did “Thriller” come out?' })).toBeVisible();
     expect((await new AxeBuilder({ page: phone }).analyze()).violations).toEqual([]);
     await phoneContext!.setOffline(false);

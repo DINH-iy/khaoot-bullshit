@@ -1,0 +1,20 @@
+/* One challenge in one row (boards 51/06 and 51/21): avatar, two lines, round buttons and Play on the right.
+   Used in the challenges list and in the banner at the top of the phone. Colours, corners and fonts from the game's style. */
+.challenge-row { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 10px 12px 10px 16px; box-sizing: border-box;
+  border-radius: min(16px, var(--r-radius, 16px)); background: color-mix(in srgb, var(--r-text) 6%, transparent); }
+.challenge-row.is-incoming { box-shadow: inset 0 0 0 2px var(--r-accent); }
+.challenge-row-avatar { flex: none; width: 40px; height: 40px; }
+.challenge-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; margin: 0; }
+.challenge-row-text strong { font-size: calc(16px * var(--r-scale, 1)); font-weight: 750; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.challenge-row-text small { font-size: calc(13px * var(--r-scale, 1)); color: var(--r-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.challenge-row-actions { flex: none; display: flex; align-items: center; gap: 8px; }
+.room .challenge-round { display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0;
+  border-radius: 999px; background: color-mix(in srgb, var(--r-text) 10%, transparent); color: var(--r-text); box-shadow: none; }
+.room .challenge-play { min-width: 66px; min-height: 44px; margin: 0; padding: 0 16px; border: 0; border-radius: 999px; font-size: calc(15px * var(--r-scale, 1)); font-weight: 750; box-shadow: none; }
+
+/* The banner: the same row, at the top of the phone over everything, until Play or Later. */
+.challenge-alert { position: fixed; z-index: 40; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; right: 10px; max-width: 520px; margin: 0 auto;
+  border-radius: min(18px, var(--r-radius, 18px)); background: var(--r-surface, #1c1530); box-shadow: 0 12px 36px rgb(0 0 0 / .45); animation: challenge-alert-in .35s ease-out; }
+.challenge-alert .challenge-row { min-height: 72px; border-radius: inherit; }
+@keyframes challenge-alert-in { from { transform: translateY(-120%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .challenge-alert { animation: none; } }

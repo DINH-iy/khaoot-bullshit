@@ -5,6 +5,7 @@ import { ActionMenu } from '../controls/action-menu.js';
 import { ConfirmDialog } from '../controls/confirm-dialog.js';
 import { Dialog } from '../../ui/dialog.js';
 import { useTexts } from '../../i18n/texts.js';
+import { Dropdown } from '../../ui/dropdown.js';
 import { cardText, uniqueKey, updateStage, type Definition, type Node, type Stage } from '../model.js';
 import type { DraftState } from '../shell/use-draft.js';
 import { PHONE, useMatches } from '../shell/bar-model.js';
@@ -104,7 +105,7 @@ export function SimpleEditor({ d, gamesHref }: { d: DraftState; gamesHref: strin
     {showPart && current && <aside className="simple-panel" aria-labelledby="simple-part-name">
       <div className="simple-panel-head"><Icon name={partKind(current).icon} size={18} /><h2 id="simple-part-name">{t('partN', { kind: kindName, number })}</h2>{!phone && partMenu}</div>
       {partKind(current).simple ? <fieldset className="simple-fields" disabled={readOnly}>
-        <PartFields definition={definition} node={current} problems={d.issues.filter(issue => issue.nodeKey === current.key).map(issue => issue.message)} onChange={(next, field) => d.change(next, undefined, `${current.key}:0:${field}`)} onPick={setSelectedAnswer} onTry={() => d.rehearse(current.key, true)} />
+        <PartFields definition={definition} node={current} problems={d.issues.filter(issue => issue.nodeKey === current.key).map(issue => issue.message)} onChange={(next, field) => d.change(next, undefined, `${current.key}:0:${field}`)} onPick={setSelectedAnswer} />
         <button type="button" className="simple-more ui-press" aria-expanded={more} onClick={() => setMore(!more)}><span><strong>{t('more')}</strong>{' '}<small>{t('moreSub')}</small></span><Icon name="chevron-down" size={16} turn={more ? 180 : 0} /></button>
         {more && <MoreFields definition={definition} node={current} mediaOpen={mediaOpen} setMediaOpen={setMediaOpen} onChange={(next, field) => d.change(next, undefined, `${current.key}:0:${field}`)} />}
       </fieldset> : <p className="simple-locked"><Icon name="lock" size={15} />{t('fullOnly')}</p>}
@@ -124,7 +125,7 @@ export function SimpleEditor({ d, gamesHref }: { d: DraftState; gamesHref: strin
 type Change = (next: Definition, field: string) => void;
 
 /** What a part needs: its words, its answers, its time. */
-function PartFields({ definition, node, onChange, onPick, onTry, problems }: { definition: Definition; node: Node; onChange: Change; onPick: (key: string) => void; onTry: () => void; problems: string[] }) {
+function PartFields({ definition, node, onChange, onPick, problems }: { definition: Definition; node: Node; onChange: Change; onPick: (key: string) => void; problems: string[] }) {
   const t = useTexts('editor-simple'); const stage = node.stages[0]!; const language = useLanguage();
   const edit = (change: (current: Stage) => Stage, field: string) => onChange(updateStage(definition, node.key, 0, change), field);
   // The answers' marks as the TV shows them (Look & feel › answer marks): shapes, letters or numbers.
@@ -138,7 +139,7 @@ function PartFields({ definition, node, onChange, onPick, onTry, problems }: { d
   const setItems = (items: { key: string; label: string }[]) => edit(current => ({ ...current, input: { ...input, items }, scoring: { ...(current['scoring'] as object), kind: 'correct-order', correctOrder: items.map(item => item.key) } }), 'items');
   return <>
     {problems.length > 0 && <ul className="simple-problems" role="alert">{problems.map((message, index) => <li key={index}>{message}</li>)}</ul>}
-    {stage.kind === 'minigame' && <MinigameFields part="card" onTry={onTry} definition={definition} node={node} index={0} onChange={(next, group) => onChange(next, group ?? 'game')} />}
+    {stage.kind === 'minigame' && <MinigameFields part="card" definition={definition} node={node} index={0} onChange={(next, group) => onChange(next, group ?? 'game')} />}
     {stage.kind === 'info' && <label className="simple-field">{t('title')}<input value={String(stage.title ?? '')} maxLength={120} onChange={event => edit(current => ({ ...current, title: event.target.value }), 'title')} /></label>}
     <label className="simple-field">{t(quiz ? 'question' : stage.kind === 'info' ? 'text' : stage.kind === 'scoreboard' ? 'heading' : stage.kind === 'minigame' ? 'title' : 'instruction')}
       <textarea rows={2} value={stage.prompt ?? ''} maxLength={2000} onChange={event => edit(current => ({ ...current, prompt: event.target.value }), 'prompt')} /></label>
@@ -210,13 +211,11 @@ function SimpleMusic({ stage, onChange }: { stage: Stage; onChange: (next: Stage
   const [choosing, setChoosing] = useState(false);
   const set = (next: SceneMusic | undefined) => { const copy: Stage = { ...stage }; if (!next) delete copy['music']; else copy['music'] = next; onChange(copy); };
   return <div className="simple-row"><label className="simple-label" htmlFor="simple-music">{t('music')}</label>
-    <select id="simple-music" className="simple-select" value={music.mode} onChange={event => {
-      const mode = event.currentTarget.value as SceneMusic['mode'];
+    <Dropdown id="simple-music" className="simple-select" value={music.mode} onChange={value => {
+      const mode = value as SceneMusic['mode'];
       if (mode === 'play') setChoosing(true); else set(mode === 'keep' ? undefined : { mode });
-    }}>
-      <option value="keep">{t('musicKeep')}</option><option value="quiet">{t('musicQuiet')}</option><option value="stop">{t('musicStop')}</option>
-      <option value="play">{t(music.mode === 'play' ? 'musicOwn' : 'musicPick')}</option>
-    </select>
+    }} options={[{ value: 'keep', label: t('musicKeep'), sub: t('musicKeepHint') }, { value: 'quiet', label: t('musicQuiet'), sub: t('musicQuietHint') },
+      { value: 'stop', label: t('musicStop'), sub: t('musicStopHint') }, { value: 'play', label: t(music.mode === 'play' ? 'musicOwn' : 'musicPick'), sub: t('musicPickHint') }]} />
     {choosing && <MediaLibraryDialog current={music.mode === 'play' ? music.track.id : undefined} only="audio" title={t('musicPick')}
       onPick={item => { set({ mode: 'play', track: { id: item.id, kind: 'audio' } }); setChoosing(false); }} onClose={() => setChoosing(false)} />}
   </div>;

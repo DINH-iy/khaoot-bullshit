@@ -33,10 +33,10 @@ export function placeWrite(original: Stage, edited: Stage, index: number): Stage
  * The game card's line for a map scene (board 02: “Maps · 8 places · about 5 min”): how many places and about how long,
  * each place its own time plus about 20 s for its reveal.
  */
-export function geoCardLine(game: string, settings: unknown, durationMs: unknown, b: (key: 'aboutSeconds' | 'aboutMinutes' | 'cardPlaces', values: Record<string, number>) => string): string[] {
+export function geoCardLine(game: string, settings: unknown, durationMs: unknown, b: (key: 'aboutSeconds' | 'aboutMinutes' | 'cardPlaces' | 'cardPlace', values: Record<string, number>) => string): string[] {
   if (game !== 'where-in-the-world') return [];
   const parsed = GeoSettingsSchema.safeParse(settings).data;
   const count = parsed?.draw?.live ? parsed.draw.count : parsed ? geoRounds(parsed).length : 1;
   const seconds = count * ((typeof durationMs === 'number' ? durationMs / 1000 : 30) + 20);
-  return [b('cardPlaces', { count }), seconds < 90 ? b('aboutSeconds', { seconds: Math.round(seconds) }) : b('aboutMinutes', { minutes: Math.round(seconds / 60) })];
+  return [count === 1 ? b('cardPlace', {}) : b('cardPlaces', { count }), seconds < 90 ? b('aboutSeconds', { seconds: Math.round(seconds) }) : b('aboutMinutes', { minutes: Math.round(seconds / 60) })];
 }

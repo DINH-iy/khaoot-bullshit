@@ -73,7 +73,7 @@ export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: Canva
   useEffect(() => {
     if (!more) return;
     const outside = (event: PointerEvent) => { const target = event.target as Element | null;
-      if (!target?.closest('.canvas-object-toolbar, .ed-dropdown-list')) setMore(false); };
+      if (!target?.closest('.canvas-object-toolbar, .ed-dropdown-list, .ed-dropdown-layer')) setMore(false); };
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMore(false); };
     document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', escape);
     return () => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', escape); };

@@ -14,7 +14,8 @@
 .places-dialog .places-close { display: grid; place-items: center; width: 30px; height: 30px; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ui-muted); }
 .places-dialog .places-close:hover { background: var(--ui-hover); }
 .places-body { display: flex; gap: 20px; height: 584px; max-height: calc(100vh - 150px); padding: 18px 20px; box-sizing: border-box; }
-.places-left { width: 600px; flex: none; display: flex; flex-direction: column; gap: 14px; }
+.places-left { width: 600px; flex: none; min-height: 0; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+.places-left > * { flex: none; }
 .places-right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; overflow: auto; }
 
 .places-tabs { align-self: flex-start; display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--ui-soft); }
@@ -22,16 +23,25 @@
 .places-dialog .places-tabs button[aria-selected="true"] { background: var(--ui-bg); color: var(--ui-text); }
 
 .places-map-wrap { position: relative; }
-.places-map { cursor: default; }
-.places-map:has(> svg)[style] { cursor: crosshair; }
-.places-pin { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; display: grid; place-items: center; border-radius: 50%; background: #b9a8ff; color: #17171b;
-  font: 800 11px/1 var(--ui-font); box-shadow: 0 0 0 2px #17171b; cursor: grab; touch-action: none; user-select: none; }
-.places-pin[data-selected] { width: 26px; height: 26px; margin: -13px 0 0 -13px; background: #ffc53d; z-index: 1; }
-.places-map-hint { position: absolute; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 9px; background: var(--ui-panel); font: 500 .75rem var(--ui-font); pointer-events: none; }
+/* The game's map, flat, in the window's box; its numbered pins dark on light purple, the selected one gold. */
+.places-map { width: 100%; height: 362px; border-radius: 8px; cursor: crosshair; }
+.places-map .maplibregl-canvas-container.maplibregl-interactive, .places-map .geo-simple { cursor: crosshair; }
+.places-map .maplibregl-canvas-container.maplibregl-interactive:active { cursor: grabbing; }
+.places-map .geo-pin-body { color: #17171b; }
+.places-zoom { position: absolute; z-index: 4; right: 12px; top: 12px; display: flex; flex-direction: column; border-radius: 9px; overflow: hidden; background: var(--ui-panel); box-shadow: 0 0 0 1px var(--ui-border); }
+:is(.places-dialog, .places-pin-dialog) .places-zoom button { display: grid; place-items: center; width: 32px; height: 32px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ui-text); }
+:is(.places-dialog, .places-pin-dialog) .places-zoom button + button { border-top: 1px solid var(--ui-border); }
+:is(.places-dialog, .places-pin-dialog) .places-zoom button:hover { background: var(--ui-hover); }
+.places-map-hint { position: absolute; z-index: 4; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 9px; background: var(--ui-panel); font: 500 .75rem var(--ui-font); pointer-events: none; }
 
-.places-picks { display: flex; gap: 10px; align-items: flex-end; }
+.places-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: end; }
 .places-picks label { display: flex; flex-direction: column; gap: 7px; flex: 1; min-width: 0; margin: 0; font: 500 .75rem var(--ui-font); color: var(--ui-muted); }
-.places-dialog .places-picks select { height: 40px; min-height: 0; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 9px; background-color: var(--ui-bg); color: var(--ui-text); font: 400 .8125rem var(--ui-font); }
+/* Too few places for the rounds wanted (page 55, board DD_board): said under the picks as soon as you choose. */
+.places-area { position: relative; min-width: 0; }
+/* It sits in the gap under Area, so nothing under it moves (board 55/03). */
+.places-fewer { position: absolute; top: calc(100% + 6px); left: 0; display: flex; align-items: center; gap: 7px; margin: 0; white-space: nowrap; color: var(--ui-warn, #b7791f); font: 500 .75rem/1.35 var(--ui-font); }
+.places-fewer svg { flex: none; }
+.places-options .places-fewer:empty { margin: 0; }
 .places-dialog .places-draw { display: inline-flex; align-items: center; gap: 7px; height: 40px; min-height: 0; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); font: 600 .8125rem var(--ui-font); white-space: nowrap; }
 
 .places-credit { display: block; margin-top: 2px; font: 400 .6875rem var(--ui-font); color: var(--ui-muted); opacity: .8; }
@@ -43,9 +53,10 @@
 
 .places-search { position: relative; }
 .places-search label { display: flex; align-items: center; gap: 8px; height: 38px; margin: 0; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-bg); color: var(--ui-muted); box-sizing: border-box; }
-.places-dialog .places-search input { flex: 1; min-width: 0; height: 100%; min-height: 0; padding: 0; border: 0; background: none; color: var(--ui-text); font: 400 .8125rem var(--ui-font); outline: none; }
+:is(.places-dialog, .places-pin-dialog) .places-search input { flex: 1; min-width: 0; height: 100%; min-height: 0; padding: 0; border: 0; background: none; color: var(--ui-text); font: 400 .8125rem var(--ui-font); outline: none; }
+.places-search label:focus-within { border-color: var(--ui-accent); }
 .places-search ul { position: absolute; z-index: 3; left: 0; right: 0; top: 42px; max-height: 260px; overflow: auto; margin: 0; padding: 4px; list-style: none; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-panel); box-shadow: var(--ui-shadow); }
-.places-dialog .places-search ul button { display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 0; padding: 7px 9px; border: 0; border-radius: 7px; background: none; color: var(--ui-text); font: 600 .8125rem var(--ui-font); text-align: left; }
+:is(.places-dialog, .places-pin-dialog) .places-search ul button { display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 0; padding: 7px 9px; border: 0; border-radius: 7px; background: none; color: var(--ui-text); font: 600 .8125rem var(--ui-font); text-align: left; }
 .places-search ul button span { font-weight: 400; font-size: .75rem; color: var(--ui-muted); }
 .places-search ul button:hover { background: var(--ui-hover); }
 
@@ -91,10 +102,9 @@
 .places-pin-dialog h2 { margin: 0; font: 700 1rem/1.3 var(--ui-font); }
 .places-pin-dialog header small { color: var(--ui-muted); font-size: .8125rem; }
 .places-pin-map { position: relative; }
-.places-pin-map .places-world { width: 100% !important; border-radius: 0; cursor: crosshair; }
-.places-pin-map .places-search { position: absolute; left: 16px; top: 16px; width: 360px; }
-.places-pin-mark { position: absolute; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -100%); color: var(--ui-accent); pointer-events: none; }
-.places-pin-mark b { margin-top: 2px; padding: 5px 10px; border-radius: 9px; background: #17171b; color: #fff; font: 600 .8125rem var(--ui-font); white-space: nowrap; transform: translateY(100%); }
+.places-pin-map .places-map { height: 420px; border-radius: 0; }
+.places-pin-map .places-search { position: absolute; z-index: 5; left: 16px; top: 16px; width: 360px; }
+.places-pin-map .places-search .hint { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background: var(--ui-panel); }
 
 @media (max-width: 900px) {
   .places-body { flex-direction: column; height: auto; max-height: calc(100vh - 140px); overflow: auto; }
@@ -132,8 +142,9 @@
 .places-source-text small { font: 400 .75rem/1.3 var(--ui-font); color: var(--ui-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .places-dialog .places-source button { flex: none; height: 32px; min-height: 0; padding: 0 14px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); font: 600 .8125rem var(--ui-font); }
 .places-options { display: flex; flex-direction: column; gap: 12px; padding: 12px; border: 1px solid var(--ui-border); border-radius: 14px; background: var(--ui-panel); }
-.places-options .places-tabs { overflow-x: auto; }
-.places-options .places-picks { flex-direction: column; align-items: stretch; }
+.places-options .places-tabs { display: flex; align-self: stretch; min-width: 0; }
+.places-options .places-picks { grid-template-columns: minmax(0, 1fr); }
+.places-options .places-fewer { position: static; margin-top: 8px; white-space: normal; }
 .places-phone-rows { margin: 0; padding: 0; list-style: none; border: 1px solid var(--ui-border); border-radius: 14px; background: var(--ui-panel); overflow: hidden; }
 .places-phone-rows li { display: flex; align-items: center; gap: 10px; min-height: 59px; margin: 0; padding: 0 12px; box-sizing: border-box; }
 .places-phone-rows li + li { border-top: 1px solid var(--ui-border); }
@@ -148,7 +159,9 @@
 .places-phone-rows .places-world path { fill: light-dark(#f7f8fa, #3a4560); stroke: light-dark(#d3e3f3, #1d2a3a); }
 .places-phone-rows .places-dot { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: #e0a10b; box-shadow: 0 0 0 1.5px #fff; }
 .places-phone-rows .places-row-name small { line-height: 1.3; }
-.places-dialog .places-options .places-tabs button { flex: 1; justify-content: center; padding: 0 6px; }
+.places-dialog .places-options .places-tabs button { flex: 1 1 0; min-width: 0; justify-content: center; height: auto; min-height: 30px; padding: 4px 4px; white-space: normal; line-height: 1.2; text-align: center; }
+/* Four tabs do not fit on one line of a phone: a long name takes two short lines, so every tab shows all of it (page 55, small mistakes). */
+.places-options .places-tabs button span { min-width: 0; overflow-wrap: anywhere; }
 .places-options .places-tabs svg { display: none; }
 
 /* Surprise me's sources (page 43, board 05). */

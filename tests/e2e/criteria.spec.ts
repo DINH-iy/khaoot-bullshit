@@ -63,7 +63,8 @@ test('the host gives each judging criterion to its winners, ties included, and t
     await expect(list.getByRole('listitem').filter({ hasText: 'Smaak · 10 points' })).toContainText('Ada & Bo');
     await expect(list.getByRole('listitem').filter({ hasText: 'Presentatie · 5 points' })).toContainText('Nobody');
     const ada = await phones[0]!.pages()[0]!;
-    await expect(ada.getByRole('list', { name: 'Judging categories' })).toContainText('Ada & Bo');
+    // The phone's results (the redesign) name the categories that paid: Ada won Naam and shared Smaak.
+    await expect(ada.getByRole('region', { name: 'Round results' })).toContainText('For Naam · Smaak.');
     await ada.screenshot({ path: test.info().outputPath('phone-results.png') });
   } finally {
     for (const context of phones) await context.close();

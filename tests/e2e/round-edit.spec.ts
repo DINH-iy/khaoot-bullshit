@@ -28,7 +28,7 @@ test('the round graphic is edited in place, and Make it my own is not offered fo
   await name.fill('Pop hits');
   // Selected on the graphic, the part's own panel: its size and the way back (no text settings: it is written in place).
   await expect(page.getByRole('button', { name: 'Back to the graphic’s place' })).toBeDisabled();
-  await expect(page.getByRole('group', { name: 'Size' })).toContainText('100%');
+  await expect(page.getByRole('group', { name: 'Size' }).getByRole('textbox', { name: 'Size' })).toHaveValue('100');
   await slide.getByRole('textbox', { name: 'Title' }).fill('Next up');
   await slide.getByRole('textbox', { name: 'Text on every screen' }).fill('Turn it up!');
   await expect.poll(async () => { const stage = await saved(); return [stage.title, stage.prompt, stage.newRound.name]; }).toEqual(['Next up', 'Turn it up!', 'Pop hits']);

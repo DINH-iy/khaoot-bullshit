@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { openHostTool, openPhoneMenu, openRoomFor, yourGames, goOnAfterClose } from './helpers.js';
+import { chooseOption, openHostTool, openPhoneMenu, openRoomFor, yourGames, goOnAfterClose } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -27,9 +27,9 @@ test('a wheel of fortune picks the challenge, players vote for a break, and the 
   await page.locator('.game-settings-panel').getByRole('tab', { name: 'Wheels' }).click();
   await expect(page.getByLabel('Entry 1 of Forfeits', { exact: true })).toHaveValue('Sing a song');
   const wheelSounds = page.getByRole('group', { name: 'Sounds for all wheels' });
-  await expect(wheelSounds.getByLabel('Wheel click', { exact: true })).toHaveValue('percussion');
-  await expect(wheelSounds.getByLabel('Wheel win', { exact: true })).toHaveValue('off');
-  await wheelSounds.getByLabel('Wheel win', { exact: true }).selectOption('ding');
+  await expect(wheelSounds.getByLabel('Wheel click', { exact: true })).toHaveAttribute('value', 'percussion');
+  await expect(wheelSounds.getByLabel('Wheel win', { exact: true })).toHaveAttribute('value', 'off');
+  await chooseOption(wheelSounds.getByLabel('Wheel win', { exact: true }), 'ding');
   // A test spin shows the real wheel in the game's look and lands on one of its entries; nothing is saved.
   await page.locator('.game-settings-panel').getByRole('button', { name: 'Test spin…' }).click();
   const spinTest = page.getByRole('dialog', { name: 'Test spin: Forfeits' });
@@ -115,11 +115,13 @@ test('a wheel of fortune picks the challenge, players vote for a break, and the 
   await expect(phone.locator('.wheel-badge')).toContainText(/Now: /);
 
   // The only player votes for a break: the game pauses with a break screen until the host continues.
-  await (await openPhoneMenu(phone)).getByRole('button', { name: /^Break 0\/1/ }).click();
+  await (await openPhoneMenu(phone)).getByRole('button', { name: 'Ask', exact: true }).click();
   await expect(phone.getByRole('dialog', { name: 'Smoke break!' })).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Smoke break!' })).toBeVisible();
   await page.getByRole('button', { name: 'Continue the game' }).click();
   await expect(phone.getByRole('dialog', { name: 'Smoke break!' })).toHaveCount(0);
+  // Ask stays in the menu (*Take back*, board 51/02): close it to answer again.
+  await phone.keyboard.press('Escape');
 
   await page.getByRole('button', { name: 'Close answers' }).click();
   await goOnAfterClose(page);
@@ -130,11 +132,15 @@ test('a wheel of fortune picks the challenge, players vote for a break, and the 
   await expect(phone.locator('.wheel-badge')).toHaveCount(0);
   await phone.getByRole('radio', { name: 'Paris', exact: true }).check();
   // An imported game keeps the Save answer button unless it says "saveOnTap": true.
-  await phone.getByRole('button', { name: 'Save answer' }).click();
+  await phone.getByRole('button', { name: /^(Save|Send)$/ }).click();
   await expect(page.getByRole('button', { name: 'Reveal results' })).toBeVisible({ timeout: 8000 }); // closed by itself: everyone answered
   await page.getByRole('button', { name: 'Reveal results' }).click();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   const awards = phone.getByRole('region', { name: 'The awards' });
+  // The phone starts with its own result (page 53, 28); Awards at its foot shows the awards on the phone.
+  await expect(awards).toContainText('Nice game, Wim');
+  await awards.getByRole('button', { name: 'Awards', exact: true }).click();
+  await expect(awards.getByRole('button', { name: 'Awards', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(awards).toContainText('Wim');
   // Two awards: one dot each, stepped through by hand on a phone (auto-play is off there until chosen).
   await expect(awards.getByRole('group', { name: 'Awards' }).getByRole('button')).toHaveCount(2);
@@ -167,7 +173,7 @@ test('the host leads the end awards on the shared screen: stop them moving on, s
   await phone.getByLabel('Your name').fill('Wim'); await phone.getByRole('button', { name: 'Join', exact: true }).click();
   await page.getByRole('button', { name: 'Start the game' }).click();
   await phone.getByRole('radio', { name: 'Paris', exact: true }).check();
-  await phone.getByRole('button', { name: 'Save answer' }).click();
+  await phone.getByRole('button', { name: /^(Save|Send)$/ }).click();
   await expect(page.getByRole('button', { name: 'Reveal results' })).toBeVisible({ timeout: 8000 });
   await page.getByRole('button', { name: 'Reveal results' }).click();
   await expect(phone.locator('.celebration-points')).toHaveText('+10');
@@ -203,6 +209,7 @@ test('the host leads the end awards on the shared screen: stop them moving on, s
   await expect(auto).toHaveAttribute('aria-checked', 'true');
   await controls.getByRole('button', { name: 'Longer per award' }).click();
   await expect(controls).toContainText('9 s');
+  await phone.getByRole('region', { name: 'The awards' }).getByRole('button', { name: 'Awards', exact: true }).click();
   await expect(phone.getByRole('region', { name: 'The awards' }).getByRole('button', { name: 'Next award' })).toBeVisible();
   expect((await new AxeBuilder({ page }).include('.hr-awards').analyze()).violations).toEqual([]);
 });
@@ -232,7 +239,7 @@ test('a game without awards ends with the podium alone', async ({ page, baseURL,
   const [wim, ada] = phones as [typeof page, typeof page];
   await page.getByRole('button', { name: 'Start the game' }).click();
   await wim.getByRole('radio', { name: 'Paris', exact: true }).check();
-  await wim.getByRole('button', { name: 'Save answer' }).click();
+  await wim.getByRole('button', { name: /^(Save|Send)$/ }).click();
   await page.getByRole('button', { name: 'Close answers' }).click();
   await page.getByRole('button', { name: 'Reveal results' }).click();
   await page.getByRole('button', { name: 'Next', exact: true }).click();

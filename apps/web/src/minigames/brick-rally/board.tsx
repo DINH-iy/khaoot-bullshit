@@ -67,8 +67,10 @@ export function BrickMapPreview({ map, label }: { map: readonly string[]; label?
 
 export type BrickResult = { value: number; brickTrace: string };
 
-export function BrickRallyBoard({ map, lives, timeLimitMs, disabled = false, onClear, raceStart }: {
+export function BrickRallyBoard({ map, lives, timeLimitMs, disabled = false, onClear, onProgress, raceStart }: {
   map: readonly string[]; lives?: number | undefined; timeLimitMs?: number | undefined; disabled?: boolean; raceStart?: number; onClear?: (result: BrickResult) => void;
+  /** The bricks left, each time a brick goes (a challenge shows both players' progress). */
+  onProgress?: ((remaining: number) => void) | undefined;
 }) {
   const t = useTexts('brick-rally');
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -76,8 +78,8 @@ export function BrickRallyBoard({ map, lives, timeLimitMs, disabled = false, onC
   const keys = useRef(new Set<string>());
   const pointer = useRef<number | null>(null);
   const maxTicks = Math.min(BRICK_MAX_TICKS, Math.max(0, Math.floor((timeLimitMs ?? Infinity) * BRICK_HZ / 1000)));
-  const latest = useRef({ disabled, onClear, maxTicks });
-  latest.current = { disabled, onClear, maxTicks };
+  const latest = useRef({ disabled, onClear, onProgress, maxTicks });
+  latest.current = { disabled, onClear, onProgress, maxTicks };
   const [remaining, setRemaining] = useState(() => startBrickRun(map).remaining);
   const [elapsedTicks, setElapsedTicks] = useState(0);
   const [livesLeft, setLivesLeft] = useState(lives);
@@ -132,7 +134,7 @@ export function BrickRallyBoard({ map, lives, timeLimitMs, disabled = false, onC
       const elapsed = Math.floor(run.ticks / BRICK_HZ);
       const deadlineReached = run.ticks >= latest.current.maxTicks;
       if (elapsed !== lastSeconds || deadlineReached !== timedOut) { lastSeconds = elapsed; setElapsedTicks(run.ticks); }
-      if (run.remaining !== lastRemaining) { lastRemaining = run.remaining; setRemaining(run.remaining); }
+      if (run.remaining !== lastRemaining) { lastRemaining = run.remaining; setRemaining(run.remaining); latest.current.onProgress?.(run.remaining); }
       if (run.livesLeft !== lastLives) { lastLives = run.livesLeft; setLivesLeft(run.livesLeft); }
       if (!run.remaining) {
         const clear = { value: brickElapsed(run.ticks), brickTrace: trace.join('') };

@@ -323,7 +323,7 @@
 .ed-section .places-fields { padding: 10px 12px; border-radius: 10px; background: var(--e-bg); }
 /* A label and a short value on one line. */
 .ed-inline { display: flex !important; align-items: center; justify-content: space-between; gap: 12px; }
-.inspector .ed-inline > input, .inspector .ed-inline > select, .scene-props .ed-inline > input, .scene-props .ed-inline > select { width: auto; max-width: 55%; flex: 0 1 auto; }
+.inspector .ed-inline > input, .inspector .ed-inline > select, .inspector .ed-inline > .ed-dropdown, .scene-props .ed-inline > input, .scene-props .ed-inline > select, .scene-props .ed-inline > .ed-dropdown { width: auto; max-width: 55%; flex: 0 1 auto; }
 .inspector .ed-inline > input[type=number], .scene-props .ed-inline > input[type=number] { width: 96px; }
 .ed-unit { display: inline-flex; align-items: center; gap: 6px; color: var(--e-muted); font-size: .85rem; }
 .inspector .ed-unit, .scene-props .ed-unit { flex: 0 0 calc(84px + 6px + 9ch); }
@@ -787,7 +787,8 @@
 .media-field { display: grid; gap: 8px; }
 .media-field .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .scene-media-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr)); gap: 8px; padding-top: 10px; border-top: 1px solid var(--e-border); }
-.scene-media-layout > .choice { align-self: end; display: flex; align-items: center; min-height: 44px; }
+.scene-media-layout > .choice { align-self: end; display: flex; align-items: center; min-height: 40px; }
+@media (max-width: 640px), (pointer: coarse) { .scene-media-layout > .choice { min-height: 44px; } }
 .scene-media-layout .hint { grid-column: 1 / -1; margin: 0; }
 .scene-canvas-tools { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px; }
 /* The phone model, in the same pill style as the Shared screen / Phone toggle beside it. */
@@ -1211,17 +1212,16 @@ body:has(.game-settings-panel) .canvas-object-toolbar,
 .editor .look-panel .segmented:not(.stacked) > button, .editor .side-offer .segmented > button, .editor .settings-body .segmented > button { flex: 1 1 0; min-width: 0; }
 
 /* A question round's phone preview is the room's own phone (editor/scene/phone-question.tsx): the same column, the
-   quiet head under the status bar, the answers filling the screen down to the pinned action and the dock. */
-/* The phone model's insets are a share of its width, so they work as padding only: the dock stands in the flow under the
-   round (where the room's fixed dock sits, 20px off the bottom) and the round keeps the room's 96px clear above it. */
+   line at the top under the status bar (page 50), the answers filling the screen down to the pinned action. */
+/* The phone model's insets are a share of its width, so they work as padding only. As in a room, there is no bar at the
+   bottom during the game: the round runs to 20px above the home bar. */
 .preview .phone-screen:is(.q-phone, .s-phone) { position: relative; display: flex; flex-direction: column; gap: 0; padding: var(--phone-top, 0px) 0 calc(var(--phone-bottom, 0px) + 20px); overflow: hidden; }
-.preview .phone-screen:is(.q-phone, .s-phone) .room-grid { min-height: 0; overflow: hidden; padding-bottom: 25px; }
+.preview .phone-screen:is(.q-phone, .s-phone) .room-grid { min-height: 0; overflow: hidden; padding-bottom: 0; }
+.preview .phone-screen .phone-line { padding-top: 8px; }
 /* The frame is a column: the scoreboard's grid takes its whole width, as on a phone (it keeps the room's own sides). */
 .preview .phone-screen.s-phone .room-grid { width: 100%; box-sizing: border-box; }
-/* The grid's bottom padding already keeps Save off the dock: a sticky button keeps that much room from the scrolling
-   grid's content edge, so any extra offset lifted it over the last answer tiles. */
-.preview .phone-screen.q-phone :is(.answer-form > button.primary, .drawing-send, .ballot-form > .ballot-submit, .duel-board > .db-submit, .explain-board > :is(.eb-ok, .q-saved), .answer-form > .q-saved) { bottom: 0; }
-.preview .phone-screen.q-phone > .phone-dock-bar { position: static; flex: none; translate: none; margin: 0 auto; width: calc(100% - 24px); pointer-events: none; }
+/* A sticky button keeps its room from the scrolling grid's content edge: any extra offset lifted it over the last answer tiles. */
+.preview .phone-screen.q-phone :is(.answer-form > button.primary, .drawing-send, .ballot-form > .ballot-submit, .duel-board > .db-submit, .explain-board > :is(.eb-ok, .answer-status), .answer-status) { bottom: 0; }
 /* The toolbar while words of the text are selected: a small mark that its character tools set those words. */
 .editor .canvas-object-toolbar .canvas-tool-words { flex: none; align-self: center; padding: 3px 8px; border-radius: 999px; background: var(--ui-accent-soft); color: var(--ui-accent-text); font: 600 .72rem/1.2 var(--ui-font); white-space: nowrap; }
 

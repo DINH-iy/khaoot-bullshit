@@ -57,7 +57,8 @@ test('a temporary admin failure leaves a way to retry', async ({ page }) => {
     status: 500, json: { ok: false, error: { code: 'GAME_UNAVAILABLE' } },
   }));
   await page.goto('/?admin=people');
-  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+  // The page that did not load (redesign) offers Try again.
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
   await expect(page).toHaveURL(/\?admin=people$/);
   await expect(page.locator('.admin-page')).toHaveCount(0);
 });
@@ -99,37 +100,36 @@ test('the start page shows only links allowed by the current server role', async
     await route.fulfill({ json: { ok: true, data: { role, localSignIn: false } } });
   });
 
-  const ownerLink = page.getByRole('link', { name: 'Host a game instead' });
-  const editorLink = page.getByRole('link', { name: 'Edit games' });
+  // The start page (redesign) always offers Host a game; where it leads follows the server's role: the sign-in host
+  // page for nobody and the owner, Your games for an editor.
+  const hostLink = page.getByRole('navigation', { name: 'More options' }).getByRole('link', { name: 'Host a game' });
   const checking = page.waitForRequest('**/api/host/access');
   await page.goto('/');
   await checking;
-  await expect(ownerLink).toHaveCount(0);
-  await expect(editorLink).toHaveCount(0);
+  await expect(hostLink).toHaveAttribute('href', '/?host=1');
   const checked = page.waitForResponse('**/api/host/access');
   resolveAccess();
   await checked;
-  await expect(ownerLink).toHaveCount(0);
-  await expect(editorLink).toHaveCount(0);
+  await expect(hostLink).toHaveAttribute('href', '/?host=1');
   await expect(page.getByRole('button', { name: 'Sign in as owner' })).toHaveCount(0);
 
   const recheck = async () => { await page.evaluate(() => window.dispatchEvent(new Event('focus'))); };
   role = 'editor';
   await recheck();
-  await expect(editorLink).toHaveAttribute('href', '/?host=1#my-games');
-  await expect(ownerLink).toHaveCount(0);
+  await expect(hostLink).toHaveAttribute('href', '/?host=1#my-games');
 
   role = 'owner';
   await recheck();
-  await expect(ownerLink).toHaveAttribute('href', '/?host=1');
-  await expect(editorLink).toHaveCount(0);
+  await expect(hostLink).toHaveAttribute('href', '/?host=1');
 
+  role = 'editor';
+  await recheck();
+  await expect(hostLink).toHaveAttribute('href', '/?host=1#my-games');
   role = null;
   const rechecked = page.waitForResponse('**/api/host/access');
   await recheck();
   await rechecked;
-  await expect(ownerLink).toHaveCount(0);
-  await expect(editorLink).toHaveCount(0);
+  await expect(hostLink).toHaveAttribute('href', '/?host=1');
 });
 
 test('the local owner action waits for sign-in before opening the host menu', async ({ page }) => {

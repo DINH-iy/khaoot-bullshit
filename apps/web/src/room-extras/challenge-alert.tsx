@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { Challenge, RoomSnapshot } from '@party/contracts';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
-import { rich } from '../i18n/rich.js';
-import { gameName } from '../presentation/game-names.js';
+import { Icon } from '../presentation/icons.js';
+import { ChallengeRow, challengeLines, otherOf } from '../side-games/challenge-row.js';
 const x = (key: TextKeyOf<'room-extras'>, values?: Record<string, string | number>) => translate('room-extras', key, values);
-import { chips, isMyTurn } from '../side-games/side-api.js';
+import { isMyTurn, st } from '../side-games/side-api.js';
 
 /** What the alert is about: someone challenged you, or it is your move. */
 interface Alert { key: string; challenge: Challenge; kind: 'invite' | 'turn' }
@@ -21,16 +21,14 @@ export function ChallengeAlert({ state, challenges, needed, onOpen }: { state: R
   const alert: Alert | null = invite ? { key: `invite:${invite.id}`, challenge: invite, kind: 'invite' }
     : turn ? { key: `turn:${turn.id}:${turn.updatedAt}`, challenge: turn, kind: 'turn' } : null;
   if (!alert || dismissed.includes(alert.key)) return null;
-  const { challenge } = alert; const other = alert.kind === 'invite' || challenge.mine === 'opponent' ? challenge.challengerId : challenge.opponentId;
-  const name = state.players.find(player => player.id === other)?.displayName ?? x('someone');
-  const game = gameName(challenge.game);
+  const { challenge } = alert; const other = otherOf(challenge);
+  const player = state.players.find(entry => entry.id === other);
+  const lines = challengeLines(challenge, player?.displayName ?? x('someone'));
+  // One row (board 51/06): who and what, × for later and Play; during a round side games are paused, so Play waits.
   return <div className="challenge-alert" role="alert">
-    <span className="challenge-alert-icon" aria-hidden="true">⚔️</span>
-    <p>{rich(alert.kind === 'invite' ? x(challenge.stake ? 'challengesYouFor' : 'challengesYou', { game, ...(challenge.stake ? { stake: chips(challenge.stake) } : {}) }) : challenge.game === 'brick-rally' ? translate('brick-rally-challenge', 'readyAlert') : x('yourMove', { game }), { name: <strong>{name}</strong> })}</p>
-    <div className="challenge-alert-actions">
-      {/* During a round side games are paused; the alert stays so it can be answered right after. */}
-      <button type="button" className="small-button primary" disabled={needed} onClick={() => { setDismissed(keys => [...keys, alert.key]); onOpen(); }}>{x(needed ? 'afterRound' : 'open')}</button>
-      <button type="button" className="small-button ghost" onClick={() => setDismissed(keys => [...keys, alert.key])}>{x('later')}</button>
-    </div>
+    <ChallengeRow player={player} {...lines} highlight>
+      <button type="button" className="challenge-round" aria-label={x('later')} onClick={() => setDismissed(keys => [...keys, alert.key])}><Icon name="x" size={18} /></button>
+      <button type="button" className="primary challenge-play" disabled={needed} onClick={() => { setDismissed(keys => [...keys, alert.key]); onOpen(); }}>{needed ? x('afterRound') : st('play')}</button>
+    </ChallengeRow>
   </div>;
 }

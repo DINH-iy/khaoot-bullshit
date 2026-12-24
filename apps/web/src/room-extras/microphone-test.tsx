@@ -3,7 +3,8 @@ import { listenToMicrophone, microphoneAvailable } from './microphone-level.js';
 import { useTexts } from '../i18n/texts.js';
 import { Icon } from '../presentation/icons.js';
 
-const BARS = 18;
+// 15 bars, each its own height when lit (board 51/16); unlit ones are small dots.
+const BARS = 15;
 
 export function MicrophoneTest() {
   const t = useTexts('phone-feedback');
@@ -41,10 +42,10 @@ export function MicrophoneTest() {
   const lit = status === 'listening' ? Math.round(level * BARS) : 0;
   return <section className="mic-test" aria-label={t('microphone')}>
     <button type="button" className={`mic-test-button${active ? ' on' : ''}`} aria-pressed={active} aria-label={t(active ? 'micStop' : 'micStart')}
-      onClick={() => { if (!active) void start(); else { stop(); setStatus('idle'); } }}><Icon name="mic" size={32} /></button>
+      onClick={() => { if (!active) void start(); else { stop(); setStatus('idle'); } }}><Icon name="mic" size={46} /></button>
     <strong className="mic-test-prompt">{t('micPrompt')}</strong>
     <div className="mic-test-bars" role="meter" aria-label={t('inputLevel')} aria-valuemin={0} aria-valuemax={1} aria-valuenow={Math.round(level * 100) / 100}>
-      {Array.from({ length: BARS }, (_, index) => <span key={index} className={index < lit ? (index < 10 ? 'ok' : index < 14 ? 'warn' : 'loud') : ''} />)}</div>
+      {Array.from({ length: BARS }, (_, index) => <span key={index} className={index < lit ? 'on' : undefined} />)}</div>
     {status === 'error' ? <p role="status" className="mic-test-status bad">{t('micFailed')}</p>
       : heard && <p role="status" className="mic-test-status good">{t('micWorks')}</p>}
     <p className="mic-test-note">{t('micNote')}</p>

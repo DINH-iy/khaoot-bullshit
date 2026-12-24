@@ -42,12 +42,12 @@ test('On phones keeps a scene’s text on the shared screen: only the title, or 
     await expect(screen.getByText(story)).toBeVisible();
     await expect(phone.getByText('The map', { exact: true }).first()).toBeVisible();
     await expect(phone.getByText(story)).toHaveCount(0);
-    await expect(phone.getByText('Eyes on the screen')).toHaveCount(0);
+    await expect(phone.getByText('Look at the big screen')).toHaveCount(0);
 
     // Nothing on a challenge (the phone has nothing to do): only the eyes, in the middle (owner, 16 Dec 2026).
     await host.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(screen.getByText('Wrap a present with one hand!').first()).toBeVisible();
-    const eyes = phone.getByText('Eyes on the screen');
+    const eyes = phone.getByText('Look at the big screen');
     await expect(eyes).toBeVisible();
     await expect(phone.getByText('Wrap a present with one hand!')).toHaveCount(0);
     await expect(phone.getByText(/Answer here/)).toHaveCount(0);
@@ -64,7 +64,7 @@ test('On phones keeps a scene’s text on the shared screen: only the title, or 
       await expect(screen.getByText('Where was the map?').first()).toBeVisible({ timeout: 2000 });
     }).toPass({ timeout: 20_000 });
     await expect(phone.getByRole('radio', { name: 'Bakery' })).toBeVisible();
-    await expect(phone.getByText('Eyes on the screen')).toHaveCount(0);
+    await expect(phone.getByText('Look at the big screen')).toHaveCount(0);
     await phone.screenshot({ path: test.info().outputPath('phone-nothing.png') });
   } finally {
     await screenContext.close(); await phoneContext.close();

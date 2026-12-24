@@ -2,6 +2,7 @@ import { BUILTIN_SOUNDS, COUNTDOWN_SOUND_SECONDS, EVENT_CUE_MAX_SECONDS, type Ev
 import { useSoundSets } from '../mixer/library-folders.js';
 import { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
 import { useTexts } from '../i18n/texts.js';
+import { Dropdown } from '../ui/dropdown.js';
 import { Icon } from '../presentation/icons.js';
 import { uploadLibraryFile } from '../presentation/library-upload.js';
 import { CueLibrary } from './cue-library.js';
@@ -29,17 +30,14 @@ export function MusicTimingFields({ timing, onChange }: { timing: MusicTiming; o
   const t = useTexts('audio-controls');
   return <>
     <label>{t('start')}
-      <select value={timing.start} onChange={event => {
-        const start = event.currentTarget.value as MusicTiming['start'];
+      <Dropdown value={timing.start} onChange={value => {
+        const start = value as MusicTiming['start'];
         onChange({ start, end: start === 'reveal' ? 'next' : timing.end });
-      }}>
-        {(['scene', 'question', 'reveal'] as const).map(value => <option key={value} value={value}>{t(value)}</option>)}
-      </select>
+      }} options={(['scene', 'question', 'reveal'] as const).map(value => ({ value, label: t(value), sub: t(`${value}Hint`) }))} />
     </label>
     <label>{t('end')}
-      <select value={timing.end} onChange={event => onChange({ ...timing, end: event.currentTarget.value as MusicTiming['end'] })}>
-        {(timing.start === 'reveal' ? ['next'] as const : ['closed', 'reveal', 'next'] as const).map(value => <option key={value} value={value}>{t(value)}</option>)}
-      </select>
+      <Dropdown value={timing.end} onChange={value => onChange({ ...timing, end: value as MusicTiming['end'] })}
+        options={(timing.start === 'reveal' ? ['next'] as const : ['closed', 'reveal', 'next'] as const).map(value => ({ value, label: t(value), sub: t(`${value === 'reveal' ? 'revealEnd' : value}Hint`) }))} />
     </label>
   </>;
 }
@@ -144,21 +142,17 @@ export function RoundSoundControls({ value, oldReveal, onChange, disabled, varia
               onClick={() => preview(cue, plays)}><Icon name="play" /></button>
           </div>; })() : <div className="round-sound-choice">
           <div className="round-sound-picker">
-            <select id={selectId} value={shown} disabled={disabled || uploading} onChange={event => pick(cue, event.currentTarget.value)}>
-              {!wheel && <option value="default">{inherit ? t('sameAsGame') : t(cue === 'reveal' ? 'soft' : cue === 'open' || cue === 'scores' || cue === 'finale' ? 'off' : 'standard')}</option>}
-              <option value="off">{t('off')}</option>
-              <option value="percussion">{t('percussion')}</option>
-              {BUILTIN_SOUNDS.map(sound => <option value={sound} key={sound}>{s(sound)}</option>)}
-              {uploads.size > 0 && <optgroup label={t('customCue')}>
-                {[...uploads.values()].map(sound => <option value={sound.id} key={sound.id}>{sound.label}</option>)}
-              </optgroup>}
-              {folderNames.length > 0 && <optgroup label={t('randomFromFolder')}>
-                {folderNames.map(name => <option value={`folder:${name}`} key={name}>{t('folderChoice', { folder: name })}</option>)}
-              </optgroup>}
-              <option value="library">{seq('library')}</option>
-              <option value="upload">{t('uploadCue')}</option>
-            </select>
-            <Icon name="chevron-down" />
+            {/* The app's own list (page 55, “in groups”): each sound with ▶ to listen first, the uploads and folders in their groups, the library and Upload a sound last. */}
+            <Dropdown id={selectId} icon="volume-2" search={false} value={shown} disabled={disabled || uploading} onChange={choice => pick(cue, choice)}
+              options={[
+                ...(wheel ? [] : [{ value: 'default', label: inherit ? t('sameAsGame') : t(cue === 'reveal' ? 'soft' : silentByDefault(cue) ? 'off' : 'standard'), play: 'default' as Choice }]),
+                { value: 'off', label: t('off') }, { value: 'percussion', label: t('percussion'), play: 'percussion' as Choice },
+                ...BUILTIN_SOUNDS.map(sound => ({ value: sound, label: s(sound), play: sound as Choice })),
+                ...[...uploads.values()].map(sound => ({ value: sound.id, label: sound.label, group: t('customCue'), play: sound as Choice })),
+                ...folderNames.map(name => ({ value: `folder:${name}`, label: t('folderChoice', { folder: name }), group: t('randomFromFolder'), icon: 'folder' as const, play: { kind: 'folder' as const, folder: name } as Choice })),
+                { value: 'library', label: seq('library'), icon: 'image' as const },
+              ].map(({ play, ...option }) => play === undefined ? option : { ...option, action: { icon: 'play' as const, label: t('previewSound', { sound: option.label }), run: () => preview(cue, play) } })}
+              footer={{ label: t('uploadCue'), icon: 'upload', run: () => pick(cue, 'upload') }} />
           </div>
           <button type="button" className="round-sound-preview" disabled={disabled || uploading || selected === 'off' || (cue === 'open' && selected === 'default')}
             aria-label={t('previewSound', { sound: t(label) })} title={t('previewSound', { sound: t(label) })}

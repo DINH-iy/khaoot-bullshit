@@ -5,7 +5,6 @@ import { Ballot } from '../../room/vote.js';
 import { translate } from '../../i18n/texts.js';
 import { SceneTextContent, sceneTextProps } from '../../presentation/scene-text.js';
 import { SceneComposition } from '../../presentation/scene-composition.js';
-import { Icon } from '../../presentation/icons.js';
 
 type RoomStage = NonNullable<RoomSnapshot['view']['stage']>;
 type Entry = NonNullable<RoomStage['ballot']>[number];
@@ -40,7 +39,7 @@ export function PhoneVote({ stage, prompt, promptStyle, gameTitle }: { stage: Re
   const roomStage = { id: `preview-${String(stage['key'])}`, kind: 'vote', prompt, input: null, status: 'ACTIVE', timerMs: durationMs, deadlineAt: null, pausedRemainingMs: null,
     eligibleCount: 0, submittedCount: 0, revealed: false, media: null } as unknown as RoomStage;
   return <>
-    <QuestionHead stage={roomStage} title={gameTitle} remaining={durationMs} timerRef={timerRef} />
+    <QuestionHead stage={roomStage} title={gameTitle} remaining={durationMs} timerRef={timerRef} preview />
     <div className="room-grid"><div className="room-main"><section className="stage-card kind-vote">
       <SceneComposition media={null}>
         <div className="stage-heading-row"><h2 {...(promptStyle ? sceneTextProps(promptStyle) : {})} data-fit-text="wrap"><SceneTextContent text={prompt} format={promptStyle} /></h2></div>
@@ -49,8 +48,5 @@ export function PhoneVote({ stage, prompt, promptStyle, gameTitle }: { stage: Re
         <Ballot sessionId="preview" ballot={sampleBallot(true)} mode={voteMode(stage)} limit={voteLimit(stage)} saved={[]} canVote disabled={false} onVote={() => {}} />
       </div></div>
     </section></div></div>
-    <nav className="phone-dock-bar slim" aria-hidden="true">
-      <span className="dock-item dock-menu"><span className="dock-icon"><Icon name="menu" size={20} /></span><small>{translate('room-extras', 'menu')}</small></span>
-    </nav>
   </>;
 }

@@ -109,7 +109,7 @@ export function SimpleMap(props: RendererProps) {
 
   // Touch, mouse and pen: one finger moves the map (or the own pin, or the editor's flag), two pinch; a short tap drops the pin.
   const pointers = useRef(new Map<number, Xy>());
-  const gesture = useRef<{ kind: 'pan' | 'pin' | 'flag' | 'pinch'; start: Xy; at: number; moved: boolean; view: { c: Xy; zoom: number }; distance?: number; middle?: Xy } | null>(null);
+  const gesture = useRef<{ kind: 'pan' | 'pin' | 'flag' | 'pinch'; pin?: string; start: Xy; at: number; moved: boolean; view: { c: Xy; zoom: number }; distance?: number; middle?: Xy } | null>(null);
   const local = (event: { clientX: number; clientY: number }): Xy => { const rect = box.current!.getBoundingClientRect(); return { x: event.clientX - rect.left, y: event.clientY - rect.top }; };
   const down = (event: ReactPointerEvent) => {
     if (!interactive && !latest.current.onFlagMove) return;
@@ -117,9 +117,11 @@ export function SimpleMap(props: RendererProps) {
     const target = event.target as HTMLElement;
     if (pointers.current.size === 2) { const [a, b] = [...pointers.current.values()] as [Xy, Xy];
       gesture.current = { kind: 'pinch', start: a, at: Date.now(), moved: true, view: cameraRef.current, distance: Math.hypot(a.x - b.x, a.y - b.y), middle: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }; return; }
-    const kind = target.closest('.geo-pin.is-own') && latest.current.dragPin ? 'pin' : target.closest('.geo-flag-anchor.is-draggable') ? 'flag' : 'pan';
+    const pin = target.closest('.geo-pin.is-own') ? target.closest<HTMLElement>('[data-pin]')?.dataset['pin'] : undefined;
+    const dragPin = latest.current.dragPin;
+    const kind = pin && (dragPin === true || dragPin === pin) ? 'pin' : target.closest('.geo-flag-anchor.is-draggable') ? 'flag' : 'pan';
     if (kind === 'pan' && !interactive) return;
-    gesture.current = { kind, start: local(event), at: Date.now(), moved: false, view: cameraRef.current };
+    gesture.current = { kind, start: local(event), at: Date.now(), moved: false, view: cameraRef.current, ...(kind === 'pin' ? { pin: pin! } : {}) };
   };
   const [flagAt, setFlagAt] = useState<GeoPoint | null>(null);
   const drag = (event: ReactPointerEvent) => {
@@ -132,7 +134,7 @@ export function SimpleMap(props: RendererProps) {
       move({ zoom, c: { x: anchor.x - (middle.x - size.width / 2) / w, y: anchor.y - (middle.y - size.height / 2) / w } }); return;
     }
     if (Math.hypot(here.x - g.start.x, here.y - g.start.y) > 6) g.moved = true;
-    if (g.kind === 'pin') { if (g.moved) latest.current.onPinMove?.(unproject(here.x, here.y)); return; }
+    if (g.kind === 'pin') { if (g.moved) latest.current.onPinMove?.(unproject(here.x, here.y), g.pin!); return; }
     if (g.kind === 'flag') { if (g.moved) setFlagAt(unproject(here.x, here.y)); return; }
     const w = TILE * 2 ** g.view.zoom;
     move({ zoom: g.view.zoom, c: { x: g.view.c.x - (here.x - g.start.x) / w, y: g.view.c.y - (here.y - g.start.y) / w } });
@@ -144,6 +146,7 @@ export function SimpleMap(props: RendererProps) {
     gesture.current = null;
     const here = local(event);
     if (g.kind === 'flag' && g.moved) { latest.current.onFlagMove?.(unproject(here.x, here.y)); setFlagAt(null); return; }
+    if (g.kind === 'pin' && !g.moved && latest.current.onPinTap) { latest.current.onPinTap(g.pin!); return; }
     if (!g.moved && Date.now() - g.at < 600 && interactive) latest.current.onTap?.(unproject(here.x, here.y));
   };
   const toUnitAt = (screen: Xy, view: { c: Xy; zoom: number }): Xy => { const w = TILE * 2 ** view.zoom; return { x: view.c.x + (screen.x - size.width / 2) / w, y: view.c.y + (screen.y - size.height / 2) / w }; };
@@ -193,7 +196,7 @@ export function SimpleMap(props: RendererProps) {
             {path.arrow && <circle cx={tip.x * UNIT} cy={tip.y * UNIT} r={6 / k} fill={path.color} />}</g>; })}
       </g>)}
     </svg>
-    {screenPins.filter(({ pin }) => !grouped.has(pin.id)).map(({ pin, x, y }) => <div key={pin.id} className="geo-pin-anchor geo-simple-at" style={{ left: x, top: y }}>
+    {screenPins.filter(({ pin }) => !grouped.has(pin.id)).map(({ pin, x, y }) => <div key={pin.id} data-pin={pin.id} className="geo-pin-anchor geo-simple-at" style={{ left: x, top: y }}>
       <span className={`geo-pin${pin.own ? ' is-own' : ''}${pin.ring ? ' is-ring' : ''}`} style={{ '--geo-pin-color': pin.color, '--geo-drop': String(pin.drop ?? 1), '--geo-pin-scale': String(pin.scale ?? 1) } as React.CSSProperties}>
         <span className="geo-pin-body"><span className="geo-pin-label">{pin.label}</span></span>{pin.name && <span className="geo-pin-name">{pin.name}</span>}</span></div>)}
     {groups.filter(group => group.ids.length > 1).map(group => <div key={group.ids.join('|')} className="geo-group-anchor geo-simple-at" style={{ left: group.x, top: group.y }}>

@@ -29,12 +29,6 @@
   background: var(--r-surface); color: var(--medal); font-size: calc(40 * var(--qf)); font-weight: 800; }
 
 /* Phone: who you play for, under the head (tinted with the team's colour). */
-.mg-team-banner { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 12px 8px 8px; border-radius: 14px; background: color-mix(in srgb, var(--team) 22%, var(--r-surface)); }
-.mg-team-banner > .q-team-badge { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 9px; font-size: 16px; color: #fff; }
-.mg-team-banner-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.mg-team-banner-text > strong { font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mg-team-banner-text > span { color: var(--r-muted); font-size: calc(11px * var(--r-scale, 1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mg-team-banner-now { flex: none; font-size: calc(13px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
 .mg-kit-sub { margin: 0; color: var(--r-muted); font-size: calc(14px * var(--r-scale, 1)); }
 
 @media (prefers-reduced-motion: reduce) { .mg-team-step > .q-team-badge { animation: none; } }

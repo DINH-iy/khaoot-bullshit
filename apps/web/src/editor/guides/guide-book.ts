@@ -46,6 +46,7 @@ export const GUIDES: GuideChapter[] = [
     { id: 'steps', who: 'authors', icon: 'layers', related: ['question'], steps: [step(view('scene')), step([...view('scene'), '.step-strip'], undefined, 'collect'), step(), step(), step(), step()] },
     { id: 'placeholders', who: 'authors', icon: 'braces', related: ['question'], steps: [step(), step(), step(), step(), step(settingsPart('fields'))] },
     { id: 'notes', who: 'authors', icon: 'file-text', related: ['translate'], steps: [step(sceneTab('notes')), step(), step(), step()] },
+    { id: 'placesPack', who: 'authors', icon: 'globe', related: ['question'], steps: plain(4) },
   ] },
   { id: 'flowMap', pic: 'flow', icon: 'flow', topics: [
     { id: 'addConnect', who: 'authors', icon: 'workflow', related: ['routes', 'tidy'], steps: [step(view('flow')), step(flowAdd), step(undefined, 'flow'), step(), step()] },

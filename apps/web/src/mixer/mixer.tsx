@@ -2,6 +2,7 @@ import { GameCuesContext } from '../room-extras/audio-controls.js';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { musicMixDefaults, sceneMediaUrl, SOUND_CLIPS_MAX, SOUND_TRACKS_MAX, type EventCueChoice, type EventCueSettings, type MusicMix, type SceneMusic, type SceneSongClip, type SoundTrack } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
+import { Dropdown } from '../ui/dropdown.js';
 import { Dialog } from '../ui/dialog.js';
 import { usePhone } from '../ui/use-phone.js';
 import { Icon } from '../presentation/icons.js';
@@ -536,19 +537,16 @@ export function Mixer({ title, sub, music: initial, playlist, playlistName, name
       {typeof current.lane === 'number' && <TimeField label={t('startsAt')} value={current.at} onChange={value => moveClip(current, Math.max(0, value) - current.at)} />}
       {variant === 'scene' && current.lane === 'scene' && current.index === 0 && music.mode === 'play' && <>
         <label className="mixer-field"><span>{t('startsAt')}</span>
-          <select value={timing?.start ?? 'scene'} onChange={event => { const start = event.currentTarget.value as 'scene' | 'question' | 'reveal'; setMusic({ ...music, timing: timingFrom(start, timing?.end) }); }}>
-            {(['scene', 'question', 'reveal'] as const).map(key => <option key={key} value={key}>{phone ? momentLabels[key].split(' ')[0] : `${momentLabels[key]} · ${shortStamp(moments[key])}`}</option>)}
-          </select></label>
+          <Dropdown value={timing?.start ?? 'scene'} onChange={value => { const start = value as 'scene' | 'question' | 'reveal'; setMusic({ ...music, timing: timingFrom(start, timing?.end) }); }}
+            options={(['scene', 'question', 'reveal'] as const).map(key => ({ value: key, label: momentLabels[key], sub: shortStamp(moments[key]), ...(phone ? { short: momentLabels[key].split(' ')[0] } : {}) }))} /></label>
         {!phone && <label className="mixer-field"><span>{t('endsAt')}</span>
-          <select value={timing?.end ?? 'next'} onChange={event => setMusic({ ...music, timing: timingFrom(timing?.start ?? 'scene', event.currentTarget.value as 'closed' | 'reveal' | 'next') })}>
-            {(timing?.start === 'reveal' ? ['next'] as const : ['closed', 'reveal', 'next'] as const).map(key => <option key={key} value={key}>{key === 'next' ? t('moment.next') : momentLabels[key]}</option>)}
-          </select></label>}
+          <Dropdown value={timing?.end ?? 'next'} onChange={value => setMusic({ ...music, timing: timingFrom(timing?.start ?? 'scene', value as 'closed' | 'reveal' | 'next') })}
+            options={(timing?.start === 'reveal' ? ['next'] as const : ['closed', 'reveal', 'next'] as const).map(key => key === 'next' ? { value: key, label: t('moment.next'), sub: shortStamp(moments.end) }
+              : { value: key, label: momentLabels[key], sub: shortStamp(moments[key]) })} /></label>}
       </>}
       {full && current.lane !== 'background' && (folders.length > 0 || current.folder) && <label className="mixer-field mixer-set"><span>{t('plays')}</span>
-        <select value={current.folder ?? ''} onChange={event => setFolder(current, event.currentTarget.value)}>
-          <option value="">{t('thisClip', { name: current.name })}</option>
-          {[...new Set([...folders, ...(current.folder ? [current.folder] : [])])].map(folder => <option key={folder} value={folder}>{t('randomFrom', { folder })}</option>)}
-        </select></label>}
+        <Dropdown value={current.folder ?? ''} onChange={value => setFolder(current, value)}
+          options={[{ value: '', label: t('thisClip', { name: current.name }) }, ...[...new Set([...folders, ...(current.folder ? [current.folder] : [])])].map(folder => ({ value: folder, label: t('randomFrom', { folder }) }))]} /></label>}
       {current.lane !== 'background' && <TimeField short label={t('length')} value={current.length} onChange={value => {
         const end = Math.max(current.start + .1, Math.min(current.duration || Infinity, current.start + value));
         setClip(current, { ...(clipOf(current) ?? { start: current.start }), start: current.start, end: round(end, 100) });

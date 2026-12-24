@@ -1,4 +1,5 @@
 import { useTexts } from '../i18n/texts.js';
+import { Dropdown } from '../ui/dropdown.js';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { sceneMediaUrl, type GameMusic, type LibraryItem } from '@party/contracts';
 import { AudioWaveform } from '../room/audio-waveform.js';
@@ -103,9 +104,8 @@ export function TrackSequence({ tracks, name, save }: {
       }} />}
     <div className="sequence-surface"><div className="sequence-topbar">
       <div className="sequence-legend">{ids.map((id, i) => <span key={id} data-tone={i % 4}><b aria-hidden="true" />{name(id)}</span>)}</div>
-    <label className="sequence-zoom">{t('zoom')} <select value={zoom} onChange={event => setZoom(Number(event.target.value))}>
-      {[1, 2, 4, 8].map(scale => <option key={scale} value={scale}>{scale}×</option>)}
-    </select></label></div>
+    <label className="sequence-zoom">{t('zoom')} <Dropdown icon="zoom-in" columns={4} value={String(zoom)} onChange={value => setZoom(Number(value))}
+      options={[1, 2, 4, 8].map(scale => ({ value: String(scale), label: `${scale}×` }))} /></label></div>
     <div className="sequence-scroll" ref={scroll}><div className="sequence-content" style={{width: `max(${zoom * 100}%, ${timelineWidth}px)`}}>
       <div className="sequence-ruler" aria-hidden="true">{ticks.map(tick => <span key={tick} style={{left: tick / total * 100 + "%"}}>{stamp(tick)}</span>)}</div>
       <div className="sequence-strip" onDragOver={event => {

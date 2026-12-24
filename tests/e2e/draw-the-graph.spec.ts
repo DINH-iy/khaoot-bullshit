@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { GRAPH_SAMPLES } from '@party/contracts';
-import { closeHostFold, closeRoundsByHand, openHostFold, dashedCode, startMinigame } from './helpers.js';
+import { chooseOption, closeHostFold, closeRoundsByHand, openHostFold, dashedCode, startMinigame } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -24,8 +24,8 @@ test('players finish the same graph in their own colors and the host reveals all
   await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);
   await host.getByRole('button', { name: 'Configure minigame', exact: true }).click();
   const configuration = host.getByRole('dialog', { name: 'Draw the Graph', exact: true });
-  await expect(configuration.getByLabel('Reveal easing')).toHaveValue('ease-in');
-  await configuration.getByLabel('Reveal easing').selectOption('ease-out');
+  await expect(configuration.getByLabel('Reveal easing')).toHaveAttribute('value', 'ease-in');
+  await chooseOption(configuration.getByLabel('Reveal easing'), 'ease-out');
   await expect(configuration.getByRole('checkbox', { name: 'Use my own graph' })).toBeChecked();
   await configuration.getByText('Edit data and axis labels', { exact: true }).click();
   await expect(configuration.getByLabel('Hidden values')).toHaveValue('50, 50');
@@ -44,7 +44,7 @@ test('players finish the same graph in their own colors and the host reveals all
   await previewPasted.click();
   await expect(configuration.getByRole('heading', { name: 'Review imported graph' })).toBeFocused();
   await expect(configuration.getByRole('img', { name: 'Review imported graph' })).toBeVisible();
-  await configuration.getByRole('combobox', { name: 'Value column' }).selectOption({ label: 'Clicks' });
+  await chooseOption(configuration.getByRole('combobox', { name: 'Value column' }), { label: 'Clicks' });
   const desktop = host.viewportSize()!;
   await host.setViewportSize({ width: 320, height: 568 });
   await expect(configuration.getByRole('img', { name: 'Review imported graph' })).toBeInViewport({ ratio: 1 });
@@ -62,7 +62,7 @@ test('players finish the same graph in their own colors and the host reveals all
   } } }));
   await host.getByLabel('Our World in Data chart URL').fill(sourceUrl);
   await host.getByRole('button', { name: 'Preview chart from URL' }).click();
-  await host.getByRole('combobox', { name: 'Value column' }).selectOption({ label: 'Belgium' });
+  await chooseOption(host.getByRole('combobox', { name: 'Value column' }), { label: 'Belgium' });
   await host.getByRole('button', { name: 'Use this data' }).click();
   await expect(host.getByRole('link', { name: 'Open original data source' })).toHaveAttribute('href', sourceUrl);
   await host.setViewportSize({ width: 320, height: 568 });
@@ -147,7 +147,7 @@ test('players finish the same graph in their own colors and the host reveals all
       await phone.goto(`${baseURL}/?code=${code}`);
       await phone.getByLabel('Your name').fill(name);
       await phone.getByRole('button', { name: 'Join', exact: true }).click();
-      await expect(phone.getByRole('heading', { name: /^You’re in/ })).toBeVisible();
+      await expect(phone.getByRole('heading', { name, exact: true })).toBeVisible();
     }));
     await host.getByRole('button', { name: 'Start the game' }).click();
     await startMinigame(host);
@@ -399,7 +399,9 @@ test('a population link imports both countries and the cutoff and device preview
   if (screenshots) await page.screenshot({ path: `${screenshots}/import-data.png` });
   await importer.getByRole('button', { name: 'Preview chart from URL' }).click();
   const series = importer.getByRole('combobox', { name: 'Value column' });
-  await expect(series.locator('option')).toHaveText([/Netherlands/, /Romania/]);
+  await series.click();
+  await expect(page.locator(`[id=${JSON.stringify(await series.getAttribute('aria-controls'))}] [role=option]`)).toHaveText([/Netherlands/, /Romania/]);
+  await page.keyboard.press('Escape');
   const cutoff = importer.getByRole('slider');
   const original = Number(await cutoff.getAttribute('aria-valuetext'));
   const dragCutoff = async (dialog: typeof importer, distance: number) => {
@@ -447,7 +449,7 @@ test('a population link imports both countries and the cutoff and device preview
   await importer.getByRole('button', { name: 'Import all new series' }).click();
   await expect(importer.getByText('This series is already in the graph library.')).toBeVisible();
   await expect(importer.getByRole('button', { name: 'Use this data' })).toBeDisabled();
-  await series.selectOption({ label: (await series.locator('option').last().innerText()) });
+  await series.click(); await series.page().locator(`[id=${JSON.stringify(await series.getAttribute('aria-controls'))}] [role=option]`).last().click();
   await expect(importer.getByText('This series is already in the graph library.')).toBeVisible();
   await importer.getByRole('button', { name: 'Back to graphs' }).click();
   await expect(library.getByRole('button', { name: /^Population.*Netherlands/ })).toBeVisible();
@@ -507,7 +509,7 @@ test('a population link imports both countries and the cutoff and device preview
 
   await page.getByRole('button', { name: 'Configure minigame' }).click();
   const config = page.getByRole('dialog', { name: 'Draw the Graph' });
-  await config.getByLabel('Choose a saved graph').selectOption({ label: (await config.getByLabel('Choose a saved graph').locator('option').nth(1).innerText()) });
+  { const saved = config.getByRole('combobox', { name: 'Choose a saved graph' }); await saved.click(); await saved.page().locator(`[id=${JSON.stringify(await saved.getAttribute('aria-controls'))}] [role=option]`).first().click(); }
   await expect(config.getByRole('button', { name: 'A draw', exact: true })).toHaveCount(0);
   const phone = config.locator('.phone-screen');
   await expect(config.getByRole('combobox', { name: 'Phone model' })).toContainText('iPhone SE');
@@ -533,7 +535,7 @@ test('a population link imports both countries and the cutoff and device preview
   await expect(cutoffSlider).toBeInViewport({ ratio: 1 });
   await expect(cutoffChart).toBeInViewport({ ratio: 1 });
   await expect(startPractice).toBeInViewport({ ratio: 1 });
-  expect((await cutoffSlider.boundingBox())!.y).toBeLessThan((await fields.getByLabel('Choose a saved graph').boundingBox())!.y);
+  expect((await cutoffSlider.boundingBox())!.y).toBeLessThan((await fields.getByRole('combobox', { name: 'Choose a saved graph' }).boundingBox())!.y);
   if (screenshots) await page.screenshot({ path: `${screenshots}/compact-shared-screen.png` });
   await page.setViewportSize({ width: 900, height: 540 });
   await expect(cutoffSlider).toBeInViewport({ ratio: 1 });

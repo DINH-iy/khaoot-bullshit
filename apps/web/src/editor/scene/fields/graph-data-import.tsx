@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { authoredGraphs, AuthoredGraphsSchema, graphDataKey, GrapherImportResultSchema, MAX_STORED_GRAPHS, StoredGraphsSchema, type AuthoredGraph, type GraphData } from '@party/contracts';
 import { useTexts } from '../../../i18n/texts.js';
+import { Dropdown } from '../../../ui/dropdown.js';
 import { roomApi } from '../../../room/api.js';
 import { DialSlider } from '../../../ui/dial-slider.js';
 import { grapherSeries, type GrapherSeries } from './graph-grapher.js';
@@ -159,14 +160,13 @@ export function GraphDataImport({ definition, gameId, pending = [], destination,
         <div className="graph-import-controls">
           <h3 ref={heading} tabIndex={-1}>{t('reviewGraph')}</h3>
           {(candidate.question || fileName) && <p className="hint">{candidate.question || fileName}</p>}
-          {remoteSeries.length > 1 && <label>{t('csvSeries')}<select value={selectedSeries} onChange={event => {
-            const index = Number(event.currentTarget.value);
+          {remoteSeries.length > 1 && <label>{t('csvSeries')}<Dropdown value={String(selectedSeries)} onChange={value => {
+            const index = Number(value);
             setSelectedSeries(index);
             chooseTable(remoteSeries[index]!.table);
-          }}>{remoteSeries.map(({ name }, index) => <option key={index} value={index}>{name}</option>)}</select></label>}
-          {table.columns.length > 1 && <label>{t('csvSeries')}<select value={column} onChange={event => setColumn(Number(event.currentTarget.value))}>
-            {table.columns.map(({ name }, index) => <option key={index} value={index}>{name || t('columnNumber', { number: index + 2 })}</option>)}
-          </select></label>}
+          }} options={remoteSeries.map(({ name }, index) => ({ value: String(index), label: name }))} /></label>}
+          {table.columns.length > 1 && <label>{t('csvSeries')}<Dropdown value={String(column)} onChange={value => setColumn(Number(value))}
+            options={table.columns.map(({ name }, index) => ({ value: String(index), label: name || t('columnNumber', { number: index + 2 }) }))} /></label>}
           {selectedSaved && <p className="hint" role="status">{editor('alreadySaved')}</p>}
           {linkExists && !selectedSaved && <p className="hint" role="status">{editor('linkExists')}</p>}
           {destination === 'scene' && fresh.length > 0 && <p className="hint">{editor('extraSeries')}</p>}

@@ -1,68 +1,64 @@
+import type { CSSProperties, ReactNode } from 'react';
 import type { RoomSnapshot } from '@party/contracts';
 import { Avatar } from '../players/avatar.js';
 import { Icon } from '../presentation/icons.js';
 import { useText } from '../presentation/look.js';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { PhoneMenuIcon } from '../room-extras/phone-menu-icon.js';
-import { PLAYABLE_SIDE_GAMES, sideGameName, type SideGame } from '../side-games/side-games.js';
+import { PLAYABLE_SIDE_GAMES, sideGameShortName, type SideGame } from '../side-games/side-games.js';
+import { phoneSheets } from '../room-extras/phone-line.js';
 import { quickPicks, readSideHistory } from '../side-games/side-history.js';
-import { useSideWallet } from '../side-games/use-side-wallet.js';
 import { stackFaces } from '../ui/faces.js';
 import { LobbyPhotos } from '../minigames/where-in-the-world/lobby-photos.js';
 const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
 
 type Player = RoomSnapshot['players'][number];
 
+/** The side games' own colours for their tiles (page 53, 40), the same in every style; the style's icons in them. */
+const GAME_TINT: Record<SideGame, string> = { slots: '#FB7185', blackjack: '#94A3B8', 'red-or-black-roulette': '#EAB308', 'heads-or-tails': '#FACC15', packs: '#A78BFA', board: '#38BDF8' };
+
 /**
- * The player's phone in the lobby (canvas page 15, boards LobbyPhone and LobbyPhoneClean): you, big, with your look one
- * tap away; who else is here; and your side games while you wait (three quick picks from this phone's history, all
- * games, your chips). Colours, fonts and shapes come from the game's style.
+ * The player's phone in the lobby (page 53, 40): you, big, with your look one tap away; your name; waiting for the host;
+ * who else is here; your side games as four icons (the last three you played, and all). The line at the top (the game's
+ * name, the room code and your connection) is the room's (phone-connection.tsx). Colours, fonts and shapes from the style.
+ * A maker's own lobby texts (Look › Texts) stay: their title in place of your name, their line in place of “Waiting for the host”.
  */
 export function PlayerLobby({ state, me, onChangeLook, onOpenGames }: { state: RoomSnapshot; me: Player; onChangeLook: () => void; onOpenGames: (game: SideGame | null) => void }) {
   const t = useText();
-  const { sideGames, chips } = state.settings;
-  // Everyone in the room, you included: 5 faces + “+4” = 9 players, as on the board.
-  const { shown, more } = stackFaces(state.players, 5);
+  const { sideGames } = state.settings;
+  const { shown } = stackFaces(state.players, 5);
   const count = state.players.length;
-  // Inside the room's lobby section (which carries the lobby-phone class and the heading's label).
+  const own = (key: 'lobby.playerTitle' | 'lobby.playerText') => state.view.presentation.texts?.[key];
+  const title = own('lobby.playerTitle') ? t('lobby.playerTitle', { name: me.displayName }) : me.displayName;
+  const line = own('lobby.playerText') ? t('lobby.playerText') : r('waitingHost');
   return <>
     <div className="lobby-me">
       <span className="lobby-me-face">
-        <Avatar look={me.look} size={104} />
-        <button type="button" className="lobby-me-edit" aria-label={t('players.changeLook')} title={t('players.changeLook')} onClick={onChangeLook}><Icon name="pencil" size={16} /></button>
+        <Avatar look={me.look} size={176} />
+        <button type="button" className="lobby-me-edit" aria-label={t('players.changeLook')} title={t('players.changeLook')} onClick={onChangeLook}><Icon name="pencil" size={21} /></button>
       </span>
-      <h2 id="lobby-heading">{t('lobby.playerTitle', { name: me.displayName })}</h2>
-      <p>{t('lobby.playerText')}</p>
-      <p className="lobby-here">
-        {shown.length > 0 && <span className="lobby-faces" aria-hidden="true">{shown.map(player => <Avatar key={player.id} look={player.look} size={22} />)}{more > 0 && <span className="lobby-faces-more">+{more}</span>}</span>}
-        {count === 1 ? r('playersHereOne') : r('playersHere', { count })}
-      </p>
+      <h2 id="lobby-heading">{title}</h2>
+      <span className="lobby-dots" aria-hidden="true"><span /><span /><span /></span>
+      <p className="lobby-wait" role="status">{line}</p>
+      <button type="button" className="lobby-here" onClick={() => phoneSheets.open('players')}>
+        {shown.length > 0 && <span className="lobby-faces" aria-hidden="true">{shown.map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>}
+        <span aria-hidden="true">{r('hereCount', { count })}</span><span className="visually-hidden">{count === 1 ? r('playersHereOne') : r('playersHere', { count })}</span>
+      </button>
     </div>
     {state.view.geoPhotos && <LobbyPhotos sessionId={state.view.sessionId} photos={state.view.geoPhotos} />}
-    {sideGames && <YourGames state={state} chips={chips} onOpenGames={onOpenGames} />}
+    {sideGames && <YourGames state={state} onOpenGames={onOpenGames} />}
   </>;
 }
 
-function YourGames({ state, chips, onOpenGames }: { state: RoomSnapshot; chips: boolean; onOpenGames: (game: SideGame | null) => void }) {
-  const wallet = useSideWallet(state.view.sessionId, state.selfPlayerId, chips, chips);
-  const balance = wallet.wallet?.chips ? wallet.wallet.balance : undefined;
+function YourGames({ state, onOpenGames }: { state: RoomSnapshot; onOpenGames: (game: SideGame | null) => void }) {
   const games = PLAYABLE_SIDE_GAMES.map(entry => entry.key);
   const picks = quickPicks(games, readSideHistory());
   const icons = state.view.presentation.phoneMenuIcons;
-  const reason = (pick: typeof picks[number]) => pick.reason === 'last' ? r('playedLast') : pick.reason === 'most' ? r('mostPlayed', { count: pick.count })
-    : pick.reason === 'count' ? r('playedTimes', { count: pick.count }) : r('notPlayed');
-  const rest = games.length - picks.length;
-  return <div className="lobby-games">
-    <div className="lobby-games-head"><h3>{r('yourGames')}</h3>
-      {balance !== undefined && <span className="lobby-chips"><Icon name="coins" size={14} />{r('chipsCount', { count: balance.toLocaleString() })}</span>}</div>
-    <ul className="lobby-games-grid">
-      {picks.map(pick => { const entry = PLAYABLE_SIDE_GAMES.find(game => game.key === pick.game)!;
-        return <li key={pick.game}><button type="button" onClick={() => onOpenGames(pick.game)}>
-          <span className="lobby-game-icon" aria-hidden="true"><PhoneMenuIcon action={entry.icon} icons={icons} /></span>
-          <strong>{sideGameName(pick.game)}</strong><small>{reason(pick)}</small></button></li>; })}
-      <li><button type="button" className="lobby-games-all" onClick={() => onOpenGames(null)}>
-        <span className="lobby-game-icon" aria-hidden="true">{PLAYABLE_SIDE_GAMES.slice(0, 3).map(entry => <PhoneMenuIcon key={entry.key} action={entry.icon} icons={icons} />)}</span>
-        <strong>{r('allGames', { count: games.length })}</strong><small>{rest > 0 ? r('allMore', { count: rest }) : r('allPacks')}</small></button></li>
-    </ul>
-  </div>;
+  const tile = (key: string, label: string, tint: string, icon: ReactNode, onClick: () => void, name?: string) => <li key={key}><button type="button" onClick={onClick} aria-label={name}>
+    <span className="lobby-game-icon" aria-hidden="true" style={{ '--tint': tint } as CSSProperties}>{icon}</span><span className="lobby-game-name">{label}</span></button></li>;
+  return <nav className="lobby-games" aria-label={r('yourGames')}><ul>
+    {picks.map(pick => { const entry = PLAYABLE_SIDE_GAMES.find(game => game.key === pick.game)!;
+      return tile(pick.game, sideGameShortName(pick.game), GAME_TINT[pick.game], <PhoneMenuIcon action={entry.icon} icons={icons} />, () => onOpenGames(pick.game)); })}
+    {tile('all', r('allShort'), '#A78BFA', <Icon name="layout-grid" size={32} />, () => onOpenGames(null), r('allGames', { count: games.length }))}
+  </ul></nav>;
 }

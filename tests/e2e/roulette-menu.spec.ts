@@ -55,13 +55,15 @@ test('Roulette works on the TV and in Games, with per-game icons and free pack p
     }, { times: 1 });
     const menu = await openPhoneMenu(phone);
     await expect(menu.getByRole('button', { name: /^Players/ }).locator('[data-menu-icon]')).toHaveAttribute('data-menu-icon', 'teams');
-    await expect(menu.getByRole('button', { name: 'Slots', exact: true }).locator('[data-menu-icon]')).toHaveAttribute('data-menu-icon', 'reels');
     await phone.keyboard.press('Escape');
     // In the lobby the side games open from Your games (board LobbyPhone); the menu has no Games tile there (LobbyPhoneMore).
     await phone.getByRole('button', { name: /^All \d+ games/ }).click();
     const sheet = phone.getByRole('dialog', { name: 'Side games' });
-    // Five side games without chips (no leaderboard), then the five head-to-head games (canvas board LobbyPhoneGames).
-    await expect(sheet.getByRole('list', { name: 'Side games' }).getByRole('button')).toHaveCount(10);
+    // Alone: five side games without chips (no leaderboard); Against someone: the head-to-head games (board 51/19, 20).
+    await expect(sheet.getByRole('list', { name: 'Side games' }).getByRole('button')).toHaveCount(5);
+    await sheet.getByRole('button', { name: 'Against someone', exact: true }).click();
+    await expect(sheet.getByRole('list', { name: 'Side games' }).getByRole('button')).toHaveCount(6);
+    await sheet.getByRole('button', { name: 'Alone', exact: true }).click();
     await expect(sheet.getByRole('button', { name: 'Packs', exact: true }).locator('[data-menu-icon]')).toHaveAttribute('data-menu-icon', 'sparkles');
     await expect(sheet.getByRole('button', { name: 'Blackjack', exact: true }).locator('[data-menu-icon]')).toHaveAttribute('data-menu-icon', 'cards');
     await expect(sheet.getByRole('button', { name: 'Spin', exact: true })).toHaveCount(0);
@@ -72,18 +74,6 @@ test('Roulette works on the TV and in Games, with per-game icons and free pack p
     const closeBox = (await close.boundingBox())!;
     expect(infoBox.x + infoBox.width).toBeLessThan(closeBox.x);
     expect(Math.abs(infoBox.y + infoBox.height / 2 - closeBox.y - closeBox.height / 2)).toBeLessThan(1);
-    await expect(sheet.locator('.side-top')).toHaveCount(0);
-    const beforeDrag = (await sheet.boundingBox())!;
-    const grip = (await sheet.getByRole('button', { name: 'Resize panel' }).boundingBox())!;
-    const touch = await mobile.newCDPSession(phone);
-    const point = { x: grip.x + grip.width / 2, y: grip.y + grip.height / 2 };
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
-    for (const offset of [20, 50, 85, 130]) {
-      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, y: point.y - offset }] });
-    }
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await touch.detach();
-    await expect.poll(async () => (await sheet.boundingBox())!.height).toBeGreaterThan(beforeDrag.height + 80);
     releaseWallet();
     await sheet.getByRole('button', { name: 'Packs', exact: true }).click();
     // The big button opens a pack (board Side_packs); the pack itself opens only by dragging its seal, a tap does nothing.
@@ -102,12 +92,14 @@ test('Roulette works on the TV and in Games, with per-game icons and free pack p
     await drag.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await drag.detach();
     await expect(sheet.locator('.pack-reveal li')).toHaveCount(4);
-    await expect(sheet.locator('.pack-progress')).toContainText('0 of');
+    await expect(sheet.locator('.pack-book-row')).toContainText('0 of');
     // The button opens the next one without a drag.
     const opened = phone.waitForResponse(response => response.url().endsWith('/side/packs') && response.ok());
     await sheet.getByRole('button', { name: 'Open a free pack' }).click();
     await opened;
     await expect(sheet.locator('.pack-reveal li')).toHaveCount(4);
+    // A game's page goes back to the list (‹); the list closes with ×.
+    await sheet.getByRole('button', { name: /choose another game/ }).click();
     await sheet.getByRole('button', { name: 'Close' }).click();
 
     await openHostFold(host, 'Room settings', 'While waiting');

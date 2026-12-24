@@ -216,7 +216,7 @@ function withinSelectionTools(tools: HTMLElement | null, target: Node | null) {
   if (!target) return false;
   // The font list opens outside the toolbar (in a portal), like the colour picker; the box's toolbar sets the words too
   // (then there is no toolbar of the words' own: `tools` is null).
-  if (target instanceof Element && target.closest('.ed-dropdown-list, .canvas-object-toolbar, .color-pop')) return true;
+  if (target instanceof Element && target.closest('.ed-dropdown-list, .ed-dropdown-layer, .canvas-object-toolbar, .color-pop')) return true;
   if (!tools) return false;
   if (tools.contains(target)) return true;
   const popover = tools.querySelector('.color-trigger')?.getAttribute('aria-controls');

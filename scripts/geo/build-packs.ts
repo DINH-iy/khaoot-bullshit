@@ -13,6 +13,10 @@
 // in the sea falls back to Wikidata's country. Places in an area that can never be an answer are left out.
 // How hard: 1 easy, 2 medium, 3 hard. Cities by people (capitals and 1 million+ easy, 250,000+ medium, the rest hard);
 // the other packs by fame (thirds of the Wikipedia count).
+//
+// Then how many places each pack has per country and level (pack-counts.json in the editor's folder), so the Places
+// window shows the numbers without loading a pack or asking the server (page 55). A test compares it with the packs.
+//   npm run geo:packs -- --counts   (only the numbers, from the packs already here)
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -37,6 +41,22 @@ const byCode = new Map(COUNTRY_DATA.map(country => [country.code, country]));
 const byIso2 = new Map(COUNTRY_DATA.filter(country => country.iso2 && country.iso2 !== '-99').map(country => [country.iso2, country]));
 const left: Record<string, Record<string, number>> = {};
 const leave = (pack: string, why: string) => { (left[pack] ??= {})[why] = (left[pack]![why] ?? 0) + 1; };
+
+/** The packs the Places window offers (Paint it's `areas` is not one) and, per country, how many places of level 1, 2 and 3. */
+export const COUNTED_PACKS = ['world-cities', 'capitals', 'landmarks', 'islands', 'netherlands', 'mountains', 'countries', 'stadiums'] as const;
+async function writeCounts() {
+  const counts: Record<string, Record<string, [number, number, number]>> = {};
+  for (const key of COUNTED_PACKS) {
+    const file = JSON.parse(await readFile(join(OUT, `${key}.json`), 'utf8')) as PlacePackFile; const byCountry: Record<string, [number, number, number]> = {};
+    for (const place of file.places) (byCountry[place.country] ??= [0, 0, 0])[place.level - 1]++;
+    counts[key] = Object.fromEntries(Object.entries(byCountry).sort(([a], [b]) => a.localeCompare(b)));
+  }
+  const target = join(ROOT, 'apps/web/src/minigames/where-in-the-world/pack-counts.json');
+  // One pack a line: small diffs when the packs are built again.
+  await writeFile(target, `{\n${COUNTED_PACKS.map(key => `${JSON.stringify(key)}:${JSON.stringify(counts[key])}`).join(',\n')}\n}\n`);
+  console.log(`Counts: ${target}`);
+}
+if (process.argv.includes('--counts')) { await writeCounts(); process.exit(0); }
 
 /** Our country under a point; in the sea (an island off the coast, a point on a beach) the source's own country. */
 function countryOf(lat: number, lon: number, iso2: string | undefined): string | null {
@@ -179,6 +199,8 @@ const ordered = countryPlaces.sort((a, b) => area(b.country) - area(a.country));
 await write({ key: 'countries', checked: today, source: 'ours', places: ordered.map((place, index) => { const { neighbours: _n, ...rest } = place; return { ...rest, level: index < ordered.length / 3 ? 1 : index < ordered.length * 2 / 3 ? 2 : 3 } as PackPlace; }) });
 
 for (const spec of WIKIDATA_PACKS) { console.log(`${spec.key} (Wikidata)…`); await write({ key: spec.key, checked: today, source: 'wikidata', places: await wikidataPack(spec) }); }
+
+await writeCounts();
 
 console.log('\nLeft out:');
 for (const [pack, reasons] of Object.entries(left)) for (const [why, count] of Object.entries(reasons)) console.log(`  ${pack}: ${count} ${why}`);

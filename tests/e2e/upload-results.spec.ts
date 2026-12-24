@@ -34,7 +34,7 @@ async function pictureRound(host: Page, browser: Browser, baseURL: string, scene
   await host.getByRole('button', { name: 'Start the game' }).click();
   for (const name of send) {
     await phones[name]!.locator('input[type=file]').first().setInputFiles({ name: 'pet.png', mimeType: 'image/png', buffer: picture });
-    await phones[name]!.getByRole('button', { name: 'Save answer', exact: true }).click();
+    await phones[name]!.getByRole('button', { name: /^(Save|Send)$/ }).click();
     await expect(phones[name]!.getByText('Your answer is in!')).toBeVisible();
   }
   await host.getByRole('button', { name: 'Close answers' }).click();
@@ -55,16 +55,15 @@ test('a picture round shows each phone its own upload first, with its points and
     await judge.getByLabel('Points for Ada').press('Enter');
     const mine = ada.locator('.r-upload');
     await expect(mine.getByRole('img', { name: 'Your picture' })).toBeVisible();
-    await expect(mine.locator('.r-verdict-points')).toHaveText('+10');
-    await expect(mine.locator('.r-place')).toContainText('1st');
-    await expect(bob.locator('.r-upload')).toContainText('No points for this one.');
-    await expect(bob.locator('.r-place')).toContainText('10 behind Ada');
-    // The others' pictures fold under it, with their points; no leftover lines from before the reveal.
-    const everyone = bob.locator('details.r-more');
-    await expect(everyone.locator('summary')).toHaveText('What everyone sent');
-    await everyone.locator('summary').click();
-    await expect(everyone.getByRole('img', { name: 'Upload from Ada' })).toBeVisible();
-    await expect(everyone.locator('.gallery li', { hasText: 'Ada' })).toContainText('+10');
+    // The points as a sticker on the picture's corner (page 53, 22).
+    await expect(mine.locator('.r-sticker')).toHaveText('+10');
+    await expect(mine.locator('.place-card')).toContainText('1st');
+    await expect(bob.locator('.r-upload')).toContainText('No points this time');
+    // Bob's place card: second, Ada 10 ahead.
+    await expect(bob.locator('.place-card')).toContainText('2nd');
+    await expect(bob.locator('.place-card .pc-by')).toHaveText('10');
+    // With a shared screen the others' pictures are there, not folded under yours (page 53: your result is the whole phone).
+    await expect(bob.locator('details.r-more')).toHaveCount(0);
     for (const phone of [ada, bob]) {
       await expect(phone.getByText('Your answer is in!')).toHaveCount(0);
       await expect(phone.getByText('Watch the shared screen.')).toHaveCount(0);

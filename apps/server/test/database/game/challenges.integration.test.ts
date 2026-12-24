@@ -36,6 +36,11 @@ async function room() {
 const move = (r: Awaited<ReturnType<typeof room>>, phone: number, id: string, cell: number) => call('POST', `${r.base}/${id}/move`, { move: { game: 'tictactoe', cell } }, r.phones[phone]);
 
 describe('challenges between players', () => {
+  it('shows a wallet not used yet with the starting chips, without starting it', async () => {
+    const r = await room();
+    expect(await r.balance(r.phones[2]!)).toBe(START_CHIPS);
+    expect(await prisma.chipEntry.count({ where: { playerId: r.ids[2] } })).toBe(0);
+  });
   it('runs both Brick Rally players on one map and pays the fastest verified clear', async () => {
     const r = await room(); const id = randomUUID();
     const map = ['........', '........', '........', '........', '......#.'];
@@ -60,8 +65,15 @@ describe('challenges between players', () => {
       vi.setSystemTime(Date.parse(startsAt) + 2000);
       expect((await action(0, 'ready')).json().data.view.startsAt).toBe(startsAt);
       expect((await clear(0, 'g')).statusCode).toBe(400);
+      // Bricks left while racing: each phone sees the other's, a finished player counts as none left, a stranger is refused.
+      expect((await action(1, 'progress', { left: 1 })).json().data).toEqual({ saved: true });
+      expect((await action(1, 'progress', { left: -1 })).statusCode).toBe(400);
+      expect((await action(2, 'progress', { left: 0 })).statusCode).toBe(404);
+      expect((await current(0)).view.left).toEqual([null, 1]);
       expect((await clear(0, 'F'.repeat(103))).json().data).toMatchObject({ status: 'PLAYING', view: { times: [1717, null] } });
       expect((await current(1)).view.times).toEqual([null, null]);
+      expect((await current(1)).view.left).toEqual([0, 1]);
+      expect((await action(0, 'progress', { left: 1 })).json().data).toEqual({ saved: false });
       // A repeated submission cannot replace a recorded time.
       expect((await clear(0, 'g'.repeat(56))).json().data.view.times).toEqual([1717, null]);
       expect((await clear(1, 'g'.repeat(56))).json().data).toMatchObject({ status: 'FINISHED', view: { times: [1717, 933], outcome: { kind: 'win', seat: 1 } } });

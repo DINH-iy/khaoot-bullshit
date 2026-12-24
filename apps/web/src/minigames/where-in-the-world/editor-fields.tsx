@@ -3,6 +3,7 @@ import { geoRounds, type GeoAnswer, type GeoAnswerKind, type MinigameSettings } 
 import { useTexts } from '../../i18n/texts.js';
 import { Segmented } from '../../editor/controls/segmented.js';
 import { SwitchRow } from '../../ui/switch-row.js';
+import { Dropdown } from '../../ui/dropdown.js';
 import { GeoPlacesCard } from './editor-places.js';
 import { FogSwitch } from './editor-map.js';
 import { GeoPlayRules } from './editor-rules.js';
@@ -32,7 +33,7 @@ export function GeoEditorFields({ settings, compact = false, onSettings }: {
     const places = settings.places?.map(round => ({ ...round, answer: asKind(round.answer, next) }));
     onSettings({ ...settings, answer: asKind(settings.answer, next), ...(places ? { places } : {}) }, 'answer-kind');
   };
-  const kindChoices = [{ value: 'spot' as const, label: g('edSpotA') }, { value: 'city' as const, label: g('edCityA') }, { value: 'region' as const, label: g('edRegionA') }, { value: 'country' as const, label: g('edCountryA') }];
+  const kindChoices = [{ value: 'spot' as const, label: g('edSpotA'), icon: 'map-pin' as const }, { value: 'city' as const, label: g('edCityA'), icon: 'building-2' as const }, { value: 'region' as const, label: g('edRegionA'), icon: 'map' as const }, { value: 'country' as const, label: g('edCountryA'), icon: 'flag' as const }];
   const clueChoices = [{ value: 'name' as const, label: g('clueName'), icon: 'type' as const }, { value: 'photo' as const, label: g('clueTilePicture'), icon: 'image' as const },
     { value: 'text' as const, label: g('clueRiddle'), icon: 'text' as const }, { value: 'street' as const, label: g('clueStreet'), icon: 'eye' as const }];
   // Street view (page 46, board 06): who looks around, and whether players may walk along the street.
@@ -46,10 +47,8 @@ export function GeoEditorFields({ settings, compact = false, onSettings }: {
     <GeoPlacesCard settings={settings} onSettings={onSettings} />
     <GeoPlayRules settings={settings} onSettings={onSettings} />
     {compact ? <div className="field-pair geo-editor-pair">
-      <label>{g('clue')}<select value={clue} onChange={event => setClue(event.currentTarget.value as Clue)}>
-        {clueChoices.map(choice => <option key={choice.value} value={choice.value}>{choice.label}</option>)}</select></label>
-      <label>{g('answer')}<select value={kind} onChange={event => setKind(event.currentTarget.value as GeoAnswerKind)}>
-        {kindChoices.map(choice => <option key={choice.value} value={choice.value}>{choice.label}</option>)}</select></label>
+      <label>{g('clue')}<Dropdown value={clue} onChange={value => setClue(value as Clue)} options={clueChoices} /></label>
+      <label>{g('answer')}<Dropdown value={kind} onChange={value => setKind(value as GeoAnswerKind)} options={kindChoices} /></label>
     </div> : <>
       <Segmented tiles label={g('theClue')} value={clue} onChange={setClue} choices={clueChoices} />
       <Segmented label={g('edAnswerIs')} value={kind} onChange={setKind} choices={kindChoices} />

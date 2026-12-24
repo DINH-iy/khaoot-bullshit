@@ -5,7 +5,7 @@ import { useText } from '../presentation/look.js';
 import { howToPlay } from '../minigames/shared/how-to-play.js';
 import { Avatar } from '../players/avatar.js';
 import { translate, useTexts, type TextKeyOf } from '../i18n/texts.js';
-import { SavedBar } from './question-stage.js';
+import { AnswerStatus } from './answer-status.js';
 import './social-stages.css';
 const x = (key: TextKeyOf<'room-extras'>, values?: Record<string, string | number>) => translate('room-extras', key, values);
 import { Icon } from '../presentation/icons.js';
@@ -41,7 +41,7 @@ export function ExplainPanel({ state, stage, disabled, send, board = false }: { 
       </div>
       {!explain.screenOnly && <p className="explain-count eb-ready" role="status">{readyFaces.length > 0 && <span className="eb-faces" aria-hidden="true">{readyFaces.slice(-9).map(player => <Avatar key={player.id} look={player.look} size={22} />)}</span>}
         {t('explain.ready', { count, total: state.players.length })}</p>}
-      {state.role === 'player' && !explain.screenOnly && (mine ? <SavedBar title={so('readyTitle')} sub={t('explain.waiting')} />
+      {state.role === 'player' && !explain.screenOnly && (mine ? <AnswerStatus stage={stage} players={state.players} who={{ faces: readyFaces, total: state.players.length }} title={so('readyTitle')} sub={t('explain.waiting')} />
         : <button type="button" className="primary explain-ok eb-ok" disabled={disabled} onClick={() => send('stage.understood', { stageRunId: stage.id })}>{t('explain.ok')}</button>)}
     </div>;
   }

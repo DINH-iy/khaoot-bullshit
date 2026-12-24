@@ -7,17 +7,16 @@ const signed = (value: number) => value > 0 ? `+${value.toLocaleString()}` : val
 /** The texts start with “ · ” to follow the name on one line; on the board they sit on their own line under it. */
 const line = (text: string) => text.replace(/^\s*·\s*/, '');
 
+/** Board 52, 18: one row per player, their place, name and best win, and one number: what they won minus what they put in. */
 function Rows({ rows, self, empty }: { rows: GamblerRow[]; self: string | null; empty: string }) {
   if (!rows.length) return <p className="sheet-title">{empty}</p>;
-  return <table className="gamble-board">
-    <thead><tr><th scope="col">#</th><th scope="col">{st('name')}</th><th scope="col">{st('bet')}</th><th scope="col">{st('net')}</th></tr></thead>
-    <tbody>{rows.map((row, index) => <tr key={`${row.playerId ?? row.name}-${index}`} className={row.playerId && row.playerId === self ? 'self' : ''}>
-      <td>{index + 1}</td>
-      <td><strong>{row.name}</strong>{(row.biggestWin > 0 || row.refills > 0) && <small>{[
-        row.biggestWin > 0 ? line(st('bestWin', { amount: row.biggestWin })) : '', row.refills > 0 ? line(st('broke', { count: row.refills })) : ''].filter(Boolean).join(' · ')}</small>}</td>
-      <td>{row.wagered.toLocaleString()}</td><td className={net(row) > 0 ? 'up' : net(row) < 0 ? 'down' : ''}>{signed(net(row))}</td>
-    </tr>)}</tbody>
-  </table>;
+  return <ol className="gamble-rows">{rows.map((row, index) => { const mine = row.playerId !== null && row.playerId === self; const value = net(row);
+    return <li key={`${row.playerId ?? row.name}-${index}`} className={mine ? 'self' : undefined} aria-current={mine ? 'true' : undefined}>
+      <b className="gamble-place">{index + 1}</b>
+      <span className="gamble-who"><strong>{mine ? st('youName', { name: row.name }) : row.name}</strong>
+        <small>{row.wagered === 0 ? st('notPlayed') : [row.biggestWin > 0 ? st('bestWinLine', { amount: row.biggestWin.toLocaleString() }) : '', row.refills > 0 ? line(st('broke', { count: row.refills })) : ''].filter(Boolean).join(' · ')}</small></span>
+      <b className={`gamble-net${value > 0 ? ' up' : value < 0 ? ' down' : ''}`}>{signed(value)}</b>
+    </li>; })}</ol>;
 }
 
 /** Who gambled how much: this room, and every person (account) across all games. */
@@ -34,6 +33,6 @@ export function Board({ sessionId, self }: { sessionId: string; self: string | n
     <div id="board-panel" role="tabpanel" aria-labelledby={`board-tab-${tab}`} className="side-stage">
       {tab === 'room' ? <Rows rows={board.room} self={self} empty={st('nobody')} /> : <Rows rows={board.allTime} self={null} empty={st('accountOnly')} />}
     </div>
-    <p className="board-note side-controls">{st('boardNote')}</p>
+    <p className="board-note">{st('boardNote')}</p>
   </div>;
 }

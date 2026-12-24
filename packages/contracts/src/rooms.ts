@@ -153,6 +153,8 @@ export const RoomSnapshotSchema = z.object({
   ownWords: z.object({ words: z.array(z.string()), pairs: z.array(z.tuple([z.string(), z.string()])) }).strict().optional(),
   // Host only: the word games this game can play; *Your words for this room* is offered only when there is one (owner, 21 Dec 2026).
   wordGames: z.array(z.enum(['hangman', 'undercover'])).optional(),
+  // The game has a map round (Where in the world?, Territory): screens preload the map from the lobby on. Says nothing about where.
+  mapRound: z.literal(true).optional(),
   // Host only, when the game plays answers given before the game (Who wrote this?): what the host uploaded, without the answers.
   // `file`: the spreadsheet they came from; `fromGame`: the one the game's scene comes with (the room has none of its own).
   beforeAnswers: z.object({ count: z.number().int().min(0), names: z.array(z.string()).max(300), questions: z.array(z.string()).max(300),

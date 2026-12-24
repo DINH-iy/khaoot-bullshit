@@ -1,14 +1,15 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Server } from 'socket.io';
-import { BrickChallengeClearSchema, ChallengeDrawSchema, ChallengeListSchema, ChallengeRematchSchema, ChallengeMoveSchema, ChallengeSchema, GameIdSchema, NewChallengeSchema, parseHeadToHeadSettings, type HeadToHeadOutcome } from '@party/contracts';
+import { BrickChallengeClearSchema, BrickChallengeProgressSchema, ChallengeDrawSchema, ChallengeListSchema, ChallengeRematchSchema, ChallengeMoveSchema, ChallengeSchema, GameIdSchema, NewChallengeSchema, parseHeadToHeadSettings, type HeadToHeadOutcome } from '@party/contracts';
 import type { PrismaClient, SideChallenge } from '../generated/prisma/client.js';
 import type { Transaction } from '../game/model.js';
 import { startPoolShotClock } from '../head-to-head/eight-ball/rules.js';
 import { IllegalMove, type Seat as BoardSeat } from '../head-to-head/engine.js';
 import { answerDraw, matchOutcome, matchView, playMove, readMatch, resignMatch, startMatch, type MatchState } from '../head-to-head/match.js';
 import { RoomError, roomAssert } from '../rooms/security.js';
-import { brickRaceOutcome, brickRaceView, newBrickRace, readBrickRace, readyBrickRace, submitBrickRaceClear } from './brick-race.js';
+import { brickRaceOutcome, brickRaceProgress, brickRaceView, newBrickRace, readBrickRace, readyBrickRace, submitBrickRaceClear } from './brick-race.js';
 import { balanceOf, entryFor, lockWallet, startWallet, type Seat } from './wallet.js';
+import { readEconomy } from './economy.js';
 
 // Challenges between two players of a room, on their phones: rock paper scissors,
 // tic-tac-toe, chess or any other game in the head-to-head registry. The
@@ -108,7 +109,9 @@ export function registerChallenges(app: FastifyInstance, client: PrismaClient, a
         const current = raceExpired(row, now) ? await settleExpiredRace(row.id, now) : row;
         if (current) challenges.push(view(current, seat.id));
       }
-      const { balance } = await client.$transaction(tx => balanceOf(tx, seat));
+      // A wallet not used yet starts with the starting chips on its first use (a stake does that too): show those.
+      const balance = await client.$transaction(async tx => { const wallet = await balanceOf(tx, seat);
+        return wallet.entries === 0 && chips ? (await readEconomy(tx)).startChips : wallet.balance; });
       return { ok: true, data: ChallengeListSchema.parse({ challenges, balance, chips }) };
     } catch (error) { return access.fail(reply, error); }
   });
@@ -269,6 +272,24 @@ export function registerChallenges(app: FastifyInstance, client: PrismaClient, a
   };
   app.post(`${base}/:challengeId/ready`, raceCommand('ready'));
   app.post(`${base}/:challengeId/clear`, raceCommand('clear'));
+  // While racing: how many bricks this phone has left (shown on the other phone; the result still comes from the verified clear).
+  app.post(`${base}/:challengeId/progress`, async (request, reply) => {
+    try {
+      const parsed = BrickChallengeProgressSchema.safeParse(request.body); roomAssert(parsed.success, 'INVALID_COMMAND');
+      const { seat, paused } = await access.seatOf(request);
+      roomAssert(!paused, 'SIDE_GAMES_PAUSED');
+      const changed = await client.$transaction(async tx => {
+        const row = await locked(tx, idOf(request), seat);
+        roomAssert(row.game === 'brick-rally', 'INVALID_STATE');
+        if (row.status !== 'PLAYING') return null;
+        const race = readBrickRace(row.state);
+        if (!brickRaceProgress(race, boardSeat(row, seat.id), parsed.data.left, Date.now())) return null;
+        return tx.sideChallenge.update({ where: { id: row.id }, data: { state: race } });
+      });
+      if (changed) notify(changed);
+      return { ok: true, data: { saved: Boolean(changed) } };
+    } catch (error) { return access.fail(reply, error); }
+  });
 
   // Finish timed races even when both phones have disconnected.
   let sweeping: Promise<unknown> | undefined;

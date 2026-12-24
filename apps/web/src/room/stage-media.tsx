@@ -24,14 +24,22 @@ function ClipOverlay({ state, hostPaused }: { state: MediaStatus['state']; hostP
 const YOUTUBE_ORIGIN = 'https://www.youtube-nocookie.com';
 const canPlayHere = (role: Role, displayConnected: boolean) => role === 'display' || (role === 'host' && !displayConnected);
 
+/** Page 53, 36 and 37: an arrow up over a big eye (look at the big screen), or eight bars that move (listen). */
+function EyesMark({ song = false, compact = false }: { song?: boolean; compact?: boolean }) {
+  if (song) return <span className="media-eyes-mark is-listen" aria-hidden="true">{[50, 96, 150, 110, 168, 84, 130, 60].map((height, index) =>
+    <i key={index} style={{ height: compact ? height * .6 : height, animationDelay: `${index * 110}ms` }} />)}</span>;
+  return <span className="media-eyes-mark is-eyes" aria-hidden="true"><Icon name="chevron-up" size={compact ? 36 : 54} className="media-eyes-up" />
+    <span className="media-eyes-tile"><Icon name="eye" size={compact ? 60 : 96} /></span></span>;
+}
+
 function MediaNote({ role, song = false, answering = false }: { role: Role; song?: boolean; answering?: boolean }) {
   const t = useTexts('room-extras'); const m = useTexts('media-stage');
   // Phones: a strip over the answers while it plays (board MPhone_music), or eyes (ears) up when there is nothing to answer (MPhone_watch, MPhone_listen).
   if (role === 'player' && answering) return <p className="media-strip"><span className="media-strip-bars" aria-hidden="true"><i /><i /><i /><i /></span>{m('playingOnScreen')}</p>;
   if (role === 'player') return <div className="media-eyes">
-    <span className="media-eyes-tile" aria-hidden="true"><Icon name={song ? 'volume-2' : 'eye'} size={56} /></span>
+    <EyesMark song={song} />
     <p className="media-eyes-title">{m(song ? 'listenTitle' : 'eyesTitle')}</p>
-    <p className="media-eyes-text">{t(song ? 'listenScreen' : 'watchScreen')}</p>
+    <p className="media-eyes-text visually-hidden">{t(song ? 'listenScreen' : 'watchScreen')}</p>
   </div>;
   return <p className="stage-media note"><Icon name="tv" /> {t(song ? 'songScreen' : 'videoScreen')}</p>;
 }
@@ -40,7 +48,7 @@ function MediaNote({ role, song = false, answering = false }: { role: Role; song
 export function ZoomEyes({ left, speed }: { left: number | null; speed: boolean }) {
   const m = useTexts('media-stage'); const done = left === null ? 0 : 1 - Math.min(1, Math.max(0, left));
   return <div className="media-eyes zoom-eyes">
-    <span className="media-eyes-tile" aria-hidden="true"><Icon name="eye" size={56} /></span>
+    <EyesMark />
     <p className="media-eyes-title">{m('eyesTitle')}</p>
     <p className="media-eyes-text">{m(speed ? 'zoomText' : 'zoomTextPlain')}</p>
     <span className="zoom-eyes-bar" role="progressbar" aria-label={m('zoomProgress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(done * 100)}><span style={{ width: `${done * 100}%` }} /></span>
@@ -60,7 +68,7 @@ function notePictureSize(event: SyntheticEvent<HTMLImageElement>) {
 export function EyesOnScreen({ text, compact = false }: { text: string; compact?: boolean }) {
   const m = useTexts('media-stage');
   return <div className={`media-eyes eyes-only${compact ? ' is-compact' : ''}`} role="status">
-    <span className="media-eyes-tile" aria-hidden="true"><Icon name="eye" size={56} /></span>
+    <EyesMark compact={compact} />
     <p className="media-eyes-title">{m('eyesTitle')}</p>
     <p className="media-eyes-text">{text}</p>
   </div>;

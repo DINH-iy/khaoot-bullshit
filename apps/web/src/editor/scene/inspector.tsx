@@ -84,7 +84,7 @@ const scoreboardShows = () => [{ value: 'players', label: t('showPlayers') }, { 
  * (open), the points, and who plays. The kind of scene (which minigame, how a
  * duel is won) is chosen when adding it, so it is shown here, not asked again.
  */
-export function StageFields({ definition, node, index, onChange, addTeams, mediaOpen, editCurrentMedia, openMedia, closeMedia, textTarget, selectText, selectedImage, selectImage, selectMedia, selectedAnswer, readOnly, extra, problems = 0, onTry, tabMemory }: { onTry?: (() => void) | undefined; extra?: ReactNode; problems?: number; definition: Definition; node: Node; index: number; onChange: Change; addTeams: (stage: Stage) => void; mediaOpen: boolean; editCurrentMedia: boolean; openMedia: () => void; closeMedia: () => void; textTarget: SceneContentTarget; selectText: (target: SceneContentTarget) => void; selectedImage: string | undefined; selectImage: (key?: string) => void; selectMedia?: (() => void) | undefined; selectedAnswer: string | undefined; readOnly: boolean;
+export function StageFields({ definition, node, index, onChange, addTeams, mediaOpen, editCurrentMedia, openMedia, closeMedia, textTarget, selectText, selectedImage, selectImage, selectMedia, selectedAnswer, readOnly, extra, problems = 0, tabMemory }: { extra?: ReactNode; problems?: number; definition: Definition; node: Node; index: number; onChange: Change; addTeams: (stage: Stage) => void; mediaOpen: boolean; editCurrentMedia: boolean; openMedia: () => void; closeMedia: () => void; textTarget: SceneContentTarget; selectText: (target: SceneContentTarget) => void; selectedImage: string | undefined; selectImage: (key?: string) => void; selectMedia?: (() => void) | undefined; selectedAnswer: string | undefined; readOnly: boolean;
   /** The chosen tab, kept by the Scene editor so it is still chosen after a selected item's own panel. */
   tabMemory?: [PanelChoice | undefined, (choice: PanelChoice | undefined) => void] }) {
   const rounds = useTexts('roundControls');
@@ -205,7 +205,7 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
     {tab === 'moving' && roundScene && movingOn}
     {tab === 'content' && <>
       {stage.kind === 'duel' && !poolStage && <DuelFields part="card" stage={stage} onChange={(next, field) => edit(() => next, field)} />}
-      {stage.kind === 'minigame' && !Array.isArray(stage['draw']) && <><MinigameFields part="card" onTry={onTry} definition={definition} node={node} index={index} onChange={onChange} /><h3 className="panel-group-head">{b('onScreens')}</h3>
+      {stage.kind === 'minigame' && !Array.isArray(stage['draw']) && <><MinigameFields part="card" definition={definition} node={node} index={index} onChange={onChange} /><h3 className="panel-group-head">{b('onScreens')}</h3>
         <MinigameTitle stage={stage} readOnly={readOnly} onChange={prompt => edit(current => ({ ...current, prompt }), 'prompt')} /></>}
       {stage.kind === 'info' && textTarget !== 'titleStyle' && <label className="info-title">{t('title')}<input value={String(stage.title ?? '')} maxLength={120} disabled={readOnly}
         onChange={event => edit(current => ({ ...current, title: event.target.value }), 'title')} /></label>}

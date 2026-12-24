@@ -93,7 +93,7 @@ test('scene translations, background motion and a YouTube clip work from editor 
   await devices.getByRole('button', { name: 'Phone', exact: true }).click();
   const themedPreview = page.getByRole('region', { name: 'Preview' }).locator('.phone-screen');
   await expect(themedPreview).toHaveCSS('color', 'rgb(219, 255, 230)');
-  await expect(themedPreview.locator('.q-head-time')).toContainText('0:20');
+  await expect(themedPreview.locator('.phone-line-time')).toContainText('0:20');
   const game = (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers })).json()).data;
   expect((await page.request.post(`${baseURL}/api/host/games/${gameId}/publish`, { headers, data: { expectedRevision: game.revision } })).ok()).toBe(true);
   const sessionId = randomUUID();
@@ -121,7 +121,7 @@ test('scene translations, background motion and a YouTube clip work from editor 
     await expect(phone.getByText('Welke planeet heeft de meeste bekende manen?', { exact: true })).toBeVisible();
     await expect(phone.getByRole('radio', { name: 'Jupiter', exact: true })).toBeVisible();
     await phone.getByRole('radio', { name: 'Saturnus', exact: true }).check();
-    await phone.getByRole('button', { name: 'Antwoord opslaan', exact: true }).click();
+    await phone.getByRole('button', { name: /^(Save|Send|Opslaan|Versturen)$/ }).click();
     await expect(page.locator('.hr-answered')).toContainText('1 of 1 answered');
     await openHostFold(page, 'Shared screen & invite');
     await page.getByRole('button', { name: 'Create display link' }).click();
@@ -205,7 +205,7 @@ test('an author puts a picture in a quiz question, and the room shows it with th
   await settings.getByRole('button', { name: 'Above the text' }).click();
   await chooseOption(settings.getByLabel('Media size'), 'wide');
   await expect(canvas.locator('.media-above.media-wide .composition-media')).toBeVisible();
-  expect((await canvas.locator('.stage-media.image img').boundingBox())!.width).toBeGreaterThan(100);
+  await expect.poll(async () => (await canvas.locator('.stage-media.image img').boundingBox())?.width ?? 0).toBeGreaterThan(100);
   const devices = page.getByRole('group', { name: 'Preview device' });
   await devices.getByRole('button', { name: 'Phone', exact: true }).click();
   await expect(page.locator('.scene-stage .phone-screen .media-above.media-wide .stage-media img')).toBeVisible();
@@ -352,7 +352,7 @@ test('the Game menu opens the shared media library from the Flow editor', async 
   const list = page.locator(`[id=${JSON.stringify(await filter.getAttribute('aria-controls'))}]`);
   await expect(list).toBeVisible();
   const [field, opened] = [(await filter.boundingBox())!, (await list.boundingBox())!];
-  expect(Math.abs(opened.y - (field.y + field.height + 4))).toBeLessThan(2);
+  expect(Math.abs(opened.y - (field.y + field.height + 6))).toBeLessThan(2); // 6 px under the field (page 55)
   expect(Math.abs(opened.x - field.x)).toBeLessThan(2);
   await page.keyboard.press('Escape');
   await library.getByRole('tab', { name: 'Pictures' }).click();
@@ -460,8 +460,8 @@ test('a song plays in one place only: the host screen when no shared screen is c
     await clip.getByRole('button', { name: 'Replay' }).click();
     await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeLessThan(4);
     await expect(audio).toHaveJSProperty('paused', false);
-    // The phone: “Playing on the screen” over the answers, or “Listen closely” when there is nothing to answer (boards MPhone_music, MPhone_listen).
-    await expect(phone.locator('.media-strip, .media-eyes')).toHaveText(/Playing on the screen|Listen closely/);
+    // The phone: “Playing on the screen” over the answers, or “Listen” when there is nothing to answer (boards MPhone_music, MPhone_listen).
+    await expect(phone.locator('.media-strip, .media-eyes')).toHaveText(/Playing on the screen|Listen/);
     await expect(phone.locator('audio')).toHaveCount(0);
   } finally { await phoneContext.close(); }
 });
@@ -703,8 +703,8 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   await expect(page.locator('.scene-props .music-own')).toContainText('Scene theme.wav');
   await page.locator('.scene-props').getByRole('button', { name: /^Mixer/ }).click();
   const mixer = page.getByRole('dialog', { name: /Mixer/ });
-  await mixer.getByRole('combobox', { name: 'Starts at' }).selectOption('question');
-  await mixer.getByRole('combobox', { name: 'Ends at' }).selectOption('reveal');
+  await chooseOption(mixer.getByRole('combobox', { name: 'Starts at' }), 'question');
+  await chooseOption(mixer.getByRole('combobox', { name: 'Ends at' }), 'reveal');
   await mixer.getByRole('button', { name: 'Done', exact: true }).click();
   await expect(mixer).toHaveCount(0);
   // Its own moment sound: the mixer opens on Sounds; each moment follows the game until it is changed.
@@ -832,21 +832,21 @@ test('the host mixes scene music on the shared display and the scene song stops 
     await openHostFold(page, 'Room settings', 'Sounds & music');
     const settings = page.getByRole('dialog', { name: 'Room settings' });
     const revealSound = settings.getByRole('combobox', { name: /Reveal sound/ });
-    await expect(revealSound).toHaveValue('percussion');
-    await settings.getByRole('combobox', { name: /Round end sound/ }).selectOption('ding');
+    await expect(revealSound).toHaveAttribute('value', 'percussion');
+    await chooseOption(settings.getByRole('combobox', { name: /Round end sound/ }), 'ding');
     await settings.getByRole('button', { name: 'Preview Round end sound' }).click();
-    await revealSound.selectOption('off');
-    await expect(revealSound).toHaveValue('off');
+    await chooseOption(revealSound, 'off');
+    await expect(revealSound).toHaveAttribute('value', 'off');
     await expect(settings.getByRole('button', { name: 'Preview Reveal sound' })).toBeDisabled();
     const roundSounds = settings.getByRole('group', { name: 'Round sounds' });
     const winnerSound = roundSounds.getByRole('combobox', { name: 'Winner sound' });
     const savedCue = page.waitForResponse(response => response.url() === settingsPath && response.request().method() === 'POST' && response.ok());
     const uploadCue = page.waitForEvent('filechooser');
-    await winnerSound.selectOption('upload');
+    await chooseOption(winnerSound, { label: 'Upload audio…' });
     await (await uploadCue).setFiles({ name: 'Final bell.wav', mimeType: 'audio/wav', buffer: audibleWav(.4) });
     await savedCue;
-    await expect(winnerSound.locator('option:checked')).toHaveText('Final bell');
-    const winnerSoundId = await winnerSound.inputValue();
+    await expect(winnerSound).toContainText('Final bell');
+    const winnerSoundId = (await winnerSound.getAttribute('value'))!;
     const previewDownload = page.waitForResponse(response => response.url().endsWith(`/api/media/${winnerSoundId}`) && response.ok());
     await roundSounds.getByRole('button', { name: 'Preview Winner sound' }).click();
     await previewDownload;

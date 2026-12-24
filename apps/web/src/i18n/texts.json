@@ -3627,6 +3627,12 @@
       "de": "Wenn Antworten geschlossen werden",
       "ro": "La închiderea răspunsurilor"
     },
+    "audio-controls.closedHint": {
+      "en": "Time is up or everyone answered",
+      "nl": "De tijd is om of iedereen heeft geantwoord",
+      "de": "Die Zeit ist um oder alle haben geantwortet",
+      "ro": "Timpul a expirat sau toți au răspuns"
+    },
     "audio-controls.controls": {
       "en": "Music controls",
       "nl": "Muziekbediening",
@@ -3723,6 +3729,12 @@
       "de": "Beim Öffnen der nächsten Szene",
       "ro": "La deschiderea scenei următoare"
     },
+    "audio-controls.nextHint": {
+      "en": "Plays on until the next scene",
+      "nl": "Speelt door tot de volgende scène",
+      "de": "Läuft bis zur nächsten Szene",
+      "ro": "Merge până la scena următoare"
+    },
     "audio-controls.nextTrack": {
       "en": "Next track",
       "nl": "Volgend nummer",
@@ -3807,6 +3819,12 @@
       "de": "Beim Start der Frage",
       "ro": "La începutul întrebării"
     },
+    "audio-controls.questionHint": {
+      "en": "When players can answer",
+      "nl": "Als spelers kunnen antwoorden",
+      "de": "Wenn die Spieler antworten können",
+      "ro": "Când jucătorii pot răspunde"
+    },
     "audio-controls.randomFromFolder": {
       "en": "One at random from a folder"
     },
@@ -3827,6 +3845,18 @@
       "nl": "Wanneer de uitslag verschijnt",
       "de": "Wenn das Ergebnis erscheint",
       "ro": "La afișarea rezultatului"
+    },
+    "audio-controls.revealEndHint": {
+      "en": "When the right answer shows",
+      "nl": "Als het goede antwoord verschijnt",
+      "de": "Wenn die richtige Antwort erscheint",
+      "ro": "Când apare răspunsul corect"
+    },
+    "audio-controls.revealHint": {
+      "en": "With the right answer",
+      "nl": "Met het goede antwoord",
+      "de": "Mit der richtigen Antwort",
+      "ro": "Odată cu răspunsul corect"
     },
     "audio-controls.revealSound": {
       "en": "Reveal sound",
@@ -3851,6 +3881,12 @@
       "nl": "Wanneer de scène opent",
       "de": "Beim Öffnen der Szene",
       "ro": "La deschiderea scenei"
+    },
+    "audio-controls.sceneHint": {
+      "en": "As soon as the scene is on the screen",
+      "nl": "Zodra de scène op het scherm staat",
+      "de": "Sobald die Szene auf dem Bildschirm ist",
+      "ro": "Imediat ce scena apare pe ecran"
     },
     "audio-controls.sceneSong": {
       "en": "Scene song",
@@ -5775,6 +5811,12 @@
       "de": "Kopf",
       "ro": "Cap"
     },
+    "coin.itsHeads": {
+      "en": "It’s heads"
+    },
+    "coin.itsTails": {
+      "en": "It’s tails"
+    },
     "coin.landed": {
       "en": "It landed on {side}",
       "nl": "De munt viel op {side}",
@@ -5858,6 +5900,150 @@
       "nl": "Donker",
       "de": "Dunkel",
       "ro": "Întunecat"
+    },
+    "components-page.ddEmpty": {
+      "en": "Nothing chosen",
+      "nl": "Niets gekozen",
+      "de": "Nichts gewählt",
+      "ro": "Nimic ales"
+    },
+    "components-page.ddGrid": {
+      "en": "Times and numbers",
+      "nl": "Tijden en getallen",
+      "de": "Zeiten und Zahlen",
+      "ro": "Timpi și numere"
+    },
+    "components-page.ddGridHint": {
+      "en": "Next to each other, so nothing scrolls.",
+      "nl": "Naast elkaar, zodat er niets scrolt.",
+      "de": "Nebeneinander, damit nichts scrollt.",
+      "ro": "Unul lângă altul, ca să nu derulezi."
+    },
+    "components-page.ddGroups": {
+      "en": "In groups",
+      "nl": "In groepen",
+      "de": "In Gruppen",
+      "ro": "Pe grupuri"
+    },
+    "components-page.ddGroupsHint": {
+      "en": "Listen before you choose. The last row does something else.",
+      "nl": "Luister voor je kiest. De laatste regel doet iets anders.",
+      "de": "Hör rein, bevor du wählst. Die letzte Zeile macht etwas anderes.",
+      "ro": "Ascultă înainte să alegi. Ultimul rând face altceva."
+    },
+    "components-page.ddHover": {
+      "en": "Mouse over it",
+      "nl": "Muis erboven",
+      "de": "Maus darüber",
+      "ro": "Cu mouse-ul deasupra"
+    },
+    "components-page.ddIcons": {
+      "en": "With icons",
+      "nl": "Met pictogrammen",
+      "de": "Mit Symbolen",
+      "ro": "Cu pictograme"
+    },
+    "components-page.ddIconsHint": {
+      "en": "When a picture says it faster.",
+      "nl": "Als een plaatje het sneller zegt.",
+      "de": "Wenn ein Bild es schneller sagt.",
+      "ro": "Când o imagine o spune mai repede."
+    },
+    "components-page.ddKeyboard": {
+      "en": "With the keyboard",
+      "nl": "Met het toetsenbord",
+      "de": "Mit der Tastatur",
+      "ro": "Cu tastatura"
+    },
+    "components-page.ddLine": {
+      "en": "With a line",
+      "nl": "Met een regel",
+      "de": "Mit einer Zeile",
+      "ro": "Cu un rând"
+    },
+    "components-page.ddLineHint": {
+      "en": "When the name alone isn’t clear.",
+      "nl": "Als de naam alleen niet duidelijk is.",
+      "de": "Wenn der Name allein nicht klar ist.",
+      "ro": "Când numele singur nu e clar."
+    },
+    "components-page.ddLocked": {
+      "en": "Fixed: the pack decides",
+      "nl": "Vast: het pakket bepaalt",
+      "de": "Fest: das Paket entscheidet",
+      "ro": "Fixat: pachetul decide"
+    },
+    "components-page.ddNone": {
+      "en": "Or no dropdown",
+      "nl": "Of geen keuzelijst",
+      "de": "Oder keine Auswahlliste",
+      "ro": "Sau fără listă"
+    },
+    "components-page.ddNoneHint": {
+      "en": "Two to four short choices just sit next to each other.",
+      "nl": "Twee tot vier korte keuzes staan gewoon naast elkaar.",
+      "de": "Zwei bis vier kurze Optionen stehen einfach nebeneinander.",
+      "ro": "Două până la patru variante scurte stau una lângă alta."
+    },
+    "components-page.ddNormal": {
+      "en": "Normal",
+      "nl": "Normaal",
+      "de": "Normal",
+      "ro": "Normal"
+    },
+    "components-page.ddOpen": {
+      "en": "Open",
+      "nl": "Open",
+      "de": "Offen",
+      "ro": "Deschis"
+    },
+    "components-page.ddSample": {
+      "en": "With a sample",
+      "nl": "Met een voorbeeld",
+      "de": "Mit einem Muster",
+      "ro": "Cu o mostră"
+    },
+    "components-page.ddSampleHint": {
+      "en": "Backgrounds, styles and colours.",
+      "nl": "Achtergronden, stijlen en kleuren.",
+      "de": "Hintergründe, Stile und Farben.",
+      "ro": "Fundaluri, stiluri și culori."
+    },
+    "components-page.ddSearch": {
+      "en": "With search",
+      "nl": "Met zoeken",
+      "de": "Mit Suche",
+      "ro": "Cu căutare"
+    },
+    "components-page.ddSearchHint": {
+      "en": "More than 12 choices: a search field on top.",
+      "nl": "Meer dan 12 keuzes: een zoekveld bovenaan.",
+      "de": "Mehr als 12 Optionen: oben ein Suchfeld.",
+      "ro": "Peste 12 variante: un câmp de căutare sus."
+    },
+    "components-page.ddShort": {
+      "en": "A short list",
+      "nl": "Een korte lijst",
+      "de": "Eine kurze Liste",
+      "ro": "O listă scurtă"
+    },
+    "components-page.ddShortHint": {
+      "en": "Nothing extra. The tick sits on the right.",
+      "nl": "Niets extra. Het vinkje staat rechts.",
+      "de": "Nichts extra. Das Häkchen steht rechts.",
+      "ro": "Nimic în plus. Bifa e în dreapta."
+    },
+    "components-page.ddTitle": {
+      "en": "Dropdowns",
+      "nl": "Keuzelijsten",
+      "de": "Auswahllisten",
+      "ro": "Liste derulante"
+    },
+    "components-page.ddWrong": {
+      "en": "Something’s wrong",
+      "nl": "Er klopt iets niet",
+      "de": "Etwas stimmt nicht",
+      "ro": "Ceva nu e în regulă"
     },
     "components-page.dialogs": {
       "en": "Dialog and phone sheet",
@@ -7260,6 +7446,12 @@
       "de": "Back to your games",
       "ro": "Back to your games"
     },
+    "editor-bar.cardPlace": {
+      "en": "1 place",
+      "nl": "1 plaats",
+      "de": "1 Ort",
+      "ro": "1 loc"
+    },
     "editor-bar.cardPlaces": {
       "en": "{count} places",
       "nl": "{count} plaatsen",
@@ -8583,12 +8775,6 @@
       "de": "Translate the game",
       "ro": "Translate the game"
     },
-    "editor-bar.tryAlone": {
-      "en": "Try alone",
-      "nl": "Try alone",
-      "de": "Try alone",
-      "ro": "Try alone"
-    },
     "editor-bar.tryBack": {
       "en": "Back to editing",
       "nl": "Back to editing",
@@ -9335,6 +9521,42 @@
       "nl": "De prefab “{name}” verwijderen? Spellen waarin hij is ingevoegd houden hun scènes.",
       "de": "Die Vorlage „{name}“ löschen? Spiele, in die sie eingefügt wurde, behalten ihre Szenen.",
       "ro": "Ștergi prefabricatul „{name}”? Jocurile în care a fost inserat își păstrează scenele."
+    },
+    "editor-controls.dropdownListen": {
+      "en": "Listen",
+      "nl": "Luisteren",
+      "de": "Anhören",
+      "ro": "Ascultă"
+    },
+    "editor-controls.dropdownLocked": {
+      "en": "Fixed",
+      "nl": "Vast",
+      "de": "Festgelegt",
+      "ro": "Fixat"
+    },
+    "editor-controls.dropdownNothing": {
+      "en": "Nothing called “{query}”",
+      "nl": "Niets met de naam “{query}”",
+      "de": "Nichts mit dem Namen „{query}“",
+      "ro": "Nimic cu numele „{query}”"
+    },
+    "editor-controls.dropdownResultOne": {
+      "en": "1 result",
+      "nl": "1 resultaat",
+      "de": "1 Treffer",
+      "ro": "1 rezultat"
+    },
+    "editor-controls.dropdownResults": {
+      "en": "{count} results",
+      "nl": "{count} resultaten",
+      "de": "{count} Treffer",
+      "ro": "{count} rezultate"
+    },
+    "editor-controls.dropdownSearch": {
+      "en": "Search",
+      "nl": "Zoeken",
+      "de": "Suchen",
+      "ro": "Caută"
     },
     "editor-controls.keep": {
       "en": "Keep",
@@ -21044,6 +21266,12 @@
       "de": "The game’s playlist",
       "ro": "The game’s playlist"
     },
+    "editor-simple.musicKeepHint": {
+      "en": "The music just goes on",
+      "nl": "De muziek speelt gewoon door",
+      "de": "Die Musik läuft einfach weiter",
+      "ro": "Muzica merge mai departe"
+    },
     "editor-simple.musicOwn": {
       "en": "Its own song",
       "nl": "Its own song",
@@ -21056,17 +21284,35 @@
       "de": "A song of its own…",
       "ro": "A song of its own…"
     },
+    "editor-simple.musicPickHint": {
+      "en": "Pick one from your library",
+      "nl": "Kies er een uit je bibliotheek",
+      "de": "Wähl einen aus deiner Mediathek",
+      "ro": "Alege unul din biblioteca ta"
+    },
     "editor-simple.musicQuiet": {
       "en": "Playlist, softer",
       "nl": "Playlist, softer",
       "de": "Playlist, softer",
       "ro": "Playlist, softer"
     },
+    "editor-simple.musicQuietHint": {
+      "en": "Quieter while you talk",
+      "nl": "Zachter terwijl je praat",
+      "de": "Leiser, während du sprichst",
+      "ro": "Mai încet cât vorbești"
+    },
     "editor-simple.musicStop": {
       "en": "Silence",
       "nl": "Silence",
       "de": "Silence",
       "ro": "Silence"
+    },
+    "editor-simple.musicStopHint": {
+      "en": "No music in this scene",
+      "nl": "Geen muziek in deze scène",
+      "de": "Keine Musik in dieser Szene",
+      "ro": "Fără muzică în această scenă"
     },
     "editor-simple.needsFix": {
       "en": "Something is missing here",
@@ -24012,13 +24258,13 @@
       "en": "The question is on the shared screen; the phone shows the answers."
     },
     "guides.answer2": {
-      "en": "Tap an answer. In most games that is your answer until the round closes; otherwise press Save answer."
+      "en": "Tap an answer. In most games that is your answer until the round closes; otherwise press Save (Send when you write). To put things in order, drag a row by its grip, or use the arrow keys on the grip."
     },
     "guides.answer3": {
-      "en": "When time runs out, what you had chosen, typed or drawn is sent."
+      "en": "Once it is in, a row at the bottom shows who has answered so far, never what. When time runs out, what you had chosen, typed or drawn is sent."
     },
     "guides.answer4": {
-      "en": "At the reveal, your phone shows your own result first: right or not, points and place."
+      "en": "At the reveal, your phone shows your own result first: right or not, the points big, and your place card under it (your place, how it moved, the gap to the next player). Tap the card for all scores."
     },
     "guides.caption": {
       "en": "Captions, reactions and picture votes"
@@ -24051,19 +24297,22 @@
       "en": "A warning shows when a text would be hard to read."
     },
     "guides.dock": {
-      "en": "The bar at the bottom"
+      "en": "The bar and the line"
     },
     "guides.dock1": {
-      "en": "The dock at the bottom has the menu, the scores, reactions and chat."
+      "en": "In the lobby the bar at the bottom has More, Scores, React, Chat and Sounds. Once the game starts it makes way for the line at the top: Menu, the round or your team, the time and React."
     },
     "guides.dock2": {
-      "en": "React sends a reaction; Sounds plays one on the shared screen."
+      "en": "React turns the line into your latest reactions: one tap sends one. + opens them all and Sounds, which plays one on the shared screen."
     },
     "guides.dock3": {
-      "en": "Menu → This phone has sound, effects, vibrate and bigger text."
+      "en": "Menu is one sheet: you on top, Scores and Chat as cards, then Players, Side games, Challenges and Break. Each opens inside the sheet; ‹ goes back. This phone has sound, effects, vibrate, bigger text, the language and feedback.",
+      "nl": "Het menu is één blad: jij bovenaan, Scores en Chat als kaarten, dan Spelers, Zijspellen, Uitdagingen en Pauze. Alles opent in hetzelfde blad; ‹ gaat terug. Deze telefoon heeft geluid, effecten, trillen, grotere tekst, de taal en feedback.",
+      "de": "Das Menü ist ein Blatt: du oben, Punkte und Chat als Karten, dann Spieler, Nebenspiele, Herausforderungen und Pause. Alles öffnet im selben Blatt; ‹ geht zurück. Dieses Handy hat Ton, Effekte, Vibration, größere Schrift, die Sprache und Feedback.",
+      "ro": "Meniul este o singură foaie: tu sus, Scoruri și Chat ca și carduri, apoi Jucători, Jocuri laterale, Provocări și Pauză. Totul se deschide în aceeași foaie; ‹ te duce înapoi. Acest telefon are sunet, efecte, vibrații, text mai mare, limba și feedback."
     },
     "guides.dock4": {
-      "en": "Break asks for a smoke break: the game pauses when enough players vote for it."
+      "en": "When someone asks for a break, the count shows in the line: tap it to vote too. The game pauses when enough players vote for it."
     },
     "guides.dropped": {
       "en": "When a phone drops out"
@@ -24144,7 +24393,7 @@
       "en": "The gallery after the game"
     },
     "guides.gallery1": {
-      "en": "Once the game is over, Open gallery under the shared screen opens everything players made; players find it on their end screen."
+      "en": "Once the game is over, Open gallery under the shared screen opens everything players made; players tap Photos at the foot of their end screen."
     },
     "guides.gallery2": {
       "en": "Chips filter it: rounds, player pictures, chat photos, results. Click a picture to see it big, with ← → to go through the round."
@@ -24195,7 +24444,7 @@
       "en": "Type a name, then build a look or keep the one you get."
     },
     "guides.join3": {
-      "en": "Phone died? Take over my seat, under Join, gets your place back."
+      "en": "Phone died? Take over my seat, under Join, gets your place back. The bars at the top of the lobby show your connection; in a round a Reconnecting pill shows only when it drops."
     },
     "guides.library": {
       "en": "The media library"
@@ -24382,6 +24631,36 @@
     },
     "guides.placeholders5": {
       "en": "Your own lists go in Game settings → Fields: {fruits} then picks one of them at random."
+    },
+    "guides.placesPack": {
+      "en": "Places from a pack",
+      "nl": "Plaatsen uit een pakket",
+      "de": "Orte aus einem Paket",
+      "ro": "Locuri dintr-un pachet"
+    },
+    "guides.placesPack1": {
+      "en": "In a map scene, Choose places opens the Places window; From a pack draws the places for you.",
+      "nl": "In een kaartscène opent Plaatsen kiezen het venster Plaatsen; Uit een pakket trekt de plaatsen voor je.",
+      "de": "In einer Kartenszene öffnet Orte wählen das Fenster Orte; Aus einem Paket zieht die Orte für dich.",
+      "ro": "Într-o scenă cu hartă, Alege locurile deschide fereastra Locuri; Dintr-un pachet trage locurile pentru tine."
+    },
+    "guides.placesPack2": {
+      "en": "Pick a pack, a level and an area. Every row says how many places it has; a number in yellow is fewer than the places you want.",
+      "nl": "Kies een pakket, een niveau en een gebied. Elke regel zegt hoeveel plaatsen er zijn; een geel getal is minder dan je wilt.",
+      "de": "Wähle ein Paket, eine Schwierigkeit und ein Gebiet. Jede Zeile sagt, wie viele Orte es hat; eine gelbe Zahl ist weniger, als du willst.",
+      "ro": "Alege un pachet, un nivel și o zonă. Fiecare rând spune câte locuri are; un număr galben e mai puțin decât vrei."
+    },
+    "guides.placesPack3": {
+      "en": "Area shows the continents as small maps and every country with its flag. Type a few letters to find one, in any language.",
+      "nl": "Gebied toont de werelddelen als kleine kaarten en elk land met zijn vlag. Typ een paar letters om er een te vinden, in elke taal.",
+      "de": "Gebiet zeigt die Kontinente als kleine Karten und jedes Land mit seiner Flagge. Tippe ein paar Buchstaben, um eins zu finden, in jeder Sprache.",
+      "ro": "Zonă arată continentele ca hărți mici și fiecare țară cu steagul ei. Scrie câteva litere ca să găsești una, în orice limbă."
+    },
+    "guides.placesPack4": {
+      "en": "Too few places? A yellow line under Area says so straight away. The pack The Netherlands keeps Area on the Netherlands.",
+      "nl": "Te weinig plaatsen? Een gele regel onder Gebied zegt het meteen. Het pakket Nederland houdt Gebied op Nederland.",
+      "de": "Zu wenige Orte? Eine gelbe Zeile unter Gebiet sagt es sofort. Das Paket Niederlande hält Gebiet auf den Niederlanden.",
+      "ro": "Prea puține locuri? Un rând galben sub Zonă îți spune imediat. Pachetul Țările de Jos ține Zonă pe Țările de Jos."
     },
     "guides.playlist": {
       "en": "Build the game’s playlist"
@@ -24609,10 +24888,10 @@
       "en": "Side games and chips"
     },
     "guides.sideGames1": {
-      "en": "While you wait, Menu → Games has the slot machine, blackjack, roulette and more."
+      "en": "While you wait, Menu → Side games: Alone has the slot machine, blackjack (split and double), roulette and more; (i) shows the odds or the rules."
     },
     "guides.sideGames2": {
-      "en": "Menu → Challenge plays another player: rock paper scissors, chess, pool…"
+      "en": "Against someone, or Menu → Challenges: pick who, the game and the stake, then Challenge. A match shows you, the score and the other on top; ⋯ has how it works, chat, a draw and Give up."
     },
     "guides.sideGames3": {
       "en": "Chips are play money; the host decides whether they are on."
@@ -24866,6 +25145,12 @@
     "head-to-head.acceptDraw": {
       "en": "Accept the draw"
     },
+    "head-to-head.anotherGame": {
+      "en": "Another game"
+    },
+    "head-to-head.backTo": {
+      "en": "Back"
+    },
     "head-to-head.beats": {
       "en": "beats {pick}"
     },
@@ -24875,11 +25160,20 @@
       "de": "schwarzer",
       "ro": "negru"
     },
+    "head-to-head.blackSide": {
+      "en": "Black"
+    },
     "head-to-head.bothPick": {
       "en": "Both pick at once",
       "nl": "Allebei tegelijk kiezen",
       "de": "Beide wählen gleichzeitig",
       "ro": "Amândoi aleg deodată"
+    },
+    "head-to-head.bricksLeft": {
+      "en": "{count} left"
+    },
+    "head-to-head.canLeave": {
+      "en": "You can leave, we’ll tell you when to move"
     },
     "head-to-head.cancel": {
       "en": "Cancel",
@@ -24892,6 +25186,9 @@
       "nl": "Rij {row}, kolom {column}: {owner}",
       "de": "Reihe {row}, Spalte {column}: {owner}",
       "ro": "Rândul {row}, coloana {column}: {owner}"
+    },
+    "head-to-head.chatWith": {
+      "en": "Chat with {name}"
     },
     "head-to-head.check": {
       "en": "Check!",
@@ -24911,8 +25208,14 @@
     "head-to-head.chessMeta": {
       "en": "Move {move} · {name} to move"
     },
+    "head-to-head.circles": {
+      "en": "Circles"
+    },
     "head-to-head.creaturesLeft": {
       "en": "{count} left"
+    },
+    "head-to-head.crosses": {
+      "en": "Crosses"
     },
     "head-to-head.draw": {
       "en": "A draw!",
@@ -24944,6 +25247,12 @@
       "de": "wer zuerst {target}",
       "ro": "primul la {target}"
     },
+    "head-to-head.firstToLine": {
+      "en": "First to {target}"
+    },
+    "head-to-head.gameWith": {
+      "en": "{game} with {name}"
+    },
     "head-to-head.gaveUp": {
       "en": "{name} gave up.",
       "nl": "{name} gaf op.",
@@ -24968,6 +25277,9 @@
     "head-to-head.giveUpStake": {
       "en": "{name} wins the match and the {count} chips. You can’t undo this."
     },
+    "head-to-head.giveUpTitle": {
+      "en": "Give up?"
+    },
     "head-to-head.hideReplay": {
       "en": "Hide the replay",
       "nl": "Verberg de herhaling",
@@ -24976,6 +25288,12 @@
     },
     "head-to-head.hitBy": {
       "en": "{move}!"
+    },
+    "head-to-head.howItWorks": {
+      "en": "How it works"
+    },
+    "head-to-head.isThinking": {
+      "en": "{name} is thinking…"
     },
     "head-to-head.keepPlaying": {
       "en": "Keep playing",
@@ -25007,6 +25325,9 @@
     "head-to-head.minusChips": {
       "en": "−{count} chips"
     },
+    "head-to-head.more": {
+      "en": "More"
+    },
     "head-to-head.moveN": {
       "en": "Move {move}"
     },
@@ -25036,6 +25357,9 @@
     },
     "head-to-head.pickMove": {
       "en": "Pick a move for {name}"
+    },
+    "head-to-head.pickOf": {
+      "en": "{name}: {pick}"
     },
     "head-to-head.pickOne": {
       "en": "Round {round}: pick one",
@@ -25084,6 +25408,9 @@
     },
     "head-to-head.poolNote": {
       "en": "{name} aims on their phone; everyone watches here."
+    },
+    "head-to-head.progressOf": {
+      "en": "{name}: {percent}% cleared"
     },
     "head-to-head.promoteTo": {
       "en": "Promote to",
@@ -25190,11 +25517,17 @@
     "head-to-head.theirTeam": {
       "en": "{name}’s team"
     },
+    "head-to-head.theyWinThis": {
+      "en": "{name} wins this one"
+    },
     "head-to-head.thinking": {
       "en": "thinking…",
       "nl": "denkt na…",
       "de": "überlegt…",
       "ro": "se gândește…"
+    },
+    "head-to-head.threeInARow": {
+      "en": "Three in a row"
     },
     "head-to-head.tie": {
       "en": "Tie",
@@ -25232,6 +25565,9 @@
     "head-to-head.vs": {
       "en": "vs"
     },
+    "head-to-head.watchAgain": {
+      "en": "Watch it again"
+    },
     "head-to-head.watchAndPick": {
       "en": "Watch the shared screen · {points} points per correct pick"
     },
@@ -25249,6 +25585,9 @@
       "nl": "witte",
       "de": "weißer",
       "ro": "alb"
+    },
+    "head-to-head.whiteSide": {
+      "en": "White"
     },
     "head-to-head.whoWinsPool": {
       "en": "Who wins this pool match?"
@@ -25300,6 +25639,9 @@
     },
     "head-to-head.youWin": {
       "en": "You win!"
+    },
+    "head-to-head.youWinThis": {
+      "en": "You win this one"
     },
     "head-to-head.youWonIt": {
       "en": "you won it"
@@ -29190,7 +29532,7 @@
       "ro": "Answers open when the clip ends."
     },
     "media-stage.eyesTitle": {
-      "en": "Eyes on the screen",
+      "en": "Look at the big screen",
       "nl": "Eyes on the screen",
       "de": "Eyes on the screen",
       "ro": "Eyes on the screen"
@@ -29238,7 +29580,7 @@
       "ro": "Skip 10 seconds"
     },
     "media-stage.listenTitle": {
-      "en": "Listen closely",
+      "en": "Listen",
       "nl": "Listen closely",
       "de": "Listen closely",
       "ro": "Listen closely"
@@ -29561,6 +29903,9 @@
     "minigame-kit.paused": {
       "en": "Paused"
     },
+    "minigame-kit.pausedMoment": {
+      "en": "The host is taking a moment"
+    },
     "minigame-kit.pausedPhone": {
       "en": "Waiting for the host to continue… What you did so far is kept."
     },
@@ -29616,7 +29961,7 @@
       "en": "Too soon = out"
     },
     "minigame-kit.ready": {
-      "en": "I’m ready"
+      "en": "Ready"
     },
     "minigame-kit.readyCount": {
       "en": "{count} of {total}"
@@ -29650,6 +29995,189 @@
     },
     "minigame-kit.seconds": {
       "en": "{count} seconds"
+    },
+    "minigame-kit.secondsShort": {
+      "en": "{count} s"
+    },
+    "minigame-kit.step.brick-rally.1": {
+      "en": "Move the paddle"
+    },
+    "minigame-kit.step.brick-rally.2": {
+      "en": "Clear every brick"
+    },
+    "minigame-kit.step.brick-rally.3": {
+      "en": "Before time runs out"
+    },
+    "minigame-kit.step.bus.1": {
+      "en": "Decide with your team"
+    },
+    "minigame-kit.step.bus.2": {
+      "en": "Guess each card"
+    },
+    "minigame-kit.step.bus.3": {
+      "en": "Get to the end"
+    },
+    "minigame-kit.step.clap-beat.1": {
+      "en": "Watch the beat"
+    },
+    "minigame-kit.step.clap-beat.2": {
+      "en": "Tap on each lit beat"
+    },
+    "minigame-kit.step.clap-beat.3": {
+      "en": "The mic is optional"
+    },
+    "minigame-kit.step.count-the-dots.1": {
+      "en": "Watch the big screen"
+    },
+    "minigame-kit.step.count-the-dots.2": {
+      "en": "Count the dots"
+    },
+    "minigame-kit.step.count-the-dots.3": {
+      "en": "Lock in your count"
+    },
+    "minigame-kit.step.cut-the-line.1": {
+      "en": "Drag the marker"
+    },
+    "minigame-kit.step.cut-the-line.2": {
+      "en": "Cut at the target"
+    },
+    "minigame-kit.step.cut-the-line.3": {
+      "en": "Closest wins"
+    },
+    "minigame-kit.step.draw-the-graph.1": {
+      "en": "Start at the last dot"
+    },
+    "minigame-kit.step.draw-the-graph.2": {
+      "en": "Draw the rest"
+    },
+    "minigame-kit.step.draw-the-graph.3": {
+      "en": "Closest wins"
+    },
+    "minigame-kit.step.hangman.1": {
+      "en": "Tap letters"
+    },
+    "minigame-kit.step.hangman.2": {
+      "en": "Wrong ones build the gallows"
+    },
+    "minigame-kit.step.hangman.3": {
+      "en": "Fewest mistakes win"
+    },
+    "minigame-kit.step.heads-or-tails.1": {
+      "en": "Pick a side"
+    },
+    "minigame-kit.step.heads-or-tails.2": {
+      "en": "In secret"
+    },
+    "minigame-kit.step.heads-or-tails.3": {
+      "en": "Right guesses score"
+    },
+    "minigame-kit.step.lucky-doors.1": {
+      "en": "Pick one door"
+    },
+    "minigame-kit.step.lucky-doors.2": {
+      "en": "Each one hides points"
+    },
+    "minigame-kit.step.lucky-doors.3": {
+      "en": "Nobody knows which"
+    },
+    "minigame-kit.step.majority.1": {
+      "en": "Left or right"
+    },
+    "minigame-kit.step.majority.2": {
+      "en": "In secret, no signs"
+    },
+    "minigame-kit.step.majority.3": {
+      "en": "The most win"
+    },
+    "minigame-kit.step.match-the-angle.1": {
+      "en": "Turn the ray"
+    },
+    "minigame-kit.step.match-the-angle.2": {
+      "en": "Match the angle"
+    },
+    "minigame-kit.step.match-the-angle.3": {
+      "en": "Lock it in"
+    },
+    "minigame-kit.step.perfect-circle.1": {
+      "en": "Draw one circle"
+    },
+    "minigame-kit.step.perfect-circle.2": {
+      "en": "One finger, in one go"
+    },
+    "minigame-kit.step.perfect-circle.3": {
+      "en": "The roundest wins"
+    },
+    "minigame-kit.step.reaction.1": {
+      "en": "Wait for GO"
+    },
+    "minigame-kit.step.reaction.2": {
+      "en": "Then tap fast"
+    },
+    "minigame-kit.step.reaction.3": {
+      "en": "Too early: you’re out"
+    },
+    "minigame-kit.step.red-or-black-roulette.1": {
+      "en": "Place your bets"
+    },
+    "minigame-kit.step.red-or-black-roulette.2": {
+      "en": "The ball rolls"
+    },
+    "minigame-kit.step.red-or-black-roulette.3": {
+      "en": "Winning bets pay"
+    },
+    "minigame-kit.step.relay-drawing.1": {
+      "en": "Your team draws"
+    },
+    "minigame-kit.step.relay-drawing.2": {
+      "en": "Take turns adding"
+    },
+    "minigame-kit.step.relay-drawing.3": {
+      "en": "Vote for the best"
+    },
+    "minigame-kit.step.speed-run.1": {
+      "en": "Find the way"
+    },
+    "minigame-kit.step.speed-run.2": {
+      "en": "Use the arrows"
+    },
+    "minigame-kit.step.speed-run.3": {
+      "en": "Reach the flag first"
+    },
+    "minigame-kit.step.stop-clock.1": {
+      "en": "The clock runs"
+    },
+    "minigame-kit.step.stop-clock.2": {
+      "en": "It disappears"
+    },
+    "minigame-kit.step.stop-clock.3": {
+      "en": "Stop at {target}"
+    },
+    "minigame-kit.step.tap-race.1": {
+      "en": "Tap the button"
+    },
+    "minigame-kit.step.tap-race.2": {
+      "en": "As fast as you can"
+    },
+    "minigame-kit.step.tap-race.3": {
+      "en": "Until time runs out"
+    },
+    "minigame-kit.step.undercover.1": {
+      "en": "See your secret word"
+    },
+    "minigame-kit.step.undercover.2": {
+      "en": "Give one clue"
+    },
+    "minigame-kit.step.undercover.3": {
+      "en": "Vote out the odd one"
+    },
+    "minigame-kit.step.where-in-the-world.1": {
+      "en": "Find the place"
+    },
+    "minigame-kit.step.where-in-the-world.2": {
+      "en": "Drop your pin"
+    },
+    "minigame-kit.step.where-in-the-world.3": {
+      "en": "Closer scores more"
     },
     "minigame-kit.stopAt": {
       "en": "Stop at exactly"
@@ -29722,9 +30250,6 @@
     },
     "minigame-kit.teamPlaceOf": {
       "en": "{team}: place {place}"
-    },
-    "minigame-kit.teamPlayFor": {
-      "en": "You play for {team}"
     },
     "minigame-kit.teamPointsEach": {
       "en": "{points} each"
@@ -29914,6 +30439,9 @@
       "nl": "Geen inzending",
       "de": "Keine Abgabe",
       "ro": "Nicio încercare"
+    },
+    "minigame-phone-results.offBy": {
+      "en": "{off} off"
     },
     "minigame-phone-results.pick": {
       "en": "Your pick",
@@ -31242,16 +31770,16 @@
       "ro": "Leave room"
     },
     "phone-dock.leaveText": {
-      "en": "You’ll go back to the join screen. Your seat and {points} points stay here: join again with the code and tap your name.",
-      "nl": "You’ll go back to the join screen. Your seat and {points} points stay here: join again with the code and tap your name.",
-      "de": "You’ll go back to the join screen. Your seat and {points} points stay here: join again with the code and tap your name.",
-      "ro": "You’ll go back to the join screen. Your seat and {points} points stay here: join again with the code and tap your name."
+      "en": "Your seat and {points} points stay. Come back with the room code and tap your name.",
+      "nl": "Je plek en {points} punten blijven. Kom terug met de kamercode en tik op je naam.",
+      "de": "Dein Platz und {points} Punkte bleiben. Komm mit dem Raumcode zurück und tippe auf deinen Namen.",
+      "ro": "Locul tău și cele {points} puncte rămân. Revino cu codul camerei și atinge-ți numele."
     },
     "phone-dock.leaveTextNoPoints": {
-      "en": "You’ll go back to the join screen. Your seat stays here: join again with the code and tap your name.",
-      "nl": "You’ll go back to the join screen. Your seat stays here: join again with the code and tap your name.",
-      "de": "You’ll go back to the join screen. Your seat stays here: join again with the code and tap your name.",
-      "ro": "You’ll go back to the join screen. Your seat stays here: join again with the code and tap your name."
+      "en": "Your seat stays. Come back with the room code and tap your name.",
+      "nl": "Je plek blijft. Kom terug met de kamercode en tik op je naam.",
+      "de": "Dein Platz bleibt. Komm mit dem Raumcode zurück und tippe auf deinen Namen.",
+      "ro": "Locul tău rămâne. Revino cu codul camerei și atinge-ți numele."
     },
     "phone-dock.leaveTitle": {
       "en": "Leave the room?",
@@ -31386,10 +31914,10 @@
       "ro": "Acest telefon măsoară nivelul de intrare. Sunetul rămâne pe acest dispozitiv."
     },
     "phone-feedback.micNote": {
-      "en": "Nothing is recorded or sent. If the bars stay grey, allow the microphone in your browser settings.",
-      "nl": "Er wordt niets opgenomen of verstuurd. Blijven de balkjes grijs, sta de microfoon dan toe in je browserinstellingen.",
-      "de": "Nichts wird aufgenommen oder gesendet. Bleiben die Balken grau, erlaube das Mikrofon in den Browsereinstellungen.",
-      "ro": "Nu se înregistrează și nu se trimite nimic. Dacă barele rămân gri, permite microfonul în setările browserului."
+      "en": "Nothing is recorded or sent",
+      "nl": "Er wordt niets opgenomen of verstuurd",
+      "de": "Nichts wird aufgenommen oder gesendet",
+      "ro": "Nu se înregistrează și nu se trimite nimic"
     },
     "phone-feedback.micPrompt": {
       "en": "Clap or say something",
@@ -31410,10 +31938,10 @@
       "ro": "Oprește testul de microfon"
     },
     "phone-feedback.micWorks": {
-      "en": "Works! We can hear you.",
-      "nl": "Het werkt! We horen je.",
-      "de": "Klappt! Wir hören dich.",
-      "ro": "Merge! Te auzim."
+      "en": "It hears you",
+      "nl": "Hij hoort je",
+      "de": "Es hört dich",
+      "ro": "Te aude"
     },
     "phone-feedback.microphone": {
       "en": "Microphone test",
@@ -31702,6 +32230,234 @@
       "nl": "Wiel",
       "de": "Rad",
       "ro": "Roată"
+    },
+    "phone-menu.aGif": {
+      "en": "a GIF",
+      "nl": "een GIF",
+      "de": "ein GIF",
+      "ro": "un GIF"
+    },
+    "phone-menu.aPhoto": {
+      "en": "a photo",
+      "nl": "een foto",
+      "de": "ein Foto",
+      "ro": "o fotografie"
+    },
+    "phone-menu.afterRound": {
+      "en": "After this round",
+      "nl": "Na deze ronde",
+      "de": "Nach dieser Runde",
+      "ro": "După această rundă"
+    },
+    "phone-menu.ask": {
+      "en": "Ask",
+      "nl": "Vragen",
+      "de": "Fragen",
+      "ro": "Cere"
+    },
+    "phone-menu.away": {
+      "en": "Away, seat kept",
+      "nl": "Weg, plek blijft",
+      "de": "Weg, Platz bleibt",
+      "ro": "Plecat, locul rămâne"
+    },
+    "phone-menu.break": {
+      "en": "Break",
+      "nl": "Pauze",
+      "de": "Pause",
+      "ro": "Pauză"
+    },
+    "phone-menu.breakCount": {
+      "en": "{votes} of {needed}",
+      "nl": "{votes} van {needed}",
+      "de": "{votes} von {needed}",
+      "ro": "{votes} din {needed}"
+    },
+    "phone-menu.fbAgain": {
+      "en": "Send another",
+      "nl": "Nog een sturen",
+      "de": "Noch eine senden",
+      "ro": "Trimite încă unul"
+    },
+    "phone-menu.fbBroken": {
+      "en": "Broken",
+      "nl": "Kapot",
+      "de": "Kaputt",
+      "ro": "Nu merge"
+    },
+    "phone-menu.fbDetails": {
+      "en": "What happened?",
+      "nl": "Wat gebeurde er?",
+      "de": "Was ist passiert?",
+      "ro": "Ce s-a întâmplat?"
+    },
+    "phone-menu.fbDetailsPlaceholder": {
+      "en": "What did you do, and what did you expect?",
+      "nl": "Wat deed je, en wat verwachtte je?",
+      "de": "Was hast du gemacht, und was hast du erwartet?",
+      "ro": "Ce ai făcut și la ce te așteptai?"
+    },
+    "phone-menu.fbDone": {
+      "en": "Done",
+      "nl": "Klaar",
+      "de": "Fertig",
+      "ro": "Gata"
+    },
+    "phone-menu.fbGoesTo": {
+      "en": "Goes to the organiser",
+      "nl": "Gaat naar de organisator",
+      "de": "Geht an die Veranstalter",
+      "ro": "Ajunge la organizator"
+    },
+    "phone-menu.fbIdea": {
+      "en": "Idea",
+      "nl": "Idee",
+      "de": "Idee",
+      "ro": "Idee"
+    },
+    "phone-menu.fbNewGame": {
+      "en": "New game",
+      "nl": "Nieuw spel",
+      "de": "Neues Spiel",
+      "ro": "Joc nou"
+    },
+    "phone-menu.fbPicture": {
+      "en": "Add a picture",
+      "nl": "Foto toevoegen",
+      "de": "Bild hinzufügen",
+      "ro": "Adaugă o imagine"
+    },
+    "phone-menu.fbPoint": {
+      "en": "Point at it",
+      "nl": "Aanwijzen",
+      "de": "Zeig drauf",
+      "ro": "Arată"
+    },
+    "phone-menu.fbSend": {
+      "en": "Send",
+      "nl": "Versturen",
+      "de": "Senden",
+      "ro": "Trimite"
+    },
+    "phone-menu.fbSheet": {
+      "en": "Tell us",
+      "nl": "Laat het weten",
+      "de": "Sag es uns",
+      "ro": "Spune-ne"
+    },
+    "phone-menu.fbThanks": {
+      "en": "Thank you!",
+      "nl": "Bedankt!",
+      "de": "Danke!",
+      "ro": "Mulțumim!"
+    },
+    "phone-menu.fbThanksText": {
+      "en": "The organiser reads every message.",
+      "nl": "De organisator leest elk bericht.",
+      "de": "Die Veranstalter lesen jede Nachricht.",
+      "ro": "Organizatorul citește fiecare mesaj."
+    },
+    "phone-menu.fbTitle": {
+      "en": "In a few words",
+      "nl": "In een paar woorden",
+      "de": "In ein paar Worten",
+      "ro": "În câteva cuvinte"
+    },
+    "phone-menu.fbTitlePlaceholder": {
+      "en": "The timer stopped",
+      "nl": "De timer stopte",
+      "de": "Der Timer blieb stehen",
+      "ro": "Cronometrul s-a oprit"
+    },
+    "phone-menu.feedbackRow": {
+      "en": "Something wrong, or an idea?",
+      "nl": "Iets mis, of een idee?",
+      "de": "Etwas kaputt oder eine Idee?",
+      "ro": "Ceva nu merge sau ai o idee?"
+    },
+    "phone-menu.here": {
+      "en": "{count} here",
+      "nl": "{count} hier",
+      "de": "{count} da",
+      "ro": "{count} aici"
+    },
+    "phone-menu.messageTo": {
+      "en": "Message {name}",
+      "nl": "Bericht aan {name}",
+      "de": "Nachricht an {name}",
+      "ro": "Mesaj către {name}"
+    },
+    "phone-menu.microphone": {
+      "en": "Microphone",
+      "nl": "Microfoon",
+      "de": "Mikrofon",
+      "ro": "Microfon"
+    },
+    "phone-menu.newCount": {
+      "en": "{count} new",
+      "nl": "{count} nieuw",
+      "de": "{count} neu",
+      "ro": "{count} noi"
+    },
+    "phone-menu.notYet": {
+      "en": "Not yet",
+      "nl": "Nog niet",
+      "de": "Noch nicht",
+      "ro": "Încă nu"
+    },
+    "phone-menu.nothingNew": {
+      "en": "Nothing new",
+      "nl": "Niets nieuws",
+      "de": "Nichts Neues",
+      "ro": "Nimic nou"
+    },
+    "phone-menu.reactionsAndSounds": {
+      "en": "Reactions and sounds",
+      "nl": "Reacties en geluiden",
+      "de": "Reaktionen und Sounds",
+      "ro": "Reacții și sunete"
+    },
+    "phone-menu.room": {
+      "en": "Room {code}",
+      "nl": "Kamer {code}",
+      "de": "Raum {code}",
+      "ro": "Camera {code}"
+    },
+    "phone-menu.sayHi": {
+      "en": "Say hi to everyone",
+      "nl": "Zeg iedereen gedag",
+      "de": "Sag allen Hallo",
+      "ro": "Salută pe toată lumea"
+    },
+    "phone-menu.startsWithGame": {
+      "en": "Starts with the game",
+      "nl": "Begint met het spel",
+      "de": "Beginnt mit dem Spiel",
+      "ro": "Începe odată cu jocul"
+    },
+    "phone-menu.takeBack": {
+      "en": "Take back",
+      "nl": "Intrekken",
+      "de": "Zurücknehmen",
+      "ro": "Retrage"
+    },
+    "phone-menu.teams": {
+      "en": "Teams",
+      "nl": "Teams",
+      "de": "Teams",
+      "ro": "Echipe"
+    },
+    "phone-menu.waiting": {
+      "en": "{count} waiting for you",
+      "nl": "{count} wachten op jou",
+      "de": "{count} warten auf dich",
+      "ro": "{count} te așteaptă"
+    },
+    "phone-menu.you": {
+      "en": "You",
+      "nl": "Jij",
+      "de": "Du",
+      "ro": "Tu"
     },
     "phone-sheet.close": {
       "en": "Close",
@@ -32347,6 +33103,9 @@
       "nl": "{item} omlaag",
       "de": "{item} nach unten",
       "ro": "Mută {item} mai jos"
+    },
+    "play.moveKeys": {
+      "en": "Move {item}, place {place}: up and down arrow keys"
     },
     "play.moveUp": {
       "en": "Move {item} up",
@@ -33038,6 +33797,12 @@
       "de": "Ausgewogenes Arcade-Spiel",
       "ro": "Arcade echilibrat"
     },
+    "pool-ball-behavior.arcadeHint": {
+      "en": "Easier to aim, a bit slower",
+      "nl": "Makkelijker mikken, iets trager",
+      "de": "Leichter zu zielen, etwas langsamer",
+      "ro": "Mai ușor de țintit, puțin mai lent"
+    },
     "pool-ball-behavior.behavior": {
       "en": "Ball behavior",
       "nl": "Balgedrag",
@@ -33050,11 +33815,23 @@
       "de": "Benutzerdefiniert",
       "ro": "Personalizat"
     },
+    "pool-ball-behavior.customHint": {
+      "en": "Set the numbers yourself",
+      "nl": "Stel de getallen zelf in",
+      "de": "Stell die Werte selbst ein",
+      "ro": "Setează singur valorile"
+    },
     "pool-ball-behavior.heavy": {
       "en": "Casual / Heavy Felt",
       "nl": "Casual / zwaar laken",
       "de": "Casual / schweres Tuch",
       "ro": "Casual / postav greu"
+    },
+    "pool-ball-behavior.heavyHint": {
+      "en": "Slow cloth: short, calm rolls",
+      "nl": "Traag laken: korte, rustige ballen",
+      "de": "Langsames Tuch: kurze, ruhige Stöße",
+      "ro": "Postav lent: rostogoliri scurte, calme"
     },
     "pool-ball-behavior.railBounce": {
       "en": "Rail bounce",
@@ -33067,6 +33844,12 @@
       "nl": "Realistische simulatie",
       "de": "Realistische Simulation",
       "ro": "Simulare realistă"
+    },
+    "pool-ball-behavior.realisticHint": {
+      "en": "Like a real table: balls roll long",
+      "nl": "Als een echte tafel: ballen rollen ver door",
+      "de": "Wie ein echter Tisch: Kugeln rollen lange",
+      "ro": "Ca o masă reală: bilele se rostogolesc mult"
     },
     "pool-ball-behavior.rollingResistance": {
       "en": "Rolling resistance",
@@ -33314,6 +34097,9 @@
       "de": "Tip: you can change it until you save it or time is up. What you typed is sent when time is up.",
       "ro": "Tip: you can change it until you save it or time is up. What you typed is sent when time is up."
     },
+    "question.charsLeft": {
+      "en": "{count} characters left"
+    },
     "question.closestHint": {
       "en": "Closest guess gets the most points.",
       "nl": "Closest guess gets the most points.",
@@ -33452,11 +34238,17 @@
       "de": "The right number",
       "ro": "The right number"
     },
+    "question.save": {
+      "en": "Save"
+    },
     "question.screenNumberHint": {
       "en": "Slide to your guess on your phone. Closest wins.",
       "nl": "Slide to your guess on your phone. Closest wins.",
       "de": "Slide to your guess on your phone. Closest wins.",
       "ro": "Slide to your guess on your phone. Closest wins."
+    },
+    "question.send": {
+      "en": "Send"
     },
     "question.sizeMb": {
       "en": "{kind} · {size} MB",
@@ -33638,6 +34430,12 @@
       "de": "Spielerchat erlauben",
       "ro": "Permite conversațiile dintre jucători"
     },
+    "room-chat.everyone": {
+      "en": "Everyone",
+      "nl": "Iedereen",
+      "de": "Alle",
+      "ro": "Toți"
+    },
     "room-chat.failure": {
       "en": "Chat request failed. Try again in a moment.",
       "nl": "Chatverzoek mislukt. Probeer het zo opnieuw.",
@@ -33691,6 +34489,18 @@
       "nl": "Bericht",
       "de": "Nachricht",
       "ro": "Mesaj"
+    },
+    "room-chat.messageEveryone": {
+      "en": "Message everyone",
+      "nl": "Bericht aan iedereen",
+      "de": "Nachricht an alle",
+      "ro": "Mesaj către toți"
+    },
+    "room-chat.messageTo": {
+      "en": "Message {name}",
+      "nl": "Bericht aan {name}",
+      "de": "Nachricht an {name}",
+      "ro": "Mesaj către {name}"
     },
     "room-chat.moderate": {
       "en": "Chat moderation",
@@ -33775,6 +34585,12 @@
       "nl": "Foto weghalen",
       "de": "Foto entfernen",
       "ro": "Șterge poza"
+    },
+    "room-chat.replyPrivately": {
+      "en": "Reply privately",
+      "nl": "Privé antwoorden",
+      "de": "Privat antworten",
+      "ro": "Răspunde privat"
     },
     "room-chat.report": {
       "en": "Report",
@@ -33919,6 +34735,9 @@
       "nl": "Vragen en antwoorden",
       "de": "Fragen und Antworten",
       "ro": "Întrebări și răspunsuri"
+    },
+    "room-extras.breakFor": {
+      "en": "Break for {minutes} min"
     },
     "room-extras.breakHostOnly": {
       "en": "Only you see this button.",
@@ -34160,11 +34979,41 @@
       "de": "Du kehrst zum Beitrittsbildschirm zurück.",
       "ro": "Vei reveni la ecranul de conectare."
     },
+    "room-extras.leftCount": {
+      "en": "{count} left",
+      "nl": "nog {count}",
+      "de": "noch {count}",
+      "ro": "încă {count}"
+    },
     "room-extras.leftForNow": {
       "en": "{count} of {limit} left for now.",
       "nl": "Nog {count} van {limit} over.",
       "de": "Noch {count} von {limit} übrig.",
       "ro": "Mai ai {count} din {limit} deocamdată."
+    },
+    "room-extras.lineAllReactions": {
+      "en": "All reactions and sounds",
+      "nl": "Alle reacties en geluiden",
+      "de": "Alle Reaktionen und Sounds",
+      "ro": "Toate reacțiile și sunetele"
+    },
+    "room-extras.lineAnswers": {
+      "en": "{name} answers",
+      "nl": "{name} antwoordt",
+      "de": "{name} antwortet",
+      "ro": "{name} răspunde"
+    },
+    "room-extras.lineBreak": {
+      "en": "Vote for a break: {votes} of {needed}",
+      "nl": "Stem voor een pauze: {votes} van {needed}",
+      "de": "Für eine Pause stimmen: {votes} von {needed}",
+      "ro": "Votează pentru o pauză: {votes} din {needed}"
+    },
+    "room-extras.lineYouAnswer": {
+      "en": "You answer",
+      "nl": "Jij antwoordt",
+      "de": "Du antwortest",
+      "ro": "Tu răspunzi"
     },
     "room-extras.listenScreen": {
       "en": "Listen: the song plays on the shared screen.",
@@ -34331,6 +35180,12 @@
       "de": "Erscheint auf dem großen Bildschirm",
       "ro": "Apare pe ecranul mare"
     },
+    "room-extras.reactions": {
+      "en": "Reactions",
+      "nl": "Reacties",
+      "de": "Reaktionen",
+      "ro": "Reacții"
+    },
     "room-extras.ready": {
       "en": "ready",
       "nl": "klaar",
@@ -34381,6 +35236,12 @@
       "nl": "{reaction} sturen",
       "de": "{reaction} schicken",
       "ro": "Trimite {reaction}"
+    },
+    "room-extras.sent": {
+      "en": "Sent {reaction}",
+      "nl": "{reaction} verstuurd",
+      "de": "{reaction} gesendet",
+      "ro": "{reaction} trimis"
     },
     "room-extras.sideGames": {
       "en": "Side games",
@@ -34472,9 +35333,15 @@
       "de": "Der Host lässt dich herein, und dieses Handy bleibt ab jetzt du.",
       "ro": "Gazda te lasă să intri, iar telefonul acesta rămâne de acum al tău."
     },
+    "room-extras.teamChat": {
+      "en": "Team chat",
+      "nl": "Teamchat",
+      "de": "Team-Chat",
+      "ro": "Chatul echipei"
+    },
     "room-extras.testMic": {
-      "en": "Test my microphone",
-      "nl": "Mijn microfoon testen",
+      "en": "Test the microphone",
+      "nl": "Test de microfoon",
       "de": "Mikrofon testen",
       "ro": "Testează microfonul"
     },
@@ -35318,6 +36185,9 @@
       "de": "Packs und mehr",
       "ro": "Pachete și altele"
     },
+    "room.allShort": {
+      "en": "All"
+    },
     "room.almostIn": {
       "en": "Almost in",
       "nl": "Bijna binnen",
@@ -35446,6 +36316,42 @@
       "nl": "Je look, chips en statistieken gaan mee",
       "de": "Dein Look, deine Chips und Statistiken kommen mit",
       "ro": "Look-ul, jetoanele și statisticile tale vin cu tine"
+    },
+    "room.connDropped": {
+      "en": "Dropped"
+    },
+    "room.connGood": {
+      "en": "Good"
+    },
+    "room.connJustNow": {
+      "en": "Just now"
+    },
+    "room.connLabel": {
+      "en": "Connection: {state}"
+    },
+    "room.connLost": {
+      "en": "Reconnecting…"
+    },
+    "room.connMinutes": {
+      "en": "{count} min"
+    },
+    "room.connPill": {
+      "en": "Reconnecting"
+    },
+    "room.connReconnect": {
+      "en": "Reconnect"
+    },
+    "room.connSaved": {
+      "en": "Saved"
+    },
+    "room.connSlow": {
+      "en": "Slow"
+    },
+    "room.connSpeed": {
+      "en": "Speed"
+    },
+    "room.connTryNow": {
+      "en": "Try now"
     },
     "room.connecting": {
       "en": "Connecting…",
@@ -35660,6 +36566,9 @@
       "de": "{count} of {total} got it right",
       "ro": "{count} of {total} got it right"
     },
+    "room.hereCount": {
+      "en": "{count} here"
+    },
     "room.hideQr": {
       "en": "Hide the QR"
     },
@@ -35674,6 +36583,9 @@
       "nl": "Een spel hosten",
       "de": "Ein Spiel hosten",
       "ro": "Găzduiește un joc"
+    },
+    "room.hostLiked": {
+      "en": "The host liked it"
     },
     "room.hostScreen": {
       "en": "{title}: host screen",
@@ -35755,6 +36667,9 @@
       "nl": "Laatste rondreis",
       "de": "Letzte Antwortzeit",
       "ro": "Ultimul timp dus-întors"
+    },
+    "room.leadBy": {
+      "en": "{points} ahead of {name}"
     },
     "room.leaveFullScreen": {
       "en": "Leave full screen"
@@ -35876,6 +36791,9 @@
       "de": "Nice game, {name}.",
       "ro": "Nice game, {name}."
     },
+    "room.niceGameShort": {
+      "en": "Nice game, {name}"
+    },
     "room.noAnswer": {
       "en": "You did not answer.",
       "nl": "You did not answer.",
@@ -35948,11 +36866,17 @@
     "room.openGallery": {
       "en": "Photos, drawings & more"
     },
+    "room.orderBelongs": {
+      "en": "belongs {place}"
+    },
     "room.orderHint": {
       "en": "Put them in order on your phone.",
       "nl": "Put them in order on your phone.",
       "de": "Put them in order on your phone.",
       "ro": "Put them in order on your phone."
+    },
+    "room.orderRight": {
+      "en": "{count} of {total} in the right place"
     },
     "room.orderRound": {
       "en": "Put in order",
@@ -35972,11 +36896,17 @@
       "de": "Partyspielraum",
       "ro": "Camera jocului"
     },
+    "room.photos": {
+      "en": "Photos"
+    },
     "room.pictureRound": {
       "en": "Picture round",
       "nl": "Picture round",
       "de": "Picture round",
       "ro": "Picture round"
+    },
+    "room.placeCardLabel": {
+      "en": "{place} place, {points} points. All scores"
     },
     "room.placeholderEveryTeam": {
       "en": "every team"
@@ -36061,6 +36991,15 @@
       "nl": "{points} points",
       "de": "{points} points",
       "ro": "{points} points"
+    },
+    "room.pollMajority": {
+      "en": "You’re with the majority"
+    },
+    "room.pollMinority": {
+      "en": "You’re in the minority"
+    },
+    "room.pollTie": {
+      "en": "It’s a tie"
     },
     "room.pollTitle": {
       "en": "The votes are in"
@@ -36254,6 +37193,30 @@
       "de": "points",
       "ro": "points"
     },
+    "room.statusChoosing": {
+      "en": "{name} is choosing"
+    },
+    "room.statusChoosingFor": {
+      "en": "{name} is choosing for {team}"
+    },
+    "room.statusLocked": {
+      "en": "Locked"
+    },
+    "room.statusMore": {
+      "en": "{count} more"
+    },
+    "room.statusOffline": {
+      "en": "No connection, trying again"
+    },
+    "room.statusTeamChat": {
+      "en": "Chat with your team"
+    },
+    "room.statusTooLate": {
+      "en": "Too late"
+    },
+    "room.statusTooLateLabel": {
+      "en": "Time is up, you did not answer"
+    },
     "room.stepsAnyone": {
       "en": "Anyone in the team taps the choice you agree on.",
       "nl": "Iemand in het team tikt de keuze aan waar jullie het over eens zijn.",
@@ -36277,6 +37240,12 @@
       "nl": "Bijwerken lukte niet.",
       "de": "Konnte nicht abgleichen.",
       "ro": "Sincronizarea nu a mers."
+    },
+    "room.teamGotIt": {
+      "en": "{team} got it"
+    },
+    "room.teamNoPoints": {
+      "en": "No points for {team}"
     },
     "room.teamRound": {
       "en": "Team round · {who}",
@@ -36380,6 +37349,9 @@
       "de": "1 vote",
       "ro": "1 vote"
     },
+    "room.waitingHost": {
+      "en": "Waiting for the host"
+    },
     "room.whatsNew": {
       "en": "What’s new",
       "nl": "Wat is er nieuw",
@@ -36422,6 +37394,9 @@
       "de": "{title}: the winners",
       "ro": "{title}: the winners"
     },
+    "room.wonAward": {
+      "en": "You won"
+    },
     "room.wonCriteria": {
       "en": "For {list}."
     },
@@ -36442,6 +37417,9 @@
       "nl": "Written by",
       "de": "Written by",
       "ro": "Written by"
+    },
+    "room.wrongMark": {
+      "en": "Your answer, not right"
     },
     "room.you": {
       "en": "you",
@@ -36514,6 +37492,9 @@
       "nl": "Je persoonlijke code",
       "de": "Dein persönlicher Code",
       "ro": "Codul tău personal"
+    },
+    "room.yourEntry": {
+      "en": "Your entry"
     },
     "room.yourGames": {
       "en": "Your games",
@@ -36893,6 +37874,12 @@
       "de": "alone",
       "ro": "alone"
     },
+    "round-about.answersFor": {
+      "en": "Answers for {team}",
+      "nl": "Antwoordt voor {team}",
+      "de": "Antwortet für {team}",
+      "ro": "Răspunde pentru {team}"
+    },
     "round-about.challenge": {
       "en": "Challenge",
       "nl": "Challenge",
@@ -36946,6 +37933,12 @@
       "nl": "in teams",
       "de": "in teams",
       "ro": "in teams"
+    },
+    "round-about.kindOf": {
+      "en": "{kind} {index} of {count}",
+      "nl": "{kind} {index} van {count}",
+      "de": "{kind} {index} von {count}",
+      "ro": "{kind} {index} din {count}"
     },
     "round-about.measuring": {
       "en": "Measuring…",
@@ -38877,14 +39870,32 @@
     "scene-phone.questionGameHidden": {
       "en": "As the game: only on the screen"
     },
+    "scene-phone.questionGameHint": {
+      "en": "What the game’s settings say",
+      "nl": "Wat de instellingen van het spel zeggen",
+      "de": "Was die Einstellungen des Spiels sagen",
+      "ro": "Ce spun setările jocului"
+    },
     "scene-phone.questionGameShown": {
       "en": "As the game: shown"
     },
     "scene-phone.questionHide": {
       "en": "Only on the screen"
     },
+    "scene-phone.questionHideHint": {
+      "en": "Phones show only the answers",
+      "nl": "Telefoons tonen alleen de antwoorden",
+      "de": "Handys zeigen nur die Antworten",
+      "ro": "Telefoanele arată doar răspunsurile"
+    },
     "scene-phone.questionShow": {
       "en": "Shown on the phones too"
+    },
+    "scene-phone.questionShowHint": {
+      "en": "Players read along on their phone",
+      "nl": "Spelers lezen mee op hun telefoon",
+      "de": "Die Spieler lesen auf dem Handy mit",
+      "ro": "Jucătorii citesc și pe telefon"
     },
     "scene-phone.questionTitleHint": {
       "en": "The phones show their own title above, whatever is chosen here."
@@ -40842,6 +41853,9 @@
       "de": "Aller Zeiten",
       "ro": "Dintotdeauna"
     },
+    "side-games.alone": {
+      "en": "Alone"
+    },
     "side-games.applySettings": {
       "en": "Apply settings",
       "nl": "Instellingen toepassen",
@@ -40860,11 +41874,17 @@
       "de": "Zurück",
       "ro": "Înapoi"
     },
+    "side-games.beforeThis": {
+      "en": "Before this"
+    },
     "side-games.bestWin": {
       "en": " · best win {amount}",
       "nl": " · beste winst {amount}",
       "de": " · bester Gewinn {amount}",
       "ro": " · cel mai mare câștig {amount}"
+    },
+    "side-games.bestWinLine": {
+      "en": "Best win {amount}"
     },
     "side-games.bet": {
       "en": "Bet",
@@ -40884,14 +41904,83 @@
       "de": "Einsatz: {amount}",
       "ro": "Miză: {amount}"
     },
+    "side-games.bjBetBack": {
+      "en": "You get your bet back"
+    },
+    "side-games.bjBetBackShort": {
+      "en": "Bet back"
+    },
+    "side-games.bjBust": {
+      "en": "Bust {total}"
+    },
+    "side-games.bjCanDouble": {
+      "en": "{total}: you can double"
+    },
+    "side-games.bjCanSplit": {
+      "en": "A pair: you can split it"
+    },
+    "side-games.bjFirstBetOnly": {
+      "en": "Dealer has blackjack: only your first bet is lost"
+    },
+    "side-games.bjHandOf": {
+      "en": "Hand {hand} of {count}"
+    },
     "side-games.bjIntro": {
-      "en": "Get closer to 21 than the dealer without going over. Blackjack pays 3 to 2.",
+      "en": "Get closer to 21 than the dealer. Blackjack pays 3 to 2.",
       "nl": "Kom dichter bij 21 dan de bank zonder eroverheen te gaan. Blackjack betaalt 3 op 2.",
       "de": "Komm näher an 21 als der Dealer, ohne darüber zu gehen. Blackjack zahlt 3 zu 2.",
       "ro": "Ajungi mai aproape de 21 decât dealerul fără să depășești. Blackjack plătește 3 la 2."
     },
+    "side-games.bjRuleAces": {
+      "en": "Split aces"
+    },
+    "side-games.bjRuleAcesValue": {
+      "en": "One card each"
+    },
+    "side-games.bjRuleDealer": {
+      "en": "Dealer stands on"
+    },
+    "side-games.bjRuleDealerValue": {
+      "en": "17 or more"
+    },
+    "side-games.bjRuleDouble": {
+      "en": "Double on"
+    },
+    "side-games.bjRuleDoubleValue": {
+      "en": "9, 10 or 11"
+    },
+    "side-games.bjRuleHands": {
+      "en": "Hands after splitting"
+    },
+    "side-games.bjRuleHandsValue": {
+      "en": "Up to 4"
+    },
+    "side-games.bjRulePays": {
+      "en": "Blackjack pays"
+    },
+    "side-games.bjRulePaysValue": {
+      "en": "3 to 2"
+    },
+    "side-games.bjRuleSplitValue": {
+      "en": "Two of the same value"
+    },
+    "side-games.bjRulesText": {
+      "en": "Doubling and splitting both put in your bet once more. A double gets exactly one card, also after a split. 10, J, Q and K count as the same value. If the dealer turns out to have blackjack, you only lose your first bet."
+    },
+    "side-games.bjYouLose": {
+      "en": "You lose {amount}"
+    },
+    "side-games.bjYouWin": {
+      "en": "You win {amount}"
+    },
+    "side-games.bjYourTurn": {
+      "en": "Your turn"
+    },
+    "side-games.boardLine": {
+      "en": "Who won the most"
+    },
     "side-games.boardNote": {
-      "en": "Bet is everything put in, net is what came back minus that. Play chips only.",
+      "en": "Won minus what was put in. Play chips only.",
       "nl": "Inzet is alles wat erin ging, netto is wat terugkwam min dat. Alleen speelfiches.",
       "de": "Einsatz ist alles, was gesetzt wurde, netto ist, was zurückkam, minus das. Nur Spielchips.",
       "ro": "Miza e tot ce s-a pus, netul e ce s-a întors minus asta. Doar jetoane de joc."
@@ -40908,11 +41997,32 @@
       "de": "Du hast schon eine laufende Herausforderung mit diesem Spieler.",
       "ro": "Ai deja o provocare în curs cu acel jucător."
     },
+    "side-games.cBeatYou": {
+      "en": "{name} beat you"
+    },
+    "side-games.cBeatYouScore": {
+      "en": "{name} beat you {score}"
+    },
     "side-games.cChanged": {
       "en": "That challenge has changed. Have a look again.",
       "nl": "Die uitdaging is veranderd. Kijk nog eens.",
       "de": "Diese Herausforderung hat sich geändert. Schau noch einmal.",
       "ro": "Provocarea s-a schimbat. Mai uită-te o dată."
+    },
+    "side-games.cDrawWith": {
+      "en": "A draw with {name}"
+    },
+    "side-games.cFinished": {
+      "en": "Finished"
+    },
+    "side-games.cFromChips": {
+      "en": "{name} · {amount}"
+    },
+    "side-games.cFromFun": {
+      "en": "{name} · for fun"
+    },
+    "side-games.cGameStake": {
+      "en": "{game} · {amount}"
     },
     "side-games.cGone": {
       "en": "That player is no longer in the room.",
@@ -40920,11 +42030,41 @@
       "de": "Dieser Spieler ist nicht mehr im Raum.",
       "ro": "Jucătorul nu mai este în cameră."
     },
+    "side-games.cInvite": {
+      "en": "{game}?"
+    },
     "side-games.cNotAllowed": {
       "en": "That move is not allowed.",
       "nl": "Die zet mag niet.",
       "de": "Dieser Zug ist nicht erlaubt.",
       "ro": "Mutarea nu este permisă."
+    },
+    "side-games.cTheirMove": {
+      "en": "{name}’s move"
+    },
+    "side-games.cTheySaidNo": {
+      "en": "{name} said no"
+    },
+    "side-games.cTheyTookBack": {
+      "en": "{name} took it back"
+    },
+    "side-games.cWaitingFor": {
+      "en": "Waiting for {name}"
+    },
+    "side-games.cYouBeat": {
+      "en": "You beat {name}"
+    },
+    "side-games.cYouBeatScore": {
+      "en": "You beat {name} {score}"
+    },
+    "side-games.cYouSaidNo": {
+      "en": "You said no"
+    },
+    "side-games.cYouTookBack": {
+      "en": "You took it back"
+    },
+    "side-games.cYourMove": {
+      "en": "Your move"
     },
     "side-games.cancel": {
       "en": "Cancel",
@@ -40937,6 +42077,12 @@
       "nl": "{suit} {rank}",
       "de": "{suit} {rank}",
       "ro": "{rank} de {suit}"
+    },
+    "side-games.challengeName": {
+      "en": "Challenge {name}"
+    },
+    "side-games.challengeShort": {
+      "en": "Challenge"
     },
     "side-games.challengeSomeone": {
       "en": "Challenge someone",
@@ -40961,6 +42107,9 @@
       "nl": "{name} daagt je uit voor {game} voor {amount}.",
       "de": "{name} fordert dich zu {game} um {amount} heraus.",
       "ro": "{name} te provoacă la {game} pentru {amount}."
+    },
+    "side-games.chancePercent": {
+      "en": "{percent}% chance"
     },
     "side-games.chances": {
       "en": "Chances per item: {list}",
@@ -41022,6 +42171,12 @@
       "de": "Schließen",
       "ro": "Închide"
     },
+    "side-games.coinHeads": {
+      "en": "Heads!"
+    },
+    "side-games.coinTails": {
+      "en": "Tails!"
+    },
     "side-games.costs": {
       "en": "Costs",
       "nl": "Costs",
@@ -41033,6 +42188,9 @@
       "nl": "Delen",
       "de": "Geben",
       "ro": "Împarte"
+    },
+    "side-games.dealAgainFor": {
+      "en": "Deal again for {amount}"
     },
     "side-games.dealFor": {
       "en": "Deal for {amount}",
@@ -41053,7 +42211,7 @@
       "ro": "Dublează"
     },
     "side-games.dragPack": {
-      "en": "Or drag the seal to tear it open.",
+      "en": "Tap, or drag the top to tear it open",
       "nl": "Sleep de sluiting om het pakje open te scheuren.",
       "de": "Zieh am Siegel, um das Pack aufzureißen.",
       "ro": "Trage de sigiliu pentru a deschide pachetul."
@@ -41118,6 +42276,12 @@
       "de": "0 = just for fun.",
       "ro": "0 = just for fun."
     },
+    "side-games.forFunLine": {
+      "en": "Just for fun"
+    },
+    "side-games.foundOf": {
+      "en": "{found} of {total} found"
+    },
     "side-games.freePackHint": {
       "en": "Free packs show the cards without adding them to your collection.",
       "nl": "Gratis pakjes tonen de kaarten zonder ze aan je verzameling toe te voegen.",
@@ -41166,6 +42330,9 @@
       "de": "Götterpack!",
       "ro": "Pachet divin!"
     },
+    "side-games.goodLuck": {
+      "en": "Good luck…"
+    },
     "side-games.hiddenCard": {
       "en": "hidden card",
       "nl": "verborgen kaart",
@@ -41183,6 +42350,9 @@
       "nl": "De host heeft de bijspellen in deze room uitgezet.",
       "de": "Der Host hat die Nebenspiele in diesem Raum ausgeschaltet.",
       "ro": "Gazda a oprit jocurile secundare în această cameră."
+    },
+    "side-games.howItWorks": {
+      "en": "How it works"
     },
     "side-games.inPack": {
       "en": "In this pack",
@@ -41202,17 +42372,32 @@
       "de": "Games and replays are only kept while the room is on.",
       "ro": "Games and replays are only kept while the room is on."
     },
+    "side-games.later": {
+      "en": "Later"
+    },
     "side-games.legendary": {
       "en": "Legendary!",
       "nl": "Legendarisch!",
       "de": "Legendär!",
       "ro": "Legendar!"
     },
+    "side-games.lenFew": {
+      "en": "A few minutes"
+    },
+    "side-games.lenLong": {
+      "en": "Long"
+    },
+    "side-games.lenMinute": {
+      "en": "A minute"
+    },
     "side-games.lineUp": {
       "en": "Line up three of a kind.",
       "nl": "Zet er drie dezelfde op een rij.",
       "de": "Bring drei gleiche in eine Reihe.",
       "ro": "Aliniază trei la fel."
+    },
+    "side-games.lineUpShort": {
+      "en": "Line up three"
     },
     "side-games.loadingBoard": {
       "en": "Loading the leaderboard…",
@@ -41225,6 +42410,9 @@
       "nl": "Bekijk kaarten, {name}",
       "de": "Karten durchsuchen, {name}",
       "ro": "Vezi hărțile, {name}"
+    },
+    "side-games.minusChips": {
+      "en": "−{count} chips"
     },
     "side-games.modeAll": {
       "en": "All",
@@ -41304,6 +42492,9 @@
       "de": "Netto",
       "ro": "Net"
     },
+    "side-games.newBets": {
+      "en": "New bets"
+    },
     "side-games.nextCard": {
       "en": "Next card",
       "nl": "Next card",
@@ -41370,6 +42561,12 @@
       "de": "Dafür reichen die Chips nicht.",
       "ro": "Nu ai destule jetoane pentru asta."
     },
+    "side-games.notFound": {
+      "en": "Not found yet"
+    },
+    "side-games.notPlayed": {
+      "en": "Hasn’t played"
+    },
     "side-games.oBlackjack": {
       "en": "Blackjack!",
       "nl": "Blackjack!",
@@ -41400,6 +42597,39 @@
       "de": "Du gewinnst!",
       "ro": "Ai câștigat!"
     },
+    "side-games.oddsDuel": {
+      "en": "A challenge won"
+    },
+    "side-games.oddsEarn": {
+      "en": "How you get chips"
+    },
+    "side-games.oddsHowOften": {
+      "en": "How often"
+    },
+    "side-games.oddsMiddle": {
+      "en": "In the middle row"
+    },
+    "side-games.oddsNote": {
+      "en": "Two cherries anywhere in the row give your bet back. Of every 100 chips you put in, about {count} come back over time."
+    },
+    "side-games.oddsPays": {
+      "en": "Pays"
+    },
+    "side-games.oddsPlaces": {
+      "en": "2nd, 3rd, the rest"
+    },
+    "side-games.oddsPoint": {
+      "en": "A point in the game"
+    },
+    "side-games.oddsTimes": {
+      "en": "Times your bet"
+    },
+    "side-games.oddsWin": {
+      "en": "You win 1 in {count} spins"
+    },
+    "side-games.oddsYourBet": {
+      "en": "With your bet of {amount}."
+    },
     "side-games.ofCount": {
       "en": "{name} · {owned} of {total}",
       "nl": "{name} · {owned} van {total}",
@@ -41412,6 +42642,9 @@
       "de": "{percent} % Rabatt",
       "ro": "{percent}% reducere"
     },
+    "side-games.oneIn": {
+      "en": "1 in {count}"
+    },
     "side-games.open": {
       "en": "Open",
       "nl": "Openen",
@@ -41419,13 +42652,13 @@
       "ro": "Deschide"
     },
     "side-games.openAnother": {
-      "en": "Open another pack for {amount}",
+      "en": "Open another for {amount}",
       "nl": "Open nog een pakje voor {amount}",
       "de": "Noch ein Pack öffnen für {amount}",
       "ro": "Mai deschide un pachet pentru {amount}"
     },
     "side-games.openFor": {
-      "en": "Open a pack for {amount}",
+      "en": "Open for {amount}",
       "nl": "Open een pakje voor {amount}",
       "de": "Ein Pack öffnen für {amount}",
       "ro": "Deschide un pachet pentru {amount}"
@@ -41459,6 +42692,15 @@
       "nl": "{owned} of {total}",
       "de": "{owned} of {total}",
       "ro": "{owned} of {total}"
+    },
+    "side-games.packNew": {
+      "en": "{count} new!"
+    },
+    "side-games.packNewBest": {
+      "en": "{count} new, one {rarity}!"
+    },
+    "side-games.packNothingNew": {
+      "en": "Nothing new this time"
     },
     "side-games.packSet": {
       "en": "Pack set",
@@ -41495,6 +42737,12 @@
       "nl": "per gewonnen minigame of duel",
       "de": "pro gewonnenem Minispiel oder Duell",
       "ro": "pe minijoc sau duel câștigat"
+    },
+    "side-games.play": {
+      "en": "Play"
+    },
+    "side-games.plusChips": {
+      "en": "+{count} chips!"
     },
     "side-games.ranks": {
       "en": "ace|two|three|four|five|six|seven|eight|nine|ten|jack|queen|king",
@@ -41538,11 +42786,17 @@
       "de": "Mal aufgefüllt",
       "ro": "Reîncărcări luate"
     },
+    "side-games.rematchWith": {
+      "en": "Rematch with {name}"
+    },
     "side-games.result": {
       "en": "Result and replay",
       "nl": "Uitslag en herhaling",
       "de": "Ergebnis und Wiederholung",
       "ro": "Rezultat și reluare"
+    },
+    "side-games.resultWith": {
+      "en": "Result: {game} with {name}"
     },
     "side-games.retry": {
       "en": "Try again",
@@ -41555,6 +42809,9 @@
       "nl": " (alleen deze room)",
       "de": " (nur dieser Raum)",
       "ro": " (doar în această cameră)"
+    },
+    "side-games.sameAgain": {
+      "en": "Same again"
     },
     "side-games.seeAll": {
       "en": "See all four",
@@ -41622,6 +42879,9 @@
       "de": "Dreht…",
       "ro": "Se învârte…"
     },
+    "side-games.split": {
+      "en": "Split"
+    },
     "side-games.stCancelled": {
       "en": "taken back",
       "nl": "ingetrokken",
@@ -41651,6 +42911,12 @@
       "nl": "bezig",
       "de": "läuft",
       "ro": "în joc"
+    },
+    "side-games.stake": {
+      "en": "Stake"
+    },
+    "side-games.stakeFun": {
+      "en": "For fun"
     },
     "side-games.stakeLess": {
       "en": "Less",
@@ -41748,6 +43014,9 @@
       "de": "Reiß das Pack auf",
       "ro": "Rupe pachetul"
     },
+    "side-games.theOdds": {
+      "en": "The odds"
+    },
     "side-games.thisRoom": {
       "en": "This room",
       "nl": "Deze room",
@@ -41802,6 +43071,9 @@
       "de": "{count} Sieg",
       "ro": "{count} victorie"
     },
+    "side-games.winChips": {
+      "en": "Win {count} chips"
+    },
     "side-games.winMore": {
       "en": "Win chips in the games to open the next pack.",
       "nl": "Win fiches in de spellen om het volgende pakje te openen.",
@@ -41837,6 +43109,9 @@
       "nl": " Je krijgt {amount}.",
       "de": " Du bekommst {amount}.",
       "ro": " Primești {amount}."
+    },
+    "side-games.youName": {
+      "en": "{name} (you)"
     },
     "side-games.youWin": {
       "en": "You win {amount}!",
@@ -41982,12 +43257,6 @@
       "de": "Vertikale Position (%)",
       "ro": "Poziție verticală (%)"
     },
-    "social.answersFor": {
-      "en": "{name} answers for {team}",
-      "nl": "{name} answers for {team}",
-      "de": "{name} answers for {team}",
-      "ro": "{name} answers for {team}"
-    },
     "social.beforeStart": {
       "en": "Before it starts",
       "nl": "Before it starts",
@@ -42068,15 +43337,15 @@
     },
     "social.choosing": {
       "en": "{name} is choosing…",
-      "nl": "{name} is choosing…",
-      "de": "{name} is choosing…",
-      "ro": "{name} is choosing…"
+      "nl": "{name} kiest…",
+      "de": "{name} wählt…",
+      "ro": "{name} alege…"
     },
     "social.choosingSub": {
       "en": "Talk it over. Only the captain’s tap counts.",
-      "nl": "Talk it over. Only the captain’s tap counts.",
-      "de": "Talk it over. Only the captain’s tap counts.",
-      "ro": "Talk it over. Only the captain’s tap counts."
+      "nl": "Overleg samen. Alleen de tik van de captain telt.",
+      "de": "Sprecht euch ab. Nur der Tipp des Kapitäns zählt.",
+      "ro": "Vorbiți între voi. Contează doar alegerea căpitanului."
     },
     "social.clockSoon": {
       "en": "The clock starts when the host says go"
@@ -42333,6 +43602,9 @@
       "de": "Vote",
       "ro": "Vote"
     },
+    "social.voteShort": {
+      "en": "Vote"
+    },
     "social.voted": {
       "en": "{count} of {total} voted",
       "nl": "{count} of {total} voted",
@@ -42344,12 +43616,6 @@
       "nl": "Who wins? Bet on one",
       "de": "Who wins? Bet on one",
       "ro": "Who wins? Bet on one"
-    },
-    "social.youAnswerFor": {
-      "en": "You answer for {team}",
-      "nl": "You answer for {team}",
-      "de": "You answer for {team}",
-      "ro": "You answer for {team}"
     },
     "social.youDuel": {
       "en": "You’re in the duel against {name}!",
@@ -44758,10 +46024,10 @@
       "ro": "Un vecin punctează"
     },
     "where-in-the-world.edNoPlaces": {
-      "en": "No places found. Drag the flag on the map instead.",
-      "nl": "Geen plaatsen gevonden. Sleep in plaats daarvan de vlag op de kaart.",
-      "de": "Keine Orte gefunden. Ziehe stattdessen die Fahne auf der Karte.",
-      "ro": "Nu s-au găsit locuri. Trage în schimb steagul pe hartă."
+      "en": "No places found. Tap the map to put the pin there instead.",
+      "nl": "Geen plaatsen gevonden. Tik op de kaart om de speld daar te zetten.",
+      "de": "Keine Orte gefunden. Tippe stattdessen auf die Karte, um die Nadel dort zu setzen.",
+      "ro": "Nu s-au găsit locuri. Atinge harta ca să pui acul acolo."
     },
     "where-in-the-world.edOsmThing": {
       "en": "What to count",
@@ -45314,6 +46580,9 @@
       "nl": "Jouw foto {number}",
       "de": "Dein Foto {number}",
       "ro": "Fotografia ta {number}"
+    },
+    "where-in-the-world.lpPinMapLabel": {
+      "en": "Map: drag to move, pinch to zoom, tap where the photo was taken"
     },
     "where-in-the-world.lpPinText": {
       "en": "Search for the place or tap the map.",
@@ -45897,6 +47166,12 @@
       "de": "Ein Land",
       "ro": "O singură țară"
     },
+    "where-in-the-world.plAreaFixed": {
+      "en": "This pack decides the area",
+      "nl": "Dit pakket bepaalt het gebied",
+      "de": "Dieses Paket legt das Gebiet fest",
+      "ro": "Acest pachet stabilește zona"
+    },
     "where-in-the-world.plArea_africa": {
       "en": "Africa",
       "nl": "Afrika",
@@ -46047,6 +47322,18 @@
       "de": "Diese Auswahl hat nur {count} Orte.",
       "ro": "Această alegere are doar {count} locuri."
     },
+    "where-in-the-world.plFewerOne": {
+      "en": "This choice has only 1 place.",
+      "nl": "Deze keuze heeft maar 1 plaats.",
+      "de": "Diese Auswahl hat nur 1 Ort.",
+      "ro": "Această alegere are doar 1 loc."
+    },
+    "where-in-the-world.plFindCountry": {
+      "en": "Find a country",
+      "nl": "Zoek een land",
+      "de": "Land suchen",
+      "ro": "Caută o țară"
+    },
     "where-in-the-world.plFindFailed": {
       "en": "Finding photos did not work. Try again in a moment.",
       "nl": "Foto’s zoeken lukte niet. Probeer het zo opnieuw.",
@@ -46101,11 +47388,29 @@
       "de": "Aus einem Paket: {pack}",
       "ro": "Dintr-un pachet: {pack}"
     },
+    "where-in-the-world.plHereFew": {
+      "en": "Only {count} places here, you want {want}",
+      "nl": "Hier maar {count} plaatsen, je wilt er {want}",
+      "de": "Hier nur {count} Orte, du willst {want}",
+      "ro": "Aici doar {count} locuri, vrei {want}"
+    },
+    "where-in-the-world.plHereFewOne": {
+      "en": "Only 1 place here, you want {want}",
+      "nl": "Hier maar 1 plaats, je wilt er {want}",
+      "de": "Hier nur 1 Ort, du willst {want}",
+      "ro": "Aici doar 1 loc, vrei {want}"
+    },
     "where-in-the-world.plInOrder": {
       "en": "{count} places, in this order",
       "nl": "{count} plaatsen, in deze volgorde",
       "de": "{count} Orte, in dieser Reihenfolge",
       "ro": "{count} locuri, în această ordine"
+    },
+    "where-in-the-world.plInOrderOne": {
+      "en": "1 place, in this order",
+      "nl": "1 plaats, in deze volgorde",
+      "de": "1 Ort, in dieser Reihenfolge",
+      "ro": "1 loc, în această ordine"
     },
     "where-in-the-world.plKept": {
       "en": "Kept when you draw others",
@@ -46136,6 +47441,30 @@
       "nl": "Niveau",
       "de": "Schwierigkeit",
       "ro": "Nivel"
+    },
+    "where-in-the-world.plLevelHint_easy": {
+      "en": "Only the best known",
+      "nl": "Alleen de bekendste",
+      "de": "Nur die bekanntesten",
+      "ro": "Doar cele mai cunoscute"
+    },
+    "where-in-the-world.plLevelHint_hard": {
+      "en": "Only the hard ones",
+      "nl": "Alleen de moeilijke",
+      "de": "Nur die schweren",
+      "ro": "Doar cele grele"
+    },
+    "where-in-the-world.plLevelHint_medium": {
+      "en": "The easy ones and a bit more",
+      "nl": "De makkelijke en wat meer",
+      "de": "Die leichten und etwas mehr",
+      "ro": "Cele ușoare și ceva în plus"
+    },
+    "where-in-the-world.plLevelHint_mixed": {
+      "en": "Everything together",
+      "nl": "Alles door elkaar",
+      "de": "Alles gemischt",
+      "ro": "Toate la un loc"
     },
     "where-in-the-world.plLevel_easy": {
       "en": "Easy",
@@ -46172,6 +47501,12 @@
       "nl": "{count} plaatsen, getrokken in de kamer",
       "de": "{count} Orte, im Raum gezogen",
       "ro": "{count} locuri, trase în cameră"
+    },
+    "where-in-the-world.plLiveCountOne": {
+      "en": "1 place, drawn in the room",
+      "nl": "1 plaats, getrokken in de kamer",
+      "de": "1 Ort, im Raum gezogen",
+      "ro": "1 loc, tras în cameră"
     },
     "where-in-the-world.plLiveFrom": {
       "en": "Drawn live · {pack}",
@@ -46215,6 +47550,9 @@
       "de": "Zieh eine Nadel, um sie zu verschieben, oder tippe auf die Karte, um eine hinzuzufügen",
       "ro": "Trage un ac ca să-l muți sau atinge harta ca să adaugi unul"
     },
+    "where-in-the-world.plMapLabel": {
+      "en": "Map of the places: drag to move, scroll to zoom, click to add a place"
+    },
     "where-in-the-world.plMore": {
       "en": "More places",
       "nl": "Meer plaatsen",
@@ -46226,6 +47564,12 @@
       "nl": "Sleutel nodig",
       "de": "Schlüssel nötig",
       "ro": "Necesită o cheie"
+    },
+    "where-in-the-world.plNoCountry": {
+      "en": "No country called “{query}”",
+      "nl": "Geen land met de naam “{query}”",
+      "de": "Kein Land mit dem Namen „{query}“",
+      "ro": "Nicio țară cu numele „{query}”"
     },
     "where-in-the-world.plNoKeyStreet": {
       "en": "Street view needs a Mapillary token: the owner adds it in Admin › Street view.",
@@ -46256,6 +47600,12 @@
       "nl": "Geen straat in de buurt: kies een andere plek",
       "de": "Keine Straße in der Nähe: wähl einen anderen Ort",
       "ro": "Nicio stradă în apropiere: alege alt loc"
+    },
+    "where-in-the-world.plNone": {
+      "en": "none",
+      "nl": "geen",
+      "de": "keine",
+      "ro": "niciunul"
     },
     "where-in-the-world.plNow": {
       "en": "Now",
@@ -46388,6 +47738,9 @@
       "nl": "De plaats",
       "de": "Der Ort",
       "ro": "Orașul"
+    },
+    "where-in-the-world.plPinMapLabel": {
+      "en": "Map: drag to move, scroll to zoom, click where the photo was taken"
     },
     "where-in-the-world.plPinText": {
       "en": "This photo has no location. Search or drop the pin; only you see this.",
@@ -46580,6 +47933,12 @@
       "nl": "De plaatsen trekken",
       "de": "Die Orte ziehen",
       "ro": "Trage locurile"
+    },
+    "where-in-the-world.plWorldShort": {
+      "en": "World",
+      "nl": "Wereld",
+      "de": "Welt",
+      "ro": "Lumea"
     },
     "where-in-the-world.place": {
       "en": "Place",

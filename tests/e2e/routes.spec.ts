@@ -23,7 +23,7 @@ test('the party votes on a route, the host announces it, and both routes rejoin 
     // Opening cutscene: shown everywhere, no answers; the host simply continues.
     await expect(ada.getByRole('heading', { name: 'FRIDAY NIGHT.' })).toBeVisible();
     await expect(ada.getByText('Welcome to Friday Night Chaos!', { exact: false })).toBeVisible();
-    await expect(ada.getByRole('button', { name: 'Save answer' })).toHaveCount(0);
+    await expect(ada.getByRole('button', { name: /^(Save|Send)$/ })).toHaveCount(0);
     await expect(host.getByRole('button', { name: 'Close answers' })).toHaveCount(0);
     expect((await new AxeBuilder({ page: ada }).analyze()).violations).toEqual([]);
     await host.getByRole('button', { name: 'Next', exact: true }).click();

@@ -82,7 +82,7 @@ test('Match the Angle works in editor practice and in a live room with a touch c
     await expect(recap.locator('dd')).toHaveText([`${target}°`, '91°']);
     await phone.setViewportSize({ width: 320, height: 568 });
     expect(await recap.evaluate(node =>
-      node.getBoundingClientRect().bottom <= document.querySelector('.phone-dock-bar')!.getBoundingClientRect().top)).toBe(true);
+      node.getBoundingClientRect().bottom <= window.innerHeight)).toBe(true);
   } finally {
     await mobile.close();
   }

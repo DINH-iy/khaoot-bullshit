@@ -35,8 +35,9 @@ test('the host adjusts proposed teams, a captain answers for the team, and team 
     // Captains can be elected instead: the host switches, and teammates vote on their phones.
     await forming.getByRole('button', { name: 'Elected', exact: true }).click();
     await expect(ben.getByText('Vote for your captain: tap a teammate.')).toBeVisible();
-    await expect(ben.getByRole('button', { name: 'Vote for Ben as captain' })).toHaveCount(0);
-    await ben.getByRole('button', { name: 'Vote for Ada as captain' }).click();
+    // A captain vote reads what it shows: the teammate's name and their votes (no own vote for yourself).
+    await expect(ben.locator('.tp-vote').filter({ hasText: 'Ben' })).toHaveCount(0);
+    await ben.locator('.tp-vote').filter({ hasText: 'Ada' }).click();
     await expect(ben.getByText('You vote for Ada.', { exact: false })).toBeVisible();
     await expect(forming).toContainText('captain: Ada');
     await expect(forming.getByLabel('1 votes')).toBeVisible();
@@ -75,25 +76,31 @@ test('the host adjusts proposed teams, a captain answers for the team, and team 
     await ben.setViewportSize({ width: 1280, height: 720 });
     await confirmTeams(host);
 
-    // A player's team is a coloured flag in the round bar; the (i) says who is in it.
-    await expect(ada.locator('.team-flag')).toContainText('Your team: Red');
+    // A player's team is in the line at the top (page 50): its letter (or celebration) in its colour and its name; the (i) says who is in it.
+    // Red picked 🚀 as its celebration above, so that takes the letter's place.
+    await expect(ada.locator('.phone-line .phone-line-mark.is-team')).toHaveText('🚀');
+    // The rounds are played by captains: Ada's line says she answers for the team.
+    await expect(ada.locator('.phone-line .phone-line-sub')).toHaveText('You answer');
     await ada.getByRole('button', { name: 'About this round' }).click();
     await expect(ada.getByRole('dialog', { name: 'About this round' })).toContainText('You are in Red with Ben. Captain: you.');
     await ada.keyboard.press('Escape');
     // The teams are set: the host moves on to the first round, played in them.
     await host.getByRole('button', { name: 'Next', exact: true }).click();
-    await expect(ben.getByText('Your captain Ada answers for Red.')).toBeVisible();
-    await expect(ben.getByRole('button', { name: 'Save answer' })).toHaveCount(0);
-    await expect(ada.getByRole('timer', { name: 'Time left' })).toHaveText(/left$/);
+    await expect(ben.getByRole('status', { name: 'Ada is choosing for Red' })).toBeVisible();
+    await expect(ben.getByRole('button', { name: /^(Save|Send)$/ })).toHaveCount(0);
+    await expect(ada.getByRole('timer', { name: 'Time left' })).toHaveText(/^\d+:\d\d$/);
+    // The captain's line says so; a teammate's line names the captain.
+    await expect(ada.locator('.phone-line-sub')).toHaveText('You answer');
+    await expect(ben.locator('.phone-line-sub')).toHaveText('Ada answers');
     await ada.getByRole('radio', { name: 'Nile', exact: true }).check();
-    await ada.getByRole('button', { name: 'Save answer', exact: true }).click();
+    await ada.getByRole('button', { name: /^(Save|Send)$/ }).click();
     // The teammate sees who answered what for the team (board QPhone_memberIn).
     await expect(ben.getByText(/Ada answered (Nile )?for Red/)).toBeVisible();
     await cleo.getByRole('radio', { name: 'Amazon', exact: true }).check();
-    await cleo.getByRole('button', { name: 'Save answer', exact: true }).click();
+    await cleo.getByRole('button', { name: /^(Save|Send)$/ }).click();
     await host.getByRole('button', { name: 'Close answers' }).click();
     await host.getByRole('button', { name: 'Reveal results' }).click();
-    await expect(ben.getByRole('region', { name: 'Round results' })).toContainText('Red · 10');
+    await expect(ben.getByRole('region', { name: 'Round results' })).toContainText('Red got it');
     // Red won the round: its celebration shows on the host's screen (no shared screen here) and on Red's phones.
     await expect(host.locator('.team-celebration')).toContainText('Red wins!');
     await expect(host.locator('.team-celebration')).toContainText('GO RED');
@@ -101,14 +108,14 @@ test('the host adjusts proposed teams, a captain answers for the team, and team 
     await expect(cleo.locator('.team-celebration')).toHaveCount(0);
     if (process.env['TEAM_SHOTS']) await host.screenshot({ path: `${process.env['TEAM_SHOTS']}/celebration.png` });
     // "both": Red gets 10 and so do Ada and Ben.
-    await expectPhoneScores(ben, 'Red · Ada, Ben10');
+    await expectPhoneScores(ben, 'Red10', 'Teams');
     await expectPhoneScores(ben, 'Ben (you)10');
     expect((await new AxeBuilder({ page: ben }).analyze()).violations).toEqual([]);
 
     // Solo override: no teams, everybody answers for themselves.
     await host.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(ben.getByRole('radio', { name: '8', exact: true })).toBeVisible();
-    await expect(ben.locator('.team-flag')).toHaveCount(0);
+    await expect(ben.locator('.phone-line-mark.is-team')).toHaveCount(0);
     await host.getByRole('button', { name: 'Close answers' }).click();
     // The host's one button goes close → reveal → next.
     await host.getByRole('button', { name: 'Reveal results' }).click();
@@ -140,7 +147,8 @@ test('the host adjusts proposed teams, a captain answers for the team, and team 
     const blue = host.getByRole('region', { name: 'Team forming' }).locator('.team-column').filter({ has: host.getByRole('textbox', { name: 'Name of team Blue' }) });
     await expect(blue).toContainText('Ada'); await expect(blue).toContainText('Ben');
     await confirmTeams(host);
-    await expect(cleo.locator('.team-flag')).toContainText('Red');
+    // Cleo is Red on her own, so she is its captain: her line says she answers.
+    await expect(cleo.locator('.phone-line-sub')).toHaveText('You answer');
     for (const page of [host, ada]) expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   } finally { for (const context of contexts) await context.close().catch(() => undefined); }
 });

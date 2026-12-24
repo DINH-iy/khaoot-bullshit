@@ -1,0 +1,43 @@
+/* A phone's connection (page 53, 40–43 and 14): bars in the lobby's line, a pill in a round when it is gone, one sheet. */
+.pc-conn-bars rect { fill: color-mix(in srgb, var(--r-text) 22%, transparent); }
+.pc-conn-bars.is-good rect.is-lit { fill: var(--r-ok); }
+.pc-conn-bars.is-slow rect.is-lit { fill: #F59E0B; }
+.pc-conn-lost { color: var(--r-bad); }
+.pc-conn { flex: none; }
+.room button.pc-conn-button { display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 999px;
+  background: color-mix(in srgb, var(--r-text) 11%, transparent); color: var(--r-text); box-shadow: none; }
+.room button.pc-conn-pill { position: fixed; z-index: 30; left: 50%; top: calc(78px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-width: 184px; height: 48px; min-height: 0; margin: 0; padding: 0 18px; border: 0; border-radius: 99px; background: var(--r-surface); color: var(--r-text);
+  box-shadow: 0 0 0 2px var(--r-bad), 0 10px 30px rgb(0 0 0 / .4); font: inherit; font-size: calc(15px * var(--r-scale, 1)); font-weight: 650; white-space: nowrap; }
+.pc-conn-spin { flex: none; width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--r-text) 20%, transparent); border-top-color: var(--r-text); animation: pc-spin 900ms linear infinite; }
+@keyframes pc-spin { to { transform: rotate(1turn); } }
+.pc-conn-head { display: flex; flex-direction: column; align-items: center; gap: 16px; margin: 0 0 26px; }
+/* Its × stays at the top right (the board); the title is for screen readers. */
+.pc-conn-sheet .sheet-head.sheet-head-hidden { position: absolute; z-index: 1; top: 18px; right: 16px; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; }
+.pc-conn-sheet .sheet-head.sheet-head-hidden h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.pc-conn-mark { display: grid; place-items: center; width: 124px; height: 124px; border-radius: 50%; }
+.pc-conn-mark.is-good { background: color-mix(in srgb, var(--r-ok) 20%, transparent); }
+.pc-conn-mark.is-slow { background: color-mix(in srgb, #F59E0B 20%, transparent); }
+.pc-conn-mark.is-lost { background: color-mix(in srgb, var(--r-bad) 20%, transparent); color: var(--r-bad); }
+.pc-conn-name { margin: 0; font-family: var(--r-heading-font, inherit); font-size: calc(26px * var(--r-scale, 1)); font-weight: 800; }
+.pc-conn-tiles { display: flex; gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; }
+.pc-conn-tiles li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; padding: 16px 4px; border-radius: min(18px, var(--r-radius)); background: color-mix(in srgb, var(--r-text) 7%, transparent); text-align: center; }
+.pc-conn-tiles .app-icon { color: var(--r-muted); }
+.pc-conn-tiles b { font-size: calc(19px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pc-conn-tiles span { color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); }
+.room button.pc-conn-again, .pc-conn-sheet button.pc-conn-again { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 56px; min-height: 0; margin: 0; border: 0; border-radius: min(18px, var(--r-radius));
+  background: color-mix(in srgb, var(--r-text) 12%, transparent); color: var(--r-text); box-shadow: none; font: inherit; font-size: calc(17px * var(--r-scale, 1)); font-weight: 750; }
+.room button.pc-conn-again.is-primary, .pc-conn-sheet button.pc-conn-again.is-primary { background: var(--r-accent); color: var(--r-accent-ink, #fff); }
+@media (prefers-reduced-motion: reduce) { .pc-conn-spin { animation: none; border-top-color: color-mix(in srgb, var(--r-text) 20%, transparent); } }
+
+/* The phone's line in the lobby (page 53, 40): the game, its code under it, the connection's button. */
+.room .room-bar.session-bar.pc-lobby-line { display: flex; align-items: center; gap: 12px; height: 60px; padding: 8px 16px; border: 0; background: none; box-shadow: none; }
+.room-bar.pc-lobby-line > div:not(.pc-conn) { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.room-bar.pc-lobby-line .room-game { margin: 0; overflow: hidden; color: var(--r-text); font-size: calc(17px * var(--r-scale, 1)); line-height: 1.18; font-weight: 750; white-space: nowrap; text-overflow: ellipsis; }
+.room-bar.pc-lobby-line .room-code { margin: 0; color: var(--r-muted); font-size: calc(14px * var(--r-scale, 1)); line-height: 1.2; font-weight: 600; letter-spacing: .06em; font-family: inherit; }
+/* After the lobby the phone has no bar: its headings stay for screen readers. */
+.room .room-bar.pc-hidden-bar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); border: 0; padding: 0; }
+@media (prefers-reduced-motion: no-preference) { .room button.pc-conn-pill { animation: pc-pill-in 200ms ease-out 600ms both; } }
+@keyframes pc-pill-in { from { opacity: 0; translate: 0 -8px; } }
+.bottom-sheet.pc-conn-sheet { position: relative; }
+.room-bar.pc-lobby-line > .pc-conn { flex: none; }

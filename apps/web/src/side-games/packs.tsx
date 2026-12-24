@@ -4,6 +4,7 @@ import { packPrice, PackResultSchema, RARITY_KEYS, type PackItemView, type PackR
 import { newId } from '../room/api.js';
 import { chips, sideApi, sideProblem, st } from './side-api.js';
 import { Icon } from '../presentation/icons.js';
+import { BottomSheet } from '../room-extras/bottom-sheet.js';
 
 const rarityName = (key: string) => { const index = RARITY_KEYS.indexOf(key as RarityKey); return index < 0 ? key : st('rarities').split('|')[index] ?? key; };
 const rankOf = (found: PackItemView | undefined) => RARITY_KEYS.indexOf(found?.rarity ?? 'common');
@@ -15,7 +16,7 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
  * one by one, the best last (tap for the next; "Show all" skips), and the four together at the end. The
  * server has already decided what is inside; this only shows it. With reduced motion the cards show at once.
  */
-type Opening = { result: PackResult; set: PackSetView; order: string[]; phase: 'tearing' | 'revealing' | 'done'; shown: number };
+type Opening = { result: PackResult; set: PackSetView; order: string[]; phase: 'tearing' | 'revealing' | 'done'; shown: number; known: Set<string> };
 
 /**
  * Packs can be previewed for free or bought with chips to collect their items. The owner makes
@@ -25,7 +26,7 @@ export function Packs({ sessionId, balance, onBalance, collection, onCollected, 
   sessionId: string; balance: number; onBalance: (balance: number) => void; collection: Map<string, number>; onCollected: (items: string[]) => void; forChips: boolean;
   sets: PackSetView[]; otherItems: PackItemView[];
 }) {
-  const [opening, setOpening] = useState<Opening>(); const [busy, setBusy] = useState(false); const [error, setError] = useState('');
+  const [opening, setOpening] = useState<Opening>(); const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [book, setBook] = useState(false);
   const [chosenId, setChosenId] = useState(sets[0]?.id); const chosen = sets.find(set => set.id === chosenId) ?? sets[0];
   const all = [...sets.flatMap(set => set.items), ...otherItems]; const item: Lookup = key => all.find(entry => entry.key === key);
   // The collection below learns the new items once they are shown (not before: that would give the pack away),
@@ -41,8 +42,9 @@ export function Packs({ sessionId, balance, onBalance, collection, onCollected, 
       pending.current = (result.collected ?? forChips) ? result.items : null;
       // The best card last; equal ones keep the pack's order.
       const order = result.items.map((key, index) => ({ key, index })).sort((a, b) => rankOf(item(a.key)) - rankOf(item(b.key)) || a.index - b.index).map(entry => entry.key);
-      if (reducedMotion()) { setOpening({ result, set, order, phase: 'done', shown: order.length }); collect(); }
-      else setOpening({ result, set, order, phase: 'tearing', shown: 0 });
+      const known = new Set(collection.keys());
+      if (reducedMotion()) { setOpening({ result, set, order, phase: 'done', shown: order.length, known }); collect(); }
+      else setOpening({ result, set, order, phase: 'tearing', shown: 0, known });
     } catch (cause) { setError(sideProblem(cause)); } finally { setBusy(false); }
   };
   const phase = opening?.phase;
@@ -75,34 +77,54 @@ export function Packs({ sessionId, balance, onBalance, collection, onCollected, 
     {/* A god pack shows itself only at the end, once every card is turned over. */}
     {opening && phase === 'done' && opening.result.god && <><p className="god-pack-banner" role="status">{st('godPack')}<small>{st('godOnly')}</small></p>
       <span className="pack-confetti" aria-hidden="true">{Array.from({ length: 40 }, (_, index) => <i key={index} style={{ left: `${(index * 29) % 100}%`, animationDelay: `${(index % 9) * 80}ms`, background: ['#ffcf4a', '#ff5fa2', '#7ce0ff', '#c77dff', '#fff'][index % 5] }} />)}</span></>}
+    {opening && phase === 'done' && <h3 className="pack-headline">{packHeadline(opening, item)}</h3>}
     {opening && phase === 'done' && <ul className="pack-reveal" aria-label={st('inPack')}>{opening.order.map((key, index) => { const found = item(key); return <li key={`${opening.result.roundId}-${index}`} className={`rarity-${found?.rarity ?? 'common'}`} style={{ animationDelay: `${index * 90}ms` }}>
       <span aria-hidden="true"><ItemArt item={found} /></span><strong>{found?.name ?? key}</strong><small>{rarityName(found?.rarity ?? '')}</small></li>; })}</ul>}
     {opening && phase === 'done' && price > 0 && balance < price && <p className="pack-hint">{st('winMore')}</p>}
     {error && <p role="alert" className="error">{error}</p>}
-    {phase !== 'revealing' && <FoilPack name={chosen.name} priceLabel={price === 0 ? st('openFreePack') : st(opening ? 'openAnother' : 'openFor', { amount: chips(price) })}
+    {(!opening || phase === 'tearing') && <FoilPack name={chosen.name}
       tearing={phase === 'tearing'} busy={busy} disabled={price > 0 && price > balance} onOpen={() => void open()} />}
     {price === 0 && <p className="pack-hint">{st('freePackHint')}</p>}
-    {phase !== 'revealing' && <>
-      <p className="odds">{st('chances', { list: RARITY_KEYS.filter(key => chosen.chances[key] > 0).map(key => `${rarityName(key)} ${chosen.chances[key]}%`).join(' · ') })}{chosen.godPackOdds > 0 ? st('godOdds', { count: chosen.godPackOdds.toLocaleString() }) : ''}</p>
-      <div className="pack-progress"><p><strong>{st('yourCollection')}</strong><span>{st('ownedOf', { owned, total: chosen.items.length })}</span></p>
-        <progress max={chosen.items.length} value={owned} aria-label={st('ofCount', { name: chosen.name, owned, total: chosen.items.length })} /></div>
-    </>}
     </div>
     {/* The whole collection folds away, so the pack stays the main thing. Items no longer in any pack
         on sale show only to whoever has some. */}
     {phase !== 'revealing' && <div className="side-controls pack-controls">
       {/* Board Side_packs: the big button opens the pack (the tear plays); dragging the seal still works. */}
-      <button type="button" className="primary big pack-open" disabled={busy || phase === 'tearing' || (price > 0 && price > balance)} onClick={() => void open()}>
+      <button type="button" className="pack-book-row" aria-haspopup="dialog" onClick={() => setBook(true)}><Icon name="gift" size={20} /><strong>{st('yourCollection')}</strong>
+        <progress max={chosen.items.length} value={owned} aria-label={st('ofCount', { name: chosen.name, owned, total: chosen.items.length })} />
+        <span aria-hidden="true">{st('ownedOf', { owned, total: chosen.items.length })}</span><Icon name="chevron-right" size={18} /></button>
+      <button type="button" className="primary side-go pack-open" disabled={busy || phase === 'tearing' || (price > 0 && price > balance)} onClick={() => void open()}>
         {price === 0 ? st('openFreePack') : st(opening ? 'openAnother' : 'openFor', { amount: chips(price) })}</button>
-      <details className="pack-collection"><summary>{st('seeCollection')}</summary>
-      <ul className="collection">{chosen.items.map(entry => collectionItem(entry, collection.get(entry.key) ?? 0))}</ul>
-      {others.length > 0 && <><h4 className="side-subhead">{st('noLonger')}</h4><ul className="collection">{others.map(entry => collectionItem(entry, collection.get(entry.key) ?? 0))}</ul></>}
-    </details></div>}
+    </div>}
+    {book && <BottomSheet title={st('yourCollection')} onClose={() => setBook(false)}><Collection set={chosen} collection={collection} others={others} /></BottomSheet>}
   </div>;
 }
 
-function FoilPack({ name, priceLabel, tearing, busy, disabled, onOpen }: {
-  name: string; priceLabel: string; tearing: boolean; busy: boolean; disabled: boolean; onOpen: () => void;
+/** What the pack brought (52/16): how many are new, and the best one when it is epic or legendary. */
+function packHeadline(opening: Opening, item: Lookup) {
+  const fresh = new Set(opening.order.filter(key => !opening.known.has(key))).size;
+  const best = opening.order.map(key => item(key)?.rarity ?? 'common').sort((a, b) => RARITY_KEYS.indexOf(b) - RARITY_KEYS.indexOf(a))[0];
+  if (!fresh) return st('packNothingNew');
+  return best === 'epic' || best === 'legendary' ? st('packNewBest', { count: fresh, rarity: rarityName(best).toLocaleLowerCase() }) : st('packNew', { count: fresh });
+}
+
+/** Your collection (52/17): the items by rarity with each rarity's chance; ×2 on doubles, a ? for what you have not found. */
+function Collection({ set, collection, others }: { set: PackSetView; collection: Map<string, number>; others: PackItemView[] }) {
+  const group = (rarity: RarityKey, entries: PackItemView[], chance: number | null) => entries.length > 0 && <section key={rarity} className={`book-group rarity-${rarity}`} aria-labelledby={`book-${rarity}`}>
+    <h3 id={`book-${rarity}`}><span className="book-dot" aria-hidden="true" />{rarityName(rarity)}{chance !== null && <small>{st('chancePercent', { percent: chance })}</small>}</h3>
+    <ul className="book-items">{entries.map(entry => { const count = collection.get(entry.key) ?? 0;
+      return <li key={entry.key} className={count ? undefined : 'missing'} title={count ? `${entry.name}: ${entry.flavor}` : undefined}>
+        {count ? <><span aria-hidden="true"><ItemArt item={entry} /></span><span className="visually-hidden">{entry.name}{count > 1 ? `, ×${count}` : ''}</span>
+          {count > 1 && <b aria-hidden="true">×{count}</b>}</> : <><span aria-hidden="true">?</span><span className="visually-hidden">{st('notFound')}</span></>}</li>; })}</ul>
+  </section>;
+  return <div className="book">
+    {RARITY_KEYS.map(rarity => group(rarity, set.items.filter(entry => entry.rarity === rarity), set.chances[rarity]))}
+    {others.length > 0 && <><h3 className="book-other">{st('noLonger')}</h3>{RARITY_KEYS.map(rarity => group(rarity, others.filter(entry => entry.rarity === rarity), null))}</>}
+  </div>;
+}
+
+function FoilPack({ name, tearing, busy, disabled, onOpen }: {
+  name: string; tearing: boolean; busy: boolean; disabled: boolean; onOpen: () => void;
 }) {
   const grip = useRef<{ id: number; x: number; y: number }>(null);
   const [pull, setPull] = useState({ x: 0, y: 0 });
@@ -137,7 +159,7 @@ function FoilPack({ name, priceLabel, tearing, busy, disabled, onOpen }: {
       onLostPointerCapture={() => { if (grip.current) release(); }}
 >
       <span className="foil-top" aria-hidden="true"><span>··············</span></span>
-      <span className="foil-body" aria-hidden="true"><span className="foil-shine" /><strong>{name}</strong><small>{priceLabel}</small></span>
+      <span className="foil-body" aria-hidden="true"><span className="foil-shine" /><strong>{name}</strong></span>
     </button>
     <p id="pack-drag-hint" className="pack-hint" role={busy ? 'status' : undefined}>{busy ? st('openingPack') : st('dragPack')}</p>
   </div>;
@@ -146,11 +168,6 @@ function FoilPack({ name, priceLabel, tearing, busy, disabled, onOpen }: {
 /** An item's picture when it has one, otherwise its emoji. */
 export function ItemArt({ item }: { item: PackItemView | undefined }) {
   return item?.image ? <img className="item-art" src={item.image} alt="" draggable={false} /> : <>{item?.emoji}</>;
-}
-
-function collectionItem(entry: PackItemView, count: number) {
-  return <li key={entry.key} className={`rarity-${entry.rarity}${count ? '' : ' missing'}`} title={count ? entry.flavor : undefined}>
-    <span aria-hidden="true">{count ? <ItemArt item={entry} /> : '❔'}</span><small>{count ? `${entry.name}${count > 1 ? ` ×${count}` : ''}` : rarityName(entry.rarity)}</small></li>;
 }
 
 /** The cards one at a time: the latest big and turned over, the earlier ones small above it, the rest still in the stack. */

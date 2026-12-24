@@ -6,13 +6,12 @@ import { useTexts } from '../../i18n/texts.js';
 import { DrawingView, StoredDrawing } from '../../drawing/drawing-view.js';
 import { formatPoints } from '../../room/results.js';
 import { useText } from '../../presentation/look.js';
-import { ClockResult } from '../stop-clock/clock-result.js';
 import { ResultFacts, type ResultFact } from './result-facts.js';
 import { CutResult } from '../cut-the-line/cut-result.js';
 import { AngleComparison } from '../match-the-angle/match-angle.js';
 import { DotPhoneResult } from '../count-the-dots/count-dots.js';
 import { GraphChart } from '../draw-the-graph/graph-chart.js';
-import { CoinReveal } from '../heads-or-tails/coin.js';
+import { CoinFace, CoinReveal } from '../heads-or-tails/coin.js';
 import { betSummary, RouletteReveal } from '../red-or-black-roulette/roulette.js';
 import { WordTiles } from '../hangman/board.js';
 import { UndercoverReveal } from '../undercover/undercover.js';
@@ -25,6 +24,10 @@ import { teamScored, useTeamResult } from './frame/team-frame.js';
 import { GeoPhoneResult } from '../where-in-the-world/phone-result.js';
 import { ArcadeMapReveal, ArcadePlaceBar } from '../../arcade/arcade-map-reveal.js';
 import { GeoPlayResult } from '../where-in-the-world/phone-result-modes.js';
+import { Icon } from '../../presentation/icons.js';
+import { Avatar } from '../../players/avatar.js';
+import { PlaceCard } from '../../room/place-card.js';
+import { ResultPoints } from '../../room/reveal-stage.js';
 import './phone-result.css';
 import './frame/frame.css';
 
@@ -34,7 +37,7 @@ type Answer = Extract<Reveal['answer'], { kind: 'minigame' }>;
 export function MinigamePhoneResult({ stage, state, answer, reveal, label, offset }: {
   stage: Stage; state: RoomSnapshot; answer: Answer; reveal: Reveal; label: string; offset: number;
 }) {
-  const t = useTexts('minigame-phone-results'); const kit = useTexts('minigame-kit');
+  const t = useTexts('minigame-phone-results'); const kit = useTexts('minigame-kit'); const coinText = useTexts('coin');
   const c = useTexts('controls');
   const roulette = useTexts('roulette');
   const text = useText();
@@ -72,18 +75,30 @@ export function MinigamePhoneResult({ stage, state, answer, reveal, label, offse
   if (game === 'where-in-the-world') return <GeoPhoneResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} />;
   if (answer.dotCount !== undefined) {
     const result = <><DotPhoneResult count={answer.dotCount} guess={own?.dotGuess} points={points} label={text('results.title')} />{everyone}</>;
-    return answer.dotReveal ? <DotReveal pattern={answer.dotReveal.pattern} startedAt={answer.dotReveal.startedAt} offset={offset}
-      easing={RevealEasingSchema.safeParse(stage.minigame?.settings['revealEasing']).data ?? DEFAULT_REVEAL_EASING}>{result}</DotReveal> : result;
+    return <div className="mg-result-page">{answer.dotReveal ? <DotReveal pattern={answer.dotReveal.pattern} startedAt={answer.dotReveal.startedAt} offset={offset}
+      easing={RevealEasingSchema.safeParse(stage.minigame?.settings['revealEasing']).data ?? DEFAULT_REVEAL_EASING}>{result}</DotReveal> : result}<PlaceCard state={state} stage={stage} /></div>;
   }
 
   let facts: ResultFact[] = [];
   let visual: ReactNode;
   let note: string | undefined;
+  // Page 53: a line under the points (how far off) and small chips (the target and yours; your pick and whether it won).
+  let title: string | undefined;
+  let chips: ReactNode;
+  const self = state.players.find(player => player.id === state.selfPlayerId);
+  const face = self && <Avatar look={self.look} size={30} />;
   const reading = value ?? '—';
   switch (game) {
-    case 'stop-clock':
-      visual = <ClockResult target={(settings as MinigameSettings<'stop-clock'>).targetMs} elapsed={own?.value} />;
+    case 'stop-clock': {
+      const target = (settings as MinigameSettings<'stop-clock'>).targetMs;
+      const time = (ms: number) => (ms / 1000).toLocaleString(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (own?.value != null) title = t('offBy', { off: time(Math.abs(own.value - target)) });
+      chips = <>
+        <span className="mg-chip"><Icon name="target" size={22} className="mg-chip-target" /><span className="visually-hidden">{t('target')}:</span>{time(target)}</span>
+        {own?.value != null && <span className="mg-chip">{face}<span className="visually-hidden">{t('stopped')}:</span>{time(own.value)}</span>}
+      </>;
       break;
+    }
     case 'reaction':
       facts = [[t('reaction'), own?.value == null ? '—' : `${own.value} ms`]];
       if (own?.value === null) note = c('falseStart');
@@ -108,10 +123,18 @@ export function MinigamePhoneResult({ stage, state, answer, reveal, label, offse
         traces={own?.graphLine ? [{ id: 'own', hue: own.graphHue ?? 210, line: own.graphLine }] : []} /></div>;
       facts = [[t('error'), own?.value == null ? '—' : percentage(own.value / 100)]];
       break;
-    case 'heads-or-tails':
-      if (answer.coin) visual = <CoinReveal coin={answer.coin} animate={screenless} />;
-      facts = [[t('pick'), value == null ? '—' : minigameResult(game, value, settings)]];
+    case 'heads-or-tails': {
+      // The coin as it landed (the phone plays the flip itself with no screen watching), then your pick and whether it won.
+      if (answer.coin) visual = screenless ? <CoinReveal coin={answer.coin} animate /> : <CoinFace side={answer.coin} />;
+      if (answer.coin && !screenless) title = coinText(answer.coin === 'heads' ? 'itsHeads' : 'itsTails');
+      const picked = value == null ? undefined : value === 0 ? 'heads' as const : 'tails' as const;
+      const won = picked !== undefined && picked === answer.coin;
+      if (picked) chips = <>
+        <span className="mg-chip">{face}<Icon name={picked === 'heads' ? 'crown' : 'star'} size={22} /><span className="visually-hidden">{t('pick')}:</span>{coinText(picked)}</span>
+        {answer.coin && <span className={`mg-chip-mark${won ? ' is-right' : ''}`}><Icon name={won ? 'check' : 'x'} size={19} label={translate('room', won ? 'correctMark' : 'wrongMark')} /></span>}
+      </>;
       break;
+    }
     case 'red-or-black-roulette': {
       const color = answer.roulette === undefined ? undefined : rouletteColor(answer.roulette);
       // The spinning wheel names where it landed itself.
@@ -161,14 +184,18 @@ export function MinigamePhoneResult({ stage, state, answer, reveal, label, offse
 
   // While the coin or the wheel turns, the outcome below waits for it to land.
   const waits = screenless ? game === 'heads-or-tails' && answer.coin ? 'coin-result-list-animated' : game === 'red-or-black-roulette' && answer.roulette !== undefined ? 'roulette-results-animated' : undefined : undefined;
-  // The game kit (board MgPhoneResult): a medal for the first three, your place and your points, big.
+  // Page 53 (board 24): a medal with your place for the round, the points big, then the line and the chips; your place
+  // in the game under it all. A game whose picture tells the result (the coin) starts with it.
   const placed = place != null && game !== 'heads-or-tails' && game !== 'red-or-black-roulette' && game !== 'majority';
-  const head = <div className="mg-kit-result">
-    {placed && place <= 3 && <span className="mg-kit-medal" aria-hidden="true">{['🥇', '🥈', '🥉'][place - 1]}</span>}
-    {placed && <p className="mg-kit-place">{teamResult ? teamResult.title : teamEntry ? t('teamPlace', { place }) : kit('place', { place })}</p>}
-    <p className={`mg-kit-points${total > 0 ? '' : ' is-zero'}`}>{signed}</p>
+  const earned = BigInt(award?.amountMilli ?? 0);
+  const said = [placed ? (teamResult ? teamResult.title : teamEntry ? t('teamPlace', { place }) : kit('place', { place })) : '', points && total !== 0 ? signed : ''].filter(Boolean).join('. ');
+  const head = <>
+    {placed && (teamResult ? <p className="r-verdict-title">{teamResult.title}</p>
+      : <span className={`mg-medal${place <= 3 ? ` is-${place}` : ''}`} aria-hidden="true">{place}</span>)}
+    <ResultPoints earned={earned} />
+    {said && <p className="visually-hidden">{said}</p>}
     {teamResult && <p className="mg-kit-sub">{teamResult.sub}</p>}
-  </div>;
+  </>;
   // Who is just ahead of you (and by how much in a tap race), and your best ever in this game (people with an account).
   const ahead = own && !teamEntry && own.place && own.place > 1 ? answer.entries.find(row => row.playerId && row.place === own.place! - 1) : undefined;
   const aheadName = ahead && state.players.find(player => player.id === ahead.playerId)?.displayName;
@@ -177,13 +204,21 @@ export function MinigamePhoneResult({ stage, state, answer, reveal, label, offse
     ...(state.view.ownBest !== undefined ? [[kit('bestEver'), game === 'tap-race' ? String(state.view.ownBest) : minigameResult(game, state.view.ownBest, settings)] satisfies ResultFact] : []),
   ];
   const allFacts = teamResult ? teamResult.facts : [...facts, ...extra];
+  const lines = <>
+    {title && <p className="r-verdict-title" role={game === 'heads-or-tails' ? 'status' : undefined}>{title}</p>}
+    {chips && <div className="mg-chips">{chips}</div>}
+  </>;
   const outcome = <>
     {allFacts.length > 0 && <ResultFacts facts={allFacts} />}
     {note ? <p className="mg-personal-note">{note}</p> : !entry && <p className="mg-personal-note">{t('noPlay')}</p>}
     {everyone}
   </>;
-  return <div className="mg-personal-result" role="region" aria-label={label} data-game={game}>
-    {waits ? <>{visual}<div className={`mg-personal-outcome ${waits}`}>{head}{outcome}</div></> : <>{head}{visual}{outcome}</>}
-    {state.screenConnected && <p className="mg-kit-look">{kit('lookAtScreen')}</p>}
+  const coinFirst = game === 'heads-or-tails';
+  return <div className="mg-result-page">
+    <div className="mg-personal-result" role="region" aria-label={label} data-game={game}>
+      {waits ? <>{visual}<div className={`mg-personal-outcome ${waits}`}>{head}{lines}{outcome}</div></>
+        : coinFirst ? <>{visual}{head}{lines}{outcome}</> : <>{head}{lines}{visual}{outcome}</>}
+    </div>
+    {!state.arcade && <PlaceCard state={state} stage={stage} />}
   </div>;
 }

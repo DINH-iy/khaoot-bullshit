@@ -56,15 +56,15 @@ test('Stop the Clock has no time-left display once the game clock is hidden', as
     await host.getByRole('button', { name: 'Close answers', exact: true }).click();
     await host.getByRole('button', { name: 'Reveal results', exact: true }).click();
     const result = phone.getByRole('region', { name: 'Round results' });
-    await expect(result.locator('dt')).toHaveText(['Target', 'You stopped at']);
-    await expect(result.locator('dd').first()).toHaveText('8.00 s');
-    await expect(result).toContainText(/\d+\.\d{2} s off/);
+    // Page 53, 24: how far off under the points, then the target and your time as chips.
+    await expect(result.locator('.mg-chip')).toHaveText(['Target:8.00', /^You stopped at:\d+\.\d{2}$/]);
+    await expect(result).toContainText(/\d+\.\d{2} off/);
     await expect(result).toContainText('+10');
     await expect(result.locator('.mg-podium')).toHaveCount(0);
     await expect(result.getByText('Points this round', { exact: true })).toHaveCount(0);
     for (const [width, height] of [[320, 568], [360, 640], [390, 844], [667, 375]] as const) {
       await phone.setViewportSize({ width, height });
-      const fits = await result.evaluate(node => node.getBoundingClientRect().bottom <= document.querySelector('.phone-dock-bar')!.getBoundingClientRect().top);
+      const fits = await result.evaluate(node => node.getBoundingClientRect().bottom <= window.innerHeight);
       expect(fits, `${width} × ${height}`).toBe(true);
     }
     await expect(display.locator('.mg-step-1')).toContainText('Ada');

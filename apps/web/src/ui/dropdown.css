@@ -1,23 +1,150 @@
-.editor .ed-dropdown, .room .ed-dropdown, .ed-dropdown { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-width: 0; min-height: 44px; padding: 6px 10px 6px 12px; border-radius: 8px; border: 1px solid var(--e-border, var(--r-line, light-dark(#928b9f, #655e74))); background: var(--e-panel, var(--r-surface, light-dark(#fff, #252130))); color: var(--e-text, var(--r-text, light-dark(#221f2a, #f4efff))); font: inherit; font-weight: 400; text-align: left; cursor: pointer; }
+/*
+ * The app's one dropdown (page 55, boards DD_board / DD_board2): the field, the list and, on a phone, the sheet.
+ * Its colours are its own variables. App colours in the editor, admin and for the host (light and dark); on players'
+ * phones they come from the game's style (--r-*), so the list wears the style's colours, corners and font.
+ */
+:where(.ed-dropdown, .ed-dropdown-list, .ed-dropdown-layer, .round-sound-menu) {
+  --dd-field: light-dark(#ffffff, #131316); --dd-panel: var(--ui-panel); --dd-soft: var(--ui-soft); --dd-hover: var(--ui-hover);
+  --dd-line: var(--ui-border); --dd-line-strong: light-dark(#bdbdc6, #4a4a54);
+  --dd-text: var(--ui-text); --dd-muted: var(--ui-muted); --dd-accent: var(--ui-accent); --dd-accent-text: var(--ui-accent-text);
+  --dd-chosen: light-dark(#efebff, #2a2645); --dd-warn: var(--ui-warn); --dd-danger: var(--ui-danger);
+  --dd-radius: 9px; --dd-radius-pop: var(--ui-radius-popover); --dd-font: var(--ui-font); --dd-shadow: var(--ui-shadow);
+}
+/* Players' phones: the game's style. */
+.room :is(.ed-dropdown, .ed-dropdown-list, .ed-dropdown-layer, .round-sound-menu) {
+  --dd-field: color-mix(in srgb, var(--r-text) 7%, var(--r-bg1, var(--r-surface))); --dd-panel: var(--r-surface);
+  --dd-soft: color-mix(in srgb, var(--r-text) 9%, var(--r-surface)); --dd-hover: color-mix(in srgb, var(--r-text) 8%, var(--r-surface));
+  --dd-line: color-mix(in srgb, var(--r-text) 16%, var(--r-surface)); --dd-line-strong: color-mix(in srgb, var(--r-text) 34%, var(--r-surface));
+  --dd-text: var(--r-text); --dd-muted: var(--r-muted); --dd-accent: var(--r-accent); --dd-accent-text: var(--r-accent);
+  --dd-chosen: color-mix(in srgb, var(--r-accent) 20%, var(--r-surface)); --dd-warn: #f59e0b; --dd-danger: var(--r-bad);
+  --dd-radius: min(var(--r-radius, 9px), 14px); --dd-radius-pop: min(var(--r-radius, 12px), 20px); --dd-font: var(--r-font, inherit);
+  --dd-shadow: 0 12px 40px rgb(0 0 0 / .45), 0 2px 6px rgb(0 0 0 / .3);
+}
+/* The host's screens keep the app's own colours (host-room.css). */
+.room.hr-app :is(.ed-dropdown, .ed-dropdown-list, .ed-dropdown-layer, .round-sound-menu) {
+  --dd-field: light-dark(#ffffff, #131316); --dd-panel: var(--ui-panel); --dd-soft: var(--ui-soft); --dd-hover: var(--ui-hover);
+  --dd-line: var(--ui-border); --dd-line-strong: light-dark(#bdbdc6, #4a4a54);
+  --dd-text: var(--ui-text); --dd-muted: var(--ui-muted); --dd-accent: var(--ui-accent); --dd-accent-text: var(--ui-accent-text);
+  --dd-chosen: light-dark(#efebff, #2a2645); --dd-warn: var(--ui-warn); --dd-danger: var(--ui-danger);
+  --dd-radius: 9px; --dd-radius-pop: var(--ui-radius-popover); --dd-font: var(--ui-font); --dd-shadow: var(--ui-shadow);
+}
+
+/* The field: 40 px (44 on phones), the arrow turns while it's open, a bright edge while open. */
+.editor .ed-dropdown, .room .ed-dropdown, .ed-dropdown { display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0; min-height: 40px; padding: 0 11px 0 12px; border-radius: var(--dd-radius); border: 1px solid var(--dd-line); background: var(--dd-field); color: var(--dd-text); font: inherit; font-size: .875rem; font-weight: 400; text-align: left; cursor: pointer; transition: border-color 120ms ease-out; }
 .ed-dropdown > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ed-dropdown svg { flex: none; color: var(--e-muted, var(--r-muted, light-dark(#625a71, #c2b9d3))); transition: rotate var(--ui-dur-pop) var(--ui-ease); }
-/* The chevron turns while the list is open. */
-.ed-dropdown[aria-expanded=true] > svg { rotate: 180deg; }
-.ed-dropdown[aria-expanded=true] { border-color: var(--e-accent, var(--r-accent, light-dark(#6440bb, #b9a2ff))); box-shadow: 0 0 0 1px var(--e-accent, var(--r-accent, light-dark(#6440bb, #b9a2ff))); } .ed-dropdown[aria-expanded=true] svg { transform: rotate(180deg); }
-.ed-dropdown-placeholder { color: var(--e-muted, var(--r-muted, light-dark(#625a71, #c2b9d3))); }
-.ed-dropdown-list { position: fixed; z-index: 1400; overflow: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: 1px; padding: 6px; border-radius: 12px; border: 1px solid var(--e-border, var(--r-line, light-dark(#928b9f, #655e74))); background: var(--e-panel, var(--r-surface, light-dark(#fff, #252130))); color: var(--e-text, var(--r-text, light-dark(#221f2a, #f4efff))); box-shadow: 0 12px 32px rgb(0 0 0 / .3); }
-.ed-dropdown-option { padding: 9px 12px 9px 30px; border-radius: 8px; cursor: pointer; position: relative; line-height: 1.3; overflow-wrap: anywhere; }
-.ed-dropdown-option.active { background: var(--e-accent-soft, color-mix(in srgb, var(--r-accent, #9a7bea) 18%, transparent)); }
-.ed-dropdown-option[aria-selected=true] { font-weight: 600; }
-/* A short tag after an option ("Own look"). */
-.ed-dropdown-badge { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: .78em; font-weight: 700; vertical-align: 1px; white-space: nowrap;
-  background: var(--e-accent-soft, color-mix(in srgb, var(--r-accent, #9a7bea) 18%, transparent)); color: var(--e-accent, var(--r-accent, light-dark(#6440bb, #b9a2ff))); }
-.ed-dropdown-check { position: absolute; left: 10px; color: var(--e-accent, var(--r-accent, light-dark(#6440bb, #b9a2ff))); }
-.ed-dropdown-option[aria-disabled=true] { color: var(--e-muted, var(--r-muted, light-dark(#625a71, #c2b9d3))); cursor: default; }
-.ed-dropdown-group { padding: 8px 12px 4px; font-size: .72rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--e-muted, var(--r-muted, light-dark(#625a71, #c2b9d3))); }
-@media (pointer: coarse) { .ed-dropdown-option { padding-top: 12px; padding-bottom: 12px; } }
+.ed-dropdown > .ed-dropdown-value { flex: 1; }
+.ed-dropdown svg { flex: none; color: var(--dd-muted); }
+.ed-dropdown-chevron { transition: rotate var(--ui-dur-pop) var(--ui-ease); }
+/* The chevron turns while the list is open (rotate only: a second transform used to turn it back). */
+.ed-dropdown[aria-expanded=true] > .ed-dropdown-chevron { rotate: 180deg; }
+.ed-dropdown:hover:not(:disabled, [aria-disabled=true], [aria-expanded=true]) { border-color: var(--dd-line-strong); }
+.ed-dropdown[aria-expanded=true] { border-color: var(--dd-accent); box-shadow: 0 0 0 1px var(--dd-accent); }
+.ed-dropdown-placeholder { color: var(--dd-muted); }
 .ed-dropdown:disabled { cursor: default; opacity: .55; }
-.ed-dropdown:focus-visible { outline: 2px solid var(--e-accent, var(--r-accent, light-dark(#6440bb, #b9a2ff))); outline-offset: 2px; }
+.ed-dropdown:focus-visible { outline: 2px solid var(--dd-accent); outline-offset: 2px; }
+/* Fixed (the pack decides): the choice in grey with a lock; it doesn't open. */
+.ed-dropdown.is-locked { cursor: default; color: var(--dd-muted); }
+/* Something's wrong (a folder that is gone): a red edge and a warning sign. */
+.ed-dropdown.is-invalid, .ed-dropdown.is-invalid:hover { border-color: var(--dd-danger); }
+.ed-dropdown .ed-dropdown-alert { color: var(--dd-danger); }
+@media (max-width: 640px), (pointer: coarse) { .editor .ed-dropdown, .room .ed-dropdown, .ed-dropdown { min-height: 44px; } }
+
+/* A picture before the name: an icon, or a sample (backgrounds, styles, colours). */
+.ed-dropdown-sample { flex: none; width: 34px; height: 22px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); }
+.ed-dropdown-option .ed-dropdown-icon { color: var(--dd-muted); }
+.ed-dropdown-option[aria-selected=true] .ed-dropdown-icon { color: var(--dd-accent-text); }
+
+/* The list: under the field (or above it), from the field's corner, never outside the window. */
+.ed-dropdown-list { position: fixed; z-index: 1400; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--dd-radius-pop); border: 1px solid var(--dd-line); background: var(--dd-panel); color: var(--dd-text); box-shadow: var(--dd-shadow); font-family: var(--dd-font); font-size: .875rem; }
+.ed-dropdown-rows { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 2px; padding: 6px; scrollbar-width: thin; scrollbar-color: var(--dd-line-strong) transparent; outline: 0; }
+.ed-dropdown-option { flex: none; display: flex; align-items: center; gap: 12px; min-height: 38px; padding: 0 12px 0 11px; border-radius: 8px; cursor: pointer; line-height: 1.3; transition: background-color 100ms ease-out; }
+.ed-dropdown-option.has-sub { min-height: 56px; }
+.ed-dropdown-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ed-dropdown-label, .ed-dropdown-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-dropdown-option.has-sub .ed-dropdown-label { font-weight: 500; }
+.ed-dropdown-sub { font-size: .8125rem; color: var(--dd-muted); }
+.ed-dropdown-option.active { background: var(--dd-hover); }
+.ed-dropdown-option[aria-selected=true] { background: var(--dd-chosen); }
+.ed-dropdown-option[aria-selected=true] .ed-dropdown-label { font-weight: 600; }
+.ed-dropdown-option[aria-disabled=true] { cursor: default; opacity: .42; }
+.ed-dropdown-option[aria-disabled=true].active { background: transparent; }
+.ed-dropdown-check { color: var(--dd-accent-text); }
+.ed-dropdown-check path { stroke-width: 2.6; }
+/* A number on the right: the colour of the row is enough, no tick. Yellow: fewer than you want. */
+.ed-dropdown-count { flex: none; font-size: .8125rem; color: var(--dd-muted); font-variant-numeric: tabular-nums; }
+.ed-dropdown-count.warn { color: var(--dd-warn); }
+/* ▶ Listen: does something without choosing. */
+.ed-dropdown-action { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-right: -4px; border-radius: 50%; background: var(--dd-soft); color: var(--dd-text); cursor: pointer; }
+.ed-dropdown-action:hover { background: var(--dd-line); }
+.ed-dropdown-action path { stroke-width: 2.4; }
+.ed-dropdown-group { padding: 12px 11px 6px; font-size: .8125rem; font-weight: 600; color: var(--dd-muted); }
+/* A short tag after an option ("Own look"). */
+.ed-dropdown-badge { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: .78em; font-weight: 700; vertical-align: 1px; white-space: nowrap; background: var(--ui-accent-soft); color: var(--dd-accent-text); }
+.room .ed-dropdown-badge { background: color-mix(in srgb, var(--dd-accent) 18%, transparent); }
+/* The row at the bottom that does something else (Upload a sound). */
+.ed-dropdown-footer { flex: none; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 17px; border-top: 1px solid var(--dd-line); font-weight: 600; color: var(--dd-accent-text); cursor: pointer; transition: background-color 100ms ease-out; }
+.ed-dropdown-footer.active { background: var(--dd-hover); }
+/* Inside the list (a row of it for screen readers), pinned at its bottom edge while the rows scroll. */
+.ed-dropdown-rows > .ed-dropdown-footer { position: sticky; bottom: -6px; z-index: 1; grid-column: 1 / -1; margin: 8px -6px -6px; background: var(--dd-panel); }
+.ed-dropdown-rows > .ed-dropdown-footer.active { background: color-mix(in srgb, var(--dd-text) 6%, var(--dd-panel)); }
+.ed-dropdown-rows.is-grid > .ed-dropdown-footer, .is-grid > .ed-dropdown-rows > .ed-dropdown-footer { bottom: -8px; margin: 2px -8px -8px; }
+.has-search > .ed-dropdown-rows > .ed-dropdown-footer { bottom: -10px; margin: 8px -10px -10px; }
+
+/* A flag (Area): 24 × 16 in the list, 21 × 14 on the field; without a flag a plain box. Placed by where-in-the-world/flags.ts. */
+.ed-dropdown-flag { flex: none; width: 24px; height: 16px; border-radius: 3px; background-color: var(--dd-soft); background-repeat: no-repeat; background-size: 384px auto;
+  background-position: calc(var(--fx, 0) * -24px) calc(var(--fy, 0) * -16px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
+.ed-dropdown > .ed-dropdown-flag { width: 21px; height: 14px; border-radius: 2px; background-size: 336px auto; background-position: calc(var(--fx, 0) * -21px) calc(var(--fy, 0) * -14px); }
+/* Tiles with a small map (Area's parts of the world), three to a row above the list; gone while searching. */
+.ed-dropdown-tiles { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ed-dropdown-tile { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 8px 9px 9px; border-radius: 10px; background: var(--dd-field); box-shadow: inset 0 0 0 1px var(--dd-line); cursor: pointer; transition: box-shadow 120ms ease-out, background-color 120ms ease-out; }
+.ed-dropdown-tile.active { background: var(--dd-hover); }
+.ed-dropdown-tile[aria-selected=true] { background: var(--dd-chosen); box-shadow: inset 0 0 0 1.5px var(--dd-accent); }
+.ed-dropdown-tile[aria-disabled=true] { cursor: default; opacity: .42; }
+.ed-dropdown-tile-map { display: block; width: 100%; height: 44px; background: center / contain no-repeat; }
+.ed-dropdown-tile-line { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.ed-dropdown-tile-line .ed-dropdown-label { flex: 1; font-size: .8125rem; font-weight: 600; }
+.ed-dropdown-tile-line .ed-dropdown-count { font-size: .75rem; }
+.ed-dropdown-sheet .ed-dropdown-tile-map { height: 46px; }
+.ed-dropdown-tiles + [role=group] > .ed-dropdown-group { padding-top: 16px; padding-bottom: 7px; }
+.ed-dropdown-list.is-sized { border-radius: max(var(--dd-radius-pop), 14px); }
+
+/* Times and numbers: tiles next to each other, so nothing scrolls. */
+.ed-dropdown-list.is-grid .ed-dropdown-rows, .ed-dropdown-rows.is-grid { display: grid; gap: 6px; padding: 8px; }
+:is(.ed-dropdown-list.is-grid .ed-dropdown-rows, .ed-dropdown-rows.is-grid) .ed-dropdown-option { justify-content: center; min-height: 42px; padding: 0 8px; font-weight: 600; text-align: center; white-space: nowrap; background: var(--dd-field); box-shadow: inset 0 0 0 1px var(--dd-line); }
+:is(.ed-dropdown-list.is-grid .ed-dropdown-rows, .ed-dropdown-rows.is-grid) .ed-dropdown-option.active { background: var(--dd-hover); }
+:is(.ed-dropdown-list.is-grid .ed-dropdown-rows, .ed-dropdown-rows.is-grid) .ed-dropdown-option[aria-selected=true] { background: var(--dd-chosen); box-shadow: inset 0 0 0 1.5px var(--dd-accent); }
+.ed-dropdown-option.wide { grid-column: 1 / -1; }
+
+/* Search: on top, by itself past 12 choices. The cursor stays in it while the arrows move the highlight. */
+.ed-dropdown-search { flex: none; display: flex; align-items: center; gap: 10px; min-height: 40px; margin: 10px 10px 0; padding: 0 12px; border-radius: var(--dd-radius); border: 1px solid var(--dd-line); background: var(--dd-field); color: var(--dd-muted); cursor: text; }
+:is(body, .editor, .room) .ed-dropdown-search input[type=text] { flex: 1; width: auto; min-width: 0; min-height: 0; height: auto; margin: 0; padding: 0; border: 0; border-radius: 0; outline: 0; box-shadow: none; background: transparent; color: var(--dd-text); font: 400 .875rem var(--dd-font); }
+.ed-dropdown-search input::placeholder { color: var(--dd-muted); }
+.has-search > .ed-dropdown-rows { gap: 0; padding: 10px; }
+.ed-dropdown-hit { color: var(--dd-accent-text); font-weight: 700; }
+.ed-dropdown-also { color: var(--dd-muted); font-size: .8125rem; font-weight: 400; }
+.ed-dropdown-none { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 54px 12px; color: var(--dd-muted); text-align: center; }
+.ed-dropdown-none path { stroke-width: 1.8; }
+
+/* On a phone: a sheet from the bottom, rows of 50 px, × or a tap outside closes it. */
+.ed-dropdown-layer { position: fixed; inset: 0; z-index: 1400; font-family: var(--dd-font); color: var(--dd-text); }
+.ed-dropdown-scrim { position: absolute; inset: 0; background: rgb(0 0 0 / .55); animation: dd-fade 160ms ease-out both; }
+.ed-dropdown-sheet { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; max-height: calc(100% - 104px); padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; background: var(--dd-panel); box-shadow: 0 -1px 0 var(--dd-line); font-size: 1rem; animation: dd-up 320ms var(--ui-ease-sheet) both; }
+.ed-dropdown-sheet.has-search { height: min(740px, calc(100% - 104px)); }
+.ed-dropdown-grabber { flex: none; width: 40px; height: 5px; margin: 9px auto 0; border-radius: 9px; background: var(--dd-line-strong); }
+.ed-dropdown-sheet-head { flex: none; display: flex; align-items: center; min-height: 52px; padding: 0 8px 0 18px; }
+.ed-dropdown-sheet-head b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.125rem; font-weight: 700; }
+:is(body, .editor, .room) .ed-dropdown-close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--dd-text); cursor: pointer; }
+:is(body, .editor, .room) .ed-dropdown-close:hover { background: var(--dd-hover); }
+.ed-dropdown-sheet .ed-dropdown-option { min-height: 50px; }
+.ed-dropdown-sheet .ed-dropdown-option.has-sub { min-height: 64px; }
+.ed-dropdown-sheet .ed-dropdown-search { min-height: 48px; }
+:is(body, .editor, .room) .ed-dropdown-sheet .ed-dropdown-search input[type=text] { font-size: 1rem; }
+@keyframes dd-up { from { transform: translateY(100%); } }
+@keyframes dd-fade { from { opacity: 0; } }
+
 .language-picker .ed-dropdown, .room .language-picker .ed-dropdown { min-height: 40px; width: auto; padding: 6px 10px 6px 12px; border-radius: 999px; font-weight: 600; }
-@media (prefers-reduced-motion: reduce) { .ed-dropdown svg { transition: none; } .ed-dropdown-list.ui-pop-in { animation-name: ui-fade-in; } }
-@keyframes ui-fade-in { from { opacity: 0; } }
+/* Reduced motion: it just appears. */
+@media (prefers-reduced-motion: reduce) {
+  .ed-dropdown-chevron, .ed-dropdown, .ed-dropdown-option, .ed-dropdown-footer { transition: none; }
+  .ed-dropdown-list.ui-pop-in, .ed-dropdown-sheet, .ed-dropdown-scrim { animation: none; }
+}

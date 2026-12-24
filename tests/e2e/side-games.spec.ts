@@ -59,10 +59,10 @@ test('a person’s phone joins as them, plays side games, and the game pauses th
     await page.getByRole('button', { name: `Join as ${name}`, exact: true }).click();
     await expect(host.getByText(`${name} · connected`, { exact: false })).toBeVisible();
 
-    await (await openPhoneMenu(page)).getByRole('button', { name: 'Challenge', exact: true }).click();
+    await (await openPhoneMenu(page)).getByRole('button', { name: /^Challenges/ }).click();
     const challenges = page.getByRole('dialog', { name: 'Challenges' });
     await expect(challenges.getByRole('button', { name: 'Challenge someone' })).toBeVisible();
-    await expect(challenges.getByRole('region', { name: 'Your challenges' })).toHaveAttribute('aria-busy', 'true');
+    await expect(challenges.locator('.challenge-hub')).toHaveAttribute('aria-busy', 'true');
     releaseChallenges();
     await expect(challenges.getByText(/^None yet/)).toBeVisible();
     await challenges.getByRole('button', { name: 'Close' }).click();
@@ -74,26 +74,25 @@ test('a person’s phone joins as them, plays side games, and the game pauses th
     // Everyone starts with 200 chips (more are earned by playing).
     await expect(sheet.getByTitle('200 chips')).toBeVisible();
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await sheet.getByRole('button', { name: 'Spin for 10 chips' }).click();
+    await sheet.getByRole('button', { name: 'Spin for 10', exact: true }).click();
     const reels = sheet.locator('.reel-strip.landing');
     await expect(reels).toHaveCount(3);
     expect(await reels.evaluateAll(elements => elements.map(element => getComputedStyle(element).animationDuration)))
       .toEqual(['0.95s', '1.45s', '1.96s']);
-    await expect(sheet.getByRole('status').filter({ hasText: /You win|No luck/ })).toBeVisible();
+    await expect(sheet.getByRole('status').filter({ hasText: /chips!|No luck/ })).toBeVisible();
     expect((await new AxeBuilder({ page }).include('.side-page').analyze()).violations).toEqual([]);
     // One button names the game being played and opens all games.
     await sheet.getByRole('button', { name: /choose another game/ }).click();
     await sheet.getByRole('list', { name: 'Side games' }).getByRole('button', { name: 'Leaderboard' }).click();
-    await expect(sheet.getByRole('row', { name: new RegExp(name) }).first()).toContainText('10');
+    await expect(sheet.getByRole('listitem').filter({ hasText: name }).first()).toContainText('10');
 
     // The host starts the game: the round needs the player, so the side game steps aside.
     await host.getByRole('button', { name: 'Start the game' }).click();
     await expect(sheet).toHaveCount(0);
     await expect(page.getByText('Round started: your side game is paused')).toBeVisible();
-    // Opened during the round, the side game shows where it was, paused and locked (board Side_paused).
-    await (await openPhoneMenu(page)).getByRole('button', { name: 'Side games', exact: true }).click();
-    const paused = page.getByRole('dialog', { name: /^Side games/ });
-    await expect(paused.getByRole('status').filter({ hasText: 'Paused: the game needs you right now. Your bet is kept.' })).toBeVisible();
-    await expect(paused.locator('[role=region][inert]')).toHaveCount(1);
+    // While the round needs the player, the menu's Side games waits: dimmed, *After this round* (board 51/02).
+    const games = (await openPhoneMenu(page)).getByRole('button', { name: /^Side games/ });
+    await expect(games).toHaveAttribute('aria-disabled', 'true');
+    await expect(games).toContainText('After this round');
   } finally { await ownerContext.close(); }
 });

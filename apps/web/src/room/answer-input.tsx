@@ -1,5 +1,5 @@
 import { AnswerOptionLabel } from '../presentation/scene-text.js';
-import { useRef, useState, type PointerEvent } from 'react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { RoomSnapshot, SubmissionValue } from '@party/contracts';
 import { MediaUpload, type UploadedMedia } from './media-upload.js';
 import { answerFit } from './answer-fit.js';
@@ -24,6 +24,15 @@ export function draftValue(input: Input, draft: Draft): SubmissionValue | null {
   return null;
 }
 
+/**
+ * The answer's button (page 53, 29–31): *Save* with a check, *Send* with the paper plane for writing. A maker's own text
+ * for it (Look › Texts) stays in use.
+ */
+export function SaveLabel({ kind }: { kind: Input['kind'] }) {
+  const { text: t } = useLook(); const own = t('answer.submit');
+  const label = own !== translate('game-texts', 'answer.submit') ? own : translate('question', kind === 'text' ? 'send' : 'save');
+  return <><Icon name={kind === 'text' ? 'send' : 'check'} size={24} />{label}</>;
+}
 
 /** The answer control for one round. Which one appears is set per round in the game. */
 /**
@@ -32,8 +41,8 @@ export function draftValue(input: Input, draft: Draft): SubmissionValue | null {
  */
 export function AnswerInput({ sessionId, input, draft, onChange, legend, route = false, onPick, saved = false, locked = false, card, pickedBy }: {
   sessionId: string; input: Input; draft: Draft; onChange: (draft: Draft) => void; legend?: string; route?: boolean; onPick?: ((choiceKey: string) => void) | undefined; saved?: boolean; locked?: boolean;
-  /** A writing round on the boards' card (board QPhone_text): a line inside the card, next to the count, and a tip under it. */
-  card?: { note: string; tip?: string | undefined } | undefined;
+  /** A writing round on the card (page 53, 31): what the eye-off mark says, and the characters left, inside it. */
+  card?: { note: string } | undefined;
   /** A team member's phone (board QPhone_memberIn): the captain's pick says who picked it, in place of the tick. */
   pickedBy?: string | undefined;
 }) {
@@ -54,13 +63,14 @@ export function AnswerInput({ sessionId, input, draft, onChange, legend, route =
         {tiles ? mark !== null && <span className="answer-mark tile-mark" aria-hidden="true"><Mark text={mark} /></span>
           : <span className="q-row-mark" aria-hidden="true">{mark !== null && <Mark text={mark} />}</span>}
         <AnswerOptionLabel option={option} />
-        {tiles ? on && (pickedBy ? <span className="tile-picked"><Icon name="crown" size={14} />{pickedBy}</span> : <span className="tile-tick" aria-hidden="true"><Icon name="check" size={16} /></span>) : <span className="q-row-dot" aria-hidden="true">{on && <Icon name="check" size={13} />}</span>}
+        {tiles ? on && pickedBy && <span className="tile-picked"><Icon name="crown" size={14} />{pickedBy}</span> : <span className="q-row-dot" aria-hidden="true">{on && <Icon name="check" size={13} />}</span>}
       </label>; })}</div></fieldset>;
   }
-  if (input.kind === 'text' && card) return <><label className="q-text-card"><span className="visually-hidden">{legend}</span><textarea value={draft.text} readOnly={locked} onChange={event => onChange({ ...draft, text: event.target.value })} maxLength={input.maxLength} />
-      <span className="q-text-foot"><span className="q-text-note">{card.note}</span>
-        <span className={`char-count${draft.text.length >= input.maxLength ? ' full' : ''}`} aria-live={draft.text.length >= input.maxLength * 0.8 ? 'polite' : 'off'}>{draft.text.length} / {input.maxLength}</span></span></label>
-    {card.tip && <p className="q-text-tip">{card.tip}</p>}</>;
+  if (input.kind === 'text' && card) { const left = input.maxLength - draft.text.length;
+    return <label className="q-text-card"><span className="visually-hidden">{legend}</span><textarea value={draft.text} readOnly={locked} onChange={event => onChange({ ...draft, text: event.target.value })} maxLength={input.maxLength} />
+      <span className="q-text-foot"><span className="q-text-note" title={card.note}><Icon name="eye-off" size={20} /><span className="visually-hidden">{card.note}</span></span>
+        <span className={`char-count${left <= 0 ? ' full' : ''}`} aria-live={left <= input.maxLength * 0.2 ? 'polite' : 'off'}><span aria-hidden="true">{left}</span>
+          <span className="visually-hidden">{translate('question', 'charsLeft', { count: left })}</span></span></span></label>; }
   if (input.kind === 'text') return <><label>{legend}<textarea value={draft.text} readOnly={locked} onChange={event => onChange({ ...draft, text: event.target.value })} maxLength={input.maxLength} /></label>
     {/* How much room is left, so the limit never comes as a surprise. */}
     <span className={`char-count${draft.text.length >= input.maxLength ? ' full' : ''}`} aria-live={draft.text.length >= input.maxLength * 0.8 ? 'polite' : 'off'}>{draft.text.length} / {input.maxLength}</span></>;
@@ -92,7 +102,7 @@ function OrderInput({ order, items, onChange }: { order: string[]; items: Extrac
     const at = rows.findIndex(row => clientY <= row.getBoundingClientRect().bottom);
     return at < 0 ? rows.length - 1 : at;
   };
-  const start = (event: PointerEvent<HTMLSpanElement>, from: number) => {
+  const start = (event: PointerEvent<HTMLElement>, from: number) => {
     if (active.current || !event.isPrimary || event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     active.current = { pointer: event.pointerId, from };
@@ -112,14 +122,21 @@ function OrderInput({ order, items, onChange }: { order: string[]; items: Extrac
     if (to !== null) move(drag.from, to);
   };
 
-  return <fieldset><legend>{p('privateOrder')}</legend><p className="order-hint">{p('orderDrag')}</p>
+  // Page 53, 29: rows with their place and a grip; drag a row, or (keyboard) the grip's up and down arrow keys.
+  const keys = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const to = event.key === 'ArrowUp' ? index - 1 : event.key === 'ArrowDown' ? index + 1 : null;
+    if (to === null || to < 0 || to >= order.length) return;
+    event.preventDefault(); move(index, to);
+    requestAnimationFrame(() => (list.current?.children[to]?.querySelector('.order-grip') as HTMLElement | null)?.focus());
+  };
+  return <fieldset><legend>{p('privateOrder')}</legend>
     <ol ref={list} className="order-list">{order.map((key, index) => <li key={key} data-dragging={preview?.from === index || undefined}
       data-drop={preview?.to === index && preview.from !== index ? index < preview.from ? 'before' : 'after' : undefined}>
+      <b className="order-n" aria-hidden="true">{index + 1}</b>
       <span className="order-label" onPointerDown={event => start(event, index)} onPointerMove={track}
-        onPointerUp={event => finish(event, true)} onPointerCancel={event => finish(event)} onLostPointerCapture={event => finish(event)}>
-        <span className="order-grip" aria-hidden="true" />{labels.get(key)}
-      </span>
-      <button type="button" className="order-move order-up" disabled={index === 0} aria-label={p('moveUp', { item: labels.get(key) ?? key })} onClick={() => move(index, index - 1)}><Icon name="chevron-up" size={16} /></button>
-      <button type="button" className="order-move order-down" disabled={index === order.length - 1} aria-label={p('moveDown', { item: labels.get(key) ?? key })} onClick={() => move(index, index + 1)}><Icon name="chevron-down" size={16} /></button>
+        onPointerUp={event => finish(event, true)} onPointerCancel={event => finish(event)} onLostPointerCapture={event => finish(event)}>{labels.get(key)}</span>
+      <button type="button" className="order-grip" aria-label={p('moveKeys', { item: labels.get(key) ?? key, place: index + 1 })} onKeyDown={event => keys(event, index)}
+        onPointerDown={event => start(event, index)} onPointerMove={track} onPointerUp={event => finish(event, true)} onPointerCancel={event => finish(event)} onLostPointerCapture={event => finish(event)}>
+        <Icon name="menu" size={22} /></button>
     </li>)}</ol><span className="visually-hidden" role="status">{order.map(key => labels.get(key)).join(', ')}</span></fieldset>;
 }

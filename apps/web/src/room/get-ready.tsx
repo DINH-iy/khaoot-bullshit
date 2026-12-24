@@ -40,6 +40,14 @@ export function GetReady({ stage, left, total, screen, players }: { stage: Stage
   const kind = stage.input?.kind;
   const hint = screen ? players ? q('readyScreen', players) : '' : q(kind === 'drawing' ? 'readyDraw' : kind === 'media' ? 'readyUpload' : 'readyAnswer');
   const share = total > 0 ? Math.min(1, left / total) : 0;
+  // A phone (page 53, 35): under the round's line, a ring that empties with the seconds in it, the kind's icon and name.
+  if (!screen) return <div className="get-ready is-phone" role="timer" aria-label={q('startsIn', { seconds })}>
+    <h2 className="visually-hidden">{q('upNext')}: {name}</h2>
+    <span className="get-ready-ring" style={{ '--ready-share': `${share * 100}%` } as React.CSSProperties} aria-hidden="true"><b key={seconds}>{seconds}</b></span>
+    <span className="get-ready-kind" aria-hidden="true"><Icon name={icon} size={32} /></span>
+    <p className="get-ready-kind-name" aria-hidden="true">{name}</p>
+    <p className="visually-hidden">{hint}</p>
+  </div>;
   return <div className={`get-ready${screen ? ' is-screen' : ''}`} role="timer" aria-label={q('startsIn', { seconds })}>
     <p className="get-ready-chip">{q('getReady')}</p>
     <div className="get-ready-body">

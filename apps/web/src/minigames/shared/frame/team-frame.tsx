@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { defaultLook, isStepMinigame, MINIGAMES, type RoomSnapshot } from '@party/contracts';
-import { useTexts } from '../../../i18n/texts.js';
+import { translate, useTexts } from '../../../i18n/texts.js';
 import { ordinal } from '../../../i18n/ordinal.js';
 import { Avatar } from '../../../players/avatar.js';
 import { formatPoints } from '../../../room/results.js';
@@ -89,18 +89,15 @@ export function MinigameTeamPodium({ stage, answer, format }: { stage: Stage; an
   </div>;
 }
 
-/** Board MgPhoneTeam: under the phone's head, who you play for, how the team scores, and (in a race) the team's place now. */
-export function MinigameTeamBanner({ stage, selfId, progress }: { stage: Stage; selfId: string | null; progress?: readonly { playerId: string; count: number }[] | undefined }) {
-  const k = useTexts('minigame-kit'); const value = useTeamValue(); const rule = teamRule(stage);
+/**
+ * Your team's place and score while it's live (“2nd · avg 131”, page 50), for the line under the round's name; null before
+ * anyone in the team scored. How the team score counts is in How to play.
+ */
+export function teamNow(stage: Stage | null | undefined, selfId: string | null, progress?: readonly { playerId: string; count: number }[] | undefined) {
+  if (!stage || !teamScored(stage) || !progress?.length) return null;
   const team = playing(stage).find(entry => selfId && entry.memberIds.includes(selfId)); if (!team) return null;
-  const rows = progress?.length ? liveTeams(stage, progress) : null; const at = rows?.findIndex(row => row.team.teamId === team.teamId) ?? -1;
-  const now = rows && at >= 0 && rows[at]!.value > 0 ? `${ordinal(at + 1)} · ${value(rule, rows[at]!.value)}` : null;
-  return <div className="mg-team-banner" style={{ '--team': team.color } as CSSProperties}>
-    <TeamBadge team={team} />
-    <span className="mg-team-banner-text"><strong>{k('teamPlayFor', { team: team.name })}</strong>
-      <span>{k(rule === 'best' ? 'teamRuleBest' : rule === 'total' ? 'teamRuleTotal' : 'teamRuleAverage')} · {k('players', { count: team.memberIds.length })}</span></span>
-    {now && <span className="mg-team-banner-now" role="status">{now}</span>}
-  </div>;
+  const rows = liveTeams(stage, progress); const at = rows.findIndex(row => row.team.teamId === team.teamId); const rule = teamRule(stage);
+  return at >= 0 && rows[at]!.value > 0 ? `${ordinal(at + 1)} · ${translate('minigame-kit', rule === 'best' ? 'teamBest' : rule === 'total' ? 'teamTotal' : 'teamAvg', { value: rows[at]!.value })}` : null;
 }
 
 /**

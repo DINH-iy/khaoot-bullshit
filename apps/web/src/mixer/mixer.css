@@ -113,9 +113,10 @@
 .mixer-selected-name strong { overflow: hidden; font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .mixer-field { display: flex; flex-direction: column; gap: 4px; }
 .mixer-field > span:first-child { color: var(--ui-muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
-.mixer-time-input, .mixer-field select { display: flex; align-items: center; gap: 6px; height: 30px; box-sizing: border-box; padding: 0 10px; border: 0; border-radius: 8px; background: var(--ui-panel);
+.mixer-time-input, .mixer .mixer-field .ed-dropdown { display: flex; align-items: center; gap: 6px; height: 30px; box-sizing: border-box; padding: 0 10px; border: 0; border-radius: 8px; background: var(--ui-panel);
   box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-text); font: 400 13px/1 var(--ui-font); font-variant-numeric: tabular-nums; }
 .mixer-time-input { width: 92px; }
+.mixer .mixer-field .ed-dropdown { min-height: 0; width: auto; min-width: 150px; }
 .mixer-field.is-short .mixer-time-input { width: 76px; }
 .mixer .mixer-time-input input { flex: 1; width: auto; min-width: 0; height: 100%; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; outline: 0; }
 .mixer-time-input > span { color: var(--ui-muted); font-size: 12px; }
@@ -128,8 +129,7 @@
 .mixer[data-phone] .mixer-selected { gap: 8px; }
 .mixer[data-phone] .mixer-selected-name { display: none; }
 .mixer[data-phone] .mixer-time-input { width: 88px; height: 40px; }
-.mixer[data-phone] .mixer-field select { height: 40px; }
-.mixer[data-phone] .mixer-field select { max-width: 120px; }
+.mixer[data-phone] .mixer-field .ed-dropdown { height: 40px; max-width: 120px; }
 .mixer[data-phone] .mixer-tools.is-small { padding: 2px; }
 
 .mixer-sounds { flex: 1; min-height: 0; overflow: auto; padding: 18px 24px; }
@@ -148,7 +148,7 @@
 .mixer-sounds .round-sound-field { border-top: 0; }
 .mixer-sounds .round-sound-choice { flex: none; display: flex; gap: 10px; border: 0; background: none; }
 .mixer-sounds .round-sound-picker { width: 170px; }
-.mixer-sounds .round-sound-fields .round-sound-picker > select { min-height: 0; height: 30px; padding: 0 28px 0 10px; border-radius: 8px; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-text); font-size: 13px; }
+.mixer-sounds .round-sound-fields .round-sound-picker > .ed-dropdown { min-height: 0; height: 30px; padding: 0 9px 0 10px; border-radius: 8px; background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-text); font-size: 13px; }
 .mixer-sounds .round-sound-fields .round-sound-preview { width: 30px; min-width: 30px; height: 30px; min-height: 0; border: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-text); }
 /* One line per moment (board MU_mixer, owner 15 Dec 2026): what plays, Change (opens the list) and ▶. */
 .mixer-sounds .round-sound-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 6px; }
@@ -192,7 +192,7 @@
 .mixer-cue:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
 .mixer-lane[data-muted] .mixer-cue { opacity: .4; }
 /* Phone: the sounds' fields stay finger-sized. */
-.ui-scrim.phone .mixer-sounds .round-sound-fields .round-sound-picker > select { height: 40px; }
+.ui-scrim.phone .mixer-sounds .round-sound-fields .round-sound-picker > .ed-dropdown { height: 40px; }
 .ui-scrim.phone .mixer-sounds .round-sound-fields .round-sound-preview { width: 40px; min-width: 40px; height: 40px; }
 
 /* Phone (board MU_mixer): a narrow head column, the name over Mute and Solo; the strip shows Starts at and Length, the rest behind More…. */
@@ -214,21 +214,24 @@
 .mixer-sounds .round-sound-fields.is-compact .round-sound-choice { flex: 0 1 auto; min-width: 0; }
 /* The moment sound menu under Change. */
 .round-sound-menu-anchor { position: relative; flex: none; }
-.round-sound-menu { position: absolute; z-index: 40; top: calc(100% + 6px); right: 0; width: 250px; max-height: min(420px, 60vh); overflow: auto; padding: 6px; border-radius: 12px;
-  background: var(--ui-panel, #1f1f23); color: var(--ui-text); box-shadow: 0 0 0 1px var(--ui-border), 0 16px 40px rgb(0 0 0 / .3); overscroll-behavior: contain; }
-.round-sound-menu-head { margin: 8px 8px 4px; color: var(--ui-muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-.round-sound-menu-row { display: flex; align-items: center; border-radius: 8px; }
-.round-sound-menu-row:hover, .round-sound-menu-row:focus-within { background: var(--ui-hover, var(--ui-soft)); }
+.round-sound-menu { position: absolute; z-index: 40; top: calc(100% + 6px); right: 0; width: 270px; max-height: min(400px, 60vh); overflow: auto; padding: 6px; border-radius: 12px;
+  border: 1px solid var(--dd-line); border-radius: var(--dd-radius-pop); background: var(--dd-panel); box-shadow: var(--dd-shadow); color: var(--dd-text); font: 400 .875rem var(--ui-font); scrollbar-width: thin; }
+/* The same look as the app's dropdown (page 55, “in groups”): rows of 38 px, the choice in a soft colour, ▶ round on the right. */
+.round-sound-menu-head { margin: 0; padding: 12px 11px 6px; color: var(--dd-muted); font-size: 13px; font-weight: 600; }
+.round-sound-menu-row { display: flex; align-items: center; gap: 4px; border-radius: 8px; }
+.round-sound-menu-row + .round-sound-menu-row { margin-top: 2px; }
+.round-sound-menu-row:hover, .round-sound-menu-row:focus-within { background: var(--dd-hover); }
+.round-sound-menu-row:has([aria-checked="true"]) { background: var(--dd-chosen); }
 .round-sound-menu button { min-width: 0; min-height: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.round-sound-menu-row > [role="menuitemradio"] { flex: 1; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; text-align: left; font-size: 13px; }
+.round-sound-menu-row > [role="menuitemradio"] { flex: 1; display: flex; align-items: center; height: 38px; padding: 0 0 0 11px; text-align: left; font-size: 14px; outline: 0; }
 .round-sound-menu-row > [aria-checked="true"] { font-weight: 600; }
-.round-sound-menu-check { display: grid; place-items: center; width: 14px; color: var(--ui-accent-text); }
+.round-sound-menu-check { display: none; }
 .round-sound-menu-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.round-sound-menu-play { display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin-right: 2px; border-radius: 7px; color: var(--ui-muted); }
-.round-sound-menu-play:hover { background: var(--ui-soft); color: var(--ui-text); }
-.round-sound-menu-more { display: grid; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ui-border); }
-.round-sound-menu-more > button { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 8px; font-size: 13px; }
-.round-sound-menu-more > button:hover { background: var(--ui-hover, var(--ui-soft)); }
+.round-sound-menu-play { display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin-right: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--dd-line); color: var(--dd-text); }
+.round-sound-menu-play:hover { background: var(--dd-hover); }
+.round-sound-menu-more { display: grid; margin: 6px -6px -6px; border-top: 1px solid var(--dd-line); }
+.round-sound-menu-more > button { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 17px; color: var(--dd-accent-text); font-weight: 600; outline: 0; }
+.round-sound-menu-more > button:hover, .round-sound-menu-more > button:focus-visible { background: var(--dd-hover); }
 
 /* The moments' names in their own strip under the ruler (owner, 15 Dec 2026); the heads keep a gap of the same height. */
 .mixer-moment-strip { position: relative; flex: none; height: 22px; box-sizing: border-box; border-bottom: 1px solid var(--ui-border); background: var(--ui-chrome); }

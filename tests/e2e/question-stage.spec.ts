@@ -36,17 +36,20 @@ test('a tap saves the answer and another tap changes it; three answers stand und
     await expect(phone.getByRole('heading', { name: `Room ${dashedCode(code)}` })).toBeVisible();
     await host.getByRole('button', { name: 'Start the game' }).click();
 
-    // One quiet line instead of the room bar: which part this is, the game, the time; no Save answer button.
+    // The line at the top instead of the room bar (page 50): Menu, which part this is, the time, React; no Save answer button.
     const head = phone.getByRole('group', { name: 'This round' });
     await expect(head).toContainText('Question 1 of 3 · Tap night');
-    await expect(head.getByRole('timer', { name: 'Time left' })).toHaveText(/^0:\d\d left$/);
+    await expect(head.getByRole('timer', { name: 'Time left' })).toHaveText(/^0:\d\d$/);
+    await expect(head.getByRole('button', { name: 'Menu' })).toBeVisible();
+    await expect(head.getByRole('button', { name: 'React' })).toBeVisible();
+    await expect(phone.getByRole('navigation', { name: 'Phone menu' })).toHaveCount(0);
     // (The room bar is still there for screen readers, but takes no room on the screen.)
     expect((await phone.locator('.room-bar').boundingBox())!.height).toBeLessThanOrEqual(1);
-    await expect(phone.getByRole('button', { name: 'Save answer' })).toHaveCount(0);
-    // The round's name opens About this round (board Rm_about): its part, what to do, the time, who plays, the connection.
+    await expect(phone.getByRole('button', { name: /^(Save|Send)$/ })).toHaveCount(0);
+    // The round's name opens About this round (board 51/25): its part as the title, what to do, the time, who plays, the connection.
     await head.getByRole('button', { name: /About this round$/ }).click();
-    const about = phone.getByRole('dialog', { name: 'Question' });
-    await expect(about).toContainText('Round 1 of 3 · Tap night');
+    const about = phone.getByRole('dialog', { name: 'Question 1 of 3' });
+    await expect(about).toBeVisible();
     await expect(about).toContainText('Pick your answer before the time runs out.');
     await expect(about).toContainText('1 player, alone');
     await expect(about.locator('.about-rows dd').last()).toHaveText(/^(Good|Slow) · \d+ ms$|^Measuring…$/);
@@ -87,10 +90,10 @@ test('a tap saves the answer and another tap changes it; three answers stand und
     await expect(tiles).toHaveAttribute('data-columns', '1');
     // The host turns Save on tap off in the room: the Save answer button is back for the next answer.
     expect((await host.request.post(`${baseURL}/api/rooms/${roomId}/settings`, { headers, data: { saveOnTap: false } })).ok()).toBe(true);
-    await expect(phone.getByRole('button', { name: 'Save answer' })).toBeVisible();
+    await expect(phone.getByRole('button', { name: /^(Save|Send)$/ })).toBeVisible();
     await phone.getByRole('radio', { name: 'Maybe', exact: true }).check();
     await expect(saved).toHaveCount(0);
-    await phone.getByRole('button', { name: 'Save answer' }).click();
+    await phone.getByRole('button', { name: /^(Save|Send)$/ }).click();
     await expect(saved).toBeVisible();
     await expect(phone.getByRole('radio', { name: 'Yes', exact: true })).toBeDisabled();
 
@@ -187,7 +190,7 @@ test('a question placed by hand gives way to the results board, and a tap not sa
 
     // Tapped, not saved: the Save answer button is still there; the host closes the round first.
     await phone.getByRole('radio', { name: '1994', exact: true }).check();
-    await expect(phone.getByRole('button', { name: 'Save answer' })).toBeEnabled();
+    await expect(phone.getByRole('button', { name: /^(Save|Send)$/ })).toBeEnabled();
     await host.getByRole('button', { name: 'Close answers' }).click();
     await host.getByRole('button', { name: 'Reveal results' }).click();
     await expect(phone.getByText('You earned 10 points this round.')).toBeVisible();

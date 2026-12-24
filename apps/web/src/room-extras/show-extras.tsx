@@ -23,6 +23,18 @@ export function BreakOverlay({ state, host, disabled, onContinue }: { state: Roo
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
   if (!state.break.active) return null;
   const minutes = state.break.startedAt ? Math.max(0, Math.floor((now - Date.parse(state.break.startedAt)) / 60_000)) : 0;
+  // A phone (page 53, 39): under the line, the break's picture, *Break* and the time since it began, big (a break has no
+  // set length, so it counts up). The maker's own line under it stays.
+  if (state.role === 'player') {
+    const seconds = state.break.startedAt ? Math.max(0, Math.floor((now - Date.parse(state.break.startedAt)) / 1000)) : 0;
+    return <div className="break-overlay is-phone" role="dialog" aria-modal="true" aria-labelledby="break-title">
+      {state.view.breakPicture ? <img className="break-picture" src={sceneMediaUrl(state.view.breakPicture.id)} alt="" />
+        : t('break.icon') !== TEXT_DEFAULTS['break.icon'] ? <p className="break-icon" aria-hidden="true"><span>{t('break.icon')}</span></p> : <BreakArt />}
+      <h2 id="break-title">{t('break.title')}</h2>
+      {t('break.text') !== TEXT_DEFAULTS['break.text'] ? <p>{t('break.text')}</p> : <p className="visually-hidden">{t('break.text')}</p>}
+      <p className="break-clock" role="timer" aria-label={x('breakFor', { minutes })}>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</p>
+    </div>;
+  }
   return <div className="break-overlay" role="dialog" aria-modal="true" aria-labelledby="break-title">
     {/* Canvas page 21 (Rm_breakPhone, Rm_breakHost, Rm_breakTv): the break's graphic, how long it has been, and only the host's Continue.
         The graphic (owner, 14 Dec 2026): the game's own picture or GIF, else its own break mark, else the drawn cigarette. */}
@@ -198,10 +210,12 @@ export const STAT_ICON: Partial<Record<string, IconName>> = { winner: 'trophy', 
  * Whether the game ends with the finale: its awards, or without any (none set, or nobody won one) the podium alone
  * (owner, 14 Dec 2026), as long as there are players to rank.
  */
+/** Gold, silver and bronze (the same in every style). */
+const MEDALS = ['#FBBF24', '#CBD5E1', '#CD8B4E'];
 export const finaleShown = (state: RoomSnapshot) => state.view.status === 'FINISHED' && Boolean(state.view.awards?.length || state.players.length);
 
 export function FinaleShow({ state, clockOffset = 0 }: { state: RoomSnapshot; clockOffset?: number }) {
-  const t = useText(); const [own, setOwn] = useState(0);
+  const t = useText(); const [own, setOwn] = useState(0); const [awardsOpen, setAwardsOpen] = useState(false);
   // Without awards the finale is the podium alone: the winner's slide, drawn from the scores.
   const podiumOnly = !state.view.awards?.length && finaleShown(state);
   // The author's end screen: its own title, confetti and picture (Game settings → End screen).
@@ -234,20 +248,9 @@ export function FinaleShow({ state, clockOffset = 0 }: { state: RoomSnapshot; cl
   // Your place counts ties in your favour: everyone with as many points shares it.
   const ownPlace = self ? placeOf(self.id) : 0;
   const won = self ? slides.filter(entry => entry.stat !== 'winner' && entry.playerIds.includes(self.id)) : [];
-  return <section className={`finale${podium ? ' with-podium' : ''}`} aria-labelledby="finale-heading"
-    onPointerDown={event => { startX.current = event.clientX; }}
-    onPointerUp={event => { const from = startX.current; startX.current = null; if (from === null) return; const dx = event.clientX - from; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); }}>
-    <h2 id="finale-heading">{t(podiumOnly ? 'stat.podium' : 'stat.title')}{slides.length > 1 && <span className="finale-heading-count"> · {x('awardOf', { current: Math.min(at, slides.length - 1) + 1, total: slides.length })}</span>}</h2>
-    {self && ownPlace > 0 && <div className="finale-own">
-      <span className="finale-own-icon" aria-hidden="true"><Icon name={ownPlace === 1 ? 'trophy' : 'medal'} size={72} /></span>
-      <p className="finale-own-title">{translate('room', 'youCame', { place: ordinal(ownPlace) })}</p>
-      <p className="finale-own-sub">{won.length === 1 ? `${translate('room', 'youWon', { award: name(won[0]!) })} ` : won.length > 1 ? `${translate('room', 'youWonMany', { count: won.length })} ` : ''}{translate('room', 'niceGame', { name: self.displayName })}</p>
-      <dl className="finale-own-stats"><div><dd>{(totals.get(self.id) ?? 0).toLocaleString('en')}</dd><dt>{translate('room', 'statPoints')}</dt></div>
-        <div><dd>{ordinal(ownPlace)}</dd><dt>{translate('room', 'statPlace', { count: ranked.length })}</dt></div>
-        <div><dd>{won.length}</dd><dt>{translate('room', 'statAwards')}</dt></div></dl>
-      {/* Everything players made in this game, to look at and download (owner, 20 Dec 2026). */}
-      <button type="button" className="finale-gallery" onClick={() => navigate(`/?gallery=${state.view.sessionId}`)}><Icon name="gallery-horizontal-end" size={18} />{translate('room', 'openGallery')}</button>
-    </div>}
+  const mine = self && ownPlace > 0 ? self : undefined;
+  const heading = <h2 id="finale-heading"{...(mine && !awardsOpen ? { className: 'visually-hidden' } : {})}>{t(podiumOnly ? 'stat.podium' : 'stat.title')}{slides.length > 1 && <span className="finale-heading-count"> · {x('awardOf', { current: Math.min(at, slides.length - 1) + 1, total: slides.length })}</span>}</h2>;
+  const show = <>
     {podiumOnly && !podium ? null : podium ? <div className="finale-slide finale-podium" key={at} aria-live="polite">
       {look?.confetti !== false && <div className="team-celebration-burst finale-confetti" aria-hidden="true">{Array.from({ length: 40 }, (_, index) =>
         <i key={index} style={{ '--x': `${(index * 37) % 100}%`, '--delay': `${(index * 173) % 2600}ms`, '--turn': `${(index * 53) % 360}deg`, // Sized by the screen's width (its pixels at 1920 wide), so a 4K TV gets pieces as big for its size (owner, 17 Dec 2026).
@@ -276,5 +279,37 @@ export function FinaleShow({ state, clockOffset = 0 }: { state: RoomSnapshot; cl
       // The shared screen: the awards as chips, the one on screen lit (the host moves them on).
       ? <ol className="finale-dots" aria-label={x('awards')}>{slides.map((entry, index) => <li key={index} aria-current={index === at ? 'true' : undefined}><span>{name(entry)}</span></li>)}</ol>
       : <div className="finale-dots" role="group" aria-label={x('awards')}>{slides.map((entry, index) => <button key={index} type="button" aria-pressed={index === at} aria-label={name(entry)} onClick={() => setAt(index)}><span aria-hidden="true">{name(entry)}</span></button>)}</div>)}
+  </>;
+  const swipe = { onPointerDown: (event: React.PointerEvent) => { startX.current = event.clientX; },
+    onPointerUp: (event: React.PointerEvent) => { const from = startX.current; startX.current = null; if (from === null) return; const dx = event.clientX - from; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); } };
+  // A phone (page 53, 28): your own result fills it, your face with your place as a medal; Photos and Awards at the foot.
+  // Awards shows the awards one by one in its place (tap it again for your result).
+  if (mine) {
+    const awards = !podiumOnly;
+    return <section className={`finale finale-me-page${awardsOpen ? ' is-awards' : ''}`} aria-labelledby="finale-heading" {...(awardsOpen ? swipe : {})}
+      style={{ '--medal': ownPlace <= 3 ? MEDALS[ownPlace - 1] : 'var(--r-muted)' } as React.CSSProperties}>
+      {heading}
+      {awardsOpen ? <div className="finale-me-awards">{show}</div> : <div className="finale-me">
+        <p className="visually-hidden">{translate('room', 'youCame', { place: ordinal(ownPlace) })}</p>
+        <span className="finale-me-face" aria-hidden="true"><Avatar look={mine.look} size={200} /><span className={`finale-me-medal${ownPlace <= 3 ? ` is-${ownPlace}` : ''}`}>{ownPlace}</span></span>
+        <b className="finale-me-place" aria-hidden="true">{ordinal(ownPlace)}</b>
+        <p className="finale-me-sub">{translate('room', 'niceGameShort', { name: mine.displayName })}</p>
+        <p className="finale-me-chips">
+          <span className="finale-me-chip"><Icon name="star" size={22} /><span className="visually-hidden">{translate('room', 'statPoints')}:</span>{(totals.get(mine.id) ?? 0).toLocaleString('en')}</span>
+          {awards && <span className="finale-me-chip"><Icon name="medal" size={22} /><span className="visually-hidden">{translate('room', 'statAwards')}:</span>{won.length}</span>}
+        </p>
+        {won.length > 0 && <p className="finale-me-won">{won.map((entry, index) => <span key={index} className="finale-me-award"><Icon name={STAT_ICON[entry.stat] ?? 'star'} size={24} />
+          <span className="visually-hidden">{translate('room', 'wonAward')} </span>{name(entry)}</span>)}</p>}
+      </div>}
+      <div className="finale-me-actions">
+        {/* Everything players made in this game, to look at and download (owner, 20 Dec 2026). */}
+        <button type="button" className="finale-me-photos" onClick={() => navigate(`/?gallery=${state.view.sessionId}`)}><Icon name="image" size={22} />{translate('room', 'photos')}</button>
+        {awards && <button type="button" className="finale-me-open" aria-pressed={awardsOpen} onClick={() => setAwardsOpen(open => !open)}><Icon name="trophy" size={22} />{x('awards')}</button>}
+      </div>
+    </section>;
+  }
+  return <section className={`finale${podium ? ' with-podium' : ''}`} aria-labelledby="finale-heading" {...swipe}>
+    {heading}
+    {show}
   </section>;
 }

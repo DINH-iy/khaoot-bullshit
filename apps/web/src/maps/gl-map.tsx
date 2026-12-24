@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { flightPath, geoCircle, type GeoPoint } from '@party/contracts';
 import { loadMapConfig, loadMapLibrary, type MapLibre } from './load-map.js';
+import { giveBack, makeMap, takeMap, type PooledMap } from './map-pool.js';
+import { countryLabels } from './countries.js';
 import { splitAtDateLine } from './date-line.js';
-import { DETAIL_LAYERS, DETAIL_ZOOM, mapStyle, paintFor, SEE_LAYERS, seeShows } from './map-style.js';
+import { DETAIL_LAYERS, DETAIL_ZOOM, paintFor, SEE_LAYERS, seeShows } from './map-style.js';
 import { groupPins, groupSize, type PinGroup } from './clusters.js';
 import { FLAG_HTML, lngLat, pointOf, reducedMotion, WORLD_ZOOM, type MapApi, type MapDetail, type MapPin, type MapTag, type RendererProps } from './types.js';
 
@@ -38,49 +40,65 @@ export function GlMap(props: RendererProps) {
   };
 
   useEffect(() => {
-    let stopped = false; let created: MapLibreMap | null = null;
+    let stopped = false; let created: MapLibreMap | null = null; let entry: PooledMap | null = null; const offs: (() => void)[] = [];
     let detail: MapDetail = 'idle'; let slow: ReturnType<typeof setTimeout> | undefined; let errors = 0;
-    const setDetail = (next: MapDetail) => { if (detail === next) return; detail = next; detailNow.current = next; latest.current.onDetail?.(next); credit(); if (created?.isStyleLoaded()) layers(created); };
+    const setDetail = (next: MapDetail) => { if (detail === next) return; detail = next; detailNow.current = next; latest.current.onDetail?.(next); credit(); if (entry?.styled) layers(entry.map); };
     const credit = () => { if (created) latest.current.onCredit(detail === 'shown' && created.getZoom() >= 5); };
     void Promise.all([loadMapLibrary(), loadMapConfig()]).then(([lib, config]) => {
       if (stopped || !host.current) return;
       const start = latest.current.initial ?? { center: { lat: 22, lon: 10 }, zoom: WORLD_ZOOM.phone };
-      try {
-        created = new lib.Map({ container: host.current, style: mapStyle({ config, colours: latest.current.colours, language: latest.current.language, shapes: latest.current.shapes.hi, globe: latest.current.view === 'globe' }),
-          center: lngLat(start.center), zoom: start.zoom, bearing: start.bearing ?? 0, attributionControl: false, interactive: latest.current.interactive !== false,
-          dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false, maxPitch: 0, minZoom: 0, maxZoom: 18, fadeDuration: 150 });
-      } catch { latest.current.onFallback(); return; } // no WebGL after all
-      const map = created;
-      map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
-      map.on('load', () => { if (stopped) return; addLayers(map); layers(map); setReady({ map, lib }); globe(); });
-      map.on('webglcontextlost', () => { if (!stopped) latest.current.onFallback(); });
+      // The page's spare map when it has one (map-pool.ts), else a new one.
+      try { entry = takeMap() ?? makeMap(lib, { config, colours: latest.current.colours, language: latest.current.language, shapes: latest.current.shapes.hi, globe: latest.current.view === 'globe' }); }
+      catch { latest.current.onFallback(); return; } // no WebGL after all
+      const map = entry.map; const used = entry; created = map;
+      host.current.appendChild(used.element); map.resize();
+      map.jumpTo({ center: lngLat(start.center), zoom: start.zoom, bearing: start.bearing ?? 0 });
+      // The detail a used map already has (or gave up on) stays; one still on its way is asked for again.
+      if (used.detail === 'shown' || used.detail === 'none') setDetail(used.detail);
+      const on = <T,>(type: string, handler: (event: T) => void) => { map.on(type as never, handler as never); offs.push(() => map.off(type as never, handler as never)); };
+      // Our layers as soon as the style is read: the pins and paths do not wait for the outside detail's description.
+      const begin = () => {
+        if (stopped) return;
+        if (!map.getSource('area')) addLayers(map); else clearOwn(map);
+        if (used.language !== latest.current.language) { source(map, 'country-names').setData(countryLabels(latest.current.language, latest.current.shapes.hi.shapes) as never); used.language = latest.current.language; }
+        layers(map); setReady({ map, lib }); globe();
+      };
+      on('webglcontextlost', () => { if (!stopped) latest.current.onFallback(); });
       // The detail: asked for once the map is close enough; shown when its first tile comes; given up if tiles keep failing.
       const want = () => {
         // Blind needs nothing from outside: the detail is never asked for.
         if (!config || detail === 'none' || detail === 'shown' || latest.current.see === 'blind' || map.getZoom() < DETAIL_ZOOM - 0.5) return;
         if (detail === 'idle') { setDetail('loading'); slow = setTimeout(() => { if (detail === 'loading') setDetail('slow'); }, SLOW_MS); }
       };
-      map.on('sourcedata', event => {
+      on<{ sourceId?: string; tile?: unknown }>('sourcedata', event => {
         if (event.sourceId !== 'osm' || !event.tile || detail === 'none' || detail === 'shown') return;
         clearTimeout(slow); setDetail('shown');
       });
-      map.on('error', event => {
-        const source = (event as { sourceId?: string }).sourceId;
-        if (source !== 'osm') { if (import.meta.env.DEV) console.warn('map:', event.error); return; }
+      on<{ sourceId?: string; error?: unknown }>('error', event => {
+        if (event.sourceId !== 'osm') { if (import.meta.env.DEV) console.warn('map:', event.error); return; }
         // A few missing tiles are no reason to stop; many mean the detail is not there: back to our own land and sea.
         if (++errors < 4) return;
         clearTimeout(slow); setDetail('none');
       });
-      map.on('click', event => { const { lng, lat } = event.lngLat; if (Number.isFinite(lng) && Number.isFinite(lat)) latest.current.onTap?.(pointOf(lng, lat)); });
+      on<{ originalEvent: Event; lngLat: { lng: number; lat: number } }>('click', event => {
+        const pin = latest.current.onPinTap && (event.originalEvent.target as Element | null)?.closest?.<HTMLElement>('[data-pin]');
+        if (pin) { latest.current.onPinTap!(pin.dataset['pin']!); return; }
+        const { lng, lat } = event.lngLat; if (Number.isFinite(lng) && Number.isFinite(lat)) latest.current.onTap?.(pointOf(lng, lat)); });
       // Pins and the flag grow with the zoom, smoothly: one variable the CSS sizes them from.
       const grow = () => { host.current?.parentElement?.style.setProperty('--geo-grow', String(Math.max(0, Math.min(1, (map.getZoom() - 1.2) / 4)))); };
       const globe = () => latest.current.onGlobe(latest.current.view === 'globe' && map.getZoom() < 7 ? globeOnScreen(map) : null);
-      map.on('move', () => { grow(); globe(); credit(); want(); for (const listener of moveListeners.current) listener(); });
-      map.on('resize', () => { globe(); for (const listener of moveListeners.current) listener(); });
+      on('move', () => { grow(); globe(); credit(); want(); for (const listener of moveListeners.current) listener(); });
+      on('resize', () => { globe(); for (const listener of moveListeners.current) listener(); });
       // Not the globe yet: before the style has loaded the projection is not the globe's, and its size would be wrong.
       grow(); want();
+      // Last, once every handler above exists: a used map has its style already and starts at once.
+      if (used.styled) begin(); else on('style.load', begin);
     }).catch(() => { if (!stopped) latest.current.onFallback(); });
-    return () => { stopped = true; clearTimeout(slow); created?.remove(); };
+    return () => {
+      stopped = true; clearTimeout(slow); for (const off of offs) off();
+      // Kept for the next map on this page (map-pool.ts), empty of this map's pins, paths and areas.
+      if (entry) { entry.detail = detail === 'shown' || detail === 'none' ? detail : 'idle'; if (entry.styled && entry.map.getSource('area')) clearOwn(entry.map); giveBack(entry); }
+    };
   }, []);
 
   // The Globe / Flat map switch: one setting, the pins stay put. On the globe the sea behind the map shows (a soft gradient).
@@ -109,7 +127,10 @@ export function GlMap(props: RendererProps) {
   // Not interactive (locked in, the shared screen): the map moves only when the game moves it.
   useEffect(() => {
     if (!ready) return;
-    for (const handler of [ready.map.dragPan, ready.map.scrollZoom, ready.map.touchZoomRotate, ready.map.doubleClickZoom]) handler[interactive ? 'enable' : 'disable']();
+    for (const handler of [ready.map.dragPan, ready.map.scrollZoom, ready.map.touchZoomRotate, ready.map.doubleClickZoom, ready.map.keyboard, ready.map.boxZoom]) handler[interactive ? 'enable' : 'disable']();
+    // Every map is made interactive (map-pool.ts): one that is not loses the grab cursor and its place in the tab order too.
+    ready.map.getCanvasContainer().classList.toggle('maplibregl-interactive', interactive);
+    if (interactive) ready.map.getCanvas().setAttribute('tabindex', '0'); else ready.map.getCanvas().removeAttribute('tabindex');
   }, [ready, interactive]);
   useEffect(() => {
     if (!ready) return;
@@ -196,8 +217,12 @@ function globeOnScreen(map: MapLibreMap): { x: number; y: number; r: number } {
   return { x: middle.x, y: middle.y, r };
 }
 
+const OWN_SOURCES = ['area', 'rings', 'ring-lines', 'paths', 'path-heads', 'marks'];
+/** A used map without the last map's pins' paths, areas, rings and marks. */
+const clearOwn = (map: MapLibreMap) => { for (const id of OWN_SOURCES) source(map, id).setData(EMPTY as never); };
+
 function addLayers(map: MapLibreMap) {
-  for (const id of ['area', 'rings', 'ring-lines', 'paths', 'path-heads', 'marks']) map.addSource(id, { type: 'geojson', data: EMPTY });
+  for (const id of OWN_SOURCES) map.addSource(id, { type: 'geojson', data: EMPTY });
   const gold = '#FFC53D';
   map.addLayer({ id: 'marks-fill', type: 'fill', source: 'marks', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['get', 'fill'] } });
   map.addLayer({ id: 'marks-line', type: 'line', source: 'marks', layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'line'] } });
@@ -231,9 +256,11 @@ function useGroups(ready: Ready | null, pins: MapPin[], cluster: RendererProps['
 const sameGroups = (a: PinGroup[], b: PinGroup[]) => a.length === b.length && a.every((group, index) => group.ids.join() === b[index]!.ids.join());
 
 /** One HTML marker per pin (a teardrop with the player's initial), moved and restyled in place, never recreated. */
-function usePins(ready: Ready | null, pins: MapPin[], dragPin: string | null) {
+function usePins(ready: Ready | null, pins: MapPin[], dragPin: string | true | null) {
   const markers = useRef(new Map<string, Marker>());
-  const latestMove = useRef<((at: GeoPoint) => void) | null>(null);
+  const latestMove = useRef<((at: GeoPoint, id: string) => void) | null>(null);
+  // The pins being dragged keep where the finger puts them until let go.
+  const dragging = useRef(new Set<string>());
   useEffect(() => {
     if (!ready) return;
     const seen = new Set<string>();
@@ -241,15 +268,18 @@ function usePins(ready: Ready | null, pins: MapPin[], dragPin: string | null) {
       seen.add(pin.id);
       let marker = markers.current.get(pin.id);
       if (!marker) {
-        const element = document.createElement('div'); element.className = 'geo-pin-anchor';
+        const element = document.createElement('div'); element.className = 'geo-pin-anchor'; element.dataset['pin'] = pin.id;
         element.innerHTML = '<span class="geo-pin"><span class="geo-pin-body"><span class="geo-pin-label"></span></span><span class="geo-pin-name"></span></span>';
         const made = new ready.lib.Marker({ element, anchor: 'bottom', opacityWhenCovered: '0' }).setLngLat(lngLat(pin.at)).addTo(ready.map);
-        made.on('drag', () => { const { lng, lat } = made.getLngLat(); latestMove.current?.(pointOf(lng, lat)); });
+        const id = pin.id;
+        made.on('dragstart', () => dragging.current.add(id)); made.on('dragend', () => dragging.current.delete(id));
+        made.on('drag', () => { const { lng, lat } = made.getLngLat(); latestMove.current?.(pointOf(lng, lat), id); });
         markers.current.set(pin.id, made); marker = made;
       }
       const shape = marker.getElement().firstElementChild as HTMLElement;
-      if (!marker.isDraggable() || dragPin !== pin.id) marker.setLngLat(lngLat(pin.at));
-      marker.setDraggable(dragPin === pin.id);
+      const draggable = dragPin === true ? Boolean(pin.own) : dragPin === pin.id;
+      if (!draggable || !dragging.current.has(pin.id)) marker.setLngLat(lngLat(pin.at));
+      marker.setDraggable(draggable);
       shape.style.setProperty('--geo-pin-color', pin.color);
       shape.style.setProperty('--geo-drop', String(pin.drop ?? 1));
       shape.classList.toggle('is-own', Boolean(pin.own));

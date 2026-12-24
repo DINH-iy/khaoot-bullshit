@@ -52,9 +52,9 @@ test('the bench keeps adding phones past four (they scroll) in the chosen phone 
   expect(await column.evaluate(element => element.scrollHeight > element.clientHeight && element.scrollWidth <= element.clientWidth)).toBe(true);
   // The seventh phone joins like the others and can be reloaded on its own.
   const seventh = page.frameLocator('iframe[title="Phone of Player 7"]');
-  await expect(seventh.getByText(/You’re in, Player 7|You're in, Player 7/)).toBeVisible({ timeout: 20_000 });
+  await expect(seventh.getByRole('heading', { name: 'Player 7', exact: true })).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: 'Reload Player 7' }).click();
-  await expect(seventh.getByText(/You’re in, Player 7|You're in, Player 7/)).toBeVisible({ timeout: 20_000 });
+  await expect(seventh.getByRole('heading', { name: 'Player 7', exact: true })).toBeVisible({ timeout: 20_000 });
   // The count is kept for the next visit.
   await page.reload();
   await expect(phones).toHaveCount(7);
@@ -62,9 +62,9 @@ test('the bench keeps adding phones past four (they scroll) in the chosen phone 
 
 test('Try this question opens straight at the question: phones are already in, nothing shows the lobby, and they can answer', async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  // A phone that ever shows the lobby's “You’re in” fails the test.
+  // A phone that ever shows the lobby fails the test.
   await page.addInitScript(() => {
-    new MutationObserver(() => { if (/You’re in, Player|You're in, Player/.test(document.body?.innerText ?? '')) (window.top as Window & { sawLobby?: boolean }).sawLobby = true; })
+    new MutationObserver(() => { if (document.querySelector('.lobby-phone')) (window.top as Window & { sawLobby?: boolean }).sawLobby = true; })
       .observe(document, { subtree: true, childList: true, characterData: true });
   });
   const { sessionId, headers } = await openBench(page, baseURL!, 2, 'iphone-13', '&start=1&at=two&atStage=main');
@@ -86,7 +86,7 @@ test('next, previous, any question from the list or the running order; leaving p
   const { sessionId, headers } = await openBench(page, baseURL!, 2);
   const host = page.frameLocator('iframe[title="Host screen"]');
   const phone = page.frameLocator('iframe[title="Phone of Player 1"]');
-  await expect(phone.getByText(/You’re in, Player 1|You're in, Player 1/)).toBeVisible({ timeout: 20_000 });
+  await expect(phone.getByRole('heading', { name: 'Player 1', exact: true })).toBeVisible({ timeout: 20_000 });
   const pick = page.locator('.bench-nav-pick');
   await expect(pick).toHaveText(/Not started/);
   await expect(page.getByRole('button', { name: 'Previous question' })).toBeDisabled();

@@ -34,7 +34,7 @@ test('the host counts a wrong answer as correct after the reveal, and the player
     for (const [phone, answer] of [[ada, 'Canberra'], [ben, 'Sidney']] as const) {
       await phone.getByRole('radio', { name: answer, exact: true }).check();
       // An imported game keeps the Save answer button unless it says "saveOnTap": true.
-      await phone.getByRole('button', { name: 'Save answer' }).click();
+      await phone.getByRole('button', { name: /^(Save|Send)$/ }).click();
     }
     await expect(host.locator('.hr-answered')).toContainText('2 of 2 answered');
     await host.getByRole('button', { name: 'Close answers' }).click();
@@ -65,6 +65,6 @@ test('the host counts a wrong answer as correct after the reveal, and the player
     await expect(benRow.locator('.rt-verdict')).toHaveClass(/is-wrong/);
     await expect(ben.getByText('The host counted your answer as correct.')).toHaveCount(0);
     await expect(ben.locator('.r-verdict-title')).toHaveText('Not this time');
-    await expect(ben.locator('.r-verdict-points')).toHaveText('+0');
+    await expect(ben.locator('.r-verdict-points')).toHaveCount(0);
   } finally { for (const context of contexts) await context.close().catch(() => undefined); }
 });

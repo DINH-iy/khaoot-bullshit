@@ -4,7 +4,8 @@ import { useText } from '../../presentation/look.js';
 import { translate } from '../../i18n/texts.js';
 import { AnswerInput } from '../../room/answer-input.js';
 import { PlayerLobby } from '../../room/lobby-phone.js';
-import { progressText, QuestionHead, questionLabel, SavedBar } from '../../room/question-stage.js';
+import { progressText, QuestionHead, questionLabel } from '../../room/question-stage.js';
+import { AnswerStatus } from '../../room/answer-status.js';
 import { Scoreboard, StageResults } from '../../room/results.js';
 import { TvLobby } from '../../room/tv-lobby.js';
 import { ScreenFrame } from '../../room/host/screen-frame.js';
@@ -72,7 +73,7 @@ function PhoneMoment({ state, moment }: { state: RoomSnapshot; moment: RoomMomen
     const own = state.view.ownSubmission?.value;
     return <section className="stage-card kind-collect"><QuestionHead stage={stage} title={state.view.title} remaining={15000} timerRef={timer} /><form className="answer-form" onSubmit={event => event.preventDefault()}>
       <AnswerInput sessionId={state.view.sessionId} input={stage.input} saved locked draft={{ text: own?.kind === 'choice' ? own.choiceKey : '', order: [] }} onChange={nothing} />
-      <SavedBar title={t('answer.saved')} sub={progressText(stage, t)} /></form></section>;
+      <AnswerStatus stage={stage} players={state.players} title={t('answer.saved')} sub={progressText(stage, t)} /></form></section>;
   }
   return <section className="stage-card kind-collect"><div className="results-slot"><StageResults state={state} stage={stage} cardTitle={state.view.title} /></div></section>;
 }

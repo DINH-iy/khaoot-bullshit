@@ -195,7 +195,7 @@ export function TeamBoard({ state, stage, teams, disabled, send, onCelebrate, ce
   };
   const voteRows = mine && voter && mine.memberIds.length > 1 ? mine.memberIds.filter(id => id !== state.selfPlayerId).map(id => {
     const votes = mine.captainVotes?.find(vote => vote.playerId === id)?.count ?? 0; const on = teams.ownCaptainVote === id;
-    return <li key={id}><button type="button" className="tp-vote" aria-pressed={on} aria-label={p('voteFor', { name: nameOf(state, id) })} disabled={disabled}
+    return <li key={id}><button type="button" className="tp-vote" aria-pressed={on} disabled={disabled}
       onClick={() => send('teams.vote', { stageRunId: stage.id, playerId: id })}><Avatar look={lookOf(state, id)} size={38} />
       <span className="tp-vote-names"><strong>{nameOf(state, id)}</strong><span>{votes === 0 ? p('tpNoVoteYet') : votes === 1 ? p('tpVoteSoFar') : p('tpVotesSoFar', { count: votes })}</span></span>
       {on && <span className="tp-vote-mine"><Icon name="crown" size={14} />{p('tpYourVote')}</span>}</button></li>; }) : null;

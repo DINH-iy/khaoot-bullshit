@@ -1,0 +1,18 @@
+/* The place card under a phone's result (page 53): place, move, total and the gap to the next player. */
+.room button.place-card { flex: none; display: flex; flex-direction: column; gap: 14px; width: 100%; min-height: 0; margin: 0; padding: 14px 14px 16px 18px; border: 0; border-radius: min(18px, var(--r-radius));
+  background: color-mix(in srgb, var(--r-text) 8%, transparent); color: var(--r-text); box-shadow: none; text-align: left; font: inherit; cursor: pointer; }
+.pc-top { display: flex; align-items: center; gap: 11px; width: 100%; }
+.pc-place { font-family: var(--r-heading-font, inherit); font-size: calc(30px * var(--r-scale, 1)); font-weight: 800; line-height: 1.1; }
+.pc-move { display: inline-flex; align-items: center; gap: 3px; height: 30px; padding: 0 10px 0 7px; box-sizing: border-box; border-radius: 99px; font-size: calc(15px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
+.pc-move .app-icon { stroke-width: 3; }
+.pc-move.is-up { background: color-mix(in srgb, var(--r-ok) 22%, transparent); color: var(--r-ok); }
+.pc-move.is-down { background: color-mix(in srgb, var(--r-bad) 22%, transparent); color: var(--r-bad); }
+.pc-fill { flex: 1; }
+.pc-total { font-size: calc(22px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
+.pc-top > .app-icon { flex: none; color: var(--r-muted); }
+.pc-gap { position: relative; display: flex; align-items: center; gap: 9px; width: 100%; }
+.pc-face { flex: none; display: block; width: 34px; height: 34px; border-radius: 50%; }
+.pc-face .avatar { display: block; }
+.pc-face.is-you { box-shadow: 0 0 0 2px var(--r-accent); }
+.pc-line { position: relative; flex: 1; height: 5px; border-radius: 9px; background: color-mix(in srgb, var(--r-text) 14%, transparent); }
+.pc-by { position: absolute; left: 50%; top: -11px; transform: translateX(-50%); padding: 3px 10px; border-radius: 99px; background: var(--r-surface); font-size: calc(14px * var(--r-scale, 1)); font-weight: 750; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }

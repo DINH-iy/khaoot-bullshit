@@ -50,7 +50,7 @@ async function playing(browser: Browser, baseURL: string, { dark = false, hold =
 async function answerFirst(host: Page, phone: Page) {
   await host.getByRole('button', { name: 'Start the game' }).click();
   await phone.getByRole('radio', { name: 'Saturn', exact: true }).check();
-  await phone.getByRole('button', { name: 'Save answer', exact: true }).click();
+  await phone.getByRole('button', { name: /^(Save|Send)$/ }).click();
   await expect(phone.getByText('Your answer is in!')).toBeVisible();
   await expect(host.locator('.hr-answered strong', { hasText: '1 of 1 answered' })).toBeVisible();
 }
@@ -66,6 +66,8 @@ test('Undo takes back Close answers, Reveal and Next; the points and the phones 
     await answerFirst(host, phone);
     const timer = phone.getByRole('timer', { name: 'Time left' });
     await expect(timer).toBeVisible();
+    // The host's scores are in the Room panel's Scores tab; a reveal turns the panel to Round (Check the answers).
+    const showScores = () => host.getByRole('complementary', { name: 'Room' }).getByRole('tab', { name: 'Scores' }).click();
     const points = host.locator('.hr-scores .score-points').first();
 
     // Close answers → “Answers closed · Undo”; the phone stops taking answers. Undo: the round is open again, on the phone too.
@@ -82,15 +84,15 @@ test('Undo takes back Close answers, Reveal and Next; the points and the phones 
     await host.getByRole('button', { name: 'Close answers' }).click();
     await host.getByRole('button', { name: 'Reveal results' }).click();
     await expect(heading(host)).toHaveText('The answer is revealed');
-    await expect(points).not.toHaveText('0');
+    await showScores(); await expect(points).not.toHaveText('0');
     await toast(host).getByRole('status').filter({ hasText: 'Answer revealed' }).getByRole('button', { name: 'Undo' }).click();
     await expect(heading(host)).toHaveText('Answers are closed');
-    await expect(points).toHaveText('0');
+    await showScores(); await expect(points).toHaveText('0');
     await expect(host.getByRole('button', { name: 'Reveal results' })).toBeVisible();
 
     // Next → the second question on the phone; Undo → back on the first, revealed again as it was.
     await host.getByRole('button', { name: 'Reveal results' }).click();
-    await expect(points).not.toHaveText('0');
+    await showScores(); await expect(points).not.toHaveText('0');
     await host.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(nowRow(host)).toHaveText('2');
     await expect(phone.getByRole('radio', { name: 'Saturn', exact: true })).toHaveCount(0);

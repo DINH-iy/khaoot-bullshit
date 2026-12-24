@@ -60,11 +60,11 @@
   display: grid; grid-template-columns: 44px minmax(0, max-content) 4ch minmax(100px, 1fr); gap: 8px;
   padding: 8px; border: 1px solid var(--audio-border); border-radius: 10px; background: var(--audio-background);
 }
-.audio-player .audio-preview-bar:not(:has(> select)) { grid-template-columns: 44px 4ch minmax(100px, 1fr); }
+.audio-player .audio-preview-bar:not(:has(> .ed-dropdown)) { grid-template-columns: 44px 4ch minmax(100px, 1fr); }
 .audio-player .audio-preview-bar > button { display: grid; width: 44px; height: 44px; min-height: 44px; place-items: center; padding: 0;
   border-radius: 9px; background: var(--audio-highlight); border-color: var(--audio-highlight); color: var(--e-accent-ink, var(--r-accent-ink, Canvas)); }
 .audio-preview-bar > button > .text-icon { display: block; width: 16px; height: 16px; }
-.audio-player .audio-preview-bar > select { width: auto; min-width: 0; min-height: 44px; }
+.audio-player .audio-preview-bar > .ed-dropdown { width: auto; min-width: 0; min-height: 44px; }
 .audio-preview-time { color: var(--audio-dim); text-align: center; font-variant-numeric: tabular-nums; font-size: .85rem; }
 .audio-preview-bar .audio-player-volume { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .audio-preview-bar .audio-player-volume > input { min-width: 56px; width: clamp(56px, calc(12 * var(--vw, 1vw)), 108px); height: 44px; padding: 0; }
@@ -131,9 +131,9 @@
 .small-button.audio-popup-trigger { min-height: 44px; }
 @media (max-width: 520px) {
   .audio-mix-backing-settings { grid-template-columns: 1fr; }
-  .audio-player .audio-preview-bar:has(> select) { grid-template-columns: 44px minmax(0, 1fr) 4ch; }
-  .audio-preview-bar:has(> select) .audio-player-volume { grid-column: 1 / -1; justify-content: space-between; }
-  .audio-preview-bar:has(> select) .audio-player-volume > input { width: min(50%, 150px); }
+  .audio-player .audio-preview-bar:has(> .ed-dropdown) { grid-template-columns: 44px minmax(0, 1fr) 4ch; }
+  .audio-preview-bar:has(> .ed-dropdown) .audio-player-volume { grid-column: 1 / -1; justify-content: space-between; }
+  .audio-preview-bar:has(> .ed-dropdown) .audio-player-volume > input { width: min(50%, 150px); }
   .audio-clip-times, .audio-mix-options .audio-mix-levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .audio-player-volume { margin-inline-start: 0; }
 }

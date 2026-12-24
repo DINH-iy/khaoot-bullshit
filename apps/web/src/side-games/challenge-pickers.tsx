@@ -40,7 +40,7 @@ export function OpponentPicker({ players, value, onChange }: { players: Challeng
     <legend>{st('who')}</legend>
     <ul className="challenge-opponents">{players.map(player => <li key={player.id}>
       <button type="button" aria-pressed={player.id === value.id} onClick={() => onChange(player.id)}>
-        <Avatar look={player.look} size={44} /><span>{player.displayName}</span>
+        <Avatar look={player.look} size={52} /><span>{player.displayName}</span>
       </button></li>)}</ul>
   </fieldset>;
 }

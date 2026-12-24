@@ -158,7 +158,8 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const [previewDevice, setPreviewDevice] = useState<'sharedScreen' | 'phone'>();
   // A minigame is tried alone, in the practice preview (boards: “Try Tap race alone”). Any other scene opens on the test bench:
   // the whole game, started at this question by itself once the bench's phones are in, so it looks and plays exactly as in the game.
-  const practiceOnly = (stage: Node["stages"][number] | undefined) => stage?.kind === 'minigame' && typeof stage['game'] === 'string' && !Array.isArray(stage['draw']);
+  // Where in the world? needs its places, maps and street views from the server, so it goes to the bench like a question.
+  const practiceOnly = (stage: Node["stages"][number] | undefined) => stage?.kind === 'minigame' && typeof stage['game'] === 'string' && stage['game'] !== 'where-in-the-world' && !Array.isArray(stage['draw']);
   const tryScene = () => {
     const stage = current.stages[index];
     if (!practiceOnly(stage) && d.can('game.rehearse')) { if (!d.busy && stage) d.tryOnBench(current.key, stage.key); return; }
@@ -175,7 +176,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
     document.addEventListener('keydown', key); return () => document.removeEventListener('keydown', key);
   }, []);
   // Named after what it tries (boards: “Try Tap race alone”), still “Try this scene” for assistive technology.
-  const tryStage = current.stages[index]; const tryName = tryStage?.kind === 'minigame' && typeof tryStage['game'] === 'string' && !Array.isArray(tryStage['draw']) ? b('tryGame', { game: gameName(tryStage['game']) })
+  const tryStage = current.stages[index]; const tryName = practiceOnly(tryStage) && typeof tryStage?.['game'] === 'string' ? b('tryGame', { game: gameName(tryStage['game']) })
     // A question is named as one (board SceneDesktop: “Try question 4”).
     : tryStage?.kind === 'collect' ? panel('tryQuestion') : t('tryScene');
   const [mediaDialog, setMediaDialog] = useState<{ part: string; editCurrent: boolean }>();
@@ -740,7 +741,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       {/* On a phone the part's problem is the amber line under the scene; the full list only when there is more to say. */}
       {problems.length > (phone ? 1 : 0) && <Problems problems={problems} parts={current.stages.length} />}
       <div className="scene-edit-fields">
-        <TeamPartContext.Provider value={teamPhase === 'make' ? 'make' : undefined}><fieldset className="view-lock" disabled={readOnly}><StageFields key={scenePart} onTry={tryScene} problems={problems.filter(issue => issue.stageIndex === null || issue.stageIndex === index).length}
+        <TeamPartContext.Provider value={teamPhase === 'make' ? 'make' : undefined}><fieldset className="view-lock" disabled={readOnly}><StageFields key={scenePart} problems={problems.filter(issue => issue.stageIndex === null || issue.stageIndex === index).length}
           extra={<>{rawPart && hasPhoneFields(rawPart) && <Section key={'phone-' + scenePart} title={phoneTexts('section')} memory="Phone"
               summary={phoneTexts(rawPart['phone'] || phoneTextKeys(rawPart).some(key => (rawPart['presentation'] as { texts?: Record<string, string> } | undefined)?.texts?.[key]) ? 'summaryOwn' : 'summaryNone')}>
               <PhoneFields definition={definition} stage={rawPart} readOnly={readOnly}

@@ -180,7 +180,7 @@ function GraphChoice({ lobbyId, value, disabled, onChange }: { lobbyId: string; 
   return <div className="al-row"><span className="al-row-label" aria-hidden="true">{t('graph')}</span>
     {disabled ? <p className="al-graph static">{label}</p>
       : <button type="button" className="al-graph" aria-haspopup="dialog" onClick={() => setOpen(true)}><span><span className="visually-hidden">{t('graphIs')}</span>{label}</span><span className="al-change">{t('change')}</span></button>}
-    {open && <BottomSheet title={t('chooseGraph')} onClose={() => setOpen(false)} resizable>
+    {open && <BottomSheet title={t('chooseGraph')} onClose={() => setOpen(false)}>
       <button type="button" className="arcade-graph-option" aria-pressed={!value} onClick={() => { onChange(undefined); setOpen(false); }}>
         <strong>{t('randomGraph')}</strong><small>{graphs ? graphs.length === 1 ? t('graphOne') : t('graphsN', { count: graphs.length }) : t('loading')}</small></button>
       {collections.map(collection => <div key={collection} role="group" aria-label={collection} className="arcade-game-group"><h3>{collection}</h3>

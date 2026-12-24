@@ -17,7 +17,6 @@ Reasons used below:
 | Where | The board | The app | Why |
 |---|---|---|---|
 | Phones in a room | A phone status bar (9:41) on top | None | It is the phone's own bar, not part of the page. |
-| Phones in a round or at a result | No dock | The dock stays at the bottom | DESIGN.md §8: the dock is always there (board DockRound draws it). |
 | Studio look | Amber `#D97706`, green `#059669`, teal `#0891B2` answers | One step darker (`#b45309`, `#047857`, `#0e7490`) | White text on the board's colours is 3.2–3.8 : 1; the style test asks 4.5 : 1. |
 | Studio look | A radial glow in the top right corner | A diagonal gradient from the glow colour | The app's backgrounds have no corner glow. |
 | Studio look | Sixth answer shape is a hexagon; eight shapes | The app's bolt; six shapes, then they repeat | The app's mark drawings have no hexagon, half circle or bar. |
@@ -86,13 +85,14 @@ Reasons used below:
 | Scene panel tabs | The media field on the *Content* tab | A *Media* tab after the first tab, with the scene's media and the pictures on the slide | Owner, 13 Dec 2026: media is something else than the question; Add media and selecting a picture open the tab. |
 | Canvas › text toolbar | *Reset* with a word | An icon with its name as a tooltip | The toolbar is one row on a narrow stage. |
 | Canvas › text toolbar | Over the canvas | It can cover the canvas tools row while a text near the top is selected | It follows the text; it moves away when nothing is selected. |
-| Canvas › vote, scoreboard, Pick teams, minigame | The boards' own sample answers and players | Made-up answers and players (Sam, Noor, Alex, Kim; Player one, two, three), drawn by the room's own parts; the phone's dock shows *Menu* only, and the team phone leaves out the team flag and (i) line under its head | App behaviour (owner, 13 Dec 2026: the editor is the game): the room's own drawing with sample data; React, Break and the team line need a live room. |
+| Canvas › vote, scoreboard, Pick teams, minigame | The boards' own sample answers and players | Made-up answers and players (Sam, Noor, Alex, Kim; Player one, two, three), drawn by the room's own parts; the phone's line has Menu and React but does nothing when tapped, and the team phone shows the game's mark, not a team letter | App behaviour (owner, 13 Dec 2026: the editor is the game): the room's own drawing with sample data; reactions, Break and your team need a live room. |
 | Text fields | A menu of their own on right-click | The browser's menu | App behaviour: copy, paste and spelling stay as people know them. |
 | Try this scene | “Try question 4” | *Try this question* / *Try this scene* | No data: the panel does not know the scene's number in the play order of a game with routes. |
 | Content tab › info scene | *Moves on* under *Players & time* | On the Content tab | An info scene has no *Players & time* tab. |
 | Points tab | *On a tie*, *How points are given* | Not there | No data: the server has no such settings; they come with the scoring work. |
 | Minigame › How to play | Per scene | The game's own explanation (Game settings › the intro) | No data: a scene does not carry its own explanation; the server sends one per game. |
 | Minigame › Configure minigame | Only the rules in the panel | The rules, plus *Configure minigame* for tests, preview, timing and graph import | App behaviour: those tools do not fit the panel. |
+| Minigame › game card | *Change game…* and *Try alone* | *Change game…* only | Owner, 23 Dec: the card's *Try alone* went; the scene bar's *Try* does the same. *Where in the world?* is tried on the test bench there, since the practice preview has no places, map or street view. |
 | Duel | Tabs *Game* and *Players & time* | One panel: the game card, then the settings | The duel has few settings; a second tab would hold one row. |
 | Graph library | *With answer / What players see*, *Use this graph* | The graphs where they are used, edit and preview; a scene picks a stored graph in its own settings | App behaviour: the library is the overview; the choice is made in the scene. |
 | Room sounds (DlgRoom) | Chips with ▶ per moment | A row per moment with a select and ▶ | App behaviour: each moment picks one of many sounds; a select keeps that short. |
@@ -198,7 +198,7 @@ Patch notes compared with `scripts/design/manifests/m09.json` (PatchDesktop 69 %
 | Page skeleton | — | Used on the host page while its games load | The board names no page; the host page is the one that waits longest. |
 | Did not load, host page | — | The host page's own load error uses the same page, with *Join a game as a player instead* as the second button | The host page always had that way out. |
 | Did not load | “Copy details” as a text link | A copy icon button next to the code | No underlined text buttons. |
-| Toasts, phone | — | At the top, under the status bar, full width | The bottom of a phone holds the pinned action and the dock. |
+| Toasts, phone | — | At the top, under the status bar, full width | The bottom of a phone holds the pinned action (and the bar, in the lobby). |
 
 ## 15 Lobby phone · 21 Dock · 25 Side games
 
@@ -229,9 +229,7 @@ Patch notes compared with `scripts/design/manifests/m09.json` (PatchDesktop 69 %
 | Chips (i) | *Broke? Get 200* always shown | Only when you can take it (under 10 chips) | The server allows a refill only then. |
 | Paused side game | The game open with “Paused: the game needs you right now” | When a round starts the side game closes so the round has the phone; opened again during the round it shows that bar, locked, until the round is done with you | Owner's decision 19: the round comes first. |
 | New challenge | *First to* 1 · 2 · 3; avatars as coloured letters | 1 to 5; the players' own avatars | The game allows up to 5; avatars as everywhere in the app. |
-| New challenge | Game tiles with line icons | The games' own marks on their colours | Game symbols (as in the side games list). |
 | New challenge | No how-to-play text | The chosen game's rules in one small line | Players see what they challenge to. |
-| Challenges | Incoming challenge as a highlighted card on top | The same card in *Challenged you*, with its settings | As before; not compared in its states yet (§3 of OPEN_POINTS). |
 | Chat | No room or team choice | *Room · Team · Private* over the messages | The app has team and private chats. |
 | Chat | — | A small flag beside someone else's message: *Report* | Reporting stays one tap away. |
 | Chat | “Chat, pictures and GIFs disappear…” | “Chat and pictures disappear when the room closes” (the full rule on hover) | No GIFs yet (OPEN_POINTS). |
@@ -366,7 +364,6 @@ Patch notes compared with `scripts/design/manifests/m09.json` (PatchDesktop 69 %
 | Shared screen, autoplay blocked | — | The screen shows *Play the video*; the host's controls show the clip paused | Browsers may refuse to play before someone touches the screen. |
 | Phone, music round | “Music round · Song 3 of 10”, the clip's time on the strip | The game's title; the strip without time | No data on phones: only the host hears how the clip is doing. |
 | Phone, eyes on the screen | A time bar under the text | No bar | Same: phones do not get the clip's time (relaying it to every phone would add traffic per player on the live path). |
-| Phone, zoom-out picture | The time as “0:12” and a reaction strip | The round's own head (time as the room shows it), no strip | One head for every round; reactions stay in the dock. |
 | Shared screen, YouTube clip | A link to YouTube under the clip | No link | The shared screen is not clicked. |
 | Phone, cutscene with a clip | The quiet head and only the card | The card inside the round's usual phone screen | Cutscene phones keep their layout until the remaining states (4.5) are done. |
 | Shared screen, music round | “Faster answers score more” under the hint | “Answer on your phone while it plays.” | Speed scoring is not always on. |
@@ -387,7 +384,7 @@ Patch notes compared with `scripts/design/manifests/m09.json` (PatchDesktop 69 %
 | Phone, your result | *Everyone’s points* | *Points this round* | Game's text (`results.points`). |
 | Scoreboard chip | “Scores · after round 4” | The game's title | Flows branch, so rounds have no number. |
 | Phone scoreboard | “Scores after round 4” | The scene's own title | Game's text (the scoreboard scene's title). |
-| Phone scoreboard | Your row pinned at the bottom of the screen | Below 9th place: the top nine, then your row right under them; in the top nine your row is ringed in the list | The dock takes the bottom of the phone. |
+| Phone scoreboard | Your row pinned at the bottom of the screen | Below 9th place: the top nine, then your row right under them; in the top nine your row is ringed in the list | Not built yet: the phone's scoreboard after a round is rebuilt in step 10.4 (the menu's Scores page is built, 10.2). |
 | Result cards, shared screen | — | The *Scores* peek stays in the corner | App behaviour: the host can show the scores at any time. |
 | Celebration, phone | “Blue wins the round!” | “Blue win the round!” on the phone, “wins” on the shared screen | The board's own words per screen. |
 | Points this round | A step after every reveal | A scene the author places (*Points this round* in Add scene) | Owner's decision (9 Dec 2026): the author chooses where it goes. |
@@ -423,7 +420,7 @@ Patch notes compared with `scripts/design/manifests/m09.json` (PatchDesktop 69 %
 | Arcade | The Ready moment | The leader's *Start* stays until the arcade is redone (8.3) | App behaviour: the arcade has its own start. |
 | Minigame draw, host phone (Rm_drawHost) | The phone's cards with *Choose it myself* and *Draw a game* under them | The host room: the shared screen's draw in its preview, *Choose it myself* next to *More* and *Draw a game* as the big button; *Choose it myself* opens the covers to pick from | App behaviour: the host keeps one host room on every round (6.3), in the app's colours. |
 | Minigame draw, shared screen | “Round 6 of 12” top right | The round only in a numbered round | Content: the board's round is a sample. |
-| Team round, phone (MgPhoneTeam) | The big count centred, “taps · you’re 2nd right now” | Tap race's own play screen (board Mg_tap: the count left, your place right, the bars of the players around you) under the team banner | App behaviour: the phone keeps the game's own play screen in a team round; the banner adds the team's place. |
+| Team round, phone (MgPhoneTeam) | The big count centred, “taps · you’re 2nd right now” | Tap race's own play screen (board Mg_tap: the count left, your place right, the bars of the players around you) with the team's letter and place in the line at the top | App behaviour: the phone keeps the game's own play screen in a team round; the line adds the team's place. |
 | Team round, phone and shared screen | A team emoji (🦈) in its colour | The team's celebration emoji, or its first letter, in its colour | No data: a team only has an emoji when a celebration with one is set. |
 | Team round, which games | Tap race | Every minigame whose team score combines the members' results (the scene's *Team result*); a captain's round, Drive the bus, Pass the pencil and Undercover keep their own team screens; the live team race is Tap race's (the only game whose progress is sent live) | App behaviour: the other games have their own team pictures (the bus rows, the drawings). |
 | Minigame draw, before the draw | — (the boards show the shuffle and the result) | The cards with “A draw decides which game you play.” on the screen, “The host draws soon.” on phones | No board: the waiting moment is not drawn. |
@@ -432,7 +429,6 @@ Patch notes compared with `scripts/design/manifests/m09.json` (PatchDesktop 69 %
 
 | Where | The board | The app | Why |
 |---|---|---|---|
-| Every play screen, phone | The game's controls reach the bottom of the screen | The phone dock (Menu, React, Break) stays under them | App behaviour: the dock is on every phone screen of a room. |
 | Speed run (Mg_speed, Mg_speedScrambled) | A 9 × 9 course; all four arrows lit | The scene's course (5 rows of 7 by default); an arrow into a wall is greyed | Content: the course is the author's. A greyed arrow says the move is not open (the server refuses it anyway). |
 | Speed run in teams (Mg_speedTeam) | “Joris just moved →” | “Anyone in your team can move it” only | No data: the view does not say who made the last move. |
 | Heads or Tails (Mg_coin) | “Right guess: +500” | No points line | The points are on the results (the scene's points by place). |
@@ -451,7 +447,6 @@ Patch notes compared with `scripts/design/manifests/m09.json` (PatchDesktop 69 %
 | Undercover (Mg_undercover, MgTv_undercover) | Clues under the players (“cheese”) | No clue lines | No data: clues are said out loud; the app does not record them. |
 | Heads or Tails (MgTv_coin) | “Flipping…” with 5 Heads, 4 Tails | During play the coin with “? ”, and “3 of 9 guessed” | The board shows the flip; while phones can still change their guess, the counts per side stay secret so nobody follows the crowd. |
 | Left or right (MgTv_majority) | The result (“The majority went…”) | During play both sides with “?” and who has picked | The board is the result moment; during play which side anyone took is secret. |
-| Roulette (Mg_roulette, Mg_rouletteCustom) | Lock in at the very bottom | Lock in above the phone dock | The dock is on every phone screen of a room (as for every game). |
 | Roulette (MgTv_roulette) | “2nd 12” on the table | “13–24” | The table's own name for the dozen, the same word as on the phone's square. |
 | Roulette (MgTv_roulette) | Only the spin | After the ball lands: the number in the panel, the winning picks marked, and the results list under *On the table* | The round's outcome has to show somewhere; the board draws only the spin. The first spin of a game has no last numbers. |
 | Hangman (MgTv_hangman) | 9 cards in 3 rows | The cards fill the stage whatever the count (4 players: 2 rows of 2, taller cards) | Content: the board shows 9 players. |
@@ -462,9 +457,7 @@ Patch notes compared with `scripts/design/manifests/m09.json` (PatchDesktop 69 %
 
 | Where | The board | The app | Why |
 |---|---|---|---|
-| Challenges, phone (every H2H board) | The game's chip line at the very top | The challenges page keeps its bar above it (back to *All challenges*, *Challenges*, your chips) | App behaviour: the match is a page inside the challenges; the bar is the way back. |
-| Chess, phone (H2H_chess, H2H_giveup) | A clock (“12:04”, “white · 11:58”) | No clocks; the chips each put in, right of the game's name | No data: challenges have no chess clock. |
-| Tic-tac-toe, rock paper scissors, creature duel, phone | No *Give up* | *Give up* at the bottom, as in chess | Kept: every game can be given up (a stake goes to the other player); the board only draws it for chess. |
+| Chess, phone (H2H_chess, H2H_giveup) | A clock (“12:04”, “white · 11:58”) | No clocks | No data: challenges have no chess clock. |
 | Rock paper scissors, phone (H2H_rps) | Line icons in “Last round: ✊ against ✌” | The picks as emoji in that line | The picks are the game's own symbols (the replay and video draw them too); the three big buttons use the line icons. |
 | Creature duel, phone (H2H_creature) | Emoji on the move tiles (👊 💥 🛡️ 🔁) | The move's name and what it does, no emoji | DESIGN.md: emoji are content, never UI icons. The creatures keep theirs. |
 | Creature duel, phone | One *Switch* tile | The same tile; with two creatures standing it opens a choice between them | The board's tile names two creatures: a tap has to say which. |
@@ -601,7 +594,6 @@ Compared with `scripts/design/manifests/m31.json` (Adm_rooms 5.2 %, Adm_health 4
 | Every step, colour 2 | The boards' gold for first place, the crown and the lightning badge | The same gold `#ffc53d` in every look | Style: a look has one accent colour; the gold is the boards' second colour and stays readable on every built-in look. |
 | Background and round graphic | The board's own Birthday drawing (small balloons in the corners) | The app's Birthday round graphic, as on the intro and results screens; small text over it gets a quiet panel | Style: the steps use the scene's own Results (or intro) look and its graphic, the one the author chose. |
 | Host phone | The step list on a dark page | The same list in the host's page-16 room (app colours, preview, timer and *More*) | App behaviour: host screens use the app's colours; the list replaces the answers list while a step shows. |
-| Phones | No dock | The dock stays | DESIGN.md §8 (see *Everywhere*). |
 | Kickers and counts | “Round 2 · Music”, “Scene 4 of 12”, “Quiz · Q4” | The game's real round, scene number and count (the count only when the way to the end is certain) | No data: the room shows where the game really is. |
 | How it works and Scoreboard after the reveal | The step dots on the phone | Only the shared screen gets the side's step dots over them | They are the existing screens (STv_explain, RTv_scores); the phone keeps its own head. |
 | Players and points in the check | 6 players, 3,400 pts, answer times 1.8–4.8 s | The check room's 9 players, flat 10-point answers | No data: the check plays a real round. |
@@ -648,7 +640,7 @@ Compared with `scripts/design/manifests/m31.json` (Adm_rooms 5.2 %, Adm_health 4
 | Shared screen, 5–12 teams | Four teams only | From 5 teams each team is a compact tile in its colour: its name, its players' faces side by side (the captain's crown on the face) and its status line; 4 to a row | Owner, 16 Dec: the boards' cards do not fit a second row; the names stay for screen readers. |
 | Phone, 7–12 teams to join | Four tiles | The tiles go two by two | Every team stays in reach without a long scroll. |
 | Phone, Set up celebration | Six emoji and + | The same; the chosen emoji always shows, + types any other, and *Our celebration* (the sheet) still lists all twelve | Same as the board. |
-| Phone, Final teams | The band and the captain line only | The same, under the round bar's team flag with (i) (who is in the team, the captain) | App behaviour: the flag and its details are the team's place on every phone screen from the final teams on. |
+| Phone, Final teams | The band and the captain line only | The same, under the line (your team's letter in its colour) and the round bar's (i) (who is in the team, the captain) | App behaviour: the details stay one tap away from the final teams on. |
 | Other languages | — | *Next: Set up*, *Next: Final teams* and the step names (*Make teams*, *Set up*, *Final teams*) are English until translated | Redesign texts are English first (owner). |
 
 ## 40 Host round tools
@@ -744,12 +736,12 @@ Compared on the check copy's minigame tryout (two phones, iPhone 16) and in the 
 |---|---|---|---|
 | A country as the answer (the Brazil board) | Points halve every 500 km | Every 300 km, the standard of the *Europe* preset | Owner, 23 Dec: keep 300 km; an author can change it per scene. |
 | Phone, clue bar | The clock (0:21) in the clue bar | The game kit's phone head keeps the time; the clue bar has the clue only | Every minigame shows its time in the kit's head (page 22); two clocks would disagree for a moment. |
-| Phone, result | *Try again* under the result card | No button | In a room a round is played once; trying again belongs to the editor's *Try alone*. |
+| Phone, result | *Try again* under the result card | No button | In a room a round is played once; trying again belongs to the editor's *Try*. |
 | Shared screen, step 1 | The globe turns from over the pins to the answer during step 1 | Step 1 turns slowly past the pins and holds there; the turn to the answer starts step 2 (4.2–5.1 s, as the flag lands) | Held at step 1, the prototype's globe faced the answer and hid every pin far from it. |
 | Shared screen, steps | The step buttons on the TV picture | Buttons in the host's preview of the screen (the only part of that preview the host can press, like the graph's Replay); the TV shows the same pills as a status | Nobody presses a TV; the room's step drives every screen. |
 | Shared screen, tags | *Queenstown* | The answer's full name (*Queenstown, New Zealand*) | A game saves one name for the answer. |
 | Shared screen, step 3 | The camera frames the answer and the closest three | It frames the answer's 1,000 km ring and those of the closest three within 4,000 km | Pins across the globe cannot share one view with the answer. |
-| Phone in a hosted room | The clue bar at the top, the map under it, the button at the bottom | The kit's head (game name, time, progress) above the clue bar and the room's dock under the button | map-rounds.md: a hosted phone keeps the room's head and dock; the map fills the space between. |
+| Phone in a hosted room | The clue bar at the top, the map under it, the button at the bottom | The line (the game's name, time) and the time bar above the clue bar; the map runs to the bottom, the button above it | map-rounds.md: a hosted phone keeps the room's line; the map fills the space under it. |
 | Shared screen, head chip | *Round 4 · Where in the world?* | The room's own chip (*Minigame · Where in the world?* outside a round) and *Results* | The chip comes from the room, as on every minigame screen. |
 | Phone, result with a far pin | — (the board's pin is 647 km off) | A pin and answer more than 7,000 km apart: the map looks at the middle of the flight path, whole world in view | No box holds both ends on a globe. |
 | Flat map, step 3 | The camera zoomed in so far that the 1,000 km ring runs off the bottom | The ring fits on the screen | The same fly-in rule as on the globe; the prototype's flat camera was set by hand. |
@@ -780,6 +772,7 @@ Compared on the check copy with design:compare: the Rules tab (46/02), the Place
 |---|---|---|---|
 | Places window, From a pack | Pack, Level and Area only | Also *Draw the places: Now / Live in the room* under them | Page 43's live draw needs a place to choose it; the board does not show one. |
 | Places window, pack | — | *Places from GeoNames (CC BY 4.0)* or *Wikidata (CC0)* under the picks | GeoNames asks for credit. |
+| Places window, map | A fixed world map with round numbered dots | The game's flat map (street detail up close) with numbered teardrop pins, **+**, **−** and *See the whole world* top right (the photo's *Drop a pin* window, and the players' own *Drop a pin* on their phones in the lobby, have the same map, the pin draggable); the left column scrolls when its options do not fit | The owner asked to zoom down to the streets to put a pin precisely (23 Dec 2026); without the scroll, Surprise me's photo sources ran under the footer. |
 | Everywhere | Green *New* chips | No chips | Notes for the owner on the board, not part of the screen. |
 | Points | The cards *Points for each place* and *A total, split over the places* | Those two as a choice (shown with several places; the total is split evenly, owner 22 Dec), and the cards *By distance*, *Close enough*, *Sliding scale* | How a place scores and how the points spread over the places are two separate choices. |
 | Points, steppers | *1,000* | *1000* | The app's number fields show plain numbers. |
@@ -859,7 +852,7 @@ Not compared with `npm run design:compare` yet (no browser run tonight); these a
 | Game settings (49/03) | *Places* chips in one scrolling row | The same chips, only the packs that fit the game; *Where* is left out for the Netherlands pack | A flag round can only draw countries, Paint it only areas. |
 | How it works (49/05) | *Places 5 · Time each 30 s · At most 5,000* | The game's own How to play text | The existing explanation card is reused; the three numbers are on the lobby card and the settings row. |
 | The photo first (49/06) | The photo fills the phone, then *To the map* | The name clue on top of the map | No photo clue in the arcade yet (see above); with a picture the clue's picture still opens big. |
-| The answer (49/09) | *Scores* in the dock | The room's dock as it is | The dock is the room's; the answer card already lists the closest three with totals. |
+| The answer (49/09) | *Scores* in the dock | *Scores* in the Menu, as in every round | The line is the room's; the answer card already lists the closest three with totals. |
 | Leader's menu (49/10) | *End now and count* shows the result page | It ends the round and counts it; everyone is back in the lobby with the round's results | The arcade's existing end; the lobby shows the last round's top three. |
 | Result page (49/11) | *Your 5 places* with a small flag per place | A pin icon per place | The places are drawn cities; a flag would need the place's country on the result. |
 | Today's five (49/12–14) | Built as a page | Not built | The owner chose no Today's five (23 Dec). |
@@ -891,3 +884,187 @@ Compared with `npm run design:compare` on 23 Dec (manifest `.local/design-check/
 | Phone gallery (41/13) | No filter chips, no *Download all* | The chips, and *Download all* as an icon button in the head | **App behaviour**: the same page as on a laptop; the button keeps its words for screen readers. |
 | Gallery rows (41/11) | *Written answers · Team sounds · Results* as download rows | The same rows; written answers open to read, a team sound plays in its row, the standings are under the *Results* chip | **App behaviour**: listening and reading without downloading. |
 | Timed show, a video that won't load | (The board shows a host-led show) | In a timed show the card keeps its time; the room only skips it when the host leads the show | The timed show's clock is shared by every screen, so one card can't be cut short for everyone. |
+
+## 50 Phones in a round: the line (10.1)
+
+Compared with `npm run design:compare` on 23 Dec (manifest `scripts/design/manifests/m50.json`: 02–15 and 18–20 of page 50, option A; sizes, languages and Bigger text in `.local/design-check/m50x.json`). Within 2–7 % of the board: 03, 04, 05, 06, 09, 10, 13, 14, 15, 20. The rest differ by their content (sample players, map zoom, which team you are on) or by bodies that come in later steps (18, 19: 10.4, 10.5).
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Map rounds (50/09) | *Where in the world?* as the line's name | The play preset's name (*Whose flag?*, *Where in the world?*…) | **Game's text**: the name of what is played; a flag round is not called *Where in the world?*. |
+| Pass the pencil (50/11) | The drawing a fixed size, the caption under it | The drawing grows into the room the bar left | **App behaviour**: the drawing fits the phone (as on every drawing screen); bigger is easier to draw on. |
+| The round's mark (50/04) | A lightning bolt for Speed run | The minigame's own cover icon and colour (a flag for Speed run), or the cover picture the owner uploaded | The same mark as on the minigame's cover everywhere else. |
+| React strip (50/14) | Emoji drawn by the board's font | The phone's own emoji | **Style**: emoji come from the phone; the buttons are the board's 42 × 44 at 29 px. |
+| React strip on the smallest phones (320 wide) | Six reactions | Five; the sixth is under + | Six, +, × and the margins do not fit in 320 px without making the buttons smaller than a finger. |
+| Break in the line (50/15) | A coffee cup | The style's break mark (the cigarette in the standard looks; a game's own mark when it set one) | **Style**: the same mark as on the break screen. |
+| Time in the line | Always *0:12* | The style's own clock face where it has one; an author's own timer text (*Hurry! 0:12*) stays | **Style** and **Game's text**. |
+| The line in a vote, a plain round, the explain screen | The time or nothing | Also the round bar's chips under it (the vote's count, *0:00*) | Those screens are rebuilt in 10.3 and 10.9. |
+| Challenge's line | *No timer* | No time | Nothing to count; the challenge card already says so. |
+| The line on the *How to play* and results screens | *How to play* / *Results* in the time's place | No text there | The screen's own heading already says it. |
+| Chat when it is off | (Board 07 shows the chat button) | The chat button next to *Ada is choosing…* only when the host allows chat | The room's chat setting. |
+| Menu's dot (50/16) | A dot for something new | The dot for a challenge, your move or unread chat | (Unread chat since 10.2.) |
+| Host's own phone | (No board) | The same line | One line on every phone in the game. |
+| Connection | (Board 50 has none) | The connection dot stays hidden during rounds | Page 53's connection pill comes in 10.5. |
+
+## 51 Phones: one sheet for every menu (10.2)
+
+Compared with `npm run design:compare` on 23 Dec (manifest `scripts/design/manifests/m51.json`: 01–05, 07–10, 14–16, 18, 24, 25; 320 × 568 in `.local/design-check/m51small.json`). The menu (01–05), React (14) and This phone (16) are within 12–20 % of the board, the rest differ mainly by the check room's data (4 players, no points yet, no GIF key).
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Scores (51/07, 08) | *After round 6 of 9* under the list | Nothing there | The app does not know a game's number of rounds while it is played (a game can branch); nothing to show yet. |
+| About this round (51/25) | *Question 4 of 9* | *Question* (*Question 2 of 3* in a scene of several parts) and the round's own how-to text | Same: no game-wide round count; the parts of one scene are counted. |
+| Side games, Challenges (51/19–22) | Pages of the same sheet | Their own sheets, opened from the menu rows (Challenge someone is the Challenges sheet's next page) | Each opens straight from the menu, the lobby or a player's row; × goes back to where you were. |
+| Chat when it is empty | (Board shows messages) | *No messages yet* with how long chat and pictures are kept | The note the old chat showed always, now only when there is nothing yet. |
+| GIF button in the chat | Always | Only when the owner added a GIF key (Admin → GIFs) | The GIFs come from KLIPY and need its key. |
+| GIFs (51/13) | Search and the grid | Search, *Trending* / *Reactions* tabs, the grid, *Powered by KLIPY* | KLIPY's terms ask for its name; the tabs were there before. |
+| Microphone (51/17) | Bars in fixed heights | 15 bars lit by how loud it is, each its own height | The bars show the real level. |
+| Players (51/09) | Message and challenge on every row | Message only when chat is on, challenge only when side games and challenges are on and it is not your turn in a round | Room settings. |
+| Feedback (51/24) | *Tell us* opened from This phone | The same; the send stays off until the title says something | The feedback form's rule. |
+| The lobby's bar | (Page 50 board) | Kept: Menu · Scores · React · Chat · Sounds; *Menu* opens the same menu sheet | Page 50: the bar is the lobby's. |
+| Wider screens | (Phone boards only) | The sheet floats 16 px above the bottom with all corners round, at most 560 px wide | A sheet the full width of a laptop is hard to read. |
+
+## 53 Phones: your answer is in (10.3)
+
+Compared with `npm run design:compare` on 23 Dec (manifest `scripts/design/manifests/m53.json`: 02, 03, 05, 08, 12, 13, 14; 320 × 568 and *Bigger text* in `.local/design-check/m53x.json`). 02, 03, 05, 12 and 13 are within 3–10 % of the board; what is left is the data (other faces, the time) and 14's top (below).
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| The flash (53/02) | *Your answer is in!* | The game's own text for it (*Your vote is in!*, *Your answer is in for the team!*, or what the maker wrote) | **Game's text**: a maker's own words stay; a drawing says the game's answer text, not *Your drawing is in*. |
+| A drawing (53/08) | The drawing, then the row | *Add a caption* stays between them | Captions on drawings are newer than the board and stay. |
+| Too late (53/13) | Only after the clock ran out | The same row while the round still takes late drawings and once it is closed; a round that is not a question (a party choice) keeps its *Time's up* button | One row for every question round; a party choice is not answered on the row. |
+| The line's mark (53/05, 08, 09) | A mark per kind of round | A list for an order, a brush for a drawing, a heart for a vote, a pencil for writing, sliders for a guess; a question, an upload, a zoom-out and a scene of several parts keep their words | Those have no mark on the board; a team's or a minigame's own mark goes first. |
+| Many players | (Six on the board) | Five faces and *+N* above six; on narrow rows (320 wide, *Bigger text*) the faces overlap a little | All six places still fit next to the count. |
+| A minigame (53/11) | Your time big, the target in a chip, the time left in the line | The same for Stop the clock (done in 10.4); other games keep the kit's tick and *Done! …*; Stop the clock's line shows no time left | Only Stop the clock has a board; it never shows how much time is left, so its time can't be guessed from the clock. |
+| No connection (53/14) | *Reconnecting* pill at the top | The room's own connection bar | The pill comes in 10.5. |
+| Captain (53/12) | Chat button | Only when the host allows chat | The room's chat setting. |
+| How to play | (No board) | *Ready* uses the same row, with who is ready | One row for “you are done, waiting for the others”. |
+| Screen readers | *Your answer is in, 4 of 6 answered* | The game's text, *Locked.* or *No connection, trying again.* when so, then *4 of 6 answered* (and *you can still change it* while it can) | The row is one status message. |
+
+## 53 Phones: your result (10.4)
+
+Compared with `npm run design:compare` on 23 Dec (manifest `scripts/design/manifests/m53r.json`: 11, 15–20, 22, 24–28). 11, 15, 16, 17, 20, 24 and 28's layout are within 4–11 % of the board; what is left is the data (other faces, points and places). 21 (vote) and 23 (pick a player) have no manifest entry yet: their result is the same layout as 20 and 22.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Points (all) | Shown with the result | Nothing at 0 (never “+0”), minus points in red | A 0 says nothing; a correction can be minus. |
+| Poll (53/18) | Faces under every bar | Faces only when each player answered alone (the server sends who picked what then, after the reveal) | A team or a captain answers for others: no face is right then. |
+| Drawing or photo (53/22) | Points as a sticker | The same; a drawing round without points shows *No points this time* and no sticker | No points in the data. |
+| Minigame (53/24) | A medal with your place | The same for a place of 1–3 (gold, silver, bronze, as everywhere) and a plain disc after them; a game with a picture of its own (the dial, the graph, the circle) keeps it under smaller medal and points | Other places and games have no board. |
+| Minigame (53/24) | Chips for the target and yours | Stop the clock only; other games keep their facts as cards | Only Stop the clock has a board. |
+| Minigame (53/24) | — | No *Look at the screen for everyone's places* | The board has none; the places are on the screen and behind Scores. |
+| Heads or Tails (53/25) | The coin still | The same when a shared screen flips it; with no screen the phone still plays the flip itself, then the pick | The flip is the reveal when nothing else shows it. |
+| Scores (53/27) | Arrow for who moved | The same; how many places is said to screen readers | The board shows only the arrow. |
+| Scores (53/27) | The line says *Scores* | The scoreboard scene's own name (its *Standings* unless the maker wrote another) with the trophy | **Game's text**: a maker's own words stay. |
+| The end (53/28) | Photos and Awards | The same; *Leave room* is no longer under it (it is in the menu); Awards shows the awards on the phone and is pressed while open (tap it again for your result) | The board has no second state for Awards. |
+| The end (53/28) | *Nice game, Mila* | The same, a new text without the full stop | The old sentence had one. |
+| The end, no awards | — | Photos alone | Nothing to show behind Awards. |
+| Place card | Pinned at the foot | Not in the arcade (it has its own place bar) | Page 49 has its own. |
+
+## 53 Phones: while you answer and in between (10.5)
+
+Compared with `npm run design:compare` on 24 Dec (manifest `scripts/design/manifests/m53w.json`): 29 put in order 10.6 %, 30 number 7.1 %, 31 writing 13.9 %, 32 vote 12.1 %, 34 how to play 7.9 %, 35 get ready 4.3 %, 38 paused 3.5 %, 39 break 8.5 %, 40 lobby 14.4 %, 41 connection 15.7 %; what is left is the data (other faces, codes, times, the order the server shuffled).
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Put in order (53/29) | No arrow buttons | The same; the grip is a button that moves its row with the up and down arrow keys | Keyboard and switch users need a way without dragging. |
+| Writing (53/31) | The count of characters left | The same; screen readers hear *111 characters left* | The bare number says nothing read out. |
+| Writing (53/31) | — | No ring around the card while typing | The board has none; the caret shows where you type. |
+| Answer button (53/29–31) | *Save*, *Send* | The same, unless the maker changed *Save answer* in Look › Texts: then the maker's text | **Game's text**: a maker's own words stay. |
+| Vote (53/32) | A time | No time when the vote has none | The board's vote is timed; most are not. |
+| How to play (53/34) | Steps for Stop the clock | Three steps for every minigame (English only for now); a maker's own explanation, or a changed *how to play* text, shows as written with the cover and name, as before | **Game's text**; functional change 7. |
+| How to play (53/34) | The faces of who is ready | The same; *2 of 6 ready · starts by itself in 10 s* is read out, not shown | The board shows no line. |
+| How to play (53/34) | — | A team round adds how the team scores as a third chip | It moved here from the team card (page 50). |
+| Get ready (53/35) | The line has only the game's name | The line keeps the round's mark and its time | It is the round's own line (page 50), the same all through the round. |
+| Eyes up and Listen (53/36, 37) | — | Not compared: the app has no question whose answers wait for the clip yet | That is 10.9 part 5; the screens a phone shows now (a video or song with nothing to answer, a scene that shows nothing on phones, a zoom-out picture) have the board's eye, arrow and bars. |
+| Break (53/39) | *Break* and a countdown (4:12) | The game's break title (*Smoke break!* unless the maker wrote another) and how long the break has lasted, counting up | **Game's text**; a break has no set length to count down from. |
+| Break (53/39) | A plain cigarette | The game's own break picture or mark, else the drawn cigarette with its ember and smoke (page 21) | The game's own picture stays. |
+| Lobby (53/40) | *Chat* in the bar | Only when chat is on in the room | The room's setting. |
+| Lobby (53/40) | Your name | A maker's own lobby title (Look › Texts) in its place | **Game's text**. |
+| Connection (53/41) | — | *Saved*: a dash until the phone has sent something | Nothing was saved yet. |
+
+## 52 Phones: side games on your own (10.6)
+
+| Where | Board | Built | Why |
+|---|---|---|---|
+| The list (51/19) | ‹ back in the sheet's title row | × only | The list is its own sheet (from the menu or the lobby's *All*); × goes back to where you were. |
+| The list, Leaderboard tile (51/19) | *You're 3rd* | *Who won the most* | The place needs the leaderboard, which loads only when it opens. |
+| Against someone (51/20) | Brick Rally | The country duel | Brick Rally is not a head-to-head game here; the country duel is (page 49). |
+| A game's (i) (52) | The odds or the rules | Slot machine: the odds; blackjack: its rules; the others: your chips and how to earn them, as before | Those pages have no board of their own for (i). |
+| The odds (52/03) | — | With chips off the middle column is *Times your bet* (×10) | Nothing is bet then. |
+| Your collection (52/17) | A page of its own | A sheet over the pack page | The page bar stays the game's (‹ goes back to the list); same content. |
+| Opened pack (52/16) | *Two new, one epic!* | *2 new, one epic!* | Numbers in digits, as in every other count. |
+| Roulette's bets (52/13) | Its own table | The table of the hosted round, unchanged | The hosted round's phone is one of the minigames (10.9); one table everywhere. |
+| Roulette spinning (52/14) | — | *No more bets* until the answer is in | The wheel only turns once the server has drawn the number. |
+| Leaderboard (52/18) | Faces | No faces | The leaderboard rows carry no look; names, best win and the one number are as on the board. |
+| Blackjack, dealer's turn | *Dealer's turn* while the dealer draws | The result at once | The server plays the dealer's cards in one go. |
+| A vote's result on a phone (53) | Your own result only | Under it, *What everyone sent*: the entries with whose they were and their votes (open without a shared screen, folded with one) | Whose entry was whose is the point of the reveal; without a screen nothing else shows it. |
+
+Compared with `npm run design:compare` on 24 Dec (manifest `scripts/design/manifests/m52.json`): 51/19 23 %, 51/20 24 %, 01 slots 17 %, 03 the odds 13 %, 04 heads or tails 6 %, 06 blackjack 5 %, 12 how it works 12 %, 13 roulette 51 % (its table, above), 15 a pack 28 %, 17 collection 86 % (a sheet, above), 18 leaderboard 19 %; what is left is the data (other numbers, items found, names). The dealt and played states (02, 05, 07–11, 14, 16) are not in the manifest: the server shuffles them.
+
+## 52 Phones: against someone (10.7)
+
+| Where | Board | Built | Why |
+|---|---|---|---|
+| Challenges (51/21) | ‹ in the title row | × only | As the side games list: its own sheet. |
+| Challenges, a challenge for you (51/21, 51/06) | Only the row | The game's settings under the row (pool, Brick Rally, *First to*) | You see what you accept before Play. |
+| Challenges, a declined or taken-back one | — | Under *Finished*: *Noor said no*, *You took it back* | The list keeps them until the room's clean-up. |
+| Challenges | — | *Games and replays are only kept while the room is on.* under the list | As before. |
+| Challenge someone (51/22) | No how-to-play text | The chosen game's rules in one small line | Players see what they challenge to. |
+| Challenge someone, the country duel and creature duel | — | Map, *First to* and team size as before | Each game's own settings stay (phone.md). |
+| A challenge comes in (51/06) | Play accepts it | Play opens the challenges, where the row's Play accepts | The settings and the chips needed are on the list's row. |
+| Match line, 8-ball pool (52/25) | *Breaks*, *Waits* under the names | Nothing under the names | Pool's own head says whose shot it is. |
+| 8-ball pool (52/25) | Upright table, power left, fine aim right, potted balls above, Assist/Swap/Rotate in ⋯ | The pool board as before (sideways table, Rotate table for upright) inside the new frame | The pool board is shared with room duels and the shared screen; turning it upright is its own piece of work (OPEN_POINTS). |
+| Creature duel (52/24) | The creature as a big picture beside a health card | The cards as before, the moves side by side at the bottom | Kept for now (OPEN_POINTS). |
+| Brick Rally (52/26) | *Slide here to move* pad under the board | Steer on the board itself (or the arrow keys), as before | Same controls as now (phone.md). |
+| Brick Rally, the end | Replay card | Both times, no replay | Brick Rally keeps no replay yet (OPEN_POINTS). |
+| Chess (52/22–23) | Nothing above the board | *Joris took: –* and *You took: –* above it, the last move under it | Taken pieces and the last move (phone.md). |
+| Tic-tac-toe (52/21) | No line under the board | *You are ✕ · three in a row wins* | The same board serves duels in a round, which have no ⋯. |
+| The end (52/28) | *Joris wins* | *Joris wins!* | The text all duels use. |
+| Give up? (52/30) | *Joris wins, and gets the 25 chips.* | *Joris wins the match and the 25 chips. You can't undo this.* | The text duels use. |
+| ⋯ (52/29) | Chat with Joris always | Only when the room has chat | Room settings. |
+| A duel in a round | — | No match line or ⋯; *Offer a draw* and *Give up* stay at the bottom, Give up asks on the same sheet | The round's own screen names the players. |
+
+Compared with `npm run design:compare` on 24 Dec (manifest `scripts/design/manifests/m52c.json`): 51/21 39 % (one challenge where the board has four), 51/22 19 %, 19 rock paper scissors 15 %, 20 both at once 14 %, 21 tic-tac-toe 20 %, 22 chess 27 %, 23 chess waiting 35 %, 24 creature duel 37 %, 25 pool 58 % (above), 26 Brick Rally 45 %, 27 you win 28 %, 28 you lose 28 %, 29 ⋯ 25 %, 30 give up 28 %. The other phone in the script plays its own moves, so some boards show a different move.
+
+## 55 Dropdowns: the part itself (11.1, part 1)
+
+Compared on 23 Dec with `npm run design:compare` and side by side at full size: 55/06, 07 and 14 on `?components=dropdowns&view=06` (07, 14; 06 and 07 with `--dark`), 15–18 on `view=15`…`18`, and the phone sheet (55/09, 10) on `?components` at 390 × 844. The places in 55/01–05 and 08–13 are part 2.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Hints under the names (06, 14) | Break after “The last row” and “nothing” | Fit on one line | The app's Inter sets a little narrower than the board's; same size and weight. |
+| Or no dropdown (06) | Track 40 px, 13 px labels | The app's `Segmented`, 34 px | That part has its own board (page 00, UiSeg) and is used across the app; not changed here. |
+| Game styles (15–18) | Inter in Party, Pub quiz and Bright & playful | The style's own font (Pub quiz serif, Bright & playful rounded) and text size | **Style**: fonts and text size belong to the game's style. |
+| Bright & playful (18) | Tick and chosen icon in a darker orange (`#C2410C`) | The style's accent | **Style**: a style has one accent; the app has no darker text colour of it to use. |
+| Corners in a style | Party and Bright & playful 14 / 20, Clean 14 / 16, Neon 6, Pub quiz 10 | The same, worked out from the style's corner (field at most 14 px, list at most 20 px) | **Style**: a style with other corners gets its own, capped the same way. |
+| Mouse over, keyboard, open (07) | Drawn still | Real states; the picture shows them with a class on the components page | A still picture can't hover or focus. |
+| Phone sheet | Closes with × or a tap outside | Also follows Esc; it does not follow a finger dragging it down | Dragging the menu sheets (10.2) is not part of the dropdown yet. |
+
+## 55 Dropdowns: Places (11.1, part 2)
+
+Compared on 23 Dec with `npm run design:compare` on the check copy, at full size: 55/01–05 (1440 × 900, dark, the Places window on *From a pack*) and 55/08–13 (390 × 844, dark, the phone page). Their manifests were made for this check (`.local/design-check/m55.json`, `m55ph.json`). Left out of the table: the map and the eight places behind the window, which the board says stay as a picture (“The map and the eight places behind it don't change”), and the board's chosen values (Japan, Hard), which are fixture.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Country list (01, 08) | Afghanistan, Albania, Algeria… | Also Åland after Afghanistan | Åland is one of the app's answer countries (its own place in the pack), and sorts by the language's own order. The board's list misses it. |
+| Numbers in yellow (08–12) | Yellow under 8 while the scene wants 1 | Yellow only under the places the scene wants | The board's numbers were made for 8 places on every view; the rule is “a number below the places you want”. |
+| First result while typing (02, 09) | No row marked | The first row is marked | Enter chooses that row; the mark shows which one (the keyboard rule of the part itself). |
+| Fields on a phone (10–13) | 40 px | 44 px | The spec and DESIGN.md: 44 on phones, the smallest place to tap. |
+| Tabs on a phone (13) | One line; *Players' photos* cut off | A long name takes two short lines | The spec's small mistake: the four tabs do not fit on one line of 12 px at 390 px; this way every tab shows all of its name. |
+| Source line with Landmarks (03) | *Places from GeoNames (CC BY 4.0)* | *Places from Wikidata (CC0)* | The landmarks come from Wikidata; the app names the pack's real source. |
+| *Now* / *Live in the room* under the picks (01–05) | Shown down to 160 px above the bottom | Cut 18 px higher | The Places window's own space at the bottom (page 43), not part of this step. |
+| Flags | Oman, Saint Barthélemy: a plain box; North Korea too | Oman and Saint Barthélemy a plain box; North Korea has its flag | North Korea's file was renamed on Wikimedia Commons (“Flag of North Korea (2026–present).svg”, public domain); `npm run geo:flags` now follows renames, so it is back, also in Whose flag?. Oman's file is not public domain, Saint Barthélemy's is CC BY 2.5. |
+
+## 55 Dropdowns: the other lists (11.1, part 3)
+
+The 27 browser lists in 18 files are the app's dropdown now, each as the kind the board's table “Where they go” names. Compared with 55/06 (the kinds) after the change; the lists themselves have no board in place.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Compact fields (Music & sounds page, mixer, step bar, song bar) | Field 40 px | 28–30 px, as the row they sit in | Those rows were drawn on their own boards (MU_mixer, the step bar) at that height; the list that opens is the board's. |
+| Mixer: when the song starts and stops | Name with a line | The time goes in the line (*Scene opens* · 0:12); the field shows the name only | The field used to read “Scene opens · 0:12”; the time is the line under the name now. |
+| Moment sounds in the room | “Same as the game, Off, Soft percussion…” in groups, *Upload a sound* | The same, plus *Library…* as the last choice, and ▶ next to the field stays | The room could already pick from the library; nothing is taken away. The footer says the app's existing *Upload audio…*. |
+| Mixer's *Change* menu | — | Restyled only: the same rows, chosen colour and ▶ as the dropdown; still a menu | The spec: the existing sound picker keeps its behaviour and gets the look. |
+| Who starts in Pool | “A short list” (table) and two buttons (Or no dropdown) | A short list | The board shows it both ways; the table (“Where they go”) puts it under short list, so that was followed. |
+| What to count, Also ask | Icons | Icons from the app's own set (Lucide 0.469.0) | The set has no thermometer, bike or traffic light: sun, route and a dot stand in. |

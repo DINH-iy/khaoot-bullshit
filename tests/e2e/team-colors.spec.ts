@@ -75,8 +75,8 @@ test('teams pick their colour from a set, the host picks any colour, and a playe
     await expect(ada.getByRole('heading', { name: 'Two plus two?' })).toBeVisible();
     await expect(ada.locator('main.room')).toHaveCSS('border-top-color', 'rgb(43, 179, 163)');
     await expect(ben.locator('main.room')).toHaveCSS('border-top-color', 'rgb(18, 52, 86)');
-    await expect(ada.locator('.q-head-team')).toHaveCSS('background-color', 'rgb(43, 179, 163)');
-    expect(await ada.locator('.q-head-team').evaluate(chip => [...chip.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join('').trim())).toBe('');
+    // The team's mark in the line at the top (page 50) wears the colour too.
+    await expect(ada.locator('.phone-line-mark.is-team')).toHaveCSS('background-color', 'rgb(43, 179, 163)');
     await shoot(ada, 'teams-3-phone-in-team');
   } finally {
     await Promise.all(phones.map(context => context.close()));

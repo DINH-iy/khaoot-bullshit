@@ -6,6 +6,10 @@
 .geo-map.is-light { background: #F6F6F7; color: #18181B; }
 /* maplibre-gl.css makes its container position: relative; the canvas must still fill the map. */
 .geo-map > .geo-map-canvas { position: absolute; inset: 0; }
+/* The detailed map's own element (map-pool.ts): it moves between maps; a map warmed up in the lobby sits out of sight. */
+/* Two classes: MapLibre's own .maplibregl-map (position: relative) loads later and would win over one. */
+.geo-map-canvas > .geo-map-gl, .geo-map-warm > .geo-map-gl { position: absolute; inset: 0; }
+.geo-map-warm { position: fixed; left: -10000px; top: 0; width: 390px; height: 844px; opacity: 0; pointer-events: none; contain: strict; }
 .geo-map-canvas:focus-visible { outline: 2px solid var(--r-accent, #8B74FF); outline-offset: -2px; }
 .geo-map .maplibregl-canvas { outline: none; }
 

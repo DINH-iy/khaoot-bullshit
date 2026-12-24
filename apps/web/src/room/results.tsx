@@ -27,7 +27,7 @@ import { translate, useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { ordinal } from '../i18n/ordinal.js';
 const p = (key: TextKeyOf<'play'>, values?: Record<string, string | number>) => translate('play', key, values);
 import { defaultLook, MINIGAMES, voteChoices } from '@party/contracts';
-import { PhonePoints, PhoneUpload, PhoneVerdict, pointsReveal, RevealTiles } from './reveal-stage.js';
+import { PhonePoints, PhoneUpload, PhoneVerdict, pointsReveal, RevealTiles, TeamResult } from './reveal-stage.js';
 import { NumberReveal } from './number-input.js';
 import { LookText } from '../presentation/look-text.js';
 import { roomStage } from './result-cards.js';
@@ -140,16 +140,24 @@ export function StageResults({ state, stage: given, offset = 0, onNext, onGraphP
   if (shows?.length && board && (answer?.kind !== 'vote' || picturesVote(stage))) return <ShowcaseWall state={state} entries={shows} chip={translate('showcase', 'resultsChip', { title })} kicker={translate('showcase', 'allAtOnce', { title })} />;
   if (shows?.length && state.role === 'player' && stage.resultCards && !stage.resultWinner && state.screenConnected) return <RoundResultsCard title={t('results.title')} label={p('roundResults')} hideHeading>
     <PhoneOnScreen state={state} stage={stage} entries={shows} offset={offset} onReact={show?.onReact} /></RoundResultsCard>;
-  // On a phone, a question with a right answer: your own result first (boards RPhone_right, RPhone_wrong); the rest folds under it.
+  // A team round on a phone: the team's result (53/26) instead of your own.
+  if (state.role === 'player' && reveal.teamAwards.length > 0 && stage.teams?.teams.some(team => team.index === stage.teams!.ownTeamIndex && team.teamId)) return <RoundResultsCard title={t('results.title')} label={p('roundResults')} hideHeading>
+    <TeamResult state={state} stage={stage} /></RoundResultsCard>;
+  // On a phone, a question with a right answer: your own result first (boards RPhone_right, RPhone_wrong).
   const verdict = state.role === 'player' && answer?.kind === 'choice' && answer.correctChoiceKey !== null ? answer : null;
   // Ordering, writing, drawing, a vote or a challenge on a phone: your points first, the same way (reveal-stage.tsx, PhonePoints).
   const ownPoints = state.role === 'player' && !verdict && pointsReveal(stage, true);
   // A picture or video round on a phone: your own upload first, the others folded under it (as a question's verdict).
   const upload = state.role === 'player' && answer?.kind === 'media' ? answer : null;
-  const foldLabel = upload ? translate('room', 'uploadEveryone') : t('results.points');
+  const foldLabel = upload || answer?.kind === 'vote' ? translate('room', 'uploadEveryone') : t('results.points');
   const teamsOnly = (state.role === 'display' || board) && reveal.teamAwards.length > 0;
-  const everyone = (children: ReactNode) => verdict || ownPoints || (upload && upload.entries.some(entry => entry.playerId !== state.selfPlayerId)) ? <details className="results-more r-more" open={!state.screenConnected}><summary>{foldLabel}<Icon name="chevron-down" size={18} /></summary>{children}</details>
-    : upload ? null : children;
+  // On a phone your own result is the whole screen (page 53): everyone's points are a tap away on the place card (Scores).
+  // Without a shared screen (an arcade round) everyone's uploads stay under yours, since nothing else shows them.
+  // A vote's entries with whose they were stay under your result too, folded while a shared screen shows them.
+  const vote = state.role === 'player' && answer?.kind === 'vote' && answer.entries.length > 0;
+  const everyone = (children: ReactNode) => (upload && !state.screenConnected && upload.entries.some(entry => entry.playerId !== state.selfPlayerId)) || vote
+    ? <details className="results-more r-more" open={!state.screenConnected}><summary>{foldLabel}<Icon name="chevron-down" size={18} /></summary>{children}</details>
+    : verdict || ownPoints || upload ? null : children;
   // No “Results” heading over a round's results anywhere (owner, 16 Dec 2026): the screen's own title says what it is.
   return <RoundResultsCard title={t('results.title')} label={p('roundResults')} hideHeading>
     {verdict && <PhoneVerdict state={state} stage={stage} answer={verdict} />}
@@ -181,7 +189,8 @@ export function StageResults({ state, stage: given, offset = 0, onNext, onGraphP
         <span>{nameOf(state, entry.playerId)}{got && got !== '0' ? <b className="gallery-points">{got.startsWith('-') ? '' : '+'}{formatPoints(got)}</b> : null}</span></li>; }))}</ul> : upload ? null : <p>{p('nobodyUploaded')}</p>)}
     {/* Everyone's points: folded on phones so the round fits on one screen; open on the host and shared screens,
         and on phones when no screen is watching (an arcade round), since nobody else shows them. */}
-    {!(upload && !reveal.teamAwards.length) && <PointsFold folded={!verdict && !ownPoints && state.role === 'player' && Boolean(state.screenConnected)} label={t('results.points')}>
+    {/* Under a phone's vote result only the entries: the points are on the place card's Scores. */}
+    {!(upload && !reveal.teamAwards.length) && !vote && <PointsFold folded={!verdict && !ownPoints && state.role === 'player' && Boolean(state.screenConnected)} label={t('results.points')}>
       {reveal.teamAwards.length > 0 && <><h4>{t('results.teamPoints')}</h4><TeamAwards state={state} stage={stage} awards={reveal.teamAwards} /></>}
       {/* A team round on the shared screen: the team points say it all; each player's points again pushed it off the screen (owner, 17 Dec 2026). */}
       {teamsOnly ? null : <>
@@ -322,12 +331,14 @@ export function Scoreboard({ state, disabled, send, compact = false, onScreen = 
   // The last scored round's points per player, and where everyone stood before them: the “+850” and “↑1” on a row.
   const gains = new Map(roundScene ? [] : (state.view.lastAwards ?? []).map(award => [award.playerId, BigInt(award.amountMilli)]));
   const before = [...rows].sort((a, b) => { const difference = (BigInt(b.milli) - (gains.get(b.id) ?? 0n)) - (BigInt(a.milli) - (gains.get(a.id) ?? 0n)); return difference > 0n ? 1 : difference < 0n ? -1 : a.name.localeCompare(b.name); }).map(row => row.id);
+  // A phone at a scoreboard scene (page 53, 27): rows 72 high with big faces.
+  const bigRows = state.role === 'player' && !compact && !onScreen && state.view.stage?.status === 'ACTIVE' && Boolean(state.view.stage.scoreboard);
   const line = (row: typeof rows[number], index: number) => { const gain = gains.get(row.id) ?? 0n; const moved = gains.size ? before.indexOf(row.id) - index : 0;
     return <li key={row.id} data-top={index < 3 ? index + 1 : undefined} data-you={row.id === state.selfPlayerId || undefined}>
-      <span className="sb-place">{index + 1}</span><Avatar look={state.players.find(player => player.id === row.id)?.look ?? defaultLook(row.id)} size={32} />
-      <span className="score-name">{row.name}{row.id === state.selfPlayerId ? p('you') : ''}{bubbles.get(row.id) && <span key={bubbles.get(row.id)!.id}
+      <span className="sb-place">{index + 1}</span><Avatar look={state.players.find(player => player.id === row.id)?.look ?? defaultLook(row.id)} size={bigRows ? 46 : 32} />
+      <span className="score-name">{row.name}{row.id === state.selfPlayerId ? <span className="sb-you-mark">{p('you')}</span> : ''}{bubbles.get(row.id) && <span key={bubbles.get(row.id)!.id}
         className={`score-reaction ${bubbles.get(row.id)!.kind}`} aria-hidden="true">{bubbles.get(row.id)!.value}</span>}</span>
-      {moved !== 0 && <span className={`sb-move ${moved > 0 ? 'up' : 'down'}`}><Icon name={moved > 0 ? 'arrow-up' : 'arrow-down'} size={13} /><span className="visually-hidden">{translate('room', moved > 0 ? 'movedUp' : 'movedDown')} </span>{Math.abs(moved)}</span>}
+      {moved !== 0 && <span className={`sb-move ${moved > 0 ? 'up' : 'down'}`}><Icon name={moved > 0 ? 'arrow-up' : 'arrow-down'} size={13} /><span className="visually-hidden">{translate('room', moved > 0 ? 'movedUp' : 'movedDown')} </span><span className="sb-move-n">{Math.abs(moved)}</span></span>}
       {gain !== 0n && state.role !== 'player' && <span className="sb-gain">{gain > 0n ? '+' : ''}{formatPoints(String(gain))}</span>}
       <span className="score-points">{roundScene && BigInt(row.milli) > 0n ? '+' : ''}{formatPoints(row.milli)}</span></li>; };
   const ownIndex = rows.findIndex(row => row.id === state.selfPlayerId);

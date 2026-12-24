@@ -27,7 +27,7 @@ test('a player whose phone dies continues on a new phone, after the host approve
     await oldPhone.getByRole('button', { name: 'Join', exact: true }).click();
     await host.getByRole('button', { name: 'Start the game' }).click();
     await oldPhone.getByRole('radio', { name: 'Canberra', exact: true }).check();
-    await oldPhone.getByRole('button', { name: 'Save answer', exact: true }).click();
+    await oldPhone.getByRole('button', { name: /^(Save|Send)$/ }).click();
     await expect(oldPhone.getByText('Your answer is in!')).toBeVisible();
 
     // While the old phone is connected, its seat is not offered.

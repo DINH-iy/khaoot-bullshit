@@ -1,0 +1,631 @@
+[
+  {
+    "board": "53-phone-answer-and-results/11-answer-in-minigame",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "minigame",
+            "question": "Stop the clock",
+            "game": "stop-clock",
+            "seconds": 30
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:button.mg-ready",
+      "o1|css:button.mg-ready",
+      "o2|css:button.mg-ready",
+      "o3|css:button.mg-ready",
+      "o4|css:button.mg-ready",
+      "me|css:button.mg-ready",
+      "me|wait:3600",
+      "o0|css:button.stop",
+      "me|wait:5000",
+      "me|css:button.stop",
+      "me|wait:600"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/15-result-right",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "quiz",
+            "question": "Which capital is this?",
+            "answers": [
+              "Canberra",
+              "Sydney",
+              "Perth",
+              "Melbourne"
+            ],
+            "correct": "Canberra",
+            "points": 10,
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:.q-tiles .tile >> nth=1",
+      "o1|css:.q-tiles .tile >> nth=0",
+      "o2|css:.q-tiles .tile >> nth=2",
+      "o3|css:.q-tiles .tile >> nth=0",
+      "o4|css:.q-tiles .tile >> nth=3",
+      "me|css:.q-tiles .tile >> nth=0"
+    ],
+    "after": [
+      "click:Close answers",
+      "wait:800",
+      "click:Reveal results",
+      "wait:1800"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/16-result-wrong",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "quiz",
+            "question": "Which capital is this?",
+            "answers": [
+              "Canberra",
+              "Sydney",
+              "Perth",
+              "Melbourne"
+            ],
+            "correct": "Canberra",
+            "points": 10,
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:.q-tiles .tile >> nth=0",
+      "o1|css:.q-tiles .tile >> nth=0",
+      "o2|css:.q-tiles .tile >> nth=0",
+      "o3|css:.q-tiles .tile >> nth=2",
+      "o4|css:.q-tiles .tile >> nth=3",
+      "me|css:.q-tiles .tile >> nth=1"
+    ],
+    "after": [
+      "click:Close answers",
+      "wait:800",
+      "click:Reveal results",
+      "wait:1800"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/17-result-not-answered",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "quiz",
+            "question": "Which capital is this?",
+            "answers": [
+              "Canberra",
+              "Sydney",
+              "Perth",
+              "Melbourne"
+            ],
+            "correct": "Canberra",
+            "points": 10,
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:.q-tiles .tile >> nth=0",
+      "o1|css:.q-tiles .tile >> nth=1",
+      "o2|css:.q-tiles .tile >> nth=0",
+      "o3|css:.q-tiles .tile >> nth=2",
+      "o4|css:.q-tiles .tile >> nth=0"
+    ],
+    "after": [
+      "click:Close answers",
+      "wait:800",
+      "click:Reveal results",
+      "wait:1800"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/18-result-opinion",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "poll",
+            "question": "Pineapple on pizza?",
+            "answers": [
+              "Yes",
+              "No"
+            ],
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:.q-tiles .tile >> nth=0",
+      "o1|css:.q-tiles .tile >> nth=0",
+      "o2|css:.q-tiles .tile >> nth=1",
+      "o3|css:.q-tiles .tile >> nth=0",
+      "o4|css:.q-tiles .tile >> nth=1",
+      "me|css:.q-tiles .tile >> nth=0"
+    ],
+    "after": [
+      "click:Close answers",
+      "wait:800",
+      "click:Reveal results",
+      "wait:1800"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/19-result-put-in-order",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "order",
+            "question": "Oldest first",
+            "items": [
+              "Pyramids",
+              "Colosseum",
+              "Eiffel Tower"
+            ],
+            "points": 3,
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|click:Save answer",
+      "o1|click:Save answer",
+      "o2|click:Save answer",
+      "o3|click:Save answer",
+      "o4|click:Save answer",
+      "me|click:Save answer"
+    ],
+    "after": [
+      "click:Close answers",
+      "wait:800",
+      "click:Reveal results",
+      "wait:1800"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/20-result-number",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "number",
+            "question": "Countries next to Germany?",
+            "answer": 9,
+            "min": 0,
+            "max": 20,
+            "step": 1,
+            "points": 10,
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:.q-number-nudges button >> nth=1",
+      "o0|css:.q-number-nudges button >> nth=1",
+      "o0|css:.q-number-nudges button >> nth=1",
+      "o0|css:.q-number-nudges button >> nth=1",
+      "o0|css:.q-number-nudges button >> nth=1",
+      "o0|css:button.primary:has-text(\"Lock in\")",
+      "o1|css:.q-number-nudges button >> nth=3",
+      "o1|css:.q-number-nudges button >> nth=1",
+      "o1|css:.q-number-nudges button >> nth=1",
+      "o1|css:button.primary:has-text(\"Lock in\")",
+      "o2|css:.q-number-nudges button >> nth=1",
+      "o2|css:button.primary:has-text(\"Lock in\")",
+      "o3|css:.q-number-nudges button >> nth=2",
+      "o3|css:.q-number-nudges button >> nth=2",
+      "o3|css:button.primary:has-text(\"Lock in\")",
+      "o4|css:.q-number-nudges button >> nth=1",
+      "o4|css:.q-number-nudges button >> nth=1",
+      "o4|css:.q-number-nudges button >> nth=1",
+      "o4|css:button.primary:has-text(\"Lock in\")",
+      "me|css:.q-number-nudges button >> nth=2",
+      "me|css:.q-number-nudges button >> nth=2",
+      "me|css:.q-number-nudges button >> nth=2",
+      "me|css:button.primary:has-text(\"Lock in\")"
+    ],
+    "after": [
+      "click:Close answers",
+      "wait:800",
+      "click:Reveal results",
+      "wait:1800"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/22-result-drawing-or-photo",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "drawing",
+            "question": "Your boss as an animal",
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "me|wait:4000",
+      "me|drag:.drawing-surface|80|60",
+      "me|tap:.drawing-surface|0.3|0.3",
+      "me|click:Send my drawing"
+    ],
+    "after": [
+      "click:Close answers",
+      "wait:800",
+      "click:Reveal results",
+      "wait:1800"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/24-result-minigame",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "minigame",
+            "question": "Stop the clock",
+            "game": "stop-clock",
+            "seconds": 30
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:button.mg-ready",
+      "o1|css:button.mg-ready",
+      "o2|css:button.mg-ready",
+      "o3|css:button.mg-ready",
+      "o4|css:button.mg-ready",
+      "me|css:button.mg-ready",
+      "me|wait:3600",
+      "o0|css:button.stop",
+      "me|wait:2500",
+      "o1|css:button.stop",
+      "me|wait:1500",
+      "o2|css:button.stop",
+      "me|wait:2500",
+      "me|css:button.stop",
+      "me|wait:1500",
+      "o3|css:button.stop",
+      "me|wait:2000",
+      "o4|css:button.stop"
+    ],
+    "after": [
+      "wait:1500",
+      "click:Close answers",
+      "wait:800",
+      "click:Reveal results",
+      "wait:2500"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/25-result-heads-or-tails",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "minigame",
+            "question": "Heads or tails?",
+            "game": "heads-or-tails",
+            "points": [
+              10
+            ],
+            "seconds": 15
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:button.mg-ready",
+      "o1|css:button.mg-ready",
+      "o2|css:button.mg-ready",
+      "o3|css:button.mg-ready",
+      "o4|css:button.mg-ready",
+      "me|css:button.mg-ready",
+      "me|wait:3600",
+      "o0|css:.coin-choice >> nth=0",
+      "o1|css:.coin-choice >> nth=1",
+      "o2|css:.coin-choice >> nth=1",
+      "o3|css:.coin-choice >> nth=0",
+      "o4|css:.coin-choice >> nth=1",
+      "me|css:.coin-choice >> nth=0"
+    ],
+    "after": [
+      "wait:1500",
+      "click:Close answers",
+      "wait:800",
+      "click:Reveal results",
+      "wait:3000"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/26-result-team-round",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "teams",
+            "type": "pick-teams",
+            "title": "Pick your teams",
+            "teams": 2,
+            "how": "random",
+            "captains": false,
+            "follow": true,
+            "names": [
+              "Jets",
+              "Sharks"
+            ],
+            "next": "q"
+          },
+          {
+            "id": "q",
+            "type": "quiz",
+            "question": "Which capital is this?",
+            "answers": [
+              "Canberra",
+              "Sydney",
+              "Perth",
+              "Melbourne"
+            ],
+            "correct": "Canberra",
+            "points": 10,
+            "seconds": 60
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:1500",
+      "click:Next: Final teams",
+      "wait:800",
+      "click:Next",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:.q-tiles .tile >> nth=0",
+      "o1|css:.q-tiles .tile >> nth=1",
+      "o2|css:.q-tiles .tile >> nth=0",
+      "o3|css:.q-tiles .tile >> nth=1",
+      "o4|css:.q-tiles .tile >> nth=0",
+      "me|css:.q-tiles .tile >> nth=0"
+    ],
+    "after": [
+      "click:Close answers",
+      "wait:800",
+      "click:Reveal results",
+      "wait:1800"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/27-result-scores",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "quiz",
+            "question": "Which capital is this?",
+            "answers": [
+              "Canberra",
+              "Sydney",
+              "Perth",
+              "Melbourne"
+            ],
+            "correct": "Canberra",
+            "points": 10,
+            "seconds": 60
+          },
+          {
+            "id": "s",
+            "type": "scoreboard",
+            "show": "players",
+            "title": "Scores"
+          }
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "o0|css:.q-tiles .tile >> nth=0",
+      "o1|css:.q-tiles .tile >> nth=1",
+      "o2|css:.q-tiles .tile >> nth=0",
+      "o3|css:.q-tiles .tile >> nth=0",
+      "o4|css:.q-tiles .tile >> nth=2",
+      "me|css:.q-tiles .tile >> nth=0"
+    ],
+    "after": [
+      "click:Close answers",
+      "wait:800",
+      "click:Reveal results",
+      "wait:1500",
+      "click:Next",
+      "wait:2000"
+    ]
+  },
+  {
+    "board": "53-phone-answer-and-results/28-result-the-end",
+    "on": "room",
+    "as": "phone",
+    "players": 6,
+    "make": {
+      "text": {
+        "title": "Friday game night",
+        "scenes": [
+          {
+            "id": "q",
+            "type": "quiz",
+            "question": "Which capital is this?",
+            "answers": [
+              "Canberra",
+              "Sydney",
+              "Perth",
+              "Melbourne"
+            ],
+            "correct": "Canberra",
+            "points": 10,
+            "seconds": 60
+          }
+        ],
+        "awards": [
+          "winner",
+          "fastest"
+        ]
+      },
+      "preset": "party"
+    },
+    "host": [
+      "click:Start the game",
+      "wait:2500"
+    ],
+    "steps": [
+      "me|css:.q-tiles .tile >> nth=0",
+      "o0|css:.q-tiles .tile >> nth=0",
+      "o1|css:.q-tiles .tile >> nth=1",
+      "o2|css:.q-tiles .tile >> nth=0",
+      "o3|css:.q-tiles .tile >> nth=0",
+      "o4|css:.q-tiles .tile >> nth=2"
+    ],
+    "after": [
+      "click:Close answers",
+      "wait:800",
+      "click:Reveal results",
+      "wait:1500",
+      "click:Next",
+      "wait:3000"
+    ]
+  }
+]

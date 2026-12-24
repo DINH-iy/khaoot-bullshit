@@ -3,6 +3,7 @@ import type { IconName } from '../../../presentation/icons.js';
 import { translate } from '../../../i18n/texts.js';
 import { ordinal } from '../../../i18n/ordinal.js';
 import { formatPoints } from '../../../room/results.js';
+import { teamRule, teamScored } from './team-frame.js';
 
 // The game kit (canvas page 22, DESIGN.md §9): every minigame has the same moments and one control pattern.
 // This file says which moment a minigame is in and what its intro shows; the frame draws it.
@@ -54,6 +55,8 @@ export function introFacts(stage: Stage): { icon: IconName; text: string }[] {
     ...(seconds ? [{ icon: 'timer' as const, text: k('seconds', { count: seconds }) }] : []),
     ...(win ? [{ icon: 'trophy' as const, text: win }] : []),
     ...(places ? [{ icon: 'medal' as const, text: places }] : []),
+    // In teams: how the team score counts (it moved here from the phone's team card, page 50).
+    ...(teamScored(stage) ? [{ icon: 'users' as const, text: k(({ best: 'teamRuleBest', total: 'teamRuleTotal', average: 'teamRuleAverage' } as const)[teamRule(stage)]) }] : []),
   ];
 }
 

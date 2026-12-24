@@ -5,3 +5,10 @@
 .clock-note { margin: 0; max-width: 170px; color: var(--r-muted); font-size: 13px; }
 .clock-face.is-gone .clock-time { opacity: .35; }
 .room .mg-field-action.stop { min-height: 76px; border-radius: 22px; background: #e11d48; color: #fff; font-size: calc(30px * var(--r-scale, 1)); font-weight: 900; letter-spacing: .02em; text-transform: uppercase; }
+
+/* Done (page 53, 11): your time big, the target under it. */
+.clock-done { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.clock-done-time { margin: 0; font-family: var(--r-heading-font, inherit); font-size: calc(96px * var(--r-scale, 1)); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.clock-done-time small { margin-left: 8px; color: var(--r-muted); font-size: .4em; letter-spacing: 0; }
+@media (max-height: 600px) { .clock-done { gap: 14px; } .clock-done-time { font-size: calc(64px * var(--r-scale, 1)); } }
+.mg-done-moment:has(> .clock-done) { padding-bottom: 0; }

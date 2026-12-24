@@ -4,6 +4,7 @@ import { PoolBehaviorFields } from '../head-to-head/eight-ball/behavior-fields.j
 import { PoolFeltFields } from '../head-to-head/eight-ball/felt-fields.js';
 import { PoolStartFields } from '../head-to-head/eight-ball/start-fields.js';
 import { useTexts } from '../i18n/texts.js';
+import { Dropdown } from '../ui/dropdown.js';
 import { Icon } from '../presentation/icons.js';
 import { PickerDialog } from './challenge-pickers.js';
 import { st } from './side-api.js';
@@ -25,10 +26,10 @@ export function PoolChallengeSettings({ value, onChange }: { value: PoolSettings
         if (event.key === 'Enter' && event.target instanceof HTMLInputElement) event.preventDefault();
       }}>
         <PoolFeltFields value={draft.felt ?? DEFAULT_POOL_FELT} onChange={felt => setDraft(current => ({ ...current, felt }))} />
-        <label>{t('shotClock')}<select value={draft.shotSeconds ?? DEFAULT_POOL_SHOT_SECONDS} onChange={event => {
-          const shotSeconds = POOL_SHOT_SECONDS.find(seconds => String(seconds) === event.currentTarget.value);
+        <label>{t('shotClock')}<Dropdown icon="timer" columns={2} value={String(draft.shotSeconds ?? DEFAULT_POOL_SHOT_SECONDS)} onChange={choice => {
+          const shotSeconds = POOL_SHOT_SECONDS.find(seconds => String(seconds) === choice);
           if (shotSeconds !== undefined) setDraft(current => ({ ...current, shotSeconds }));
-        }}>{POOL_SHOT_SECONDS.map(seconds => <option key={seconds} value={seconds}>{seconds ? t('shotSeconds', { seconds }) : t('shotOff')}</option>)}</select></label>
+        }} options={[...POOL_SHOT_SECONDS.filter(Boolean), 0].map(seconds => ({ value: String(seconds), label: seconds ? t('shotSeconds', { seconds }) : t('shotOff'), wide: !seconds }))} /></label>
         <div className="challenge-pool-start">
           <PoolStartFields lineLabel="%" value={draft.start ?? DEFAULT_POOL_START} onChange={start => setDraft(current => ({ ...current, start }))} />
         </div>

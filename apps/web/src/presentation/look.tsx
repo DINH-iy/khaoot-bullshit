@@ -8,7 +8,9 @@ import { gameHowToPlay } from './game-names.js';
 import { contrast, EASINGS, fillText, resolveAnimation, resolveTheme, TEXT_DEFAULTS, ThemeSchema, type AnimationChoice, type CustomAnimation, type Moment, type TextKey, type TranslatedTexts, type Theme } from '@party/contracts';
 
 export interface LookInput { texts?: Record<string, string>; translations?: TranslatedTexts | undefined; animations?: Record<string, unknown>; themes?: unknown[] }
-export interface Look { text: (key: TextKey, values?: Record<string, string | number>) => string; animation: (moment: Moment) => CustomAnimation | null; theme: ReturnType<typeof resolveTheme> }
+export interface Look { text: (key: TextKey, values?: Record<string, string | number>) => string; animation: (moment: Moment) => CustomAnimation | null; theme: ReturnType<typeof resolveTheme>;
+  /** The game's maker wrote this text (Look › Texts): a short standard line elsewhere (page 53) does not replace it. */
+  own?: (key: TextKey) => boolean }
 const defaultLook: Look = { text: (key, values) => fillText(standardText(key, currentLanguage()), values), animation: moment => resolveAnimation(undefined, moment), theme: resolveTheme() };
 const LookContext = createContext<Look>(defaultLook);
 export const useLook = () => useContext(LookContext);
@@ -76,7 +78,8 @@ export function buildLook(look: LookInput | undefined, language: Language | Game
   const translated = asGameLanguage(language) ? look?.translations?.[asGameLanguage(language)!] : undefined;
   const texts = look?.texts ?? {}; const animations = (look?.animations ?? {}) as Record<string, AnimationChoice>;
   const themes = (look?.themes ?? []).map(theme => ThemeSchema.safeParse(theme)).filter(result => result.success).map(result => result.data as Theme);
-  return { text: (key, values) => fillText(translated?.[key] ?? texts[key] ?? standardText(key, language), values), animation: moment => resolveAnimation(animations[moment], moment), theme: resolveTheme(...themes) };
+  return { text: (key, values) => fillText(translated?.[key] ?? texts[key] ?? standardText(key, language), values), animation: moment => resolveAnimation(animations[moment], moment), theme: resolveTheme(...themes),
+    own: key => translated?.[key] !== undefined || texts[key] !== undefined };
 }
 /** Builds the look once per change of its input; use with `LookContext.Provider`. */
 export const useBuiltLook = (look: LookInput | undefined) => { const language = useLanguage(); return useMemo(() => buildLook(look, language), [look, language]); };

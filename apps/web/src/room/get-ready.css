@@ -22,3 +22,13 @@
 .get-ready.is-screen .get-ready-count::before { content: ''; position: absolute; inset: calc(1.4 * var(--vw, 1vw)); border-radius: 50%; background: var(--r-bg2, var(--r-bg1)); }
 .get-ready.is-screen .get-ready-count b { position: relative; font-size: calc(6.7 * var(--vw, 1vw)); }
 .get-ready.is-screen .get-ready-hint { max-width: none; font-size: calc(1.4 * var(--vw, 1vw)); }
+/* A phone (page 53, 35): under the line (Menu and React stay in reach), the ring, the kind's tile and name. */
+.get-ready.is-phone { top: calc(60px + env(safe-area-inset-top, 0px)); z-index: 25; align-items: center; justify-content: center; gap: 24px; padding: 0 16px 44px; text-align: center; }
+.get-ready-ring { position: relative; display: grid; place-items: center; width: 230px; height: 230px; border-radius: 50%; }
+.get-ready-ring::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--r-accent) var(--ready-share), color-mix(in srgb, var(--r-text) 10%, transparent) 0);
+  -webkit-mask: radial-gradient(circle, transparent 101px, #000 102px); mask: radial-gradient(circle, transparent 101px, #000 102px); }
+.get-ready-ring b { position: relative; font-family: var(--r-heading-font, inherit); font-size: 116px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; animation: get-ready-tick 400ms ease-out; }
+.get-ready-kind { display: grid; place-items: center; width: 60px; height: 60px; border-radius: min(18px, var(--r-radius)); background: color-mix(in srgb, var(--r-text) 9%, transparent); color: var(--r-accent); }
+.get-ready-kind-name { margin: 0; font-size: calc(21px * var(--r-scale, 1)); line-height: 1.3; font-weight: 700; }
+@media (max-height: 600px) { .get-ready.is-phone { gap: 14px; padding-bottom: 40px; } .get-ready-ring { width: 170px; height: 170px; } .get-ready-ring::before { -webkit-mask: radial-gradient(circle, transparent 73px, #000 74px); mask: radial-gradient(circle, transparent 73px, #000 74px); } .get-ready-ring b { font-size: 84px; } }
+@media (prefers-reduced-motion: reduce) { .get-ready-ring b { animation: none; } }

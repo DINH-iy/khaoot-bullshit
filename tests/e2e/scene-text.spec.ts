@@ -447,7 +447,7 @@ test('the title, question and countdown can move independently while phone contr
   await chooseOption(page.getByRole('combobox', { name: 'Phone model' }), 'galaxy-s24');
   const preview = page.locator('.scene-stage .phone-screen');
   await expect(preview.locator('.composition-copy')).toContainText('What day is it?');
-  await expect(preview.locator('.q-head-time')).toContainText('0:30');
+  await expect(preview.locator('.phone-line-time')).toContainText('0:30');
   await expect(preview.locator('.timer-graphic')).toHaveCount(0);
   await expect(preview.locator('.scene-slide-layer')).toHaveCount(0);
   await expect.poll(() => preview.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
@@ -484,10 +484,10 @@ test('the title, question and countdown can move independently while phone contr
   const initialTime = await liveTimer.getByRole('timer').innerText();
   await expect(liveTimer.getByRole('timer')).not.toHaveText(initialTime);
   await expect(host.locator('.round-info .chip-timer')).toHaveCount(0);
-  // The phone keeps the clock in its own head line, whatever the slide does with it.
-  await expect(phone.locator('.q-head').getByRole('timer')).toBeVisible();
+  // The phone keeps the clock in the line at the top (page 50), whatever the slide does with it: the time alone.
+  await expect(phone.locator('.phone-line').getByRole('timer')).toBeVisible();
   await expect(phone.locator('.scene-positioned-timer')).toHaveCount(0);
-  await expect(phone.locator('.q-head .q-head-time')).toHaveText(/left$/);
+  await expect(phone.locator('.phone-line').getByRole('timer')).toHaveText(/^\d+:\d\d$/);
   await expect(phone.locator('#stage-heading')).toHaveText('What day is it?');
   await expect(phone.locator('.composition-copy #stage-heading')).toBeVisible();
   const phoneStage = phone.locator('.stage-card');
@@ -502,7 +502,7 @@ test('the title, question and countdown can move independently while phone contr
   await phone.locator('main.room').screenshot({ path: testInfo.outputPath('phone-round-during-play.png') });
   await phone.locator('.answer-form label').filter({ hasText: 'Friday' }).click();
   // (An imported game keeps the Save answer button unless it says saveOnTap: owner, 9 Dec 2026.)
-  await phone.getByRole('button', { name: 'Save answer' }).click();
+  await phone.getByRole('button', { name: /^(Save|Send)$/ }).click();
   await expect(phone.getByRole('status').filter({ hasText: 'Your answer is in!' })).toBeVisible();
 });
 
@@ -687,7 +687,7 @@ test('quiz answers move, resize and rotate independently on the slide while phon
   await expect(phone.locator('.answer-form .answer-label').getByText('Saturn', { exact: true })).toHaveCSS('font-style', 'italic');
   await phone.locator('.answer-form label').filter({ hasText: 'Saturn' }).click();
   // (An imported game keeps the Save answer button unless it says saveOnTap: owner, 9 Dec 2026.)
-  await phone.getByRole('button', { name: 'Save answer' }).click();
+  await phone.getByRole('button', { name: /^(Save|Send)$/ }).click();
   await expect(phone.getByRole('status').filter({ hasText: 'Your answer is in!' })).toBeVisible();
 });
 

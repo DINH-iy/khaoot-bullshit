@@ -1,6 +1,7 @@
 import { defaultLook } from '@party/contracts';
 import { Avatar } from '../../players/avatar.js';
 import { translate } from '../../i18n/texts.js';
+import { PhoneLine } from '../../room-extras/phone-line.js';
 
 /** Three made-up players with points (the room's come from the game); on a phone the second is the player's own row. */
 const SAMPLE = [
@@ -30,7 +31,7 @@ export function ScoresScreenHead({ gameTitle }: { gameTitle: string }) {
 /** A scoreboard on a phone, as the room draws it: the game's name in the quiet line, the scene's title, the rows with your own marked. */
 export function PhoneScores({ prompt, gameTitle }: { prompt: string; gameTitle: string }) {
   return <>
-    <div className="q-head"><div className="q-head-line"><p className="q-head-label">{gameTitle}</p></div></div>
+    <PhoneLine name={gameTitle} preview />
     <div className="room-grid"><div className="room-main"><div><section className="scoreboard-scene">
       <h2 className="scores-heading">{prompt}</h2>
       <SampleScoreRows phone />

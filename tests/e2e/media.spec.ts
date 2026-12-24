@@ -24,7 +24,7 @@ test('a player answers with a picture, the room votes on it without names, then 
     await host.getByRole('button', { name: 'Start the game' }).click();
 
     const chooser = page.getByLabel('Choose a picture or a GIF');
-    await expect(page.getByRole('button', { name: 'Save answer', exact: true })).toBeDisabled();
+    await expect(page.getByRole('button', { name: /^(Save|Send)$/ })).toBeDisabled();
     await chooser.setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('not a picture') });
     await expect(page.getByRole('alert')).toContainText('not accepted');
     await chooser.setInputFiles({ name: 'holiday.png', mimeType: 'image/png', buffer: picture });
@@ -35,7 +35,7 @@ test('a player answers with a picture, the room votes on it without names, then 
     const address = await preview.evaluate(image => (image as HTMLImageElement).src);
     // The photo was redrawn in the browser before upload, so the stored file is a JPEG.
     expect((await page.context().request.get(address)).headers()['content-type']).toBe('image/jpeg');
-    await page.getByRole('button', { name: 'Save answer', exact: true }).click();
+    await page.getByRole('button', { name: /^(Save|Send)$/ }).click();
     await expect(page.getByText('Your answer is in!')).toBeVisible();
 
     // Before the reveal the other phone gets nothing, even with the direct address.
@@ -56,7 +56,7 @@ test('a player answers with a picture, the room votes on it without names, then 
     await expect(page.getByRole('radio', { name: /Entry 1 \(yours/ })).toBeDisabled();
     expect((await new AxeBuilder({ page: other }).analyze()).violations).toEqual([]);
     await other.getByRole('radio', { name: /^Entry 1/ }).check();
-    await other.getByRole('button', { name: 'Save vote' }).click();
+    await other.getByRole('button', { name: /^Vote for \d+$/ }).click();
     await expect(other.getByText('Your vote is in!')).toBeVisible();
     await expect(other.locator('.ballot-entry.saved-vote').getByRole('img', { name: 'Entry 1' })).toBeVisible();
     await other.reload();
@@ -66,10 +66,14 @@ test('a player answers with a picture, the room votes on it without names, then 
     await host.getByRole('button', { name: 'Close answers' }).click();
     await host.getByRole('button', { name: 'Reveal results' }).click();
     const results = other.getByRole('region', { name: 'Round results' });
+    // Everyone's results are folded under the phone's own card: open them.
+    const fold = results.locator('details.results-more:not([open]) > summary');
+    if (await fold.count()) await fold.click();
     await expect(results).toContainText('Uploader · 1 vote');
     await expect(results.locator('.ballot-entry.saved-vote')).toContainText('Uploader · 1 vote');
     const shown = results.getByRole('img', { name: 'Entry from Uploader' });
-    await expect(shown).toBeVisible();
+    // The fold can be drawn again as the reveal settles: open it until the entry shows.
+    await expect(async () => { if (await fold.count()) await fold.click(); await expect(shown).toBeVisible({ timeout: 1000 }); }).toPass();
     await expect.poll(() => shown.evaluate(loaded)).toBe(true);
     await expectPhoneScores(page, ['Uploader (you)5']);
     expect((await new AxeBuilder({ page: other }).analyze()).violations).toEqual([]);

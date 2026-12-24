@@ -1,5 +1,6 @@
 import { TEXT_DEFAULTS, type ScenePhone, type TextKey } from '@party/contracts';
 import { useTexts } from '../../../i18n/texts.js';
+import { Dropdown } from '../../../ui/dropdown.js';
 import { ColorPicker } from '../../../ui/color-picker.js';
 import { Icon } from '../../controls/icons.js';
 import { isDrawScene, type Definition, type Stage } from '../../model.js';
@@ -49,12 +50,10 @@ export function PhoneFields({ definition, stage, edit, readOnly }: { definition:
     <p className="hint">{p('hint')}</p>
     <label>{p('title')}<input value={phone.title ?? ''} maxLength={200} placeholder={fallback} disabled={readOnly} onChange={event => set({ title: event.currentTarget.value }, 'title')} /></label>
     <label>{p('text')}<textarea rows={2} value={phone.text ?? ''} maxLength={500} placeholder={p('textPlaceholder')} disabled={readOnly} onChange={event => set({ text: event.currentTarget.value }, 'text')} /></label>
-    {choice && <label className="ed-inline">{p('question')}<select value={phone.question === undefined ? '' : phone.question ? 'show' : 'hide'} disabled={readOnly}
-      onChange={event => set({ question: event.currentTarget.value === '' ? undefined : event.currentTarget.value === 'show' }, 'question')}>
-      <option value="">{p(definition['phoneQuestion'] === true ? 'questionGameShown' : 'questionGameHidden')}</option>
-      <option value="show">{p('questionShow')}</option>
-      <option value="hide">{p('questionHide')}</option>
-    </select></label>}
+    {choice && <label className="ed-inline">{p('question')}<Dropdown value={phone.question === undefined ? '' : phone.question ? 'show' : 'hide'} disabled={readOnly}
+      onChange={value => set({ question: value === '' ? undefined : value === 'show' }, 'question')}
+      options={[{ value: '', label: p(definition['phoneQuestion'] === true ? 'questionGameShown' : 'questionGameHidden'), sub: p('questionGameHint') },
+        { value: 'show', label: p('questionShow'), sub: p('questionShowHint') }, { value: 'hide', label: p('questionHide'), sub: p('questionHideHint') }]} /></label>}
     {choice && phone.title && <p className="hint">{p('questionTitleHint')}</p>}
     <label className="scene-phone-size">{p('size')}<span><input type="range" min={50} max={250} step={5} value={phone.scale ?? 100} disabled={readOnly}
       onChange={event => { const value = Number(event.currentTarget.value); set({ scale: value === 100 ? undefined : value }, 'size'); }} /><output>{phone.scale ?? 100}%</output></span></label>

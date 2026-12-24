@@ -186,7 +186,11 @@ export function buildApp(config: Config, options: { verifyToken?: TokenVerifier;
   if (config.SERVE_WEB) {
     // Files are looked up on each request (wildcard), not listed once at start: after a rebuild or deploy the new
     // files are served at once, instead of "not found" (which left pages that load a part on demand blank).
-    void app.register(staticFiles, { root: fileURLToPath(new URL('../../web/dist/', import.meta.url)), prefix: '/', wildcard: true, index: false, cacheControl: false });
+    // Each file goes out as the build's Brotli or gzip copy when the browser takes one (apps/web/tooling/compress-assets.ts).
+    // Files under /assets/ have their content's hash in the name, so a browser keeps them for a year; the page itself
+    // is checked every time, so a new release is seen at once.
+    void app.register(staticFiles, { root: fileURLToPath(new URL('../../web/dist/', import.meta.url)), prefix: '/', wildcard: true, index: false, cacheControl: false, preCompressed: true,
+      setHeaders: (response, path) => { response.header('cache-control', /[\\/]assets[\\/]/.test(path) ? 'public, max-age=31536000, immutable' : 'no-cache'); } });
     app.get('/', async (_request, reply) => reply.sendFile('index.html'));
   }
   return app;

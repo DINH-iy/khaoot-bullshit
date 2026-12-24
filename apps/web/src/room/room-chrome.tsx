@@ -80,8 +80,8 @@ export function RoundBar({ state, stage, phase, remaining, timerRef, positionedT
       const text = `${t(stage.kind === 'vote' ? 'progress.voted' : 'progress.answered', { count: stage.submittedCount, total: stage.eligibleCount })}${stage.status === 'CLOSED' ? ` · ${t('progress.locked')}` : ''}`;
       return <p className="chip chip-count" title={text}><Icon name={stage.status === 'CLOSED' ? 'lock' : 'check'} /><span aria-hidden="true">{stage.submittedCount}/{stage.eligibleCount}</span><span className="visually-hidden">{text}</span></p>;
     })()}
-    {/* Your team as its colour only (the name is read out and shown on hover); the page's top stripe has it too. */}
-    {mine && <p className="chip team-flag" style={{ '--team': mine.color } as React.CSSProperties} title={r('yourTeam', { team: mine.name })}>
+    {/* Your team as its colour only (the name is read out and shown on hover); on a phone the line at the top has it (page 50). */}
+    {mine && state.role !== 'player' && <p className="chip team-flag" style={{ '--team': mine.color } as React.CSSProperties} title={r('yourTeam', { team: mine.name })}>
       <Icon name="flag" /><span className="visually-hidden">{r('yourTeamHidden')}{mine.name}</span>{mine.captainId === state.selfPlayerId && <span className="team-captain" title={r('youCaptain')}><Icon name="star" label={r('captain')} /></span>}</p>}
     {stage.input?.kind === 'drawing' && stage.input.blind && <p className="chip chip-warn"><Icon name="eye-off" size={14} /> {r('blind')}</p>}
     {!positionedTimer && !forming && !stage.explain && stage.minigame?.game !== 'stop-clock' && <div ref={timerRef} className={`chip chip-timer${remaining === null ? ' no-limit' : ''}`}><StageTimer stage={stage} remaining={remaining} /></div>}

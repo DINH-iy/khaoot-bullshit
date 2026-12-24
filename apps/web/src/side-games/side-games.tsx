@@ -1,12 +1,12 @@
 import { CountUp } from '../ui/motion-hooks.js';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { BETS, HEAD_TO_HEAD_GAMES, packPrice, REFILL_CHIPS, type HeadToHeadKey, type PhoneMenuAction, type PhoneMenuIcons, type Wallet } from '@party/contracts';
 import { GameSymbol } from '../presentation/game-symbol.js';
 import { Icon, type IconName } from '../presentation/icons.js';
 import { BottomSheet } from '../room-extras/bottom-sheet.js';
 import { PhoneMenuIcon } from '../room-extras/phone-menu-icon.js';
-import { SlotPays, Slots } from './slots.js';
-import { Blackjack } from './blackjack.js';
+import { SlotOdds, SlotPays, Slots } from './slots.js';
+import { Blackjack, BlackjackRules } from './blackjack.js';
 import { SoloRoulette } from './roulette-table.js';
 import { SoloCoin } from './prediction.js';
 import { Packs } from './packs.js';
@@ -15,14 +15,15 @@ import { chips, sideApi, sideProblem, st } from './side-api.js';
 import type { useSideWallet } from './use-side-wallet.js';
 import './side-games.css';
 
+// `tint`: the game's mark on its page and its tile in the list (board 52).
 const TABS = [
-  { key: 'slots', icon: 'slots', label: 'nSlots', short: 'tSlots' },
-  { key: 'blackjack', icon: 'blackjack', label: 'nBlackjack', short: 'tBlackjack' },
-  { key: 'red-or-black-roulette', icon: 'roulette', label: 'nRoulette', short: 'tRoulette' },
-  { key: 'heads-or-tails', icon: 'coin', label: 'nCoin', short: 'tCoin' },
-  { key: 'packs', icon: 'packs', label: 'nPacks', short: 'tPacks' },
-  { key: 'board', icon: 'leaderboard', label: 'nBoard', short: 'tBoard' },
-] as const satisfies readonly { key: string; icon: PhoneMenuAction; label: Parameters<typeof st>[0]; short: Parameters<typeof st>[0] }[];
+  { key: 'slots', icon: 'slots', label: 'nSlots', short: 'tSlots', tint: '#FB7185' },
+  { key: 'blackjack', icon: 'blackjack', label: 'nBlackjack', short: 'tBlackjack', tint: '#94A3B8' },
+  { key: 'red-or-black-roulette', icon: 'roulette', label: 'nRoulette', short: 'tRoulette', tint: '#EAB308' },
+  { key: 'heads-or-tails', icon: 'coin', label: 'nCoin', short: 'tCoin', tint: '#38BDF8' },
+  { key: 'packs', icon: 'packs', label: 'nPacks', short: 'tPacks', tint: '#A78BFA' },
+  { key: 'board', icon: 'leaderboard', label: 'nBoard', short: 'tBoard', tint: '#4ADE80' },
+] as const satisfies readonly { key: string; icon: PhoneMenuAction; label: Parameters<typeof st>[0]; short: Parameters<typeof st>[0]; tint: string }[];
 export type SideGame = typeof TABS[number]['key'];
 /** The side games themselves (not the packs or the leaderboard), with their icon and name: the lobby's quick picks. */
 export const PLAYABLE_SIDE_GAMES = TABS.filter(entry => entry.key !== 'packs' && entry.key !== 'board');
@@ -40,6 +41,8 @@ export function SideGamesSheet({ title, onClose, sessionId, selfId, selected, on
   paused?: boolean;
 }) {
   const [info, setInfo] = useState(false);
+  const [rules, setRules] = useState(false);
+  const [slotBet, setSlotBet] = useState<typeof BETS[number]>(10);
   const [picking, setPicking] = useState(false);
   const [error, setError] = useState('');
   const tabs = withChips ? TABS : TABS.filter(entry => entry.key !== 'board');
@@ -74,21 +77,17 @@ export function SideGamesSheet({ title, onClose, sessionId, selfId, selected, on
         setPicking(false);
       }
     }}>
-      {showingPicker && withChips && wallet && <div className="side-top">
-        
-        {withChips && wallet && <p className="chip-pill" title={chips(wallet.balance)}><Icon name="coins" size={18} /> <strong><span className="visually-hidden">{st('chipsLabel')}</span><CountUp value={wallet.balance} format={count => count.toLocaleString()} /></strong>{wallet.account === 'guest' && <span className="visually-hidden">{st('roomOnly')}</span>}</p>}
-      </div>}
       {withChips && wallet?.canRefill && <button type="button" className="small-button refill" onClick={refill}>{st('refill', { count: REFILL_CHIPS })}</button>}
       {info && wallet && <SideInfo wallet={wallet} tab={showingPicker ? undefined : tab} />}
       {error && <p role="alert" className="error">{error}</p>}
-      {showingPicker && <SideGameList picker={picker} tabs={tabs} current={tab} icons={icons} withChips={withChips} onChallenge={onChallenge}
+      {showingPicker && <SideGameList picker={picker} tabs={tabs} current={tab} icons={icons} withChips={withChips} wallet={wallet} onChallenge={onChallenge}
         onPick={key => { moveFocus.current = true; onSelect(key); setPicking(false); setInfo(false); }} />}
       {/* On a game's page the (i) takes the page (board Side_wallet); back to the game with the (i) again. */}
       {!showingPicker && current && !(info && wallet) && <div role="region" inert={paused} aria-label={st(current.label)} aria-busy={!wallet && !state.error}>
         {!wallet && (state.error ? <><p role="alert" className="error">{state.error}</p>
           <button type="button" className="small-button" onClick={state.retry}>{st('retry')}</button></> : <p className="hint" role="status">{st('openingGame')}</p>)}
         {wallet && <>
-          {tab === 'slots' && <Slots sessionId={sessionId} balance={wallet.balance} onBalance={setBalance} chips={withChips} />}
+          {tab === 'slots' && <Slots sessionId={sessionId} balance={wallet.balance} onBalance={setBalance} chips={withChips} bet={slotBet} onBet={setSlotBet} onOdds={() => setRules(true)} />}
           {tab === 'blackjack' && <Blackjack sessionId={sessionId} balance={wallet.balance} onBalance={setBalance} open={wallet.blackjack} chips={withChips}
             onHand={hand => state.update(current => ({ ...current, blackjack: hand }))} />}
           {tab === 'heads-or-tails' && <SoloCoin sessionId={sessionId} balance={wallet.balance} onBalance={setBalance} forChips={withChips} />}
@@ -107,61 +106,63 @@ export function SideGamesSheet({ title, onClose, sessionId, selfId, selected, on
   const pausedBar = paused && enabled && <p className="side-paused-bar" role="status"><Icon name="pause" size={16} />{st('pausedBar')}</p>;
   // A game that is open fills the screen (canvas page 25): Back to the list, its name, the chips and the (i) on top.
   if (enabled && !showingPicker && current) return <div className="side-page" role="dialog" aria-modal="true" aria-label={`${title}: ${st(current.label)}`}
-    onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); moveFocus.current = true; setPicking(true); } }}>
+    onKeyDown={event => { if (event.key === 'Escape' && !rules) { event.preventDefault(); event.stopPropagation(); moveFocus.current = true; setPicking(true); } }}>
+    {/* Board 52: back to the list, the game's mark and name, your chips, the (i). Esc goes back to the list too. */}
     <header className="side-page-bar">
       <button ref={switcher} type="button" className="sheet-back" aria-label={`${st(current.label)}${st('chooseOther')}`} title={st('chooseOther').replace(/[()]/g, '').trim()} onClick={() => { moveFocus.current = true; setPicking(true); setInfo(false); }}>
-        <Icon name="chevron-left" size={22} /><span hidden><PhoneMenuIcon action={current.icon} icons={icons} /></span></button>
+        <Icon name="chevron-left" size={20} /></button>
+      <span className="side-mark" style={{ '--tint': current.tint } as CSSProperties} aria-hidden="true"><PhoneMenuIcon action={current.icon} icons={icons} /></span>
       <h2>{st(current.label)}</h2>
-      {withChips && wallet && <p className="chip-pill" title={chips(wallet.balance)}><Icon name="coins" size={16} /><strong><CountUp value={wallet.balance} format={count => count.toLocaleString()} /></strong></p>}
-      {about}
-      <button type="button" className="sheet-close" aria-label={st('closeGames')} onClick={onClose}><Icon name="x" size={20} /></button>
+      {withChips && wallet && <p className="chip-pill" title={chips(wallet.balance)}><Icon name="coins" size={17} /><span className="visually-hidden">{st('chipsLabel')}</span><strong><CountUp value={wallet.balance} format={count => count.toLocaleString()} /></strong></p>}
+      {tab === 'blackjack' || tab === 'slots' ? <button type="button" className="side-info-button" disabled={!wallet} aria-haspopup="dialog" aria-label={st(tab === 'slots' ? 'theOdds' : 'howItWorks')}
+        title={st(tab === 'slots' ? 'theOdds' : 'howItWorks')} onClick={() => setRules(true)}><Icon size={20} name="info" /></button> : about}
     </header>
     {pausedBar}
     <div className="side-page-body">{body}</div>
+    {rules && tab === 'blackjack' && <BottomSheet title={st('nBlackjack')} onClose={() => setRules(false)}><BlackjackRules /></BottomSheet>}
+    {rules && tab === 'slots' && <BottomSheet title={st('theOdds')} onClose={() => setRules(false)}><SlotOdds bet={slotBet} chips={withChips} economy={wallet?.economy} /></BottomSheet>}
   </div>;
-  return <BottomSheet title={title} onClose={onClose} resizable actions={enabled ? about : undefined}>
+  // The list (board 51/19): your chips stand in the sheet's title row.
+  const pill = withChips && wallet && <p className="chip-pill side-sheet-chips" title={chips(wallet.balance)}><Icon name="coins" size={17} /><span className="visually-hidden">{st('chipsLabel')}</span>
+    <strong><CountUp value={wallet.balance} format={count => count.toLocaleString()} /></strong>{wallet.account === 'guest' && <span className="visually-hidden">{st('roomOnly')}</span>}</p>;
+  return <BottomSheet title={title} onClose={onClose} actions={enabled ? (info && wallet ? about : <>{pill}{!withChips && about}</>) : undefined}>
     {pausedBar}{body}
   </BottomSheet>;
 }
 
-type Mode = 'solo' | 'versus' | 'chips';
-const MODE_TEXT = { solo: 'modeSolo', versus: 'modeVersus', chips: 'modeChips' } as const;
-/** What each side game is: alone, against someone, for chips (canvas page 15, LobbyPhoneGames). */
-const MODES: Record<SideGame, Mode[]> = { slots: ['solo', 'chips'], blackjack: ['solo', 'chips'], 'red-or-black-roulette': ['solo', 'chips'], 'heads-or-tails': ['solo', 'chips'], packs: ['solo'], board: [] };
+// Against someone (board 51/20): each game's colour and how long a game takes.
+const VERSUS: Record<HeadToHeadKey, { tint: string; length: 'lenMinute' | 'lenFew' | 'lenLong' }> = {
+  rps: { tint: '#EAB308', length: 'lenMinute' }, tictactoe: { tint: '#38BDF8', length: 'lenMinute' }, chess: { tint: '#A78BFA', length: 'lenLong' },
+  'creature-duel': { tint: '#FB7185', length: 'lenFew' }, 'eight-ball': { tint: '#4ADE80', length: 'lenFew' }, 'country-duel': { tint: '#2DD4BF', length: 'lenFew' },
+};
 
 /**
- * All side games as a list (canvas board LobbyPhoneGames): find a game, filter by Solo / Against someone / Chips (a coloured
- * dot and the word, never colour alone), each row with its icon, name and modes. Head-to-head games open the challenges.
+ * All side games (board 51/19, 20): Alone and Against someone as a switch, the games as tiles of two, each with its
+ * mark, its name and one line (chips, how many pack items you found, how long a game takes). Head-to-head games open the challenges.
  */
-function SideGameList({ picker, tabs, current, icons, withChips, onPick, onChallenge }: { picker: React.RefObject<HTMLUListElement | null>; tabs: readonly (typeof TABS)[number][];
-  current: SideGame | undefined; icons: PhoneMenuIcons | undefined; withChips: boolean; onPick: (game: SideGame) => void; onChallenge: ((game: HeadToHeadKey) => void) | undefined }) {
-  const [query, setQuery] = useState(''); const [mode, setMode] = useState<Mode | null>(null);
-  type Row = { key: string; name: string; modes: Mode[]; icon: React.ReactNode; open: () => void; current?: boolean };
-  const rows: Row[] = [
-    ...tabs.map(entry => ({ key: entry.key, name: st(entry.label), modes: MODES[entry.key].filter(value => value !== 'chips' || withChips), icon: <PhoneMenuIcon action={entry.icon} icons={icons} />,
-      open: () => onPick(entry.key), current: entry.key === current })),
-    ...(onChallenge ? (Object.keys(HEAD_TO_HEAD_GAMES) as HeadToHeadKey[]).map(game => ({ key: game, name: HEAD_TO_HEAD_GAMES[game].name, modes: ['versus' as Mode],
-      icon: <GameSymbol game={game} />, open: () => onChallenge(game) })) : []),
-  ];
-  const needle = query.trim().toLocaleLowerCase();
-  const shown = rows.filter(row => (!mode || row.modes.includes(mode)) && (!needle || row.name.toLocaleLowerCase().includes(needle)));
-  const filters: Mode[] = withChips ? ['solo', 'versus', 'chips'] : ['solo', 'versus'];
+function SideGameList({ picker, tabs, current, icons, withChips, wallet, onPick, onChallenge }: { picker: React.RefObject<HTMLUListElement | null>; tabs: readonly (typeof TABS)[number][];
+  current: SideGame | undefined; icons: PhoneMenuIcons | undefined; withChips: boolean; wallet: Wallet | undefined; onPick: (game: SideGame) => void; onChallenge: ((game: HeadToHeadKey) => void) | undefined }) {
+  const [versus, setVersus] = useState(false);
+  const items = new Set((wallet?.packSets ?? []).flatMap(set => set.items.filter(item => !item.retired).map(item => item.key)));
+  const found = (wallet?.collection ?? []).filter(entry => items.has(entry.itemKey)).length;
+  const line = (key: SideGame) => key === 'packs' ? (items.size ? st('foundOf', { found, total: items.size }) : '') : key === 'board' ? st('boardLine') : withChips ? st('modeChips') : st('forFunLine');
+  type Tile = { key: string; name: string; line: string; tint: string; icon: React.ReactNode; open: () => void; current?: boolean };
+  const tiles: Tile[] = versus && onChallenge
+    ? (Object.keys(VERSUS) as HeadToHeadKey[]).filter(game => game in HEAD_TO_HEAD_GAMES).map(game => ({ key: game, name: HEAD_TO_HEAD_GAMES[game].name, line: st(VERSUS[game].length), tint: VERSUS[game].tint,
+      icon: <GameSymbol game={game} />, open: () => onChallenge(game) }))
+    : tabs.map(entry => ({ key: entry.key, name: st(entry.label), line: line(entry.key), tint: entry.tint, icon: <PhoneMenuIcon action={entry.icon} icons={icons} />,
+      open: () => onPick(entry.key), current: entry.key === current }));
   return <div className="side-list">
-    <label className="side-list-search"><Icon name="search" size={16} /><input type="search" value={query} placeholder={st('findGame')} aria-label={st('findGame')} onChange={event => setQuery(event.target.value)} /></label>
-    <div className="side-list-filters" role="radiogroup" aria-label={st('sideGames')}>
-      <button type="button" role="radio" aria-checked={mode === null} onClick={() => setMode(null)}>{st('modeAll')}</button>
-      {filters.map(value => <button key={value} type="button" role="radio" aria-checked={mode === value} onClick={() => setMode(mode === value ? null : value)}>
-        <span className={`mode-dot ${value}`} aria-hidden="true" />{st(MODE_TEXT[value])}</button>)}
-    </div>
-    <ul ref={picker} className="side-list-rows" aria-label={st('sideGames')}>{shown.map(row => <li key={row.key}>
-      {/* The name is the button's name; the modes are read as its description. */}
-      <button type="button" aria-current={row.current ? 'true' : undefined} aria-describedby={row.modes.length ? `side-modes-${row.key}` : undefined} onClick={row.open}>
-        <span className="side-list-icon" aria-hidden="true">{row.icon}</span>
-        <span className="side-list-text"><strong>{row.name}</strong>{row.modes.length > 0 && <span className="side-list-tags" aria-hidden="true">{row.modes.map(value =>
-          <span key={value} className="mode-tag"><span className={`mode-dot ${value}`} />{st(MODE_TEXT[value])}</span>)}</span>}</span>
-        <Icon name="chevron-right" size={18} /></button>
-      {row.modes.length > 0 && <span id={`side-modes-${row.key}`} className="visually-hidden">{row.modes.map(value => st(MODE_TEXT[value])).join(', ')}</span>}</li>)}</ul>
-    {shown.length === 0 && <p className="hint" role="status">{st('noGame')}</p>}
+    {onChallenge && <div className="side-list-switch" role="group" aria-label={st('sideGames')}>
+      <button type="button" aria-pressed={!versus} onClick={() => setVersus(false)}>{st('alone')}</button>
+      <button type="button" aria-pressed={versus} onClick={() => setVersus(true)}>{st('modeVersus')}</button>
+    </div>}
+    <ul ref={picker} className="side-tiles" aria-label={st('sideGames')}>{tiles.map(tile => <li key={tile.key}>
+      <button type="button" aria-current={tile.current ? 'true' : undefined} aria-describedby={tile.line ? `side-line-${tile.key}` : undefined} onClick={tile.open}>
+        <span className="side-tile-mark" style={{ '--tint': tile.tint } as CSSProperties} aria-hidden="true">{tile.icon}</span>
+        <strong>{tile.name}</strong>{tile.line && <span className="side-tile-line" aria-hidden="true">{tile.line}</span>}</button>
+      {/* The line is the tile's description, not part of its name. */}
+      {tile.line && <span id={`side-line-${tile.key}`} className="visually-hidden">{tile.line}</span>}</li>)}</ul>
   </div>;
 }
 

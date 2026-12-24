@@ -90,7 +90,7 @@ test('Group 4 authoring offers prompt starters, an Intro, a Space preset, and un
   await expect(previewArea.getByRole('figure', { name: 'Shared screen' })).toContainText('A clock starts counting');
   await previewArea.getByRole('button', { name: 'Phone', exact: true }).click();
   // The phone's How to play, with I'm ready (the minigame's own intro).
-  await expect(previewArea.getByRole('figure', { name: 'Phone' })).toContainText('I’m ready');
+  await expect(previewArea.getByRole('figure', { name: 'Phone' })).toContainText('Ready');
   await page.getByRole('button', { name: 'Try this scene' }).click();
   const popup = page.getByRole('dialog', { name: 'Preview' });
   // Try this scene starts the game at once (no Start practice).
@@ -301,7 +301,7 @@ test('the categorized minigame picker fits a short screen', async ({ page, baseU
   await page.getByRole('tab', { name: 'Games', exact: true }).click();
   await page.getByRole('menuitem', { name: /^Minigame(?! draw)/ }).click();
   const categories = page.getByRole('tablist', { name: 'Minigame categories' });
-  await expect(categories.getByRole('tab')).toHaveText(['All', 'Speed', 'Precision', 'Drawing', 'Luck & choices', 'Words', 'Drinking']);
+  await expect(categories.getByRole('tab')).toHaveText(['All', 'Speed', 'Precision', 'Drawing', 'Luck & choices', 'Words', 'Drinking', 'Maps']);
   await categories.getByRole('tab', { name: 'Speed', exact: true }).press('ArrowRight');
   await expect(categories.getByRole('tab', { name: 'Precision', exact: true })).toBeFocused();
   await expect(page.getByRole('menuitem', { name: /^Count the Dots/ })).toBeVisible();
@@ -967,7 +967,8 @@ test('scenes can be duplicated, copied into another game, found on the minimap, 
   await expect(prompt.locator('xpath=ancestor::*[@data-fit-text][1]')).toHaveAttribute('data-fit', /wrap|break/);
   const capped = (await prompt.boundingBox())!.height;
   expect(capped).toBeLessThanOrEqual(288);
-  // Dragging the corner overrides the automatic height, both larger and smaller.
+  // Dragging the corner overrides the automatic height. Made smaller, a text already too long for its box keeps its
+  // size and the box holds it (owner, 15 and 16 Dec 2026: a resize never shrinks the text).
   const dragCorner = async (by: number) => {
     const box = (await prompt.boundingBox())!;
     await page.mouse.move(box.x + box.width - 3, box.y + box.height - 3);
@@ -978,9 +979,12 @@ test('scenes can be duplicated, copied into another game, found on the minimap, 
   await dragCorner(120);
   const grown = (await prompt.boundingBox())!.height;
   expect(grown).toBeGreaterThan(capped + 90);
+  const shownSize = () => prompt.evaluate(element => parseFloat(getComputedStyle(element).fontSize));
+  const sizeBefore = await shownSize();
   await dragCorner(-160);
   const shrunk = (await prompt.boundingBox())!.height;
-  expect(shrunk).toBeLessThan(grown - 120);
+  expect(shrunk).toBeGreaterThanOrEqual(grown - 2);
+  expect(await shownSize()).toBeGreaterThan(sizeBefore * .95);
   expect((await prompt.locator('..').boundingBox())!.height).toBeLessThan(shrunk + 2);
   await prompt.fill('A live scene draft');
   // The selected question has its own panel (board SceneCanvas); back to the scene's fields, which show the same text.

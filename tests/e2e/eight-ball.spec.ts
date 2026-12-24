@@ -46,7 +46,7 @@ test('8-ball plays as a phone challenge and a hosted round with a live TV table'
   await expect(settings.getByRole('spinbutton', { name: 'Match time (seconds)' })).toHaveValue('60');
   await settings.getByRole('button', { name: 'Table', exact: true }).click();
   await expect(settings.getByRole('img', { name: 'Pool table preview' })).toBeVisible();
-  await settings.getByLabel('Starting side').selectOption('right');
+  await chooseOption(settings.getByLabel('Starting side'), 'right');
   await settings.getByRole('button', { name: 'Cancel', exact: true }).click();
   expect((await host.request.post(`${url}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);
   expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
@@ -78,27 +78,29 @@ test('8-ball plays as a phone challenge and a hosted round with a live TV table'
   try {
     const challenges = async (page: typeof ada) => {
       await (await openPhoneMenu(page)).getByRole('button', { name: /^Challenge/ }).click();
-      return page.getByRole('dialog', { name: 'Challenges' });
+      await expect(page.getByRole('dialog', { name: 'Challenges' })).toBeVisible();
+      return page;
     };
     const outgoing = await challenges(ada);
     await outgoing.getByRole('button', { name: 'Challenge someone' }).click();
-    await outgoing.getByRole('group', { name: 'Who' }).getByRole('button', { name: 'Bo', exact: true }).click();
-    await outgoing.getByRole('button', { name: '8-ball pool', exact: true }).click();
-    const settingsButton = outgoing.getByRole('button', { name: 'Game settings' });
+    const form = ada.getByRole('dialog', { name: 'Challenge', exact: true });
+    await form.getByRole('group', { name: 'Who' }).getByRole('button', { name: 'Bo', exact: true }).click();
+    await form.getByRole('button', { name: '8-ball pool', exact: true }).click();
+    const settingsButton = form.getByRole('button', { name: 'Game settings' });
     const inviteSettings = ada.getByRole('dialog', { name: 'Game settings' });
     await settingsButton.click();
     await inviteSettings.getByRole('button', { name: 'Blue', exact: true }).click();
     await ada.keyboard.press('Escape');
     await settingsButton.click();
     await expect(inviteSettings.getByRole('button', { name: 'Green', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await inviteSettings.getByLabel('Time per shot').selectOption('60');
+    await chooseOption(inviteSettings.getByLabel('Time per shot'), '60');
     await expect(inviteSettings.locator('.challenge-pool-start label').last()).toHaveText('%');
     await expect(inviteSettings.getByLabel('Starting line (% from edge)')).toBeVisible();
     await expect(inviteSettings.getByRole('button', { name: 'Apply settings' })).toBeInViewport({ ratio: 1 });
     const screenshots = process.env['CHALLENGE_SETTINGS_SCREENSHOTS'];
     if (screenshots) await ada.screenshot({ path: joinPath(screenshots, 'pool-invite-settings.png') });
     await inviteSettings.getByRole('button', { name: 'Apply settings' }).click();
-    await outgoing.getByRole('button', { name: 'Send challenge' }).click();
+    await form.getByRole('button', { name: 'Challenge Bo' }).click();
     const incoming = await challenges(bo);
     const summary = incoming.locator('dl.challenge-invite-settings');
     await expect(summary.locator('dt')).toHaveText(['Table cloth', 'Time per shot', 'Starting side', 'Starting line', 'Ball behavior']);
@@ -107,9 +109,9 @@ test('8-ball plays as a phone challenge and a hosted round with a live TV table'
     await expect(summary.locator('dt').first()).toHaveCSS('font-size', '14px');
     if (screenshots) await bo.screenshot({ path: joinPath(screenshots, 'pool-incoming-invite.png') });
     const accepted = bo.waitForResponse(response => response.url().includes('/side/challenges/') && response.url().endsWith('/accept'));
-    await incoming.getByRole('button', { name: 'Accept' }).click();
+    await incoming.getByRole('button', { name: 'Play', exact: true }).click();
     expect((await (await accepted).json()).data.view.board.shotClock.seconds).toBe(60);
-    await outgoing.getByRole('button', { name: 'Open', exact: true }).click();
+    await outgoing.getByRole('button', { name: 'Play', exact: true }).click();
     const portraitTable = outgoing.getByRole('img', { name: 'Pool table' });
     await expect(portraitTable).toBeVisible();
     const portraitWidth = (await portraitTable.boundingBox())!.width;
@@ -205,14 +207,16 @@ test('8-ball plays as a phone challenge and a hosted round with a live TV table'
     await landscape.getByRole('button', { name: 'Exit landscape' }).click();
     await ada.setViewportSize({ width: 667, height: 375 });
     await expect(outgoing.getByRole('button', { name: 'Shoot' })).toBeInViewport({ ratio: 1 });
-    await incoming.getByRole('button', { name: 'Give up', exact: true }).click();
-    await incoming.getByRole('button', { name: 'Yes, give up' }).click();
-    // The challenge's end screen (page 24): Ada, who challenged, sees her win.
+    // Give up is in ⋯ and asks first (boards 52/29–30).
+    await incoming.getByRole('button', { name: 'More' }).click();
+    await bo.getByRole('dialog', { name: '8-ball pool with Ada' }).getByRole('button', { name: 'Give up', exact: true }).click();
+    await bo.getByRole('dialog', { name: 'Give up?' }).getByRole('button', { name: 'Give up', exact: true }).click();
+    // The one end screen (52/27): Ada, who challenged, sees her win.
     await expect(outgoing.locator('.h2h-end-title')).toHaveText('You win!');
     // The match is a page inside the challenges: back to the list, then close.
-    for (const sheet of [outgoing, incoming]) {
-      await sheet.getByRole('button', { name: 'All challenges', exact: true }).click();
-      await sheet.getByRole('button', { name: 'Close', exact: true }).click();
+    for (const phone of [outgoing, incoming]) {
+      await phone.getByRole('button', { name: 'All challenges', exact: true }).click();
+      await phone.getByRole('dialog', { name: 'Challenges' }).getByRole('button', { name: 'Close', exact: true }).click();
     }
 
     await host.getByRole('button', { name: 'Start the game' }).click();
@@ -269,15 +273,15 @@ test('8-ball plays as a phone challenge and a hosted round with a live TV table'
     await ada.setViewportSize({ width: 390, height: 667 });
     await expect(table(ada)).toHaveAttribute('data-shot', '1');
     await bo.getByRole('button', { name: 'Give up', exact: true }).click();
-    await bo.getByRole('button', { name: 'Yes, give up' }).click();
+    await bo.getByRole('dialog', { name: 'Give up?' }).getByRole('button', { name: 'Give up', exact: true }).click();
     await expect(tv.getByRole('region').filter({ hasText: 'Ada wins the duel!' })).toBeVisible();
     await expect(cy.locator('.duel-result')).toContainText('2');
 
     await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);
     await configure.click();
     await settings.getByRole('button', { name: 'Table', exact: true }).click();
-    await expect(settings.getByLabel('Starting side')).toHaveValue('left');
-    await settings.getByLabel('Starting side').selectOption('right');
+    await expect(settings.getByLabel('Starting side')).toHaveAttribute('value', 'left');
+    await chooseOption(settings.getByLabel('Starting side'), 'right');
     await settings.getByRole('button', { name: 'Match', exact: true }).click();
     await settings.getByRole('button', { name: 'Team vs team' }).click();
     await settings.getByRole('button', { name: 'Add Pick teams scene' }).click();
