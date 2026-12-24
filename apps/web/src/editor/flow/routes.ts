@@ -156,6 +156,61 @@ export function cornersToKeep(line: readonly Point[], boxes: readonly CardBox[])
   return own.length === line.length && own.every((point, index) => point.x === line[index]!.x && point.y === line[index]!.y) ? [] : line.slice(1, -1).map(({ x, y }) => ({ x: Math.round(x), y: Math.round(y) }));
 }
 
+/** How far apart arrows run that would otherwise lie on top of each other. */
+const APART = 12;
+export interface MapLine { id: string; line: Point[]; /** Placed by its author: the others make room for it. */ placed?: boolean }
+/** How much two arrows lie on top of each other, and how often they cross. Arrows of one port share the piece at it. */
+function meeting(line: readonly Point[], other: readonly Point[]): { over: number; crossings: number } {
+  let over = 0; let crossings = 0;
+  for (let i = 1; i < line.length; i++) for (let j = 1; j < other.length; j++) {
+    const a = line[i - 1]!; const b = line[i]!; const c = other[j - 1]!; const d = other[j]!; const flat = a.y === b.y; const alsoFlat = c.y === d.y;
+    if (flat !== alsoFlat) {
+      const [h1, h2, v1, v2] = flat ? [a, b, c, d] : [c, d, a, b];
+      if (v1.x > Math.min(h1.x, h2.x) && v1.x < Math.max(h1.x, h2.x) && h1.y > Math.min(v1.y, v2.y) && h1.y < Math.max(v1.y, v2.y)) crossings++;
+      continue;
+    }
+    const same = (p: Point, q: Point) => p.x === q.x && p.y === q.y;
+    if (i === 1 && j === 1 && same(a, c) || i === line.length - 1 && j === other.length - 1 && same(b, d)) continue;
+    if (Math.abs(flat ? a.y - c.y : a.x - c.x) >= APART - 2) continue;
+    const [p, q, r, s] = flat ? [a.x, b.x, c.x, d.x] : [a.y, b.y, c.y, d.y];
+    const shared = Math.min(Math.max(p, q), Math.max(r, s)) - Math.max(Math.min(p, q), Math.min(r, s)); if (shared > 2) over += 100 + shared;
+  }
+  return { over, crossings };
+}
+/** The line with a piece between two corners moved aside, when that leaves its shape and the cards alone. */
+function aside(line: readonly Point[], piece: number, by: number, boxes: readonly CardBox[]): Point[] | null {
+  const flat = line[piece]!.y === line[piece + 1]!.y;
+  const next = line.map((point, index) => index === piece || index === piece + 1 ? flat ? { x: point.x, y: point.y + by } : { x: point.x + by, y: point.y } : point);
+  for (const index of [piece - 1, piece + 1]) {
+    const along = (points: readonly Point[]) => flat ? points[index + 1]!.y - points[index]!.y : points[index + 1]!.x - points[index]!.x;
+    if (Math.sign(along(next)) !== Math.sign(along(line)) || Math.abs(along(next)) < APART - 2) return null;
+  }
+  return inTheWay(next, boxes, 3).length ? null : next;
+}
+/**
+ * All arrows of the map with none on top of another: where two share a stretch, one moves aside, to the side that
+ * crosses the fewest others. Straight arrows and the ones their author placed stay; only what is drawn changes.
+ */
+export function sideBySide(lines: readonly MapLine[], boxes: readonly CardBox[]): Map<string, Point[]> {
+  const rank = ({ line, placed }: MapLine) => line.length < 4 ? 0 : placed ? 1 : 2;
+  const done = new Map<string, Point[]>();
+  for (const { id, line } of [...lines].sort((a, b) => rank(a) - rank(b))) {
+    const others = [...done.values()];
+    const cost = (candidate: readonly Point[]) => others.reduce((sum, other) => { const { over, crossings } = meeting(candidate, other); return { over: sum.over + over, total: sum.total + over * 10 + crossings * 30 }; }, { over: 0, total: 0 });
+    let best = line; let now = cost(best);
+    // Every piece between two corners may have to move, and moving one can free or block the next.
+    for (let round = 0; round < 2 && now.over > 0; round++) for (let piece = 1; piece < line.length - 2 && now.over > 0; piece++) {
+      const from = best; let lowest = now.total;
+      for (let step = 1; step <= 8; step++) for (const by of [step * APART, -step * APART]) {
+        const candidate = aside(from, piece, by, boxes); if (!candidate) continue;
+        const price = cost(candidate); if (price.total + step < lowest) { lowest = price.total + step; best = candidate; now = price; }
+      }
+    }
+    done.set(id, best);
+  }
+  return new Map(lines.map(({ id }) => [id, done.get(id)!]));
+}
+
 const lengthOf = (a: Point, b: Point) => Math.abs(b.x - a.x) + Math.abs(b.y - a.y);
 export const routeLength = (line: readonly Point[]) => line.reduce((sum, point, index) => index ? sum + lengthOf(line[index - 1]!, point) : 0, 0);
 /** The point this far along an arrow. */
@@ -178,12 +233,33 @@ export function pieceAt(line: readonly Point[], point: Point): number {
   }
   return nearest;
 }
-/** The arrow as an SVG path, with rounded corners. */
-export function routePath(line: readonly Point[], radius = 10): string {
+/** Half the width of the bump where an arrow hops over another. */
+const HOP = 6;
+/** The arrow as an SVG path, with rounded corners; `hops` are the points of its flat pieces where it bumps over a line it crosses. */
+export function routePath(line: readonly Point[], hops: readonly Point[] = [], radius = 10): string {
+  const on = (a: Point, b: Point) => a.y !== b.y ? [] : hops.filter(hop => hop.y === a.y && Math.min(Math.abs(hop.x - a.x), Math.abs(hop.x - b.x)) >= HOP + 1 && (hop.x - a.x) * (hop.x - b.x) < 0)
+    .sort((p, q) => Math.abs(p.x - a.x) - Math.abs(q.x - a.x))
+    // Two crossings too close together for a bump each: the first gets it.
+    .filter((hop, index, all) => !index || Math.abs(hop.x - all[index - 1]!.x) >= HOP * 2);
+  // A corner is rounded less when a bump is right beside it.
+  const roundness = (index: number) => { const point = line[index]; const before = line[index - 1]; const after = line[index + 1]; if (!point || !before || !after) return 0;
+    return Math.min(radius, lengthOf(before, point) / 2, lengthOf(point, after) / 2, ...[...on(before, point), ...on(point, after)].map(hop => Math.abs(hop.x - point.x) - HOP)); };
   return line.map((point, index) => {
-    const before = line[index - 1]; const after = line[index + 1]; if (!before) return `M ${point.x} ${point.y}`; if (!after) return `L ${point.x} ${point.y}`;
-    const round = Math.min(radius, lengthOf(before, point) / 2, lengthOf(point, after) / 2);
-    const toward = (other: Point) => `${point.x + Math.sign(other.x - point.x) * round} ${point.y + Math.sign(other.y - point.y) * round}`;
-    return `L ${toward(before)} Q ${point.x} ${point.y} ${toward(after)}`;
+    const before = line[index - 1]; const after = line[index + 1]; if (!before) return `M ${point.x} ${point.y}`;
+    const way = Math.sign(point.x - before.x);
+    const bumps = on(before, point).map(hop => `L ${hop.x - way * HOP} ${hop.y} A ${HOP} ${HOP} 0 0 ${way > 0 ? 1 : 0} ${hop.x + way * HOP} ${hop.y} `).join('');
+    if (!after) return `${bumps}L ${point.x} ${point.y}`;
+    const round = roundness(index); const toward = (other: Point) => `${point.x + Math.sign(other.x - point.x) * round} ${point.y + Math.sign(other.y - point.y) * round}`;
+    return `${bumps}L ${toward(before)} Q ${point.x} ${point.y} ${toward(after)}`;
   }).join(' ');
+}
+/** All arrows as paths. Where two cross, the flat one hops over the upright one, so it is clear they do not join. */
+export function routePaths(lines: ReadonlyMap<string, readonly Point[]>): Map<string, string> {
+  const upright = [...lines].flatMap(([id, line]) => line.slice(1).flatMap((b, index) => { const a = line[index]!; return a.x === b.x ? [{ id, x: a.x, top: Math.min(a.y, b.y), bottom: Math.max(a.y, b.y) }] : []; }));
+  return new Map([...lines].map(([id, line]) => [id, routePath(line, line.slice(1).flatMap((b, index) => {
+    const a = line[index]!; if (a.y !== b.y) return [];
+    const found = upright.filter(piece => piece.id !== id && piece.top < a.y && piece.bottom > a.y && (piece.x - a.x) * (piece.x - b.x) < 0).map(({ x }) => ({ x, y: a.y }));
+    // Arrows into the same scene can share an upright piece: one bump for both.
+    return found.filter((hop, at) => found.findIndex(other => other.x === hop.x) === at);
+  }))]));
 }

@@ -82,6 +82,13 @@
 .edge-line { stroke: light-dark(#a3a3ad, #55555f); stroke-width: 1.6; }
 .edge.selected .edge-line, .edge-line.drafting { stroke: var(--ui-accent); } .edge.selected .edge-line { stroke-width: 2.2; }
 .edge-line.drafting.blocked { stroke: var(--ui-danger); }
+/* The mouse is on a scene: its arrows stand out, the others step back. */
+.edge, .collapsed-edge, .edge-label, .end-screen-line { transition: opacity .15s; }
+.edge.lit .edge-line, .collapsed-edge.lit .edge-line, .edge-line.lit { stroke: var(--ui-text); stroke-width: 2.4; }
+.arrow-head.lit { fill: var(--ui-text); }
+.flow-lines .edge-line.end-screen-line.lit { opacity: 1; }
+.edge.faded, .collapsed-edge.faded, .edge-label.faded, .flow-lines .edge-line.end-screen-line.faded { opacity: .25; }
+@media (prefers-reduced-motion: reduce) { .edge, .collapsed-edge, .edge-label, .end-screen-line { transition: none; } }
 .arrow-head { fill: light-dark(#a3a3ad, #55555f); } .arrow-head.on { fill: var(--ui-accent); }
 .edge-label { fill: var(--ui-accent-text); font: 600 12px var(--ui-font); paint-order: stroke; stroke: var(--ui-bg); stroke-width: 5px; stroke-linejoin: round; }
 .guide { stroke: var(--ui-accent); }

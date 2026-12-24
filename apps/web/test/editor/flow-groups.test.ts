@@ -1,11 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { anyGrouped, grouped, groupsIn, isOneGroup, ungrouped, withWholeGroups } from '../../src/editor/flow/groups.js';
-import { autoLayout, deleteScene, lineUp, snapCard, type Definition, type Positions } from '../../src/editor/model.js';
+import { anyGrouped, arrowsOf, collapsedConnections, grouped, groupView, groupsIn, isOneGroup, ungrouped, withWholeGroups } from '../../src/editor/flow/groups.js';
+import { autoLayout, deleteScene, END_SCREEN, lineUp, snapCard, type Definition, type Positions } from '../../src/editor/model.js';
 import { toDoc } from '../../src/editor/live/document.js';
 import { describeStep } from '../../src/editor/shell/history-labels.js';
 
 const scene = (key: string) => ({ key, stages: [{ key: 'main', kind: 'info', title: key, prompt: key, durationMs: null }] });
 const game = (keys = ['draw', 'quiz', 'race', 'other']): Definition => ({ formatVersion: 2, title: 'T', startNodeKey: keys[0]!, nodes: keys.map(scene), edges: [] });
+
+describe('the arrows that light up with a scene', () => {
+  const definition = { ...game(), edges: [{ key: 'dq', from: 'draw', to: 'quiz' }, { key: 'qr', from: 'quiz', to: 'race' }, { key: 'ro', from: 'race', to: 'other' }] };
+  const lit = (key: string, hidden: Parameters<typeof collapsedConnections>[1] = new Map()) => [...arrowsOf(key, definition.edges, collapsedConnections(definition, hidden), ['other'])].sort();
+  it('are the ones to it and from it, and all of the end screen\'s', () => {
+    expect(lit('quiz')).toEqual(['dq', 'qr']); expect(lit('other')).toEqual(['end:other', 'ro']); expect(lit(END_SCREEN)).toEqual(['end:other']);
+  });
+  it('are a collapsed group\'s own, by its first scene', () => {
+    const positions = grouped(autoLayout(definition), ['quiz', 'race']); const group = groupView(definition, positions, ['quiz', 'race']);
+    expect(lit(group.frame.first, new Map(group.members.map(member => [member, group] as const))).filter(id => id.startsWith('link:'))).toEqual(['link:draw:quiz', 'link:quiz:other']);
+  });
+});
 
 describe('flow groups', () => {
   it('selects a whole group from any of its scenes, and only scenes still in the game', () => {

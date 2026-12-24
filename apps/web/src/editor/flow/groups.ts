@@ -1,4 +1,4 @@
-import { CARD_WIDTH, cardHeight, GROUP, isGroupKey, optionsOf, type Definition, type Positions } from '../model.js';
+import { CARD_WIDTH, cardHeight, END_SCREEN, GROUP, isGroupKey, optionsOf, type Definition, type Positions } from '../model.js';
 
 // Groups on the Flow map: scenes that are selected and moved as one (a minigame draw and its games, a prefab…).
 // Layout only, like bend points: each grouped scene has "group--<scene>" in the positions with its group's number
@@ -97,6 +97,12 @@ export function groupView(definition: Definition, positions: Positions, members:
 export type FlowGroup = ReturnType<typeof groupView>;
 
 /** The visible connections of closed groups. Parallel routes to the same box share one line. */
+/** The arrows that go to or from a scene, a collapsed group (by its first scene) or the end screen, as the map names them. */
+export function arrowsOf(key: string, edges: Definition['edges'], links: ReturnType<typeof collapsedConnections>, last: readonly string[]): Set<string> {
+  return new Set([...edges.filter(edge => edge.from === key || edge.to === key).map(edge => edge.key),
+    ...[...links].filter(([, link]) => link.from === key || link.to === key).map(([id]) => `link:${id}`),
+    ...last.filter(from => from === key || key === END_SCREEN).map(from => `end:${from}`)]);
+}
 export function collapsedConnections(definition: Definition, hidden: ReadonlyMap<string, FlowGroup>) {
   const links = new Map<string, { from: string; to: string; count: number; label: string | undefined; option: string | undefined }>();
   for (const edge of definition.edges) {

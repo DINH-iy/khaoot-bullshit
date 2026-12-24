@@ -5,8 +5,8 @@ import type { DefinitionIssue } from '@party/contracts';
 import { Icon, sceneIcon } from '../controls/icons.js';
 import { Inspector } from '../scene/inspector.js';
 import { Minimap, type FlowBox } from './minimap.js';
-import { cornersToKeep, middleOf, movePiece, pieceAt, pointAlong, routeArrow, routeLength, routePath, type CardBox } from './routes.js';
-import { anyGrouped, collapsedConnections, grouped, groupAppearance, groupsIn, groupView, type FlowGroup, isOneGroup, updateGroupAppearance, ungrouped, withWholeGroups } from './groups.js';
+import { cornersToKeep, middleOf, movePiece, pieceAt, pointAlong, routeArrow, routeLength, routePath, routePaths, sideBySide, type CardBox, type MapLine } from './routes.js';
+import { anyGrouped, arrowsOf, collapsedConnections, grouped, groupAppearance, groupsIn, groupView, type FlowGroup, isOneGroup, updateGroupAppearance, ungrouped, withWholeGroups } from './groups.js';
 import {
   addConnectedScene, addDrawGames, addScene, autoLayout, duplicateScenes, pasteScenes, CARD_HEIGHT, CARD_WIDTH, cardHeight, cardText, connect, connectProblem, deleteScene, disconnect, freeSpot, GRID, inputPort,
   SCENE_TYPES, END_SCREEN, followingScenes, isEndTeamsScene, playsInTeams, bendsOf, insertOnEdge, insertPrefab, isBendKey, isGroupKey, isRoute, lineUp, prefabFrom, optionsOf, outputPort, PORT_Y, snap, snapCard, straightenAll, withBends, SNAP_RADIUS, type Guides, type Point, type Positions,
@@ -94,6 +94,7 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
   const canvas = useRef<HTMLDivElement>(null);
   const bendDrag = useRef<PieceDrag | null>(null);
   const [bendPreview, setBendPreview] = useState<{ edge: string; line: Point[] } | null>(null);
+  const [pointed, setPointed] = useState<string | null>(null);
   const cancelBend = useCallback(() => { bendDrag.current = null; setBendPreview(null); }, []);
   useEffect(() => {
     window.addEventListener('blur', cancelBend);
@@ -566,12 +567,39 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
     from: lastScenes.filter(node => !isEndTeamsScene(node.stages[0])).map(node => node.key) } : null;
   // Every card on the map, the end screen's too: arrows go round them.
   const cards: CardBox[] = [...boxes.map(({ at, height }) => ({ ...at, width: CARD_WIDTH, height })), ...(endCard ? [{ x: endCard.x, y: endCard.y, width: CARD_WIDTH, height: CARD_HEIGHT }] : [])];
+  // Every arrow on the map, worked out together so that none lies on top of another. A dragged one stays under the pointer.
+  const lines = useMemo(() => {
+    const all: MapLine[] = [];
+    for (const edge of definition.edges) {
+      if (hidden.has(edge.from) || hidden.has(edge.to)) continue;
+      const node = nodes.find(candidate => candidate.key === edge.from); const from = positions[edge.from]; const to = positions[edge.to]; if (!node || !from || !to) continue;
+      const corners = bendsOf(positions, edge.key); const dragged = bendPreview?.edge === edge.key ? bendPreview.line : null;
+      all.push({ id: edge.key, line: dragged ?? routeArrow(outputPort(node, from, edge.option), inputPort(to), corners, cards), placed: Boolean(dragged) || corners.length > 0 });
+    }
+    // To and from a collapsed group, and from the last scenes to the end screen.
+    for (const [key, edge] of visibleLinks) {
+      const source = hidden.get(edge.from); const target = hidden.get(edge.to); const node = nodes.find(candidate => candidate.key === edge.from);
+      const from = source?.at ?? positions[edge.from]; const to = target?.at ?? positions[edge.to]; if (!node || !from || !to) continue;
+      all.push({ id: `link:${key}`, line: routeArrow(source ? { x: from.x + CARD_WIDTH, y: from.y + PORT_Y } : outputPort(node, from, edge.option), { x: to.x, y: to.y + PORT_Y }, [], cards) });
+    }
+    for (const key of endCard?.from ?? []) { const node = nodes.find(entry => entry.key === key); if (node && positions[key]) all.push({ id: `end:${key}`, line: routeArrow(outputPort(node, positions[key]!), { x: endCard!.x, y: endCard!.y + PORT_Y }, [], cards) }); }
+    return sideBySide(all, cards);
+    // The cards, the end card and the scenes all follow from these.
+  }, [definition, positions, hidden, visibleLinks, bendPreview]);
+  // Drawn with a bump where one crosses another (an arrow being moved to another scene is hidden, so nothing hops over it).
+  const moving = connecting?.rewire ?? null;
+  const paths = useMemo(() => routePaths(moving ? new Map([...lines].filter(([id]) => id !== moving)) : lines), [lines, moving]);
+  // The scene the mouse is on: its arrows light up and the others fade, unless it has none.
+  const lit = connecting || !pointed ? null : new Set([...arrowsOf(pointed, definition.edges, visibleLinks, endCard?.from ?? [])].filter(id => lines.has(id)));
+  const glow = (id: string) => !lit?.size ? '' : lit.has(id) ? ' lit' : ' faded';
+  // The party choices' route names, by the scene they lead to, in the order of the routes.
+  const routeNames = new Map<string, { key: string; label: string }[]>();
+  for (const node of nodes) for (const option of optionsOf(node)) for (const edge of definition.edges) {
+    if (edge.from !== node.key || edge.option !== option.key || !option.label || !lines.has(edge.key) || connecting?.rewire === edge.key) continue;
+    routeNames.set(edge.to, [...routeNames.get(edge.to) ?? [], { key: edge.key, label: option.label }]);
+  }
   // The middle of the selected arrow, where its menu sits (add a scene on it, or remove it).
-  const edgeMid = (() => {
-    const edge = selectedEdge ? definition.edges.find(entry => entry.key === selectedEdge) : undefined; if (!edge) return null;
-    const fromNode = definition.nodes.find(node => node.key === edge.from); const from = positions[edge.from]; const to = positions[edge.to];
-    return fromNode && from && to ? middleOf(routeArrow(outputPort(fromNode, from, edge.option), inputPort(to), bendsOf(positions, edge.key), cards)) : null;
-  })();
+  const edgeMid = selectedEdge && lines.has(selectedEdge) ? middleOf(lines.get(selectedEdge)!) : null;
   const endTitle = (definition['finale'] as { title?: string } | undefined)?.title ?? t('endScreenTitle', { title: definition.title });
   const sceneTitle = (key: string) => { const node = definition.nodes.find(entry => entry.key === key); if (!node) return key; const text = cardText(definition, node); return text.banner || text.title; };
   const deleteSelected = () => { let next = definition; for (const key of selected) next = deleteScene(next, key); const kept = ungrouped(positions, selected); for (const key of selected) delete kept[key]; change(next, kept); select([]); };
@@ -624,7 +652,8 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
     {d.notice && <p role="status" className="flow-notice">{d.notice}</p>}
     <div className="flow-canvas" ref={canvas} style={{ backgroundSize: `${GRID * view.zoom}px ${GRID * view.zoom}px`, backgroundPosition: `${view.x - GRID * view.zoom / 2}px ${view.y - GRID * view.zoom / 2}px` }} onPointerDown={startCanvas} onContextMenu={contextMenu}
       onPointerMove={event => { moveBend(event); live.sendCursor(toCanvas(event.clientX, event.clientY)); }} onPointerUp={endBend} onPointerCancel={endBend} onLostPointerCapture={endBend}
-      onPointerLeave={() => live.sendCursor(null)} aria-label={t('gameFlow')} role="application" aria-roledescription="flow canvas">
+      onPointerOver={event => { if (event.pointerType !== 'touch') setPointed((event.target as Element).closest<HTMLElement>('[data-scene], [data-arrows]')?.dataset['scene'] ?? (event.target as Element).closest<HTMLElement>('[data-arrows]')?.dataset['arrows'] ?? null); }}
+      onPointerLeave={() => { live.sendCursor(null); setPointed(null); }} aria-label={t('gameFlow')} role="application" aria-roledescription="flow canvas">
       <div className="flow-surface" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})` }}>
         {/* The frame sits behind the cards and arrows so they keep their own gestures. */}
         {groups.map(group => {
@@ -637,7 +666,7 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
           const links = closed ? [...visibleLinks.values()] : [];
           const customColour = group.groupColour?.startsWith('#') ? group.groupColour : undefined;
           return <div key={key} className={`flow-group${closed ? ' collapsed scene-card' : ''}${on ? ' selected' : ''}`}
-            data-group-colour={group.groupColour} onPointerDown={event => startGroupDrag(event, members)}
+            data-group-colour={group.groupColour} data-arrows={closed ? frame.first : undefined} onPointerDown={event => startGroupDrag(event, members)}
             onContextMenu={event => {
               event.preventDefault(); event.stopPropagation();
               openGroupMenu(group, event.currentTarget, event.clientX, event.clientY);
@@ -670,38 +699,31 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
         })}
         <svg className="flow-lines" width="1" height="1" overflow="visible" aria-hidden="true">
           <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" className="arrow-head" /></marker>
-            <marker id="arrow-on" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" className="arrow-head on" /></marker></defs>
+            <marker id="arrow-on" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" className="arrow-head on" /></marker>
+            <marker id="arrow-lit" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" className="arrow-head lit" /></marker></defs>
           {guides.x !== null && <line className="guide" x1={guides.x} y1={-5000} x2={guides.x} y2={5000} />}
           {guides.y !== null && <line className="guide" x1={-5000} y1={guides.y} x2={5000} y2={guides.y} />}
           {box && <rect className="select-box" x={Math.min(box.from.x, box.to.x)} y={Math.min(box.from.y, box.to.y)} width={Math.abs(box.to.x - box.from.x)} height={Math.abs(box.to.y - box.from.y)} />}
           {[...visibleLinks].map(([key, edge]) => {
-            const source = hidden.get(edge.from); const target = hidden.get(edge.to);
-            const from = source?.at ?? positions[edge.from]; const to = target?.at ?? positions[edge.to];
-            const node = nodes.find(candidate => candidate.key === edge.from);
-            if (!node || !from || !to) return null;
-            const start = source ? { x: from.x + CARD_WIDTH, y: from.y + PORT_Y } : outputPort(node, from, edge.option);
-            const end = target ? { x: to.x, y: to.y + PORT_Y } : inputPort(to);
-            const line = routeArrow(start, end, [], cards); const middle = middleOf(line);
+            const line = lines.get(`link:${key}`); if (!line) return null;
+            const middle = middleOf(line);
             const label = edge.count > 1 ? t('groupLinks', { count: edge.count }) : edge.label;
-            return <g className="collapsed-edge" key={key}>
-              <path d={routePath(line)} className="edge-line" markerEnd="url(#arrow)" />
+            return <g className={`collapsed-edge${glow(`link:${key}`)}`} key={key}>
+              <path d={paths.get(`link:${key}`)} className="edge-line" markerEnd={lit?.has(`link:${key}`) ? 'url(#arrow-lit)' : 'url(#arrow)'} />
               {label && <text x={middle.x} y={middle.y - 10} textAnchor="middle" className="edge-label">{label}</text>}
             </g>;
           })}
           {[...definition.edges].sort((a, b) => Number(a.key === selectedEdge) - Number(b.key === selectedEdge)).map(edge => {
             if (hidden.has(edge.from) || hidden.has(edge.to)) return null;
             const fromNode = nodes.find(node => node.key === edge.from); const from = positions[edge.from]; const to = positions[edge.to];
-            if (!fromNode || !from || !to) return null;
-            const start = outputPort(fromNode, from, edge.option); const end = inputPort(to);
-            const line = bendPreview?.edge === edge.key ? bendPreview.line : routeArrow(start, end, bendsOf(positions, edge.key), cards); const path = routePath(line);
-            const label = edge.option ? optionsOf(fromNode).find(option => option.key === edge.option)?.label : undefined; const on = selectedEdge === edge.key;
+            const line = lines.get(edge.key); if (!fromNode || !from || !to || !line) return null;
+            const path = paths.get(edge.key) ?? routePath(line); const on = selectedEdge === edge.key;
             // The grip that moves the arrow to another scene sits at its end, just before the arrowhead.
             const grip = pointAlong(line, routeLength(line) - 22);
             // While an arrow is being moved it stays mounted (the pointer is captured by its handle), just hidden.
-            return <g key={edge.key} data-edge={edge.key} className={`edge${on ? ' selected' : ''}${connecting?.rewire === edge.key ? ' moving' : ''}`} onPointerDown={event => { event.stopPropagation(); setSelectedEdge(edge.key); setSelected([]); }}>
+            return <g key={edge.key} data-edge={edge.key} className={`edge${on ? ' selected' : glow(edge.key)}${connecting?.rewire === edge.key ? ' moving' : ''}`} onPointerDown={event => { event.stopPropagation(); setSelectedEdge(edge.key); setSelected([]); }}>
               <path d={path} className="edge-hit" onPointerMove={event => { if (!readOnly) event.currentTarget.style.cursor = pieceCursor(line, pieceAt(line, toCanvas(event.clientX, event.clientY))); }}
-                onPointerDown={event => startBend(event, edge.key, line, pieceAt(line, toCanvas(event.clientX, event.clientY)))} /><path d={path} className="edge-line" markerEnd={on ? 'url(#arrow-on)' : 'url(#arrow)'} />
-              {label && <text x={end.x - 12} y={end.y - 12} textAnchor="end" className="edge-label">{label}</text>}
+                onPointerDown={event => startBend(event, edge.key, line, pieceAt(line, toCanvas(event.clientX, event.clientY)))} /><path d={path} className="edge-line" markerEnd={on ? 'url(#arrow-on)' : lit?.has(edge.key) ? 'url(#arrow-lit)' : 'url(#arrow)'} />
               {(!readOnly && (on || connecting?.rewire === edge.key)) && <rect x={grip.x - 6} y={grip.y - 6} width={12} height={12} rx={2} className="edge-end" onPointerDown={event => { setSelectedEdge(edge.key); startConnect(event, edge.from, edge.option, edge.key); }}><title>{t('moveArrow')}</title></rect>}
               {on && !readOnly && connecting?.rewire !== edge.key && line.slice(1).map((point, index) => {
                 // A handle on every piece with room for one (the last piece also has the grip).
@@ -711,9 +733,10 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
               })}
             </g>;
           })}
-          {endCard && endCard.from.map(key => { const from = positions[key]; const node = nodes.find(entry => entry.key === key);
-            if (!from || !node) return null; const start = outputPort(node, from); const end = { x: endCard.x, y: endCard.y + PORT_Y };
-            return <path key={`end-${key}`} d={routePath(routeArrow(start, end, [], cards))} className="edge-line end-screen-line" markerEnd="url(#arrow)" />; })}
+          {/* The routes' names, over the lines: before the scene each leads to, above each other when several lead to the same one. */}
+          {[...routeNames].flatMap(([to, names]) => names.map(({ key, label }, index) => <text key={`name-${key}`} x={positions[to]!.x - 12} y={positions[to]!.y + PORT_Y - 12 - (names.length - 1 - index) * 16} textAnchor="end" className={`edge-label${selectedEdge === key ? '' : glow(key)}`}>{label}</text>))}
+          {endCard && endCard.from.map(key => { const line = lines.get(`end:${key}`);
+            return line && <path key={`end-${key}`} d={paths.get(`end:${key}`)} className={`edge-line end-screen-line${glow(`end:${key}`)}`} markerEnd={lit?.has(`end:${key}`) ? 'url(#arrow-lit)' : 'url(#arrow)'} />; })}
           {connecting && (() => {
             const fromNode = nodes.find(node => node.key === connecting.from)!; const start = outputPort(fromNode, positions[connecting.from]!, connecting.option);
             const end = connecting.target && !connecting.blocked ? inputPort(positions[connecting.target]!) : connecting.pointer;
@@ -752,7 +775,7 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
                 {!definition.edges.some(edge => edge.from === node.key) && <button className="port-plus" style={{ top: outputPort(node, position).y - position.y }} onPointerDown={event => event.stopPropagation()} onClick={() => setAdding({ from: node.key, option: undefined, at: { x: position.x + CARD_WIDTH + GRID * 4, y: outputPort(node, position).y } })}>+<span className="visually-hidden"> Add a scene after {text.title}</span></button>}</>}
           </div>;
         })}
-        {endCard && <div className={`end-screen-card kind-scoreboard${endSelected ? ' selected' : ''}`} style={{ left: endCard.x, top: endCard.y, width: CARD_WIDTH, height: CARD_HEIGHT }}
+        {endCard && <div data-arrows={END_SCREEN} className={`end-screen-card kind-scoreboard${endSelected ? ' selected' : ''}`} style={{ left: endCard.x, top: endCard.y, width: CARD_WIDTH, height: CARD_HEIGHT }}
           role="group" aria-roledescription="scene card" aria-label={t('endScreenLabel', { title: endTitle })} aria-current={endSelected || undefined} tabIndex={0}
           onPointerDown={startEndDrag} onDoubleClick={onEndScreen}
           onKeyDown={event => { if (event.target !== event.currentTarget) return; if (event.key === 'Enter') { event.preventDefault(); onEndScreen?.(); } else if (event.key === ' ') { event.preventDefault(); select([]); setEndSelected(true); } }}>

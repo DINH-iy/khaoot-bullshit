@@ -238,7 +238,7 @@
 .game-settings[open] { display: grid; gap: 10px; }
 .stage-fields { display: grid; gap: 14px; }
 @media (max-width: 1000px) { .scene-editor { grid-template-columns: minmax(0, 1fr); height: auto; } .scene-list, .scene-props { border: 0; border-top: 1px solid var(--e-border); } }
-.edge.moving .edge-line, .edge.moving .edge-label { visibility: hidden; }
+.edge.moving .edge-line { visibility: hidden; }
 
 /* Compact palette: two columns, so the whole list fits on screen. */
 .add-menu { width: min(520px, calc(100vw - 48px)); }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CARD_HEIGHT, CARD_WIDTH, PORT_Y, snap, type Point } from '../../src/editor/model.js';
-import { autoRoute, cornersToKeep, middleOf, movePiece, pieceAt, routeArrow, routePath, type CardBox } from '../../src/editor/flow/routes.js';
+import { autoRoute, cornersToKeep, middleOf, movePiece, pieceAt, routeArrow, routePath, routePaths, sideBySide, type CardBox, type MapLine } from '../../src/editor/flow/routes.js';
 
 const card = (x: number, y: number): CardBox => ({ x, y, width: CARD_WIDTH, height: CARD_HEIGHT });
 const out = (box: CardBox): Point => ({ x: box.x + box.width, y: box.y + PORT_Y }); const into = (box: CardBox): Point => ({ x: box.x, y: box.y + PORT_Y });
@@ -30,6 +30,58 @@ describe('arrows that find their own way', () => {
       for (let index = 1; index < boxes.length; index++) { const line = autoRoute(out(boxes[index - 1]!), into(boxes[index]!), boxes); const what = `map ${map}, arrow ${index}`; expectNeat(line, what); expect(behind(line, boxes), what).toEqual([]); checked++; }
     }
     expect(checked).toBeGreaterThan(400);
+  });
+});
+
+/** The longest stretch two arrows share, apart from the pieces at a port they have in common. */
+function shared(a: Point[], b: Point[]) {
+  let most = 0;
+  a.slice(1).forEach((q, i) => b.slice(1).forEach((s, j) => {
+    const p = a[i]!; const r = b[j]!; const flat = p.y === q.y; if (flat !== (r.y === s.y) || (flat ? p.y !== r.y : p.x !== r.x)) return;
+    if (i === 0 && j === 0 && p.x === r.x && p.y === r.y || i === a.length - 2 && j === b.length - 2 && q.x === s.x && q.y === s.y) return;
+    const [k, l, m, n] = flat ? [p.x, q.x, r.x, s.x] : [p.y, q.y, r.y, s.y]; most = Math.max(most, Math.min(Math.max(k, l), Math.max(m, n)) - Math.max(Math.min(k, l), Math.min(m, n)));
+  })); return most;
+}
+describe('arrows through the same gap', () => {
+  const left = [card(0, 0), card(0, 240), card(0, 480)]; const right = [card(480, 0), card(480, 240), card(480, 480)]; const all = [...left, ...right];
+  const between = (from: number, to: number, placed?: boolean): MapLine => ({ id: `${from}-${to}`, line: autoRoute(out(left[from]!), into(right[to]!), all), ...(placed ? { placed } : {}) });
+  it('run side by side, none on top of another', () => {
+    const drawn = [...sideBySide([between(0, 2), between(1, 2), between(0, 1)], all).values()];
+    drawn.forEach((line, index) => { expectNeat(line); expect(behind(line, all)).toEqual([]); drawn.slice(index + 1).forEach(other => expect(shared(line, other)).toBe(0)); });
+    // Arrows that swap places or chase each other round cannot all be free: what is left is a short step at a port.
+    for (const pairs of [[[0, 2], [1, 0], [2, 1]], [[0, 2], [1, 2], [2, 0]]] as const) {
+      const round = [...sideBySide(pairs.map(([from, to]) => between(from, to)), all).values()];
+      round.forEach((line, index) => round.slice(index + 1).forEach(other => expect(shared(line, other)).toBeLessThanOrEqual(24)));
+    }
+  });
+  it('arrows that share nothing, and the one its author placed, stay exactly where they are', () => {
+    const apart = [between(0, 1), { ...between(1, 2), line: movePiece(between(1, 2).line, 1, 336, all)! }]; expect([...sideBySide(apart, all).values()]).toEqual(apart.map(({ line }) => line));
+    const mine = between(1, 0, true); const drawn = sideBySide([between(0, 2), mine], all); expect(drawn.get('1-0')).toEqual(mine.line); expect(drawn.get('0-2')).not.toEqual(between(0, 2).line);
+  });
+  it('on a big, busy map hardly ever share a stretch, never go behind a scene, and are ready in time', () => {
+    const boxes = Array.from({ length: 60 }, (_, index) => card((index % 10) * 360, Math.floor(index / 10) * 288)); let seed = 11; const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const lines = boxes.map((box, index): MapLine => ({ id: String(index), line: autoRoute(out(box), into(boxes[index % 5 === 0 ? (index + 1 + Math.floor(random() * 15)) % 60 : (index + 1) % 60]!), boxes) }));
+    const begin = performance.now(); const drawn = [...sideBySide(lines, boxes).values()]; expect(performance.now() - begin).toBeLessThan(500);
+    const count = (list: Point[][]) => list.reduce((sum, line, index) => sum + list.slice(index + 1).filter(other => shared(line, other) > 2).length, 0);
+    drawn.forEach(line => { expectNeat(line); expect(behind(line, boxes)).toEqual([]); });
+    const before = count(lines.map(({ line }) => line)); const after = count(drawn); expect(before).toBeGreaterThan(5); expect(after).toBe(0);
+  });
+});
+
+describe('arrows that cross', () => {
+  const flat = [{ x: 0, y: 50 }, { x: 200, y: 50 }]; const upright = (x: number) => [{ x: x - 40, y: 0 }, { x, y: 0 }, { x, y: 100 }, { x: x + 40, y: 100 }];
+  it('the flat one bumps up over the upright one, whichever way it runs', () => {
+    const paths = routePaths(new Map([['flat', flat], ['back', [...flat].reverse().map(({ x, y }) => ({ x, y: y + 10 }))], ['up', upright(100)]]));
+    expect(paths.get('flat')).toBe('M 0 50 L 94 50 A 6 6 0 0 1 106 50 L 200 50'); expect(paths.get('back')).toBe('M 200 60 L 106 60 A 6 6 0 0 0 94 60 L 0 60');
+    expect(paths.get('up')).toBe(routePath(upright(100)));
+  });
+  it('one bump for two arrows on the same line, one each for two side by side, none where they only meet', () => {
+    const bumps = (others: Point[][], line = flat) => routePaths(new Map([['flat', line], ...others.map((other, index) => [String(index), other] as [string, Point[]])])).get('flat')!.split('A').length - 1;
+    expect(bumps([upright(100), upright(100)])).toBe(1); expect(bumps([upright(100), upright(112)])).toBe(2);
+    expect(bumps([[{ x: 60, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 50 }, { x: 200, y: 50 }]])).toBe(0);
+  });
+  it('a corner right beside a bump leaves room for it', () => {
+    expect(routePaths(new Map([['a', [{ x: 0, y: 50 }, { x: 112, y: 50 }, { x: 112, y: 200 }]], ['up', upright(100)]])).get('a')).toBe('M 0 50 L 94 50 A 6 6 0 0 1 106 50 L 106 50 Q 112 50 112 56 L 112 200');
   });
 });
 
