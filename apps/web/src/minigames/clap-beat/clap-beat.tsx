@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { CLAP_BEATS_MS, CLAP_END_MS, clapBeatAt } from '@party/contracts';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { CLAP_END_MS, clapBeatAt, clapBeats, type ClapBeats, type MinigameSettings } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { listenToMicrophone, microphoneAvailable } from '../../room-extras/microphone-level.js';
 import { useText } from '../../presentation/look.js';
@@ -8,18 +8,19 @@ import type { Result } from '../shared/countdown.js';
 import { Icon } from '../../presentation/icons.js';
 import './clap-beat.css';
 
-export function ClapCue({ elapsed }: { elapsed: number }) {
+export function ClapCue({ elapsed, beats }: { elapsed: number; beats: ClapBeats }) {
   const t = useTexts('clap-beat');
   const game = useText();
   if (elapsed >= CLAP_END_MS) return <p role="status" className="clap-cue wait">{game('timer.up')}</p>;
-  const active = clapBeatAt(elapsed) >= 0;
+  const active = clapBeatAt(elapsed, beats) >= 0;
   return <p className={`clap-cue ${active ? 'go' : 'wait'}`} role="status">{t(active ? 'hit' : 'ready')}</p>;
 }
 
-export function ClapBeat({ startsAt, offset, disabled, onResult }: { startsAt: string; offset: number; disabled: boolean; onResult: (result: Result) => void }) {
+export function ClapBeat({ settings, startsAt, offset, disabled, onResult }: { settings: MinigameSettings<'clap-beat'>; startsAt: string; offset: number; disabled: boolean; onResult: (result: Result) => void }) {
   const t = useTexts('clap-beat');
   const tGame = useText();
   const start = Date.parse(startsAt);
+  const beats = useMemo(() => clapBeats(settings.pace, start), [settings.pace, start]);
   const elapsed = useServerNow(offset, true) - start;
   const over = elapsed >= CLAP_END_MS;
   const hits = useRef(new Set<number>());
@@ -27,12 +28,12 @@ export function ClapBeat({ startsAt, offset, disabled, onResult }: { startsAt: s
   const [mic, setMic] = useState<'off' | 'asking' | 'on' | 'failed'>('off');
   const request = useRef<AbortController | null>(null);
   const sent = useRef(false);
-  const latest = useRef({ disabled, start, offset });
-  latest.current = { disabled, start, offset };
+  const latest = useRef({ disabled, start, offset, beats });
+  latest.current = { disabled, start, offset, beats };
   const punch = () => {
     const current = latest.current;
     if (current.disabled || sent.current || document.hidden) return;
-    const beat = clapBeatAt(Date.now() + current.offset - current.start);
+    const beat = clapBeatAt(Date.now() + current.offset - current.start, current.beats);
     if (beat < 0 || hits.current.has(beat)) return;
     hits.current.add(beat); setCount(hits.current.size);
   };
@@ -65,16 +66,16 @@ export function ClapBeat({ startsAt, offset, disabled, onResult }: { startsAt: s
       .catch(() => { if (!controller.signal.aborted) { stop(); setMic('failed'); } });
   };
   const micHelp = useId();
-  const active = !over && clapBeatAt(elapsed) >= 0;
+  const active = !over && clapBeatAt(elapsed, beats) >= 0;
   const cue = over ? tGame('timer.up') : t(active ? 'hit' : 'ready');
   const using = mic === 'on' || mic === 'asking';
-  const beat = over ? -1 : clapBeatAt(elapsed);
+  const beat = over ? -1 : clapBeatAt(elapsed, beats);
   // Board Mg_clap: a dot per beat (hit, now, to come), the count, the pad with the hand and CLAP, the microphone as a bar under it.
   return <div className="mg-field clap-beat">
     {elapsed < 0 && <p role="timer">{tGame('timer.left', { time: Math.ceil(-elapsed / 1000) })}</p>}
-    <ol className="clap-dots" aria-hidden="true">{CLAP_BEATS_MS.map((at, index) => <li key={index}
+    <ol className="clap-dots" aria-hidden="true">{beats.at.map((at, index) => <li key={index}
       className={hits.current.has(index) ? 'is-hit' : index === beat ? 'is-now' : elapsed > at ? 'is-missed' : ''}>{hits.current.has(index) && <Icon name="check" size={14} />}</li>)}</ol>
-    <p className="mg-field-note clap-count">{t('progress', { hits: count, total: CLAP_BEATS_MS.length })}</p>
+    <p className="mg-field-note clap-count">{t('progress', { hits: count, total: beats.at.length })}</p>
     <button type="button" className={`mg-pad clap-pad${active ? ' go' : ''}`} aria-label={t('tap')} disabled={disabled || elapsed < 0 || over} onClick={punch}>
       <Icon name="hand-metal" size={52} />
       <small aria-hidden="true">{cue}</small>

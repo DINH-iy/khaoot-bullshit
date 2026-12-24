@@ -25,6 +25,22 @@ export function raceOptions(course: readonly string[], cell: number): { directio
   });
 }
 
+/** A maze from the start to the flag with one way through: every other tile is a crossing, joined by a random walk that never closes a loop. */
+export function mazeCourse(random: (max: number) => number): string[] {
+  const grid = Array.from({ length: COURSE_HEIGHT }, () => Array.from({ length: COURSE_WIDTH }, () => '#'));
+  const trail: [number, number][] = [[0, 0]]; grid[0]![0] = '.';
+  while (trail.length) {
+    const [x, y] = trail[trail.length - 1]!;
+    const ways = Object.values(DIRECTIONS).filter(([dx, dy]) => grid[y + 2 * dy]?.[x + 2 * dx] === '#');
+    if (!ways.length) { trail.pop(); continue; }
+    const [dx, dy] = ways[random(ways.length)]!;
+    grid[y + dy]![x + dx] = '.'; grid[y + 2 * dy]![x + 2 * dx] = '.';
+    trail.push([x + 2 * dx, y + 2 * dy]);
+  }
+  grid[0]![0] = 'S'; grid[COURSE_HEIGHT - 1]![COURSE_WIDTH - 1] = 'F';
+  return grid.map(row => row.join(''));
+}
+
 export function raceCourseHasRoute(course: readonly string[]): boolean {
   const visited = new Set([SPEED_RUN_START]);
   const pending = [SPEED_RUN_START];

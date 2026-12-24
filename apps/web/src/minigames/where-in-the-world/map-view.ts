@@ -9,6 +9,16 @@ export function geoMapView(map: GeoMap | undefined) {
 }
 
 /**
+ * The names a phone's map shows while guessing. A clue that is the place's name is never also on the map: you would only
+ * have to zoom in and read it. A country asked by name: no names at all; any other place: only the countries'.
+ */
+export function mapNames(map: GeoMap | undefined, minigame: { geoClue?: unknown; settings?: unknown } | null | undefined): boolean | 'countries' {
+  if (map?.names === false) return false;
+  if (!minigame?.geoClue) return true;
+  return (minigame.settings as { answerKind?: string } | undefined)?.answerKind === 'country' ? false : 'countries';
+}
+
+/**
  * The fog lifting by itself (page 43): 0 when play starts, 1 (gone) five seconds before the end; slowly, from the
  * edges in (fog.tsx draws it). Without a deadline the fog stays.
  */

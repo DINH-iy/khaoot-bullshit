@@ -6,22 +6,25 @@ import type { GeoOutline, GeoPoint } from './geo.js';
  * The other map games (page 44): each is Where in the world? played another way, on the same map, places, phones and
  * reveal. `play` says which: a pin (the standard), Whose flag? and Whose shape? (tap the country; a neighbour still
  * scores), Which way? (an arrow from city A whose tip is the guess), Neighbours (tap every country next door, in time),
- * Hot & cold (find a hidden city in as few taps as you can) and Paint it (colour in an area). Where & how many is the pin
+ * Hot & cold (find a hidden city in as few taps as you can), Paint it (colour in an area) and Draw the border (two
+ * neighbours as one shape: draw the border between them, geo/border.ts). Where & how many is the pin
  * with a number about the place after it (`count`). The scoring of each lives here so the server, the screens and the
  * tests read one rule.
  *
  * (Only types come from geo.ts: geo.ts reads these schemas when it is built, so this file must not need it at load.
  * Paint it's measuring, which needs geo.ts's inside test, is paintShares in geo.ts.)
  */
-export const GEO_PLAYS = ['pin', 'flag', 'shape', 'compass', 'neighbours', 'hot-cold', 'paint'] as const;
+export const GEO_PLAYS = ['pin', 'flag', 'shape', 'compass', 'neighbours', 'hot-cold', 'paint', 'border'] as const;
 export type GeoPlay = typeof GEO_PLAYS[number];
 /** Games whose answer is a country of our map (the place is a country; the pack is Countries). */
-export const COUNTRY_PLAYS: readonly GeoPlay[] = ['flag', 'shape', 'neighbours'];
+export const COUNTRY_PLAYS: readonly GeoPlay[] = ['flag', 'shape', 'neighbours', 'border'];
 export const isCountryPlay = (play: GeoPlay | undefined) => play !== undefined && COUNTRY_PLAYS.includes(play);
-/** Games played by tapping countries or areas: their only map choice is the borders on or off (`"map": { "see": "coast" }`). */
-export const TAP_PLAYS: readonly GeoPlay[] = ['flag', 'shape', 'neighbours', 'hot-cold', 'paint'];
-/** Whether a tap game hides the borders (and names) while playing, for an extra challenge; the reveal shows them. */
-export const geoNoBorders = (play: GeoPlay | undefined, map: { see?: string | undefined } | undefined) => play !== undefined && TAP_PLAYS.includes(play) && map?.see === 'coast';
+/** Games played on the map itself instead of with a pin (tapping countries or areas, painting, drawing): their only map choice is the borders on or off (`"map": { "see": "coast" }` or `"full"`). */
+export const TAP_PLAYS: readonly GeoPlay[] = ['flag', 'shape', 'neighbours', 'hot-cold', 'paint', 'border'];
+/** A tap game's map when the scene chose none: Neighbours has no borders (with them you simply see what borders it), the others do. */
+export const geoTapStandard = (play: GeoPlay | undefined): 'full' | 'coast' => play === 'neighbours' ? 'coast' : 'full';
+/** Whether a tap game hides the borders (and names) while playing; the reveal shows them. */
+export const geoNoBorders = (play: GeoPlay | undefined, map: { see?: string | undefined } | undefined) => play !== undefined && TAP_PLAYS.includes(play) && (map?.see === 'coast' || map?.see === 'full' ? map.see : geoTapStandard(play)) === 'coast';
 
 const Code = z.string().regex(/^[A-Z0-9]{3}$/);
 const Point = z.strictObject({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) });
@@ -110,6 +113,8 @@ export function geoNumberShare(guess: number, real: number, scale: GeoScale): nu
  * radius in km]), the number (Where & how many). The server adds what it reads from it (steps away, right and wrong,
  * taps to find it, the share of the area painted and outside), so every screen shows the same.
  */
+/** Draw the border: at most this many points in a line. */
+export const GEO_LINE_MAX = 600;
 /** Hot & cold: at most this many taps a round. */
 export const GEO_PROBES_MAX = 40;
 export const GeoPlayValueSchema = z.strictObject({
@@ -118,6 +123,8 @@ export const GeoPlayValueSchema = z.strictObject({
   done: z.literal(true).optional(),
   probes: z.array(Point).max(GEO_PROBES_MAX).optional(),
   paint: z.array(z.tuple([z.number().min(-90).max(90), z.number().min(-180).max(180), z.number().int().min(5).max(2000)])).max(1500).optional(),
+  // Draw the border: the line, as [lat, lon] points.
+  line: z.array(z.tuple([z.number().min(-90).max(90), z.number().min(-180).max(180)])).max(GEO_LINE_MAX).optional(),
   number: z.number().finite().min(-1e12).max(1e12).optional(),
   // Written by the server.
   steps: z.number().int().min(0).max(99).optional(), right: z.number().int().min(0).max(60).optional(), wrong: z.number().int().min(0).max(60).optional(),

@@ -65,20 +65,20 @@ export type ArcadeGameSettings = z.infer<typeof ArcadeGameSettingsSchema>;
 // Galgje's own words and Undercover's word pairs stay out: the lobby shows the leader's choices to everyone, and one of them would be the answer.
 const NOT_IN_ARCADE = ['graph', 'course', 'words', 'pairs'];
 /**
- * The map games in the arcade (page 49): Where in the world? played eight ways. Street view is not among them: its
+ * The map games in the arcade (page 49): Where in the world? played nine ways. Street view is not among them: its
  * streets are looked up in the editor only (owner, 23 Dec 2026), and an arcade round has no editor.
  */
-export const ARCADE_GEO_PLAYS = ['pin', 'flag', 'shape', 'compass', 'neighbours', 'hot-cold', 'paint', 'count'] as const;
+export const ARCADE_GEO_PLAYS = ['pin', 'flag', 'shape', 'compass', 'neighbours', 'hot-cold', 'paint', 'border', 'count'] as const;
 export type ArcadeGeoPlay = typeof ARCADE_GEO_PLAYS[number];
 /** The packs each map game can draw from in the arcade; the first is its standard one. */
 export const ARCADE_GEO_PACKS: Record<ArcadeGeoPlay, readonly PlacePackKey[]> = {
   pin: ['world-cities', 'capitals', 'landmarks', 'islands', 'mountains', 'stadiums', 'netherlands'], count: ['world-cities', 'capitals'],
   compass: ['world-cities', 'capitals', 'landmarks'], 'hot-cold': ['capitals', 'world-cities', 'landmarks'],
-  flag: ['countries'], shape: ['countries'], neighbours: ['countries'], paint: ['areas'],
+  flag: ['countries'], shape: ['countries'], neighbours: ['countries'], border: ['countries'], paint: ['areas'],
 };
 /** How many places an arcade map round plays (page 49: standard 5; a game of slow places 3). */
 export const ARCADE_GEO_PLACES = { min: 1, max: 10 } as const;
-export const arcadeGeoStandardCount = (play: ArcadeGeoPlay) => play === 'neighbours' || play === 'hot-cold' || play === 'paint' ? 3 : 5;
+export const arcadeGeoStandardCount = (play: ArcadeGeoPlay) => play === 'neighbours' || play === 'hot-cold' || play === 'paint' || play === 'border' ? 3 : 5;
 /** Which of the map games these settings are (the plain pin when nothing says otherwise). */
 export function arcadeGeoPlay(values: Record<string, unknown> | undefined): ArcadeGeoPlay {
   const play = values?.['play'];

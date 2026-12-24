@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import { parseDefinition } from '../../game/definition.js';
@@ -22,16 +22,19 @@ const flagFile = (code: string): Buffer | null => {
 export const flagExists = (code: string) => flagFile(code) !== null;
 
 export function registerFlags(app: FastifyInstance, client: PrismaClient) {
-  app.get('/api/geo/flags/:run', async (request, reply) => {
+  // `/with`: the other country of Draw the border (both are named in its question).
+  const answer = (which: 'code' | 'with') => async (request: FastifyRequest, reply: FastifyReply) => {
     const id = z.uuid().safeParse((request.params as { run?: unknown }).run);
     if (!id.success) return reply.code(404).send();
     const run = await client.stageRun.findUnique({ where: { id: id.data }, select: { nodeKey: true, stageKey: true, presentation: true, session: { select: { gameVersion: { select: { definition: true } } } } } });
     const stage = run ? locateRunStage(parseDefinition(run.session.gameVersion.definition), run)?.stage : null;
-    const code = stage?.kind === 'minigame' && stage.game === 'where-in-the-world' ? (stage.settings as { secret?: { code?: string } }).secret?.code : undefined;
+    const code = stage?.kind === 'minigame' && stage.game === 'where-in-the-world' ? (stage.settings as { secret?: { code?: string; with?: string } }).secret?.[which] : undefined;
     const file = code ? flagFile(code) : null;
     if (!file) return reply.code(404).send();
     // A picture only: no scripts, nothing from elsewhere (the file is cleaned too).
     return reply.header('content-type', 'image/svg+xml').header('cache-control', 'private, max-age=3600').header('content-security-policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox")
       .header('x-content-type-options', 'nosniff').send(file);
-  });
+  };
+  app.get('/api/geo/flags/:run', answer('code'));
+  app.get('/api/geo/flags/:run/with', answer('with'));
 }

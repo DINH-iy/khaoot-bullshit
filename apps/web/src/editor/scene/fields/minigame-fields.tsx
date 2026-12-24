@@ -9,6 +9,7 @@ import { HangmanWordSchema, normalizeHangmanWord, UndercoverPairSchema, DEFAULT_
 import { NumberChoiceFields } from './number-choice-fields.js';
 import { storedGraphs } from '../../graph-library/stored-graphs.js';
 import { SavedGraphSelect } from './saved-graph-select.js';
+import { DifficultyField } from './difficulty-field.js';
 import { GraphFields } from './graph-fields.js';
 import { SpeedRunCourseFields } from './speed-run-course.js';
 import { PlacesFields } from './places-fields.js';
@@ -50,7 +51,7 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
   hideGame?: boolean;
   part: 'settings' | 'points' | 'card'; definition: Definition; node: Node; index: number; onChange: Change; inDraw?: boolean; compactGraph?: boolean; graphSource?: ReactNode;
 }) {
-  const a = useTexts('animation-relay'); const b = useTexts('editor-bar'); const panel = useTexts('scene-panel');
+  const a = useTexts('animation-relay'); const b = useTexts('editor-bar'); const panel = useTexts('scene-panel'); const difficulty = useTexts('difficulty');
   const numberText = useTexts('minigame-number-settings');
   const stage = node.stages[index]!; const game = String(stage['game'] ?? '');
   const edit = (change: (current: Stage) => Stage, field: string) => onChange(updateStage(definition, node.key, index, change), `${node.key}:${index}:${field}`);
@@ -108,7 +109,7 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
   if (!inDraw && Array.isArray(stage['draw'])) return <div className="minigame-fields">{drawChoice}</div>;
   const gameButton = !inDraw && <button type="button" className="small-button" onClick={() => setPicking(true)}>{t(known ? 'changeMinigame' : 'chooseMinigame')}</button>;
   const compact = compactGraph && game === 'draw-the-graph' && Boolean(settings);
-  // The nine map games are one game with presets (map-presets.ts): the chosen one is read from the scene's settings.
+  // The ten map games are one game with presets (map-presets.ts): the chosen one is read from the scene's settings.
   const chosen = known ? (game === MAP_GAME ? mapPresetFor(stage['settings'] as Partial<GeoSettings> | undefined) : game) : undefined;
   const chosenPreset = chosen ? mapPresetOf(chosen) : null;
   const chosenName = chosenPreset ? mapPresetName(chosenPreset) : known && game === MAP_GAME ? translate('where-in-the-world', 'presetPin') : known ? gameName(game) : '';
@@ -134,6 +135,7 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
     {/* A new minigame starts from its own defaults and a fitting timer; a team minigame gets round-only teams of two, which the host can change. */}
     {picker}
     {known && !settings && <p className="hint warn" role="alert">{t('misfit')} <button type="button" className="small-button" onClick={() => edit(current => { const copy = { ...current }; delete copy['settings']; return copy; }, 'reset')}>{t('standardSettings')}</button></p>}
+    {known && settings && <DifficultyField game={game} settings={settings} onSettings={setSettings} />}
     {game === 'draw-the-graph' && settings && <GraphFields key={`${node.key}:${index}`} graph={(stage['settings'] as MinigameSettings<'draw-the-graph'> | undefined)?.graph}
       compactControls={compact ? <>{graphSource}{gameButton}</> : undefined} onChange={graph => edit(current => ({ ...current, settings: { ...(current['settings'] as MinigameSettings<'draw-the-graph'> | undefined), graph } }), 'graph-data')} />}
     {(game === 'count-the-dots' || game === 'draw-the-graph') && settings && <label>{t('revealEasing')}
@@ -175,9 +177,10 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
     </>}
     {game === 'speed-run' && settings && (() => { const value = settings as MinigameSettings<'speed-run'>;
       // Only what is set is kept: the built-in course and straight arrows are the defaults.
-      const next = (course: string[] | undefined, scrambled: boolean) => ({ ...(course ? { course } : {}), ...(scrambled ? { scrambled: true } : {}) });
+      const next = (course: string[] | undefined, scrambled: boolean, maze = value.maze === true) => ({ ...(course ? { course } : {}), ...(scrambled ? { scrambled: true } : {}), ...(maze ? { maze: true } : {}) });
       return <>
-        <SpeedRunCourseFields key={`${node.key}:${index}`} course={value.course} onChange={course => setSettings(next(course, value.scrambled === true), 'course')} />
+        <SwitchRow label={difficulty('maze')} hint={difficulty('mazeHint')} on={value.maze === true} onChange={on => setSettings(next(value.course, value.scrambled === true, on), 'maze')} />
+        {!value.maze && <SpeedRunCourseFields key={`${node.key}:${index}`} course={value.course} onChange={course => setSettings(next(course, value.scrambled === true), 'course')} />}
         <SwitchRow label={panel('scrambledArrows')} hint={panel('scrambledArrowsHint')} on={value.scrambled === true} onChange={on => setSettings(next(value.course, on), 'scrambled')} />
       </>; })()}
     {game === 'stop-clock' && settings && (() => { const value = settings as MinigameSettings<'stop-clock'>; return <>
@@ -283,6 +286,7 @@ function ClosenessFields({ game, stage, placement, edit, places }: { game: Minig
 
 /** Galgje: wrong letters allowed, the author's own words (one per line), or the built-in list's language. */
 function HangmanFields({ settings, onChange }: { settings: MinigameSettings<'hangman'>; onChange: (next: MinigameSettings<'hangman'>, field: string) => void }) {
+  const difficulty = useTexts('difficulty');
   const stored = (settings.words ?? []).join('\n');
   const [text, setText] = useState(stored);
   useEffect(() => { if (text.split('\n').map(normalizeHangmanWord).filter(Boolean).join('\n') !== stored) setText(stored); }, [stored]);
@@ -299,6 +303,8 @@ function HangmanFields({ settings, onChange }: { settings: MinigameSettings<'han
     <p className="hint" id="hangman-words-hint">{t('ownWordsHint')}</p>
     {!settings.words?.length && <Segmented label={t('wordLanguage')} value={settings.wordLanguage ?? 'en'} onChange={wordLanguage => onChange({ ...settings, wordLanguage: wordLanguage as MinigameSettings<'hangman'>['wordLanguage'] }, 'word-language')}
       choices={[{ value: 'en', label: t('langEn') }, { value: 'nl', label: t('langNl') }, { value: 'de', label: t('langDe') }, { value: 'ro', label: t('langRo') }]} />}
+    {!settings.words?.length && <SwitchRow label={difficulty('hardWords')} hint={difficulty('hardWordsHint')} on={settings.hardWords === true}
+      onChange={on => { const next = { ...settings }; if (on) next.hardWords = true; else delete next.hardWords; onChange(next, 'hard-words'); }} />}
     <p className="hint">{t('hangmanHint')}</p>
   </div>;
 }

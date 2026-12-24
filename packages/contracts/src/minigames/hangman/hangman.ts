@@ -21,11 +21,12 @@ export const HangmanWordSchema = z.string().max(60).transform(normalizeHangmanWo
   .refine(word => word.length <= 30 && word.replace(/[^a-z]/g, '').length >= 2 && /^[a-z]/.test(word) && /[a-z]$/.test(word), 'Use a word of 2 to 30 letters');
 
 // `lives`: wrong guesses a side may make (the last one hangs it). `words`: the author's own words (one is drawn per round);
-// without them a word comes from the built-in list in `wordLanguage` (English when absent).
+// without them a word comes from the built-in list in `wordLanguage` (English when absent), `hardWords`: from the harder one.
 export const HangmanSettingsSchema = z.object({
   lives: z.number().int().min(3).max(12),
   words: z.array(HangmanWordSchema).min(1).max(200).optional(),
   wordLanguage: z.enum(HANGMAN_WORD_LANGUAGES).optional(),
+  hardWords: z.boolean().optional(),
 }).strict();
 
 /** Built-in words per language: common, mostly 5–10 letters, without accents. */
@@ -39,6 +40,17 @@ export const HANGMAN_WORDS: Record<HangmanWordLanguage, readonly string[]> = {
   ro: ['bicicleta', 'umbrela', 'castel', 'papusa', 'clatite', 'vulpe', 'zmeu', 'dragon', 'cartof', 'curcubeu', 'elefant', 'girafa', 'pinguin', 'vulcan', 'chitara',
     'fluture', 'broasca', 'comoara', 'vrajitor', 'cascada', 'sanie', 'ciocolata', 'pompier', 'balon', 'zapada', 'pepene', 'farfurie', 'telefon', 'avion', 'ursulet'],
 };
+
+/** Harder built-in words: short or with rare letters, so the usual first guesses find little. */
+export const HANGMAN_HARD_WORDS: Record<HangmanWordLanguage, readonly string[]> = {
+  en: ['rhythm', 'sphinx', 'jazz', 'zephyr', 'quartz', 'ivory', 'xylophone', 'jukebox', 'kayak', 'cryptic', 'oxygen', 'vortex', 'syringe', 'pixel', 'fjord', 'lynx', 'waltz', 'yacht', 'zodiac', 'puzzle', 'banjo', 'haiku', 'khaki', 'squid', 'nymph', 'crypt', 'topaz', 'buzzer', 'hyphen', 'wyvern'],
+  nl: ['quiz', 'yoghurt', 'xylofoon', 'jacuzzi', 'pyjama', 'cyclus', 'hyena', 'crypte', 'lynx', 'sfinx', 'jazz', 'puzzel', 'fjord', 'gymzaal', 'zuivel', 'tyfoon', 'mythe', 'bijl', 'schub', 'sjaal', 'kwast', 'wesp', 'zwijn', 'nymf', 'hypnose', 'buxus', 'gips', 'vijzel', 'ijzel', 'psycholoog'],
+  de: ['quarz', 'xylophon', 'jazz', 'zylinder', 'rhythmus', 'pyjama', 'sphinx', 'hyaene', 'krypta', 'luchs', 'fjord', 'jacht', 'zwerg', 'quiz', 'puzzle', 'oxid', 'nymphe', 'qualle', 'yacht', 'zyklus', 'hypnose', 'gips', 'kajak', 'vampir', 'mythos', 'jockey', 'physik', 'walzer', 'boxkampf', 'wespe'],
+  ro: ['xilofon', 'jazz', 'hieroglifa', 'zebra', 'fiord', 'iaht', 'puzzle', 'kiwi', 'ghiozdan', 'sfinx', 'ritm', 'hipnoza', 'boxer', 'ghimbir', 'jaguar', 'vijelie', 'zimbru', 'chihlimbar', 'oxigen', 'ghips', 'kaiac', 'pixel', 'vals', 'iglu', 'judo', 'hochei', 'buzunar', 'taxi', 'fagure', 'bufnita'],
+};
+/** The words a round's word is drawn from. */
+export const hangmanWordsFor = (settings: z.infer<typeof HangmanSettingsSchema>): readonly string[] =>
+  settings.words?.length ? settings.words : (settings.hardWords ? HANGMAN_HARD_WORDS : HANGMAN_WORDS)[settings.wordLanguage ?? 'en'];
 
 // What everyone sees of a side: the word's shape (letters as "_", spaces and hyphens shown), how many letter places it found, its wrong guesses and lives.
 export const HangmanViewSchema = z.object({ mask: z.string().max(30), found: z.number().int().min(0), wrong: z.number().int().min(0), lives: z.number().int().min(1),

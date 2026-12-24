@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { flightPath, geoCircle, type GeoOutline, type GeoPoint } from '@party/contracts';
 import { graticule, type MapShapes } from './countries.js';
+import { lineSoFar } from './gl-paths.js';
 import { groupPins, groupSize } from './clusters.js';
 import { FLAG_HTML, reducedMotion, WORLD_ZOOM, type MapApi, type MapCamera, type RendererProps } from './types.js';
 
@@ -26,7 +27,7 @@ const landPath = (shapes: MapShapes) => shapes.land.features.map(feature => outl
 const bordersPath = (shapes: MapShapes, dashed: boolean) => shapes.borders.features.filter(feature => feature.properties.dashed === dashed).flatMap(feature => feature.geometry.coordinates.map(linePath)).join('');
 
 export function SimpleMap(props: RendererProps) {
-  const { pins = [], flag = null, area = null, rings = null, paths = [], tags = [], marks = [], interactive = true, colours, shapes } = props;
+  const { pins = [], flag = null, area = null, rings = null, paths = [], tags = [], marks = [], lines = [], borders, interactive = true, colours, shapes } = props;
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const start = props.initial ?? { center: { lat: 22, lon: 10 }, zoom: WORLD_ZOOM.phone };
@@ -42,6 +43,8 @@ export function SimpleMap(props: RendererProps) {
   const grid = useMemo(() => graticule().features[0]!.geometry.coordinates.map(line => linePath(line as [number, number][])).join(''), []);
   const axes = useMemo(() => linePath(Array.from({ length: 73 }, (_, index) => [-180 + index * 5, 0] as [number, number])) + linePath(Array.from({ length: 35 }, (_, index) => [0, -85 + index * 5] as [number, number])), []);
   const see = props.see ?? 'full';
+  // Only some of the borders (Draw the border).
+  const some = useMemo(() => borders?.map(linePath).join(''), [borders]);
   const drawn = useMemo(() => Object.fromEntries((['lo', 'hi'] as const).map(set => [set, { land: landPath(shapes[set]), borders: bordersPath(shapes[set], false), dashed: bordersPath(shapes[set], true) }])) as Record<'lo' | 'hi', { land: string; borders: string; dashed: string }>, [shapes]);
 
   useEffect(() => {
@@ -182,13 +185,17 @@ export function SimpleMap(props: RendererProps) {
         </> : <>
           <path d={set.land} fill={colours.land} />
           {see !== 'coast' && <>
-            <path d={set.borders} fill="none" stroke={lineColour(18)} strokeWidth={0.9} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
-            <path d={set.dashed} fill="none" stroke={lineColour(40)} strokeWidth={1.4} strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
+            <path d={some ?? set.borders} fill="none" stroke={lineColour(18)} strokeWidth={0.9} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+            <path d={some === undefined ? set.dashed : ''} fill="none" stroke={lineColour(40)} strokeWidth={1.4} strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
           </>}
         </>}
         {marks.map(mark => <path key={mark.id} d={outlinePath(mark.outline)} fill={mark.color} fillOpacity={mark.fill ?? 0.45} stroke={mark.color} strokeWidth={mark.line ?? 2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />)}
         {ringShapes.map(d => <g key={d} opacity={rings!.opacity}><path d={d} fill={ringColour} fillOpacity={0.05} /><path d={d} fill="none" stroke={ringColour} strokeOpacity={0.6} strokeWidth={1.5} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" /></g>)}
         {area && <g><path d={outlinePath(area)} fill={colours.hit} fillOpacity={0.24} stroke={colours.hit} strokeWidth={2.5} vectorEffect="non-scaling-stroke" strokeLinejoin="round" /></g>}
+        {lines.filter(line => line.points.length > 1).map(line => { const d = linePath(lineSoFar(line) as [number, number][]); const width = line.width ?? 3;
+          return <g key={line.id} opacity={line.opacity ?? 1} fill="none" strokeLinecap="round" strokeLinejoin="round">
+            {line.edge && <path d={d} stroke={line.edge} strokeWidth={width + 4} vectorEffect="non-scaling-stroke" />}
+            <path d={d} stroke={line.color} strokeWidth={width} strokeDasharray={line.dashed ? `${width * 2} ${width * 2}` : undefined} vectorEffect="non-scaling-stroke" /></g>; })}
         {paths.filter(path => path.progress > 0).map(path => { const line = flightPath(path.from, path.to, path.progress, 64, !path.arrow); const d = linePath(line);
           const tip = toUnit({ lon: line.at(-1)![0], lat: line.at(-1)![1] });
           return <g key={path.id} opacity={path.opacity}><path d={d} fill="none" stroke={path.color} strokeOpacity={0.22} strokeWidth={9} strokeLinecap="round" vectorEffect="non-scaling-stroke" />

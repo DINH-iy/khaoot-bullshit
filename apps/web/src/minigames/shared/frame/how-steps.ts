@@ -35,6 +35,10 @@ export type HowStep = { icon: IconName; tint: string; text: string };
 /** The three steps of a minigame, with its settings in them (Stop the clock's target). */
 export function howSteps(game: MinigameKey, settings: Record<string, unknown> | undefined): HowStep[] {
   const steps = STEPS[game]; if (!steps) return [];
+  // Draw the border is a map game without a pin.
+  if (game === 'where-in-the-world' && settings?.['play'] === 'border') return [
+    { icon: 'globe', tint: BLUE, text: translate('minigame-kit', 'stepBorderLook') }, { icon: 'pencil', tint: PINK, text: translate('minigame-kit', 'stepBorderDraw') },
+    { icon: 'target', tint: YELLOW, text: translate('minigame-kit', 'step.where-in-the-world.3') }];
   const target = typeof settings?.['targetMs'] === 'number' ? (settings['targetMs'] / 1000).toFixed(2) : '10.00';
   return steps.map(([icon, tint], index) => ({ icon, tint,
     text: translate('minigame-kit', `step.${game}.${index + 1}` as Parameters<typeof translate<'minigame-kit'>>[1], { target }) }));

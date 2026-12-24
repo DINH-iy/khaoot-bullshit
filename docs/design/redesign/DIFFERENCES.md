@@ -742,6 +742,8 @@ Compared on the check copy's minigame tryout (two phones, iPhone 16) and in the 
 | Shared screen, tags | *Queenstown* | The answer's full name (*Queenstown, New Zealand*) | A game saves one name for the answer. |
 | Shared screen, step 3 | The camera frames the answer and the closest three | It frames the answer's 1,000 km ring and those of the closest three within 4,000 km | Pins across the globe cannot share one view with the answer. |
 | Shared screen, country games' reveal (44/03, 04, 09) | The camera already on the answer | It starts on the whole world, flies in close on the answer country, holds 1.5 s, then widens just enough for the other answers | Owner, 24 Dec 2026: the results should pan to the country and zoom in. |
+| Neighbours while playing (44/08) | The country in gold on the map | Only its name and flag; no names and, as the standard, no borders on the map; a tap on the country itself is a wrong tap; it turns gold once every neighbour is found. The shared screen shows the whole globe | Owner, 24 Dec 2026: with the country marked you simply see what borders it. |
+| Phone, clue bar, a long question | One line, cut off with … | As many lines as it needs; what sits under it moves down | Owner, 24 Dec 2026: *Where is Uvira, Democratic Republic of the C…* was cut off. |
 | Phone in a hosted room | The clue bar at the top, the map under it, the button at the bottom | The line (the game's name, time) and the time bar above the clue bar; the map runs to the bottom, the button above it | map-rounds.md: a hosted phone keeps the room's line; the map fills the space under it. |
 | Shared screen, head chip | *Round 4 · Where in the world?* | The room's own chip (*Minigame · Where in the world?* outside a round) and *Results* | The chip comes from the room, as on every minigame screen. |
 | Phone, result with a far pin | — (the board's pin is 647 km off) | A pin and answer more than 7,000 km apart: the map looks at the middle of the flight path, whole world in view | No box holds both ends on a globe. |
@@ -1095,3 +1097,22 @@ The 27 browser lists in 18 files are the app's dropdown now, each as the kind th
 | Mixer's *Change* menu | — | Restyled only: the same rows, chosen colour and ▶ as the dropdown; still a menu | The spec: the existing sound picker keeps its behaviour and gets the look. |
 | Who starts in Pool | “A short list” (table) and two buttons (Or no dropdown) | A short list | The board shows it both ways; the table (“Where they go”) puts it under short list, so that was followed. |
 | What to count, Also ask | Icons | Icons from the app's own set (Lucide 0.469.0) | The set has no thermometer, bike or traffic light: sun, route and a dot stand in. |
+
+## Difficulty and names on the map (owner, 24 Dec 2026)
+
+The owner asked to check whether the games are too easy, and for a difficulty setting where settings are picked. No board shows it.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Game tab's Rules, Configure minigame, the arcade's Game settings | No difficulty | *Difficulty*: Easy, Normal, Hard on top, for the games where it means something | The owner's request; it fills in the settings under it. |
+| Arcade map games: *How hard* (page 49, board 03) | *How hard* · Easy, Medium, Hard | *The places are* · Easy, Medium, Hard | *Difficulty* now sits above it; this row is only about how well known the places are. |
+| The pin's phone map with a name as the clue (page 44) | Town and country names after zooming in | Country names only; no names when a country is asked | Zooming in showed the asked name itself. |
+
+## Draw the border (owner, 24 Dec 2026)
+
+A tenth map game the owner asked for after the boards were made; no board shows it. It uses page 44's phone, shared screen and reveal.
+
+| Where | The boards | The app | Why |
+|---|---|---|---|
+| Picker's Maps group, arcade's Choose a game (46/01, 49/01) | No such game | *Draw the border*, after Paint it | The owner's request. |
+| Reveal (44/13) | One painting at a time | Everyone's lines at once, then the real border in gold | Lines do not cover each other as paintings do. |

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { geoCreditLine, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
 import { GameMap, WORLD_ZOOM } from '../../maps/game-map.js';
 import { useRemaining } from '../../room/stage-timer.js';
-import { fogLift, geoMapView } from './map-view.js';
+import { fogLift, geoMapView, mapNames } from './map-view.js';
 import { useTexts } from '../../i18n/texts.js';
 import { Avatar } from '../../players/avatar.js';
 import { clueLine, geoPlaceLine, geoQuestion, streetOf } from './people.js';
@@ -48,7 +48,7 @@ export function GeoScreenGuessing({ state, stage, offset, live }: { state: RoomS
   }
   return <div className={`geo-screen-clue${picture || withMap ? ' has-picture' : ''}${withMap ? ' has-map' : ''}`}>
     {withMap ? <div className="geo-screen-map">
-      <GameMap view={settings?.view ?? 'globe'} label={g('mapLabel')} interactive={false} see={look.see} names={look.names}
+      <GameMap view={settings?.view ?? 'globe'} label={g('mapLabel')} interactive={false} see={look.see} names={mapNames(settings?.map, stage.minigame)}
         fog={look.see === 'fog' ? { clears: [], km: look.fogKm, lift: look.fogLifts ? fogLift(stage.minigame?.startsAt, stage.deadlineAt, remaining) : 0 } : null}
         initial={{ center: { lat: 22, lon: 10 }, zoom: WORLD_ZOOM.screen }} />
     </div> : picture && <img className="geo-screen-picture" src={picture.url} alt={picture.alt ?? ''} />}

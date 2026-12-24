@@ -238,9 +238,9 @@ async function countdownDuration(tx: Transaction, stage: StageDefinition, lineup
   if (duration === null || stage.kind !== 'minigame' || !startsAt) return duration;
   return Math.max(duration, Date.parse(startsAt) - now.getTime() + (stage.durationMs ?? MINIGAMES[minigameRules(stage).game].defaultSeconds * 1000));
 }
-/** A run started again (after a pause, or with a new timer) keeps what was drawn for it: Galgje's word, the one bus's cards. */
-const keepDrawn = (run: { hangmanWord?: string | undefined; busCards?: MinigameRun['busCards'] } | null | undefined) => ({
-  ...(run?.hangmanWord ? { hangmanWord: run.hangmanWord } : {}), ...(run?.busCards ? { busCards: run.busCards } : {}) });
+/** A run started again (after a pause, or with a new timer) keeps what was drawn for it: Galgje's word, the one bus's cards, the maze. */
+const keepDrawn = (run: { hangmanWord?: string | undefined; busCards?: MinigameRun['busCards']; course?: MinigameRun['course'] } | null | undefined) => ({
+  ...(run?.hangmanWord ? { hangmanWord: run.hangmanWord } : {}), ...(run?.busCards ? { busCards: run.busCards } : {}), ...(run?.course ? { course: run.course } : {}) });
 function countdownPresentation(stage: StageDefinition, now: Date, playerIds: string[] = [], roomState?: unknown) {
   if (stage.kind === 'minigame') {
     const minigame = startOf(stage, now, roomState); const rules = minigameRules(stage);

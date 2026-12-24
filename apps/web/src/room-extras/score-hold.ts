@@ -86,7 +86,7 @@ export function revealHoldSeconds(state: RoomSnapshot): number {
 
 const later = (time: string, ms: number) => new Date(Date.parse(time) + ms).toISOString();
 /**
- * A revealed round's own clocks (result cards on a timer, the dots counting up) start once its sound has built up, on
+ * A revealed round's own clocks (result cards on a timer, the dots counting up, a map round's pins dropping in) start once its sound has built up, on
  * every screen alike, also on one that opened after the reveal: the first card is not cut short by the wait.
  */
 export function afterRevealSound(state: RoomSnapshot): RoomSnapshot {
@@ -95,9 +95,11 @@ export function afterRevealSound(state: RoomSnapshot): RoomSnapshot {
   const answer = stage.reveal?.answer;
   const cards = stage.resultCards ? { ...stage.resultCards, revealedAt: later(stage.resultCards.revealedAt, ms) } : stage.resultCards;
   const dots = answer?.kind === 'minigame' && answer.dotReveal ? { ...answer, dotReveal: { ...answer.dotReveal, startedAt: later(answer.dotReveal.startedAt, ms) } } : answer;
-  if (cards === stage.resultCards && dots === answer) return state;
+  // Only the map's reveal as it began with the answers: a step the host presses afterwards has no sound to wait for.
+  const geo = stage.geoReveal && stage.geoReveal.since === stage.reveal?.at ? { ...stage.geoReveal, since: later(stage.geoReveal.since, ms) } : stage.geoReveal;
+  if (cards === stage.resultCards && dots === answer && geo === stage.geoReveal) return state;
   const reveal = stage.reveal && dots !== answer ? { ...stage.reveal, answer: dots! } : stage.reveal;
-  return { ...state, view: { ...state.view, stage: { ...stage, ...(cards ? { resultCards: cards } : {}), reveal } } };
+  return { ...state, view: { ...state.view, stage: { ...stage, ...(cards ? { resultCards: cards } : {}), ...(geo ? { geoReveal: geo } : {}), reveal } } };
 }
 
 /** Whether this screen shows what the room shows: the shared screen, the phones, and the host's screen when there is no shared screen. */

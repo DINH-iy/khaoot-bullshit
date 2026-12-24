@@ -2977,10 +2977,10 @@
       "ro": "Greu"
     },
     "arcade-settings.mapHowHard": {
-      "en": "How hard",
-      "nl": "Hoe moeilijk",
-      "de": "Wie schwer",
-      "ro": "Cât de greu"
+      "en": "The places are",
+      "nl": "De plaatsen zijn",
+      "de": "Die Orte sind",
+      "ro": "Locurile sunt"
     },
     "arcade-settings.mapHowMany": {
       "en": "How many places",
@@ -6827,6 +6827,60 @@
       "nl": "Volgende waarde",
       "de": "Nächster Wert",
       "ro": "Valoarea următoare"
+    },
+    "difficulty.easy": {
+      "en": "Easy",
+      "nl": "Makkelijk",
+      "de": "Leicht",
+      "ro": "Ușor"
+    },
+    "difficulty.hard": {
+      "en": "Hard",
+      "nl": "Moeilijk",
+      "de": "Schwer",
+      "ro": "Greu"
+    },
+    "difficulty.hardWords": {
+      "en": "Harder words",
+      "nl": "Moeilijkere woorden",
+      "de": "Schwerere Wörter",
+      "ro": "Cuvinte mai grele"
+    },
+    "difficulty.hardWordsHint": {
+      "en": "Built-in words that are short or have rare letters.",
+      "nl": "Ingebouwde woorden die kort zijn of zeldzame letters hebben.",
+      "de": "Eingebaute Wörter, die kurz sind oder seltene Buchstaben haben.",
+      "ro": "Cuvinte încorporate scurte sau cu litere rare."
+    },
+    "difficulty.label": {
+      "en": "Difficulty",
+      "nl": "Moeilijkheid",
+      "de": "Schwierigkeit",
+      "ro": "Dificultate"
+    },
+    "difficulty.maze": {
+      "en": "A new maze every round",
+      "nl": "Elke ronde een nieuw doolhof",
+      "de": "Jede Runde ein neues Labyrinth",
+      "ro": "Un labirint nou în fiecare rundă"
+    },
+    "difficulty.mazeHint": {
+      "en": "Everyone runs the same maze, with only one way through.",
+      "nl": "Iedereen loopt hetzelfde doolhof, met maar één weg erdoor.",
+      "de": "Alle laufen durch dasselbe Labyrinth, mit nur einem Weg hindurch.",
+      "ro": "Toți aleargă prin același labirint, cu un singur drum până la capăt."
+    },
+    "difficulty.normal": {
+      "en": "Normal",
+      "nl": "Normaal",
+      "de": "Normal",
+      "ro": "Normal"
+    },
+    "difficulty.ownHint": {
+      "en": "You changed some of the settings yourself. Pick one to set them all again.",
+      "nl": "Je hebt zelf instellingen veranderd. Kies er een om ze allemaal weer in te stellen.",
+      "de": "Du hast selbst Einstellungen geändert. Wähle eine Stufe, um alle neu zu setzen.",
+      "ro": "Ai schimbat singur unele setări. Alege un nivel ca să le setezi din nou pe toate."
     },
     "draw-the-graph.actual": {
       "en": "Actual line",
@@ -11286,12 +11340,6 @@
       "de": "Save as prefab",
       "ro": "Save as prefab"
     },
-    "editor-flow.bendHere": {
-      "en": "Drag to bend the arrow here",
-      "nl": "Sleep om de pijl hier te buigen",
-      "de": "Ziehen, um den Pfeil hier zu biegen",
-      "ro": "Trage ca să îndoi săgeata aici"
-    },
     "editor-flow.clear": {
       "en": "Clear selection",
       "nl": "Keuze wissen",
@@ -11652,11 +11700,11 @@
       "de": "Ziehen, um diesen Pfeil zu einer anderen Szene zu verschieben",
       "ro": "Trage ca să muți această săgeată la altă scenă"
     },
-    "editor-flow.moveBend": {
-      "en": "Drag to move this bend point; double-click to remove it",
-      "nl": "Sleep om dit buigpunt te verplaatsen; dubbelklik om het weg te halen",
-      "de": "Ziehen, um diesen Knickpunkt zu verschieben; Doppelklick entfernt ihn",
-      "ro": "Trage ca să muți acest punct; dublu clic ca să-l elimini"
+    "editor-flow.movePiece": {
+      "en": "Drag to move this part of the arrow",
+      "nl": "Sleep om dit stuk van de pijl te verschuiven",
+      "de": "Ziehen, um dieses Stück des Pfeils zu verschieben",
+      "ro": "Trage ca să muți această parte a săgeții"
     },
     "editor-flow.multiHint": {
       "en": "Drag a scene or use the arrow keys to move the selection. Shift-click to adjust it.",
@@ -11818,16 +11866,16 @@
       "en": "{before} steps before, {after} after"
     },
     "editor-flow.straighten": {
-      "en": "Straighten",
-      "nl": "Rechttrekken",
-      "de": "Begradigen",
-      "ro": "Îndreaptă"
+      "en": "Reset the arrow",
+      "nl": "Pijl herstellen",
+      "de": "Pfeil zurücksetzen",
+      "ro": "Resetează săgeata"
     },
     "editor-flow.straightenAll": {
-      "en": "Straighten all arrows",
-      "nl": "Alle pijlen rechttrekken",
-      "de": "Alle Pfeile begradigen",
-      "ro": "Îndreaptă toate săgețile"
+      "en": "Reset all arrows",
+      "nl": "Alle pijlen herstellen",
+      "de": "Alle Pfeile zurücksetzen",
+      "ro": "Resetează toate săgețile"
     },
     "editor-flow.tapTarget": {
       "en": "Now tap the scene to connect to. Press Escape to cancel.",
@@ -11884,10 +11932,10 @@
       "ro": "**Trage de la ○** ca să conectezi scene; lasă pe un loc gol ca să adaugi o scenă conectată."
     },
     "editor-flow.tip4": {
-      "en": "**Drag an arrow** to bend it. Click it for arrow actions.",
-      "nl": "**Sleep een pijl** om hem te buigen. Klik erop voor de acties.",
-      "de": "**Einen Pfeil ziehen**, um ihn zu biegen. Anklicken zeigt die Aktionen.",
-      "ro": "**Trage o săgeată** ca s-o îndoi. Dă clic pe ea pentru acțiuni."
+      "en": "**Drag a part of an arrow** to move that part. Click it for arrow actions.",
+      "nl": "**Sleep een stuk van een pijl** om dat stuk te verschuiven. Klik erop voor de acties.",
+      "de": "**Zieh ein Stück eines Pfeils**, um es zu verschieben. Anklicken zeigt die Aktionen.",
+      "ro": "**Trage o parte a unei săgeți** ca s-o muți. Dă clic pe ea pentru acțiuni."
     },
     "editor-flow.tip5": {
       "en": "**Shift-drag** or **Shift-click** to select several scenes.",
@@ -12130,10 +12178,10 @@
       "ro": "Alege separat o scenă dintr-un grup (un clic alege tot grupul)."
     },
     "editor-help.dArrow": {
-      "en": "Select it: its actions appear at the top of the map (add a scene on it, straighten it, remove it). Drag an arrow's end to move it to another scene.",
-      "nl": "Hem kiezen: zijn acties verschijnen bovenaan de kaart (er een scène op zetten, rechttrekken, weghalen). Sleep het eind van een pijl om hem naar een andere scène te verplaatsen.",
-      "de": "Ihn auswählen: Seine Aktionen erscheinen oben auf der Karte (eine Szene darauf setzen, begradigen, entfernen). Ziehe das Ende eines Pfeils, um ihn zu einer anderen Szene zu verschieben.",
-      "ro": "O alegi: acțiunile ei apar sus pe hartă (pune o scenă pe ea, îndreapt-o, elimin-o). Trage capătul unei săgeți ca s-o muți la altă scenă."
+      "en": "Select it: its actions appear at the top of the map (add a scene on it, reset it, remove it). Drag an arrow's end to move it to another scene.",
+      "nl": "Hem kiezen: zijn acties verschijnen bovenaan de kaart (er een scène op zetten, herstellen, weghalen). Sleep het eind van een pijl om hem naar een andere scène te verplaatsen.",
+      "de": "Ihn auswählen: Seine Aktionen erscheinen oben auf der Karte (eine Szene darauf setzen, zurücksetzen, entfernen). Ziehe das Ende eines Pfeils, um ihn zu einer anderen Szene zu verschieben.",
+      "ro": "O alegi: acțiunile ei apar sus pe hartă (pune o scenă pe ea, resetează-o, elimin-o). Trage capătul unei săgeți ca s-o muți la altă scenă."
     },
     "editor-help.dArrows": {
       "en": "Move the selected scenes a little; with Shift, further.",
@@ -12142,16 +12190,10 @@
       "ro": "Mută puțin scenele alese; cu Shift, mai mult."
     },
     "editor-help.dBend": {
-      "en": "Drag the line or a dashed circle to add a bend. The scenes stay put. Press Escape to cancel the drag.",
-      "nl": "Sleep de lijn of een gestippelde cirkel om een buigpunt toe te voegen. De scènes blijven staan. Druk op Escape om het slepen te stoppen.",
-      "de": "Ziehe die Linie oder einen gestrichelten Kreis, um einen Knickpunkt hinzuzufügen. Die Szenen bleiben an ihrem Platz. Drücke Escape, um das Ziehen abzubrechen.",
-      "ro": "Trage linia sau un cerc punctat ca să adaugi un punct de îndoire. Scenele rămân pe loc. Apasă Escape pentru a anula tragerea."
-    },
-    "editor-help.dBendPoint": {
-      "en": "Move a bend point; double-click it to remove it. *Straighten* removes them all.",
-      "nl": "Een buigpunt verplaatsen; dubbelklik om het weg te halen. *Rechttrekken* haalt ze allemaal weg.",
-      "de": "Einen Knickpunkt verschieben; doppelklicke, um ihn zu entfernen. *Begradigen* entfernt alle.",
-      "ro": "Mută un punct de îndoire; dublu clic ca să-l elimini. *Îndreaptă* le elimină pe toate."
+      "en": "Move that part up, down or sideways. Arrows go round the scenes by themselves. Press Escape to cancel the drag.",
+      "nl": "Dat stuk omhoog, omlaag of opzij schuiven. Pijlen gaan vanzelf om de scènes heen. Druk op Escape om het slepen te stoppen.",
+      "de": "Das Stück nach oben, unten oder zur Seite schieben. Pfeile laufen von selbst um die Szenen herum. Drücke Escape, um das Ziehen abzubrechen.",
+      "ro": "Mută acea parte în sus, în jos sau lateral. Săgețile ocolesc singure scenele. Apasă Escape pentru a anula tragerea."
     },
     "editor-help.dClick": {
       "en": "Select a scene. Click an empty spot to deselect.",
@@ -12370,16 +12412,10 @@
       "ro": "Tastele săgeți"
     },
     "editor-help.kBend": {
-      "en": "Drag an arrow",
-      "nl": "Pijl slepen",
-      "de": "Pfeil ziehen",
-      "ro": "Trage săgeata"
-    },
-    "editor-help.kBendPoint": {
-      "en": "Drag ●",
-      "nl": "● slepen",
-      "de": "● ziehen",
-      "ro": "Trage ●"
+      "en": "Drag a part of an arrow",
+      "nl": "Stuk van een pijl slepen",
+      "de": "Stück eines Pfeils ziehen",
+      "ro": "Trage o parte a săgeții"
     },
     "editor-help.kClick": {
       "en": "Click",
@@ -20367,10 +20403,10 @@
       "ro": "Banc de test: joacă cu telefoane virtuale ↗"
     },
     "editor-shell.bent": {
-      "en": "Bent or straightened arrows",
-      "nl": "Pijlen gebogen of rechtgetrokken",
-      "de": "Pfeile gebogen oder begradigt",
-      "ro": "Săgeți îndoite sau îndreptate"
+      "en": "Moved or reset arrows",
+      "nl": "Pijlen verschoven of hersteld",
+      "de": "Pfeile verschoben oder zurückgesetzt",
+      "ro": "Săgeți mutate sau resetate"
     },
     "editor-shell.builtInGames": {
       "en": "Built-in games",
@@ -30169,6 +30205,18 @@
     },
     "minigame-kit.step.where-in-the-world.3": {
       "en": "Closer scores more"
+    },
+    "minigame-kit.stepBorderDraw": {
+      "en": "Draw the border between them",
+      "nl": "Teken de grens ertussen",
+      "de": "Zeichne die Grenze dazwischen",
+      "ro": "Desenează granița dintre ele"
+    },
+    "minigame-kit.stepBorderLook": {
+      "en": "See where two countries meet",
+      "nl": "Kijk waar twee landen elkaar raken",
+      "de": "Schau, wo zwei Länder sich treffen",
+      "ro": "Vezi unde se întâlnesc două țări"
     },
     "minigame-kit.stopAt": {
       "en": "Stop at exactly"
@@ -47994,6 +48042,18 @@
       "de": "Alle {total} gefunden!",
       "ro": "Toate cele {total} găsite!"
     },
+    "where-in-the-world.playBorderHint": {
+      "en": "One finger draws, two fingers move the map",
+      "nl": "Eén vinger tekent, twee vingers schuiven de kaart",
+      "de": "Ein Finger zeichnet, zwei Finger bewegen die Karte",
+      "ro": "Un deget desenează, două degete mută harta"
+    },
+    "where-in-the-world.playBorderLine": {
+      "en": "Draw the border between them",
+      "nl": "Teken de grens ertussen",
+      "de": "Zeichne die Grenze dazwischen",
+      "ro": "Desenează granița dintre ele"
+    },
     "where-in-the-world.playChange": {
       "en": "Change",
       "nl": "Wijzigen",
@@ -48084,6 +48144,12 @@
       "de": "Tippe auf die Karte zum Versuchen",
       "ro": "Atinge harta ca să încerci"
     },
+    "where-in-the-world.playNeighboursFind": {
+      "en": "Find it on the map first",
+      "nl": "Zoek het land eerst op de kaart",
+      "de": "Finde es zuerst auf der Karte",
+      "ro": "Găsește mai întâi țara pe hartă"
+    },
     "where-in-the-world.playNeighboursLine": {
       "en": "{found} of {total} found · a wrong tap costs {seconds} s",
       "nl": "{found} van {total} gevonden · een foute tik kost {seconds} s",
@@ -48149,6 +48215,18 @@
       "nl": "{name} wijst hier",
       "de": "{name} zeigt hierhin",
       "ro": "{name} arată aici"
+    },
+    "where-in-the-world.presetBorder": {
+      "en": "Draw the border",
+      "nl": "Teken de grens",
+      "de": "Zeichne die Grenze",
+      "ro": "Desenează granița"
+    },
+    "where-in-the-world.presetBorderD": {
+      "en": "Two neighbours, no border. Draw it.",
+      "nl": "Twee buurlanden, geen grens. Teken hem.",
+      "de": "Zwei Nachbarn, keine Grenze. Zeichne sie.",
+      "ro": "Doi vecini, nicio graniță. Desenează-o."
     },
     "where-in-the-world.presetCompass": {
       "en": "Which way?",
@@ -48408,6 +48486,18 @@
       "de": "Richtig!",
       "ro": "Corect!"
     },
+    "where-in-the-world.revealBorderChip": {
+      "en": "The closest line wins",
+      "nl": "De lijn die het dichtst in de buurt komt wint",
+      "de": "Die genaueste Linie gewinnt",
+      "ro": "Câștigă linia cea mai apropiată"
+    },
+    "where-in-the-world.revealBorderSub": {
+      "en": "Gold is the real border",
+      "nl": "Goud is de echte grens",
+      "de": "Gold ist die echte Grenze",
+      "ro": "Auriul e granița reală"
+    },
     "where-in-the-world.revealCountries": {
       "en": "{count} countries",
       "nl": "{count} landen",
@@ -48601,10 +48691,10 @@
       "ro": "Răspunsul pe hartă"
     },
     "where-in-the-world.screenNeighboursHow": {
-      "en": "Tap every country next door on your phone. A wrong tap costs time.",
-      "nl": "Tik elk buurland aan op je telefoon. Een foute tik kost tijd.",
-      "de": "Tippe auf deinem Handy jedes Nachbarland an. Ein falscher Tipp kostet Zeit.",
-      "ro": "Atinge fiecare țară vecină pe telefon. O atingere greșită costă timp."
+      "en": "Find the country on your phone, then tap every country next door. A wrong tap costs time.",
+      "nl": "Zoek het land op je telefoon en tik dan elk buurland aan. Een foute tik kost tijd.",
+      "de": "Finde das Land auf deinem Handy und tippe dann jedes Nachbarland an. Ein falscher Tipp kostet Zeit.",
+      "ro": "Găsește țara pe telefon, apoi atinge fiecare țară vecină. O atingere greșită costă timp."
     },
     "where-in-the-world.screenPicked": {
       "en": "{count} of {total} picked a country",

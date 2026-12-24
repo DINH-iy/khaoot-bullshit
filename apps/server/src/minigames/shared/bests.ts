@@ -1,4 +1,4 @@
-import { MinigameValueSchema, isMinigameKey } from '@party/contracts';
+import { MinigameValueSchema, isMinigameKey, type MinigameSettings } from '@party/contracts';
 import type { StageRun } from '../../generated/prisma/client.js';
 import { minigameRules, type GameDefinition } from '../../game/definition.js';
 import { locateRunStage } from '../../game/graph.js';
@@ -7,7 +7,7 @@ import { rankValue } from './rules.js';
 
 // Each person's best result per minigame (the phone's “Your best ever”). Written when a minigame is revealed,
 // in live rooms only: rehearsals, the test bench and tryouts never set a record. Brick Rally is left out
-// (its times only compare on the same map), and so are games without a ranked result per player.
+// (its times only compare on the same map), so are Speed run's mazes and Clap the beat at another pace, and games without a ranked result per player.
 
 export interface BestScope { definition: GameDefinition; mode: 'LIVE' | 'REHEARSAL' }
 
@@ -16,6 +16,7 @@ export async function recordBests(tx: Transaction, stage: Pick<StageRun, 'id' | 
   const entry = locateRunStage(scope.definition, stage);
   if (entry?.stage.kind !== 'minigame' || !isMinigameKey(entry.stage.game) || entry.stage.game === 'brick-rally') return;
   const { game, settings } = minigameRules(entry.stage);
+  if ((settings as MinigameSettings<'speed-run'>).maze || (settings as MinigameSettings<'clap-beat'>).pace) return;
   const submissions = await tx.submission.findMany({ where: { stageRunId: stage.id, slotKey: 'answer', player: { personId: { not: null } } },
     select: { value: true, player: { select: { personId: true } } } });
   for (const submission of submissions) {

@@ -1,7 +1,7 @@
 import { replaceScene } from '../../src/editor/scene/replace-scene.js';
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { lineUp, straightenAll, bendKey, bendsOf, isBendKey, pointOnRoute, routeSegments, routedPath, withBends, duplicateScenes, pasteScenes, addScene, SCENE_TYPES, SCENE_VARIANTS, addConnectedScene, autoLayout, CARD_WIDTH, COLUMN_STEP, cardHeight, connect, connectProblem, deleteScene, freeSpot, GRID, inputPort, outputPort, PORT_Y, quizKind, SCENE_GROUPS, setRouteOptions, snapCard, withDuelContest, withMinigame, withQuizKind, type Definition, type Stage } from '../../src/editor/model.js';
+import { lineUp, straightenAll, bendKey, bendsOf, isBendKey, withBends, duplicateScenes, pasteScenes, addScene, SCENE_TYPES, SCENE_VARIANTS, addConnectedScene, autoLayout, CARD_WIDTH, COLUMN_STEP, cardHeight, connect, connectProblem, deleteScene, freeSpot, GRID, inputPort, outputPort, PORT_Y, quizKind, SCENE_GROUPS, setRouteOptions, snapCard, withDuelContest, withMinigame, withQuizKind, type Definition, type Stage } from '../../src/editor/model.js';
 import { toDoc } from '../../src/editor/live/document.js';
 import { followingScenes, insertTeamsBefore, placeUnplaced, playsInTeams } from '../../src/editor/model.js';
 
@@ -147,20 +147,13 @@ describe('editor connections', () => {
   });
 });
 
-describe('editor scene types and arrow handles', () => {
+describe('editor scene types', () => {
   it('offers every scene type, each with a valid starting part', () => {
     for (const { type } of SCENE_TYPES) {
       const { definition, key } = addScene(game(), type);
       const node = definition.nodes.find(candidate => candidate.key === key)!;
       expect(node.stages).toHaveLength(1); expect(typeof node.stages[0]!.kind).toBe('string');
     }
-  });
-  it('places a handle on the same straight segments used to draw the arrow', () => {
-    const from = { x: 0, y: 0 }; const end = { x: 480, y: 96 };
-    const route = routeSegments(from, end);
-    expect(routedPath(route)).toBe('M 0 0 L 240 0 L 240 96 L 480 96');
-    expect(pointOnRoute(route, 0.5)).toEqual({ x: 240, y: 48 });
-    expect(pointOnRoute(route, 1)).toEqual(end);
   });
 });
 
@@ -266,14 +259,9 @@ describe('tidying a long game', () => {
     // One scene is nothing to line up.
     expect(lineUp(definition, positions, ['s0'], 'row')).toBe(positions);
   });
-  it('straightens every arrow at once and keeps the scenes', () => {
+  it('resets every arrow at once and keeps the scenes', () => {
     const positions = withBends(withBends({ a: { x: 0, y: 0 } }, 'ab', [{ x: 10, y: 20 }]), 'bc', [{ x: 1, y: 2 }, { x: 3, y: 4 }]);
     expect(straightenAll(positions)).toEqual({ a: { x: 0, y: 0 } });
-  });
-  it('runs an arrow into the next row along the gap between the rows', () => {
-    const route = routeSegments({ x: 1488, y: 96 }, { x: 0, y: 600 });
-    expect(routedPath(route)).toBe('M 1488 96 L 1536 96 L 1536 384 L -48 384 L -48 600 L 0 600');
-    expect(pointOnRoute(route, 0.5)).toEqual({ x: 780, y: 384 });
   });
 });
 
@@ -285,13 +273,6 @@ describe('bend points on an arrow', () => {
     const one = withBends(positions, 'ab', [{ x: 5, y: 5 }]);
     expect(bendsOf(one, 'ab')).toEqual([{ x: 5, y: 5 }]); expect(Object.keys(one).filter(isBendKey)).toHaveLength(1);
     expect(bendsOf(withBends(one, 'ab', []), 'ab')).toEqual([]);
-  });
-  it('make the arrow pass through them, still leaving and arriving horizontally', () => {
-    const from = { x: 0, y: 0 }; const to = { x: 400, y: 0 };
-    const route = routeSegments(from, to, [{ x: 192, y: 288 }]);
-    expect(routedPath(route)).toBe('M 0 0 L 96 0 L 96 288 L 192 288 L 288 288 L 288 0 L 400 0');
-    expect(pointOnRoute([route[0]!], 0.5)).toEqual({ x: 96, y: 144 });
-    expect(pointOnRoute(routeSegments(from, to, [{ x: 192, y: 0 }]), 0.75)).toEqual({ x: 300, y: 0 });
   });
   it('are not cards: snapping ignores them', () => {
     const definition = game(); const positions = withBends({ a: { x: 0, y: 0 }, c: { x: 600, y: 600 } }, 'ab', [{ x: 487, y: 312 }]);

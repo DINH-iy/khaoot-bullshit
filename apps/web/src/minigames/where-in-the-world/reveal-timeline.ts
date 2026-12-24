@@ -55,6 +55,17 @@ export function revealFrame(t: number, players: readonly RevealPlayer[]): Reveal
 /** The end of the step a time is in: reduced motion shows a step's end state straight away. */
 export const stepEnd = (step: 1 | 2 | 3) => step === 3 ? GEO_REVEAL_END_S : GEO_STEP_START_S[(step + 1) as 2 | 3];
 
+/** A map that takes at most this long to come up still plays the reveal from its start. */
+const LATE_START_MS = 4000;
+/**
+ * How much later (ms) this screen starts the reveal because its map was only ready at `readyAt`: the pins drop in on a
+ * map that is there, not halfway. A screen opened well after the reveal joins it where the room is.
+ */
+export function lateStartMs(since: string, readyAt: number): number {
+  const late = readyAt - Date.parse(since);
+  return late > 0 && late <= LATE_START_MS ? late : 0;
+}
+
 /** Where step 1 looks: over the middle of the pins (with no pins, a third of the way round from the answer). */
 export function turnStart(answer: GeoPoint, pins: readonly GeoPoint[]): GeoPoint {
   let x = 0, y = 0, z = 0;

@@ -14,14 +14,15 @@
 .room .geo-clue-picture { flex: none; width: 56px; height: 40px; margin: 0; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--r-surface); min-height: 0; }
 .geo-clue-picture img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .geo-clue-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.geo-clue-text strong { font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.geo-clue-text span { color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The question is never cut off: it takes the lines it needs, and what floats under the clue moves down (--geo-clue-extra, clue-room.ts). */
+.geo-clue-text strong { font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.geo-clue-text span { color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); line-height: 1.35; overflow-wrap: anywhere; }
 .room .geo-picture-big { position: fixed; z-index: 40; inset: 0; display: grid; place-items: center; margin: 0; padding: 16px; border: 0; border-radius: 0; background: rgb(0 0 0 / .86); }
 .geo-picture-big img { max-width: 100%; max-height: 100%; border-radius: 12px; object-fit: contain; }
-.geo-hint { position: absolute; z-index: 2; left: 12px; top: 86px; display: flex; align-items: center; gap: 8px; height: 34px; margin: 0; padding: 0 14px; border-radius: 999px;
+.geo-hint { position: absolute; z-index: 2; left: 12px; top: calc(86px + var(--geo-clue-extra, 0px)); display: flex; align-items: center; gap: 8px; height: 34px; margin: 0; padding: 0 14px; border-radius: 999px;
   background: color-mix(in srgb, var(--r-bg1, #0E0E13) 86%, transparent); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; pointer-events: none; max-width: calc(100% - 130px); white-space: nowrap; }
 .geo-hint .app-icon { flex: none; width: 15px; height: 15px; color: var(--r-accent); }
-.geo-switch { position: absolute; z-index: 2; right: 12px; top: 84px; display: flex; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--r-bg1, #0E0E13) 88%, transparent); }
+.geo-switch { position: absolute; z-index: 2; right: 12px; top: calc(84px + var(--geo-clue-extra, 0px)); display: flex; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--r-bg1, #0E0E13) 88%, transparent); }
 .room .geo-switch-option { display: grid; place-items: center; width: 42px; height: 34px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 9px; background: transparent; color: var(--r-text); box-shadow: none; }
 .room .geo-switch-option[aria-pressed="true"] { background: var(--r-accent); color: var(--r-accent-ink); }
 .geo-switch-option .app-icon { width: 18px; height: 18px; }
@@ -164,9 +165,9 @@
 
 /* What players see (page 44, boards 27–29): the map's kind as a chip top right (under the globe / flat switch), and
    north on the blind map. */
-.geo-mode { position: absolute; z-index: 2; right: 12px; top: 134px; display: flex; align-items: center; gap: 7px; height: 30px; margin: 0; padding: 0 11px; border-radius: 999px;
+.geo-mode { position: absolute; z-index: 2; right: 12px; top: calc(134px + var(--geo-clue-extra, 0px)); display: flex; align-items: center; gap: 7px; height: 30px; margin: 0; padding: 0 11px; border-radius: 999px;
   background: color-mix(in srgb, var(--r-bg1, #0E0E13) 88%, transparent); color: var(--r-muted, #a1a1ab); font: 600 .75rem/1 var(--r-font, inherit); white-space: nowrap; }
-.geo-mode.is-alone { top: 88px; }
+.geo-mode.is-alone { top: calc(88px + var(--geo-clue-extra, 0px)); }
 .geo-mode .app-icon { width: 14px; height: 14px; }
 .geo-compass { position: absolute; z-index: 2; right: 72px; bottom: calc(112px + var(--geo-safe, 0px)); display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%;
   background: color-mix(in srgb, var(--r-bg1, #0E0E13) 88%, transparent); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
@@ -180,8 +181,8 @@
 .geo-reveal-title.is-fog { flex-direction: column; gap: calc(4 * var(--qu, 1px)); top: calc(48 * var(--qu, 1px)); }
 .geo-rank-fog { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: color-mix(in srgb, var(--r-text, #fff) 18%, transparent); font-weight: 800; }
 /* Fog and blind: their hint is long, so it takes the second row; the map's chip sits first, beside the switch. */
-.geo-hint.is-long { top: 134px; max-width: calc(100% - 24px); }
-.geo-mode.is-first { left: 12px; right: auto; top: 88px; }
+.geo-hint.is-long { top: calc(134px + var(--geo-clue-extra, 0px)); max-width: calc(100% - 24px); }
+.geo-mode.is-first { left: 12px; right: auto; top: calc(88px + var(--geo-clue-extra, 0px)); }
 
 /* Page 48. Joined halfway (board 03): the notice in green. */
 .geo-notice.geo-notice-ok { border-color: color-mix(in srgb, #3DD68C 70%, transparent); }
@@ -218,9 +219,9 @@
 /* Street view (page 45, boards 03 and 04): Look around fills the phone behind the clue; Map is the guess map with the
    street small in the corner. A street that did not load is its still photo (page 48, board 11). */
 .geo-phone { position: relative; }
-.geo-phone.has-street .geo-hint, .geo-phone.has-street .geo-switch { top: 136px; }
-.geo-phone.has-street .geo-mode, .geo-phone.has-street .geo-hint.is-long { top: 182px; }
-.geo-street-tabs { position: absolute; z-index: 3; left: 12px; right: 12px; top: 84px; display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: color-mix(in srgb, var(--r-bg1, #0E0E13) 92%, transparent); }
+.geo-phone.has-street .geo-hint, .geo-phone.has-street .geo-switch { top: calc(136px + var(--geo-clue-extra, 0px)); }
+.geo-phone.has-street .geo-mode, .geo-phone.has-street .geo-hint.is-long { top: calc(182px + var(--geo-clue-extra, 0px)); }
+.geo-street-tabs { position: absolute; z-index: 3; left: 12px; right: 12px; top: calc(84px + var(--geo-clue-extra, 0px)); display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: color-mix(in srgb, var(--r-bg1, #0E0E13) 92%, transparent); }
 .room .geo-street-tabs button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 10px;
   background: transparent; color: var(--r-text); font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; box-shadow: none; }
 .room .geo-street-tabs button[aria-selected="true"] { background: color-mix(in srgb, var(--r-accent) 70%, #fff 30%); color: var(--r-accent-ink, #17171b); }
@@ -237,7 +238,7 @@
 .geo-street-turn.is-left { left: 12px; }
 .geo-street-turn.is-right { right: 12px; }
 .geo-street-turn .app-icon { width: 24px; height: 24px; }
-.geo-compass { position: absolute; z-index: 3; left: 50%; top: 136px; display: flex; gap: 12px; margin: 0; padding: 5px 12px; border-radius: 999px; transform: translateX(-50%);
+.geo-compass { position: absolute; z-index: 3; left: 50%; top: calc(136px + var(--geo-clue-extra, 0px)); display: flex; gap: 12px; margin: 0; padding: 5px 12px; border-radius: 999px; transform: translateX(-50%);
   background: color-mix(in srgb, #1d2230 82%, transparent); color: rgb(255 255 255 / .55); font-size: 12px; font-weight: 700; letter-spacing: .02em; pointer-events: none; }
 .geo-compass .is-now { color: #fff; }
 .geo-phone .geo-credit { position: absolute; z-index: 3; left: 12px; bottom: calc(156px + var(--geo-safe, 0px)); margin: 0; padding: 4px 8px; border-radius: 6px; background: rgb(23 23 27 / .82); color: #fff; font-size: 11px; font-weight: 600; }
@@ -250,7 +251,7 @@
 .room .geo-street-thumb { position: absolute; z-index: 3; right: 12px; bottom: calc(112px + var(--geo-safe, 0px)); width: 146px; height: 96px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 22px rgb(0 0 0 / .45); }
 .geo-street-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .geo-phone.has-street .geo-zoom { bottom: calc(220px + var(--geo-safe, 0px)); }
-.geo-street-fallback { position: absolute; z-index: 3; left: 12px; right: 12px; top: 80px; display: flex; flex-direction: column; gap: 10px; }
+.geo-street-fallback { position: absolute; z-index: 3; left: 12px; right: 12px; top: calc(80px + var(--geo-clue-extra, 0px)); display: flex; flex-direction: column; gap: 10px; }
 .geo-street-fallback .geo-notice { position: static; }
 .geo-notice.geo-notice-warn { border-color: color-mix(in srgb, #F5A524 75%, transparent); }
 .geo-notice.geo-notice-warn > .app-icon { color: #F5A524; }
@@ -362,3 +363,8 @@
 .geo-locked .geo-secondary { align-self: center; padding: 0 18px; box-shadow: 0 6px 24px rgb(0 0 0 / .35); }
 .geo-locked .answer-status { box-shadow: 0 -10px 40px rgb(0 0 0 / .4); }
 .geo-phone-result .geo-action { display: flex; flex-direction: column; gap: 10px; }
+/* Draw the border: the two countries with their flags (the question on the phone and the shared screen). */
+.geo-border-names { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .15em .45em; }
+.geo-border-names > span { display: inline-flex; align-items: center; gap: .35em; }
+.geo-border-names img { width: 1.35em; height: .95em; border-radius: .15em; object-fit: cover; box-shadow: 0 0 0 1px rgb(0 0 0 / .18); }
+.geo-border-names > i { width: 2px; height: .95em; border-radius: 1px; background: currentColor; opacity: .45; }

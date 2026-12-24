@@ -12,11 +12,12 @@ import { clueLine, geoPlaceLine, geoQuestion, playerPin, streetOf } from './peop
 import { Compass, Street, useStreetFallback } from './street-view.js';
 import { countryAt } from './place-lookup.js';
 import { ENDING_MS, useRemaining } from '../../room/stage-timer.js';
-import { fogLift, geoMapView } from './map-view.js';
+import { fogLift, geoMapView, mapNames } from './map-view.js';
 import type { MinigameLive } from '../shared/minigame-stage.js';
 import { NumberSheet, startCount } from './number-step.js';
 import { countQuestion } from './count.js';
 import { COMPASS_KEYS } from './compass.js';
+import { useClueRoom } from './clue-room.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 
@@ -64,6 +65,9 @@ export function GeoPhone({ state, stage, offset = 0, disabled, canPlay, onResult
   const m = useTexts('maps');
   const startName = start ? start.names?.[language] ?? start.name : '';
   const clue = stage.minigame?.geoClue; const targetName = clue ? clue.names?.[language] ?? clue.name : '';
+  const names = mapNames(settings.map, stage.minigame);
+  // The country under the pin: not when a country is asked by its name, nor on a map that leaves the countries out.
+  const naming = settings.showCountry !== false && look.see !== 'coast' && look.see !== 'blind' && !(clue && names === false && look.names);
   const me = playerPin(state, state.selfPlayerId);
   // Joining halfway (page 48, board 03): with too little time left, this place is watched and the next one played.
   const join = stage.minigame?.geoJoin;
@@ -94,10 +98,10 @@ export function GeoPhone({ state, stage, offset = 0, disabled, canPlay, onResult
   const lastSeconds = !pin && open && remaining !== null && remaining > 0 && remaining <= ENDING_MS;
   // The country under the pin (a setting, on by default), from our own server; the sea when there is none.
   useEffect(() => {
-    if (!pin || settings.showCountry === false || look.see === 'coast' || look.see === 'blind') { setCountry(null); return; }
+    if (!pin || !naming) { setCountry(null); return; }
     let current = true; const timer = setTimeout(() => void countryAt(pin, language).then(name => { if (current) setCountry(name); }), 180);
     return () => { current = false; clearTimeout(timer); };
-  }, [pin?.lat, pin?.lon, settings.showCountry, language]);
+  }, [pin?.lat, pin?.lon, naming, language]);
 
   const zoomedOut = zoom < 3.2;
   const hint = locked || asking ? null : team ? g('holdToPoint') : look.see === 'fog' ? g('hintFog') : look.see === 'blind' ? g('hintBlind') : pin ? g('hintFine') : view === 'flat' ? g('hintDrag') : zoomedOut ? g('hintSpin') : g('hintTap');
@@ -108,7 +112,7 @@ export function GeoPhone({ state, stage, offset = 0, disabled, canPlay, onResult
   const joinName = state.players.find(player => player.id === state.selfPlayerId)?.displayName ?? '';
   const placeOf = stage.minigame?.geoPlace && stage.minigame.geoPlace.count > 1 ? { n: stage.minigame.geoPlace.index + 1, count: stage.minigame.geoPlace.count } : null;
   // Coastlines only and blind never name the country under the pin: that is what they leave out (page 44, boards 27, 29).
-  const place = settings.showCountry === false || look.see === 'coast' || look.see === 'blind' ? null : country ?? g('sea');
+  const place = !naming ? null : country ?? g('sea');
   const area = stage.minigame?.geoArea && stage.minigame.geoArea.kind !== 'spot' ? stage.minigame.geoArea.outline : null;
   // Street view (page 45): Look around and Map; a street that does not load becomes its still photo (page 48, board 11).
   const found = streetOf(stage);
@@ -120,7 +124,7 @@ export function GeoPhone({ state, stage, offset = 0, disabled, canPlay, onResult
   const walk = settings.street?.walk !== false;
 
   return <div className={`geo-phone${found.street ? ' has-street' : ''}`}>
-    <GameMap view={view} label={g('mapLabel')} pinSize={[44, 44]} area={area} see={look.see} names={look.names} fog={fog}
+    <GameMap view={view} label={g('mapLabel')} pinSize={[44, 44]} area={area} see={look.see} names={names} fog={fog}
       initial={start ? { center: start.at, zoom: 3 } : { center: { lat: 22, lon: 10 }, zoom: WORLD_ZOOM.phone }} interactive={!locked}
       {...(start ? { flag: { at: start.at, scale: 0.7 }, rings: { center: start.at, opacity: 0.55, km: [500, 1000, 2000], color: '#ffffff' },
         tags: [{ id: 'start', at: start.at, text: startName, opacity: 1 }],
@@ -202,12 +206,12 @@ export function GeoPhone({ state, stage, offset = 0, disabled, canPlay, onResult
 
 /** The clue on top: the round's picture (tap to see it big), its question, and the line under it. */
 export function GeoClue({ stage, state, street = null, question, children }: { stage: Stage; state?: RoomSnapshot; street?: 'look' | 'still' | null; question?: string | undefined; children?: React.ReactNode }) {
-  const g = useTexts('where-in-the-world'); const [big, setBig] = useState(false); const language = useLanguage(); const place = geoPlaceLine(stage);
+  const g = useTexts('where-in-the-world'); const [big, setBig] = useState(false); const language = useLanguage(); const place = geoPlaceLine(stage); const room = useClueRoom();
   // Street view: the street is the clue (its still shows under the clue when it did not load), so no picture button.
   const picture = stage.media?.kind === 'image' && !street ? stage.media : null;
   const line = children ?? (street === 'look' ? g('streetLine') : street === 'still' ? g('streetStillLine') : clueLine(stage));
   return <>
-    <div className="geo-clue">
+    <div ref={room} className="geo-clue">
       {picture && <button type="button" className="geo-clue-picture" aria-label={g('seePicture')} onClick={() => setBig(true)}><img src={picture.url} alt="" /></button>}
       <span className="geo-clue-text"><strong>{question ?? (street ? g('streetWhere') : geoQuestion(stage, language, state))}</strong>{(line || place) && <span>{[place, line].filter(Boolean).join(' · ')}</span>}</span>
     </div>

@@ -127,7 +127,7 @@ export const GeoSettingsSchema = z.strictObject({
   // Where & how many: after the pin, a number about the place (page 44, board 31).
   count: GeoCountSchema.optional(),
   // Set for each run (never authored, never sent): the run's country (flag, shape, neighbours) and the real number.
-  secret: z.strictObject({ street: z.lazy(() => GoogleStreetSchema.omit({ credit: true })).optional(), code: z.string().regex(/^[A-Z0-9]{3}$/).optional(), number: z.number().finite().optional(), numberSource: z.string().max(120).optional(), question: z.string().max(160).optional(), playMs: z.number().int().min(0).optional() }).optional(),
+  secret: z.strictObject({ street: z.lazy(() => GoogleStreetSchema.omit({ credit: true })).optional(), code: z.string().regex(/^[A-Z0-9]{3}$/).optional(), with: z.string().regex(/^[A-Z0-9]{3}$/).optional(), number: z.number().finite().optional(), numberSource: z.string().max(120).optional(), question: z.string().max(160).optional(), playMs: z.number().int().min(0).optional() }).optional(),
 });
 export type GeoSettings = z.infer<typeof GeoSettingsSchema>;
 
@@ -155,6 +155,8 @@ export const GeoRoundSchema = z.strictObject({
   street: z.union([z.strictObject({ id: z.string().regex(/^\d{1,24}$/), pano: z.boolean(), credit: z.lazy(() => GeoCreditSchema) }), z.lazy(() => GoogleStreetSchema)]).optional(),
   // A photo found for Surprise me (page 43, board 05): where it is from, and its credit, shown while it shows.
   credit: z.lazy(() => GeoCreditSchema).optional(),
+  // Draw the border: the neighbour whose border with this place's country is drawn (left out: the longest border).
+  with: z.string().regex(/^[A-Z0-9]{3}$/).optional(),
   // Which way?: this place's own city A (the scene's `start` otherwise).
   start: GeoFromSchema.optional(),
   // Where & how many: the place's own number (the author's question, or a value from the data filled in by the editor).

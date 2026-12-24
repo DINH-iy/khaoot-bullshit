@@ -13,7 +13,7 @@ const shapes = new Map<string, string>();
 
 export function playView(settings: GeoSettings, stageRunId: string) {
   const play = settings.play; const code = settings.secret?.code;
-  const flag = code && (play === 'flag' || play === 'neighbours') && flagExists(code) ? { geoFlag: `/api/geo/flags/${stageRunId}` } : {};
+  const flag = code && (play === 'flag' || play === 'neighbours' || play === 'border') && flagExists(code) ? { geoFlag: `/api/geo/flags/${stageRunId}` } : {};
   let shape = {};
   if (play === 'shape' && code) {
     const key = `${stageRunId}:${code}`;
@@ -25,9 +25,10 @@ export function playView(settings: GeoSettings, stageRunId: string) {
     }
     if (path) shape = { geoShape: path };
   }
+  const border = play === 'border' && code && settings.secret?.with ? { geoBorder: [code, settings.secret.with] as [string, string] } : {};
   const country = play === 'neighbours' && code ? { geoCountry: code } : {};
   const count = settings.count ? { geoCount: { question: settings.secret?.question ?? '', scale: geoScaleOf(settings.count.ask), step: settings.count.step ?? 10,
     ...(settings.secret?.numberSource ? { source: settings.secret.numberSource } : {}),
     ...(settings.secret?.number === undefined ? { missing: true as const } : {}) } } : {};
-  return { ...flag, ...shape, ...country, ...count };
+  return { ...flag, ...shape, ...border, ...country, ...count };
 }

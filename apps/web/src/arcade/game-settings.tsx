@@ -2,7 +2,7 @@ import { BrickMapFields } from '../minigames/brick-rally/map-fields.js';
 import { BrickLivesField } from '../minigames/brick-rally/rule-fields.js';
 import type { ReactNode } from 'react';
 import {
-  ARCADE_GEO_PACKS, ARCADE_GEO_PLACES, ARCADE_SECONDS_MAX, ARCADE_SECONDS_MIN, BRICK_MAX_SECONDS, GEO_FOG_KM, PACK_AREAS, TAP_PLAYS, arcadeGeoPlay, type GeoMap, type GeoPlay, type PackDraw, DOT_COUNT_MAX, DOT_VIEW_MAX_SECONDS, DOT_VIEW_MIN_SECONDS, POOL_FELTS, POOL_SHOT_SECONDS, ROULETTE_BET_FLOOR, arcadeSettings,
+  ARCADE_GEO_PACKS, ARCADE_GEO_PLACES, ARCADE_SECONDS_MAX, ARCADE_SECONDS_MIN, BRICK_MAX_SECONDS, GEO_FOG_KM, PACK_AREAS, TAP_PLAYS, arcadeGeoPlay, chosenWithDifficulty, difficultiesOf, difficultyOf, isMinigameKey, type Difficulty, type MinigameSettings, geoNoBorders, geoTapStandard, type GeoMap, type GeoPlay, type PackDraw, DOT_COUNT_MAX, DOT_VIEW_MAX_SECONDS, DOT_VIEW_MIN_SECONDS, POOL_FELTS, POOL_SHOT_SECONDS, ROULETTE_BET_FLOOR, arcadeSettings,
   isHeadToHeadKey, type ArcadeGame, type ArcadeGameSettings, type BrickSettings,
   ARCADE_TERRITORY_DEFAULTS, ARCADE_TERRITORY_TURNS, COUNTRY_DUEL_SECONDS, HEAD_TO_HEAD_DEFAULTS, TERRITORY_MAPS, TERRITORY_SECONDS, type TerritoryMapKey,
 } from '@party/contracts';
@@ -33,19 +33,24 @@ export function arcadeSettingsSummary(game: ArcadeGame, chosen: ArcadeGameSettin
   }
   if (!chosen || !settingsChanged(chosen)) return '';
   const now = arcadeSettings(game, chosen); if (!now) return '';
+  // Easy or hard says it all for the settings it fills in; what is changed besides still shows.
+  const difficulty = isMinigameKey(game) ? difficultyOf(game, now.values as MinigameSettings) : null;
+  const level = difficulty === 'easy' || difficulty === 'hard' ? translate('difficulty', difficulty) : '';
   // A map round (page 49, board 04: “Fog, 700 km”): what differs from the standard, in the board's few words.
   if (game === 'where-in-the-world') {
     const map = now.values['map'] as GeoMap | undefined; const draw = now.values['draw'] as PackDraw;
     const tap = TAP_PLAYS.includes(arcadeGeoPlay(chosen.values) as GeoPlay);
-    const see = map?.see && map.see !== 'full' ? tap ? translate('where-in-the-world', 'mapNoBorders') : translate('arcade-settings', map.see === 'coast' ? 'mapCoast' : map.see === 'fog' ? 'mapFog' : 'mapBlind') : '';
-    return [see && map?.see === 'fog' ? `${see}, ${(map.fogKm ?? GEO_FOG_KM.standard).toLocaleString('en')} km` : see,
+    const play = arcadeGeoPlay(chosen.values) as GeoPlay; const borders = geoNoBorders(play, map) ? 'coast' : 'full';
+    const see = level ? '' : tap ? borders === geoTapStandard(play) ? '' : borders === 'coast' ? translate('where-in-the-world', 'mapNoBorders') : translate('arcade-settings', 'mapFull') : map?.see && map.see !== 'full' ? translate('arcade-settings', map.see === 'coast' ? 'mapCoast' : map.see === 'fog' ? 'mapFog' : 'mapBlind') : '';
+    return [level, see && map?.see === 'fog' ? `${see}, ${(map.fogKm ?? GEO_FOG_KM.standard).toLocaleString('en')} km` : see,
       typeof draw.area === 'string' ? translate('where-in-the-world', `plArea_${draw.area}` as never) : '', chosen.values?.['draw'] && (chosen.values['draw'] as Values)['count'] !== undefined ? translate('arcade-settings', 'mapSummary', { count: draw.count }) : '',
       chosen.seconds !== undefined ? translate('arcade-settings', 'seconds', { count: now.seconds ?? 0 }) : ''].filter(Boolean).join(' · ') || translate('arcade-settings', 'ownSettings');
   }
-  const own = Object.keys(chosen.values ?? {});
+  const filled = level && isMinigameKey(game) ? chosenWithDifficulty(game, chosen.values ?? {}, now.values as MinigameSettings, 'normal') : chosen.values;
+  const own = Object.keys(filled ?? {});
   // Tap race's race length has a short name of its own; any other changed setting reads as "Own settings".
   const race = game === 'tap-race' && own.includes('seconds') ? translate('arcade-settings', 'race', { count: Number(now.values['seconds']) }) : '';
-  return [now.seconds !== null && chosen.seconds !== undefined ? translate('arcade-settings', 'seconds', { count: now.seconds }) : '', race,
+  return [level, now.seconds !== null && chosen.seconds !== undefined ? translate('arcade-settings', 'seconds', { count: now.seconds }) : '', race,
     own.some(key => !(race && key === 'seconds')) ? translate('arcade-settings', 'ownSettings') : ''].filter(Boolean).join(' · ');
 }
 
@@ -78,7 +83,7 @@ const points = (milli: unknown) => Math.round(Number(milli ?? 0) / 1000);
  * the whole new choice to `onChange`. `disabled` for everyone but the leader.
  */
 export function ArcadeGameSettingsFields({ game, chosen, disabled, onChange }: { game: ArcadeGame; chosen: ArcadeGameSettings | undefined; disabled: boolean; onChange: Change }) {
-  const t = useTexts('arcade-settings'); const geo = useTexts('where-in-the-world');
+  const t = useTexts('arcade-settings'); const geo = useTexts('where-in-the-world'); const difficulty = useTexts('difficulty');
   const randomFixed = [{ value: 'random' as const, text: t('random') }, { value: 'fixed' as const, text: t('fixed') }];
   const onOff = (on: string, off: string) => [{ value: 'on', text: t('on'), name: on }, { value: 'off', text: t('off'), name: off }];
   const wordLanguages = [{ value: 'en', text: 'EN', name: t('wordsEn') }, { value: 'nl', text: 'NL', name: t('wordsNl') }, { value: 'de', text: 'DE', name: t('wordsDe') }, { value: 'ro', text: 'RO', name: t('wordsRo') }];
@@ -89,6 +94,13 @@ export function ArcadeGameSettingsFields({ game, chosen, disabled, onChange }: {
   const setValues = (patch: Values) => onChange({ ...chosen, values: Object.fromEntries(Object.entries({ ...own, ...patch }).filter(([, value]) => value !== undefined)) as ArcadeGameSettings['values'] });
   const fields: ReactNode[] = [];
   const add = (node: ReactNode) => fields.push(node);
+  const levels = isMinigameKey(game) ? difficultiesOf(game, values as MinigameSettings) : [];
+  if (isMinigameKey(game) && levels.length) {
+    const level = difficultyOf(game, values as MinigameSettings);
+    add(<Choice<Difficulty | 'own'> key="difficulty" label={difficulty('label')} value={level ?? 'own'} disabled={disabled} options={levels.map(value => ({ value, text: difficulty(value) }))}
+      onChange={value => { if (value !== 'own') onChange({ ...chosen, values: chosenWithDifficulty(game, own, values as MinigameSettings, value) as ArcadeGameSettings['values'] }); }} />);
+    if (!level) add(<p key="difficulty-own" className="arcade-meta">{difficulty('ownHint')}</p>);
+  }
   if (now.seconds !== null && game !== 'where-in-the-world') add(<Stepper key="seconds" label={t('roundTime')} value={now.seconds} min={ARCADE_SECONDS_MIN} max={game === 'brick-rally' ? BRICK_MAX_SECONDS : ARCADE_SECONDS_MAX} step={5} unit="s" disabled={disabled}
     onChange={value => onChange({ ...chosen, seconds: value })} />);
   switch (game) {
@@ -151,6 +163,8 @@ export function ArcadeGameSettingsFields({ game, chosen, disabled, onChange }: {
       add(<Choice key="words" label={t('wordsIn')} value={String(values['wordLanguage'] ?? 'en')} disabled={disabled}
         options={wordLanguages}
         onChange={wordLanguage => setValues({ wordLanguage })} />);
+      add(<Choice key="hard-words" label={difficulty('hardWords')} value={values['hardWords'] === true ? 'on' : 'off'} disabled={disabled} options={onOff(difficulty('hardWords'), t('off'))}
+        onChange={value => setValues({ hardWords: value === 'on' ? true : undefined })} />);
       break;
     case 'undercover':
       add(<Choice key="undercovers" label={t('undercovers')} value={Number(values['undercovers'] ?? 1)} disabled={disabled} options={[1, 2, 3].map(value => ({ value, text: String(value), name: t('undercoverN', { count: value }) }))} onChange={undercovers => setValues({ undercovers })} />);
@@ -190,9 +204,9 @@ export function ArcadeGameSettingsFields({ game, chosen, disabled, onChange }: {
         options={[{ value: 'easy', text: t('mapEasy') }, { value: 'medium', text: t('mapMedium') }, { value: 'hard', text: t('mapHard') }]} onChange={level => setDraw({ level: level === 'medium' ? undefined : level })} />);
       add(<Choice key="clue" label={t('mapClue')} value="name" disabled options={[{ value: 'name', text: t('mapClueName') }]} onChange={() => {}} />);
       add(<p key="clue-note" className="arcade-meta">{t('mapClueNote')}</p>);
-      // The tap games: borders on, or none for an extra challenge.
-      if (TAP_PLAYS.includes(play as GeoPlay)) add(<Choice key="map" label={t('mapTheMap')} value={map.see === 'coast' ? 'coast' : 'full'} disabled={disabled}
-        options={[{ value: 'full', text: t('mapFull') }, { value: 'coast', text: geo('mapNoBorders') }]} onChange={value => setMap({ see: value === 'full' ? undefined : value, fogKm: undefined })} />);
+      // The tap games: borders on or none (the standard of Neighbours).
+      if (TAP_PLAYS.includes(play as GeoPlay)) add(<Choice key="map" label={t('mapTheMap')} value={geoNoBorders(play as GeoPlay, map) ? 'coast' : 'full'} disabled={disabled}
+        options={[{ value: 'full', text: t('mapFull') }, { value: 'coast', text: geo('mapNoBorders') }]} onChange={value => setMap({ see: value === geoTapStandard(play as GeoPlay) ? undefined : value, fogKm: undefined })} />);
       if (play === 'pin' || play === 'count' || play === 'compass') {
         const see = map.see ?? 'full';
         add(<Choice key="map" label={t('mapTheMap')} value={see} disabled={disabled}

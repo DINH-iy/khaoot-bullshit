@@ -3,7 +3,7 @@ import {
   ANGLE_TARGETS, BRICK_MAX_SECONDS, BUS_GUESSES, CLAP_END_MS, COIN_SIDES, chooseCutTarget, MINIGAMES, MINIGAME_COUNTDOWN_MS, ROULETTE_BET_FLOOR, ROULETTE_POCKETS, SPEED_RUN_COURSE, SPEED_RUN_FINISH, SPEED_RUN_START, SUITS,
   DEFAULT_REVEAL_EASING, SAMPLE_GRAPH, graphError, angleError, busGuessRight, busRainbowOpen, BUS_RAINBOW, circleScore, createDotPattern, emptyDrawing, isRainbow, parseMinigameSettings, raceOptions, rouletteMatches, rouletteNet, isSharedPrediction,
   type BusGuess, type Drawing, type MinigameKey, type MinigameSettings, type StepSideView,
-  HANGMAN_ALPHABET, HANGMAN_WORDS, howToPlayKey, hangmanPattern, hangmanProgress, hangmanView, readHangmanWordMove,
+  HANGMAN_ALPHABET, hangmanWordsFor, mazeCourse, howToPlayKey, hangmanPattern, hangmanProgress, hangmanView, readHangmanWordMove,
 } from '@party/contracts';
 import { DrawingPad } from '../../drawing/drawing-pad.js';
 import { DrawingView } from '../../drawing/drawing-view.js';
@@ -165,14 +165,14 @@ function StepPractice({ game, settings, starts, expired }: { game: MinigameKey; 
     return rules.order === 'fixed' ? rules.doorsMilli : sample(rules.doorsMilli);
   });
   // Galgje: a word from the scene's own words or the built-in list, guessed alone.
-  const [word] = useState(() => { if (game !== 'hangman') return ''; const rules = settings as MinigameSettings<'hangman'>;
-    const words = rules.words?.length ? rules.words : HANGMAN_WORDS[rules.wordLanguage ?? 'en']; return sample([...words], 1)[0] ?? ''; });
+  const [word] = useState(() => { if (game !== 'hangman') return ''; return sample([...hangmanWordsFor(settings as MinigameSettings<'hangman'>)], 1)[0] ?? ''; });
   const lives = (settings as MinigameSettings<'hangman'>).lives ?? 7;
   // Letters and whole words tried, as on the server.
   const letters = played.filter(move => readHangmanWordMove(move) === null); const words = played.map(readHangmanWordMove).filter(entry => entry !== null);
   const hang = game === 'hangman' ? hangmanProgress(word, letters, lives, words) : null;
   const step = played.length;
-  const course = (settings as MinigameSettings<'speed-run'>).course ?? SPEED_RUN_COURSE;
+  const [maze] = useState(() => game === 'speed-run' && (settings as MinigameSettings<'speed-run'>).maze ? mazeCourse(random) : undefined);
+  const course = maze ?? (settings as MinigameSettings<'speed-run'>).course ?? SPEED_RUN_COURSE;
   const moves = game === 'speed-run' ? raceOptions(course, cell) : [];
   const busRules = settings as MinigameSettings<'bus'>;
   // Round 4 also offers Rainbow while the first three cards are three different suits (as on the server).
@@ -197,7 +197,7 @@ function StepPractice({ game, settings, starts, expired }: { game: MinigameKey; 
   };
 
   return <div className={`step-phone step-${game}`}>
-    {renderer.board?.(side, settings, true)}
+    {renderer.board?.(side, maze ? { ...settings, course: maze } : settings, true)}
     {options && !expired ? <div className="step-question">
       <p className="step-ask">{renderer.question(view, step, settings)}</p>
       {renderer.stake && <div className="step-stake">{renderer.stake(step, settings, view)}</div>}

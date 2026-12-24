@@ -1,5 +1,5 @@
 import { translate } from '../../i18n/texts.js';
-import { CLAP_BEATS_MS, DEFAULT_REVEAL_EASING, MINIGAMES, RevealEasingSchema, rouletteColor, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
+import { TAP_PLAYS, clapBeatCount, DEFAULT_REVEAL_EASING, MINIGAMES, RevealEasingSchema, rouletteColor, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
 import type { ReactNode } from 'react';
 import { useLanguage } from '../../i18n/language.js';
 import { useTexts } from '../../i18n/texts.js';
@@ -70,7 +70,7 @@ export function MinigamePhoneResult({ stage, state, answer, reveal, label, offse
   // Where in the world?: the map with your pin, the answer and how far off you were (boards GG, GEO).
   // In the arcade (page 49) no screen shows the answer: every phone does, and the round moves on by itself.
   const arcadePlaces = Boolean(state.arcade && stage.minigame?.geoPlace);
-  if (game === 'where-in-the-world' && ['flag', 'shape', 'neighbours', 'hot-cold', 'paint'].includes(String((stage.minigame?.settings as { play?: string } | undefined)?.play))) return arcadePlaces ? <><GeoPlayResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} /><ArcadePlaceBar state={state} stage={stage} /></> : <GeoPlayResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} />;
+  if (game === 'where-in-the-world' && (TAP_PLAYS as readonly (string | undefined)[]).includes(String((stage.minigame?.settings as { play?: string } | undefined)?.play))) return arcadePlaces ? <><GeoPlayResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} /><ArcadePlaceBar state={state} stage={stage} /></> : <GeoPlayResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} />;
   if (game === 'where-in-the-world' && arcadePlaces) return <ArcadeMapReveal state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} />;
   if (game === 'where-in-the-world') return <GeoPhoneResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} />;
   if (answer.dotCount !== undefined) {
@@ -104,7 +104,7 @@ export function MinigamePhoneResult({ stage, state, answer, reveal, label, offse
       if (own?.value === null) note = c('falseStart');
       break;
     case 'tap-race': facts = [[t('taps'), reading]]; break;
-    case 'clap-beat': facts = [[t('beats'), value == null ? '—' : `${value} / ${CLAP_BEATS_MS.length}`]]; break;
+    case 'clap-beat': facts = [[t('beats'), value == null ? '—' : `${value} / ${clapBeatCount(settings)}`]]; break;
     case 'speed-run': case 'brick-rally': facts = [[t('finish'), value == null ? '—' : seconds(value)]]; break;
     case 'perfect-circle':
       if (own?.stroke) visual = <div className="mg-personal-circle"><DrawingView drawings={[{ v: 1, strokes: [{ c: 0, w: 14, p: own.stroke }] }]} label={t('roundness')} /></div>;

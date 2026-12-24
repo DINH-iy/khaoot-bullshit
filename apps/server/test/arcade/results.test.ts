@@ -177,6 +177,9 @@ describe('No borders in the tap games (an extra challenge)', () => {
     for (const play of TAP_PLAYS) expect(geoNoBorders(play, { see: 'coast' })).toBe(true);
     expect(geoNoBorders('flag', undefined)).toBe(false);
     expect(geoNoBorders('flag', { see: 'fog' })).toBe(false);
+    // Neighbours has none unless the borders are asked for: with them you simply see the answer.
+    expect(geoNoBorders('neighbours', undefined)).toBe(true);
+    expect(geoNoBorders('neighbours', { see: 'full' })).toBe(false);
     // The pin games keep their own Coastlines choice (the map style hides the borders there).
     expect(geoNoBorders('pin', { see: 'coast' })).toBe(false);
     expect(geoNoBorders('compass', { see: 'coast' })).toBe(false);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GAME_LANGUAGES, HANGMAN_WORD_LANGUAGES, HANGMAN_WORDS, UNDERCOVER_LANGUAGES, UNDERCOVER_PAIRS } from '@party/contracts';
+import { GAME_LANGUAGES, HANGMAN_HARD_WORDS, HANGMAN_WORD_LANGUAGES, HANGMAN_WORDS, UNDERCOVER_LANGUAGES, UNDERCOVER_PAIRS } from '@party/contracts';
 import { LANGUAGES } from '../../src/i18n/language.js';
 import { localizeDiagnostics } from '../../src/editor/shell/diagnostics.js';
 import { ANIMATION_WORD_LISTS } from '../../src/minigames/relay-drawing/animation-relay.js';
@@ -18,6 +18,7 @@ describe('every app language is a game language too', () => {
   it('has words for hangman, undercover and the relay drawing in every language', () => {
     const missing = app.flatMap(language => [
       ...(HANGMAN_WORDS[language as keyof typeof HANGMAN_WORDS]?.length ? [] : [`hangman words in ${language}`]),
+      ...(HANGMAN_HARD_WORDS[language as keyof typeof HANGMAN_HARD_WORDS]?.length ? [] : [`harder hangman words in ${language}`]),
       ...(UNDERCOVER_PAIRS[language as keyof typeof UNDERCOVER_PAIRS]?.length ? [] : [`undercover pairs in ${language}`]),
       ...(ANIMATION_WORD_LISTS[language]?.length ? [] : [`relay drawing words in ${language} (animation-relay.tsx)`]),
     ]);

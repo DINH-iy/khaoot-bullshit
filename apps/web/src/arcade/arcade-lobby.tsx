@@ -291,7 +291,7 @@ function PickRound({ lobbyId, players, pick, chooser, onPick, onStart }: {
   // Switching back to teams brings back the last number of teams the leader chose.
   const [lastCount, setLastCount] = useState(Math.max(2, own.teamCount));
   const summary = arcadeSettingsSummary(game, chosen);
-  // The map games (page 49) are one game played eight ways: the tile names the way, with its places and minutes.
+  // The map games (page 49) are one game played nine ways: the tile names the way, with its places and minutes.
   const mapPlay = game === MAP_GAME ? arcadeGeoPlay(chosen?.values) : null;
   const mapRound = mapPlay ? arcadeSettings(game, chosen) : null; const mapCount = Number((mapRound?.values['draw'] as { count?: number } | undefined)?.count ?? 0);
   const turns = territory ? Number(arcadeSettings(game, chosen)?.values['turns'] ?? 10) : 0;

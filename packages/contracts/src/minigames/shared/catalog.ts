@@ -25,15 +25,18 @@ export const MinigameSettingsSchemas = {
   // Wait for GO, then tap as fast as possible. Tapping early is a false start.
   reaction: z.object({ minWaitMs: z.number().int().min(1000).max(10_000), maxWaitMs: z.number().int().min(1000).max(15_000) }).strict()
     .refine(settings => settings.minWaitMs <= settings.maxWaitMs, 'The shortest wait must not be longer than the longest'),
+  // Hit each beat while it is lit. `pace`: "easy" (fewer beats, lit longer) or "hard" (more beats, lit shorter, at another rhythm every round); see clapBeats.
+  'clap-beat': z.object({ pace: z.enum(['easy', 'hard']).optional() }).strict(),
   // Tap as often as possible before the time runs out.
-  'clap-beat': z.object({}).strict(),
   'tap-race': z.object({ seconds: z.number().int().min(3).max(60) }).strict(),
   'speed-run': z.object({ course: z.array(z.string().length(COURSE_WIDTH)).length(COURSE_HEIGHT).refine(course =>
     /^S[.#]{6}$/.test(course[0] ?? '') && /^[.#]{6}F$/.test(course[COURSE_HEIGHT - 1] ?? '')
     && course.slice(1, -1).every(row => /^[.#]{7}$/.test(row)) && raceCourseHasRoute(course),
   'Keep an open route from the start to the flag').optional(),
     // `scrambled`: each player's arrow buttons sit in their own shuffled order (the same all round).
-    scrambled: z.boolean().optional() }).strict(),
+    scrambled: z.boolean().optional(),
+    // `maze`: a new maze every round, drawn when play starts (mazeCourse); it takes the place of `course`.
+    maze: z.boolean().optional() }).strict(),
   'brick-rally': BrickSettingsSchema,
   // Stop a clock at exactly the target; it disappears after a while.
   'stop-clock': z.object({ targetMs: z.number().int().min(2000).max(60_000), visibleMs: z.number().int().min(0).max(60_000) }).strict()
@@ -90,10 +93,28 @@ export function angleError(guess: number, target: number, turn = 360): number {
 }
 export const CLAP_BEATS_MS = [800, 2150, 3500, 4900, 6150, 7550] as const;
 export const CLAP_WINDOW_MS = 550;
+/** The round is over at the same moment at every pace. */
 export const CLAP_END_MS = CLAP_BEATS_MS[CLAP_BEATS_MS.length - 1]! + CLAP_WINDOW_MS;
+const HARD_BEATS = 8; const HARD_GAP_MS = 650;
+/** A round's beats: when each lights up and for how long. */
+export interface ClapBeats { at: readonly number[]; windowMs: number }
+/**
+ * The beats of a round. Hard ones come at another rhythm every round, so they cannot be learnt: it follows from the
+ * round's start (`startsAt`, in ms), so every phone, the screen and the server have the same beats without sending them.
+ */
+export function clapBeats(pace: MinigameSettings<'clap-beat'>['pace'], startsAt: number): ClapBeats {
+  if (pace === 'easy') return { at: [800, 2400, 4000, 5600, 7200], windowMs: 850 };
+  if (pace !== 'hard') return { at: CLAP_BEATS_MS, windowMs: CLAP_WINDOW_MS };
+  let seed = Math.abs(Math.trunc(startsAt)) % 2_147_483_647 || 1;
+  const spare = Array.from({ length: HARD_BEATS }, () => (seed = seed * 48_271 % 2_147_483_647) / 2_147_483_647);
+  const first = CLAP_BEATS_MS[0]; const free = CLAP_BEATS_MS[CLAP_BEATS_MS.length - 1]! - first - (HARD_BEATS - 1) * HARD_GAP_MS;
+  const sum = spare.reduce((total, part) => total + part, 0); let at = first;
+  return { at: Array.from({ length: HARD_BEATS }, (_, index) => { if (index) at += HARD_GAP_MS + free * spare[index]! / sum; return Math.round(at); }), windowMs: 400 };
+}
+export const clapBeatCount = (settings: MinigameSettings) => clapBeats((settings as MinigameSettings<'clap-beat'>).pace, 0).at.length;
 
-export function clapBeatAt(elapsed: number): number {
-  return CLAP_BEATS_MS.findIndex(at => elapsed >= at && elapsed < at + CLAP_WINDOW_MS);
+export function clapBeatAt(elapsed: number, beats: ClapBeats): number {
+  return beats.at.findIndex(at => elapsed >= at && elapsed < at + beats.windowMs);
 }
 
 export interface MinigameInfo {
@@ -207,7 +228,7 @@ export function formatMinigameResult(game: MinigameKey, value: number | null, se
   if (value === null) return game === 'reaction' ? 'False start' : game === 'hangman' ? 'Hanged' : 'No result';
   if (game === 'reaction') return `${value} ms`;
   if (game === 'speed-run' || game === 'brick-rally') return `${(value / 1000).toFixed(2)} s`;
-  if (game === 'clap-beat') return `${value}/${CLAP_BEATS_MS.length} beats`;
+  if (game === 'clap-beat') return `${value} ${value === 1 ? 'beat' : 'beats'}`;
   if (game === 'tap-race') return `${value} ${value === 1 ? 'tap' : 'taps'}`;
   if (game === 'stop-clock') { const off = Math.abs(value - (settings as MinigameSettings<'stop-clock'>).targetMs) / 1000; return `${(value / 1000).toFixed(2)} s · ${off.toFixed(2)} s off`; }
   if (game === 'perfect-circle') return `${(value / 10).toFixed(1)}% round`;
@@ -366,6 +387,8 @@ export const PublicMinigameSchema = z.object({
   geoShape: z.string().max(60_000).optional(),
   // Neighbours: the country whose neighbours are tapped (it is the question).
   geoCountry: z.string().regex(/^[A-Z0-9]{3}$/).optional(),
+  // Draw the border: the two countries (that is the question; the border between them is in the map's own shapes).
+  geoBorder: z.tuple([z.string().regex(/^[A-Z0-9]{3}$/), z.string().regex(/^[A-Z0-9]{3}$/)]).optional(),
   // Where & how many: the number's question and how it is guessed (never the number).
   geoCount: z.strictObject({ question: z.string().max(200), scale: z.enum(['log', 'degrees', 'clock']), step: z.union([z.literal(2), z.literal(10)]), source: z.string().max(120).optional(),
     missing: z.literal(true).optional() }).optional(),

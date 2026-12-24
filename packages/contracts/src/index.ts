@@ -12,6 +12,8 @@ export * from './presentation.js';
 export * from './fonts.js';
 export * from './styles.js';
 export * from './minigames/shared/catalog.js';
+export * from './minigames/shared/difficulty.js';
+export * from './geo/border.js';
 export * from './minigames/shared/scoring.js';
 export * from './minigames/shared/number-choice.js';
 export * from './minigames/cut-the-line/target.js';

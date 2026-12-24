@@ -580,7 +580,7 @@ test('the editor works on a phone: compact top bar, the scene panel and menus as
   for (const name of ['Redo', 'Share', 'View only', 'Game settings', 'Versions', 'Copy or export']) expect(await inView(gameMenu.getByRole('button', { name, exact: true }))).toBe(true);
 });
 
-test('an arrow gets bend points to lead it around something, while the scenes stay put', async ({ page, baseURL }) => {
+test('a part of an arrow can be dragged, while the scenes stay put', async ({ page, baseURL }) => {
   test.skip(test.info().project.name === 'android-chrome', 'Desktop editor flow.');
   await openCopy(page, baseURL!, `Bends ${Date.now()}`);
   const edge = page.locator('.edge').first(); const key = (await edge.getAttribute('data-edge'))!;
@@ -593,7 +593,7 @@ test('an arrow gets bend points to lead it around something, while the scenes st
     return { x: point.x, y: point.y };
   });
   await page.mouse.click(linePoint.x, linePoint.y);
-  await expect(arrow.locator('.edge-bend')).toHaveCount(0);
+  await expect(arrow.locator('.edge-piece').first()).toBeVisible();
   await page.keyboard.press('Escape');
 
   await page.mouse.move(linePoint.x, linePoint.y);
@@ -606,23 +606,24 @@ test('an arrow gets bend points to lead it around something, while the scenes st
 
   // Grab the line directly, even before it is selected.
   await drag(page, linePoint, { x: linePoint.x, y: linePoint.y + 100 });
-  await expect(arrow.locator('.edge-bend')).toHaveCount(1);
+  await expect(arrow.locator('.edge-line:not(.end-screen-line)')).not.toHaveAttribute('d', line!);
   const bent = await arrow.locator('.edge-line:not(.end-screen-line)').getAttribute('d');
   expect(bent).not.toBe(line);
-  const handle = await center(arrow.locator('.edge-bend'));
+  // The part that was moved is now the lowest one; its handle moves it on.
+  const handles = await arrow.locator('.edge-piece').all(); const spots = await Promise.all(handles.map(item => center(item)));
+  const handle = spots.reduce((low, spot) => spot.y > low.y ? spot : low);
   await drag(page, handle, { x: handle.x, y: handle.y + 55 });
-  await expect(arrow.locator('.edge-bend')).toHaveCount(1);
   await expect(arrow.locator('.edge-line:not(.end-screen-line)')).not.toHaveAttribute('d', bent!);
+  const moved = await arrow.locator('.edge-line:not(.end-screen-line)').getAttribute('d');
   expect(await cards()).toBe(before);
   await saved(page);
   // Kept after a reload.
   await page.reload();
   await page.locator(`.edge[data-edge="${key}"] .edge-hit`).dispatchEvent('pointerdown');
-  await expect(page.locator(`.edge[data-edge="${key}"] .edge-bend`)).toHaveCount(1);
-  // Straighten takes the bends away again.
-  await page.locator('.edge-actions').getByRole('button', { name: 'Straighten' }).click();
-  await expect(page.locator(`.edge[data-edge="${key}"] .edge-bend`)).toHaveCount(0);
-  expect(await page.locator(`.edge[data-edge="${key}"] .edge-line`).getAttribute('d')).toBe(line);
+  await expect(page.locator(`.edge[data-edge="${key}"] .edge-line`)).toHaveAttribute('d', moved!);
+  // Reset lets it find its own way again.
+  await page.locator('.edge-actions').getByRole('button', { name: 'Reset the arrow' }).click();
+  await expect(page.locator(`.edge[data-edge="${key}"] .edge-line`)).toHaveAttribute('d', line!);
 });
 
 test('an arrow can be picked up by its end and moved to another scene; several scenes move together and undo restores them', async ({ page, baseURL }) => {

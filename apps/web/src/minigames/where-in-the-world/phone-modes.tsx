@@ -1,27 +1,18 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import './geo.css';
-import {
-  COUNTRIES, countryAtPoint, geoNoBorders, geoRule, GEO_PROBES_MAX, MinigameValueSchema, type CountryShape, type GeoPlayValue, type GeoPoint, type HotWord, type MinigameSettings, type RoomSnapshot,
-} from '@party/contracts';
+import { COUNTRIES, countryAtPoint, geoNoBorders, geoRule, GEO_PROBES_MAX, type GeoPoint, type HotWord, type MinigameSettings } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { useLanguage } from '../../i18n/language.js';
 import { asGameLanguage } from '../../i18n/game-language.js';
-import { AnswerStatus } from '../../room/answer-status.js';
-import { Icon, type IconName } from '../../presentation/icons.js';
-import { GameMap, WORLD_ZOOM, type MapApi } from '../../maps/game-map.js';
+import { Icon } from '../../presentation/icons.js';
+import type { MapApi } from '../../maps/game-map.js';
 import { kmPerPixel } from '../../maps/paint.js';
-import { loadMapShapes } from '../../maps/load-shapes.js';
 import type { MapMark, MapPin } from '../../maps/types.js';
-import type { Result } from '../shared/countdown.js';
-import type { MinigameLive } from '../shared/minigame-stage.js';
-import { geoPlaceLine, playerPin } from './people.js';
+import { useDrawInput } from './draw-input.js';
+import { PLAY_COLORS } from './play-colors.js';
+import { BorderPhone } from './phone-border.js';
+import { answerable, ClueFlag, ClueIcon, ClueShape, countryName, LockedSheet, PlayFrame, usePlay, useShapes, useWaiting, type PlayProps } from './play-frame.js';
 
-type Stage = NonNullable<RoomSnapshot['view']['stage']>;
-type Send = (result: Result) => void;
-interface PlayProps { state: RoomSnapshot; stage: Stage; offset: number; disabled: boolean; canPlay: boolean; onResult: Send; live?: MinigameLive | undefined }
-
-/** Colours of the other map games (page 44): right green, wrong red, the asked country gold, the warm words. */
-export const PLAY_COLORS = { right: '#4ADE80', wrong: '#F87171', gold: '#F5B93A' } as const;
 export const HOT_COLORS: Record<HotWord, string> = { cold: '#60A5FA', colder: '#60A5FA', warm: '#FDBA74', warmer: '#FDBA74', hot: '#F87171' };
 const HOT_KEYS: Record<HotWord, 'hotCold' | 'hotColder' | 'hotWarm' | 'hotWarmer' | 'hotHot'> = { cold: 'hotCold', colder: 'hotColder', warm: 'hotWarm', warmer: 'hotWarmer', hot: 'hotHot' };
 export const hotKey = (word: HotWord) => HOT_KEYS[word];
@@ -29,7 +20,7 @@ export const hotKey = (word: HotWord) => HOT_KEYS[word];
 /**
  * The phone in the other map games (page 44, boards 02, 04, 08, 10, 12): Whose flag? and Whose shape? (tap a country,
  * tap another to change), Neighbours (tap every country next door, a wrong tap costs time), Hot & cold (every tap says
- * warmer or colder, from the server) and Paint it (one finger paints, two move the map). Which way? and Where & how many
+ * warmer or colder, from the server) Paint it (one finger paints, two move the map) and Draw the border (phone-border.tsx). Which way? and Where & how many
  * are the pin's phone (phone.tsx). Every answer goes to the server as it changes, marked open, so it counts at time up.
  */
 export function GeoPlayPhone(props: PlayProps) {
@@ -37,65 +28,9 @@ export function GeoPlayPhone(props: PlayProps) {
   if (play === 'neighbours') return <NeighboursPhone {...props} />;
   if (play === 'hot-cold') return <HotPhone {...props} />;
   if (play === 'paint') return <PaintPhone {...props} />;
+  if (play === 'border') return <BorderPhone {...props} />;
   return <CountryPhone {...props} />;
 }
-
-/** What the server has of this phone's answer, and whether the round takes taps now. */
-function usePlay({ state, stage, canPlay, disabled }: PlayProps) {
-  const own = state.view.ownSubmission ? MinigameValueSchema.safeParse(state.view.ownSubmission.value).data : undefined;
-  const join = stage.minigame?.geoJoin;
-  return { own, geo: own?.geo as GeoPlayValue | undefined, sentOpen: own?.open === true, open: canPlay && stage.status === 'ACTIVE' && !disabled && join !== 'wait',
-    settings: stage.minigame!.settings as Partial<MinigameSettings<'where-in-the-world'>>, me: playerPin(state, state.selfPlayerId) };
-}
-
-/** Our own country shapes (loaded once; borders only from our data, page 48). */
-function useShapes(): CountryShape[] | null {
-  const [shapes, setShapes] = useState<CountryShape[] | null>(null);
-  useEffect(() => { let current = true; void loadMapShapes().then(loaded => { if (current) setShapes(loaded.hi.shapes); }).catch(() => undefined); return () => { current = false; }; }, []);
-  return shapes;
-}
-const countryName = (code: string, language: string) => { const info = COUNTRIES.find(country => country.code === code); return info ? info.names[language as 'en'] ?? info.names.en : code; };
-const answerable = (code: string) => COUNTRIES.find(country => country.code === code)?.answer === true;
-
-/** The phone's frame: the map edge to edge, the clue on top (its picture, question and line), the action at the bottom. */
-function PlayFrame({ stage, picture, question, line, hint, children, action, map }: { stage: Stage; picture: ReactNode; question: string; line?: string | null | undefined; hint?: string | null | undefined; children?: ReactNode; action: ReactNode; map: Omit<React.ComponentProps<typeof GameMap>, 'view' | 'label' | 'children'> }) {
-  const g = useTexts('where-in-the-world'); const place = geoPlaceLine(stage);
-  // No borders (an extra challenge): only the coastlines while playing.
-  const settings = stage.minigame?.settings as Partial<MinigameSettings<'where-in-the-world'>> | undefined;
-  return <div className="geo-phone">
-    <GameMap view="globe" label={g('mapLabel')} pinSize={[34, 38]} initial={{ center: { lat: 22, lon: 10 }, zoom: WORLD_ZOOM.phone }} {...map}
-      {...(geoNoBorders(settings?.play, settings?.map) ? { see: 'coast' as const } : {})}>
-      <div className="geo-clue">
-        {picture}
-        <span className="geo-clue-text"><strong>{question}</strong>{(line || place) && <span>{[place, line].filter(Boolean).join(' · ')}</span>}</span>
-      </div>
-      {hint && <p className="geo-hint is-long" role="status"><Icon name="hand" />{hint}</p>}
-      {children}
-      <div className="geo-action">{action}</div>
-    </GameMap>
-  </div>;
-}
-
-/** The clue's picture: the flag (tap to see it big), the country's outline in white, or the game's icon. */
-function ClueFlag({ src }: { src: string }) {
-  const g = useTexts('where-in-the-world'); const [big, setBig] = useState(false);
-  // The flag's address is the run's own (/api/geo/flags/<run>): it names no country; no alt text for the same reason.
-  return <>
-    <button type="button" className="geo-clue-picture geo-clue-flag" aria-label={g('seeFlag')} onClick={() => setBig(true)}><img src={src} alt="" /></button>
-    {big && <button type="button" className="geo-picture-big" aria-label={g('closePicture')} onClick={() => setBig(false)}><img src={src} alt="" /></button>}
-  </>;
-}
-const ClueShape = ({ path }: { path: string }) => <span className="geo-clue-picture geo-clue-shape" aria-hidden="true"><svg viewBox="0 0 1000 1000"><path d={path} /></svg></span>;
-const ClueIcon = ({ icon }: { icon: IconName }) => <span className="geo-clue-picture geo-clue-icon" aria-hidden="true"><Icon name={icon} /></span>;
-
-/** Locked in (step 10.9): a way back while the round runs, over page 53's answer row (who has locked in, the title and what is waited for read out). */
-function LockedSheet({ state, stage, title, text, change, onChange }: { state: RoomSnapshot; stage: Stage; title: string; text: string; change?: string | undefined; onChange?: (() => void) | undefined }) {
-  return <div className="geo-locked">
-    {change && onChange && <button type="button" className="geo-secondary" onClick={onChange}><Icon name="pencil" />{change}</button>}
-    <AnswerStatus stage={stage} players={state.players} state={stage.status === 'CLOSED' ? 'locked' : 'in'} title={title} sub={text} />
-  </div>;
-}
-function useWaiting(stage: Stage) { const g = useTexts('where-in-the-world'); const waiting = Math.max(0, stage.eligibleCount - stage.submittedCount); return g(waiting ? 'waitingMore' : 'waitingNone', { place: '', count: waiting }).replace(/^ · /, ''); }
 
 // ---------- Whose flag? / Whose shape? (boards 02, 04) ----------
 function CountryPhone(props: PlayProps) {
@@ -129,6 +64,8 @@ function CountryPhone(props: PlayProps) {
 }
 
 // ---------- Neighbours (board 08) ----------
+// Finding the country is half the game: it is not shown, and the map has no names and (unless the scene
+// says otherwise) no borders. A tap on the country itself is a wrong tap; it turns gold once every neighbour is found.
 function NeighboursPhone(props: PlayProps) {
   const { stage, onResult, offset } = props; const g = useTexts('where-in-the-world'); const language = asGameLanguage(useLanguage()) ?? 'en';
   const { geo, own, sentOpen, open, settings } = usePlay(props); const waiting = useWaiting(stage);
@@ -144,7 +81,7 @@ function NeighboursPhone(props: PlayProps) {
   const send = (next: typeof picks, finish = false) => onResult({ value: 0, geo: { picks: next, ...(finish ? { done: true as const } : {}) }, ...(finish ? { lockedAt: new Date(Date.now() + offset).toISOString() } : { open: true }) });
   const tap = (at: GeoPoint) => {
     if (!open || done || !shapes || !target || startsAt === null) return;
-    const code = countryAtPoint(shapes, at); if (!code || code === target || picks.some(pick => pick.code === code)) return;
+    const code = countryAtPoint(shapes, at); if (!code || picks.some(pick => pick.code === code)) return;
     const now = Date.now() + offset;
     // Every wrong tap so far takes its seconds off the clock: past it, taps no longer count.
     if (deadline !== null && now + wrong * wrongMs > deadline) return;
@@ -155,14 +92,14 @@ function NeighboursPhone(props: PlayProps) {
   };
   const outline = (code: string) => shapes?.find(shape => shape.code === code)?.outline;
   const marks: MapMark[] = [
-    ...(target && outline(target) ? [{ id: 'target', outline: outline(target)!, color: PLAY_COLORS.gold, fill: 0.4, line: 2.5 }] : []),
-    ...picks.flatMap(pick => { const shape = outline(pick.code); return shape ? [{ id: pick.code, outline: shape, color: right.has(pick.code) ? PLAY_COLORS.right : PLAY_COLORS.wrong, fill: 0.45, line: 1.5 }] : []; }),
+    ...(target && found === right.size && outline(target) ? [{ id: 'target', outline: outline(target)!, color: PLAY_COLORS.gold, fill: 0.4, line: 2.5 }] : []),
+    ...picks.filter(pick => pick.code !== target || found < right.size).flatMap(pick => { const shape = outline(pick.code); return shape ? [{ id: pick.code, outline: shape, color: right.has(pick.code) ? PLAY_COLORS.right : PLAY_COLORS.wrong, fill: 0.45, line: 1.5 }] : []; }),
   ];
   const flag = stage.minigame?.geoFlag;
   const name = target ? countryName(target, language) : '';
   const line = wrongMs ? g('playNeighboursLine', { found, total: right.size, seconds: Math.round(wrongMs / 100) / 10 }) : g('playNeighboursLineFree', { found, total: right.size });
-  return <PlayFrame stage={stage} picture={flag ? <ClueFlag src={flag} /> : <ClueIcon icon="flag" />} question={g('playNeighboursQ', { country: name })} line={line}
-    map={{ marks, interactive: true, onTap: tap }}
+  return <PlayFrame stage={stage} picture={flag ? <ClueFlag src={flag} /> : <ClueIcon icon="flag" />} question={g('playNeighboursQ', { country: name })} line={line} hint={open && !done && !picks.length ? g('playNeighboursFind') : null}
+    map={{ marks, names: false, interactive: true, onTap: tap }}
     action={done ? <LockedSheet state={props.state} stage={stage} title={found === right.size ? g('playAllFound', { total: right.size }) : g('playDoneTitle', { found, total: right.size })} text={waiting} />
       : <button type="button" className="geo-lock geo-lock-quiet" disabled={!open} onClick={() => send(picks, true)}><Icon name="check" />{g('playDone')}</button>}>
     {picks.length > 0 && <ul className="geo-picks" aria-label={g('playPicks')}>
@@ -232,9 +169,6 @@ function PaintPhone(props: PlayProps) {
   useEffect(() => { if (own && !sentOpen) setChanging(false); }, [own?.open]);
   const api = useRef<MapApi | null>(null);
   const latest = useRef(dots); latest.current = dots;
-  const pointers = useRef(new Map<number, { x: number; y: number }>());
-  const gesture = useRef<{ mid: { x: number; y: number }; distance: number } | null>(null);
-  const painting = useRef(false);
   const name = stage.minigame?.geoClue?.name ?? '';
   const sendDraft = (next: Dot[]) => onResult({ value: 0, geo: { paint: next }, open: true });
 
@@ -250,37 +184,7 @@ function PaintPhone(props: PlayProps) {
     const next: Dot[] = [...current, [Math.round(at.lat * 1e4) / 1e4, Math.round(at.lon * 1e4) / 1e4, Math.max(5, Math.min(2000, Math.round(km)))]];
     setDots(latest.current = next);
   };
-  const local = (event: React.PointerEvent<HTMLDivElement>) => { const box = event.currentTarget.getBoundingClientRect(); return { x: event.clientX - box.left, y: event.clientY - box.top }; };
-  const twoFingers = () => { const [a, b] = [...pointers.current.values()]; return a && b ? { mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, distance: Math.hypot(a.x - b.x, a.y - b.y) } : null; };
-  const down = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!open || locked) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    pointers.current.set(event.pointerId, local(event));
-    const pan = event.pointerType === 'mouse' && (event.button !== 0 || event.shiftKey);
-    if (pointers.current.size >= 2 || pan) { if (painting.current) endStroke(); gesture.current = pan ? { mid: local(event), distance: 0 } : twoFingers(); return; }
-    painting.current = true; setHistory(list => [...list.slice(-29), latest.current]);
-    const { x, y } = local(event); paintAt(x, y);
-  };
-  const move = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!pointers.current.has(event.pointerId)) return;
-    pointers.current.set(event.pointerId, local(event));
-    const map = api.current; if (!map) return;
-    if (gesture.current) {
-      const now = gesture.current.distance ? twoFingers() : { mid: local(event), distance: 0 }; if (!now) return;
-      const size = map.size(); const camera = map.camera();
-      const center = map.unproject(size.width / 2 - (now.mid.x - gesture.current.mid.x), size.height / 2 - (now.mid.y - gesture.current.mid.y)) ?? camera.center;
-      const zoom = gesture.current.distance && now.distance ? camera.zoom + Math.log2(now.distance / gesture.current.distance) : camera.zoom;
-      map.jumpTo({ center, zoom: Math.max(0.5, Math.min(8, zoom)) });
-      gesture.current = now; return;
-    }
-    if (painting.current) { const { x, y } = local(event); paintAt(x, y); }
-  };
-  const endStroke = () => { if (!painting.current) return; painting.current = false; sendDraft(latest.current); };
-  const up = (event: React.PointerEvent<HTMLDivElement>) => {
-    pointers.current.delete(event.pointerId);
-    if (gesture.current) { if (pointers.current.size === 0) gesture.current = null; else gesture.current = pointers.current.size >= 2 ? twoFingers() : null; return; }
-    endStroke();
-  };
+  const input = useDrawInput(api, { enabled: open && !locked, onStart: (x, y) => { setHistory(list => [...list.slice(-29), latest.current]); paintAt(x, y); }, onPoint: paintAt, onEnd: () => sendDraft(latest.current) });
   const undo = () => { const previous = history.at(-1); if (!previous) return; setHistory(list => list.slice(0, -1)); setDots(latest.current = previous); sendDraft(previous); };
   const tools: { id: Brush; icon: ReactNode; label: string }[] = brushes ? [
     { id: 'small', icon: <i className="geo-brush-dot is-small" />, label: g('paintSmall') },
@@ -291,8 +195,7 @@ function PaintPhone(props: PlayProps) {
     action={locked ? <LockedSheet state={props.state} stage={stage} title={g('lockedIn')} text={waiting} change={stage.status === 'ACTIVE' && open ? g('playChange') : undefined} onChange={() => { setChanging(true); sendDraft(dots); }} />
       : <button type="button" className="geo-lock" disabled={!open || dots.length === 0} onClick={() => { onResult({ value: 0, geo: { paint: dots }, lockedAt: new Date(Date.now() + offset).toISOString() }); setChanging(false); }}>
         <Icon name="lock" />{g('lockIn')}</button>}>
-    {!locked && <div className="geo-paint-input" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={event => event.preventDefault()}
-      onWheel={event => api.current?.zoomBy(event.deltaY < 0 ? 0.5 : -0.5)} aria-label={g('playPaintHint')} role="application" />}
+    {!locked && <div className="geo-paint-input" {...input} aria-label={g('playPaintHint')} role="application" />}
     {!locked && <div className="geo-tools" role="toolbar" aria-label={g('paintTools')}>
       {tools.map(tool => <button key={tool.id} type="button" aria-pressed={brush === tool.id} aria-label={tool.label} title={tool.label} onClick={() => setBrush(tool.id)}>{tool.icon}</button>)}
       <button type="button" aria-label={g('paintUndo')} title={g('paintUndo')} disabled={!history.length} onClick={undo}><Icon name="rotate-ccw" /></button>

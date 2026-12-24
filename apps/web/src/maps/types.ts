@@ -15,6 +15,8 @@ export interface MapPin { id: string; at: GeoPoint; color: string; label: string
 export interface MapPath { id: string; from: GeoPoint; to: GeoPoint; color: string; progress: number; opacity: number;
   /** Straight along the great circle with an arrow head at its tip (Which way?, page 44), instead of a bowed flight. */
   arrow?: boolean; width?: number }
+/** A drawn line through [lon, lat] points (Draw the border): thicker with an edge round it, or dashed; `progress` 0–1 while it draws itself. */
+export interface MapLine { id: string; points: readonly (readonly [number, number])[]; color: string; width?: number; opacity?: number; dashed?: boolean; edge?: string; progress?: number }
 /** A country or area filled in a colour (page 44: the tapped country, the neighbours right and wrong, the answer). */
 export interface MapMark { id: string; outline: GeoOutline; color: string; fill?: number; line?: number }
 /** Paint it (page 44, boards 12–13): brush dots [lat, lon, radius in km], drawn as one painting in a colour. */
@@ -65,8 +67,8 @@ export interface MapProps {
   /** What players see (page 44, boards 26–29): the full map (standard), coastlines (no borders or names), fog (with
    *  `fog`) or blind (only the grid, the equator and 0° brighter). The reveal always shows the full map. */
   see?: GeoMapKind;
-  /** false: no place names on the map (coastlines and blind never have them). */
-  names?: boolean;
+  /** false: no names on the map (coastlines and blind never have them); `countries`: only the countries', no towns. */
+  names?: boolean | 'countries';
   fog?: MapFog | null;
   /** The editor's light map (app colours). */
   light?: boolean;
@@ -76,6 +78,9 @@ export interface MapProps {
   /** The answer's 300 and 1,000 km rings (spot answers); `km` and `color` for other rings (Which way?'s 500 / 1,000 / 2,000 km). */
   rings?: { center: GeoPoint; opacity: number; km?: number[]; color?: string } | null;
   marks?: MapMark[];
+  lines?: MapLine[];
+  /** The country borders to show instead of all of them (Draw the border: every one but the asked one); provinces are left out too. */
+  borders?: [number, number][][] | null;
   paint?: MapPaint | null;
   paths?: MapPath[];
   tags?: MapTag[];

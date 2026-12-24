@@ -95,6 +95,11 @@ describe('big groups (page 48)', () => {
 describe('what players see (page 44, boards 26–29)', () => {
   it('drops the borders and every name with coastlines only, and all but the grid when blind', async () => {
     const { seeShows } = await import('../../src/maps/map-style.js');
+    // A place asked by name is not to be read off the map: only the countries' names, and none when a country is asked.
+    expect(['borders', 'country-names', 'country-names-5', 'towns', 'districts', 'water-names'].map(layer => seeShows(layer, 'full', 'countries'))).toEqual([true, true, true, false, false, false]);
+    const { mapNames } = await import('../../src/minigames/where-in-the-world/map-view.js');
+    const asked = (answerKind: string, geoClue?: object) => mapNames(undefined, { settings: { answerKind }, ...(geoClue ? { geoClue } : {}) });
+    expect([asked('spot'), asked('spot', { name: 'Lisbon' }), asked('country', { name: 'Portugal' }), mapNames({ names: false }, null)]).toEqual([true, 'countries', false, false]);
     expect(['land', 'borders', 'country-names', 'towns', 'blind-grid'].map(layer => seeShows(layer, 'full'))).toEqual([true, true, true, true, false]);
     expect(['land', 'borders', 'borders-dashed', 'regions', 'country-names', 'towns'].map(layer => seeShows(layer, 'coast'))).toEqual([true, false, false, false, false, false]);
     expect(['land', 'grid', 'borders', 'country-names', 'blind-grid', 'blind-axes'].map(layer => seeShows(layer, 'blind'))).toEqual([false, false, false, false, true, true]);

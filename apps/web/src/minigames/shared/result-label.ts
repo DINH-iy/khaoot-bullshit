@@ -1,4 +1,4 @@
-import { CLAP_BEATS_MS, COIN_SIDES, type MinigameKey, type MinigameSettings } from '@party/contracts';
+import { clapBeatCount, COIN_SIDES, type MinigameKey, type MinigameSettings } from '@party/contracts';
 import { currentLanguage } from '../../i18n/language.js';
 import { translate, type TextKeyOf } from '../../i18n/texts.js';
 
@@ -13,7 +13,7 @@ export function minigameResult(game: MinigameKey, value: number | null, settings
   if (game === 'red-or-black-roulette') return value === 0 ? translate('roulette', 'freePick') : translate('roulette', 'bet', { amount: value });
   if (game === 'reaction') return `${value} ms`;
   if (game === 'speed-run' || game === 'brick-rally') return `${(value / 1000).toLocaleString(currentLanguage(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} s`;
-  if (game === 'clap-beat') return `${value} / ${CLAP_BEATS_MS.length}`;
+  if (game === 'clap-beat') return `${value} / ${clapBeatCount(settings)}`;
   if (game === 'tap-race') return t(value === 1 ? 'tap' : 'tapMany', { value });
   if (game === 'stop-clock') {
     const format = (ms: number) => new Intl.NumberFormat(currentLanguage(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(ms / 1000);

@@ -1,12 +1,16 @@
 import { geoCircle, GEO_REVEAL_END_S } from '@party/contracts';
 import { describe, expect, it } from 'vitest';
 import { splitAtDateLine } from '../../src/maps/date-line.js';
-import { revealFrame, stepEnd, turnStart } from '../../src/minigames/where-in-the-world/reveal-timeline.js';
+import { lateStartMs, revealFrame, stepEnd, turnStart } from '../../src/minigames/where-in-the-world/reveal-timeline.js';
 
 const at = (lat: number, lon: number) => ({ lat, lon });
 const players = ['a', 'b', 'c', 'd', 'e'].map((id, index) => ({ id, pin: at(10 * index, 5 * index), to: at(-45, 168) }));
 
 describe('the shared screen reveal of Where in the world?', () => {
+  it('starts from the beginning when the map comes up a little late, and joins a reveal long under way', () => {
+    const since = '2026-12-24T20:00:00.000Z'; const ready = (ms: number) => lateStartMs(since, Date.parse(since) + ms);
+    expect([ready(-500), ready(0), ready(1800), ready(60_000)]).toEqual([0, 0, 1800, 0]);
+  });
   it('holds each host step where the next begins, with the prototype’s timings', () => {
     const one = revealFrame(stepEnd(1) - 0.001, players);
     expect(one.step).toBe(1);

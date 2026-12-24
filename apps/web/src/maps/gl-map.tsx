@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
-import { flightPath, geoCircle, type GeoPoint } from '@party/contracts';
+import { geoCircle, type GeoPoint } from '@party/contracts';
 import { loadMapConfig, loadMapLibrary, type MapLibre } from './load-map.js';
 import { giveBack, makeMap, takeMap, type PooledMap } from './map-pool.js';
 import { countryLabels } from './countries.js';
 import { splitAtDateLine } from './date-line.js';
+import { projectOn, usePaths } from './gl-paths.js';
 import { DETAIL_LAYERS, DETAIL_ZOOM, paintFor, SEE_LAYERS, seeShows } from './map-style.js';
 import { groupPins, groupSize, type PinGroup } from './clusters.js';
 import { FLAG_HTML, lngLat, pointOf, reducedMotion, WORLD_ZOOM, type MapApi, type MapDetail, type MapPin, type MapTag, type RendererProps } from './types.js';
@@ -21,7 +22,7 @@ const EMPTY = { type: 'FeatureCollection', features: [] } as const;
 const SLOW_MS = 5000;
 
 export function GlMap(props: RendererProps) {
-  const { view, pins = [], flag = null, area = null, rings = null, paths = [], tags = [], marks = [], interactive = true, colours } = props;
+  const { view, pins = [], flag = null, area = null, rings = null, paths = [], tags = [], marks = [], lines = [], interactive = true, colours } = props;
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState<Ready | null>(null);
   const latest = useRef(props); latest.current = props;
@@ -29,11 +30,11 @@ export function GlMap(props: RendererProps) {
   const moveListeners = useRef(new Set<() => void>());
   /** Every switchable layer as what players see and the detail's progress say (page 44, boards 26–29). */
   const layers = (map: MapLibreMap) => {
-    const { see = 'full', names = true } = latest.current; const detail = detailNow.current;
+    const { see = 'full', names = true, borders } = latest.current; const detail = detailNow.current;
     for (const layer of new Set<string>([...SEE_LAYERS, ...DETAIL_LAYERS])) {
       if (!map.getLayer(layer)) continue;
       const outside = (DETAIL_LAYERS as readonly string[]).includes(layer);
-      const shown = (SEE_LAYERS.includes(layer) ? seeShows(layer, see, names) : see !== 'blind')
+      const shown = (SEE_LAYERS.includes(layer) ? seeShows(layer, see, names) && !(borders && layer === 'regions') : see !== 'blind')
         && (!outside || (detail !== 'none' && (layer !== 'detail-land' || detail === 'shown')));
       map.setLayoutProperty(layer, 'visibility', shown ? 'visible' : 'none');
     }
@@ -110,7 +111,15 @@ export function GlMap(props: RendererProps) {
     ready.map.setPaintProperty('sea', 'background-opacity', view === 'globe' ? 0 : 1);
     latest.current.onGlobe(view === 'globe' && ready.map.getZoom() < 7 ? globeOnScreen(ready.map) : null);
   }, [ready, view]);
-  useEffect(() => { if (ready) layers(ready.map); }, [ready, props.see, props.names]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (ready) layers(ready.map); }, [ready, props.see, props.names, Boolean(props.borders)]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Only some of the borders (Draw the border). A map given back shows all of them again (clearOwn cannot: it does not know them).
+  const { borders } = props;
+  useEffect(() => {
+    if (!ready || !borders) return;
+    const all = latest.current.shapes.hi.borders; const { map } = ready;
+    source(map, 'borders').setData({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: { dashed: false }, geometry: { type: 'MultiLineString', coordinates: borders } }] } as never);
+    return () => { try { source(map, 'borders').setData(all as never); } catch { /* the map is gone */ } };
+  }, [ready, borders]);
   // The style's colours, changed in place (Look › Map, another style, a scene with its own look).
   const colourKey = JSON.stringify(colours);
   useEffect(() => {
@@ -155,13 +164,7 @@ export function GlMap(props: RendererProps) {
       size: () => ({ width: map.getContainer().clientWidth, height: map.getContainer().clientHeight }),
       onZoom: listener => { const handler = () => listener(map.getZoom()); map.on('zoom', handler); return () => { map.off('zoom', handler); }; },
       unproject: (x, y) => { const { lng, lat } = map.unproject([x, y]); return Number.isFinite(lng) && Number.isFinite(lat) ? pointOf(lng, lat) : null; },
-      project: at => {
-        const point = map.project(lngLat(at));
-        // On the globe a point more than a quarter turn from the middle is on the far side.
-        const center = map.getCenter();
-        const turn = Math.acos(Math.max(-1, Math.min(1, Math.sin(rad(at.lat)) * Math.sin(rad(center.lat)) + Math.cos(rad(at.lat)) * Math.cos(rad(center.lat)) * Math.cos(rad(at.lon - center.lng)))));
-        return { x: point.x, y: point.y, visible: Number.isFinite(point.x) && (map.getProjection()?.type !== 'globe' || map.getZoom() > 6 || turn < Math.PI / 2 * 0.98) };
-      },
+      project: at => projectOn(map, lngLat(at)[0], lngLat(at)[1]),
       onMove: listener => { moveListeners.current.add(listener); return () => { moveListeners.current.delete(listener); }; },
     };
     latest.current.onReady?.(api);
@@ -191,19 +194,13 @@ export function GlMap(props: RendererProps) {
     source(ready.map, 'ring-lines').setData({ type: 'FeatureCollection', features: circles.map(circle => ({ type: 'Feature', properties, geometry: { type: 'MultiLineString', coordinates: circle.lines } })) });
   }, [ready, rings?.center.lat, rings?.center.lon, rings?.opacity, rings?.km?.join(), rings?.color, colours.hit]);
   const pathKey = paths.map(path => `${path.id}:${path.progress.toFixed(3)}:${path.opacity.toFixed(2)}:${path.from.lat},${path.from.lon}:${path.to.lat},${path.to.lon}:${path.color}:${path.width ?? 3}:${path.arrow ? 1 : 0}`).join('|');
-  useEffect(() => {
-    if (!ready) return;
-    const lines = paths.filter(path => path.progress > 0).map(path => ({ path, coordinates: flightPath(path.from, path.to, path.progress, 64, !path.arrow) }));
-    source(ready.map, 'paths').setData({ type: 'FeatureCollection', features: lines.map(({ path, coordinates }) => ({ type: 'Feature', properties: { color: path.color, opacity: path.opacity, width: path.width ?? 3 }, geometry: { type: 'LineString', coordinates } })) });
-    // The growing tip of each path until it lands; an arrow keeps its head.
-    source(ready.map, 'path-heads').setData({ type: 'FeatureCollection', features: lines.filter(({ path }) => path.progress < 1 || path.arrow).map(({ path, coordinates }) => ({ type: 'Feature', properties: { color: path.color, size: path.arrow ? 6 : 4.5 }, geometry: { type: 'Point', coordinates: coordinates.at(-1)! } })) });
-  }, [ready, pathKey]);
+  const lineKey = lines.map(line => { const end = line.points.at(-1); return `${line.id}:${line.points.length}:${end?.join() ?? ''}:${line.points[0]?.join() ?? ''}:${line.color}:${line.width ?? 3}:${(line.opacity ?? 1).toFixed(2)}:${(line.progress ?? 1).toFixed(3)}`; }).join('|');
+  usePaths(ready?.map ?? null, paths, lines, `${pathKey}#${lineKey}`);
 
   return <div ref={host} className="geo-map-canvas" role="application" aria-label={props.label} />;
 }
 
 const source = (map: MapLibreMap, id: string) => map.getSource(id) as GeoJSONSource;
-const rad = (degrees: number) => degrees * Math.PI / 180;
 
 /** Where the globe's edge is on screen: the farthest a point near the horizon projects from the centre. */
 function globeOnScreen(map: MapLibreMap): { x: number; y: number; r: number } {
@@ -221,12 +218,13 @@ function globeOnScreen(map: MapLibreMap): { x: number; y: number; r: number } {
 /** A number per outline object, so a changed outline changes the marks' key without comparing coordinates. */
 const outlineSerials = new WeakMap<object, number>(); let outlineCount = 0;
 const outlineSerial = (outline: object) => { let serial = outlineSerials.get(outline); if (serial === undefined) { serial = ++outlineCount; outlineSerials.set(outline, serial); } return serial; };
-const OWN_SOURCES = ['area', 'rings', 'ring-lines', 'paths', 'path-heads', 'marks'];
-/** A used map without the last map's pins' paths, areas, rings and marks. */
+const OWN_SOURCES = ['area', 'rings', 'ring-lines', 'marks'];
+/** A used map without the last map's areas, rings and marks. */
 const clearOwn = (map: MapLibreMap) => { for (const id of OWN_SOURCES) source(map, id).setData(EMPTY as never); };
 
 function addLayers(map: MapLibreMap) {
-  for (const id of OWN_SOURCES) map.addSource(id, { type: 'geojson', data: EMPTY });
+  // Not simplified: while the camera flies in, the far-out tiles stay up a moment, and a country's outline thinned out for those looks blocky.
+  for (const id of OWN_SOURCES) map.addSource(id, { type: 'geojson', data: EMPTY, tolerance: 0 });
   const gold = '#FFC53D';
   map.addLayer({ id: 'marks-fill', type: 'fill', source: 'marks', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['get', 'fill'] } });
   map.addLayer({ id: 'marks-line', type: 'line', source: 'marks', layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'line'] } });
@@ -235,9 +233,6 @@ function addLayers(map: MapLibreMap) {
   map.addLayer({ id: 'area-glow', type: 'line', source: 'area', paint: { 'line-color': gold, 'line-width': 12, 'line-opacity': 0.22, 'line-blur': 4 } });
   map.addLayer({ id: 'area-fill', type: 'fill', source: 'area', paint: { 'fill-color': gold, 'fill-opacity': 0.24 } });
   map.addLayer({ id: 'area-line', type: 'line', source: 'area', paint: { 'line-color': gold, 'line-width': 2.5 }, layout: { 'line-join': 'round' } });
-  map.addLayer({ id: 'paths-glow', type: 'line', source: 'paths', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': 9, 'line-opacity': ['*', 0.22, ['get', 'opacity']] } });
-  map.addLayer({ id: 'paths-line', type: 'line', source: 'paths', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'width'], 'line-opacity': ['get', 'opacity'] } });
-  map.addLayer({ id: 'path-heads', type: 'circle', source: 'path-heads', paint: { 'circle-color': ['get', 'color'], 'circle-radius': ['get', 'size'] } });
 }
 
 /** The pins as groups on screen, worked out again whenever the map moves (one frame at a time). */

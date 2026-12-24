@@ -120,11 +120,11 @@ export function mapStyle({ config, colours, language, shapes, globe }: StyleInpu
 const NAME_LAYERS = ['water-names', 'districts', 'towns', 'country-names', 'country-names-4', 'country-names-5', 'country-names-6'];
 /** Our own layers that what players see switches (the outside detail is switched by gl-map.tsx). */
 export const SEE_LAYERS = ['land', 'grid', 'borders', 'borders-dashed', 'regions', 'blind-grid', 'blind-axes', ...NAME_LAYERS];
-/** Whether one of SEE_LAYERS shows for what players see (page 44, boards 26–29). */
-export function seeShows(layer: string, see: GeoMapKind = 'full', names = true): boolean {
+/** Whether one of SEE_LAYERS shows for what players see (page 44, boards 26–29). `names`: all, only the countries', or none. */
+export function seeShows(layer: string, see: GeoMapKind = 'full', names: boolean | 'countries' = true): boolean {
   if (layer === 'blind-grid' || layer === 'blind-axes') return see === 'blind';
   if (see === 'blind') return false;
-  if (NAME_LAYERS.includes(layer)) return names && see !== 'coast';
+  if (NAME_LAYERS.includes(layer)) return see !== 'coast' && (names === 'countries' ? layer.startsWith('country-names') : names);
   if (see === 'coast') return layer !== 'borders' && layer !== 'borders-dashed' && layer !== 'regions';
   return true;
 }

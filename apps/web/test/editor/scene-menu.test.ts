@@ -43,11 +43,11 @@ describe('scene right-click menu', () => {
 
 describe('arrow right-click menu', () => {
   const on = () => ({ addHere: vi.fn(), straighten: vi.fn(), remove: vi.fn() });
-  it('adds a scene on the arrow, straightens it only when it bends, and removes it last, in red', () => {
+  it('adds a scene on the arrow, resets it only when it was moved, and removes it last, in red', () => {
     const plain = arrowMenuActions({ readOnly: false, bent: false }, on());
     expect(plain.map(action => action.label)).toEqual(['Add a scene on this arrow', 'Remove this connection']);
     expect(plain.at(-1)).toMatchObject({ danger: true, separated: true });
-    expect(arrowMenuActions({ readOnly: false, bent: true }, on()).map(action => action.label)).toEqual(['Add a scene on this arrow', 'Straighten', 'Remove this connection']);
+    expect(arrowMenuActions({ readOnly: false, bent: true }, on()).map(action => action.label)).toEqual(['Add a scene on this arrow', 'Reset the arrow', 'Remove this connection']);
   });
   it('offers nothing while viewing', () => {
     expect(arrowMenuActions({ readOnly: true, bent: true }, on())).toEqual([]);

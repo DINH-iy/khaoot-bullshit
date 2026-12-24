@@ -8,7 +8,7 @@ import { translate as kitText } from '../../i18n/texts.js';
 import { Icon } from '../../presentation/icons.js';
 import type { GeoPoint, HotWord, Stroke } from '@party/contracts';
 import type { LiveStrokes } from '../../drawing/live-strokes.js';
-import { defaultLook, isStepMinigame, MinigameValueSchema, ROULETTE_BET_FLOOR, rouletteBetLimit, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
+import { TAP_PLAYS, clapBeats, defaultLook, isStepMinigame, MinigameValueSchema, ROULETTE_BET_FLOOR, rouletteBetLimit, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
 import { translate, useTexts } from '../../i18n/texts.js';
 import { minigameResult, tenths } from './result-label.js';
 import { useText } from '../../presentation/look.js';
@@ -97,7 +97,7 @@ export function MinigameStage({ state, stage, offset, canPlay, disabled, onResul
   const changeable = minigame.game === 'heads-or-tails' && stage.status === 'ACTIVE';
   // Where in the world?: the map stays, locked in or not (Move my pin until time is up); the screen shows who is in, never the pins.
   if (minigame.game === 'where-in-the-world') return state.role === 'player'
-    ? (state.view.status === 'PAUSED' ? <p className="mg-paused" role="status">{t('phase.paused')}</p> : (['flag', 'shape', 'neighbours', 'hot-cold', 'paint'] as (string | undefined)[]).includes((settings as { play?: string }).play)
+    ? (state.view.status === 'PAUSED' ? <p className="mg-paused" role="status">{t('phase.paused')}</p> : (TAP_PLAYS as readonly (string | undefined)[]).includes((settings as { play?: string }).play)
       ? <GeoPlayPhone state={state} stage={stage} offset={offset} disabled={disabled} canPlay={canPlay && Boolean(minigame.startsAt)} onResult={send} live={live} />
       : <GeoPhone state={state} stage={stage} offset={offset} disabled={disabled} canPlay={canPlay && Boolean(minigame.startsAt)} onResult={send} live={live} />)
     : (settings as { play?: string }).play && (settings as { play?: string }).play !== 'pin' ? <GeoPlayScreen state={state} stage={stage} live={live} />
@@ -165,7 +165,7 @@ function ScreenView({ state, minigame, offset, progress, framed }: { state: Room
     {paused ? <p className="mg-paused" role="status">{t('phase.paused')}</p>
       : left !== null && left > 0 ? <p className="mg-big" role="timer" aria-label={c('starts')}>{Math.ceil(left / 1000)}</p>
       : minigame.game === 'reaction' && minigame.startsAt ? <p className={`mg-big ${go ? 'go' : 'wait'}`}>{go ? t('minigame.go') : t('minigame.wait')}</p>
-      : minigame.game === 'clap-beat' && left !== null ? <ClapCue elapsed={-left} />
+      : minigame.game === 'clap-beat' && left !== null ? <ClapCue elapsed={-left} beats={clapBeats((minigame.settings as MinigameSettings<'clap-beat'>).pace, Date.parse(minigame.startsAt!))} />
       : minigame.cutTarget !== undefined && left !== null ? <CutTarget target={minigame.cutTarget} />
       : minigame.angleTarget !== undefined && left !== null ? <AngleTarget target={minigame.angleTarget} />
       : minigame.graph && left !== null ? <GraphChart chart={minigame.graph.chart} />

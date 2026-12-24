@@ -6,10 +6,11 @@ import { useLanguage } from '../../i18n/language.js';
 import { asGameLanguage } from '../../i18n/game-language.js';
 import { Avatar } from '../../players/avatar.js';
 import { GameMap, type MapApi, type MapCamera, type MapMark, type MapPin, type MapTag } from '../../maps/game-map.js';
-import { loadMapShapes } from '../../maps/load-shapes.js';
-import { geoPoints, playerPin } from './people.js';
+import { loadMapShapes, useBorder } from '../../maps/load-shapes.js';
+import { geoKm, geoPoints, playerPin } from './people.js';
 import { useScreenBleed } from './screen-bleed.js';
-import { PLAY_COLORS } from './phone-modes.js';
+import { drawnLine, pairMarks, realBorder, useDrawing } from './border-parts.js';
+import { PLAY_COLORS } from './play-colors.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Answer = Extract<NonNullable<Stage['reveal']>['answer'], { kind: 'minigame' }>;
@@ -26,7 +27,8 @@ const labelOf = (code: string): GeoPoint | null => COUNTRIES.find(country => cou
  * The shared screen's reveal of the other map games (page 44, boards 03, 04, 09, 13): the answer in gold on the map,
  * everyone's answers on it, the answer's name top left and the ranked list right. Whose flag? / shape?: the faces on
  * the countries they tapped. Neighbours: every neighbour green with how many found it (“Luxembourg 3/9”). Hot & cold:
- * the hidden city and everyone's last tap. Paint it: the gold area with one painting at a time over it.
+ * the hidden city and everyone's last tap. Paint it: the gold area with one painting at a time over it. Draw the border:
+ * everyone's lines in their colours, then the real border draws itself in gold.
  */
 export function GeoPlayReveal({ state, stage, answer, offset }: { state: RoomSnapshot; stage: Stage; answer: Answer; offset: number }) {
   const g = useTexts('where-in-the-world'); const language = asGameLanguage(useLanguage()) ?? 'en';
@@ -62,7 +64,8 @@ export function GeoPlayReveal({ state, stage, answer, offset }: { state: RoomSna
   useEffect(() => { if (play !== 'paint' || painted.length < 2) return; const timer = setInterval(() => setNow(Date.now() + offset), 500); return () => clearInterval(timer); }, [play, painted.length, offset]);
   const shownPainting = painted.length ? painted[Math.floor(Math.max(0, now - (since ?? now)) / PAINT_EACH_MS) % painted.length]! : null;
 
-  const marks: MapMark[] = []; const pins: MapPin[] = []; const tags: MapTag[] = [];
+  const codes = stage.minigame?.geoBorder; const pair = useBorder(play === 'border' ? codes : undefined); const drawing = useDrawing(Boolean(pair), 2600);
+  const marks: MapMark[] = pairMarks(pair); const pins: MapPin[] = []; const tags: MapTag[] = [];
   const answerShape = code ? shapeOf(code) : undefined;
   if (play === 'flag' || play === 'shape' || play === 'neighbours') {
     if (answerShape) marks.push({ id: 'answer', outline: answerShape.outline, color: PLAY_COLORS.gold, fill: 0.35, line: 3 });
@@ -85,11 +88,12 @@ export function GeoPlayReveal({ state, stage, answer, offset }: { state: RoomSna
   const api = useRef<MapApi | null>(null); const [ready, setReady] = useState(false);
   const focus = useMemo<GeoPoint[]>(() => {
     const corners = (shape: CountryShape | undefined) => shape && shape.box[2] - shape.box[0] < 180 ? [{ lat: shape.box[1], lon: shape.box[0] }, { lat: shape.box[3], lon: shape.box[2] }] : [];
+    if (play === 'border') return pair ? [...pair.frame] : [];
     if (play === 'neighbours') return [...corners(answerShape), ...neighbours.flatMap(neighbour => corners(shapeOf(neighbour)))];
     if (play === 'paint' && target && target.kind !== 'spot') { const rings = target.outline.type === 'Polygon' ? target.outline.coordinates : target.outline.coordinates.flat(); return rings.flat().filter((_, index) => index % 8 === 0).map(([lon, lat]) => ({ lat: lat!, lon: lon! })); }
     const near = pins.map(pin => pin.at).filter(at => !target || Math.abs(at.lat - target.at.lat) < 30 && Math.abs(at.lon - target.at.lon) < 40);
     return [...corners(answerShape), ...(target ? [target.at] : []), ...near];
-  }, [play, Boolean(shapes), answerShape, target, pins.length]);
+  }, [play, Boolean(shapes), answerShape, target, pins.length, pair]);
   // From the whole world it flies in to the answer close up, holds there, then widens just enough for everyone's answers.
   const answerBox = useMemo<GeoPoint[]>(() => answerShape && answerShape.box[2] - answerShape.box[0] < 180
     ? [{ lat: answerShape.box[1], lon: answerShape.box[0] }, { lat: answerShape.box[3], lon: answerShape.box[2] }] : target ? [target.at] : [], [answerShape, target]);
@@ -100,7 +104,7 @@ export function GeoPlayReveal({ state, stage, answer, offset }: { state: RoomSna
     const countries = play === 'flag' || play === 'shape' || play === 'neighbours';
     if (!ready || !api.current || !box.height || !focus.length || countries && code && !shapes) return;
     const padding = { top: Math.round(box.height * 0.22), right: Math.min(380, Math.round(box.width * 0.3)), bottom: Math.round(box.height * 0.14), left: Math.round(box.width * 0.06) };
-    const all = api.current.cameraFor(focus, padding, play === 'hot-cold' ? 5 : 7); if (!all) return;
+    const all = api.current.cameraFor(focus, padding, play === 'hot-cold' ? 5 : play === 'border' ? 8 : 7); if (!all) return;
     widenTo.current = all;
     if (phase.current === 'close') return;
     const close = phase.current === 'start' && countries ? api.current.cameraFor(answerBox, padding, 6) : null;
@@ -110,11 +114,11 @@ export function GeoPlayReveal({ state, stage, answer, offset }: { state: RoomSna
       if (to && Math.abs(to.zoom - close.zoom) >= 0.3) api.current?.flyTo(to, 1400); }, 2600 + REVEAL_HOLD_MS);
   }, [ready, box.width, box.height, focus, answerBox, Boolean(shapes)]);
 
-  const name = code ? countryName(code, language) : target?.names?.[language] ?? target?.name ?? g('theAnswer');
+  const name = play === 'border' && codes ? codes.map(one => countryName(one, language)).join(' | ') : code ? countryName(code, language) : target?.names?.[language] ?? target?.name ?? g('theAnswer');
   const title = play === 'neighbours' ? g('revealNeighboursTitle', { country: name }) : name;
-  const sub = play === 'neighbours' ? g('revealNeighboursSub') : play === 'hot-cold' ? g('revealHotSub') : play === 'paint' ? g('revealPaintSub') : g('wasAnswer');
+  const sub = play === 'neighbours' ? g('revealNeighboursSub') : play === 'hot-cold' ? g('revealHotSub') : play === 'paint' ? g('revealPaintSub') : play === 'border' ? g('revealBorderSub') : g('wasAnswer');
   const near = geoRule(settings.rules, 'near');
-  const chip = play === 'neighbours' ? g('revealCountries', { count: neighbours.length }) : play === 'paint' ? g('revealPaintChip') : play === 'hot-cold' ? g('revealHotChip') : near ? g('revealNextDoor') : null;
+  const chip = play === 'neighbours' ? g('revealCountries', { count: neighbours.length }) : play === 'paint' ? g('revealPaintChip') : play === 'border' ? g('revealBorderChip') : play === 'hot-cold' ? g('revealHotChip') : near ? g('revealNextDoor') : null;
   const foot = play === 'flag' || play === 'shape' ? g('revealCountryFoot', { near, two: Math.round(near * 5 / 7) })
     : play === 'neighbours' && missed && players ? g('revealMissed', { country: countryName(missed, language) })
       : play === 'paint' && shownPainting ? g('revealShowing', { name: shownPainting.name }) : null;
@@ -127,6 +131,7 @@ export function GeoPlayReveal({ state, stage, answer, offset }: { state: RoomSna
     }
     if (play === 'neighbours') return [g('foundOf', { found: geo.right ?? 0, total: geo.total ?? neighbours.length }), geo.wrong ? g('wrongCount', { count: geo.wrong }) : ''].filter(Boolean).join(' · ');
     if (play === 'hot-cold') return geo.found ? (geo.taps === 1 ? g('playHotFoundOne') : g('playHotFound', { count: geo.taps ?? 0 })) : g('hotNotFound', { count: geo.probes?.length ?? 0 });
+    if (play === 'border') return geo.line?.length && row.value !== null ? g('kmOff', { distance: geoKm(row.value) }) : g('noAnswer');
     if (play === 'paint') return [g('paintRight', { share: Math.round((geo.share ?? 0) / 10) }), geo.outside ? g('paintOutside', { share: Math.round(geo.outside / 10) }) : '',
       shownPainting?.id === row.id && painted.length > 1 ? g('paintThisOne') : ''].filter(Boolean).join(' · ');
     return '';
@@ -135,7 +140,8 @@ export function GeoPlayReveal({ state, stage, answer, offset }: { state: RoomSna
   const flag = (play === 'flag' || play === 'neighbours') && stage.minigame?.geoFlag;
   return <section ref={card} className="results-card mg-results-board geo-reveal geo-play-reveal" aria-label={g('screenMapLabel')}>
     <GameMap view="flat" label={g('screenMapLabel')} interactive={false} pinSize={[28, 34]} style={bleed} initial={{ center: { lat: 20, lon: target?.at.lon ?? 10 }, zoom: 1.4 }}
-      onReady={map => { api.current = map; setReady(true); }} cluster={{}} marks={marks} pins={pins} tags={tags}
+      onReady={map => { api.current = map; setReady(true); }} cluster={{}} marks={marks}
+      lines={play === 'border' ? [...rows.flatMap(row => drawnLine(row.id, row.geo?.line, row.color, { width: 4, opacity: rows.length > 12 ? 0.45 : 0.85 })), ...realBorder(pair, 7, drawing)] : []} pins={pins} tags={tags}
       flag={play === 'hot-cold' && target ? { at: target.at, scale: 1 } : null}
       rings={play === 'hot-cold' && target ? { center: target.at, opacity: 0.8, km: [geoRule(settings.rules, 'within')], color: PLAY_COLORS.gold } : null}
       area={play === 'paint' && target && target.kind !== 'spot' ? target.outline : null}

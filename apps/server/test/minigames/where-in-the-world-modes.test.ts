@@ -43,6 +43,9 @@ describe('neighbours', () => {
     expect(result.value).toBe(7);
     expect(playPoints(settings, full, result)).toBe(200_000n);
   });
+  it('counts a tap on the asked country itself as a wrong tap', () => {
+    expect(judgePlay(settings, { picks: [{ code: 'DEU', ms: 1000 }, { code: 'POL', ms: 2000 }] }, started + 3000, started).geo).toMatchObject({ right: 1, wrong: 1 });
+  });
   it('stops counting when wrong taps have used up the time', () => {
     const wrongs = Array.from({ length: 5 }, (_, index) => ({ code: ['ESP', 'ITA', 'PRT', 'GBR', 'IRL'][index]!, ms: 1000 + index }));
     const result = judgePlay({ ...settings, rules: { wrongMs: 10_000 } }, { picks: [...wrongs, { code: 'POL', ms: 2000 }] }, started + 3000, started);

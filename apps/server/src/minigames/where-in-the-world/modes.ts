@@ -1,8 +1,8 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  COMPASS_HALVE_KM, countryAtPoint, countryInfo, countryShare, countrySteps, decodeCountries, GEO_PROBES_MAX, GEO_SHARES, geoNumberShare, geoRule, geoScaleOf,
-  GeoPlayValueSchema, hotShare, isCountryPlay, measurePin, paintShare, paintShares, tapsToFind, type CountryTopology, type GeoAnswer, type GeoPlayValue,
+  borderOff, borderPair, borderPartners, borderShare, COMPASS_HALVE_KM, countryAtPoint, countryInfo, countryShare, countrySteps, decodeCountries, GEO_PROBES_MAX, GEO_SHARES, geoNumberShare, geoRule, geoScaleOf,
+  GeoPlayValueSchema, hotShare, isCountryPlay, measurePin, paintShare, paintShares, tapsToFind, type BorderPair, type CountryTopology, type GeoAnswer, type GeoPlayValue,
   type GeoRound, type GeoSettings, type MinigameScoring, type PackPlace,
 } from '@party/contracts';
 import topology from '@party/contracts/data/countries.topo.json' with { type: 'json' };
@@ -17,7 +17,18 @@ import { findPackPlace } from '../../geo/packs.js';
  * so a phone can claim nothing it did not do.
  */
 const DATA = fileURLToPath(new URL('../../../data/', import.meta.url));
-const shapes = decodeCountries((topology as unknown as { hi: CountryTopology }).hi);
+const hi = (topology as unknown as { hi: CountryTopology }).hi;
+const shapes = decodeCountries(hi);
+
+// Draw the border: worked out from the shapes when first asked, then kept (a few hundred pairs at most).
+const pairs = new Map<string, BorderPair | null>(); const partners = new Map<string, string[]>();
+function pairOf(a: string, b: string): BorderPair | null {
+  const key = `${a}:${b}`; let pair = pairs.get(key); if (pair === undefined) { pair = borderPair(hi, a, b); pairs.set(key, pair); } return pair;
+}
+/** The neighbours whose border with this country can be drawn, the longest first. */
+export function bordersOf(code: string): string[] { let list = partners.get(code); if (!list) { list = borderPartners(hi, code); partners.set(code, list); } return list; }
+/** The neighbour a place's border is drawn with: the one asked for when they share a border, else the one with the longest. */
+export const borderWith = (code: string, wanted?: string): string | null => wanted && pairOf(code, wanted) ? wanted : bordersOf(code)[0] ?? null;
 
 /** The country a place is about (flag, shape, neighbours): the pack's country, or the one under the answer's point. */
 export function roundCountry(round: Pick<GeoRound, 'country' | 'packId'> | undefined, answer: GeoAnswer): string | null {
@@ -57,15 +68,21 @@ export function judgePlay(settings: GeoSettings, raw: unknown, at: number, start
     const steps = country ? countrySteps(country, code) : null;
     return { value: steps ?? 99, geo: { country, steps: steps ?? 99 } };
   }
+  if (play === 'border') {
+    // How far off the line is, in tenths of a km; none drawn: as far as it gets.
+    const pair = settings.secret?.with ? pairOf(code, settings.secret.with) : null; requireGame(pair, 'INVALID_STATE');
+    const off = borderOff(pair, sent.line ?? []);
+    return { value: off === null ? NO_LINE : Math.min(NO_LINE - 1, Math.round(off * 10)), geo: { line: sent.line ?? [] } };
+  }
   if (play === 'neighbours') {
-    // In the order tapped; each country once. A tap counts while the round's time, less two seconds for every wrong tap
+    // In the order tapped; each country once; the asked country itself is a wrong tap (free, it would show where to tap around). A tap counts while the round's time, less two seconds for every wrong tap
     // before it, has not run out; and no tap can be later than the phone could have sent it.
     const right = new Set(countryInfo(code)?.neighbours ?? []); const wrongMs = geoRule(settings.rules, 'wrongMs');
     const playMs = settings.secret?.playMs ?? Infinity; const elapsed = at - started + CLOCK_SLACK_MS;
     const picks: { code: string; ms: number }[] = []; let wrong = 0; let found = 0; let last = -1;
     for (const pick of sent.picks ?? []) {
       requireGame(pick.ms >= last && pick.ms <= elapsed, 'INVALID_SUBMISSION'); last = pick.ms;
-      if (picks.some(earlier => earlier.code === pick.code) || pick.code === code) continue;
+      if (picks.some(earlier => earlier.code === pick.code)) continue;
       if (pick.ms + wrong * wrongMs > playMs + CLOCK_SLACK_MS) break;
       picks.push(pick); if (right.has(pick.code)) found++; else wrong++;
     }
@@ -87,6 +104,9 @@ export function judgePlay(settings: GeoSettings, raw: unknown, at: number, start
   return { value: 0, geo: sent.number === undefined ? {} : { number: sent.number } };
 }
 
+/** Draw the border: the result of a player who drew no line (half the way round the world, in tenths of a km). */
+const NO_LINE = 200_160;
+
 /** Whole points of a share of the top points (thousandths), as every game pays them. */
 const shareOf = (full: bigint, share: number) => BigInt(Math.round(Number(full) / 1000 * Math.max(0, share))) * 1000n;
 
@@ -97,6 +117,7 @@ const shareOf = (full: bigint, share: number) => BigInt(Math.round(Number(full) 
 export function playPoints(settings: GeoSettings, scoring: MinigameScoring | null | undefined, result: { value: number; geo?: GeoPlayValue | undefined }): bigint | null {
   const play = settings.play ?? 'pin'; const full = BigInt(scoring?.pointsMilli ?? '1000000'); const geo = result.geo ?? {};
   if (play === 'flag' || play === 'shape') return shareOf(full, countryShare(geo.steps === undefined || geo.steps >= 99 ? null : geo.steps, geoRule(settings.rules, 'near')));
+  if (play === 'border') { const pair = settings.secret?.code && settings.secret.with ? pairOf(settings.secret.code, settings.secret.with) : null; return pair && result.value < NO_LINE ? shareOf(full, borderShare(result.value / 10, pair.km)) : 0n; }
   if (play === 'neighbours') return shareOf(full, (geo.right ?? 0) * geoRule(settings.rules, 'each') / 1000);
   if (play === 'hot-cold') return shareOf(full, hotShare(geo.found ? geo.taps ?? null : null));
   if (play === 'paint') return shareOf(full, paintShare((geo.share ?? 0) / 1000, (geo.outside ?? 0) / 1000, geoRule(settings.rules, 'outside')));

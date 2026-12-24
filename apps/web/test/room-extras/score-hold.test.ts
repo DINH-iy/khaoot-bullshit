@@ -100,4 +100,11 @@ describe('a sound before the reveal', () => {
     expect(afterRevealSound(cards).view.stage?.resultCards?.revealedAt).toBe('2026-12-21T20:00:01.550Z');
     const waiting = at(false); expect(afterRevealSound(waiting)).toBe(waiting);
   });
+  it("starts a map round's reveal after the sound, but plays a step the host presses later at once", () => {
+    const revealedAt = '2026-12-24T20:00:00.000Z';
+    const map = (geoReveal: object) => { const state = at(true); Object.assign(state.view.stage!, { geoReveal, reveal: { answer: { kind: 'minigame' }, at: revealedAt } }); return afterRevealSound(state).view.stage?.geoReveal; };
+    expect(map({ step: 1, since: revealedAt })).toEqual({ step: 1, since: '2026-12-24T20:00:01.550Z' });
+    const pressed = { step: 1, since: '2026-12-24T20:00:09.000Z', through: true };
+    expect(map(pressed)).toEqual(pressed);
+  });
 });

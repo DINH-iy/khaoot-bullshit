@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { GEO_FOG_KM, TAP_PLAYS, type GeoMap, type GeoMapKind, type MinigameSettings } from '@party/contracts';
+import { geoNoBorders, geoTapStandard, GEO_FOG_KM, TAP_PLAYS, type GeoMap, type GeoMapKind, type MinigameSettings } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { Icon } from '../../presentation/icons.js';
 import { Segmented } from '../../editor/controls/segmented.js';
@@ -11,7 +11,7 @@ import './editor-map.css';
 type Settings = MinigameSettings<'where-in-the-world'>;
 const KINDS: { kind: GeoMapKind; text: 'mapFull' | 'mapCoast' | 'mapFog' | 'mapBlind' | 'mapNoBorders' }[] = [
   { kind: 'full', text: 'mapFull' }, { kind: 'coast', text: 'mapCoast' }, { kind: 'fog', text: 'mapFog' }, { kind: 'blind', text: 'mapBlind' }];
-// The games played by tapping a country or area: the full map or no borders (an extra challenge), nothing else.
+// The games played by tapping a country or area: the full map or no borders (the standard of Neighbours), nothing else.
 const TAP_KINDS: typeof KINDS = [{ kind: 'full', text: 'mapFull' }, { kind: 'coast', text: 'mapNoBorders' }];
 const STANDARD: Required<Pick<GeoMap, 'names' | 'canSwitch'>> = { names: true, canSwitch: true };
 
@@ -19,7 +19,7 @@ const STANDARD: Required<Pick<GeoMap, 'names' | 'canSwitch'>> = { names: true, c
 function withMap(settings: Settings, change: Partial<GeoMap>): Settings {
   const next: Record<string, unknown> = { ...settings.map, ...change };
   for (const [key, value] of Object.entries(next)) {
-    if (value === undefined || (key === 'see' && value === 'full') || (key === 'fogKm' && value === GEO_FOG_KM.standard) || (key === 'screen' && value === 'clue')
+    if (value === undefined || (key === 'see' && value === geoTapStandard(settings.play)) || (key === 'fogKm' && value === GEO_FOG_KM.standard) || (key === 'screen' && value === 'clue')
       || ((key === 'fogLifts' || key === 'tapCost') && value === false) || (key in STANDARD && value === STANDARD[key as keyof typeof STANDARD])) delete next[key];
   }
   const { map: _map, ...rest } = settings;
@@ -56,7 +56,7 @@ export function GeoMapFields({ settings, onSettings }: { settings: Settings; onS
   const g = useTexts('where-in-the-world');
   const tap = settings.play !== undefined && TAP_PLAYS.includes(settings.play);
   // A tap game shows only Full or No borders (fog and blind from another game count as the full map there).
-  const look = { ...geoMapView(settings.map), ...(tap && settings.map?.see !== 'coast' ? { see: 'full' as const } : {}) };
+  const look = { ...geoMapView(settings.map), ...(tap ? { see: geoNoBorders(settings.play, settings.map) ? 'coast' as const : 'full' as const } : {}) };
   const set = (change: Partial<GeoMap>, field: string) => onSettings(withMap(settings, change), field);
   return <div className="geo-map-fields">
     <span className="geo-map-legend" id="geo-map-what">{g('mapWhat')}</span>

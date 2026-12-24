@@ -12,7 +12,7 @@ import { asGameLanguage } from '../../i18n/game-language.js';
 import { COMPASS_KEYS } from './compass.js';
 import { countQuestion, formatCount } from './count.js';
 import { NumberLine } from './number-line.js';
-import { cameraBetween, eastOf, revealFrame, stepEnd, turnStart } from './reveal-timeline.js';
+import { cameraBetween, eastOf, lateStartMs, revealFrame, stepEnd, turnStart } from './reveal-timeline.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Answer = Extract<NonNullable<Stage['reveal']>['answer'], { kind: 'minigame' }>;
@@ -93,15 +93,19 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
   const shown = settings.reveal ?? {};
   const pace = shown.speed === 'slow' ? 0.7 : shown.speed === 'fast' ? 1.5 : 1;
   const stepStop = reveal.through ? GEO_REVEAL_END_S : stepEnd(reveal.step);
-  const timeAt = () => reducedMotion() ? stepStop : pace === 1 ? geoRevealTime(reveal, Date.now() + offset)
-    : Math.min(stepStop, GEO_STEP_START_S[reveal.step] + Math.max(0, Date.now() + offset - Date.parse(reveal.since)) / 1000 * pace);
+  // The step this screen came in on waits for its map (null: not there yet); the host's later steps find the map ready.
+  const [cameIn] = useState(reveal.since); const [late, setLate] = useState<number | null>(null);
+  const wait = reveal.since === cameIn ? late : 0;
+  const timeAt = () => { if (reducedMotion()) return stepStop; if (wait === null) return GEO_STEP_START_S[reveal.step];
+    const now = Date.now() + offset - wait;
+    return pace === 1 ? geoRevealTime(reveal, now) : Math.min(stepStop, GEO_STEP_START_S[reveal.step] + Math.max(0, now - Date.parse(reveal.since)) / 1000 * pace); };
   const [time, setTime] = useState(timeAt);
   useEffect(() => {
     let frame = 0;
     const tick = () => { const now = timeAt(); setTime(now); if (now < (reveal.through ? GEO_REVEAL_END_S : stepEnd(reveal.step))) frame = requestAnimationFrame(tick); };
     tick();
     return () => cancelAnimationFrame(frame);
-  }, [reveal.step, reveal.since, reveal.through, offset]);
+  }, [reveal.step, reveal.since, reveal.through, offset, wait]);
   const frame = revealFrame(time, pinned);
   const base = { ...frame, drops: shown.pins === false ? frame.drops.map(() => 1) : frame.drops, fly: shown.fly === false ? 0 : frame.fly };
   // Fog of war (page 44, board 30): step 1 is the fog lifting from the answer outward; a pin pops in as it reaches it,
@@ -164,7 +168,7 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
     : listed.length > RANK_ROWS ? g('playersCount', { count: listed.length }) : null;
   return <section ref={card} className="results-card mg-results-board geo-reveal" aria-label={g('screenMapLabel')}>
     <GameMap view={settings.view ?? 'globe'} label={g('screenMapLabel')} interactive={false} pinSize={[28, 40]} style={bleed} viewPadding={viewPadding}
-      initial={start ?? { center: target.at, zoom: world }} cluster={bestIds ? false : { open: pinned[0]?.id ?? null }} onReady={map => { api.current = map; setReady(true); }}
+      initial={start ?? { center: target.at, zoom: world }} cluster={bestIds ? false : { open: pinned[0]?.id ?? null }} onReady={map => { api.current = map; setReady(true); setLate(before => before ?? lateStartMs(cameIn, Date.now() + offset)); }}
       fog={fogged ? { clears: [], km: 0, from: { at: target.at, km: fogKm } } : null}
       pins={pinned.map((row, index) => ({ id: row.id, at: row.pin, color: row.color, label: row.label, drop: view.drops[index] ?? 1, ...(bestIds ? { scale: bestIds.has(row.id) ? 1.3 : 0.62 } : {}) }))}
       flag={!isArea && (view.answer > 0 || fogged) ? { at: target.at, scale: fogged ? 1 : view.answer } : null}

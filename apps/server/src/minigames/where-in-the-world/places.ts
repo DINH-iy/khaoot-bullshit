@@ -1,9 +1,10 @@
+import { randomInt } from 'node:crypto';
 import { z } from 'zod';
 import { COUNTRIES, GEO_JOIN_PLAY_MS, GOOGLE_STILL_MEDIA_ID, GeoAnswerSchema, GeoRoundSchema, GeoSettingsSchema, MAX_GEO_PLACES, MAX_ROOM_PHOTOS, geoRounds, isCountryPlay, minigameScoring, type GeoAnswer, type GeoPlaceView, type GeoRound, type GeoSettings, type PackDraw } from '@party/contracts';
 import type { MinigameStage } from '../../game/definition.js';
 import { drawPlaces, packPlace, placeAnswer } from '../../geo/packs.js';
 import { roomPhotos } from './room-photos.js';
-import { placeNumber, roundCountry } from './modes.js';
+import { bordersOf, borderWith, placeNumber, roundCountry } from './modes.js';
 import { flagExists } from './flags.js';
 
 /**
@@ -18,7 +19,7 @@ import { flagExists } from './flags.js';
  */
 // A spare found in the editor (street view, Surprise me) brings its picture, street and credit along.
 const Drawn = z.strictObject({ packId: z.string().max(40), answer: GeoAnswerSchema, picture: z.strictObject({ id: z.uuid() }).optional(),
-  street: GeoRoundSchema.shape.street, credit: GeoRoundSchema.shape.credit });
+  street: GeoRoundSchema.shape.street, credit: GeoRoundSchema.shape.credit, with: GeoRoundSchema.shape.with });
 // The host's changes to tonight's places (page 48, board 13), carried from place to place: which of the scene's places
 // are still played, in order (Remove), and places swapped for another from the pack (by the scene's place number, or
 // drawn live by position).
@@ -86,7 +87,7 @@ export function placeStage(stage: MinigameStage, run: GeoPlaceRun, live?: GeoLiv
   const picture = still && ((round && 'player' in round && round.player) || (settings.clue !== 'name' && settings.clue !== 'text')) ? { media: { id: still.id, kind: 'image' as const } } : {};
   // A riddle as the clue: the place's own line of text is the run's question.
   const text = round?.text && settings.clue === 'text' ? { prompt: round.text } : {};
-  const played = withPlay({ ...rest, answer }, round ?? undefined, run.drawn?.packId ?? round?.packId, stage.durationMs, live);
+  const played = withPlay({ ...rest, answer }, round ?? undefined, run.drawn?.packId ?? round?.packId, stage.durationMs, live, run.drawn?.with);
   return { ...stage, ...picture, ...text, ...splitScoring(minigameScoring('where-in-the-world', stage.scoring, played) ?? undefined, settings.split ? run.count : 1), settings: played as MinigameStage['settings'] };
 }
 
@@ -103,16 +104,17 @@ export const readGeoLive = (presentation: unknown): GeoLive | undefined => GeoLi
 
 /**
  * The other map games (page 44): what the run keeps secret and never sends, worked out for the place played: its
- * country (flag, shape, neighbours), the real number (Where & how many), the play time (Neighbours' wrong taps). Which
+ * country (flag, shape, neighbours, border) and the neighbour across the border, the real number (Where & how many), the play time (Neighbours' wrong taps). Which
  * way?'s city A comes from the place or the scene (it is on the map for everyone).
  */
-function withPlay(settings: GeoSettings, round: GeoRound | undefined, packId: string | undefined, durationMs: number | null, live: GeoLive | undefined): GeoSettings {
+function withPlay(settings: GeoSettings, round: GeoRound | undefined, packId: string | undefined, durationMs: number | null, live: GeoLive | undefined, partner?: string): GeoSettings {
   if (!settings.play && !settings.count) return settings;
   const code = isCountryPlay(settings.play) ? roundCountry(round ? { ...round, ...(packId ? { packId } : {}) } : packId ? { packId } : undefined, settings.answer) : null;
+  const other = settings.play === 'border' && code ? borderWith(code, partner ?? round?.with) : null;
   const number = placeNumber(settings, round, packId, live);
   const start = round?.start ?? settings.start;
   const question = settings.count && round?.number?.question ? { question: round.number.question } : {};
-  const secret = { ...settings.secret, ...(code ? { code } : {}), ...(number ? { number: number.value, numberSource: number.source } : {}), ...question, ...(durationMs ? { playMs: durationMs } : {}) };
+  const secret = { ...settings.secret, ...(code ? { code } : {}), ...(other ? { with: other } : {}), ...(number ? { number: number.value, numberSource: number.source } : {}), ...question, ...(durationMs ? { playMs: durationMs } : {}) };
   return { ...settings, ...(start ? { start } : {}), ...(Object.keys(secret).length ? { secret } : {}) };
 }
 
@@ -128,14 +130,15 @@ function splitScoring(scoring: MinigameStage['scoring'], count: number): Pick<Mi
 export const usedPlaces = (roomState: unknown): string[] => z.array(z.string()).catch([]).parse((roomState as { geoUsed?: unknown } | null)?.geoUsed);
 
 /**
- * Countries a map game cannot play (page 44): Whose flag? without a flag file, Neighbours without a land neighbour.
+ * Countries a map game cannot play (page 44): Whose flag? without a flag file, Neighbours without a land neighbour,
+ * Draw the border without a border long enough to draw.
  * A live draw leaves them out.
  */
 const cannotPlay = new Map<string, ReadonlySet<string>>();
 function unplayable(play: GeoSettings['play']): ReadonlySet<string> {
-  if (play !== 'flag' && play !== 'neighbours') return new Set();
+  if (play !== 'flag' && play !== 'neighbours' && play !== 'border') return new Set();
   let codes = cannotPlay.get(play);
-  if (!codes) { codes = new Set(COUNTRIES.filter(country => play === 'flag' ? !flagExists(country.code) : !country.neighbours.length).map(country => `cc${country.code}`)); cannotPlay.set(play, codes); }
+  if (!codes) { codes = new Set(COUNTRIES.filter(country => play === 'flag' ? !flagExists(country.code) : play === 'border' ? !bordersOf(country.code).length : !country.neighbours.length).map(country => `cc${country.code}`)); cannotPlay.set(play, codes); }
   return codes;
 }
 
@@ -144,7 +147,9 @@ function drawOne(draw: PackDraw, used: ReadonlySet<string>, play?: GeoSettings['
   // A pack that has run out for this room starts over (better a place again than no round).
   const [place] = drawPlaces(draw.pack, draw.area, draw.level, 1, new Set([...used, ...skip]));
   const again = place ?? drawPlaces(draw.pack, draw.area, draw.level, 1, skip)[0];
-  return again ? { packId: again.id, answer: placeAnswer(again) } : null;
+  // Draw the border: with any of its neighbours, so the same country can come with another border.
+  const partners = again && play === 'border' ? bordersOf(again.id.slice(2)) : [];
+  return again ? { packId: again.id, answer: placeAnswer(again), ...(partners.length ? { with: partners[randomInt(partners.length)]! } : {}) } : null;
 }
 
 /**

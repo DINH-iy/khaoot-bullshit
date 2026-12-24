@@ -26,7 +26,7 @@ import { Avatar } from '../players/avatar.js';
 import { translate, useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { ordinal } from '../i18n/ordinal.js';
 const p = (key: TextKeyOf<'play'>, values?: Record<string, string | number>) => translate('play', key, values);
-import { defaultLook, MINIGAMES, voteChoices } from '@party/contracts';
+import { TAP_PLAYS, defaultLook, MINIGAMES, voteChoices } from '@party/contracts';
 import { PhonePoints, PhoneUpload, PhoneVerdict, pointsReveal, RevealTiles, TeamResult } from './reveal-stage.js';
 import { NumberReveal } from './number-input.js';
 import { LookText } from '../presentation/look-text.js';
@@ -112,7 +112,7 @@ export function StageResults({ state, stage: given, offset = 0, onNext, onGraphP
     const label = p('roundResults');
     if (state.role === 'player') return <MinigamePhoneResult stage={stage} state={state} answer={answer} reveal={reveal} label={label} offset={offset} />;
     // Where in the world?: the reveal on the globe, in three steps the host moves (page 42).
-    if (answer.game === 'where-in-the-world' && ['flag', 'shape', 'neighbours', 'hot-cold', 'paint'].includes(String((stage.minigame?.settings as { play?: string } | undefined)?.play))) return <GeoPlayReveal state={state} stage={stage} answer={answer} offset={offset} />;
+    if (answer.game === 'where-in-the-world' && (TAP_PLAYS as readonly (string | undefined)[]).includes(String((stage.minigame?.settings as { play?: string } | undefined)?.play))) return <GeoPlayReveal state={state} stage={stage} answer={answer} offset={offset} />;
     if (answer.game === 'where-in-the-world') return <GeoScreenReveal state={state} stage={stage} answer={answer} offset={offset} onAction={onGeoReveal} disabled={disabled || state.view.status !== 'RUNNING'} />;
     // The game kit's result on the shared screen (board MgTvResult): a podium and places 4–9, for games whose result is one number.
     const settings = (stage.minigame?.settings ?? MINIGAMES[answer.game].defaults) as MinigameSettings;

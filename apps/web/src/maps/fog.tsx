@@ -3,12 +3,12 @@ import type { GeoPoint } from '@party/contracts';
 import type { MapApi, MapFog } from './types.js';
 
 /**
- * Fog of war (page 44, boards 28 and 30): a canvas over the map in the style's fog colour, with a soft hole around
+ * Fog of war (page 44, boards 28 and 30): a canvas over the map in the style's fog colour (solid: not even the globe's
+ * edge or the coastlines shine through), with a soft hole around
  * every cleared spot. A hole is `km` across in real distance, so it keeps its size on the ground as players zoom.
  * The same on the detailed map and the simple one (it only asks the map where points are). Pins under the fog stay
  * hidden until it clears them; the phone's own pin sits above it (map.css).
  */
-const FOG_OPACITY = 0.96;
 /** A cleared hole: fully clear up to this share of its radius, then fading into the fog. */
 const SOFT = 0.55;
 
@@ -44,9 +44,8 @@ function paint(element: HTMLCanvasElement | null, api: MapApi, fog: MapFog, colo
   const lift = Math.max(0, Math.min(1, fog.lift ?? 0));
   if (lift >= 1) return;
   context.globalCompositeOperation = 'source-over';
-  context.globalAlpha = FOG_OPACITY; context.fillStyle = colour; context.fillRect(0, 0, width, height);
+  context.fillStyle = colour; context.fillRect(0, 0, width, height);
   // A little texture: soft lighter clouds, so the fog does not look like a flat sheet.
-  context.globalAlpha = 1;
   for (const [x, y, r] of [[.2, .25, .35], [.75, .3, .3], [.3, .7, .4], [.8, .75, .32]] as const) {
     const cloud = context.createRadialGradient(x * width, y * height, 0, x * width, y * height, r * Math.max(width, height));
     cloud.addColorStop(0, 'rgba(255, 255, 255, 0.045)'); cloud.addColorStop(1, 'rgba(255, 255, 255, 0)');

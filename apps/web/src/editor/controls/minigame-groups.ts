@@ -4,7 +4,7 @@ import { MAP_GROUP_KEYS } from './map-presets.js';
 
 const t = (key: TextKeyOf<'editor-fields'>) => translate('editor-fields', key);
 
-/** The minigame picker's tabs: what kind of game it is. Maps holds the nine map games (map-presets.ts: one game, nine presets). */
+/** The minigame picker's tabs: what kind of game it is. Maps holds the ten map games (map-presets.ts: one game, nine presets). */
 export const MINIGAME_GROUPS: { key: string; name: string; games: (MinigameKey | string)[] }[] = [
   { key: 'speed', get name() { return t('gSpeed'); }, games: ['reaction', 'tap-race', 'clap-beat', 'speed-run', 'brick-rally', 'stop-clock'] },
   { key: 'precision', get name() { return t('gPrecision'); }, games: ['cut-the-line', 'match-the-angle', 'count-the-dots'] },

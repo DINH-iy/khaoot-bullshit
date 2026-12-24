@@ -1,4 +1,4 @@
-import { HANGMAN_ALPHABET, HANGMAN_WORDS, hangmanPattern, hangmanProgress, hangmanView, readHangmanWordMove, type HangmanOwnView, type MinigameSettings } from '@party/contracts';
+import { HANGMAN_ALPHABET, hangmanWordsFor, hangmanPattern, hangmanProgress, hangmanView, readHangmanWordMove, type HangmanOwnView, type MinigameSettings } from '@party/contracts';
 import type { StepGame } from '../shared/steps/games.js';
 import type { MinigameRun } from '../shared/rules.js';
 
@@ -9,7 +9,7 @@ type Settings = MinigameSettings<'hangman'>;
 
 /** The round's word, drawn from the author's words or the built-in list. */
 export function drawHangmanWord(settings: Settings, random: (max: number) => number): string {
-  const words = settings.words?.length ? settings.words : HANGMAN_WORDS[settings.wordLanguage ?? 'en'];
+  const words = hangmanWordsFor(settings);
   return words[random(words.length)]!;
 }
 

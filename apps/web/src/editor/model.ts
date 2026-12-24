@@ -43,7 +43,7 @@ export function outputPort(node: Node, position: Point, option?: string): Point 
   return { x: position.x + CARD_WIDTH, y: position.y + ROUTE_FIRST + index * OPTION_GAP };
 }
 // ---------- bend points ----------
-// An arrow's bend points (dragged by the author to lead it around something, while the scenes stay put).
+// An arrow's corners once its author moved a piece of it (flow/routes.ts); without them it finds its own way.
 // They are layout, kept with the card positions under "bend--<arrow>--<n>", so saving, undo, live editing
 // and export carry them; code that treats positions as cards skips them (isBendKey).
 export const BEND = 'bend--';
@@ -60,75 +60,12 @@ export function bendsOf(positions: Positions, edge: string): Point[] {
   const points: Point[] = []; for (let index = 0; positions[bendKey(edge, index)]; index++) points.push(positions[bendKey(edge, index)]!);
   return points;
 }
-/** The positions with this arrow's bend points replaced (none: a plain curve again). */
+/** The positions with this arrow's corners replaced (none: it finds its own way again). */
 export function withBends(positions: Positions, edge: string, points: Point[]): Positions {
   const next = Object.fromEntries(Object.entries(positions).filter(([key]) => !key.startsWith(`${BEND}${edge}--`)));
   points.forEach((point, index) => { next[bendKey(edge, index)] = point; });
   return next;
 }
-/** The path and its edit handles share the same axis-aligned segments. */
-export function routeSegments(from: Point, to: Point, bends: Point[] = [], sourceBottom = from.y + 120): Point[][] {
-  if (!bends.length && to.x <= from.x) {
-    const targetTop = to.y - PORT_Y;
-    const lane = snap(targetTop > sourceBottom ? (sourceBottom + targetTop) / 2 : Math.max(sourceBottom, to.y + 120) + GRID * 2);
-    const exit = snap(from.x + GRID * 2);
-    const entry = snap(to.x - GRID * 2);
-    return [[from, { x: exit, y: from.y }, { x: exit, y: lane }, { x: entry, y: lane }, { x: entry, y: to.y }, to]];
-  }
-  return [from, ...bends].map((start, index) => {
-    const end = bends[index] ?? to;
-    if (start.y === end.y) {
-      if (end.x >= start.x || (index !== 0 && index !== bends.length)) return [start, end];
-      const exit = index === 0 ? snap(start.x + GRID * 2) : start.x;
-      const entry = index === bends.length ? snap(end.x - GRID * 2) : end.x;
-      const y = snap(start.y + GRID * 2);
-      return [start, { x: exit, y: start.y }, { x: exit, y }, { x: entry, y }, { x: entry, y: end.y }, end];
-    }
-    const middle = snap((start.x + end.x) / 2);
-    const x = index === bends.length && end.x <= start.x ? snap(end.x - GRID * 2)
-      : index === 0 && end.x <= start.x ? snap(start.x + GRID * 2)
-      : end.x > start.x && (middle <= start.x || middle >= end.x) ? (start.x + end.x) / 2 : middle;
-    return [start, { x, y: start.y }, { x, y: end.y }, end];
-  });
-}
-
-export function routedPath(segments: Point[][]): string {
-  const points = segments.flatMap((points, index) => index ? points.slice(1) : points)
-    .filter((point, index, all) => index === 0 || point.x !== all[index - 1]!.x || point.y !== all[index - 1]!.y);
-  return points.map(({ x, y }, index) => `${index ? 'L' : 'M'} ${x} ${y}`).join(' ');
-}
-
-/** A point a fraction along an orthogonal path, measured by length. */
-export function pointOnRoute(segments: Point[][], fraction: number): Point {
-  const parts = segments.flatMap(points => points.slice(1).map((end, index) => {
-    const start = points[index]!;
-    return { start, end, length: Math.abs(end.x - start.x) + Math.abs(end.y - start.y) };
-  })).filter(part => part.length > 0);
-  let distance = parts.reduce((sum, part) => sum + part.length, 0) * fraction;
-  for (const { start, end, length } of parts) {
-    if (distance <= length) return { x: start.x + (end.x - start.x) * distance / length, y: start.y + (end.y - start.y) * distance / length };
-    distance -= length;
-  }
-  return segments.at(-1)!.at(-1)!;
-}
-
-/** Find where a pointer hits the route and which gap between bend points it belongs to. */
-export function closestPointOnRoute(segments: Point[][], pointer: Point): { index: number; point: Point } {
-  let closest = { index: 0, point: segments[0]![0]! };
-  let distance = Infinity;
-  segments.forEach((points, index) => {
-    for (let i = 1; i < points.length; i++) {
-      const start = points[i - 1]!;
-      const end = points[i]!;
-      const x = Math.min(Math.max(pointer.x, Math.min(start.x, end.x)), Math.max(start.x, end.x));
-      const y = Math.min(Math.max(pointer.y, Math.min(start.y, end.y)), Math.max(start.y, end.y));
-      const squared = (pointer.x - x) ** 2 + (pointer.y - y) ** 2;
-      if (squared < distance) { distance = squared; closest = { index, point: { x, y } }; }
-    }
-  });
-  return closest;
-}
-
 // ---------- scene types ----------
 export type SceneType = 'intro' | 'info' | 'round' | 'quiz' | 'writing' | 'upload' | 'drawing' | 'order' | 'number' | 'challenge' | 'vote' | 'route' | 'teams' | 'end-teams' | 'scoreboard' | 'points' | 'answers' | 'whowrote' | 'aboutplayer' | 'mostlikely' | 'minigame' | 'duel' | 'wheel' | 'draw' | 'draw-routes';
 // `name` and `hint` are read in the current language each time.

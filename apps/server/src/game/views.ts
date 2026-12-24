@@ -228,7 +228,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       // Whose flag?, Whose shape? or Hot & cold (it is the answer). Their own clue: the flag (by the run's address), the
       // outline (without where it is), the country next door to tap, the number's question.
       const geoNamed = geoSettings?.play === 'neighbours' || geoSettings?.play === 'paint' || geoSettings?.play === 'compass';
-      const geoHidden = geoSettings?.play === 'flag' || geoSettings?.play === 'shape' || geoSettings?.play === 'hot-cold';
+      const geoHidden = geoSettings?.play === 'flag' || geoSettings?.play === 'shape' || geoSettings?.play === 'hot-cold' || geoSettings?.play === 'border';
       const geoPlayView = geoSettings && current && !geoWaiting ? playView(geoSettings, current.id) : {};
       const minigame = rules ? { game: rules.game, settings: rules.game === 'draw-the-graph' ? revealSettings
         : rules.game === 'count-the-dots' ? { viewSeconds: (rules.settings as MinigameSettings<'count-the-dots'>).viewSeconds, ...revealSettings }
@@ -240,6 +240,8 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           // The street only once its place has started (page 45); with Only the host looking around, not to the players' phones.
           ...(found && (found.credit || (found.street && !geoWaiting && !(viewer && shown.street?.who === 'host')))
             ? { shown: { ...(found.credit ? { credit: found.credit } : {}), ...(found.street && !geoWaiting && !(viewer && shown.street?.who === 'host') ? { street: found.street } : {}) } } : {}) }))(rules.settings as MinigameSettings<'where-in-the-world'>)
+        // Speed run's maze is drawn for the round: the screens draw it as the course.
+        : run?.course ? { ...rules.settings, course: run.course }
         : rules.settings, relay, steps, ...(undercoverTable ? { undercover: { view: undercoverView(undercoverTable), ...(viewer && undercoverOwn(undercoverTable, viewer) ? { own: undercoverOwn(undercoverTable, viewer)! } : {}) } } : {}), startsAt: current?.status === 'ACTIVE' ? run?.startsAt ?? null : null, // GO is never sent ahead of time, so a phone cannot tap at a known moment.
         ...(run?.cutTarget === undefined ? {} : { cutTarget: run.cutTarget }),
         ...(rules.tiebreak === 'faster' ? { tiebreak: 'faster' as const } : {}),
