@@ -1,6 +1,6 @@
-import { useId, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useState, type CSSProperties } from 'react';
 import {
-  ROULETTE_CHIPS, ROULETTE_MAX_PER_PICK, rouletteMatches, ROULETTE_ORDER, ROULETTE_POCKETS, rouletteStake, rouletteColor, roulettePays,
+  ROULETTE_CHIPS, ROULETTE_MAX_PER_PICK, ROULETTE_ORDER, ROULETTE_POCKETS, rouletteStake, rouletteColor, roulettePays,
   type RouletteBets, type RouletteOutside, type RouletteTablePick,
 } from '@party/contracts';
 import { translate, useTexts, type TextKeyOf } from '../../i18n/texts.js';
@@ -34,12 +34,12 @@ const wheelColors = `conic-gradient(from ${-pocketAngle / 2}deg, ${segments.join
  * drops, bounces and settles in the winning pocket, then rides it until the
  * wheel stops. With less motion the wheel shows its final position at once.
  */
-export function RouletteReveal({ pocket, animate, side }: { pocket: number; animate: boolean; side?: ReactNode }) {
+export function RouletteReveal({ pocket, animate }: { pocket: number; animate: boolean }) {
   const t = useTexts('roulette');
   const color = rouletteColor(pocket);
   const index = ROULETTE_ORDER.findIndex(value => value === pocket);
   const style = { '--roulette-stop': `${-index * pocketAngle}deg`, '--roulette-pocket': `${index * pocketAngle}deg`, '--roulette-pockets': wheelColors } as CSSProperties;
-  const wheel = <div className={`roulette-reveal${animate ? ' roulette-animated' : ''}`}>
+  return <div className={`roulette-reveal${animate ? ' roulette-animated' : ''}`}>
     {animate && <div className="roulette-display" style={style} aria-hidden="true">
       <div className="roulette-wheel">
         {ROULETTE_ORDER.map((value, at) =>
@@ -49,38 +49,11 @@ export function RouletteReveal({ pocket, animate, side }: { pocket: number; anim
       </div>
       <span className="roulette-ball-orbit"><span className="roulette-ball" /></span>
     </div>}
-    {!side && <p className={`roulette-result ${color}`} role="status">{pocket} · {t(color)}</p>}
+    <p className={`roulette-result ${color}`} role="status">{pocket} · {t(color)}</p>
   </div>;
-  // Beside a side panel (the shared screen, board MgTv_roulette) the result goes into the panel.
-  if (side) return <div className="roulette-stage">{wheel}<div className={`roulette-side${animate ? ' roulette-animated' : ''}`}>{side}</div></div>;
-  return wheel;
 }
 
 // The numbers in six rows of six, as on board Mg_roulette: 1–18 on the left half, 19–36 on the right (row r: 3r+1…3r+3, 3r+19…3r+21).
-/**
- * The panel beside the shared wheel (board MgTv_roulette): “No more bets” while the ball rolls, then where it landed;
- * the game's last numbers; what is on the table (each pick's total and who, the winning picks marked once it lands);
- * then `children` (the round's results).
- */
-export function RouletteTable({ pocket, recent, players, children }: { pocket: number; recent: readonly number[]; players: readonly { name: string; bets: RouletteBets }[]; children?: ReactNode }) {
-  const t = useTexts('roulette'); const color = rouletteColor(pocket);
-  const picks = new Map<RouletteTablePick, { total: number; names: string[] }>();
-  for (const player of players) for (const { guess, bet } of player.bets) { const pick = picks.get(guess) ?? { total: 0, names: [] }; pick.total += bet; pick.names.push(player.name); picks.set(guess, pick); }
-  const rows = [...picks].sort((a, b) => b[1].total - a[1].total || b[1].names.length - a[1].names.length).slice(0, 5);
-  const who = ({ total, names }: { total: number; names: string[] }) => total === 0 ? t('tableFree', { count: names.length })
-    : names.length === 1 ? t('tableOne', { amount: amount(total), name: names[0]! }) : names.length > 1 ? t('tablePlayers', { amount: amount(total), count: names.length }) : t('tablePoints', { amount: amount(total) });
-  return <>
-    <p className="roulette-side-title"><span className="roulette-no-more" aria-hidden="true">{t('noMoreBets')}</span>
-      <span className={`roulette-result ${color}`} role="status">{pocket} · {t(color)}</span></p>
-    {recent.length > 0 && <><p className="roulette-side-label">{t('lastNumbers')}</p>
-      <ol className="roulette-last">{recent.map((value, index) => <li key={index} className={rouletteColor(value)}>{value}</li>)}</ol></>}
-    {rows.length > 0 && <><p className="roulette-side-label">{t('onTable')}</p>
-      <ul className="roulette-on-table">{rows.map(([guess, pick]) => <li key={guess} className={rouletteMatches(pocket, guess) ? 'is-win' : undefined}>
-        <strong>{pickName(t, guess)}</strong><span>{who(pick)}</span></li>)}</ul></>}
-    {children}
-  </>;
-}
-
 const NUMBER_ROWS = Array.from({ length: 6 }, (_, row) => [1, 2, 3, 19, 20, 21].map(first => first + 3 * row));
 const OUTSIDE_ROWS: RouletteOutside[][] = [['dozen1', 'dozen2', 'dozen3', 'column1', 'column2', 'column3'], ['low', 'even', 'red', 'black', 'odd', 'high']];
 // On the table, columns carry a short label; their full name is what assistive technology reads.

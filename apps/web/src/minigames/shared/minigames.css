@@ -16,35 +16,6 @@
 .mg-cut-line button, .mg-match-angle button { min-height: 44px; min-width: min(100%, 11rem); }
 .mg-results { display: grid; gap: 8px; container-type: inline-size; }
 .room .kind-minigame .round-results { padding: 0; border: 0; background: none; --results-gap: 8px; }
-.mg-podium { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.mg-podium li {
-  display: grid;
-  margin: 0;
-  grid-template-columns: 2ch minmax(0, 1fr) minmax(0, 1fr) auto;
-  gap: 6px 12px;
-  align-items: center;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: var(--r-card-strong);
-}
-.mg-result-name, .mg-result-measurement { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.mg-result-name > :first-child:not(:last-child) { flex-shrink: 0; }
-.mg-result-name strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mg-result-measurement { justify-self: end; text-align: end; font-variant-numeric: tabular-nums; }
-.mg-result-points { min-width: 4.5ch; padding-inline-start: 8px; border-inline-start: 1px solid var(--r-line); color: var(--r-accent); text-align: end; white-space: nowrap; }
-.mg-result-board, .mg-result-drawing { grid-column: 2 / -1; }
-.mg-result-board .bus-sips { display: none; }
-.mg-result-board .bus-board-side { justify-content: start; }
-.mg-result-drawing { width: min(100%, 6rem, 20svh); }
-.mg-source, .mg-source-credit { margin: 0; color: var(--r-muted); text-align: center; font-size: .875rem; overflow-wrap: anywhere; }
-.mg-source summary { cursor: pointer; min-height: 44px; align-content: center; }
-@container (max-width: 36rem) {
-  .mg-podium li { grid-template-columns: 2ch minmax(0, 1fr) auto; gap: 2px 8px; }
-  .mg-result-measurement { grid-area: 2 / 2; justify-self: start; text-align: start; font-size: .875rem; }
-  .mg-result-points { grid-area: 1 / 3 / span 2; }
-}
-.mg-podium li.first { box-shadow: inset 3px 0 var(--r-accent); }
-.mg-place { font-weight: 800; font-size: 1rem; color: var(--r-accent); }
 @media (prefers-reduced-motion: reduce) { .room .mg-pad:active { transform: none; } }
 /* ---------- Step games (Drive the bus, Lucky doors, Left or right) ---------- */
 .step-phone, .step-question { display: grid; gap: 12px; justify-items: stretch; }

@@ -123,35 +123,6 @@
 .room.r-screen .q-screen-head { min-height: calc(40 * var(--qu)); }
 .room.r-screen .stage-card h2 { align-self: center; margin: calc(-10 * var(--qu)) auto 0; font-size: calc(40 * var(--qf)); font-weight: 800; line-height: 1.15; text-align: center; }
 .room.r-screen .stage-heading-row { justify-content: center; }
-.r-reveal { flex: 1; display: flex; flex-direction: column; gap: calc(22 * var(--qu)); min-height: 0; }
-.r-tiles { flex: 1; list-style: none; margin: 0; padding: 0 calc(20 * var(--qu)); display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: calc(14 * var(--qu)); min-height: 0; }
-.r-tile { position: relative; display: flex; align-items: center; gap: calc(18 * var(--qu)); margin: 0; padding: 0 calc(26 * var(--qu)); border-radius: min(calc(22 * var(--qu)), var(--r-radius)); overflow: hidden; background: var(--r-tile); color: var(--a-text); }
-.r-tile.wrong { background: color-mix(in srgb, var(--r-tile) 45%, var(--r-surface)); opacity: .55; }
-.r-tile.right { box-shadow: 0 0 0 calc(4 * var(--qu)) var(--r-text); overflow: visible; }
-.r-tile.right .r-tile-share { border-radius: inherit; border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.r-tile-share { position: absolute; left: 0; top: 0; bottom: 0; width: var(--share); background: rgb(255 255 255 / .12); }
-.r-tile > :not(.r-tile-share) { position: relative; }
-/* A style with outlined tiles keeps them outlined when the answer is revealed: the share fills the tile in its colour. */
-.room.tiles-outline .r-tile { background: transparent; color: var(--r-text); box-shadow: inset 0 0 0 calc(3 * var(--qu)) var(--r-tile); }
-.room.tiles-outline .r-tile.wrong { background: transparent; }
-.room.tiles-outline .r-tile.right { box-shadow: inset 0 0 0 calc(3 * var(--qu)) var(--r-tile), 0 0 0 calc(4 * var(--qu)) var(--r-text); }
-.room.tiles-outline .r-tile-share { background: color-mix(in srgb, var(--r-tile) 32%, transparent); }
-.room.r-screen .r-tile > .answer-mark { flex: none; display: grid; place-items: center; font-size: calc(20 * var(--qf)); }
-.room.r-screen.marks-plain .r-tile > .answer-mark { min-width: 0; padding: 0; font-size: calc(24 * var(--qf)); line-height: 1; }
-.r-tile-label { flex: 1; min-width: 0; font-size: calc(32 * var(--qf)); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
-.r-tile-label .answer-label { --slide-text-weight: 800; }
-.r-tile-count { flex: none; display: flex; align-items: center; gap: calc(12 * var(--qu)); font-size: calc(22 * var(--qf)); font-weight: 700; font-variant-numeric: tabular-nums; }
-.r-tile-tick { display: grid; place-items: center; width: calc(44 * var(--qu)); height: calc(44 * var(--qu)); border-radius: 50%; background: #fff; color: #059669; }
-.r-tile-tick .app-icon { width: 60%; height: 60%; stroke-width: 3.2; }
-.r-tiles[data-many] .r-tile-label { font-size: calc(24 * var(--qf)); } .r-tiles[data-many] .r-tile-count { font-size: calc(18 * var(--qf)); }
-.r-reveal-foot { flex: none; display: flex; align-items: center; justify-content: center; gap: calc(14 * var(--qu)); margin: 0; font-size: calc(19 * var(--qf)); font-weight: 600; }
-.r-reveal-faces { display: flex; padding-left: calc(10 * var(--qu)); }
-.r-reveal-faces > .avatar { width: calc(34 * var(--qu)) !important; height: calc(34 * var(--qu)) !important; margin-left: calc(-10 * var(--qu)); border-radius: 50%; background: var(--r-surface); box-shadow: 0 0 0 calc(3 * var(--qu)) var(--r-bg1); }
-@media (prefers-reduced-motion: no-preference) {
-  .r-tile { animation: q-rise 320ms cubic-bezier(.2, .8, .2, 1) both; } .r-tile:nth-child(2) { animation-delay: 80ms; } .r-tile:nth-child(3) { animation-delay: 160ms; } .r-tile:nth-child(n+4) { animation-delay: 240ms; }
-  .r-tile-share { animation: r-grow 500ms cubic-bezier(.2, .8, .2, 1) 400ms both; }
-  .r-tile-tick { animation: q-pop 360ms cubic-bezier(.34, 1.56, .64, 1) 300ms both; }
-}
 @keyframes r-grow { from { width: 0; } }
 
 /* ── The scoreboard and the points of a round as rows (results.tsx; boards RTv_scores, RTv_scores40, RTv_points, RPhone_scores) ── */
@@ -220,17 +191,12 @@
 :is(.room.s-screen, .room[data-scores]) .sb-move { font-size: calc(15 * var(--qf)); }
 :is(.room.s-screen, .room[data-scores]) .sb-gain { min-width: calc(70 * var(--qu)); font-size: calc(18 * var(--qf)); }
 .room.s-screen .scoreboard-more { align-self: center; display: flex; align-items: center; height: calc(38 * var(--qu)); margin: auto 0 0; padding: 0 calc(18 * var(--qu)); border-radius: 999px; background: var(--r-surface); color: var(--r-muted); font-size: calc(17 * var(--qf)); font-weight: 600; }
-/* The points of a round on the shared screen (board RTv_points), under whatever the round shows. */
-.room-display .round-results .scoreboard.sb.sb-points { width: min(100%, 888px); justify-self: center; gap: 8px; }
-.room-display .round-results .scoreboard.sb.sb-points li { min-height: 54px; gap: 14px; padding: 0 18px 0 10px; border-radius: min(16px, var(--r-radius)); }
-.room-display .sb-points .sb-place { width: 34px; font-size: calc(18px * var(--r-scale, 1)); } .room-display .sb-points li[data-top] .sb-place { font-size: calc(22px * var(--r-scale, 1)); }
-.room-display .sb-points :is(.score-name, .score-points) { font-size: calc(20px * var(--r-scale, 1)) !important; } .room-display .sb-points .score-name { font-weight: 700 !important; }
 /* The scores come on and go off the shared screen with a fade (the rows rise in after it); reduced motion keeps a short crossfade. */
 .room.s-screen section.scoreboard-scene, .room.s-back .room-main { animation: s-fade var(--ui-dur-reveal, 400ms) var(--ui-ease, ease-out) both; }
 .room.s-back .room-main { animation-duration: 280ms; }
 @media (prefers-reduced-motion: reduce) { .room.s-screen section.scoreboard-scene, .room.s-back .room-main { animation-duration: 120ms; } }
 @keyframes s-fade { from { opacity: 0; } }
-@media (prefers-reduced-motion: no-preference) { .room.s-screen .scoreboard.sb li, .room-display .sb-points li { animation: q-rise 320ms cubic-bezier(.2, .8, .2, 1) both; } }
+@media (prefers-reduced-motion: no-preference) { .room.s-screen .scoreboard.sb li { animation: q-rise 320ms cubic-bezier(.2, .8, .2, 1) both; } }
 /* On a phone the places are all quiet (board RPhone_scores), and the scene needs no note under the list. */
 .room.room-player .scoreboard.sb li[data-top] .sb-place { color: var(--r-muted); }
 .room.s-phone section.scoreboard-scene > p:not(.scoreboard-more) { display: none; }
@@ -341,66 +307,6 @@
 .room.r-phone .results-more.r-more .gallery li > span { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
 .room.r-phone .results-more.r-more .gallery :is(img, video) { width: 100%; height: 110px; max-height: none; object-fit: cover; border-radius: min(12px, var(--r-radius)); }
 .gallery-points { color: var(--r-ok); font-variant-numeric: tabular-nums; }
-/* Round results that have no board of their own (a minigame's list such as the bus game, a challenge's categories):
-   on the shared screen they grow with the slide (the same units as the redesigned screens) instead of keeping phone sizes. */
-.room-display .round-results { --qu: min(calc(100 * var(--vw, 1vw)) / 1440, calc(100 * var(--dvh, 1dvh)) / 810); --qf: calc(var(--qu) * var(--r-scale, 1));
-  --results-gap: calc(18 * var(--qu)); width: min(100%, calc(1100 * var(--qu))); justify-self: center; margin-inline: auto; font-size: calc(24 * var(--qf)); }
-.room-display .round-results .results-head h3 { font-size: calc(18 * var(--qf)); }
-.room-display .round-results .results-head > span { width: calc(34 * var(--qu)); height: calc(34 * var(--qu)); border-radius: calc(10 * var(--qu)); font-size: calc(16 * var(--qf)); }
-.room-display .round-results :is(.mg-podium, .plain-list) { gap: calc(10 * var(--qu)); }
-.room-display .round-results .mg-podium li { gap: calc(8 * var(--qu)) calc(18 * var(--qu)); padding: calc(14 * var(--qu)) calc(20 * var(--qu)); border-radius: min(calc(16 * var(--qu)), var(--r-radius)); }
-.room-display .round-results .mg-result-name { gap: calc(12 * var(--qu)); }
-.room-display .round-results .mg-result-name .avatar { width: calc(44 * var(--qu)) !important; height: calc(44 * var(--qu)) !important; }
-.room-display .round-results .mg-result-points { font-size: calc(26 * var(--qf)); font-weight: 800; }
-.room-display .round-results .mg-result-board .bus-card { width: calc(44 * var(--qu)); height: calc(62 * var(--qu)); border-radius: calc(8 * var(--qu)); font-size: calc(18 * var(--qf)); }
-.room-display .round-results .mg-result-board .bus-board-side { gap: calc(8 * var(--qu)) calc(14 * var(--qu)); }
-/* The bus game: each side's four cards on its own line, between the name and the result, so every side stays one row high
-   and many teams still fit on the screen. */
-.room-display .round-results .mg-podium li:has(> .mg-result-board) { grid-template-columns: 2ch minmax(0, 1fr) auto auto auto; padding-block: calc(10 * var(--qu)); }
-.room-display .round-results .mg-podium li > .mg-result-board { grid-area: 1 / 3; }
-.room-display .round-results .mg-podium li:has(> .mg-result-board) > .mg-result-measurement { grid-area: 1 / 4; }
-.room-display .round-results .mg-podium li:has(> .mg-result-board) > .mg-result-points { grid-area: 1 / 5; }
-.room-display .round-results .mg-result-drawing { width: min(100%, calc(200 * var(--qu))); }
-.room-display .round-results :is(.criteria-winners, .round-awards) > li { padding: calc(12 * var(--qu)) calc(18 * var(--qu)); }
-.room-display .round-results .results-own { padding: calc(20 * var(--qu)); border-radius: calc(18 * var(--qu)); font-size: calc(24 * var(--qf)); }
-.room-display .round-results .results-points-large { height: calc(52 * var(--qu)); padding: 0 calc(20 * var(--qu)); font-size: calc(28 * var(--qf)); }
-.room-display .round-results .results-own-icon { width: calc(60 * var(--qu)); height: calc(60 * var(--qu)); }
-.room-display .round-results .results-own-text { font-size: calc(26 * var(--qf)); }
-/* A challenge's results on the shared screen (owner, 16 Dec 2026; no board of its own, laid out as RTv_points): the reveal's
-   full screen with its chip and title; the categories as cards on the left (the category small, who won it big) and the
-   round's points on the right, all within one screen. A challenge without categories shows its points alone, centred. */
-:is(.room.ch-screen, .ch-moment) .round-results { flex: 1; min-height: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: calc(12 * var(--qu)) calc(40 * var(--qu));
-  width: min(100%, calc(888 * var(--qu))); margin: 0 auto; padding: 0; border: 0; background: none; box-shadow: none; font-size: calc(22 * var(--qf)); }
-:is(.room.ch-screen, .ch-moment) .round-results:has(> :is(.criteria-winners, .order-reveal, .ballot)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: min(100%, calc(1240 * var(--qu))); }
-:is(.room.ch-screen, .ch-moment) .round-results > .results-head { display: none; }
-:is(.room.ch-screen, .ch-moment) .round-results > :is(.criteria-winners, .order-reveal, .ballot) { grid-column: 1; grid-row: 1 / span 8; align-self: start; display: flex; flex-direction: column; gap: calc(12 * var(--qu)); margin: 0; }
-:is(.room.ch-screen, .ch-moment) .round-results > :not(.criteria-winners, .order-reveal, .ballot) { grid-column: -2 / -1; min-width: 0; }
-:is(.room.ch-screen, .ch-moment) .criteria-winners > li { flex-direction: column; justify-content: flex-start; gap: calc(4 * var(--qu)); padding: calc(16 * var(--qu)) calc(22 * var(--qu)); border-radius: min(calc(16 * var(--qu)), var(--r-radius));
-  background: var(--r-surface); overflow-wrap: anywhere; }
-:is(.room.ch-screen, .ch-moment) .criteria-winners > li > span { color: var(--r-muted); font-size: calc(18 * var(--qf)); font-weight: 600; }
-:is(.room.ch-screen, .ch-moment) .criteria-winners > li > strong { color: var(--r-text); font-size: calc(28 * var(--qf)); font-weight: 800; line-height: 1.2; }
-:is(.room.ch-screen, .ch-moment) .round-results h4 { margin: 0; color: var(--r-muted); font-size: calc(18 * var(--qf)); font-weight: 700; }
-:is(.room.ch-screen, .ch-moment) .round-results > ul.plain-list:not(.criteria-winners) { display: flex; flex-direction: column; gap: calc(8 * var(--qu)); margin: 0; }
-:is(.room.ch-screen, .ch-moment) .round-results > ul.plain-list:not(.criteria-winners) > li { padding: calc(12 * var(--qu)) calc(18 * var(--qu)); border-radius: min(calc(14 * var(--qu)), var(--r-radius)); background: var(--r-surface); font-weight: 700; }
-/* The team points in columns from 5 teams (results.tsx TeamAwards), wider from 9, so 12 teams fit (owner, 17 Dec 2026). */
-:is(.room.ch-screen, .ch-moment) .round-results > ul.plain-list.team-awards { display: grid; grid-template-columns: repeat(var(--team-columns, 1), minmax(0, 1fr)); gap: calc(8 * var(--qu)) calc(14 * var(--qu)); }
-:is(.room.ch-screen, .ch-moment) .round-results > ul.plain-list.team-awards > li { display: flex; align-items: center; gap: calc(12 * var(--qu)); }
-:is(.room.ch-screen, .ch-moment) .round-results:has(> .team-awards[data-columns="3"]) { width: min(100%, calc(1240 * var(--qu))); }
-:is(.room.ch-screen, .ch-moment) .round-results > ul.plain-list.team-awards[data-columns="3"] > li { padding-block: calc(9 * var(--qu)); font-size: calc(20 * var(--qf)); }
-:is(.room.ch-screen, .ch-moment) .round-results .scoreboard.sb.sb-points { width: 100%; gap: calc(8 * var(--qu)); }
-:is(.room.ch-screen, .ch-moment) .round-results .scoreboard.sb.sb-points li { min-height: calc(50 * var(--qu)); gap: calc(14 * var(--qu)); padding: 0 calc(18 * var(--qu)) 0 calc(10 * var(--qu)); }
-:is(.room.ch-screen, .ch-moment) .round-results > p { margin: 0; color: var(--r-muted); }
-:is(.room.ch-screen, .ch-moment) .order-reveal { display: flex; flex-direction: column; gap: calc(10 * var(--qu)); }
-:is(.room.ch-screen, .ch-moment) .order-reveal > p { margin: 0; color: var(--r-muted); font-size: calc(18 * var(--qf)); font-weight: 700; }
-:is(.room.ch-screen, .ch-moment) .order-reveal > ol { display: flex; flex-direction: column; gap: calc(10 * var(--qu)); margin: 0; padding: 0; list-style: none; counter-reset: order; }
-:is(.room.ch-screen, .ch-moment) .order-reveal > ol > li { counter-increment: order; display: flex; align-items: center; gap: calc(14 * var(--qu)); padding: calc(14 * var(--qu)) calc(20 * var(--qu));
-  border-radius: min(calc(16 * var(--qu)), var(--r-radius)); background: var(--r-surface); font-size: calc(24 * var(--qf)); font-weight: 800; overflow-wrap: anywhere; }
-:is(.room.ch-screen, .ch-moment) .order-reveal > ol > li::before { content: counter(order); flex: none; display: grid; place-items: center; width: calc(36 * var(--qu)); height: calc(36 * var(--qu)); border-radius: 50%;
-  background: var(--r-accent); color: var(--r-accent-ink, #fff); font-size: calc(18 * var(--qf)); }
-:is(.room.ch-screen, .ch-moment) .round-results > .ballot { display: flex; flex-direction: column; gap: calc(10 * var(--qu)); margin: 0; padding: 0; list-style: none; }
-:is(.room.ch-screen, .ch-moment) .round-results > .ballot > li { display: flex; flex-direction: column; gap: calc(6 * var(--qu)); padding: calc(14 * var(--qu)) calc(20 * var(--qu)); border: 0; border-radius: min(calc(16 * var(--qu)), var(--r-radius));
-  background: var(--r-surface); font-size: calc(24 * var(--qf)); font-weight: 800; overflow-wrap: anywhere; }
-:is(.room.ch-screen, .ch-moment) .round-results > .ballot > li > strong { order: 2; color: var(--r-muted); font-size: calc(16 * var(--qf)); font-weight: 600; }
 
 /* A round's team points (results.tsx TeamAwards): the team's colour, its name, its points on the right. On the shared
    screen in columns from 5 teams (2) and 9 teams (3), so 12 teams fit under the question (owner, 17 Dec 2026). */
@@ -408,7 +314,3 @@
 .team-awards-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; }
 .team-awards-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .team-awards-points { flex: none; font-variant-numeric: tabular-nums; }
-.room-display .round-results .team-awards { display: grid; grid-template-columns: repeat(var(--team-columns, 1), minmax(0, 1fr)); gap: calc(10 * var(--qu)) calc(16 * var(--qu)); }
-.room-display .round-results .team-awards > li { gap: calc(14 * var(--qu)); padding: calc(12 * var(--qu)) calc(20 * var(--qu)); font-size: calc(24 * var(--qf)); }
-.room-display .round-results .team-awards-dot { width: calc(18 * var(--qu)); height: calc(18 * var(--qu)); }
-.room-display .round-results .team-awards[data-columns="3"] > li { padding-block: calc(8 * var(--qu)); font-size: calc(20 * var(--qf)); }

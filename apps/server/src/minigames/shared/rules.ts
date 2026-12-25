@@ -115,7 +115,8 @@ export function judgeResult(game: MinigameKey, settings: MinigameSettings, run: 
   requireGame(at >= started - CLOCK_SLACK_MS, 'INVALID_SUBMISSION');
   const input = { settings, run, value, at, started, fair };
   if (game === 'reaction') return reaction(input);
-  requireGame(!value.early, 'INVALID_SUBMISSION');
+  // Brick Rally: `early` is a run that ended without clearing the field (its judge replays it).
+  requireGame(!value.early || game === 'brick-rally', 'INVALID_SUBMISSION');
   if (game === 'red-or-black-roulette') {
     // Bets on the table; the value is their total stake (checked against the player's points when it is saved).
     const bets = RouletteTableBetsSchema.safeParse(value.bets);

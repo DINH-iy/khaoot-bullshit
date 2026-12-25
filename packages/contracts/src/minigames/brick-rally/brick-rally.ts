@@ -10,6 +10,10 @@ export const BRICK_HZ = 60;
 export const BRICK_MAX_TICKS = BRICK_HZ * BRICK_MAX_SECONDS;
 export const BRICK_CONTROLS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 export const BrickTraceSchema = z.string().min(1).max(BRICK_MAX_TICKS).regex(/^[A-Za-z0-9_-]+$/);
+/** A field as a player left it: how many bricks, which ones (packBricks), and where the paddle and the balls were. */
+export const BrickFieldSchema = z.strictObject({ left: z.number().int().min(1).max(BRICK_COLUMNS * BRICK_ROWS), tiles: z.string().max(BRICK_COLUMNS * BRICK_ROWS / 6).regex(/^[A-Za-z0-9_-]+$/),
+  paddle: z.number().int().min(0).max(320), balls: z.array(z.tuple([z.number().int().min(0).max(320), z.number().int().min(0).max(400)])).max(3) });
+export type BrickField = z.infer<typeof BrickFieldSchema>;
 const LEGACY_COLUMNS = 8;
 const LEGACY_ROWS = 5;
 const grid = (columns: number, rows: number) => z.array(z.string().length(columns).regex(/^[.#+3-9SW]+$/)).length(rows);
@@ -148,6 +152,18 @@ const launchBall = (paddle: number, speed: number, direction: number): BrickBall
   x: paddle, y: BRICK_PADDLE_Y - RADIUS, vx: speed * direction, vy: -speed * .925,
 });
 export const brickPaddleWidth = (run: BrickRun) => run.ticks < run.wideUntil ? WIDE_PADDLE : BRICK_PADDLE_WIDTH;
+
+/** Which bricks are left, six to a character: 500 players' fields still fit in one view. */
+export function packBricks(tiles: readonly number[]): string {
+  let packed = '';
+  for (let at = 0; at < tiles.length; at += 6) packed += BRICK_CONTROLS[tiles.slice(at, at + 6).reduce((bits, health, bit) => health ? bits | 1 << bit : bits, 0)]!;
+  return packed;
+}
+export const brickIsLeft = (packed: string, index: number) => (Math.max(0, BRICK_CONTROLS.indexOf(packed[Math.floor(index / 6)] ?? 'A')) >> index % 6 & 1) === 1;
+
+/** The field of a run that did not clear it. */
+export const brickField = (run: BrickRun): BrickField => ({ left: run.remaining, tiles: packBricks(run.tiles), paddle: Math.round(run.paddle),
+  balls: run.balls.map(ball => [Math.round(clamp(ball.x, 0, BRICK_WIDTH)), Math.round(clamp(ball.y, 0, 400))]) });
 
 /** One fixed tick, shared by the interactive board and the server's replay. */
 export function tickBrickRun(run: BrickRun, control: number) {

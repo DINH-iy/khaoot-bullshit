@@ -12,6 +12,7 @@ import { useHostTurn, type TurnLink } from './host-turn.js';
 import { useScreenBleed } from './screen-bleed.js';
 import { drawnLine, pairMarks, realBorder, useDrawing } from './border-parts.js';
 import { PLAY_COLORS } from './play-colors.js';
+import { mapTitle, MapTitle, RankPoints } from './reveal-title.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Answer = Extract<NonNullable<Stage['reveal']>['answer'], { kind: 'minigame' }>;
@@ -149,8 +150,8 @@ export function GeoPlayReveal({ state, stage, answer, offset, link }: { state: R
       rings={play === 'hot-cold' && target ? { center: target.at, opacity: 0.8, km: [geoRule(settings.rules, 'within')], color: PLAY_COLORS.gold } : null}
       area={play === 'paint' && target && target.kind !== 'spot' ? target.outline : null}
       paint={play === 'paint' && shownPainting?.geo?.paint ? { dots: shownPainting.geo.paint, color: shownPainting.color, opacity: 0.75 } : null} />
-    <div className="geo-reveal-title is-stacked">
-      <strong>{title}</strong><span>{sub}</span>
+    <div className="geo-reveal-title is-stacked is-ranked">
+      <MapTitle text={mapTitle(rows.map(row => ({ name: row.name, rank: row.geo ? `${row.points}:${row.value}` : null })), (play === 'flag' || play === 'shape') && rows[0]?.geo?.steps === 0)} /><span>{title}{play === 'flag' || play === 'shape' ? ' ' : ' · '}{sub}</span>
       {flag && play === 'flag' && <img className="geo-reveal-flag" src={flag} alt="" />}
       {play === 'shape' && stage.minigame?.geoShape && <svg className="geo-reveal-shape" viewBox="0 0 1000 1000" aria-hidden="true"><path d={stage.minigame.geoShape} /></svg>}
     </div>
@@ -159,7 +160,7 @@ export function GeoPlayReveal({ state, stage, answer, offset, link }: { state: R
       {shown.map((row, index) => <li key={row.id} className={index === 0 && row.points > 0n ? 'is-first' : undefined}>
         <span className="geo-rank-number">{row.geo ? index + 1 : '–'}</span><Avatar look={row.look} size={30} />
         <span className="geo-rank-who"><strong>{row.name}</strong><span>{line(row)}</span></span>
-        <span className={`geo-rank-points${index < 3 && row.points > 0n ? ' is-top' : ''}`}>{geoPoints(row.points)}</span></li>)}
+        <RankPoints text={geoPoints(row.points)} /></li>)}
       {more > 0 && <li className="geo-rank-more">{g('rankMore', { count: more })}</li>}
     </ol>
     {foot && <div className="geo-reveal-foot"><p className="geo-area-chip">{foot}</p></div>}

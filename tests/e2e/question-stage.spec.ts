@@ -196,11 +196,10 @@ test('a question placed by hand gives way to the results board, and a tap not sa
     await expect(phone.getByText('You earned 10 points this round.')).toBeVisible();
 
     // The results board: no room bar with a phase chip, the question once, above the answer tiles (not over them).
-    await expect(frame).toHaveClass(/r-screen/);
-    await expect(frame.getByText('In which year did the song come out?')).toHaveCount(1);
-    const question = frame.getByRole('heading', { name: 'In which year did the song come out?' });
-    const tile = frame.locator('.r-tile').first();
-    await expect(tile).toBeVisible();
-    expect((await question.boundingBox())!.y + (await question.boundingBox())!.height).toBeLessThanOrEqual((await tile.boundingBox())!.y);
+    await expect(frame).toHaveClass(/res-on/);
+    // (its own heading stays for a screen reader only)
+    expect((await frame.getByRole('heading', { name: 'In which year did the song come out?' }).boundingBox())!.width).toBeLessThanOrEqual(1);
+    await expect(frame.locator('.res .res-name')).toHaveText('In which year did the song come out?');
+    await expect(frame.locator('.res .res-tile').first()).toContainText('1994');
   } finally { await context.close(); }
 });

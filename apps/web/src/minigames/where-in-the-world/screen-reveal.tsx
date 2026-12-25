@@ -7,6 +7,7 @@ import { Icon } from '../../presentation/icons.js';
 import { GameMap, type MapApi, type MapCamera } from '../../maps/game-map.js';
 import { geoKm, geoPoints, playerPin } from './people.js';
 import { useHostTurn, type TurnLink } from './host-turn.js';
+import { mapTitle, MapTitle, RankPoints } from './reveal-title.js';
 import { useScreenBleed } from './screen-bleed.js';
 import { useLanguage } from '../../i18n/language.js';
 import { asGameLanguage } from '../../i18n/game-language.js';
@@ -146,7 +147,7 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
     const ring = isArea ? [] : geoCircle(target.at, 1100, 8).map(([lon, lat]) => ({ lat: lat!, lon: lon! }));
     const close: MapCamera = api.current.cameraFor([target.at, ...corners, ...ring, ...near],
       // (the map's own view padding is added to these, so it is taken off again)
-      { top: Math.max(0, Math.round(box.height * 0.2) - viewPadding.top), right: Math.max(0, Math.min(380, Math.round(box.width * 0.3)) - viewPadding.right),
+      { top: Math.max(0, Math.round(box.height * 0.3) - viewPadding.top), right: Math.max(0, Math.min(380, Math.round(box.width * 0.3)) - viewPadding.right),
         bottom: Math.round(box.height * 0.14), left: Math.round(box.width * 0.06) }, isArea ? 11 : 8)
       ?? { center: target.at, zoom: world + 2 };
     const over = turnStart(target.at, pinned.map(row => row.pin));
@@ -165,6 +166,11 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
   const tagDistance = (row: Row) => row.inside ? g('inside') : geoKm(row.tenths ?? 0);
   const insideCount = rows.filter(row => row.inside).length;
   const host = state.role === 'host' && onAction;
+  const answerName = `${target.name ?? g('theAnswer')}${number ? ` · ${number.text}` : ''}`;
+  const answerWords = `${compassFrom ? g('compassWas', { km: Math.round(geoDistanceKm(compassFrom.at, target.at)).toLocaleString('en-US'), direction: g(COMPASS_KEYS[compassWord(geoBearing(compassFrom.at, target.at))]), from: compassFrom.name }) : number ? g('countSub')
+    : g(target.kind === 'spot' || !insideCounts ? 'wasAnswer' : target.kind === 'city' ? 'cityWasAnswer' : target.kind === 'region' ? 'regionWasAnswer' : 'countryWasAnswer')}${stage.minigame?.geoBy ? ` · ${g('photoBy', { name: playerPin(state, stage.minigame.geoBy).name })}` : ''}`;
+  // Once the ranks are in, the title says who was closest and the answer goes under it (page 60).
+  const ranked = view.ranks.opacity > 0 && !fogged ? mapTitle(teamRows ? teamRows.map(team => ({ name: team.name, rank: team.tenths })) : rows.map(row => ({ name: row.name, rank: number ? row.points : row.tenths })), !number && (teamRows ?? rows)[0]?.tenths === 0) : null;
   // Top right (boards 04, 06, 09): which place this is, how many played, or how a team's result counts.
   const placeOf = stage.minigame?.geoPlace && stage.minigame.geoPlace.count > 1 ? stage.minigame.geoPlace : null;
   const chip = teamRows ? g(teamRule === 'best' ? 'teamsBest' : 'teamsAverage') : placeOf ? g('placeNofM', { n: placeOf.index + 1, count: placeOf.count })
@@ -187,15 +193,15 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
         {pinned.filter(reached).map((row, index) => <li key={row.id} className={index === 0 ? 'is-first' : undefined}>
           <span className="geo-rank-number">{index + 1}</span><Avatar look={row.look} size={30} />
           <span className="geo-rank-who"><strong>{row.name}</strong><span>{distance(row)}</span></span>
-          <span className={`geo-rank-points${index < 3 && row.points.startsWith('+') ? ' is-top' : ''}`}>{row.points}</span></li>)}
+          <RankPoints text={row.points} /></li>)}
         {pinned.some(row => !reached(row)) && <li><span className="geo-rank-number">{pinned.filter(reached).length + 1}</span><span className="geo-rank-fog" aria-hidden="true">…</span>
           <span className="geo-rank-who"><strong>…</strong><span>{g('stillInFog')}</span></span></li>}
       </ol>}
-      <div className="geo-reveal-title" style={{ opacity: view.answer > 0 && !fogged ? 1 : 0 }}>
+      <div className={`geo-reveal-title${ranked ? ' is-stacked is-ranked' : ''}`} style={{ opacity: view.answer > 0 && !fogged ? 1 : 0 }}>
         {/* Street view (page 45): the street stays as a small picture next to the answer. */}
         {(stage.minigame?.settings as { clue?: string } | undefined)?.clue === 'street' && stage.media?.kind === 'image' && <img className="geo-reveal-still" src={stage.media.url} alt="" />}
-        <strong>{target.name ?? g('theAnswer')}{number ? ` · ${number.text}` : ''}</strong><span>{compassFrom ? g('compassWas', { km: Math.round(geoDistanceKm(compassFrom.at, target.at)).toLocaleString('en-US'), direction: g(COMPASS_KEYS[compassWord(geoBearing(compassFrom.at, target.at))]), from: compassFrom.name }) : number ? g('countSub') : g(target.kind === 'spot' || !insideCounts ? 'wasAnswer' : target.kind === 'city' ? 'cityWasAnswer' : target.kind === 'region' ? 'regionWasAnswer' : 'countryWasAnswer')}
-          {stage.minigame?.geoBy ? ` · ${g('photoBy', { name: playerPin(state, stage.minigame.geoBy).name })}` : ''}</span>
+        {ranked && <MapTitle text={ranked} />}
+        {ranked ? <span>{answerName}{compassFrom || number ? ' · ' : ' '}{answerWords}</span> : <><strong>{answerName}</strong><span>{answerWords}</span></>}
       </div>
       {chip && <p className="geo-reveal-chip" style={{ opacity: view.answer > 0 && !fogged ? 1 : 0 }}>{chip}</p>}
       <ol className="geo-ranks" hidden={fogged} style={{ opacity: view.ranks.opacity, transform: `translateX(${view.ranks.shift}px)` }} aria-hidden={view.ranks.opacity === 0}>
@@ -203,12 +209,12 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
           <span className="geo-rank-number">{team.tenths === null ? '–' : index + 1}</span>
           <span className="geo-rank-team" style={{ background: team.color }} aria-hidden="true">{[...team.name][0]?.toLocaleUpperCase()}</span>
           <span className="geo-rank-who"><strong>{team.name}</strong><span>{team.tenths === null ? g('noPin') : teamRule === 'best' && team.best ? `${team.best.name} · ${tagDistance(team.best)}` : g('teamAverage', { distance: geoKm(team.tenths) })}</span></span>
-          <span className={`geo-rank-points${index < 3 && team.points.startsWith('+') ? ' is-top' : ''}`}>{team.points}</span>
+          <RankPoints text={team.points} />
         </li>) : cap(listed).shown.map((row, index) => <li key={row.id} className={`${index === 0 && row.tenths !== null ? 'is-first' : ''}${row.tenths === null ? ' is-none' : ''}`.trim() || undefined}>
           <span className="geo-rank-number">{row.tenths === null ? '–' : index + 1}</span>
           <Avatar look={row.look} size={30} />
           <span className="geo-rank-who"><strong>{row.name}</strong><span>{row.late ? g('joinedJustNow') : number && row.said !== undefined ? `${distance(row)} · ${g('said', { number: formatCount(row.said, number.scale, number.ask) })}` : distance(row)}</span></span>
-          <span className={`geo-rank-points${index < 3 && row.points.startsWith('+') ? ' is-top' : ''}`}>{row.points}</span>
+          <RankPoints text={row.points} />
         </li>)}
         {(teamRows ? cap(teamRows).more : cap(listed).more) > 0 && <li className="geo-rank-more">{g('rankMore', { count: teamRows ? cap(teamRows).more : cap(listed).more })}</li>}
       </ol>

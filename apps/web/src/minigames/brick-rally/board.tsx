@@ -65,10 +65,13 @@ export function BrickMapPreview({ map, label }: { map: readonly string[]; label?
   return <canvas className="brick-board" ref={canvas} width={BRICK_WIDTH} height={BRICK_HEIGHT} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} />;
 }
 
-export type BrickResult = { value: number; brickTrace: string };
+/** `early`: the run ended (time, or the last life) with bricks left. */
+export type BrickResult = { value: number; brickTrace: string; early?: true };
 
-export function BrickRallyBoard({ map, lives, timeLimitMs, disabled = false, onClear, onProgress, raceStart }: {
+export function BrickRallyBoard({ map, lives, timeLimitMs, disabled = false, onClear, onEnd, onProgress, raceStart }: {
   map: readonly string[]; lives?: number | undefined; timeLimitMs?: number | undefined; disabled?: boolean; raceStart?: number; onClear?: (result: BrickResult) => void;
+  /** The run ended without clearing the field: the result screen shows the bricks that were left (page 60). */
+  onEnd?: ((result: BrickResult) => void) | undefined;
   /** The bricks left, each time a brick goes (a challenge shows both players' progress). */
   onProgress?: ((remaining: number) => void) | undefined;
 }) {
@@ -78,8 +81,8 @@ export function BrickRallyBoard({ map, lives, timeLimitMs, disabled = false, onC
   const keys = useRef(new Set<string>());
   const pointer = useRef<number | null>(null);
   const maxTicks = Math.min(BRICK_MAX_TICKS, Math.max(0, Math.floor((timeLimitMs ?? Infinity) * BRICK_HZ / 1000)));
-  const latest = useRef({ disabled, onClear, onProgress, maxTicks });
-  latest.current = { disabled, onClear, onProgress, maxTicks };
+  const latest = useRef({ disabled, onClear, onEnd, onProgress, maxTicks });
+  latest.current = { disabled, onClear, onEnd, onProgress, maxTicks };
   const [remaining, setRemaining] = useState(() => startBrickRun(map).remaining);
   const [elapsedTicks, setElapsedTicks] = useState(0);
   const [livesLeft, setLivesLeft] = useState(lives);
@@ -117,6 +120,7 @@ export function BrickRallyBoard({ map, lives, timeLimitMs, disabled = false, onC
     let lastRemaining = run.remaining;
     let lastLives = run.livesLeft;
     let timedOut = false;
+    const end = () => { if (!latest.current.disabled && trace.length) latest.current.onEnd?.({ value: 0, early: true, brickTrace: trace.join('') }); };
     paint();
     const play = (now: number) => {
       // Use wall time for the tick budget, with bounded catch-up after a slow frame.
@@ -141,10 +145,10 @@ export function BrickRallyBoard({ map, lives, timeLimitMs, disabled = false, onC
         setResult(clear);
         if (!latest.current.disabled) latest.current.onClear?.(clear);
       } else if (run.livesLeft !== 0) {
-        if (timedOut !== deadlineReached) { timedOut = deadlineReached; setExpired(timedOut); }
+        if (timedOut !== deadlineReached) { timedOut = deadlineReached; setExpired(timedOut); if (timedOut) end(); }
         // The host can extend a live round's deadline.
         if (run.ticks < BRICK_MAX_TICKS) frame = requestAnimationFrame(play);
-      }
+      } else end();
     };
     frame = requestAnimationFrame(play);
     return () => cancelAnimationFrame(frame);

@@ -149,7 +149,7 @@ test('the arcade: a guest opens a lobby, friends join by link, the leader locks 
     // No screen watches an arcade round: every phone shows everyone's results under its own.
     for (const page of players) {
       const results = page.getByRole('region', { name: 'Round results' });
-      await expect(results.getByRole('heading', { name: 'Places' })).toBeVisible();
+      await expect(results.getByRole('list', { name: 'Places' })).toBeVisible();
       for (const name of ['Ann', 'Bo', 'Cy']) await expect(results.getByRole('listitem').filter({ hasText: name })).toHaveCount(1);
     }
     await ann.page.getByRole('button', { name: 'Back to the lobby' }).click();

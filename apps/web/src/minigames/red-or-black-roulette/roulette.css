@@ -134,46 +134,15 @@
   .roulette-board { gap: 3px; }
   .room .roulette-table .roulette-controls button { min-height: 38px; }
 }
-
-/* The spin with its panel (board MgTv_roulette): the wheel, and beside it what landed, the last numbers and what is on the table.
-   Stacked on narrow screens; side by side on the shared screen. */
-.roulette-stage { display: grid; justify-items: center; gap: 16px; width: 100%; }
 .roulette-side { display: flex; flex-direction: column; gap: 10px; width: min(100%, 360px); text-align: start; }
-.roulette-side-title { display: grid; margin: 0; }
-.roulette-side-title > * { grid-area: 1 / 1; justify-self: start; }
-.roulette-no-more { font-size: 22px; font-weight: 800; opacity: 0; }
-.roulette-side-label { margin: 6px 0 0; color: var(--r-muted); font-size: 14px; font-weight: 600; }
-.roulette-last { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.roulette-last li { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid #fff4; box-sizing: border-box; color: #fff; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.roulette-last .red { background: var(--roulette-red); } .roulette-last .black { background: var(--roulette-black); } .roulette-last .green { background: var(--roulette-green); }
-.roulette-on-table { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.roulette-on-table li { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 10px; background: var(--r-surface, rgb(255 255 255 / .06)); font-size: 16px; }
-.roulette-on-table span { color: var(--r-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
-.roulette-side .mg-results-animated, .roulette-side section { margin-top: 6px; }
+.roulette-side section { margin-top: 6px; }
 @media (prefers-reduced-motion: no-preference) {
-  /* While the ball rolls: “No more bets”; when it lands: the number, and the winning picks turn green. */
-  .roulette-side.roulette-animated .roulette-no-more { animation: roulette-no-more var(--roulette-spin-time) linear both; }
   .roulette-side.roulette-animated .roulette-result { animation: roulette-result-in .25s calc(var(--roulette-spin-time) - .15s) both; }
-  .roulette-side.roulette-animated .roulette-on-table .is-win { animation: roulette-win .3s calc(var(--roulette-spin-time) - .15s) both; }
 }
-.roulette-on-table .is-win { box-shadow: inset 0 0 0 2px var(--r-ok, #22c55e); }
 @keyframes roulette-no-more { 0%, 96% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes roulette-win { from { box-shadow: none; } }
-/* The shared screen: the wheel big on the left, the panel on the right (board units). */
-.room.kit-screen .roulette-stage { grid-template-columns: auto calc(360 * var(--qu, 1px)); align-items: center; justify-content: center; gap: calc(70 * var(--qu, 1px)); }
-.room.kit-screen .roulette-stage .roulette-display { width: calc(630 * var(--qu, 1px)); margin: 0; }
 .room.kit-screen .roulette-side { width: auto; gap: calc(10 * var(--qu, 1px)); }
-.room.kit-screen .roulette-no-more, .room.kit-screen .roulette-side-title .roulette-result { font-size: calc(22 * var(--qf, 1px)); }
 /* The results under the panel (after the ball lands): one compact line per player, as the table's rows: the ✓ or ×,
    the name, the stake and the points (the wide results card's layout would squash in the narrow panel). */
 .room .round-results .roulette-side section > h3 { margin: 6px 0 0; color: var(--r-muted); font-size: calc(14 * var(--qf, 1px)); font-weight: 600; }
-.room .round-results .roulette-side .mg-podium { display: grid; gap: calc(8 * var(--qu, 1px)); margin: calc(8 * var(--qu, 1px)) 0 0; padding: 0; list-style: none; }
-.room .round-results .roulette-side .mg-podium li { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto auto; align-items: center; gap: calc(10 * var(--qu, 1px));
-  min-height: calc(40 * var(--qu, 1px)); padding: 0 calc(14 * var(--qu, 1px)); border: 0; border-radius: calc(10 * var(--qu, 1px)); background: var(--r-surface, rgb(255 255 255 / .06)); box-shadow: none; font-size: calc(16 * var(--qf, 1px)); }
-.room .round-results .roulette-side .mg-podium li > * { grid-area: auto; margin: 0; }
-.room .round-results .roulette-side .mg-result-name { display: flex; align-items: center; gap: calc(8 * var(--qu, 1px)); min-width: 0; }
-.room .round-results .roulette-side .mg-result-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.room .round-results .roulette-side .mg-result-name .avatar { flex: none; width: calc(24 * var(--qu, 1px)) !important; height: calc(24 * var(--qu, 1px)) !important; }
-.room .round-results .roulette-side .mg-result-measurement { color: var(--r-muted); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.room .round-results .roulette-side .mg-result-points { font-size: calc(16 * var(--qf, 1px)); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.room .round-results .roulette-side section, .room .round-results .roulette-side .mg-podium { align-self: stretch; width: 100%; max-width: none; }
+.room .round-results .roulette-side section { align-self: stretch; width: 100%; max-width: none; }

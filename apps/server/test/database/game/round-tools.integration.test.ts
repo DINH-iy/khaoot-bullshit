@@ -59,12 +59,16 @@ describe('result cards one by one', () => {
   const roomCards = async (f: World) => { const stage = (await view(f, 3)).stage!; return { ids: (stage.reveal!.answer as { entries: { submissionId: string }[] }).entries.map(entry => entry.submissionId), cards: stage.resultCards! }; };
 
   it('jumps straight to a card, and the old forward and back still work', async () => {
-    const { f, vote } = await revealed();
+    const { f, vote, cards } = await revealed();
     await hostCommand(f, 'stage.nextResult', { stageRunId: vote, index: 2 });
     expect((await view(f, 3)).stage!.resultCards!.index).toBe(2);
     await hostCommand(f, 'stage.nextResult', { stageRunId: vote, back: true });
     expect((await view(f, 3)).stage!.resultCards!.index).toBe(1);
-    await expect(hostCommand(f, 'stage.nextResult', { stageRunId: vote, index: 3 })).rejects.toMatchObject({ code: 'INVALID_STATE' });
+    // Past the last card comes the round's result, also when a card was taken away; no further.
+    await hostCommand(f, 'stage.resultCard', { stageRunId: vote, cardId: cards[1], hidden: true });
+    await hostCommand(f, 'stage.nextResult', { stageRunId: vote, index: 3 });
+    expect(await roomCards(f)).toMatchObject({ ids: [cards[0], cards[2]], cards: { index: 2 } });
+    await expect(hostCommand(f, 'stage.nextResult', { stageRunId: vote, index: 4 })).rejects.toMatchObject({ code: 'INVALID_STATE' });
     await expect(hostCommand(f, 'stage.nextResult', { stageRunId: vote, index: 0, back: true })).rejects.toMatchObject({ code: 'INVALID_COMMAND' });
   });
 

@@ -77,9 +77,9 @@ test('a scene’s phones show their own title, text and button, in the editor an
   await expect(phone.getByRole('button', { name: 'Lock it in' })).toBeVisible();
 });
 
-// Every text the game shows is typed where it shows (owner, 16 Dec 2026): on the results screen “Points this round” is
+// Every text the game shows is typed where it shows (owner, 16 Dec 2026): the captains' line of a team round is
 // typed over on the canvas and becomes the game's own words, which the room then shows.
-test('a game text on the results screen is typed in place and saved as the game’s own words', async ({ page, baseURL }, testInfo) => {
+test('a game text on the shared screen is typed in place and saved as the game’s own words', async ({ page, baseURL }, testInfo) => {
   test.skip(test.info().project.name !== 'desktop-chrome', 'A desktop editor.');
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -87,21 +87,21 @@ test('a game text on the results screen is typed in place and saved as the game�
   await expect(page.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
   const gameId = randomUUID();
   const headers = { 'x-party-request': '1', origin: baseURL! };
-  const text = JSON.stringify({ title: `Typed ${Date.now()}`, scenes: [{ id: 'wrap', type: 'challenge', question: 'Wrap a present!', maxPoints: 3 }] });
+  const text = JSON.stringify({ title: `Typed ${Date.now()}`, scenes: [{ id: 'teams', type: 'pick-teams', title: 'Pick your teams', teams: 2, how: 'random', captains: true, follow: true, next: 'q1' }, { id: 'q1', type: 'quiz', question: 'Capital of Australia?', answers: ['Canberra', 'Sydney'], correct: 'Canberra' }] });
   expect((await page.request.post(`${baseURL}/api/host/games/import`, { headers, data: { gameId, text } })).ok()).toBe(true);
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
   const canvas = page.locator('.scene-canvas');
   await expect(canvas).toBeVisible();
-  await page.getByRole('button', { name: 'Reveal', exact: true }).click();
-  const field = canvas.getByRole('textbox', { name: 'Points this round' });
-  await field.click();
+  await page.locator('.scene-list').getByText('Capital of Australia?', { exact: false }).first().click();
+  const field = canvas.getByRole('textbox', { name: 'Team round · only captains answer. Talk it over!' });
+  await field.focus();
   await page.keyboard.press('ControlOrMeta+A');
-  await page.keyboard.type('Punten deze ronde');
+  await page.keyboard.type('Alleen de aanvoerder antwoordt');
   await page.keyboard.press('Enter');
-  await expect(canvas.getByText('Punten deze ronde')).toBeVisible();
-  await canvas.screenshot({ path: testInfo.outputPath('typed-results.png') });
+  await expect(canvas.getByText('Alleen de aanvoerder antwoordt')).toBeVisible();
+  await canvas.screenshot({ path: testInfo.outputPath('typed-captains.png') });
   await expect(async () => {
     const draft = (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers })).json()).data;
-    expect(draft.definition.presentation?.texts?.['results.points']).toBe('Punten deze ronde');
+    expect(draft.definition.presentation?.texts?.['answer.captainsOnly']).toBe('Alleen de aanvoerder antwoordt');
   }).toPass({ timeout: 10_000 });
 });

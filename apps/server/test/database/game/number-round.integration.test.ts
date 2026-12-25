@@ -57,16 +57,18 @@ describe('Guess the number', () => {
     const view = await readSessionView(prisma, actor(f, 4), f.sessionId);
     const answer = view.stage!.reveal!.answer;
     expect(answer).toMatchObject({ kind: 'number', answer: 330, count: 4 });
+    // Everyone's guess for the line (page 60), closest first; the one who did not answer is not in it.
+    expect(answer?.kind === 'number' && answer.guesses?.map(entry => entry.value)).toEqual([320, 340, 410, 580]);
     expect(answer?.kind === 'number' && answer.closest.map(entry => [entry.playerId, entry.value])).toEqual([[f.players[1]!.id, 320], [f.players[0]!.id, 340], [f.players[2]!.id, 410]]);
     await hostCommand(f, 'stage.advance', { stageRunId: stage });
     expect(await totals(f)).toEqual(['13000', '13000', '6000', '0', '0']);
   });
 
-  it('a round without a right number (an estimate poll) gives no points and reveals no answer', async () => {
+  it('a round without a right number (an estimate poll) gives no points and no answer, and shows everyone’s guess', async () => {
     const f = await fixture(2, eiffel({ kind: 'none' })); const stage = (await hostCommand(f, 'session.start')).stageRunId!;
     await submit(f, 0, stage, { kind: 'number', value: 100 });
     await hostCommand(f, 'stage.close', { stageRunId: stage }); await hostCommand(f, 'stage.reveal', { stageRunId: stage });
     expect(await totals(f)).toEqual(['0', '0']);
-    expect((await readSessionView(prisma, actor(f, 0), f.sessionId)).stage!.reveal!.answer).toEqual({ kind: 'number', answer: null, closest: [], count: 1 });
+    expect((await readSessionView(prisma, actor(f, 0), f.sessionId)).stage!.reveal!.answer).toEqual({ kind: 'number', answer: null, closest: [], guesses: [{ playerId: f.players[0]!.id, teamId: null, value: 100 }], count: 1 });
   });
 });

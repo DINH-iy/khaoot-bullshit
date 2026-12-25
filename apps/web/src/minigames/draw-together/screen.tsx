@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { defaultLook, type DrawShown, type DrawTogetherView, type DrawVerdict, type RoomSnapshot } from '@party/contracts';
 import { Avatar } from '../../players/avatar.js';
+import { translate } from '../../i18n/texts.js';
 import { Icon } from '../../presentation/icons.js';
 import { gameName } from '../../presentation/game-names.js';
 import { withRound } from '../../room/question-stage.js';
@@ -80,8 +81,8 @@ function Papers({ state, team, each, busy }: { state: RoomSnapshot; team: Team; 
 
 /** All drawings side by side at the end (20), each with its idea, its team and what the round brought the team. */
 export function TogetherEnd({ state, stage, view }: { state: RoomSnapshot; stage: Stage; view: DrawTogetherView }) {
-  const count = view.answers.length; const size = count <= 2 ? 440 : count === 3 ? 330 : count <= 4 ? 230 : 190;
-  return <div className="dt-screen is-end"><Head stage={stage} name={gameName('draw-together')} left={null} />
+  const count = view.answers.length; const size = count <= 2 ? 400 : count === 3 ? 330 : count <= 4 ? 230 : 190;
+  return <div className="dt-screen is-end"><Head stage={stage} name={gameName('draw-together')} left={null} /><h2 className="dt-tv-title is-result">{translate('result-screen', 'together')}</h2>
     <div className="dt-tv-all" data-count={Math.min(count, 8)}>{view.answers.slice(0, 8).map(answer => { const team = view.teams.find(entry => entry.teamId === answer.teamId);
       return <figure key={answer.teamId}><FilmStrip sessionId={state.view.sessionId} scenes={answer.scenes} size={size} /><figcaption><b>{answer.idea}</b><span><TeamLetter stage={stage} teamId={answer.teamId} />{team?.name}{(team?.earned ?? 0) > 0 && <strong>+{team!.earned}</strong>}
         {typeof answer.lines === 'number' && <small>{answer.lines}% {d('linesUp')}</small>}</span></figcaption></figure>; })}</div></div>;

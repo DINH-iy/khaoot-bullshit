@@ -46,7 +46,7 @@ export function ClapBeat({ settings, startsAt, offset, disabled, onResult }: { s
   useEffect(() => {
     if (!over) return;
     stop();
-    if (!sent.current && !disabled) { sent.current = true; onResult({ value: hits.current.size }); }
+    if (!sent.current && !disabled) { sent.current = true; onResult({ value: hits.current.size, beats: [...hits.current].sort((a, b) => a - b) }); }
   }, [over, disabled, onResult]);
 
   const enable = () => {

@@ -4,7 +4,7 @@ import { scoreboardLayout } from '../ui/growing-lists.js';
 import { Dropdown } from '../ui/dropdown.js';
 import { useText } from '../presentation/look.js';
 import { cloneElement, isValidElement, useState, type ReactNode } from 'react';
-import type { GeoRevealAction, GraphPlaybackAction, MinigameSettings, RoomSnapshot } from '@party/contracts';
+import type { GeoRevealAction, GraphPlaybackAction, RoomSnapshot } from '@party/contracts';
 import { MediaView } from './media-upload.js';
 import { BallotContent, SavedVoteBadge, savedVote } from './vote.js';
 import { TeamStandings, teamName } from './teams.js';
@@ -15,27 +15,23 @@ import { GeoScreenReveal } from '../minigames/where-in-the-world/screen-reveal.j
 import { GeoPlayReveal } from '../minigames/where-in-the-world/reveal-modes.js';
 import { MinigamePhoneResult } from '../minigames/shared/phone-result.js';
 import { TogetherEnd } from '../minigames/draw-together/screen.js';
-import { MinigameResults } from '../minigames/shared/shared-result.js';
-import { MinigamePodium } from '../minigames/shared/frame/screen-frame.js';
-import { MinigameTeamPodium, teamScored } from '../minigames/shared/frame/team-frame.js';
-import { minigameResult } from '../minigames/shared/result-label.js';
-// Minigames whose result is one number (taps, ms, a time): the shared screen shows the kit's podium.
-const PODIUM_GAMES = new Set<string>(['tap-race', 'reaction', 'clap-beat', 'speed-run', 'brick-rally', 'stop-clock']);
-// Perfect circle keeps its own board: the circles themselves are the result.
+import { PhoneEveryone } from '../results/phone-everyone.js';
+import { MinigameResult } from '../results/minigame-result.js';
 import { StoredDrawing } from '../drawing/drawing-view.js';
 import { Icon } from '../presentation/icons.js';
 import { Avatar } from '../players/avatar.js';
 import { translate, useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { ordinal } from '../i18n/ordinal.js';
 const p = (key: TextKeyOf<'play'>, values?: Record<string, string | number>) => translate('play', key, values);
-import { TAP_PLAYS, defaultLook, MINIGAMES, voteChoices } from '@party/contracts';
-import { PhonePoints, PhoneUpload, PhoneVerdict, pointsReveal, RevealTiles, TeamResult } from './reveal-stage.js';
+import { TAP_PLAYS, defaultLook, voteChoices } from '@party/contracts';
+import { PhonePoints, PhoneUpload, PhoneVerdict, pointsReveal, TeamResult } from './reveal-stage.js';
 import { NumberReveal } from './number-input.js';
 import { LookText } from '../presentation/look-text.js';
 import { roomStage } from './result-cards.js';
 import { useCardIndex, cardLengths } from './showcase/card-clock.js';
-import { picturesVote, showEntries, showName } from './showcase/entries.js';
-import { ShowcaseCards, ShowcaseWall, VoteWinner } from './showcase/screen.js';
+import { useCardsDone } from './showcase/cards-done.js';
+import { showEntries, showName } from './showcase/entries.js';
+import { ShowcaseCards, VoteWinner } from './showcase/screen.js';
 import { PhoneOnScreen } from './showcase/phone.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -87,11 +83,11 @@ function ResultSequence({ mode, items, offset, canAdvance, onNext, disabled, len
   const t = useTexts('roundControls');
   const index = useCardIndex(mode, lengths.length === items.length ? lengths : items.map(() => typeof mode?.mode === 'number' ? mode.mode * 1000 : 0), offset);
   if (!mode || !items.length) return items;
-  const active = items[index];
+  const at = Math.min(index, items.length - 1); const active = items[at];
   const card = isValidElement<{ className?: string }>(active) ? cloneElement(active, { className: [active.props.className, 'result-card-current'].filter(Boolean).join(' ') }) : active;
   return <>{card}<li className="result-card-controls">
-    <span role="status">{t('cardNumber', { current: index + 1, total: items.length })}</span>
-    {mode.mode === 'manual' && canAdvance && index + 1 < items.length && <button type="button" disabled={disabled} onClick={onNext}>{t('nextCard')}</button>}
+    <span role="status">{t('cardNumber', { current: at + 1, total: items.length })}</span>
+    {mode.mode === 'manual' && canAdvance && at + 1 < items.length && <button type="button" disabled={disabled} onClick={onNext}>{t('nextCard')}</button>}
   </li></>;
 }
 
@@ -102,6 +98,7 @@ export function StageResults({ state, stage: given, offset = 0, onNext, onGraphP
   const t = useText();
   // The host's copy of the screen shows the result cards as the room gets them (page 40: skipped and hidden ones left out).
   const stage = state.role === 'host' ? roomStage(given) : given;
+  const cardsDone = useCardsDone(state, offset);
   const reveal = stage.reveal; if (!reveal) return null;
   const answer = reveal.answer; const input = stage.input;
   const saved = voteChoices(savedVote(state));
@@ -118,31 +115,21 @@ export function StageResults({ state, stage: given, offset = 0, onNext, onGraphP
     if (answer.game === 'where-in-the-world') return <GeoScreenReveal state={state} stage={stage} answer={answer} offset={offset} link={mapTurn} onAction={onGeoReveal} disabled={disabled || state.view.status !== 'RUNNING'} />;
     // Draw together: every drawing side by side, playing (page 54).
     if (stage.minigame?.together) return <TogetherEnd state={state} stage={stage} view={stage.minigame.together} />;
-    // The game kit's result on the shared screen (board MgTvResult): a podium and places 4–9, for games whose result is one number.
-    const settings = (stage.minigame?.settings ?? MINIGAMES[answer.game].defaults) as MinigameSettings;
-    const format = (value: number | null) => value === null ? '—' : answer.game === 'tap-race' ? translate('minigame-kit', 'tapsN', { count: value }) : minigameResult(answer.game, value, settings, true);
-    // In teams (board MgTvTeamResult): the teams on steps, each with its score and what each member got.
-    if (board && PODIUM_GAMES.has(answer.game) && teamScored(stage) && answer.entries.some(entry => !entry.playerId && entry.teamId && entry.place !== null))
-      return <section className="results-card mg-results-board" aria-label={label}><MinigameTeamPodium stage={stage} answer={answer} format={format} /></section>;
-    if (board && PODIUM_GAMES.has(answer.game) && !stage.teams && answer.entries.some(entry => entry.playerId && entry.place !== null)) {
-      return <section className="results-card mg-results-board" aria-label={label}><MinigamePodium state={state} stage={stage} answer={answer}
-        format={value => value === null ? '—' : answer.game === 'tap-race' ? translate('minigame-kit', 'tapsN', { count: value }) : minigameResult(answer.game, value, settings)} /></section>;
-    }
+    // On the shared screen everyone stands in the game they just played (page 60).
+    if (board) return <>{state.role === 'host' && stage.graphPlayback && onGraphPlayback && <div className="res-controls"><GraphReplayControls playback={stage.graphPlayback} offset={offset} onAction={onGraphPlayback} disabled={disabled || state.view.status !== 'RUNNING'} /></div>}
+      <MinigameResult state={state} stage={stage} answer={answer} offset={offset} {...(stage.prompt.trim() ? { name: stage.prompt.trim() } : {})} /></>;
     return <RoundResultsCard title={t('results.title')} label={label} hideHeading>
       {state.role === 'host' && stage.graphPlayback && onGraphPlayback && <GraphReplayControls
         playback={stage.graphPlayback} offset={offset} onAction={onGraphPlayback} disabled={disabled || state.view.status !== 'RUNNING'} />}
-      <MinigameResults state={state} stage={stage} reveal={reveal} answer={answer} offset={offset} />
+      <PhoneEveryone state={state} stage={stage} answer={answer} />
     </RoundResultsCard>;
   }
-  if (board && answer?.kind === 'choice') return <RevealTiles state={state} stage={stage} answer={answer} />;
-  if (board && answer?.kind === 'number' && answer.answer !== null) return <NumberReveal state={state} stage={stage} answer={answer} board />;
   // Page 41: showing off what players made. A revealed vote on pictures opens on its winner; then the cards one by one
-  // (the phones follow what is on), or everything at once as a wall.
+  // (the phones follow what is on); after them, or at once, everyone in the round's result (results/round-result.tsx, page 60).
   const title = showName(stage, state.view.title || cardTitle || '');
   if (shows?.length && board && stage.resultWinner) return <VoteWinner state={state} entries={shows} title={title} reactions={show?.reactions} />;
   if (shows?.length && board && stage.resultCards) return <ShowcaseCards state={state} stage={stage} entries={shows} offset={offset} title={title} reactions={show?.reactions} onCardFailed={show?.onCardFailed} />;
-  if (shows?.length && board && (answer?.kind !== 'vote' || picturesVote(stage))) return <ShowcaseWall state={state} entries={shows} chip={translate('showcase', 'resultsChip', { title })} kicker={translate('showcase', 'allAtOnce', { title })} />;
-  if (shows?.length && state.role === 'player' && stage.resultCards && !stage.resultWinner && state.screenConnected) return <RoundResultsCard title={t('results.title')} label={p('roundResults')} hideHeading>
+  if (shows?.length && state.role === 'player' && stage.resultCards && !stage.resultWinner && !cardsDone && state.screenConnected) return <RoundResultsCard title={t('results.title')} label={p('roundResults')} hideHeading>
     <PhoneOnScreen state={state} stage={stage} entries={shows} offset={offset} onReact={show?.onReact} /></RoundResultsCard>;
   // A team round on a phone: the team's result (53/26) instead of your own.
   if (state.role === 'player' && reveal.teamAwards.length > 0 && stage.teams?.teams.some(team => team.index === stage.teams!.ownTeamIndex && team.teamId)) return <RoundResultsCard title={t('results.title')} label={p('roundResults')} hideHeading>
@@ -150,11 +137,10 @@ export function StageResults({ state, stage: given, offset = 0, onNext, onGraphP
   // On a phone, a question with a right answer: your own result first (boards RPhone_right, RPhone_wrong).
   const verdict = state.role === 'player' && answer?.kind === 'choice' && answer.correctChoiceKey !== null ? answer : null;
   // Ordering, writing, drawing, a vote or a challenge on a phone: your points first, the same way (reveal-stage.tsx, PhonePoints).
-  const ownPoints = state.role === 'player' && !verdict && pointsReveal(stage, true);
+  const ownPoints = state.role === 'player' && !verdict && pointsReveal(stage);
   // A picture or video round on a phone: your own upload first, the others folded under it (as a question's verdict).
   const upload = state.role === 'player' && answer?.kind === 'media' ? answer : null;
   const foldLabel = upload || answer?.kind === 'vote' ? translate('room', 'uploadEveryone') : t('results.points');
-  const teamsOnly = (state.role === 'display' || board) && reveal.teamAwards.length > 0;
   // On a phone your own result is the whole screen (page 53): everyone's points are a tap away on the place card (Scores).
   // Without a shared screen (an arcade round) everyone's uploads stay under yours, since nothing else shows them.
   // A vote's entries with whose they were stay under your result too, folded while a shared screen shows them.
@@ -180,7 +166,7 @@ export function StageResults({ state, stage: given, offset = 0, onNext, onGraphP
     </>}
     {answer?.kind === 'drawing' && (answer.entries.length ? <ul className="drawing-gallery">{cards(answer.entries.map(entry => { const author = entry.teamId ? teamName(state, entry.teamId) : nameOf(state, entry.playerId ?? '');
       return <li key={entry.assetId}><StoredDrawing sessionId={state.view.sessionId} assetIds={[entry.assetId]} label={p('drawingBy', { name: author })} /><span>{author}</span></li>; }))}</ul> : <p>{p('nobodyDrew')}</p>)}
-    {answer?.kind === 'number' && <NumberReveal state={state} stage={stage} answer={answer} board={false} />}
+    {answer?.kind === 'number' && <NumberReveal state={state} stage={stage} answer={answer} />}
     {stage.challenge?.criteria && <CriteriaWinners state={state} criteria={stage.challenge.criteria} />}
     {answer?.kind === 'order' && answer.correctOrder && <div className="order-reveal"><p>{p('correctOrder')}</p><ol>{answer.correctOrder.map(key => <li key={key}>{label(key)}</li>)}</ol></div>}
     {answer?.kind === 'vote' && (answer.entries.length ? <ol className="ballot">{cards(answer.entries.map(row => {
@@ -196,21 +182,12 @@ export function StageResults({ state, stage: given, offset = 0, onNext, onGraphP
     {/* Under a phone's vote result only the entries: the points are on the place card's Scores. */}
     {!(upload && !reveal.teamAwards.length) && !vote && <PointsFold folded={!verdict && !ownPoints && state.role === 'player' && Boolean(state.screenConnected)} label={t('results.points')}>
       {reveal.teamAwards.length > 0 && <><h4>{t('results.teamPoints')}</h4><TeamAwards state={state} stage={stage} awards={reveal.teamAwards} /></>}
-      {/* A team round on the shared screen: the team points say it all; each player's points again pushed it off the screen (owner, 17 Dec 2026). */}
-      {teamsOnly ? null : <>
       {stage.input?.kind !== 'media' && <h4><LookText k="results.points" /></h4>}
-      {/* Shared screen (board RTv_points): every player in a row, the round's points on the right, most first. */}
-      {stage.input?.kind === 'media' ? null : state.role === 'display' && (reveal.awards.length || state.players.length) ? <ol key={stage.id} className="scoreboard sb sb-points">{[...state.players.map(player => ({ id: player.id, milli: BigInt(reveal.awards.find(award => award.playerId === player.id)?.amountMilli ?? '0') })),
-          ...reveal.awards.filter(award => !state.players.some(player => player.id === award.playerId)).map(award => ({ id: award.playerId, milli: BigInt(award.amountMilli) }))]
-        .sort((a, b) => a.milli === b.milli ? nameOf(state, a.id).localeCompare(nameOf(state, b.id)) : a.milli > b.milli ? -1 : 1).map((row, index) =>
-          <li key={row.id} data-top={index < 3 ? index + 1 : undefined}><span className="sb-place">{index + 1}</span><Avatar look={state.players.find(player => player.id === row.id)?.look ?? defaultLook(row.id)} size={36} />
-            <span className="score-name">{nameOf(state, row.id)}</span><span className="score-points">{row.milli > 0n ? '+' : ''}{formatPoints(String(row.milli))}</span></li>)}</ol>
-        : reveal.awards.length ? <PagedResultList key={stage.id} pageSize={reveal.awards.length}
+      {stage.input?.kind === 'media' ? null : reveal.awards.length ? <PagedResultList key={stage.id} pageSize={reveal.awards.length}
         className="plain-list round-awards" rows={[...reveal.awards].sort((a, b) => {
           const difference = BigInt(b.amountMilli) - BigInt(a.amountMilli);
           return difference > 0n ? 1 : difference < 0n ? -1 : 0;
         }).map(award => <li key={award.playerId}><span>{nameOf(state, award.playerId)}</span><strong>{formatPoints(award.amountMilli)}</strong></li>)} /> : <p>{t('results.nobody')}</p>}
-      </>}
     </PointsFold>}
     </>)}
   </RoundResultsCard>;

@@ -80,8 +80,10 @@ test('Quiz about a player: a card asks about one player, the others pick their a
       await expect(board).toContainText('2 of 2 answered');
       await host.getByRole('button', { name: /^Close answers/ }).click();
       await host.getByRole('button', { name: /^Reveal results/ }).click();
-      await expect(board).toContainText('1 knew it');
-      await expect(board.locator('.about-options li[data-right]')).toContainText(foods[subject]!);
+      // The shared screen opens the right answer with who knew it; of the wrong one only the number (page 60).
+      const result = screen.locator('.res');
+      await expect(result.locator('.res-tile:not(.is-wrong)')).toContainText(foods[subject]!);
+      await expect(result.locator('.res-title')).toHaveText(`${names[phones.indexOf(first)]} knows ${names[subject]}`);
       // The phones' result (53/15, 53/16): right or wrong with the answer's tile; the person it is about, how many knew them.
       await expect(first.locator('.r-verdict-title')).toHaveText('Correct!');
       await expect(second.locator('.r-verdict-title')).toHaveText('Not this time');

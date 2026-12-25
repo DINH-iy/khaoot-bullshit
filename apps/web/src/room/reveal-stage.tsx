@@ -155,21 +155,16 @@ export function OptionChip({ index, count, wrong = false, children }: { index: n
 }
 
 /**
- * The results with no board of their own (owner, 16 Dec 2026: the old results card must never show again): on the phone
- * PhonePoints (laid out as RPhone_right), on the shared screen the points layout (as RTv_points, `ch-screen`). Every
- * revealed round falls here unless a board covers it: a quiz's tiles and verdict, guess the number with its answer, the
- * uploads and drawings as a gallery or cards (an upload's own card on the phone), a minigame, and the rounds with boards
- * of their own (who wrote this, about a player, most likely to, show answers, party choice, teams).
+ * Whether a phone shows this round's result as PhonePoints (laid out as RPhone_right): your points first. Not for the rounds
+ * with a phone result of their own: a quiz's verdict, an upload's card, a minigame, who wrote this, about a player, most likely
+ * to, show answers, party choice, teams.
  */
-export function pointsReveal(stage: Stage | null | undefined, phone: boolean): boolean {
+export function pointsReveal(stage: Stage | null | undefined): boolean {
   if (!stage?.revealed || ['route', 'whowrote', 'aboutplayer', 'mostlikely', 'answers', 'teams', 'info', 'scoreboard', 'minigame'].includes(stage.kind)) return false;
   const answer = stage.reveal?.answer;
   if (answer?.kind === 'minigame' || answer?.kind === 'whoWrote' || answer?.kind === 'aboutPlayer' || answer?.kind === 'mostLikely') return false;
-  if (answer?.kind === 'choice') return phone && answer.correctChoiceKey === null;
-  if (answer?.kind === 'number' && answer.answer !== null) return phone;
-  if (answer?.kind === 'media') return !phone && answer.entries.length === 0;
-  if (answer?.kind === 'drawing') return phone || answer.entries.length === 0;
-  return true;
+  if (answer?.kind === 'choice') return answer.correctChoiceKey === null;
+  return answer?.kind !== 'media';
 }
 
 /**
@@ -346,32 +341,5 @@ export function PhoneUpload({ state, stage, answer }: { state: RoomSnapshot; sta
       <p className="r-verdict-sub" role="status">{sub}</p>
     </div>
     {scored && <PlaceCard state={state} stage={stage} />}
-  </div>;
-}
-
-/**
- * Shared screen, the answer revealed (board RTv_reveal): the answers as tiles with the share that chose each as a bar,
- * the right one ringed with a tick, and under them who got it right.
- */
-export function RevealTiles({ state, stage, answer }: { state: RoomSnapshot; stage: Stage; answer: ChoiceAnswer }) {
-  const { theme } = useLook(); const t = useText();
-  const options = stage.input?.kind === 'choice' ? stage.input.options : [];
-  const total = answer.counts.reduce((sum, row) => sum + row.count, 0);
-  const quiz = answer.correctChoiceKey !== null;
-  const rightIds = answer.correctIds ?? []; const faces = rightIds.flatMap(id => state.players.filter(player => player.id === id)).slice(0, 6);
-  const fastest = faces[0]?.displayName;
-  const rightCount = answer.counts.find(row => row.choiceKey === answer.correctChoiceKey)?.count ?? 0;
-  return <div className="r-reveal" role="region" aria-label={translate('play', 'roundResults')}>
-    <ol className="r-tiles" data-many={options.length > 6 || undefined}>{options.map((option, index) => {
-      const count = answer.counts.find(row => row.choiceKey === option.key)?.count ?? 0; const right = option.key === answer.correctChoiceKey; const mark = answerMark(theme, index, options.length);
-      return <li key={option.key} className={`r-tile${quiz ? right ? ' right' : ' wrong' : ''}`} style={{ '--r-tile': `var(--a${index % 8 + 1})`, '--share': `${total ? Math.round(count / total * 100) : 0}%` } as CSSProperties}>
-        <span className="r-tile-share" aria-hidden="true" />
-        {mark !== null && <span className="answer-mark" aria-hidden="true"><Mark text={mark} /></span>}
-        <span className="r-tile-label"><AnswerOptionLabel option={option} /></span>
-        <span className="r-tile-count">{translate('play', count === 1 ? 'answerOne' : 'answerMany', { count })}
-          {right && <span className="r-tile-tick"><Icon name="check" size={26} label={r('correctMark')} /></span>}</span>
-      </li>; })}</ol>
-    <p className="r-reveal-foot">{faces.length > 0 && <span className="r-reveal-faces" aria-hidden="true">{faces.map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>}
-      {quiz ? `${r('gotRight', { count: rightCount, total: stage.eligibleCount })}${fastest ? ` · ${r('fastest', { name: fastest })}` : ''}` : t('progress.answered', { count: stage.submittedCount, total: stage.eligibleCount })}</p>
   </div>;
 }

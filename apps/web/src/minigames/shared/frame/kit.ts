@@ -1,4 +1,4 @@
-import { MINIGAMES, type MinigameKey, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
+import { answerIsIn, MINIGAMES, type MinigameKey, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
 import type { IconName } from '../../../presentation/icons.js';
 import { translate } from '../../../i18n/texts.js';
 import { ordinal } from '../../../i18n/ordinal.js';
@@ -73,6 +73,8 @@ export function minigameMoment(state: RoomSnapshot, stage: Stage, now: number): 
   const startsAt = stage.minigame?.startsAt ? Date.parse(stage.minigame.startsAt) : null;
   if (startsAt !== null && now < startsAt) return 'countdown';
   // Heads or Tails: the guess can change until the guesses close, so the coins stay; Where in the world?: the pin can move until time is up.
+  // Brick Rally stopped by the clock: the field stays, it goes on when the host adds time.
+  if (stage.minigame?.game === 'brick-rally' && stage.status === 'ACTIVE' && state.view.ownSubmission && !answerIsIn(state.view.ownSubmission.value)) return 'play';
   if (state.role === 'player' && state.view.ownSubmission && stage.minigame?.game !== 'heads-or-tails' && stage.minigame?.game !== 'where-in-the-world') return 'done';
   return 'play';
 }

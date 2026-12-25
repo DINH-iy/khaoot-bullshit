@@ -93,7 +93,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
   const cardTotal = stage ? resultCardCount(stage) : 0;
   // ‹ 4 of 9 › (page 40): the arrows go to the next card the room may see, past skipped and hidden ones.
   const cardNav = running && stage?.revealed && stage.resultCards?.mode === 'manual' && cardTotal > 1 && !stage.step
-    ? { index: stage.resultCards.index, total: cardTotal, back: stepCard(stage, stage.resultCards.index, -1), on: stepCard(stage, stage.resultCards.index, 1) } : null;
+    ? { index: Math.min(cardTotal - 1, stage.resultCards.index), total: cardTotal, back: stepCard(stage, stage.resultCards.index, -1), on: stepCard(stage, stage.resultCards.index, 1, true) } : null;
   const toCard = (index: number | null) => { if (index !== null && stage) send('stage.nextResult', { stageRunId: stage.id, index }); };
   // The round's own tool (page 40): in the Round tab, or on a phone in a sheet under the screen.
   const tool = roundTool(state, stage); const phone = usePhone(760);

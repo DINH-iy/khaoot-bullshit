@@ -13,3 +13,5 @@
 @media (hover: none) { .hr-screen .hr-screen-size { opacity: .8; width: 28px; height: 28px; } }
 /* The shared screen in the frame has no connection of its own to show. */
 .hr-screen .room-connection { display: none !important; }
+/* The host turns the results' globe with the mouse (owner, 25 Dec 2026). With a finger a drag scrolls the page. */
+@media (hover: hover) and (pointer: fine) { .hr-screen-scaler > .room .geo-reveal .geo-map { pointer-events: auto; } }

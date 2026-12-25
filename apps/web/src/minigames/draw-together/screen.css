@@ -7,6 +7,7 @@
 .dt-tv-chip .app-icon { color: var(--r-accent); width: calc(24 * var(--qu)); height: calc(24 * var(--qu)); }
 .dt-tv-time { display: flex; align-items: center; height: calc(56 * var(--qu)); padding: 0 calc(24 * var(--qu)); border-radius: 999px; background: var(--r-accent); color: var(--r-accent-ink); font-size: calc(30 * var(--qf)); font-weight: 800; font-variant-numeric: tabular-nums; }
 .room .dt-screen .dt-tv-title { flex: none; margin: calc(26 * var(--qu)) 0; font-family: var(--r-heading-font); font-size: calc(44 * var(--qf)); line-height: 1.15; font-weight: 800; text-align: left; } .room .dt-screen .dt-tv-title.is-pick { margin: calc(34 * var(--qu)) 0; }
+.room .dt-screen .dt-tv-title.is-result { margin: calc(4 * var(--qu)) 0 0; font-size: calc(68 * var(--qf)); line-height: 1.1; text-align: center; }
 .room .dt-screen .dt-tv-title.is-alone { margin: auto; }
 .dt-screen .dt-badge .q-team-badge { width: calc(52 * var(--qu)); height: calc(52 * var(--qu)); border-radius: calc(16 * var(--qu)); font-size: calc(26 * var(--qu)); }
 
@@ -63,7 +64,7 @@
 
 .dt-tv-all { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: calc(72 * var(--qu)); padding-top: calc(14 * var(--qu)); } .dt-tv-all[data-count="3"] { gap: calc(40 * var(--qu)); } .dt-tv-all:is([data-count="4"], [data-count="5"], [data-count="6"], [data-count="7"], [data-count="8"]) { gap: calc(14 * var(--qu)) calc(50 * var(--qu)); }
 .dt-tv-all figure { display: flex; flex-direction: column; align-items: center; gap: calc(22 * var(--qu)); margin: 0; } .dt-tv-all figcaption { display: flex; flex-direction: column; align-items: center; gap: calc(22 * var(--qu)); max-width: calc(480 * var(--qu)); text-align: center; } .dt-tv-all figcaption > b { font-family: var(--r-heading-font); font-size: calc(32 * var(--qf)); line-height: 1.21; font-weight: 800; }
-.dt-tv-all figcaption > span { display: flex; align-items: center; gap: calc(12 * var(--qu)); font-size: calc(22 * var(--qf)); font-weight: 650; } .dt-tv-all .dt-badge .q-team-badge { width: calc(40 * var(--qu)); height: calc(40 * var(--qu)); border-radius: calc(12 * var(--qu)); font-size: calc(20 * var(--qu)); } .dt-tv-all strong { color: var(--r-ok); font-weight: 800; } .dt-tv-all small { color: var(--r-muted); font-size: inherit; }
+.dt-tv-all figcaption > span { display: flex; align-items: center; gap: calc(12 * var(--qu)); font-size: calc(22 * var(--qf)); font-weight: 650; } .dt-tv-all .dt-badge .q-team-badge { width: calc(40 * var(--qu)); height: calc(40 * var(--qu)); border-radius: calc(12 * var(--qu)); font-size: calc(20 * var(--qu)); } .dt-tv-all strong { padding: calc(6 * var(--qu)) calc(13 * var(--qu)); border-radius: 99px; background: var(--r-accent); color: var(--r-accent-ink); line-height: 1; font-weight: 800; } .dt-tv-all small { color: var(--r-muted); font-size: inherit; }
 .dt-tv-all:not([data-count="1"], [data-count="2"], [data-count="3"]) :is(figure, figcaption) { gap: calc(6 * var(--qu)); } .dt-tv-all:not([data-count="1"], [data-count="2"], [data-count="3"]) figcaption > b { font-size: calc(22 * var(--qf)); }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -41,12 +41,11 @@ test('a challenge judged for 12 teams shows every team’s points on a wide shar
   await expect(judging.locator('.rt-row')).toHaveCount(12);
   for (let at = 0; at < 12; at++) { await judging.getByLabel(/^Points for /).fill(String(10 - (at % 10))); await judging.locator('.rt-row[data-open]').getByRole('button', { name: 'Give', exact: true }).click(); await expect(judging.locator('.rt-chip-ok')).toHaveCount(at + 1); }
   await page.getByRole('button', { name: 'Reveal results' }).click();
-  const rows = screen.locator('.team-awards > li');
+  const rows = screen.locator('.res ol > li');
   await expect(rows).toHaveCount(12);
-  // Most points first, and no player list under the teams.
+  // Most points first, all twelve teams on the screen as faces of their own (page 60).
   await expect(rows.first()).toContainText('10');
-  await expect(screen.locator('.round-results .sb-points')).toHaveCount(0);
   if (process.env['FIT_SHOTS']) await screen.screenshot({ path: `${process.env['FIT_SHOTS']}/twelve.png` });
-  const last = (await rows.last().boundingBox())!;
-  expect(last.y + last.height).toBeLessThanOrEqual(845);
+  const low = await screen.locator('.res-board .res-face').evaluateAll(faces => Math.max(...faces.map(face => face.getBoundingClientRect().bottom)));
+  expect(low).toBeLessThanOrEqual(845);
 });

@@ -4,9 +4,11 @@ import { useText } from '../../presentation/look.js';
 import { translate } from '../../i18n/texts.js';
 import { AnswerInput } from '../../room/answer-input.js';
 import { PlayerLobby } from '../../room/lobby-phone.js';
-import { progressText, QuestionHead, questionLabel } from '../../room/question-stage.js';
+import { progressText, QuestionHead } from '../../room/question-stage.js';
 import { AnswerStatus } from '../../room/answer-status.js';
 import { Scoreboard, StageResults } from '../../room/results.js';
+import { RoundResult } from '../../results/round-result.js';
+import { ScoresResult } from '../../results/rounds/scores.js';
 import { TvLobby } from '../../room/tv-lobby.js';
 import { ScreenFrame } from '../../room/host/screen-frame.js';
 import { PhoneFrame } from '../../ui/phone-devices.js';
@@ -24,7 +26,7 @@ export function LookMoment({ device, moment, title, prompt, options, className, 
 }) {
   const state = sampleRoom({ title, prompt, options, role: device === 'tv' ? 'display' : 'player', moment });
   if (device === 'tv') {
-    const classes = moment === 'lobby' ? ' in-lobby' : moment === 'results' ? ' r-screen' : moment === 'scores' ? ' s-screen' : ' q-screen';
+    const classes = moment === 'lobby' ? ' in-lobby' : moment === 'results' || moment === 'scores' ? ' q-screen res-on' : ' q-screen';
     return <figure className="look-tv look-room"><ScreenFrame className={`room room-display${classes} ${className}`} style={style}>
       <RoomGrid><TvMoment state={state} moment={moment} /></RoomGrid></ScreenFrame></figure>;
   }
@@ -55,12 +57,10 @@ const RoomGrid = ({ children }: { children: ReactNode }) => <div className="room
 function TvMoment({ state, moment }: { state: RoomSnapshot; moment: RoomMoment }): ReactNode {
   const stage = state.view.stage;
   if (moment === 'lobby') return <section className="lobby" aria-labelledby="lobby-heading"><TvLobby state={state} /></section>;
-  if (moment === 'scores') return <>{stage && <section className="stage-card kind-scoreboard"><div className="q-screen-head"><p className="q-screen-chip">{state.view.title}</p>
-    <p className="s-count">{translate('room', 'playersN', { count: state.players.length })}</p></div></section>}<div><Scoreboard state={state} disabled send={nothing} /></div></>;
+  if (moment === 'scores') return <section className="stage-card kind-scoreboard"><div className="results-slot"><ScoresResult state={state} show="players" heading={translate('scene-steps', 'scores')} id="look" /></div></section>;
   return stage && <section className="stage-card kind-collect" aria-labelledby="stage-heading">
-    <div className="q-screen-head"><p className="q-screen-chip">{questionLabel(stage, state.view.title)}</p></div>
     <h2 id="stage-heading">{stage.prompt}</h2>
-    <div className="results-slot"><StageResults state={state} stage={stage} board cardTitle={state.view.title} /></div></section>;
+    <div className="results-slot"><RoundResult state={state} stage={stage} /></div></section>;
 }
 
 function PhoneMoment({ state, moment }: { state: RoomSnapshot; moment: RoomMoment }): ReactNode {

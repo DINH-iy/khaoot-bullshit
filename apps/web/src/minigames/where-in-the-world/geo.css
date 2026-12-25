@@ -105,7 +105,8 @@
 .geo-rank-who strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(15 * var(--qf, 1px)); font-weight: 700; }
 .geo-rank-who span { color: var(--r-muted); font-size: calc(12 * var(--qf, 1px)); line-height: 1.25; overflow-wrap: anywhere; text-wrap: balance; }
 .geo-rank-points { color: var(--r-muted); font-size: calc(15 * var(--qf, 1px)); font-weight: 800; font-variant-numeric: tabular-nums; }
-.geo-rank-points.is-top { color: var(--m-hit, #FFC53D); }
+.geo-rank-points.is-pill { flex: none; padding: calc(4 * var(--qu, 1px)) calc(9 * var(--qu, 1px)); border-radius: 99px; background: var(--r-accent); color: var(--r-accent-ink); line-height: 1; }
+.geo-rank-points.is-lost { color: var(--r-bad, #ff8a8a); }
 .geo-reveal-foot { position: absolute; z-index: 3; left: calc(48 * var(--qu, 1px)); bottom: calc(24 * var(--qu, 1px)); display: flex; align-items: center; flex-wrap: wrap; gap: calc(12 * var(--qu, 1px)); }
 .geo-steps { display: flex; align-items: center; gap: calc(8 * var(--qu, 1px)); }
 .room .geo-step { display: inline-flex; align-items: center; gap: calc(8 * var(--qu, 1px)); width: auto; min-height: 0; height: calc(40 * var(--qu, 1px)); margin: 0; padding: 0 calc(14 * var(--qu, 1px));
@@ -298,7 +299,8 @@
 .room .geo-tools button[aria-pressed="true"] { background: var(--r-accent); color: var(--r-accent-ink); }
 /* Moving the map or drawing: one button that says what a tap changes to. */
 .geo-tools { flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 16px); }
-.room .geo-tools button.geo-move { flex: 1 0 100%; display: flex; align-items: center; justify-content: center; gap: 8px; width: auto; height: 44px; padding: 0 16px; font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; white-space: nowrap; }
+.room .geo-tools button.geo-move { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; width: auto; height: 48px; padding: 0 14px; font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; white-space: nowrap; }
+@media (max-width: 359px) { .room .geo-tools button.geo-move { margin: 0 40px; } }
 .room .geo-tools button:disabled { opacity: .45; }
 .geo-tools .app-icon { width: 20px; height: 20px; }
 .geo-brush-dot { display: block; width: 20px; height: 20px; border-radius: 50%; background: currentColor; }
@@ -343,6 +345,11 @@
 /* The reveal (boards 03, 09, 13): the name above its line, the flag or the shape under it. */
 .geo-reveal-title.is-stacked { flex-direction: column; align-items: flex-start; gap: calc(4 * var(--qu, 1px)); }
 .geo-reveal-title.is-stacked strong { font-size: calc(34 * var(--qf, 1px)); }
+.geo-reveal-title.is-ranked { gap: calc(8 * var(--qu, 1px)); max-width: 72%; }
+.geo-reveal-title.is-ranked strong { font-family: var(--r-heading-font); font-size: calc(52 * var(--qf, 1px)); line-height: 1.08; overflow-wrap: anywhere; }
+.geo-reveal-title.is-ranked { text-shadow: 0 0 calc(14 * var(--qu, 1px)) var(--r-bg1), 0 0 calc(4 * var(--qu, 1px)) var(--r-bg1); }
+.geo-reveal-title.is-ranked strong.is-long { font-size: calc(34 * var(--qf, 1px)); }
+.geo-reveal-title.is-ranked span { font-size: calc(20 * var(--qf, 1px)); font-weight: 600; }
 .geo-reveal-flag { width: calc(184 * var(--qu, 1px)); margin-top: calc(14 * var(--qu, 1px)); border: 2px solid rgb(255 255 255 / .7); border-radius: calc(12 * var(--qu, 1px)); box-shadow: 0 12px 40px rgb(0 0 0 / .45); }
 .geo-reveal-shape { width: calc(160 * var(--qu, 1px)); height: calc(160 * var(--qu, 1px)); margin-top: calc(14 * var(--qu, 1px)); }
 /* Where & how many's number line on the reveal (board 32). */

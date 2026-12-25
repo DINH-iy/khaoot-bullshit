@@ -3,7 +3,7 @@ import { explainsFirst, introView, readExplain, readStep, stepsOf } from './expl
 import { readForming } from './teams/teams.js';
 import { roundCardUntil, roundOf } from './rounds.js';
 import { filledView, viewFill } from './placeholders.js';
-import { answerIsIn, afterSteps, beforeSteps, customSlides, stepSettings, MINIGAMES, pointsAtStake, scenePlaceAwards, scoreChip, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type FinaleMusic, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, EventCueSettingsSchema, SubmissionValueSchema, type SessionView, GOOGLE_STILL_MEDIA_ID } from '@party/contracts';
+import { answerIsIn, afterSteps, beforeSteps, customSlides, stepSettings, MINIGAMES, pointsAtStake, scenePlaceAwards, scoreChip, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type FinaleMusic, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, EventCueSettingsSchema, SHOWN_TEXT_LENGTH, SubmissionValueSchema, type SessionView, GOOGLE_STILL_MEDIA_ID } from '@party/contracts';
 import { stepView } from '../minigames/shared/steps/engine.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { createHash } from 'node:crypto';
@@ -61,12 +61,36 @@ function publicInput(input: Input, seed: string): Input {
 
 /** Guess the number, once revealed: the right number and the closest guesses (all who share the closest distance, at least the first three). */
 async function numberReveal(tx: Transaction, stageRunId: string, answer: number | null, count: number) {
-  if (answer === null) return { kind: 'number', answer: null, closest: [], count };
+  if (answer === null) return { kind: 'number', answer: null, closest: [], guesses: (await rankedGuesses(tx, stageRunId, 0)).sort((a, b) => a.guess - b.guess).map(row => ({ playerId: row.playerId, teamId: row.teamId, value: row.guess })), count };
   const ranked = await rankedGuesses(tx, stageRunId, answer);
   const best = ranked[0]?.distance;
   const closest = ranked.filter((row, index) => index < 3 || row.distance === best).slice(0, 12);
-  return { kind: 'number', answer, closest: closest.map(row => ({ playerId: row.playerId, teamId: row.teamId, value: row.guess })), count };
+  return { kind: 'number', answer, closest: closest.map(row => ({ playerId: row.playerId, teamId: row.teamId, value: row.guess })), guesses: ranked.map(row => ({ playerId: row.playerId, teamId: row.teamId, value: row.guess })), count };
 }
+
+/** Put in order, once revealed: which places each answer had right (never what was put on the wrong ones). */
+function orderScores(rows: { playerId: string | null; teamId: string | null; value: unknown }[], correct: string[]) {
+  return rows.flatMap(row => { const value = SubmissionValueSchema.safeParse(row.value);
+    return value.success && value.data.kind === 'order' ? [{ playerId: row.playerId, teamId: row.teamId, right: value.data.keys.flatMap((key, at) => key === correct[at] ? [at] : []) }] : []; });
+}
+
+type AnswerRow = { playerId: string | null; teamId: string | null; value: unknown };
+/** Put in order without a right order, once revealed: the order most of them chose (the first of equals) and who chose it. */
+function popularOrder(rows: AnswerRow[]) {
+  const orders = new Map<string, { keys: string[]; by: { playerId: string | null; teamId: string | null }[] }>();
+  for (const row of rows) { const value = SubmissionValueSchema.safeParse(row.value); if (!value.success || value.data.kind !== 'order') continue;
+    const id = value.data.keys.join('/'); const order = orders.get(id) ?? { keys: value.data.keys, by: [] }; order.by.push({ playerId: row.playerId, teamId: row.teamId }); orders.set(id, order); }
+  return [...orders.values()].reduce<{ keys: string[]; by: { playerId: string | null; teamId: string | null }[] } | undefined>((best, order) => !best || order.by.length > best.by.length ? order : best, undefined);
+}
+/** Whether a later scene shows a round's answers itself (a vote, a guess, Most likely to, Show answers): then its own result doesn't give them away. */
+function shownLater(definition: GameDefinition, nodeKey: string, stageKey: string): boolean {
+  return isVoteSource(definition, nodeKey, stageKey) || allStages(definition).some(({ stage }) => (stage.kind === 'whowrote' || stage.kind === 'aboutplayer' || stage.kind === 'mostlikely' || stage.kind === 'answers')
+    && stage.sources.some(source => source.nodeKey === nodeKey && source.stageKey === stageKey));
+}
+/** What everyone wrote, for the shared screen of a writing round that is not voted on. */
+const writtenAnswers = (rows: (AnswerRow & { id: string })[]) => rows.flatMap(row => { const value = SubmissionValueSchema.safeParse(row.value);
+  if (!value.success || value.data.kind !== 'text') return []; const { text } = value.data;
+  return [{ submissionId: row.id, playerId: row.playerId, teamId: row.teamId, text: text.length > SHOWN_TEXT_LENGTH ? `${text.slice(0, SHOWN_TEXT_LENGTH - 1).trimEnd()}…` : text }]; });
 
 /** Pass the pencil as screens see it: the turns, each team's drawers in turn order and the parts drawn so far. */
 async function relayView(tx: Transaction, stageRunId: string, plan: ReturnType<typeof relayPlan>, teamOf: Map<string, string>, viewer: string | null, revealed: boolean) {
@@ -117,7 +141,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       // The last revealed round that gave players points: what a scoreboard shows as each player's gain and move.
       const lastScored = await tx.stageRun.findFirst({ where: { sessionId: session.id, revealedAt: { not: null }, scores: { some: { recipientPlayerId: { not: null } } } }, orderBy: { revealedAt: 'desc' }, select: { id: true } });
       const lastAwards = lastScored ? await tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { stageRunId: lastScored.id, recipientPlayerId: { not: null } }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } }) : [];
-      const submissions = current ? await tx.submission.findMany({ where: { stageRunId: current.id, slotKey: 'answer' }, select: { value: true, playerId: true, teamId: true }, orderBy: { receivedAt: 'asc' } }) : [];
+      const submissions = current ? await tx.submission.findMany({ where: { stageRunId: current.id, slotKey: 'answer' }, select: { id: true, value: true, playerId: true, teamId: true }, orderBy: { receivedAt: 'asc' } }) : [];
       // Who is “in”: a map pin that is only dropped still counts at the end, but is not locked in yet (page 48).
       const inRows = submissions.filter(row => answerIsIn(row.value));
       const judged = current && stageEntry && judging(stageEntry) ? await currentJudgments(tx, current.id) : [];
@@ -148,12 +172,16 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           ...(stageEntry.scoring.kind === 'correct-choice' && submissions.every(row => row.playerId) ? { correctIds: submissions.filter(row => { const value = SubmissionValueSchema.safeParse(row.value); return value.success && value.data.kind === 'choice' && value.data.choiceKey === (stageEntry.scoring as { correctChoiceKey: string }).correctChoiceKey; }).map(row => row.playerId!) } : {}),
           // A poll each player answered alone: who picked what, now that it is revealed (page 53, 18). Not for team answers.
           ...(stageEntry.scoring.kind !== 'correct-choice' && submissions.every(row => row.playerId && !row.teamId) ? { pickers: stageEntry.input.options.map(option => ({ choiceKey: option.key,
-            playerIds: submissions.filter(row => { const value = SubmissionValueSchema.safeParse(row.value); return value.success && value.data.kind === 'choice' && value.data.choiceKey === option.key; }).map(row => row.playerId!) })) } : {}) }
+            playerIds: submissions.filter(row => { const value = SubmissionValueSchema.safeParse(row.value); return value.success && value.data.kind === 'choice' && value.data.choiceKey === option.key; }).map(row => row.playerId!) })) } : {}),
+          // Teams that answered as one stand on their answer; of players a wrong answer stays only a number.
+          ...(submissions.length > 0 && submissions.every(row => row.teamId && !row.playerId) ? { teamPicks: submissions.flatMap(row => { const value = SubmissionValueSchema.safeParse(row.value); return value.success && value.data.kind === 'choice' ? [{ teamId: row.teamId!, choiceKey: value.data.choiceKey }] : []; }) } : {}) }
+        : stageEntry.input.kind === 'text' ? (actor.data.role === 'player' && !pictureOnPhone) || shownLater(definition, current!.nodeKey, current!.stageKey) ? null : { kind: 'text', entries: writtenAnswers(submissions) }
         : stageEntry.input.kind === 'media' ? { kind: 'media', entries: (await tx.asset.findMany({ where: { stageRunId: current!.id, submissionId: { not: null } }, select: { id: true, playerId: true, kind: true, submission: { select: { value: true } } }, orderBy: { createdAt: 'asc' } }))
           .map(asset => ({ playerId: asset.playerId, assetId: asset.id, mediaKind: asset.kind.toLowerCase(), ...madeWith(asset.submission?.value) })) }
         : stageEntry.input.kind === 'drawing' ? { kind: 'drawing', entries: (await tx.submission.findMany({ where: { stageRunId: current!.id, slotKey: 'answer' }, select: { playerId: true, teamId: true, value: true }, orderBy: { receivedAt: 'asc' } }))
           .map(row => { const value = SubmissionValueSchema.safeParse(row.value); return value.success && value.data.kind === 'drawing' ? { playerId: row.playerId, teamId: row.teamId, assetId: value.data.assetId, ...madeWith(row.value) } : null; }).filter(entry => entry !== null) }
-        : stageEntry.input.kind === 'order' ? { kind: 'order', correctOrder: stageEntry.scoring.kind === 'correct-order' ? stageEntry.scoring.correctOrder : null }
+        : stageEntry.input.kind === 'order' ? { kind: 'order', correctOrder: stageEntry.scoring.kind === 'correct-order' ? stageEntry.scoring.correctOrder : null,
+          ...(stageEntry.scoring.kind === 'correct-order' ? { scores: orderScores(submissions, stageEntry.scoring.correctOrder) } : (popular => popular ? { popular } : {})(popularOrder(submissions))) }
         : stageEntry.input.kind === 'number' ? await numberReveal(tx, current!.id, stageEntry.scoring.kind === 'closest-number' ? stageEntry.scoring.answer : null, submissions.length) : null;
       // A vote stage shows the earlier round's answers as an anonymous ballot.
       const voteSource = current && stageEntry?.kind === 'vote' ? VotePresentationSchema.safeParse(current.presentation) : null;

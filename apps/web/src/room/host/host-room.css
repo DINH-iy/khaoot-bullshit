@@ -417,3 +417,4 @@
 .hr .hr-geo-steps .hr-button b { opacity: .7; }
 .hr .hr-geo-steps .hr-button[aria-pressed=true] { border-color: var(--r-accent); background: color-mix(in srgb, var(--r-accent) 26%, var(--r-card)); }
 .hr-geo-turn { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; color: var(--r-muted); font-size: 14px; }
+@media not all and (hover: hover) and (pointer: fine) { .hr-geo-turn { display: none; } }

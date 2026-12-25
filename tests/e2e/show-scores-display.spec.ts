@@ -40,9 +40,8 @@ test("the host's Show scores shows the real totals on the shared screen in a gam
     await page.getByRole('button', { name: 'Reveal results' }).click();
     // The host shows the scores now (Show scores, between rounds).
     expect((await page.request.post(`${baseURL}/api/rooms/${sessionId}/settings`, { headers, data: { scoresShown: true } })).ok()).toBe(true);
-    const row = screen.locator('.score-points').first();
+    const row = screen.locator('.res ol > li').first();
     await expect(row).toBeVisible();
-    await expect(row).not.toHaveText(/^\s*0\s*(pts?|points?)?\s*$/i);
-    await expect(row).toContainText(/[1-9]/);
+    await expect(row).toHaveText(/^Place 1: \w+, [1-9]\d*/);
   } finally { await screenContext.close(); await phoneContext.close(); }
 });

@@ -29,6 +29,7 @@ export const cardId = (entry: Entry) => 'assetId' in entry ? entry.assetId : ent
 
 /**
  * What the room (everyone but the host) gets: the cards it may see, and the place of the card on show among them.
+ * Past the last card (`index` = how many there are) the room sees the round's result, whatever was taken away.
  * Hidden cards go everywhere; skipped ones only in a one-by-one show the host clicks through. `index` is the host's
  * place in the full list; a card taken away while on show leaves the room on the card before it.
  */
@@ -36,6 +37,7 @@ export function roomCards<T extends Entry>(entries: T[], marks: CardMarks, manua
   const gone = new Set([...marks.hidden, ...(manual ? marks.skipped : [])]);
   if (!gone.size) return { entries, index };
   const kept = entries.filter(entry => !gone.has(cardId(entry)));
+  if (index >= entries.length) return { entries: kept, index: kept.length };
   const before = entries.slice(0, index + 1).filter(entry => !gone.has(cardId(entry))).length;
   return { entries: kept, index: Math.max(0, Math.min(kept.length - 1, before - 1)) };
 }

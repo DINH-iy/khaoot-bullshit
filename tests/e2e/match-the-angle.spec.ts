@@ -74,7 +74,7 @@ test('Match the Angle works in editor practice and in a live room with a touch c
     await expect(host.getByText(result, { exact: true })).toHaveCount(0);
     await host.getByRole('button', { name: 'Close answers' }).click();
     await host.getByRole('button', { name: 'Reveal results' }).click();
-    await expect(host.locator('.mg-podium .first')).toContainText(result);
+    await expect(host.locator('.res ol > li').first()).toContainText('91°');
     const dialResult = phone.locator('.mg-angle-comparison');
     await expect(dialResult.locator('.target-ray')).toHaveCSS('transform', /matrix/);
     await expect(dialResult.locator('.mg-angle-ray')).toHaveCount(2);

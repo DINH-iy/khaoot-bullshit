@@ -370,5 +370,13 @@ describe('timed stages', () => {
     await expect(submit(0, keys)).rejects.toMatchObject({ code: 'ALREADY_SUBMITTED' });
     const scores = await prisma.scoreEntry.findMany({ where: { sessionId: f.sessionId } });
     expect(scores.map(score => [score.recipientPlayerId, score.amountMilli, score.reason])).toEqual([[f.players[0]!.id, 20000n, 'Correct order']]);
+    // Once revealed (page 60): the places each player had right, and nothing about what stood on the wrong ones.
+    const revision = async () => (await prisma.gameSession.findUniqueOrThrow({ where: { id: f.sessionId } })).revision;
+    for (const type of ['stage.close', 'stage.reveal']) {
+      expect(JSON.stringify(await readSessionView(prisma, { role: 'display', sessionId: f.sessionId }, f.sessionId))).not.toContain('"scores"');
+      await service.execute(f.host, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, expectedRevision: await revision(), type, stageRunId });
+    }
+    const answer = (await readSessionView(prisma, player(7), f.sessionId)).stage!.reveal!.answer;
+    expect(answer).toEqual({ kind: 'order', correctOrder: keys, scores: [[0, [0, 1, 2, 3, 4, 5]], [1, []], [2, [2, 3, 4, 5]]].map(([index, right]) => ({ playerId: f.players[index as number]!.id, teamId: null, right })) });
   });
 });

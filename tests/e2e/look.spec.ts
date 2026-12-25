@@ -39,7 +39,7 @@ test('the owner styles a game, rewrites its texts and picks animations, and phon
   await expect(page.locator('.look-scene .tv-screen').first()).toHaveCSS('font-family', /Arial Narrow/);
   await page.getByRole('group', { name: 'Show this moment' }).getByRole('button', { name: 'Results', exact: true }).click();
   // The redesign's results: the right answer is its own tile.
-  await expect(page.locator('.look-tv .r-tile.right .r-tile-label')).toHaveText('Paris');
+  await expect(page.locator('.look-tv .res')).toContainText('Paris');
   await page.getByRole('group', { name: 'Device shown' }).getByRole('button', { name: 'Phone', exact: true }).click();
   // The phone's verdict card with this round's points (the preview's sample room).
   await expect(page.locator('.look-phone .r-verdict-points')).toHaveText(/^\+\d+/);

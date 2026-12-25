@@ -170,14 +170,15 @@ const firstToOf = (settings: Record<string, unknown> | undefined) => { const fir
 /** What screens see: the pair, the bets on each (live), the points at stake, the contest (with the board as this viewer sees it) and the winner. */
 export async function duelView(tx: Transaction, stage: StageRun, definition: DuelStage, viewer: string | null) {
   const duel = readDuel(stage.presentation); const pair = duelists(duel); const rules = duelRules(definition);
-  const bets = pair ? await tx.submission.findMany({ where: { stageRunId: stage.id, slotKey: 'answer' }, select: { value: true } }) : [];
-  const count = (playerId: string) => bets.filter(bet => { const value = SubmissionValueSchema.safeParse(bet.value); return value.success && value.data.kind === 'bet' && value.data.playerId === playerId; }).length;
+  const bets = pair ? await tx.submission.findMany({ where: { stageRunId: stage.id, slotKey: 'answer' }, select: { value: true, playerId: true }, orderBy: { receivedAt: 'asc' } }) : [];
+  const betsOn = (playerId: string) => bets.filter(bet => { const value = SubmissionValueSchema.safeParse(bet.value); return value.success && value.data.kind === 'bet' && value.data.playerId === playerId; });
   const practice = duel?.practicePlayerId;
   const seat = practice && practice === viewer && duel.match ? practiceSeat(duel.match) : pair && viewer ? pair.indexOf(viewer) : null;
   const contest = rules.contest.kind === 'game' ? { kind: 'game' as const, game: rules.contest.game, view: duel?.match ? matchView(duel.match, seat === 0 || seat === 1 ? seat : null) : null, ...firstToOf(rules.contest.settings) } : { kind: 'host' as const };
   const pool = rules.contest.kind === 'game' && rules.contest.game === 'eight-ball';
   return { duelistIds: pair, pick: rules.pick, ...(practice ? { practicePlayerId: practice } : {}), ...(poolTie(duel) ? { poolTie: true as const } : {}), ...(duel?.teamIds ? { teamIds: duel.teamIds } : {}),
-    bets: pair && rules.pick !== 'teams' ? pair.map(playerId => ({ playerId, count: count(playerId) })) : [],
+    bets: pair && rules.pick !== 'teams' ? pair.map(playerId => ({ playerId, count: betsOn(playerId).length })) : [],
+    ...(pair && rules.pick !== 'teams' && stage.revealedAt ? { backers: pair.map(playerId => ({ playerId, ids: betsOn(playerId).flatMap(bet => bet.playerId ?? []) })) } : {}),
     placesMilli: practice ? [] : pool ? rules.placesMilli.slice(0, 1) : rules.placesMilli, betMilli: practice || rules.pick === 'teams' ? '0' : rules.betMilli,
     winnerId: duel?.winnerId ?? null, ...(duel?.tie ? { tie: true as const } : {}), contest };
 }

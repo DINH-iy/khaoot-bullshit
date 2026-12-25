@@ -31,4 +31,4 @@ Each outline is simplified to at most 4,000 points, as a game saves it. Countrie
 by its id; places missing from the new export stay until removed by hand.
 
 Overture Maps data is under [ODbL](https://opendatacommons.org/licenses/odbl/) and CDLA-Permissive-2.0 (per source);
-every map shows “© OpenStreetMap”.
+the editor's maps show “© OpenStreetMap” up close. The maps in a game show no credit (the owner's choice, 25 Dec 2026).

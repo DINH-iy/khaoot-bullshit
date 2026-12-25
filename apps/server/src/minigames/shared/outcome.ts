@@ -1,5 +1,5 @@
 import { ranksByPoints, playPoints } from '../where-in-the-world/modes.js';
-import { AwardMilliSchema, COIN_SIDES, type MinigameScoring, type MinigameTiebreak, isSharedPrediction, MinigameValueSchema, rouletteMatches, rouletteNet, rouletteStake, SubmissionValueSchema, type MinigameKey, type MinigameSettings, type RouletteBets, type GeoPoint, type GeoMap, type GeoPlayValue, type GeoSettings, geoTapCostMilli } from '@party/contracts';
+import { AwardMilliSchema, COIN_SIDES, type MinigameScoring, type MinigameTiebreak, isSharedPrediction, MinigameValueSchema, rouletteMatches, rouletteNet, rouletteStake, SubmissionValueSchema, type MinigameKey, type MinigameSettings, type RouletteBets, type GeoPoint, type GeoMap, type GeoPlayValue, type GeoSettings, geoTapCostMilli, type BrickField } from '@party/contracts';
 import { route, type Award, type TeamContext } from '../../game/teams/teams.js';
 import { places, rankValue, teamValue, type MinigameRun } from './rules.js';
 import { closenessPoints, quickBonus } from './closeness.js';
@@ -10,7 +10,7 @@ export interface MinigameRules { game: MinigameKey; settings: MinigameSettings; 
 interface Row { playerId: string | null; teamId: string | null; value: unknown; receivedAt?: Date }
 export interface Outcome {
   /** Team rows first (in a team round), each with the team's result; then every player's own result. */
-  entries: { playerId: string | null; teamId: string | null; value: number | null; place: number | null; stroke?: number[]; cut?: number; angle?: number; dotGuess?: number; graphLine?: number[]; bets?: RouletteBets; pin?: GeoPoint; geo?: GeoPlayValue }[];
+  entries: { playerId: string | null; teamId: string | null; value: number | null; place: number | null; stroke?: number[]; cut?: number; angle?: number; dotGuess?: number; graphLine?: number[]; bets?: RouletteBets; pin?: GeoPoint; geo?: GeoPlayValue; bricks?: BrickField; beats?: number[] }[];
   awards: Award[];
 }
 
@@ -23,9 +23,10 @@ export function minigameOutcome(rules: MinigameRules, rows: Row[], context: Team
   const results = rows.map(row => { const value = SubmissionValueSchema.safeParse(row.value); const parsed = value.success ? MinigameValueSchema.safeParse(value.data) : null;
     return parsed?.success ? { ...row, result: parsed.data } : null; }).filter(row => row !== null);
   const raw = (result: { value: number; early?: true | undefined }) => result.early ? null : result.value;
-  const details = ({ stroke, cut, angle, dotGuess, graphLine, pin, geo }: ReturnType<typeof MinigameValueSchema.parse>) => ({
+  const details = ({ stroke, cut, angle, dotGuess, graphLine, pin, geo, bricks, beats }: ReturnType<typeof MinigameValueSchema.parse>) => ({
     ...(geo ? { geo } : {}), ...(stroke ? { stroke } : {}), ...(cut === undefined ? {} : { cut }), ...(angle === undefined ? {} : { angle }),
     ...(dotGuess === undefined ? {} : { dotGuess }), ...(graphLine ? { graphLine } : {}), ...(pin ? { pin } : {}),
+    ...(bricks ? { bricks } : {}), ...(beats ? { beats } : {}),
   });
   const ranked = rules.game !== 'lucky-doors';
   const timedTiebreak = rules.tiebreak === 'faster';

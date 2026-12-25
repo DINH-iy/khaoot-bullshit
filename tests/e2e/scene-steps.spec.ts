@@ -41,7 +41,7 @@ test('a scene’s steps before the question and after the reveal play one by one
   await page.getByRole('button', { name: 'Shared screen', exact: true }).first().click();
   await hostBar.getByRole('button', { name: 'Close answers' }).click();
   await hostBar.getByRole('button', { name: 'Reveal results' }).click();
-  await expect(screen.locator('.r-tile.right')).toContainText('Canberra');
+  await expect(screen.locator('.res .res-tile').first()).toContainText('Canberra');
   await next();
   // One player in the preview room: the single face, with the round graphic of the Results look behind it (board ST_right).
   await expect(screen.getByRole('heading', { name: 'Only one got it right' })).toBeVisible();

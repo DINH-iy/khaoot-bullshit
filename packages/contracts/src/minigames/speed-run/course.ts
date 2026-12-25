@@ -41,6 +41,21 @@ export function mazeCourse(random: (max: number) => number): string[] {
   return grid.map(row => row.join(''));
 }
 
+/** Steps from each tile to the flag (absent when it cannot be reached). */
+function stepsToFinish(course: readonly string[]): Map<number, number> {
+  const steps = new Map([[SPEED_RUN_FINISH, 0]]); const pending = [SPEED_RUN_FINISH];
+  for (const cell of pending) for (const move of raceOptions(course, cell)) {
+    if (steps.has(move.cell)) continue;
+    steps.set(move.cell, steps.get(cell)! + 1); pending.push(move.cell);
+  }
+  return steps;
+}
+/** How much of the way through the course is done at a tile, from 0 (at the start, or further away) to 1 (at the flag). */
+export function raceProgress(course: readonly string[], cell: number): number {
+  const steps = stepsToFinish(course); const whole = steps.get(SPEED_RUN_START) ?? 0; const left = steps.get(cell);
+  return !whole || left === undefined ? 0 : Math.max(0, 1 - left / whole);
+}
+
 export function raceCourseHasRoute(course: readonly string[]): boolean {
   const visited = new Set([SPEED_RUN_START]);
   const pending = [SPEED_RUN_START];

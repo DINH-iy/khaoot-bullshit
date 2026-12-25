@@ -33,10 +33,11 @@ describe('a duel the host decides', () => {
     await expect(hostCommand(f, 'duel.pick', { stageRunId: stage, playerIds: [f.players[2]!.id, f.players[3]!.id] })).rejects.toThrow('ALREADY_SUBMITTED');
     // Nothing shown before the winner is named.
     await expect(hostCommand(f, 'stage.reveal', { stageRunId: stage })).rejects.toThrow();
+    expect((await readSessionView(prisma, actor(f, 3), f.sessionId)).stage!.duel).not.toHaveProperty('backers');
     await hostCommand(f, 'duel.decide', { stageRunId: stage, winnerId: f.players[0]!.id });
     expect(await totals(f)).toEqual(['10000', '2000', '1000', '0', '1000']);
     const view = await readSessionView(prisma, actor(f, 3), f.sessionId);
-    expect(view.stage).toMatchObject({ status: 'CLOSED', revealed: true, duel: { winnerId: f.players[0]!.id, bets: [{ count: 2 }, { count: 1 }] } });
+    expect(view.stage).toMatchObject({ status: 'CLOSED', revealed: true, duel: { winnerId: f.players[0]!.id, bets: [{ count: 2 }, { count: 1 }], backers: [{ playerId: f.players[0]!.id, ids: [f.players[2]!.id, f.players[4]!.id] }, { playerId: f.players[1]!.id, ids: [f.players[3]!.id] }] } });
     await expect(hostCommand(f, 'duel.decide', { stageRunId: stage, winnerId: f.players[1]!.id })).rejects.toThrow('ALREADY_DECIDED');
     expect(await totals(f)).toEqual(['10000', '2000', '1000', '0', '1000']);
   });

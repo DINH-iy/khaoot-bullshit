@@ -68,28 +68,20 @@ test('Heads or Tails settles a solo stake and reveals one shared coin after priv
     await expect(phone.getByRole('button', { name: 'Tails', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(phone.getByRole('status').filter({ hasText: 'You picked Tails.' })).toBeVisible();
     await expect(display.locator('.coin-reveal')).toHaveCount(0);
-    await expect(display.locator('.mg-podium')).toHaveCount(0);
+    await expect(display.locator('.res')).toHaveCount(0);
     await display.emulateMedia({ reducedMotion: 'no-preference' });
     await host.getByRole('button', { name: 'Close answers' }).click();
-    const coin = display.locator('.coin-turn');
-    await expect(coin).toBeAttached();
-    const landedFace = await coin.evaluate(async node => {
-      const animation = node.getAnimations()[0]!;
-      animation.pause();
-      await animation.ready;
-      animation.finish();
-      return new DOMMatrix(getComputedStyle(node).transform).m22 > 0 ? 'Heads' : 'Tails';
-    });
-    const shared = display.getByText(/^It landed on (Heads|Tails)$/);
-    await expect(shared).toBeVisible();
-    await expect(shared).toHaveText(`It landed on ${landedFace}`);
-    await expect(display.locator('.coin-scene')).toHaveCount(1);
-    await expect(phone.locator('.coin-scene')).toHaveCount(0);
+    const title = display.locator('.res h2.res-title');
+    await expect(title).toHaveText(/^It’s (heads|tails)!$/);
+    const landedFace = (await title.textContent())!.includes('tails') ? 'Tails' : 'Heads';
+    // One coin, on the shared screen only, with the side it landed on.
+    await expect(display.locator('.res .res-coin')).toHaveText(landedFace.charAt(0));
+    await expect(phone.locator('.res-coin')).toHaveCount(0);
     // The phone shows the coin as it landed, still (page 53, 25), the screen having flipped it.
     await expect(phone.getByText(landedFace === 'Tails' ? 'It’s tails' : 'It’s heads', { exact: true })).toBeVisible();
     await expect(phone.locator('.mg-chip')).toContainText('Tails');
-    const row = display.locator('.mg-podium li').filter({ hasText: 'Ada' });
-    await expect(row).toContainText((await shared.textContent())!.endsWith('Tails') ? 'Correct guess' : 'Wrong guess');
+    // Ada stands on the side of Tails, and has points only when it landed there.
+    await expect(display.locator('.res ol > li').filter({ hasText: 'Ada' })).toHaveText(landedFace === 'Tails' ? /Tails.*points/ : /Tails$/);
   } finally {
     await mobile.close();
     await display.close();

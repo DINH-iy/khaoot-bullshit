@@ -379,7 +379,7 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   z.object({ ...hostEnvelope, type: z.literal('stage.geoPlaces'), stageRunId: GameIdSchema, action: z.enum(['swap', 'skip', 'remove', 'still']), index: z.number().int().min(0).max(99) }).strict(),
   // The next result card, or with `back` the one before (owner, 16 Dec 2026: back and forward through the cards).
   // `index` (page 40): straight to that card (a click on its tile); `back` and `index` are not sent together.
-  z.object({ ...hostEnvelope, type: z.literal('stage.nextResult'), stageRunId: GameIdSchema, back: z.literal(true).optional(), index: z.number().int().min(0).max(MAX_RESULT_CARDS - 1).optional() }).strict()
+  z.object({ ...hostEnvelope, type: z.literal('stage.nextResult'), stageRunId: GameIdSchema, back: z.literal(true).optional(), index: z.number().int().min(0).max(MAX_RESULT_CARDS).optional() }).strict()
     .refine(command => !(command.back && command.index !== undefined), 'Back or a card, not both'),
   // One result card (page 40; `cardId`: the upload's or drawing's asset, or the voted answer's submission): `skipped` leaves it
   // out of the one-by-one show, `hidden` takes it away from the room (screen and phones, also all at once), `named: false`
@@ -536,6 +536,8 @@ export const GameErrorCodeSchema = z.enum([
 export type GameErrorCode = z.infer<typeof GameErrorCodeSchema>;
 
 const SignedMilliSchema = z.string().regex(/^-?(0|[1-9][0-9]*)$/);
+/** The most of one written answer a result screen gets. */
+export const SHOWN_TEXT_LENGTH = 400;
 // Present only after the host reveals a closed stage.
 export const StageRevealSchema = z.object({
   answer: z.discriminatedUnion('kind', [
@@ -543,10 +545,21 @@ export const StageRevealSchema = z.object({
     z.object({ kind: z.literal('choice'), correctChoiceKey: GameKeySchema.nullable(), counts: z.array(z.object({ choiceKey: GameKeySchema, count: z.number().int().min(0) }).strict()),
       correctIds: z.array(GameIdSchema).optional(),
       // A poll answered by each player (no right answer, no team answers): who picked each answer, shown once revealed (page 53).
-      pickers: z.array(z.object({ choiceKey: GameKeySchema, playerIds: z.array(GameIdSchema) }).strict()).optional() }).strict(),
-    z.object({ kind: z.literal('order'), correctOrder: z.array(GameKeySchema).nullable() }).strict(),
+      pickers: z.array(z.object({ choiceKey: GameKeySchema, playerIds: z.array(GameIdSchema) }).strict()).optional(),
+      // Where a team answers as one: each team's answer, in the order they came in (page 60: the teams stand on their answer).
+      teamPicks: z.array(z.object({ teamId: GameIdSchema, choiceKey: GameKeySchema }).strict()).optional() }).strict(),
+    // `scores`: each answer's places that were right (0 is the first), in the order they came in; the wrong ones are never sent as answered.
+    z.object({ kind: z.literal('order'), correctOrder: z.array(GameKeySchema).nullable(),
+      scores: z.array(z.object({ playerId: GameIdSchema.nullable(), teamId: GameIdSchema.nullable(), right: z.array(z.number().int().min(0)) }).strict()).optional(),
+      // Without a right order: the order chosen most (the first of equals) and who chose it.
+      popular: z.object({ keys: z.array(GameKeySchema), by: z.array(z.object({ playerId: GameIdSchema.nullable(), teamId: GameIdSchema.nullable() }).strict()) }).strict().optional() }).strict(),
+    // A writing round whose answers are not voted on, guessed or shown without names later: what everyone wrote, for the shared screen
+    // (a long answer is cut). Phones only get it when no screen is connected.
+    z.object({ kind: z.literal('text'), entries: z.array(z.object({ submissionId: GameIdSchema, playerId: GameIdSchema.nullable(), teamId: GameIdSchema.nullable(), text: z.string().max(SHOWN_TEXT_LENGTH) }).strict()) }).strict(),
     // Guess the number: the right number (null for a round without one) and the closest guesses, closest first.
     z.object({ kind: z.literal('number'), answer: GuessNumberSchema.nullable(), closest: z.array(z.object({ playerId: GameIdSchema.nullable(), teamId: GameIdSchema.nullable(), value: GuessNumberSchema }).strict()).max(12),
+      // Everyone's guess, closest first (page 60: everyone stands on the line), or lowest first without a right number; absent in older views.
+      guesses: z.array(z.object({ playerId: GameIdSchema.nullable(), teamId: GameIdSchema.nullable(), value: GuessNumberSchema }).strict()).optional(),
       count: z.number().int().min(0) }).strict(),
     // Uploaded answers are shown to everyone once revealed.
     // `caption`: the maker's own line, `durationMs`: a video's length (page 41); both only when there is one.
@@ -672,6 +685,8 @@ export const PublicDuelSchema = z.object({
   poolTie: z.literal(true).optional(),
   teamIds: z.tuple([GameIdSchema, GameIdSchema]).optional(),
   bets: z.array(z.object({ playerId: GameIdSchema, count: z.number().int().min(0) }).strict()),
+  // Who bet on each duelist, only once the duel is decided and shown (page 60: they stand under their duelist).
+  backers: z.array(z.object({ playerId: GameIdSchema, ids: z.array(GameIdSchema) }).strict()).optional(),
   placesMilli: z.array(AwardMilliSchema), betMilli: AwardMilliSchema, winnerId: GameIdSchema.nullable(),
   // The host called it a tie: no winner, nobody gets the places and no bet pays.
   tie: z.literal(true).optional(),

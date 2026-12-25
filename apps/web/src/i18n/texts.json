@@ -588,9 +588,6 @@
     "admin-packs.picture": {
       "en": "Picture"
     },
-    "admin-packs.pictureLater": {
-      "en": "Add a picture once the card is saved."
-    },
     "admin-packs.pictureOf": {
       "en": "Picture of {name}"
     },
@@ -6210,12 +6207,6 @@
       "de": "Dein Kreis",
       "ro": "Cercul tău"
     },
-    "controls.circleBy": {
-      "en": "Circle by {name}",
-      "nl": "Cirkel van {name}",
-      "de": "Kreis von {name}",
-      "ro": "Cercul lui {name}"
-    },
     "controls.cutOff": {
       "en": "{value} percentage points off",
       "nl": "{value} procentpunt verschil",
@@ -6558,12 +6549,6 @@
       "de": "Abstimmung · {count} Stimmen · {seconds} s",
       "ro": "Votare · {count} au votat · {seconds} s"
     },
-    "controls.whoChose": {
-      "en": "Who chose which door",
-      "nl": "Wie koos welke deur",
-      "de": "Wer hat welche Tür gewählt",
-      "ro": "Cine a ales fiecare ușă"
-    },
     "controls.you": {
       "en": "(you)",
       "nl": "(jij)",
@@ -6882,12 +6867,6 @@
       "de": "Du hast selbst Einstellungen geändert. Wähle eine Stufe, um alle neu zu setzen.",
       "ro": "Ai schimbat singur unele setări. Alege un nivel ca să le setezi din nou pe toate."
     },
-    "draw-the-graph.actual": {
-      "en": "Actual line",
-      "nl": "Werkelijke lijn",
-      "de": "Tatsächlicher Verlauf",
-      "ro": "Linia reală"
-    },
     "draw-the-graph.actualValues": {
       "en": "Hidden values",
       "nl": "Verborgen waarden",
@@ -7175,12 +7154,6 @@
       "nl": "Gegevensbron (bij de onthulling)",
       "de": "Datenquelle (bei der Auflösung)",
       "ro": "Sursa datelor (afișată la dezvăluire)"
-    },
-    "draw-the-graph.sourceDetails": {
-      "en": "Source details",
-      "nl": "Brongegevens",
-      "de": "Details zur Datenquelle",
-      "ro": "Detalii despre sursă"
     },
     "draw-the-graph.splitLabel": {
       "en": "Middle axis label",
@@ -26672,9 +26645,6 @@
       "de": "Wiederholung, Zug {move} von {total}: {result}",
       "ro": "Reluare, mutarea {move} din {total}: {result}"
     },
-    "head-to-head.replayResult": {
-      "en": "Replay · {result}"
-    },
     "head-to-head.roomMatch": {
       "en": "Room match · {count} picks"
     },
@@ -32348,9 +32318,6 @@
     "minigame-kit.teamPlaceOf": {
       "en": "{team}: place {place}"
     },
-    "minigame-kit.teamPointsEach": {
-      "en": "{points} each"
-    },
     "minigame-kit.teamRuleAverage": {
       "en": "Team score = your average"
     },
@@ -36530,6 +36497,942 @@
       "de": "Vorherige Seite",
       "ro": "Pagina anterioară"
     },
+    "result-screen.aboutMany": {
+      "en": "{count} of you know {person}",
+      "nl": "{count} van jullie kennen {person}",
+      "de": "{count} von euch kennen {person}",
+      "ro": "{count} dintre voi știu totul despre {person}"
+    },
+    "result-screen.aboutNone": {
+      "en": "Nobody knows {person}",
+      "nl": "Niemand kent {person}",
+      "de": "Niemand kennt {person}",
+      "ro": "Nimeni nu știe nimic despre {person}"
+    },
+    "result-screen.aboutOne": {
+      "en": "{name} knows {person}",
+      "nl": "{name} kent {person}",
+      "de": "{name} kennt {person}",
+      "ro": "{name} știe totul despre {person}"
+    },
+    "result-screen.against": {
+      "en": "{a} against {b}!",
+      "nl": "{a} tegen {b}!",
+      "de": "{a} gegen {b}!",
+      "ro": "{a} la {b}!"
+    },
+    "result-screen.angleNone": {
+      "en": "Nobody tried",
+      "nl": "Niemand probeerde het",
+      "de": "Niemand hat es versucht",
+      "ro": "Nimeni n-a încercat"
+    },
+    "result-screen.angleOne": {
+      "en": "{name} has the eye",
+      "nl": "{name} heeft er oog voor",
+      "de": "{name} hat das Auge dafür",
+      "ro": "{name} are ochi bun"
+    },
+    "result-screen.brickCleared": {
+      "en": "{name} cleared it all",
+      "nl": "{name} speelde alles weg",
+      "de": "{name} hat alles abgeräumt",
+      "ro": "{name} a spart tot"
+    },
+    "result-screen.brickMany": {
+      "en": "{count} of you cleared it all",
+      "nl": "{count} van jullie speelden alles weg",
+      "de": "{count} von euch haben alles abgeräumt",
+      "ro": "{count} dintre voi au spart tot"
+    },
+    "result-screen.brickNone": {
+      "en": "Nobody cleared a brick",
+      "nl": "Niemand raakte een steen",
+      "de": "Niemand hat einen Stein getroffen",
+      "ro": "Nimeni n-a spart nicio cărămidă"
+    },
+    "result-screen.brickOne": {
+      "en": "{name} got furthest",
+      "nl": "{name} kwam het verst",
+      "de": "{name} kam am weitesten",
+      "ro": "{name} a ajuns cel mai departe"
+    },
+    "result-screen.busMany": {
+      "en": "{count} of you drank the least",
+      "nl": "{count} van jullie dronken het minst",
+      "de": "{count} von euch haben am wenigsten getrunken",
+      "ro": "{count} dintre voi au băut cel mai puțin"
+    },
+    "result-screen.busOne": {
+      "en": "{name} drank the least",
+      "nl": "{name} dronk het minst",
+      "de": "{name} hat am wenigsten getrunken",
+      "ro": "{name} a băut cel mai puțin"
+    },
+    "result-screen.busZero": {
+      "en": "{name} drove without a sip",
+      "nl": "{name} reed zonder een slok",
+      "de": "{name} fuhr ohne einen Schluck",
+      "ro": "{name} a condus fără nicio gură"
+    },
+    "result-screen.caught": {
+      "en": "You caught {name}!",
+      "nl": "Jullie hebben {name} betrapt!",
+      "de": "Ihr habt {name} erwischt!",
+      "ro": "L-ați descoperit: {name}!"
+    },
+    "result-screen.caughtBoth": {
+      "en": "You caught both!",
+      "nl": "Jullie hebben ze allebei betrapt!",
+      "de": "Ihr habt beide erwischt!",
+      "ro": "I-ați prins pe amândoi!"
+    },
+    "result-screen.caughtMany": {
+      "en": "You caught all {count}!",
+      "nl": "Jullie hebben ze alle {count} betrapt!",
+      "de": "Ihr habt alle {count} erwischt!",
+      "ro": "I-ați prins pe toți {count}!"
+    },
+    "result-screen.challengeAll": {
+      "en": "Everybody won something",
+      "nl": "Iedereen heeft iets gewonnen",
+      "de": "Alle haben etwas gewonnen",
+      "ro": "Toți au câștigat ceva"
+    },
+    "result-screen.challengeMany": {
+      "en": "{count} of you won something",
+      "nl": "{count} van jullie hebben iets gewonnen",
+      "de": "{count} von euch haben etwas gewonnen",
+      "ro": "{count} dintre voi au câștigat ceva"
+    },
+    "result-screen.challengeNone": {
+      "en": "No winner this time",
+      "nl": "Deze keer geen winnaar",
+      "de": "Diesmal kein Gewinner",
+      "ro": "Fără câștigător de data asta"
+    },
+    "result-screen.challengeOne": {
+      "en": "{name} wins it",
+      "nl": "{name} wint",
+      "de": "{name} gewinnt",
+      "ro": "{name} câștigă"
+    },
+    "result-screen.checkmate": {
+      "en": "Checkmate!",
+      "nl": "Schaakmat!",
+      "de": "Schachmatt!",
+      "ro": "Șah mat!"
+    },
+    "result-screen.circleNone": {
+      "en": "Nobody drew",
+      "nl": "Niemand tekende",
+      "de": "Niemand hat gezeichnet",
+      "ro": "Nimeni n-a desenat"
+    },
+    "result-screen.circleOne": {
+      "en": "{name} drew the roundest",
+      "nl": "{name} tekende het rondst",
+      "de": "{name} hat am rundesten gezeichnet",
+      "ro": "{name} a desenat cel mai rotund"
+    },
+    "result-screen.clapMany": {
+      "en": "{count} of you never missed",
+      "nl": "{count} van jullie misten niets",
+      "de": "{count} von euch haben nichts verpasst",
+      "ro": "{count} dintre voi n-au ratat nimic"
+    },
+    "result-screen.clapNone": {
+      "en": "Nobody caught the beat",
+      "nl": "Niemand had de maat te pakken",
+      "de": "Niemand hat den Takt getroffen",
+      "ro": "Nimeni n-a prins ritmul"
+    },
+    "result-screen.clapOne": {
+      "en": "{name} kept the beat best",
+      "nl": "{name} hield de maat het best",
+      "de": "{name} war am besten im Takt",
+      "ro": "{name} a ținut cel mai bine ritmul"
+    },
+    "result-screen.clapPerfect": {
+      "en": "{name} never missed",
+      "nl": "{name} miste geen enkele tel",
+      "de": "{name} hat keinen Schlag verpasst",
+      "ro": "{name} nu a ratat nicio bătaie"
+    },
+    "result-screen.clockNone": {
+      "en": "Nobody stopped the clock",
+      "nl": "Niemand stopte de klok",
+      "de": "Niemand hat die Uhr gestoppt",
+      "ro": "Nimeni n-a oprit ceasul"
+    },
+    "result-screen.closest": {
+      "en": "{name} was closest",
+      "nl": "{name} zat er het dichtst bij",
+      "de": "{name} war am nächsten dran",
+      "ro": "{name} a fost cel mai aproape"
+    },
+    "result-screen.countryWon": {
+      "en": "{name} knows {country}",
+      "nl": "{name} kent {country}",
+      "de": "{name} kennt {country}",
+      "ro": "{name} știe {country}"
+    },
+    "result-screen.cutNone": {
+      "en": "Nobody cut",
+      "nl": "Niemand knipte",
+      "de": "Niemand hat geschnitten",
+      "ro": "Nimeni n-a tăiat"
+    },
+    "result-screen.cutOne": {
+      "en": "{name} cut it best",
+      "nl": "{name} knipte het best",
+      "de": "{name} hat am besten geschnitten",
+      "ro": "{name} a tăiat cel mai bine"
+    },
+    "result-screen.doors": {
+      "en": "The {points} was behind door {n}",
+      "nl": "De {points} zat achter deur {n}",
+      "de": "Die {points} war hinter Tür {n}",
+      "ro": "{points} era în spatele ușii {n}"
+    },
+    "result-screen.dotsNone": {
+      "en": "Nobody guessed",
+      "nl": "Niemand deed een gok",
+      "de": "Niemand hat geraten",
+      "ro": "Nimeni n-a ghicit"
+    },
+    "result-screen.draw": {
+      "en": "A draw!",
+      "nl": "Gelijkspel!",
+      "de": "Unentschieden!",
+      "ro": "Remiză!"
+    },
+    "result-screen.duelWon": {
+      "en": "{name} wins",
+      "nl": "{name} wint",
+      "de": "{name} gewinnt",
+      "ro": "{name} câștigă"
+    },
+    "result-screen.fewMany": {
+      "en": "{count} more players, please",
+      "nl": "Nog {count} spelers, graag",
+      "de": "Noch {count} Personen, bitte",
+      "ro": "Încă {count} jucători, vă rog"
+    },
+    "result-screen.fewOne": {
+      "en": "One more player, please",
+      "nl": "Nog één speler, graag",
+      "de": "Noch eine Person, bitte",
+      "ro": "Încă un jucător, vă rog"
+    },
+    "result-screen.fightWon": {
+      "en": "{name} wins the fight",
+      "nl": "{name} wint het gevecht",
+      "de": "{name} gewinnt den Kampf",
+      "ro": "{name} câștigă lupta"
+    },
+    "result-screen.fooled": {
+      "en": "{name} fooled you all!",
+      "nl": "{name} hield jullie allemaal voor de gek!",
+      "de": "{name} hat euch alle reingelegt!",
+      "ro": "{name} v-a păcălit pe toți!"
+    },
+    "result-screen.fooledMany": {
+      "en": "{count} fooled you all!",
+      "nl": "{count} hielden jullie voor de gek!",
+      "de": "{count} haben euch alle reingelegt!",
+      "ro": "{count} v-au păcălit pe toți!"
+    },
+    "result-screen.gaveUp": {
+      "en": "{name} gives up",
+      "nl": "{name} geeft op",
+      "de": "{name} gibt auf",
+      "ro": "{name} renunță"
+    },
+    "result-screen.graphOne": {
+      "en": "{name} saw it coming",
+      "nl": "{name} zag het aankomen",
+      "de": "{name} hat es kommen sehen",
+      "ro": "{name} a prevăzut totul"
+    },
+    "result-screen.heads": {
+      "en": "It’s heads!",
+      "nl": "Het is kop!",
+      "de": "Es ist Kopf!",
+      "ro": "E cap!"
+    },
+    "result-screen.heartsOne": {
+      "en": "{name} gets the most hearts",
+      "nl": "{name} krijgt de meeste hartjes",
+      "de": "{name} bekommt die meisten Herzen",
+      "ro": "{name} primește cele mai multe inimi"
+    },
+    "result-screen.knewMany": {
+      "en": "{count} of you knew it",
+      "nl": "{count} van jullie wisten het",
+      "de": "{count} von euch wussten es",
+      "ro": "{count} dintre voi au știut"
+    },
+    "result-screen.knewNone": {
+      "en": "Nobody knew it",
+      "nl": "Niemand wist het",
+      "de": "Niemand wusste es",
+      "ro": "Nimeni nu a știut"
+    },
+    "result-screen.knewOne": {
+      "en": "{name} knew it",
+      "nl": "{name} wist het",
+      "de": "{name} wusste es",
+      "ro": "{name} a știut"
+    },
+    "result-screen.knewOnly": {
+      "en": "Only {name} knew it",
+      "nl": "Alleen {name} wist het",
+      "de": "Nur {name} wusste es",
+      "ro": "Doar {name} a știut"
+    },
+    "result-screen.labelAll": {
+      "en": "All {count}",
+      "nl": "Alle {count}",
+      "de": "Alle {count}",
+      "ro": "Toate {count}"
+    },
+    "result-screen.labelAndMore": {
+      "en": "and {count} more",
+      "nl": "en nog {count}",
+      "de": "und {count} weitere",
+      "ro": "și încă {count}"
+    },
+    "result-screen.labelBet": {
+      "en": "{count} bet on {name}",
+      "nl": "{count} gokten op {name}",
+      "de": "{count} tippten auf {name}",
+      "ro": "{count} au pariat pe {name}"
+    },
+    "result-screen.labelBetOn": {
+      "en": "{amount} on {pick}",
+      "nl": "{amount} op {pick}",
+      "de": "{amount} auf {pick}",
+      "ro": "{amount} pe {pick}"
+    },
+    "result-screen.labelBetOne": {
+      "en": "1 bet on {name}",
+      "nl": "1 gokte op {name}",
+      "de": "1 tippte auf {name}",
+      "ro": "1 a pariat pe {name}"
+    },
+    "result-screen.labelBetsOn": {
+      "en": "{amount} on {bets} bets",
+      "nl": "{amount} op {bets} inzetten",
+      "de": "{amount} auf {bets} Einsätze",
+      "ro": "{amount} pe {bets} pariuri"
+    },
+    "result-screen.labelCardOf": {
+      "en": "{current} of {total}",
+      "nl": "{current} van {total}",
+      "de": "{current} von {total}",
+      "ro": "{current} din {total}"
+    },
+    "result-screen.labelEveryonesWord": {
+      "en": "Everyone’s word",
+      "nl": "Het woord van de rest",
+      "de": "Das Wort der anderen",
+      "ro": "Cuvântul tuturor"
+    },
+    "result-screen.labelFastest": {
+      "en": "fastest",
+      "nl": "snelste",
+      "de": "am schnellsten",
+      "ro": "cel mai rapid"
+    },
+    "result-screen.labelGo": {
+      "en": "GO!",
+      "nl": "GO!",
+      "de": "LOS!",
+      "ro": "START!"
+    },
+    "result-screen.labelGuessed": {
+      "en": "guessed “{word}”",
+      "nl": "gokte ‘{word}’",
+      "de": "riet „{word}“",
+      "ro": "a ghicit „{word}”"
+    },
+    "result-screen.labelHanged": {
+      "en": "Hanged",
+      "nl": "Gehangen",
+      "de": "Gehängt",
+      "ro": "Spânzurat"
+    },
+    "result-screen.labelHits": {
+      "en": "{count} of {total}",
+      "nl": "{count} van {total}",
+      "de": "{count} von {total}",
+      "ro": "{count} din {total}"
+    },
+    "result-screen.labelJoin": {
+      "en": "Join with",
+      "nl": "Doe mee met",
+      "de": "Mitmachen mit",
+      "ro": "Intră cu"
+    },
+    "result-screen.labelKnewIt": {
+      "en": "Knew it",
+      "nl": "Wist het",
+      "de": "Wusste es",
+      "ro": "A știut"
+    },
+    "result-screen.labelKnewN": {
+      "en": "{count} knew it",
+      "nl": "{count} wisten het",
+      "de": "{count} wussten es",
+      "ro": "{count} au știut"
+    },
+    "result-screen.labelLeft": {
+      "en": "{count} left",
+      "nl": "nog {count}",
+      "de": "noch {count}",
+      "ro": "încă {count}"
+    },
+    "result-screen.labelLeftSide": {
+      "en": "Left",
+      "nl": "Links",
+      "de": "Links",
+      "ro": "Stânga"
+    },
+    "result-screen.labelLost": {
+      "en": "Lost",
+      "nl": "Mis",
+      "de": "Verloren",
+      "ro": "Pierdut"
+    },
+    "result-screen.labelNoFinish": {
+      "en": "No finish",
+      "nl": "Niet gehaald",
+      "de": "Nicht im Ziel",
+      "ro": "Fără sosire"
+    },
+    "result-screen.labelNoWord": {
+      "en": "No word",
+      "nl": "Geen woord",
+      "de": "Kein Wort",
+      "ro": "Fără cuvânt"
+    },
+    "result-screen.labelOthersOrder": {
+      "en": "Had another order",
+      "nl": "Hadden een andere volgorde",
+      "de": "Hatten eine andere Reihenfolge",
+      "ro": "Au avut altă ordine"
+    },
+    "result-screen.labelOthersThought": {
+      "en": "The others thought",
+      "nl": "De anderen dachten aan",
+      "de": "Die anderen dachten an",
+      "ro": "Ceilalți s-au gândit la"
+    },
+    "result-screen.labelOut": {
+      "en": "Out",
+      "nl": "Af",
+      "de": "Raus",
+      "ro": "Afară"
+    },
+    "result-screen.labelPlace": {
+      "en": "Place {place}: {name}",
+      "nl": "Plek {place}: {name}",
+      "de": "Platz {place}: {name}",
+      "ro": "Locul {place}: {name}"
+    },
+    "result-screen.labelPoints": {
+      "en": "{points} points",
+      "nl": "{points} punten",
+      "de": "{points} Punkte",
+      "ro": "{points} puncte"
+    },
+    "result-screen.labelReady": {
+      "en": "Ready when the host is",
+      "nl": "Klaar wanneer de host dat is",
+      "de": "Bereit, sobald der Host es ist",
+      "ro": "Gata când e gata gazda"
+    },
+    "result-screen.labelRight": {
+      "en": "{count} right",
+      "nl": "{count} goed",
+      "de": "{count} richtig",
+      "ro": "{count} corecte"
+    },
+    "result-screen.labelRightNone": {
+      "en": "None",
+      "nl": "Geen",
+      "de": "Keine",
+      "ro": "Niciuna"
+    },
+    "result-screen.labelRightOne": {
+      "en": "One right",
+      "nl": "Eén goed",
+      "de": "Eine richtig",
+      "ro": "Una corectă"
+    },
+    "result-screen.labelRightSide": {
+      "en": "Right",
+      "nl": "Rechts",
+      "de": "Rechts",
+      "ro": "Dreapta"
+    },
+    "result-screen.labelSip": {
+      "en": "{count} sip",
+      "nl": "{count} slok",
+      "de": "{count} Schluck",
+      "ro": "{count} gură"
+    },
+    "result-screen.labelSips": {
+      "en": "{count} sips",
+      "nl": "{count} slokken",
+      "de": "{count} Schlucke",
+      "ro": "{count} guri"
+    },
+    "result-screen.labelThought": {
+      "en": "Thought it was",
+      "nl": "Dacht aan",
+      "de": "Dachte an",
+      "ro": "A crezut că e"
+    },
+    "result-screen.labelTooEarly": {
+      "en": "Too early",
+      "nl": "Te vroeg",
+      "de": "Zu früh",
+      "ro": "Prea devreme"
+    },
+    "result-screen.labelVote": {
+      "en": "1 vote",
+      "nl": "1 stem",
+      "de": "1 Stimme",
+      "ro": "1 vot"
+    },
+    "result-screen.labelVoteFor": {
+      "en": "1 vote for {name}",
+      "nl": "1 stem voor {name}",
+      "de": "1 Stimme für {name}",
+      "ro": "1 vot pentru {name}"
+    },
+    "result-screen.labelVotes": {
+      "en": "{count} votes",
+      "nl": "{count} stemmen",
+      "de": "{count} Stimmen",
+      "ro": "{count} voturi"
+    },
+    "result-screen.labelVotesFor": {
+      "en": "{count} votes for {name}",
+      "nl": "{count} stemmen voor {name}",
+      "de": "{count} Stimmen für {name}",
+      "ro": "{count} voturi pentru {name}"
+    },
+    "result-screen.labelVotesOf": {
+      "en": "{count} of {total} votes",
+      "nl": "{count} van de {total} stemmen",
+      "de": "{count} von {total} Stimmen",
+      "ro": "{count} din {total} voturi"
+    },
+    "result-screen.labelWait": {
+      "en": "Wait",
+      "nl": "Wacht",
+      "de": "Warten",
+      "ro": "Stai"
+    },
+    "result-screen.labelWentLeft": {
+      "en": "{count} went left",
+      "nl": "{count} naar links",
+      "de": "{count} nach links",
+      "ro": "{count} la stânga"
+    },
+    "result-screen.labelWentRight": {
+      "en": "{count} went right",
+      "nl": "{count} naar rechts",
+      "de": "{count} nach rechts",
+      "ro": "{count} la dreapta"
+    },
+    "result-screen.labelWon": {
+      "en": "Won",
+      "nl": "Raak",
+      "de": "Gewonnen",
+      "ro": "Câștig"
+    },
+    "result-screen.labelWordOf": {
+      "en": "The other word",
+      "nl": "Het andere woord",
+      "de": "Das andere Wort",
+      "ro": "Celălalt cuvânt"
+    },
+    "result-screen.labelWrong": {
+      "en": "{count} wrong",
+      "nl": "{count} fout",
+      "de": "{count} falsch",
+      "ro": "{count} greșite"
+    },
+    "result-screen.labelYou": {
+      "en": "You?",
+      "nl": "Jij?",
+      "de": "Du?",
+      "ro": "Tu?"
+    },
+    "result-screen.laterLine": {
+      "en": "You will see them later",
+      "nl": "Jullie zien ze straks",
+      "de": "Ihr seht sie später",
+      "ro": "Le veți vedea mai târziu"
+    },
+    "result-screen.laterTitle": {
+      "en": "Your answers are in",
+      "nl": "Jullie antwoorden zijn binnen",
+      "de": "Eure Antworten sind da",
+      "ro": "Răspunsurile voastre au sosit"
+    },
+    "result-screen.left": {
+      "en": "Left it is!",
+      "nl": "Links is het!",
+      "de": "Links ist es!",
+      "ro": "Stânga este!"
+    },
+    "result-screen.likelyOne": {
+      "en": "It’s {name}!",
+      "nl": "Het is {name}!",
+      "de": "Es ist {name}!",
+      "ro": "Este {name}!"
+    },
+    "result-screen.likelyTwo": {
+      "en": "It’s {a} and {b}!",
+      "nl": "Het zijn {a} en {b}!",
+      "de": "Es sind {a} und {b}!",
+      "ro": "Sunt {a} și {b}!"
+    },
+    "result-screen.madeAll": {
+      "en": "Look what you made!",
+      "nl": "Kijk wat jullie maakten!",
+      "de": "Schaut, was ihr gemacht habt!",
+      "ro": "Uitați ce ați făcut!"
+    },
+    "result-screen.majorityTieLine": {
+      "en": "A tie: nobody gets points",
+      "nl": "Gelijk: niemand krijgt punten",
+      "de": "Gleichstand: niemand bekommt Punkte",
+      "ro": "Egalitate: nimeni nu primește puncte"
+    },
+    "result-screen.noneLine": {
+      "en": "Nobody gets points",
+      "nl": "Niemand krijgt punten",
+      "de": "Niemand bekommt Punkte",
+      "ro": "Nimeni nu primește puncte"
+    },
+    "result-screen.noplay": {
+      "en": "Nobody played this one",
+      "nl": "Niemand speelde mee",
+      "de": "Niemand hat mitgespielt",
+      "ro": "Nimeni n-a jucat"
+    },
+    "result-screen.noplayLine": {
+      "en": "No points. On to the next!",
+      "nl": "Geen punten. Op naar de volgende!",
+      "de": "Keine Punkte. Weiter geht’s!",
+      "ro": "Fără puncte. Mai departe!"
+    },
+    "result-screen.number2": {
+      "en": "two",
+      "nl": "twee",
+      "de": "zwei",
+      "ro": "doi"
+    },
+    "result-screen.number3": {
+      "en": "three",
+      "nl": "drie",
+      "de": "drei",
+      "ro": "trei"
+    },
+    "result-screen.number4": {
+      "en": "four",
+      "nl": "vier",
+      "de": "vier",
+      "ro": "patru"
+    },
+    "result-screen.number5": {
+      "en": "five",
+      "nl": "vijf",
+      "de": "fünf",
+      "ro": "cinci"
+    },
+    "result-screen.number6": {
+      "en": "six",
+      "nl": "zes",
+      "de": "sechs",
+      "ro": "șase"
+    },
+    "result-screen.number7": {
+      "en": "seven",
+      "nl": "zeven",
+      "de": "sieben",
+      "ro": "șapte"
+    },
+    "result-screen.number8": {
+      "en": "eight",
+      "nl": "acht",
+      "de": "acht",
+      "ro": "opt"
+    },
+    "result-screen.number9": {
+      "en": "nine",
+      "nl": "negen",
+      "de": "neun",
+      "ro": "nouă"
+    },
+    "result-screen.numberRange": {
+      "en": "From {a} to {b}",
+      "nl": "Van {a} tot {b}",
+      "de": "Von {a} bis {b}",
+      "ro": "De la {a} la {b}"
+    },
+    "result-screen.numberSame": {
+      "en": "You all said {a}",
+      "nl": "Jullie zeiden allemaal {a}",
+      "de": "Ihr habt alle {a} gesagt",
+      "ro": "Toți ați spus {a}"
+    },
+    "result-screen.orderMany": {
+      "en": "{count} of you got it",
+      "nl": "{count} van jullie hadden het goed",
+      "de": "{count} von euch hatten es richtig",
+      "ro": "{count} dintre voi au nimerit"
+    },
+    "result-screen.pollOne": {
+      "en": "{answer} wins",
+      "nl": "{answer} wint",
+      "de": "{answer} gewinnt",
+      "ro": "Câștigă {answer}"
+    },
+    "result-screen.pollTie": {
+      "en": "It’s a tie",
+      "nl": "Gelijkspel",
+      "de": "Unentschieden",
+      "ro": "Egalitate"
+    },
+    "result-screen.poolWon": {
+      "en": "The 8 goes down",
+      "nl": "De 8 is gepot",
+      "de": "Die 8 ist versenkt",
+      "ro": "Bila 8 a intrat"
+    },
+    "result-screen.popularMany": {
+      "en": "{count} of you chose this order",
+      "nl": "{count} van jullie kozen deze volgorde",
+      "de": "{count} von euch wählten diese Reihenfolge",
+      "ro": "{count} dintre voi au ales ordinea asta"
+    },
+    "result-screen.popularNone": {
+      "en": "Everyone had their own order",
+      "nl": "Iedereen had een eigen volgorde",
+      "de": "Alle hatten eine eigene Reihenfolge",
+      "ro": "Fiecare a avut altă ordine"
+    },
+    "result-screen.reactionMany": {
+      "en": "{count} equally quick",
+      "nl": "{count} even snel",
+      "de": "{count} gleich schnell",
+      "ro": "{count} la fel de rapizi"
+    },
+    "result-screen.reactionNone": {
+      "en": "Too early, all of you!",
+      "nl": "Allemaal te vroeg!",
+      "de": "Alle zu früh!",
+      "ro": "Toți prea devreme!"
+    },
+    "result-screen.reactionOne": {
+      "en": "{name} was quickest",
+      "nl": "{name} was het snelst",
+      "de": "{name} war am schnellsten",
+      "ro": "Cea mai rapidă reacție: {name}"
+    },
+    "result-screen.relayNone": {
+      "en": "No votes this time",
+      "nl": "Geen stemmen deze keer",
+      "de": "Diesmal keine Stimmen",
+      "ro": "Niciun vot de data asta"
+    },
+    "result-screen.relayOne": {
+      "en": "{name} draws best",
+      "nl": "{name} tekent het best",
+      "de": "{name} zeichnet am besten",
+      "ro": "{name} desenează cel mai bine"
+    },
+    "result-screen.right": {
+      "en": "Right it is!",
+      "nl": "Rechts is het!",
+      "de": "Rechts ist es!",
+      "ro": "Dreapta este!"
+    },
+    "result-screen.rouletteMany": {
+      "en": "{count} of you win",
+      "nl": "{count} van jullie winnen",
+      "de": "{count} von euch gewinnen",
+      "ro": "{count} dintre voi câștigă"
+    },
+    "result-screen.rouletteNone": {
+      "en": "The house wins",
+      "nl": "Het huis wint",
+      "de": "Die Bank gewinnt",
+      "ro": "Câștigă casa"
+    },
+    "result-screen.rouletteOne": {
+      "en": "{name} hits it!",
+      "nl": "{name} heeft beet!",
+      "de": "{name} trifft!",
+      "ro": "{name} nimerește!"
+    },
+    "result-screen.rpsPaper": {
+      "en": "Paper beats rock!",
+      "nl": "Papier verslaat steen!",
+      "de": "Papier schlägt Stein!",
+      "ro": "Hârtia bate piatra!"
+    },
+    "result-screen.rpsRock": {
+      "en": "Rock beats scissors!",
+      "nl": "Steen verslaat schaar!",
+      "de": "Stein schlägt Schere!",
+      "ro": "Piatra bate foarfeca!"
+    },
+    "result-screen.rpsScissors": {
+      "en": "Scissors beat paper!",
+      "nl": "Schaar verslaat papier!",
+      "de": "Schere schlägt Papier!",
+      "ro": "Foarfeca bate hârtia!"
+    },
+    "result-screen.scoresAhead": {
+      "en": "{name} leads by {points}",
+      "nl": "{name} leidt met {points}",
+      "de": "{name} führt mit {points}",
+      "ro": "{name} conduce cu {points}"
+    },
+    "result-screen.scoresLead": {
+      "en": "{name} takes the lead",
+      "nl": "{name} neemt de leiding",
+      "de": "{name} übernimmt die Führung",
+      "ro": "{name} preia conducerea"
+    },
+    "result-screen.scoresNone": {
+      "en": "Nobody has points yet",
+      "nl": "Nog niemand heeft punten",
+      "de": "Noch niemand hat Punkte",
+      "ro": "Nimeni nu are încă puncte"
+    },
+    "result-screen.scoresStay": {
+      "en": "{name} stays in front",
+      "nl": "{name} blijft vooraan",
+      "de": "{name} bleibt vorn",
+      "ro": "{name} rămâne în frunte"
+    },
+    "result-screen.scoresTie": {
+      "en": "A tie at the top",
+      "nl": "Gelijk aan de top",
+      "de": "Gleichstand an der Spitze",
+      "ro": "Egalitate în frunte"
+    },
+    "result-screen.sentNone": {
+      "en": "Nobody sent anything in",
+      "nl": "Niemand heeft iets ingestuurd",
+      "de": "Niemand hat etwas eingeschickt",
+      "ro": "Nimeni nu a trimis nimic"
+    },
+    "result-screen.speedNone": {
+      "en": "Nobody found the way",
+      "nl": "Niemand vond de weg",
+      "de": "Niemand hat den Weg gefunden",
+      "ro": "Nimeni n-a găsit drumul"
+    },
+    "result-screen.speedOne": {
+      "en": "{name} found the way first",
+      "nl": "{name} vond als eerste de weg",
+      "de": "{name} hat den Weg zuerst gefunden",
+      "ro": "{name} a găsit drumul cel mai repede"
+    },
+    "result-screen.spotOn": {
+      "en": "{name} was spot on",
+      "nl": "{name} had het precies goed",
+      "de": "{name} lag genau richtig",
+      "ro": "{name} a nimerit la fix"
+    },
+    "result-screen.spotOnMany": {
+      "en": "{count} of you were spot on",
+      "nl": "{count} van jullie hadden het precies goed",
+      "de": "{count} von euch lagen genau richtig",
+      "ro": "{count} dintre voi au nimerit la fix"
+    },
+    "result-screen.stoppedEarly": {
+      "en": "The round stopped early",
+      "nl": "De ronde stopte eerder",
+      "de": "Die Runde endete früher",
+      "ro": "Runda s-a oprit mai devreme"
+    },
+    "result-screen.tails": {
+      "en": "It’s tails!",
+      "nl": "Het is munt!",
+      "de": "Es ist Zahl!",
+      "ro": "E pajură!"
+    },
+    "result-screen.tapNone": {
+      "en": "Nobody tapped",
+      "nl": "Niemand tikte",
+      "de": "Niemand hat getippt",
+      "ro": "Nimeni n-a apăsat"
+    },
+    "result-screen.tapOne": {
+      "en": "{name} taps fastest",
+      "nl": "{name} tikt het snelst",
+      "de": "{name} tippt am schnellsten",
+      "ro": "{name} apasă cel mai repede"
+    },
+    "result-screen.threeRow": {
+      "en": "Three in a row!",
+      "nl": "Drie op een rij!",
+      "de": "Drei in einer Reihe!",
+      "ro": "Trei la rând!"
+    },
+    "result-screen.tie": {
+      "en": "A tie!",
+      "nl": "Gelijkspel!",
+      "de": "Gleichstand!",
+      "ro": "Egalitate!"
+    },
+    "result-screen.tieMany": {
+      "en": "{count} share first place",
+      "nl": "{count} delen de eerste plek",
+      "de": "{count} teilen sich Platz eins",
+      "ro": "{count} împart primul loc"
+    },
+    "result-screen.together": {
+      "en": "You drew it together",
+      "nl": "Samen getekend",
+      "de": "Zusammen gezeichnet",
+      "ro": "Ați desenat împreună"
+    },
+    "result-screen.voteNone": {
+      "en": "Nobody voted",
+      "nl": "Niemand heeft gestemd",
+      "de": "Niemand hat abgestimmt",
+      "ro": "Nimeni nu a votat"
+    },
+    "result-screen.writeOne": {
+      "en": "{name} wins the room",
+      "nl": "{name} wint de zaal",
+      "de": "{name} gewinnt den Saal",
+      "ro": "{name} câștigă sala"
+    },
+    "result-screen.wroteAll": {
+      "en": "This is what you wrote",
+      "nl": "Dit schreven jullie",
+      "de": "Das habt ihr geschrieben",
+      "ro": "Asta ați scris"
+    },
+    "result-screen.wroteOne": {
+      "en": "It was {name}!",
+      "nl": "Het was {name}!",
+      "de": "Es war {name}!",
+      "ro": "A fost {name}!"
+    },
     "room-chat.closePicture": {
       "en": "Close",
       "nl": "Sluiten",
@@ -39770,12 +40673,6 @@
       "de": "Einsatz {amount}",
       "ro": "Miză {amount}"
     },
-    "roulette.bets": {
-      "en": "Bets",
-      "nl": "Inzetten",
-      "de": "Einsätze",
-      "ro": "Pariuri"
-    },
     "roulette.black": {
       "en": "Black",
       "nl": "Zwart",
@@ -39902,9 +40799,6 @@
       "de": "Gelandet auf {number} · {color}",
       "ro": "A căzut pe {number} · {color}"
     },
-    "roulette.lastNumbers": {
-      "en": "Last numbers"
-    },
     "roulette.lockIn": {
       "en": "Lock in bets",
       "nl": "Inzet vastleggen",
@@ -39931,9 +40825,6 @@
       "nl": "Oneven",
       "de": "Ungerade",
       "ro": "Impar"
-    },
-    "roulette.onTable": {
-      "en": "On the table"
     },
     "roulette.ownChip": {
       "en": "Your own chip"
@@ -39979,18 +40870,6 @@
       "nl": "Inzet {amount} van {limit}",
       "de": "Einsatz {amount} von {limit}",
       "ro": "Miză {amount} din {limit}"
-    },
-    "roulette.tableFree": {
-      "en": "{count} free picks"
-    },
-    "roulette.tableOne": {
-      "en": "{amount} pts · {name}"
-    },
-    "roulette.tablePlayers": {
-      "en": "{amount} pts · {count} players"
-    },
-    "roulette.tablePoints": {
-      "en": "{amount} pts"
     },
     "roulette.undo": {
       "en": "Undo last chip",
@@ -45438,12 +46317,6 @@
       "de": "1 bet placed",
       "ro": "1 bet placed"
     },
-    "social.bets": {
-      "en": "Bets",
-      "nl": "Bets",
-      "de": "Bets",
-      "ro": "Bets"
-    },
     "social.betsPlaced": {
       "en": "{count} bets placed",
       "nl": "{count} bets placed",
@@ -50182,10 +51055,10 @@
       "ro": "Toate cele {total} găsite!"
     },
     "where-in-the-world.playBorderHint": {
-      "en": "Draw with your finger. Move the map with the button.",
-      "nl": "Teken met je vinger. Verschuif de kaart met de knop.",
-      "de": "Zeichne mit dem Finger. Bewege die Karte mit dem Knopf.",
-      "ro": "Desenează cu degetul. Mută harta cu butonul."
+      "en": "Draw with your finger",
+      "nl": "Teken met je vinger",
+      "de": "Zeichne mit dem Finger",
+      "ro": "Desenează cu degetul"
     },
     "where-in-the-world.playBorderLine": {
       "en": "Draw the border between them",
@@ -50308,10 +51181,10 @@
       "ro": "Atinge fiecare vecin al țării {country}"
     },
     "where-in-the-world.playPaintHint": {
-      "en": "Paint with your finger. Move the map with the button.",
-      "nl": "Kleur met je vinger. Verschuif de kaart met de knop.",
-      "de": "Male mit dem Finger. Bewege die Karte mit dem Knopf.",
-      "ro": "Pictează cu degetul. Mută harta cu butonul."
+      "en": "Paint with your finger",
+      "nl": "Kleur met je vinger",
+      "de": "Male mit dem Finger",
+      "ro": "Pictează cu degetul"
     },
     "where-in-the-world.playPaintLine": {
       "en": "Cover it all, and as little else as you can",

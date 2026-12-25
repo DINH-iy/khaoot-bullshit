@@ -56,15 +56,15 @@ function MoveList({ history }: { history: string[] }) {
   </div>;
 }
 
-export function ScreenMatch({ view, names, looks, picks, result, pool }: {
+export function ScreenMatch({ view, names, looks, picks, hold = false, pool }: {
   view: HeadToHeadView; names: [string, string]; looks: [PlayerLook | undefined, PlayerLook | undefined];
   /** Pool in a room: how many picked each player. */ picks?: [number, number] | null;
-  /** Once decided: who won, for the top line. */ result?: string | null;
+  /** Decided: the last position stays for a moment, without playing it back, until the result comes. */ hold?: boolean;
   /** Pool's own live table (aim, shots), drawn by the board the phones use. */ pool?: ReactNode }) {
   const c = useTexts('creature-duel');
   const board = view.board; const outcome = view.outcome; const over = Boolean(outcome);
   const toMove = !over && (view.turn === 0 || view.turn === 1) ? view.turn : null;
-  const replay = over && view.replay && (view.replay.game === 'chess' || view.replay.game === 'tictactoe') ? view.replay : null;
+  const replay = over && !hold && view.replay && (view.replay.game === 'chess' || view.replay.game === 'tictactoe') ? view.replay : null;
   const total = !replay ? 1 : replay.game === 'chess' ? replay.frames.length : replay.moves.length + 1;
   const index = useLoop(total);
 
@@ -72,8 +72,7 @@ export function ScreenMatch({ view, names, looks, picks, result, pool }: {
     : board.game === 'tictactoe' ? '' : board.game === 'rps' || board.game === 'country-duel' ? h(board.wins[seat] === 1 ? 'oneWin' : 'manyWins', { count: board.wins[seat] })
     : board.game === 'creature-duel' ? board.teams[seat].map(creature => CREATURE_NAMES[creature.kind]).join(', ')
     : board.solids === null ? '' : h(board.solids === seat ? 'solids' : 'stripes');
-  const meta = result ? (replay ? h('replayResult', { result }) : result)
-    : board.game === 'chess' ? (toMove === null ? h('moveN', { move: Math.floor(board.moves / 2) + 1 }) : h('chessMeta', { move: Math.floor(board.moves / 2) + 1, name: names[toMove] }))
+  const meta = board.game === 'chess' ? (toMove === null ? h('moveN', { move: Math.floor(board.moves / 2) + 1 }) : h('chessMeta', { move: Math.floor(board.moves / 2) + 1, name: names[toMove] }))
     : board.game === 'rps' || board.game === 'country-duel' ? h('firstTo', { target: board.firstTo })
     : board.game === 'eight-ball' && picks ? h('roomMatch', { count: picks[0] + picks[1] })
     : toMove !== null ? h('toMove', { name: names[toMove] }) : '';

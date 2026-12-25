@@ -8,7 +8,7 @@ import { translate as kitText } from '../../i18n/texts.js';
 import { Icon } from '../../presentation/icons.js';
 import type { GeoPoint, HotWord, Stroke } from '@party/contracts';
 import type { LiveStrokes } from '../../drawing/live-strokes.js';
-import { TAP_PLAYS, clapBeats, defaultLook, isStepMinigame, MinigameValueSchema, ROULETTE_BET_FLOOR, rouletteBetLimit, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
+import { answerIsIn, TAP_PLAYS, clapBeats, defaultLook, isStepMinigame, MinigameValueSchema, ROULETTE_BET_FLOOR, rouletteBetLimit, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
 import { translate, useTexts } from '../../i18n/texts.js';
 import { minigameResult, tenths } from './result-label.js';
 import { useText } from '../../presentation/look.js';
@@ -63,7 +63,10 @@ export function MinigameStage({ state, stage, offset, canPlay, disabled, onResul
   const c = useTexts('controls');
   const graphText = useTexts('draw-the-graph');
   const rouletteText = useTexts('roulette');
-  const own = state.view.ownSubmission ? MinigameValueSchema.safeParse(state.view.ownSubmission.value) : null;
+  const sent = state.view.ownSubmission ? MinigameValueSchema.safeParse(state.view.ownSubmission.value) : null;
+  // Brick Rally stopped by the clock: the field stays on the phone while the round is open (the host may add time).
+  const own = minigame.game === 'brick-rally' && stage.status === 'ACTIVE' && sent?.success && !answerIsIn(sent.data) ? null : sent;
+  const unfinished = (value: z.infer<typeof MinigameValueSchema>) => value.bricks ? translate('brick-rally', 'remaining', { count: value.bricks.left }) : t('minigame.tooSoon');
   // Stable callbacks: the controllers redraw every frame, and their timers must not restart each time.
   const latest = useRef({ onResult, live }); latest.current = { onResult, live };
   const send = useCallback((result: Result) => latest.current.onResult(result), []);
@@ -72,7 +75,7 @@ export function MinigameStage({ state, stage, offset, canPlay, disabled, onResul
   const goAt = minigame.goAt ?? (live.go && live.go.stageRunId === stage.id && minigame.startsAt && Date.parse(live.go.goAt) >= Date.parse(minigame.startsAt) ? live.go.goAt : null);
   if (stage.revealed) return null;
   // The kit's Done: “Done! 142 taps” for a game whose result reads as one line; the game's own picture stays under it.
-  const framedResult = (value: z.infer<typeof MinigameValueSchema>) => value.early ? t('minigame.tooSoon')
+  const framedResult = (value: z.infer<typeof MinigameValueSchema>) => value.early ? unfinished(value)
     // Where in the world?: the phone does not know its distance before the reveal (its value is a stand-in 0), so plain “Done!”.
     : ['count-the-dots', 'cut-the-line', 'match-the-angle', 'draw-the-graph', 'where-in-the-world'].includes(minigame.game) || value.bets ? null
     : minigame.game === 'tap-race' ? kitText('minigame-kit', 'tapsN', { count: value.value }) : minigameResult(minigame.game, value.value, minigame.settings as MinigameSettings, false, value);
@@ -137,7 +140,7 @@ export function MinigameStage({ state, stage, offset, canPlay, disabled, onResul
     </MinigameWaiting>;
     if (own?.success && own.data.bets) return <MinigameWaiting note={rouletteText('locked')}><p className="mg-big">{betSummary(own.data.bets)}</p></MinigameWaiting>;
     if (own?.success && !changeable) return <MinigameWaiting note={t('minigame.played')} className={own.data.early ? 'reaction-early' : undefined}>
-      <p className="mg-big">{own.data.early ? t('minigame.tooSoon') : minigameResult(minigame.game, own.data.value, settings, false, own.data)}</p>
+      <p className="mg-big">{own.data.early ? unfinished(own.data) : minigameResult(minigame.game, own.data.value, settings, false, own.data)}</p>
     </MinigameWaiting>;
     if (state.view.status === 'PAUSED') return <p className="mg-paused" role="status">{t('phase.paused')}</p>;
     if (!canPlay || !minigame.startsAt) return <p className="wait-note">{howToPlay(t, minigame)}</p>;

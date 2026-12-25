@@ -60,14 +60,14 @@ test('Stop the Clock has no time-left display once the game clock is hidden', as
     await expect(result.locator('.mg-chip')).toHaveText(['Target:8.00', /^You stopped at:\d+\.\d{2}$/]);
     await expect(result).toContainText(/\d+\.\d{2} off/);
     await expect(result).toContainText('+10');
-    await expect(result.locator('.mg-podium')).toHaveCount(0);
+    await expect(result.locator('.res-phone')).toHaveCount(0);
     await expect(result.getByText('Points this round', { exact: true })).toHaveCount(0);
     for (const [width, height] of [[320, 568], [360, 640], [390, 844], [667, 375]] as const) {
       await phone.setViewportSize({ width, height });
       const fits = await result.evaluate(node => node.getBoundingClientRect().bottom <= window.innerHeight);
       expect(fits, `${width} × ${height}`).toBe(true);
     }
-    await expect(display.locator('.mg-step-1')).toContainText('Ada');
+    await expect(display.locator('.res ol > li').first()).toContainText('Ada');
 
   } finally {
     await display.close();

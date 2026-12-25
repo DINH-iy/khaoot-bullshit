@@ -91,7 +91,8 @@ test('players draw blind and vote, draw the roundest circle, and pass the pencil
   expect(Number.parseFloat((await roundness.textContent())!.match(/(\d+\.\d)% round/)![1]!)).toBeGreaterThan(60);
   await host.getByRole('button', { name: 'Close answers' }).click();
   await host.getByRole('button', { name: 'Reveal results' }).click();
-  await expect(host.getByRole('img', { name: 'Circle by Ada' })).toBeVisible();
+  await expect(host.locator('.res .res-title')).toHaveText('Ada drew the roundest');
+  await expect(host.locator('.res .res-card svg path').first()).toBeVisible();
 
   // Pass the pencil: two teams of one; each draws its turn, then votes for the other team.
   await host.getByRole('button', { name: 'Next', exact: true }).click();
@@ -115,10 +116,10 @@ test('players draw blind and vote, draw the roundest circle, and pass the pencil
   for (const phone of phones) { await phone.getByRole('radio').first().check(); await phone.getByRole('button', { name: 'Save vote' }).click(); await expect(phone.getByText('Your vote is in!')).toBeVisible(); }
   await host.getByRole('button', { name: 'Close answers' }).click();
   await host.getByRole('button', { name: 'Reveal results' }).click();
-  // Each team's picture, labelled with the team's name, and the points each member got.
+  // Each team's picture in a frame of its own (page 60), and what every member got in the ranking.
   const results = host.getByRole('region', { name: 'Round results' });
-  const pictures = results.locator('.mg-result-drawing').getByRole('img');
-  await expect(results.locator('.mg-result-points').first()).toContainText(/\d+ pts each/);
+  const pictures = results.getByRole('img', { name: /^(Red|Blue)$/ });
+  await expect(results.locator('ol > li').first()).toContainText(/\d+ points/);
   await expect(pictures).toHaveCount(2);
   await expect(pictures.first().locator('path')).not.toHaveCount(0);
   expect((await new AxeBuilder({ page: host }).analyze()).violations).toEqual([]);

@@ -182,12 +182,11 @@ test('Count the Dots shows one pattern on both displays and accepts a guess whil
     })));
     await host.getByRole('button', { name: 'Reveal results' }).click();
     await expect(display.locator('.mg-dot-reveal')).toBeVisible();
-    await expect(display.locator('.mg-podium')).toHaveCount(0);
-    for (const page of [host, display]) {
-      await expect(board(page)).toBeInViewport({ ratio: 1 });
-      await expect(page.locator('.mg-dot-reveal [role=status]')).toHaveText(`${dots.length} dots`);
-      expect(await positions(page)).toEqual(dots);
-    }
+    // The count goes first, in the same screen: no name and no guess is there yet.
+    await expect(display.locator('.res ol > li')).toHaveCount(0);
+    for (const page of [host, display]) await expect(board(page)).toBeInViewport({ ratio: 1 });
+    // Then everyone stands on the line (page 60), with their own guess.
+    for (const page of [host, display]) await expect(page.locator('.res .res-title')).toHaveText('Ada was closest');
     for (const history of progress) {
       const counts = await history.jsonValue();
       expect(counts[0]).toBe(0);
@@ -195,8 +194,7 @@ test('Count the Dots shows one pattern on both displays and accepts a guess whil
       expect(counts.length).toBeGreaterThan(2);
       expect(counts.every((count, index) => index === 0 || count > counts[index - 1]!)).toBe(true);
     }
-    await expect(display.getByText(`${dots.length} dots`, { exact: true })).toBeVisible();
-    await expect(display.locator('.mg-podium .first')).toContainText(`${dots.length - 1} · 1 off`);
+    await expect(display.locator('.res ol > li').first()).toContainText(String(dots.length - 1));
     const phoneResult = phone.getByRole('region', { name: 'Results', exact: true });
     await expect(phoneResult.getByText('Actual count', { exact: true })).toBeVisible();
     await expect(phoneResult.getByText(String(dots.length), { exact: true })).toBeVisible();

@@ -84,16 +84,10 @@ test('Cut the Line takes a cut in tenths of a percent on a phone and reveals its
     await expect(host.locator('.cut-result')).toHaveCount(0);
     await host.getByRole('button', { name: 'Close answers' }).click();
     await host.getByRole('button', { name: 'Reveal results' }).click();
-    await expect(host.locator('.cut-result dd')).toHaveText(['24%', `${percent(cut)}%`]);
-    await host.addStyleTag({ content: '.mg-results { width: 350px; max-width: 100%; }' });
-    const row = host.locator('.mg-podium li').first();
-    await expect(row.locator('.mg-result-name strong')).toHaveText('Ada');
-    const namesFit = await row.evaluate(element => {
-      const name = element.querySelector('.mg-result-name strong')!;
-      const measurement = element.querySelector('.mg-result-measurement')!;
-      return name.scrollWidth <= name.clientWidth && measurement.getBoundingClientRect().top >= name.getBoundingClientRect().bottom;
-    });
-    expect(namesFit).toBe(true);
+        // Everyone stands above the line on the shared screen (page 60): the target under it, Ada with her cut.
+    const ranking = host.locator('.res ol > li').first();
+    await expect(ranking).toContainText('Ada'); await expect(ranking).toContainText(`${percent(cut)}%`);
+    await expect(host.locator('.res').getByText('24%', { exact: true }).first()).toBeVisible();
     const phoneResult = phone.locator('.cut-result');
     await expect(phoneResult.locator('dd')).toHaveText(['24%', `${percent(cut)}%`]);
     await expect(phoneResult.locator('p')).toHaveText(difference === 0 ? 'Exact match' : difference === 10 ? '1 percentage point off' : `${percent(difference)} percentage points off`);

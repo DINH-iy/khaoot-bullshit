@@ -24,6 +24,9 @@ describe('the host stepping through result cards one by one', () => {
     expect(stepCard(stage, 4, -1)).toBe(1);
     expect(stepCard(stage, 4, 1)).toBeNull();
     expect(stepCard(stage, 0, -1)).toBeNull();
+    // The host's Next goes on to the round's result, once.
+    expect([stepCard(stage, 1, 1, true), stepCard(stage, 4, 1, true), stepCard(stage, 5, 1, true), stepCard(stage, 5, -1)]).toEqual([4, 5, null, 4]);
+    expect(roomStage(photos({ skipped: ['c'], hidden: ['d'], unnamed: [] }, 5)).resultCards?.index).toBe(3);
   });
   it('does not step while every card is shown at once', () => {
     expect(stepCard({ ...photos(), resultCards: null } as Stage, 0, 1)).toBeNull();

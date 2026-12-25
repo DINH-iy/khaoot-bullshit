@@ -9,7 +9,7 @@ import { MinigameScoringSchema, type Closeness, type MinigameScoring } from './s
 import { COMPASS_HALVE_KM, GeoPlayValueSchema } from '../where-in-the-world/modes.js';
 import { GEO_DEFAULT_SETTINGS, GEO_FULL_POINTS_MILLI, GEO_HALVE_DEFAULT, GeoAnswerSchema, GeoPlaceViewSchema, GeoPointSchema, GeoSettingsSchema } from '../where-in-the-world/geo.js';
 import { COURSE_HEIGHT, COURSE_WIDTH, raceCourseHasRoute } from '../speed-run/course.js';
-import { BrickSettingsSchema, BrickTraceSchema } from '../brick-rally/brick-rally.js';
+import { BrickFieldSchema, BrickSettingsSchema, BrickTraceSchema } from '../brick-rally/brick-rally.js';
 import { HangmanSettingsSchema } from '../hangman/hangman.js';
 import { UNDERCOVER_ROLES, UndercoverOwnSchema, UndercoverRevealSchema, UndercoverSettingsSchema, UndercoverViewSchema } from '../undercover/undercover.js';
 import { DRAW_TOGETHER_DEFAULTS, DrawTogetherSettingsSchema, DrawTogetherViewSchema } from '../draw-together/draw-together.js';
@@ -115,6 +115,9 @@ export function clapBeats(pace: MinigameSettings<'clap-beat'>['pace'], startsAt:
   return { at: Array.from({ length: HARD_BEATS }, (_, index) => { if (index) at += HARD_GAP_MS + free * spare[index]! / sum; return Math.round(at); }), windowMs: 400 };
 }
 export const clapBeatCount = (settings: MinigameSettings) => clapBeats((settings as MinigameSettings<'clap-beat'>).pace, 0).at.length;
+
+/** The beats a player hit: their numbers from 0, each once and in order. */
+export const ClapHitsSchema = z.array(z.number().int().min(0).max(15)).max(16).refine(hits => hits.every((hit, index) => index === 0 || hit > hits[index - 1]!), 'Each beat once, in order');
 
 export function clapBeatAt(elapsed: number, beats: ClapBeats): number {
   return beats.at.findIndex(at => elapsed >= at && elapsed < at + beats.windowMs);
@@ -335,6 +338,10 @@ export const MinigameValueSchema = z.object({ kind: z.literal('minigame'), value
   bets: RouletteTableBetsSchema.optional(),
   // Undercover: written by the server when the game ends; `value` is the role's place in UNDERCOVER_ROLES, `won` marks the winning side.
   won: z.literal(true).optional(), brickTrace: BrickTraceSchema.optional(),
+  // Brick Rally not cleared (`early` with a trace): the server replays the run and keeps the field as it was left.
+  bricks: BrickFieldSchema.optional(),
+  // Clap the beat: which beats were hit (0 is the first); `value` stays their number.
+  beats: ClapHitsSchema.optional(),
   // Where in the world?: the pin (the server puts its distance from the answer in value, in tenths of a km).
   pin: GeoPointSchema.optional(),
   // The other map games (modes.ts): the tapped country, the taps, the painting, the number, and what the server read in them.
@@ -421,7 +428,8 @@ export const PublicMinigameSchema = z.object({
 export const MinigameRevealSchema = z.object({
   kind: z.literal('minigame'), game: z.enum(MINIGAME_KEYS as [MinigameKey, ...MinigameKey[]]),
   entries: z.array(z.object({ playerId: z.string().uuid().nullable(), teamId: z.string().uuid().nullable(), value: z.number().int().nullable(), place: z.number().int().min(1).nullable(),
-    stroke: z.array(z.number().int()).optional(), cut: CutGuessSchema.optional(), angle: AngleGuessSchema.optional(), dotGuess: DotGuessSchema.optional(), graphLine: GraphLineSchema.optional(), graphHue: GraphHueSchema.optional(), bets: RouletteTableBetsSchema.optional(), pin: GeoPointSchema.optional(), geo: GeoPlayValueSchema.optional() }).strict()),
+    stroke: z.array(z.number().int()).optional(), cut: CutGuessSchema.optional(), angle: AngleGuessSchema.optional(), dotGuess: DotGuessSchema.optional(), graphLine: GraphLineSchema.optional(), graphHue: GraphHueSchema.optional(), bets: RouletteTableBetsSchema.optional(), pin: GeoPointSchema.optional(), geo: GeoPlayValueSchema.optional(),
+    bricks: BrickFieldSchema.optional(), beats: ClapHitsSchema.optional() }).strict()),
   doorsMilli: z.array(Milli).nullable(), graph: GraphDataSchema.optional(), word: z.string().max(30).optional(), undercover: UndercoverRevealSchema.optional(), dotCount: z.number().int().positive().optional(), coin: CoinSideSchema.optional(), roulette: RoulettePocketSchema.optional(),
   // Roulette: this game's earlier spins, newest first (the shared screen's last numbers).
   recentPockets: z.array(RoulettePocketSchema).max(7).optional(),

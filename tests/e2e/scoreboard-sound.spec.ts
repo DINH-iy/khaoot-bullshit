@@ -38,16 +38,16 @@ test('a drumroll before the final scoreboard holds it, a scoreboard without one 
     const hold = screen.locator('.score-hold');
     // The Scoreboard step after the reveal: the game sets no sound for it, so it shows at once.
     await page.getByRole('button', { name: 'Next', exact: true }).click();
-    await expect(screen.locator('.score-name').first()).toBeVisible();
+    await expect(screen.locator('.res .res-title')).toHaveText('Nobody has points yet');
     await expect(hold).toHaveCount(0);
     // The final Scoreboard scene has its own drumroll: the shared screen and the phone wait for it, then the rows come in.
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(hold).toBeVisible();
     await expect(hold).toContainText('And the scores are…');
     await expect(phone.locator('.score-hold')).toBeVisible();
-    await expect(screen.locator('.score-name')).toHaveCount(0);
+    await expect(screen.locator('.res')).toHaveCount(0);
     await expect(hold).toHaveCount(0, { timeout: 4000 });
-    await expect(screen.locator('.score-name').first()).toBeVisible();
+    await expect(screen.locator('.res .res-title')).toHaveText('Nobody has points yet');
     // The game ends: the end screen waits for the sound before it, then the podium comes (with the Winner sound).
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(hold).toContainText('And the winner is…');

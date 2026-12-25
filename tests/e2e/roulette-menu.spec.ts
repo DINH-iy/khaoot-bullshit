@@ -140,19 +140,15 @@ test('Roulette works on the TV and in Games, with per-game icons and free pack p
     await phone.getByRole('group', { name: 'Roulette table' }).getByRole('button', { name: /^Black, / }).tap();
     await phone.getByRole('button', { name: 'Lock in bets' }).tap();
     await expect(phone.locator('.mg-done-moment')).toContainText('Black 10');
-    await expect(display.locator('.roulette-result')).toHaveCount(0);
-    await expect(display.locator('.mg-podium')).toHaveCount(0);
+    await expect(display.locator('.res')).toHaveCount(0);
     await host.getByRole('button', { name: 'Close answers' }).click();
-    const shared = display.locator('.roulette-result');
-    await expect(shared).toBeVisible();
-    await expect(display.locator('.roulette-wheel')).toHaveCount(1);
-    await expect(phone.locator('.roulette-wheel')).toHaveCount(0);
-    await expect(phone.locator('.mg-personal-result .mg-pocket')).toHaveText((await shared.textContent())!);
-    const black = / · Black$/.test((await shared.textContent())!);
-    const ada = display.locator('.mg-podium li').filter({ hasText: 'Ada' });
-    await expect(ada).toContainText(black ? 'Correct guess' : 'Wrong guess');
-    await expect(ada).toContainText('Bet 10');
-    await expect(ada.locator('.mg-result-points')).toContainText(black ? '10' : '−10');
+    await expect(display.locator('.res .res-wheel')).toHaveCount(1);
+    await expect(phone.locator('.res-wheel')).toHaveCount(0);
+    const pocket = phone.locator('.mg-personal-result .mg-pocket');
+    await expect(pocket).toHaveText(/^\d+ · (Red|Black|Green)$/);
+    const black = (await pocket.textContent())!.endsWith('Black');
+    await expect(display.locator('.res h2')).toHaveText(black ? 'Ada hits it!' : 'The house wins');
+    await expect(display.locator('.res ol > li').filter({ hasText: 'Ada' })).toHaveText(black ? /Bet 10.*\+10 points/ : /Bet 10.*−10 points/);
   } finally {
     await mobile.close();
     await display.close();

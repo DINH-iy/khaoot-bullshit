@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import type { RoomSnapshot } from '@party/contracts';
+import data from '../../src/i18n/texts.json' with { type: 'json' };
+import { labelFor } from '../../src/results/labels.js';
+import { resultOf, type Answer } from '../../src/results/model.js';
+import { minigameTitle } from '../../src/results/titles.js';
+import { KEYS, sample } from '../../src/results/samples/minigames.js';
+
+const make = (key: string, count: number, options?: Parameters<typeof sample>[2]) => { const { state, answer } = sample(key, count, options); return resultOf(state, state.view.stage!, answer as Answer); };
+const title = (key: string, count: number, options?: Parameters<typeof sample>[2]) => minigameTitle(make(key, count, options), 6);
+
+describe('the title of a result', () => {
+  it('names one winner', () => {
+    expect(title('reaction', 4)).toBe('Mila was quickest'); expect(title('clap', 4)).toBe('Mila never missed'); expect(title('speed', 4)).toBe('Joris found the way first');
+    expect(title('brick', 4)).toBe('Sam cleared it all'); expect(title('dots', 4)).toBe('Mila was spot on'); expect(title('clock', 4)).toBe('Mila was closest'); expect(title('bus', 4)).toBe('Mila drove without a sip');
+    expect(title('doors', 4)).toBe('The 10 was behind door 2'); expect(title('undercover', 4)).toBe('You caught Noor!'); expect(title('undercover', 4, { kind: 'fooled' })).toBe('Noor fooled you all!');
+  });
+  it('says a tie for two and counts from three, small numbers in words', () => {
+    expect(title('tap', 2, { kind: 'all' })).toBe('A tie!'); expect(title('tap', 3, { kind: 'all' })).toBe('Three share first place'); expect(title('reaction', 5, { kind: 'all' })).toBe('Five equally quick');
+    expect(title('dots', 9, { kind: 'all' })).toBe('Nine of you were spot on'); expect(title('clap', 10, { kind: 'all' })).toBe('10 of you never missed'); expect(title('majority', 4, { kind: 'tie' })).toBe('Two against two!');
+  });
+  it('has words for nobody', () => {
+    expect(title('reaction', 4, { kind: 'none' })).toBe('Too early, all of you!'); expect(title('cut', 4, { kind: 'noplay' })).toBe('Nobody cut'); expect(title('brick', 4, { kind: 'noplay' })).toBe('Nobody played this one'); expect(title('roulette', 4, { kind: 'none' })).toBe('The house wins');
+  });
+  it('has something to say for every game, with any number of players', () => {
+    for (const key of Object.keys(KEYS)) for (const count of [1, 2, 3, 4, 5, 6, 12, 13, 30, 100]) { const text = title(key, count, { teams: key === 'relay' ? 3 : 0 }); expect(text, `${key} ${count}`).toMatch(/\S/); expect(text).not.toMatch(/[{}]|undefined/); }
+  });
+  it('never says his, her or a possessive after a name, and is there in every language', () => {
+    for (const [key, versions] of Object.entries(data.texts as Record<string, Record<string, string>>)) if (key.startsWith('result-screen.')) {
+      expect(Object.keys(versions).sort(), key).toEqual(['de', 'en', 'nl', 'ro']); expect(versions['en']).not.toMatch(/\b(his|her)\b|\{\w+\}[’']s/i);
+      for (const text of Object.values(versions)) expect([...text.matchAll(/\{\w+\}/g)].map(String).sort(), key).toEqual([...versions['en']!.matchAll(/\{\w+\}/g)].map(String).sort());
+    }
+  });
+});
+
+describe('who stands on a result', () => {
+  it('has everyone once, best first, with the server’s points; nothing for no points', () => {
+    for (const key of Object.keys(KEYS)) for (const count of [1, 4, 30]) { if (key === 'relay') continue; const { entrants } = make(key, count); expect(entrants).toHaveLength(count); expect(new Set(entrants.map(entrant => entrant.key)).size).toBe(count); expect(entrants.every(entrant => entrant.milli !== '0')).toBe(true); }
+    expect(make('tap', 4).entrants.map(entrant => [entrant.name, entrant.milli])).toEqual([['Mila', '10000'], ['Joris', '6000'], ['Sam', '3000'], ['Noor', null]]);
+  });
+  it('keeps two players with one name apart', () => {
+    const { state, answer } = sample('tap', 4); state.players[1]!.displayName = 'Mila'; const { entrants } = resultOf(state, state.view.stage!, answer as Answer); expect(entrants.filter(entrant => entrant.name === 'Mila')).toHaveLength(2);
+  });
+  it('orders who did not clear the bricks by how far they got, without a crown', () => {
+    const { entrants, winners } = make('brick', 4); expect(entrants.map(entrant => entrant.name)).toEqual(['Sam', 'Mila', 'Noor', 'Joris']); expect(winners.map(entrant => entrant.name)).toEqual(['Sam']); expect(entrants.map(labelFor(make('brick', 4)))).toEqual(['41.20 s', '3 left', '8 left', '14 left']);
+  });
+  it('gives the lanes to the teams when their results are combined', () => { const result = make('tap', 6, { teams: 2 }); expect(result.combined).toBe(true); expect(result.entrants.map(entrant => entrant.team?.members.length)).toEqual([3, 3]); });
+  it('keeps a former player on the screen', () => { const { state, answer } = sample('tap', 4); const gone = { ...state, players: state.players.slice(1) } as RoomSnapshot; expect(resultOf(gone, gone.view.stage!, answer as Answer).entrants).toHaveLength(4); });
+});

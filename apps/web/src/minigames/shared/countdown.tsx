@@ -3,7 +3,7 @@ import { useTexts } from '../../i18n/texts.js';
 import { useText } from '../../presentation/look.js';
 import { useServerNow } from './clock.js';
 
-export interface Result { value: number; early?: true; stroke?: number[]; graphLine?: number[]; teamId?: string; bets?: RouletteBets; brickTrace?: string; pin?: GeoPoint; open?: true; taps?: number; lockedAt?: string; geo?: GeoPlayValue }
+export interface Result { value: number; early?: true; stroke?: number[]; graphLine?: number[]; teamId?: string; bets?: RouletteBets; brickTrace?: string; beats?: number[]; pin?: GeoPoint; open?: true; taps?: number; lockedAt?: string; geo?: GeoPlayValue }
 export interface ControllerProps<S> { settings: S; startsAt: string; goAt: string | null; offset: number; disabled: boolean; onResult: (result: Result) => void }
 
 /** "3, 2, 1" until play starts, the same moment on every phone. Renders children once it has. */

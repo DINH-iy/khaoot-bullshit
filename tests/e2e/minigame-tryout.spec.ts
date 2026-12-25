@@ -186,7 +186,7 @@ test('every hosted minigame opens and reveals a compact phone result in the benc
     const result = phone.locator('.mg-personal-result, .dot-result, .geo-phone-result');
     await expect(result).toBeVisible();
     expect(await result.evaluate(overflow), `${game} result`).toEqual({ horizontal: 0, underMenu: 0 });
-    await expect(phone.locator('.mg-podium')).toHaveCount(0);
+    await expect(phone.locator('.res-phone')).toHaveCount(0);
     await expect(phone.getByText('Points this round', { exact: true })).toHaveCount(0);
   }
 });

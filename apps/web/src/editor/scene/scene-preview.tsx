@@ -29,7 +29,8 @@ import { placeRoundPart, resizedRoundPart, roundParts, shownRoundParts } from '.
 import { RoundPartText } from './fields/round-part-text.js';
 import { ChallengeStrip, progressText, questionLabel, ScoreChips } from '../../room/question-stage.js';
 import { StepTextEdit } from '../../room/scene-step.js';
-import { hasPointsPreview, PointsResultsPreview, CardsScreenPreview, hasResultCards, hasResultsPreview, IntroScreenPreview, MinigameResultsPreview, ResultsScreenPreview } from './moment-preview.js';
+import { CardsScreenPreview, hasResultCards, hasResultsPreview, IntroScreenPreview, samplePicture } from './moment-preview.js';
+import { ResultPreview, ScoresPreview } from './result-preview.js';
 import { buildLook, LookContext, themeClass, useThemeStyle } from '../../presentation/look.js';
 import { GameSymbol } from '../../presentation/game-symbol.js';
 import { gameDescription, gameName } from '../../presentation/game-names.js';
@@ -208,6 +209,8 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   const challengeStage = device === 'sharedScreen' && !interactive && stage.kind === 'challenge';
   // A scoreboard on the shared screen as the room draws it (board RTv_scores): the head line, the title, the rows.
   const scoresStage = device === 'sharedScreen' && !interactive && stage.kind === 'scoreboard';
+  // As long as the author laid nothing out by hand: the totals as lanes (results/rounds/scores.tsx, page 60).
+  const scoresLanes = scoresStage && stage['round'] !== true && !stage['promptPlacement'] && !(stage['slideImages'] as unknown[] | undefined)?.length && !(stage['textBoxes'] as unknown[] | undefined)?.length && !stage['media'] && !stage['youtube'] ? (stage['show'] as 'players' | 'teams' | 'both' | undefined) ?? 'players' : null;
   // Pick teams on the shared screen as the room draws it once the teams are set (board STv_teams), its title the heading.
   const teamsStage = device === 'sharedScreen' && !interactive && Boolean(teamNames);
   const sampleTeamList = teamNames?.map((name, position) => ({ name, color: defaultTeamColor(name, position) })) ?? [];
@@ -443,7 +446,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
           if (!replaying) unlockSound();
           setReplaying(replaying > 0 ? 0 : Date.now());
         }}><Icon name={replaying ? 'square' : 'rotate-ccw'} size={14} />{labels(replaying ? 'stopAnimation' : 'playAnimation')}</button>}
-      <div ref={slideRef} onClickCapture={pickChip} className={`tv-screen room room-display ${classes}${together ? ' q-screen kit-screen' : ''}`} data-timer-placed={interactive && timerPlacement ? true : undefined} data-question={questionStage || undefined} data-teams={teamsStage || undefined} data-minigame={device === 'sharedScreen' && minigameReady ? '' : undefined} data-scores={scoresStage || undefined}
+      <div ref={slideRef} onClickCapture={pickChip} className={`tv-screen room room-display ${classes}${together ? ' q-screen kit-screen' : ''}`} data-timer-placed={interactive && timerPlacement ? true : undefined} data-question={questionStage || undefined} data-teams={teamsStage || undefined} data-minigame={device === 'sharedScreen' && minigameReady ? '' : undefined} data-scores={(scoresStage && !scoresLanes) || undefined}
         data-slide={challengeStage || (device === 'sharedScreen' && !interactive && stage.kind === 'info' && !roundGraphic) ? '' : undefined} style={style}
         onPointerDown={canvas && !canvas.readOnly ? event => {
           if (!(event.target as HTMLElement).closest('.scene-slide-image')) canvas.selectImage();
@@ -467,7 +470,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
           {challengeStage ? <span /> : <div className="q-screen-answered"><p className="progress-line">{progressText(headStage, look.text)}</p></div>}
           <span className="q-screen-timer" /></div>)({ kind: stage.kind, input: stage['input'], prompt, media: stage['media'] ?? null, submittedCount: 0, eligibleCount: 3,
           ...(node.stages.length > 1 ? { part: { index: index + 1, count: node.stages.length } } : {}) } as unknown as Parameters<typeof questionLabel>[0])}
-        {scoresStage && <ScoresScreenHead gameTitle={String(definition.title ?? '')} />}
+        {scoresStage && !scoresLanes && <ScoresScreenHead gameTitle={String(definition.title ?? '')} />}
         <SlideImages images={images} {...(canvas && !canvas.readOnly ? { renderImage: (image, index) =>
           <SlideImageHandles key={image.key} image={image} index={index} selected={image.key === canvas.selectedImage}
             select={() => canvas.selectImage(image.key)}
@@ -482,10 +485,9 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
           {questionStage && !moment && sceneScoreChip && device === 'sharedScreen' && (editableChip || <SlideChip placement={chipPlacement}><ScoreChips chip={sceneScoreChip} /></SlideChip>)}
         </SlideTextLayer>
         {introMoment ? <LookContext.Provider value={look}><StepTextEdit.Provider value={stepText ?? null}><IntroScreenPreview stage={stage} part={part} /></StepTextEdit.Provider></LookContext.Provider>
-          : resultsMoment && hasResultCards(stage) ? <LookContext.Provider value={look}><CardsScreenPreview stage={stage} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider>
-          : resultsMoment && minigame ? <LookContext.Provider value={look}><MinigameResultsPreview stage={stage} game={minigame} part={part} /></LookContext.Provider>
-          : resultsMoment && hasPointsPreview(stage) ? <LookContext.Provider value={look}><PointsResultsPreview stage={stage} prompt={prompt} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider>
-          : resultsMoment ? <LookContext.Provider value={look}><ResultsScreenPreview stage={stage} prompt={prompt} options={options as AnswerOption[]} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider> : <>
+          : resultsMoment && hasResultCards(stage) && stage['resultCards'] !== undefined ? <LookContext.Provider value={look}><CardsScreenPreview stage={stage} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider>
+          : resultsMoment ? <LookContext.Provider value={look}><ResultPreview stage={stage} prompt={prompt} gameTitle={String(definition.title ?? '')} picture={samplePicture(input?.kind === 'drawing')} /></LookContext.Provider>
+          : scoresLanes ? <LookContext.Provider value={look}><ScoresPreview show={scoresLanes} heading={prompt} /></LookContext.Provider> : <>
         <SceneComposition layout={layout} media={sharedMedia}>
           {stage.kind === 'info' && !customStep && !titlePlacement && !usesGraphic && (canvas ? primaryCanvasText('titleStyle')
             : <p {...sceneTextProps(visibleTitleStyle, 'heading')}><SceneTextContent text={title} format={visibleTitleStyle} /></p>)}

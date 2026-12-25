@@ -95,6 +95,9 @@ describe('voting on answers from an earlier round', () => {
     ]));
     await hostCommand(f, 'stage.nextResult', { stageRunId: vote });
     expect((await view(f, 2)).stage?.resultCards?.index).toBe(1);
+    // One step past the last card: the round's result with everyone in it (page 60). Nothing after that.
+    await hostCommand(f, 'stage.nextResult', { stageRunId: vote });
+    expect((await view(f, 2)).stage?.resultCards?.index).toBe(2);
     await expect(hostCommand(f, 'stage.nextResult', { stageRunId: vote })).rejects.toMatchObject({ code: 'INVALID_STATE' });
     // The host shows everything at once instead, then one by one again from the first card.
     await hostCommand(f, 'stage.resultCards', { stageRunId: vote, show: 'all' });

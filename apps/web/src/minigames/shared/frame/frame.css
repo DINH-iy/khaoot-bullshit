@@ -98,30 +98,7 @@
 .mg-more { align-self: center; display: flex; align-items: center; height: calc(36 * var(--qu)); margin: 0; padding: 0 calc(16 * var(--qu)); border-radius: 999px; background: var(--r-surface);
   color: var(--r-muted); font-size: calc(16 * var(--qf)); font-weight: 600; }
 
-.mg-podium-board { flex: 1; display: grid; grid-template-columns: 1.1fr 1fr; gap: calc(48 * var(--qu)); align-items: center; min-height: 0; }
-.mg-podium-steps { display: flex; align-items: flex-end; justify-content: center; gap: calc(16 * var(--qu)); height: 100%; }
-.mg-step { width: calc(180 * var(--qu)); display: flex; flex-direction: column; align-items: center; gap: calc(10 * var(--qu)); --medal: #D97706; --step: calc(90 * var(--qu)); }
-.mg-step-1 { --medal: #FBBF24; --step: calc(170 * var(--qu)); } .mg-step-2 { --medal: #E5E7EB; --step: calc(120 * var(--qu)); }
-.mg-step-face { border-radius: 50%; box-shadow: 0 0 0 calc(4 * var(--qu)) var(--r-bg1), 0 0 0 calc(7 * var(--qu)) var(--medal); animation: mg-pop 420ms var(--delay, 0ms) var(--ease-spring, cubic-bezier(.34, 1.56, .64, 1)) both; }
-.mg-step-1 .mg-step-face { width: calc(92 * var(--qu)) !important; height: calc(92 * var(--qu)) !important; }
-.mg-step:not(.mg-step-1) .mg-step-face { width: calc(76 * var(--qu)) !important; height: calc(76 * var(--qu)) !important; }
-.mg-step-name { margin: 0; font-size: calc(22 * var(--qf)); font-weight: 800; }
 /* A tie shares its step (owner, 14 Dec 2026): the faces side by side, the step as wide as they need. */
-.mg-step-faces { display: flex; justify-content: center; gap: calc(10 * var(--qu)); }
-.mg-step[data-shared] { width: max(calc(180 * var(--qu)), calc(var(--on-step) * 100 * var(--qu))); }
-.mg-step[data-shared] .mg-step-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(18 * var(--qf)); }
-.mg-step-value { margin: 0; color: var(--r-muted); font-size: calc(18 * var(--qf)); font-weight: 700; font-variant-numeric: tabular-nums; }
-.mg-step-block { display: grid; place-items: start center; width: 100%; height: var(--step); box-sizing: border-box; padding-top: calc(14 * var(--qu)); border-radius: calc(16 * var(--qu)) calc(16 * var(--qu)) 0 0;
-  background: var(--r-surface); color: var(--medal); font-size: calc(44 * var(--qf)); font-weight: 800; }
-.mg-rest { display: flex; flex-direction: column; gap: calc(8 * var(--qu)); margin: 0; padding: 0; list-style: none; }
-.mg-rest li { display: flex; align-items: center; gap: calc(12 * var(--qu)); height: calc(48 * var(--qu)); padding: 0 calc(16 * var(--qu)) 0 calc(8 * var(--qu)); border-radius: calc(14 * var(--qu)); background: var(--r-surface);
-  animation: mg-rise 360ms var(--delay, 0ms) var(--ease-out, cubic-bezier(.2, .8, .2, 1)) both; }
-.mg-rest li > .avatar { width: calc(30 * var(--qu)) !important; height: calc(30 * var(--qu)) !important; border-radius: 50%; }
-.mg-rest-place { width: calc(30 * var(--qu)); text-align: center; color: var(--r-muted); font-size: calc(17 * var(--qf)); font-weight: 800; }
-.mg-rest-name { flex: 1; font-size: calc(18 * var(--qf)); font-weight: 700; }
-.mg-rest-value { color: var(--r-muted); font-size: calc(17 * var(--qf)); font-weight: 700; font-variant-numeric: tabular-nums; }
-.mg-rest-points { min-width: calc(64 * var(--qu)); text-align: right; color: var(--r-ok); font-size: calc(17 * var(--qf)); font-weight: 800; font-variant-numeric: tabular-nums; }
-.mg .mg-rest li.mg-rest-more, .mg-rest li.mg-rest-more { height: auto; padding: calc(6 * var(--qu)) calc(4 * var(--qu)) 0; background: none; color: var(--r-muted); font-size: calc(15 * var(--qf)); }
 
 .mg-pause-screen { gap: calc(16 * var(--qu)); margin-top: calc(-40 * var(--qu)); padding: 0; }
 .mg-pause-screen .mg-pause-mark { width: calc(120 * var(--qu)); height: calc(120 * var(--qu)); }
@@ -134,7 +111,7 @@
 @keyframes mg-rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes mg-pulse { 50% { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) {
-  :is(.mg-count-number, .mg-intro-cover, .mg-done-mark, .mg-pause-mark svg, .mg-medal, .coin-still, .mg-step-face, .mg-rest li) { animation: none; }
+  :is(.mg-count-number, .mg-intro-cover, .mg-done-mark, .mg-pause-mark svg, .mg-medal, .coin-still) { animation: none; }
   :is(.mg-timebar > span, .mg-lane-bar) { transition: none; }
   .room .mg-ready:active:not(:disabled) { transform: none; }
 }

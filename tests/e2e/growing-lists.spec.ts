@@ -60,7 +60,7 @@ test('a room of 40: name wall newest first, host search and filter, two-column s
     await search.fill('nobody here');
     await expect(list.getByRole('status').filter({ hasText: 'No player matches “nobody here”.' })).toBeVisible();
 
-    // Play to the end: the final scoreboard on the shared screen shows 16 in two columns and “and 24 more”.
+    // Play to the end: the final scoreboard on the shared screen has everybody (page 60), or the old two columns at the finale.
     const next = host.locator('.hl-body .hl-start, .hr-desk-tools .hr-primary');
     for (let step = 0; step < 30 && await next.isVisible(); step++) { await next.click(); await host.waitForTimeout(300); }
     const scores = screen.locator('ol.scoreboard.scoreboard-two');

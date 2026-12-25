@@ -19,23 +19,23 @@ export function cardLengths(mode: Mode, videoLengths: readonly (number | undefin
   return videoLengths.map(length => length ? Math.max(interval, Math.min(VIDEO_CARD_MAX_MS, length + AFTER_VIDEO_MS)) : interval);
 }
 
-/** The card on show `elapsed` ms after the show began: the last one that has started. */
+/** The card on show `elapsed` ms after the show began; how many there are once the last one has had its time (the result follows). */
 export function cardAt(lengths: readonly number[], elapsed: number): number {
   let start = 0;
   for (let index = 0; index < lengths.length; index++) { start += lengths[index]!; if (elapsed < start) return index; }
-  return Math.max(0, lengths.length - 1);
+  return lengths.length;
 }
 
-/** When the card after the one on show starts, counted from the show's start (null: the last card is on). */
+/** When the card after the one on show starts, counted from the show's start (null: the last card has been). The last one's end counts too. */
 function nextStart(lengths: readonly number[], elapsed: number): number | null {
   let start = 0;
-  for (const length of lengths) { start += length; if (elapsed < start) return start < lengths.reduce((sum, item) => sum + item, 0) ? start : null; }
+  for (const length of lengths) { start += length; if (elapsed < start) return start; }
   return null;
 }
 
 /**
  * Which result card shows now: the host's step, or the time since the show began in a timed show (every screen counts
- * from the same server moment, so they agree). `lengths` is each card's time (cardLengths).
+ * from the same server moment, so they agree). After the last card it is how many cards there are: the round's result. `lengths` is each card's time (cardLengths).
  */
 export function useCardIndex(mode: Mode, lengths: readonly number[], offset: number): number {
   const [time, setTime] = useState(() => Date.now());
@@ -51,7 +51,7 @@ export function useCardIndex(mode: Mode, lengths: readonly number[], offset: num
     schedule(); return () => clearTimeout(timer);
   }, [mode?.mode, mode?.revealedAt, offset, key]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!mode || !lengths.length) return 0;
-  if (mode.mode === 'manual') return Math.min(lengths.length - 1, mode.index);
+  if (mode.mode === 'manual') return Math.min(lengths.length, mode.index);
   return cardAt(lengths, Math.max(0, time + offset - Date.parse(mode.revealedAt)));
 }
 

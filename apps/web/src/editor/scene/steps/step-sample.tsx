@@ -4,11 +4,11 @@ import { SceneStepCard, StepChips, StepTextEdit } from '../../../room/scene-step
 import { TerritoryCard } from '../../../territory/territory-card.js';
 import { territoryCandidates, territoryMap, TERRITORY_MAPS, type TerritoryStep, type TerritoryView } from '@party/contracts';
 import { ExplainPanel } from '../../../room/explain-panel.js';
-import { Scoreboard } from '../../../room/results.js';
+import { ScoresResult } from '../../../results/rounds/scores.js';
 import { RoundBackdropLayer } from '../../../room/round-card.js';
 import { buildLook, LookContext, themeClass, useText, useThemeStyle } from '../../../presentation/look.js';
 import { useLanguage } from '../../../i18n/language.js';
-import { translate, useTexts } from '../../../i18n/texts.js';
+import { useTexts } from '../../../i18n/texts.js';
 import { PhoneFrame } from '../../../ui/phone-devices.js';
 import { sampleRoom } from '../../look/sample-room.js';
 import { layerOf } from '../../look/layer.js';
@@ -65,8 +65,8 @@ export function StepPreview({ definition, node, index, step, device, thumb = fal
     </div></LookContext.Provider></PhoneFrame></div>;
   // `t-screen`: the room's class for a step on the shared screen (scene-step.css sizes everything from it).
   // How it works is the room's question screen (q-screen); the other steps its step screen (t-screen).
-  const screen = <div ref={slide} className={`tv-screen room room-display ${step.name === 'explain' ? 'q-screen' : step.side === 'after' && step.name === 'scores' ? 's-screen' : 't-screen'} step-screen ${classes}`} style={style} inert={!layer}>
-    <LookContext.Provider value={look}><div className="room-grid"><div className="room-main">{graphic}<StepTextEdit.Provider value={editText ?? null}><StepSample stage={stage} step={step} screen sceneNumber={number} bare={layer} gameTitle={String(definition.title ?? '')} gameTerritory={definition['territory'] as { map?: string } | undefined} /></StepTextEdit.Provider></div></div></LookContext.Provider></div>;
+  const screen = <div ref={slide} className={`tv-screen room room-display ${step.name === 'explain' ? 'q-screen' : step.side === 'after' && step.name === 'scores' ? 'q-screen res-on' : 't-screen'} step-screen ${classes}`} style={style} inert={!layer}>
+    <LookContext.Provider value={look}><div className="room-grid"><div className="room-main">{graphic}<StepTextEdit.Provider value={editText ?? null}><StepSample stage={stage} step={step} screen sceneNumber={number} bare={layer} gameTerritory={definition['territory'] as { map?: string } | undefined} /></StepTextEdit.Provider></div></div></LookContext.Provider></div>;
   if (layer) return screen;
   if (thumb) return <div className="step-thumb" aria-hidden="true">{screen}</div>;
   return <div className={`preview step-preview${previewing ? ' is-previewing' : ''}`}><figure className="tv"><figcaption>{t('sharedScreen')}</figcaption>{screen}</figure></div>;
@@ -77,7 +77,7 @@ export function StepPreview({ definition, node, index, step, device, thumb = fal
  * shows the step chosen in the strip under it (board ST_editor), with the scene's own settings for the step. A step not
  * added yet (hovered in the add menu) shows as it would once added.
  */
-export function StepSample({ stage, step, screen, sceneNumber, bare = false, gameTitle = '', gameTerritory }: { stage: Stage; step: StepKey; screen: boolean; sceneNumber: number; gameTitle?: string;
+export function StepSample({ stage, step, screen, sceneNumber, bare = false, gameTerritory }: { stage: Stage; step: StepKey; screen: boolean; sceneNumber: number;
   /** The game's Territory settings (its map), for Territory's step. */ gameTerritory?: { map?: string } | undefined;
   /** Without the step's own boxes and pictures: the canvas edits them over it. */ bare?: boolean }) {
   const state = sampleState(screen);
@@ -89,17 +89,16 @@ export function StepSample({ stage, step, screen, sceneNumber, bare = false, gam
   if (step.name === 'territory') { const own = stepSettings<TerritoryStep>((stage['after'] as SceneAfter | undefined)?.territory);
     return <TerritoryCard state={state} stage={shown} view={territorySample(own, territoryMapOf(gameTerritory))} screen={screen} remaining={own.seconds ? own.seconds * 1000 : 20_000} disabled send={() => {}} />; }
   // Scoreboard after the reveal is the room's own scoreboard (board RTv_scores), as the room shows it.
-  if (screen && step.side === 'after' && step.name === 'scores') return <ScoreboardSample state={state} shown={shown} gameTitle={gameTitle} />;
+  if (screen && step.side === 'after' && step.name === 'scores') return <ScoreboardSample state={state} shown={shown} />;
   return <SceneStepCard state={state} stage={shown} step={shown.step!} screen={screen} />;
 }
 
-function ScoreboardSample({ state, shown, gameTitle }: { state: RoomSnapshot; shown: RoomStage; gameTitle: string }) {
+function ScoreboardSample({ state, shown }: { state: RoomSnapshot; shown: RoomStage }) {
   const editText = useContext(StepTextEdit); const t = useText();
   const heading = shown.step?.own?.heading ?? t('scores.title');
   const running = { ...state, view: { ...state.view, status: 'RUNNING' as const } };
-  return <><div className="q-screen-head"><p className="q-screen-chip">{gameTitle}</p><p className="s-count">{translate('room', 'playersN', { count: state.players.length })}</p></div>
-    <div className="st st-chips-over is-screen"><StepChips stage={shown} screen fallback={state.view.title} sideOnly /></div>
-    <Scoreboard state={running} disabled send={() => {}} onScreen correct={false} heading={editText ? editText('heading', heading) : heading} /></>;
+  return <><div className="st st-chips-over is-screen"><StepChips stage={shown} screen fallback={state.view.title} sideOnly /></div>
+    <div className="results-slot"><ScoresResult state={running} show="players" heading={editText ? editText('heading', heading) : heading} id="step-sample" /></div></>;
 }
 
 function ExplainHead() {

@@ -19,7 +19,8 @@ import { DotReveal } from '../count-the-dots/dot-reveal.js';
 import { STEP_RENDERERS } from './steps/renderers.js';
 import { DrawingAnimation } from '../relay-drawing/animation-relay.js';
 import { minigameResult, tenths } from './result-label.js';
-import { MinigameResults } from './shared-result.js';
+import { PhoneEveryone } from '../../results/phone-everyone.js';
+import { BehindDoors } from '../lucky-doors/behind-doors.js';
 import { teamScored, useTeamResult } from './frame/team-frame.js';
 import { GeoPhoneResult } from '../where-in-the-world/phone-result.js';
 import { ArcadeMapReveal, ArcadePlaceBar } from '../../arcade/arcade-map-reveal.js';
@@ -67,8 +68,8 @@ function PhoneResult({ stage, state, answer, reveal, label, offset }: { stage: S
   const value = entry?.value;
   // With no screen watching, the phone plays the reveal the screen would have shown (the dots counted up, the coin, the wheel).
   const screenless = !state.screenConnected;
-  // …and everyone's standings under this phone's own result, as the screen would show them.
-  const everyone = screenless && <MinigameResults state={state} stage={stage} reveal={reveal} answer={answer} offset={offset} standingsOnly />;
+  // …and everyone's result under this phone's own: the first three and piles (results/phone-everyone.tsx).
+  const everyone = screenless && <>{answer.doorsMilli && <BehindDoors milli={answer.doorsMilli} />}<PhoneEveryone state={state} stage={stage} answer={answer} /></>;
   // In teams (board MgPhoneTeamResult): the team's outcome first, then your part in it.
   const inTeam = useTeamResult(state, stage, answer, reading => reading === null ? '—' : game === 'tap-race' ? kit('tapsN', { count: reading }) : minigameResult(game, reading, settings, true));
   const teamResult = teamScored(stage) ? inTeam : null;

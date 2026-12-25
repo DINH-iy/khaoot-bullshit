@@ -42,7 +42,14 @@ describe('minigames', () => {
     await expect(submit(0, 'g'.repeat(56))).rejects.toMatchObject({ code: 'INVALID_SUBMISSION' });
     w.advance(2000);
     await expect(submit(0, 'g'.repeat(55))).rejects.toMatchObject({ code: 'INVALID_SUBMISSION' });
+    // Stopped by the clock: stored without a time, replaced by the clear that follows, and by nothing that got less far.
+    const unfinished = (trace: string) => w.service.execute({ role: 'player', playerId: f.players[1]!.id }, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, type: 'submission.submit', stageRunId,
+      value: { kind: 'minigame', value: 0, early: true, brickTrace: trace } });
+    await unfinished('A'.repeat(60));
+    expect((await readSessionView(prisma, { role: 'display', sessionId: f.sessionId }, f.sessionId)).stage).toMatchObject({ submittedCount: 0, reveal: null });
+    expect(JSON.stringify(await readSessionView(prisma, { role: 'player', playerId: f.players[0]!.id }, f.sessionId))).not.toContain('"bricks"');
     await submit(1, 'F'.repeat(103));
+    await expect(unfinished('A'.repeat(60))).rejects.toMatchObject({ code: 'ALREADY_SUBMITTED' });
     w.advance(700);
     await submit(0, 'g'.repeat(56));
     await host(w, f, 'stage.close', { stageRunId });

@@ -209,32 +209,19 @@ test('players finish the same graph in their own colors and the host reveals all
     await host.getByRole('button', { name: 'Close answers' }).click();
     await host.emulateMedia({ reducedMotion: 'no-preference' });
     await host.getByRole('button', { name: 'Reveal results' }).click();
-    await expect(host.getByRole('img', { name: 'Actual line and player guesses' })).toBeVisible();
+    await expect(host.locator('.res')).toBeVisible();
     await expect(host.locator('[data-graph-answer]')).toHaveCount(1);
     await expect(host.getByText('Example views dataset', { exact: true })).toBeVisible();
     await expect(host.locator('[data-graph-trace]')).toHaveCount(2);
-    const revealedLines = host.locator('.graph-reveal-lines');
-    await expect(revealedLines.locator('[data-graph-answer], [data-graph-trace]')).toHaveCount(3);
-    const widths = await host.locator('.graph-reveal-sweep').evaluate(async (rect: SVGRectElement) => {
-      const animation = rect.getAnimations()[0]!;
-      animation.pause();
-      await animation.ready;
-      const widthAt = (time: number) => {
-        animation.currentTime = time;
-        return Number.parseFloat(getComputedStyle(rect).width);
-      };
-      const { delay, duration } = animation.effect!.getTiming();
-      const span = Number(duration);
-      const widths = [widthAt(delay), widthAt(delay + span / 2), widthAt(delay + span)];
-      animation.finish();
-      return widths;
+        // The real line is drawn from the left: 100 of its length still to come, then less than half, then none.
+    const left = await host.locator('[data-graph-answer]').evaluate(async (path: SVGPathElement) => {
+      const animation = path.getAnimations()[0]!; animation.pause(); await animation.ready;
+      const { delay, duration } = animation.effect!.getTiming(); const span = Number(duration);
+      const leftAt = (time: number) => { animation.currentTime = time; return Number.parseFloat(getComputedStyle(path).strokeDashoffset); };
+      const values = [leftAt(Number(delay)), leftAt(Number(delay) + span / 2), leftAt(Number(delay) + span - .01)]; animation.finish(); return values;
     });
-    expect(widths[0]).toBe(0);
-    expect(widths[1]).toBeGreaterThan(widths[2]! * .65);
-    expect(widths[2]).toBeGreaterThan(0);
-    await expect(host.locator('.graph-label text')).toHaveText(['Sam', 'Ada']);
-    await expect(host.locator('.mg-podium .first')).toContainText('Ada');
-    expect(await host.locator('[data-graph-trace]').evaluateAll(lines => lines.map(line => line.getAttribute('stroke')))).toEqual([samColor, adaColor]);
+    expect(left[0]).toBeCloseTo(100, 0); expect(left[1]).toBeLessThan(50); expect(left[2]).toBeCloseTo(0, 0);
+    await expect(host.locator('.res ol > li').first()).toContainText('Ada');
     await expect(touchPhone.getByRole('img', { name: 'Actual line and player guesses' })).toBeVisible();
     await expect(touchPhone.locator('[data-graph-answer]')).toHaveCount(1);
     await expect(touchPhone.locator('[data-graph-trace]')).toHaveCount(1);
@@ -247,20 +234,19 @@ test('players finish the same graph in their own colors and the host reveals all
     await controls.getByRole('button', { name: 'Replay lines' }).click();
     await controls.getByRole('button', { name: 'Pause drawing' }).click();
     await expect(controls.getByRole('button', { name: 'Resume drawing' })).toBeEnabled();
-    const tvSweep = display.locator('.graph-reveal-sweep');
+    const tvSweep = display.locator('[data-graph-answer]');
     await expect(tvSweep).toHaveCSS('animation-play-state', 'paused');
-    const width = (element: SVGRectElement) => Number.parseFloat(getComputedStyle(element).width);
-    const pausedAt = await tvSweep.evaluate(width);
-    expect(pausedAt).toBeLessThan(widths[2]!);
-    expect(await host.locator('.graph-reveal-sweep').evaluate(width)).toBeCloseTo(pausedAt);
+    const toCome = (path: SVGPathElement) => Number.parseFloat(getComputedStyle(path).strokeDashoffset);
+    const pausedAt = await tvSweep.evaluate(toCome);
+    expect(pausedAt).toBeGreaterThan(0);
+    expect(await host.locator('[data-graph-answer]').evaluate(toCome)).toBeCloseTo(pausedAt, 0);
     await expect(display.getByRole('group', { name: 'Graph playback' })).toHaveCount(0);
     await expect(touchPhone.getByRole('group', { name: 'Graph playback' })).toHaveCount(0);
     await controls.getByRole('button', { name: 'Resume drawing' }).click();
     await expect(tvSweep).toHaveCSS('animation-play-state', 'running');
     await controls.getByRole('button', { name: 'Show all lines' }).click();
-    await expect(tvSweep).toHaveCSS('animation-play-state', 'paused');
-    expect(await tvSweep.evaluate(width)).toBeCloseTo(widths[2]!);
-    await expect(display.locator('.mg-podium .first')).toBeVisible();
+    await expect.poll(() => tvSweep.evaluate(toCome)).toBeCloseTo(0, 0);
+    await expect(display.locator('.res ol > li')).toHaveCount(2);
   } finally {
     await Promise.all([touchContext.close(), keyboardContext.close(), display.close()]);
   }

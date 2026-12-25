@@ -1,11 +1,9 @@
-import { podiumOrder, podiumSteps } from '../../../presentation/podium.js';
-import type { CSSProperties, ReactNode } from 'react';
-import { LOOK_COLORS, defaultLook, type MinigameKey, type RoomSnapshot } from '@party/contracts';
+import type { CSSProperties } from 'react';
+import { LOOK_COLORS, type MinigameKey, type RoomSnapshot } from '@party/contracts';
 import { translate, useTexts } from '../../../i18n/texts.js';
 import { GameCover } from '../../../presentation/game-cover.js';
 import { gameName } from '../../../presentation/game-names.js';
 import { Avatar } from '../../../players/avatar.js';
-import { formatPoints } from '../../../room/results.js';
 import { withRound } from '../../../room/question-stage.js';
 import { clock, type Moment } from './kit.js';
 import './frame.css';
@@ -14,7 +12,6 @@ import './frame.css';
 // a header chip with the cover and the status right, then the stage (How it works is how-it-works/how-screen.tsx). Board sizes (1440 × 810), scaled to the screen.
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
-type Answer = Extract<NonNullable<Stage['reveal']>['answer'], { kind: 'minigame' }>;
 
 /** “Minigame · Tap race” with the cover; the status right (the round, the time left and players, done count, Results). */
 export function MinigameScreenHead({ state, stage, moment, remaining: clockLeft }: { state: RoomSnapshot; stage: Stage; moment: Moment; remaining: number | null }) {
@@ -43,34 +40,5 @@ export function MinigameRace({ state, progress, unit }: { state: RoomSnapshot; p
       <span className="mg-lane-track"><span className="mg-lane-bar" style={{ width: `${Math.round(row.count / most * 100)}%` }} /><span className="mg-lane-value">{row.count}</span></span>
     </li>)}</ol>
     {many && <p className="mg-more">{k('andMoreTapping', { count: rows.length - shown.length })}</p>}
-  </div>;
-}
-
-/** The result on the big screen: the first three on a podium, then places 4–9 with their result and points (board MgTvResult). */
-export function MinigamePodium({ state, stage, answer, format }: { state: RoomSnapshot; stage: Stage; answer: Answer; format: (value: number | null) => ReactNode }) {
-  const k = useTexts('minigame-kit');
-  const ranked = answer.entries.filter(entry => entry.playerId && entry.place !== null).sort((a, b) => a.place! - b.place!);
-  const player = (id: string | null) => state.players.find(entry => entry.id === id);
-  const points = (id: string | null) => { const award = stage.reveal?.awards.find(entry => entry.playerId === id); return award ? Number(award.amountMilli) : 0; };
-  // Players who tie share a step (presentation/podium.ts).
-  const groups = podiumSteps(ranked, entry => entry.place!);
-  const podium = podiumOrder(groups.map(group => ({ entries: group.items, entry: group.items[0]!, order: group.place })));
-  const onSteps = new Set(groups.flatMap(group => group.items));
-  const rest = ranked.filter(entry => !onSteps.has(entry)).slice(0, 6);
-  const onPodium = groups.reduce((sum, group) => sum + group.items.length, 0);
-  return <div className="mg-podium-board">
-    <div className="mg-podium-steps">{podium.map(item => item && <div key={item.entry.playerId} className={`mg-step mg-step-${item.order}`} data-shared={item.entries.length > 1 ? item.entries.length : undefined}
-      style={{ '--delay': `${[300, 600, 0][item.order - 1]}ms`, '--on-step': Math.min(item.entries.length, 4) } as CSSProperties}>
-      <span className="mg-step-faces">{item.entries.slice(0, 4).map(entry => <Avatar key={entry.playerId} look={player(entry.playerId)?.look ?? defaultLook(entry.playerId ?? 'former')} size={item.order === 1 ? 92 : 76} className="mg-step-face" />)}</span>
-      <p className="mg-step-name">{item.entries.map(entry => player(entry.playerId)?.displayName ?? '—').slice(0, 4).join(' · ')}{item.entries.length > 4 ? ` +${item.entries.length - 4}` : ''}</p>
-      <p className="mg-step-value">{format(item.entry.value)}</p>
-      <span className="mg-step-block">{item.order}</span>
-    </div>)}</div>
-    {(rest.length > 0 || ranked.length > onPodium) && <ol className="mg-rest">{rest.map((entry, index) => <li key={entry.playerId} style={{ '--delay': `${200 + index * 60}ms` } as CSSProperties}>
-      <span className="mg-rest-place">{entry.place}</span><Avatar look={player(entry.playerId)?.look ?? defaultLook(entry.playerId ?? 'former')} size={30} />
-      <span className="mg-rest-name">{player(entry.playerId)?.displayName ?? '—'}</span><span className="mg-rest-value">{format(entry.value)}</span>
-      <span className="mg-rest-points">{points(entry.playerId) > 0 ? `+${formatPoints(String(points(entry.playerId)))}` : '0'}</span>
-    </li>)}
-      {ranked.length > onPodium + rest.length && <li className="mg-rest-more">{k('andMore', { count: ranked.length - onPodium - rest.length })}</li>}</ol>}
   </div>;
 }

@@ -817,11 +817,6 @@
    (room/question-stage.css, room/social-stages.css, room/reveal-stage.css) in board units: under the head line, the
    heading, then the intro board in the middle or the answer tiles filling the rest. */
 .scene-stage .tv-screen .canvas-moment { position: absolute; inset: calc(102 * var(--qu)) calc(56 * var(--qu)) calc(36 * var(--qu)); z-index: 0; display: flex; flex-direction: column; gap: calc(22 * var(--qu)); min-height: 0; }
-.scene-stage .tv-screen .canvas-moment-heading { flex: none; align-self: center; max-width: calc(1100 * var(--qu)); margin: 0 auto; color: var(--r-text); font-size: calc(44 * var(--qf)); font-weight: 800; line-height: 1.15; text-align: center; }
-.scene-stage .tv-screen .canvas-moment[data-results] .canvas-moment-heading { margin-top: calc(-10 * var(--qu)); font-size: calc(40 * var(--qf)); }
-.scene-stage .tv-screen .canvas-moment-body { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
-.scene-stage .tv-screen .canvas-moment .r-reveal { flex: 1; min-height: 0; }
-.scene-stage .tv-screen .canvas-moment .r-tile > .answer-mark { flex: none; display: grid; place-items: center; font-size: calc(20 * var(--qf)); }
 
 /* A scene's steps in the scene list: a dot per step before and after, the scene itself the bigger dot between. */
 
@@ -893,7 +888,7 @@
 
 /* The reveal of a round of drawings or uploads (moment-preview.tsx): the room's gallery or card, with its own heading row. */
 .scene-stage .tv-screen .canvas-moment.canvas-cards { inset: calc(36 * var(--qu)) calc(56 * var(--qu)); }
-.canvas-sample-doodle { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.canvas-sample-doodle { width: 62%; height: 62%; fill: none; stroke: #33406e; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 .canvas-sample-upload { display: grid; place-items: center; width: 100%; height: 100%; background: color-mix(in srgb, var(--r-accent, #8B74FF) 14%, #fff); color: color-mix(in srgb, var(--r-accent, #8B74FF) 70%, #18181b); }
 .canvas-sample-upload svg { width: 26%; height: auto; }
 

@@ -28,18 +28,20 @@ const ScreenMatch = lazy(() => import('../head-to-head/screen-match.js').then(mo
  * the two duelists play it on their phones once betting closes, and everyone
  * else watches the board; the game names the winner itself.
  */
-export function DuelPanel({ state, stage, disabled, send, quiet = false, preview = false }: { state: RoomSnapshot; stage: Stage; disabled: boolean; send: Send; quiet?: boolean;
+export function DuelPanel({ state, stage, disabled, send, quiet = false, preview = false, hold = false }: { state: RoomSnapshot; stage: Stage; disabled: boolean; send: Send; quiet?: boolean;
   /** Drawn in the host's preview of the shared screen, which cannot be clicked: the host's controls are in the Round tab's duel tool (host/round/duel-tool.tsx). */
-  preview?: boolean }) {
+  preview?: boolean;
+  /** Decided, but the shared screen still shows the last move: nothing about who won yet (results/duel-hold.ts). */
+  hold?: boolean }) {
   const t = useText(); const poolText = useTexts('hosted-pool'); const so = useTexts('social'); const duel = stage.duel; const [repicking, setRepicking] = useState(false);
   const [choice, setChoice] = useState<string | null>(null);
   if (!duel) return null;
   const host = state.role === 'host' && !preview; const me = state.selfPlayerId;
   const player = (id: string) => state.players.find(entry => entry.id === id);
   const name = (id: string) => player(id)?.displayName ?? '…';
-  const pair = duel.duelistIds; const winner = duel.winnerId;
+  const pair = duel.duelistIds; const winner = hold ? null : duel.winnerId;
   // Decided: a winner, or the host called a tie (page 40).
-  const decided = Boolean(winner || duel.tie);
+  const decided = !hold && Boolean(winner || duel.tie);
   const tieButton = <button type="button" className="ghost" disabled={disabled} onClick={() => send('duel.decide', { stageRunId: stage.id, tie: true })}>{p('duelTieCall')}</button>;
   // A game someone gave up: the banner says who.
   const outcome = duel.contest.kind === 'game' ? duel.contest.view?.outcome : undefined;
@@ -115,8 +117,8 @@ export function DuelPanel({ state, stage, disabled, send, quiet = false, preview
   if (state.role === 'display' && playing && (stage.status === 'CLOSED' || decided) && !teamPool) {
     const picked = (id: string) => duel.bets.find(entry => entry.playerId === id)?.count ?? 0;
     return <Suspense fallback={null}><ScreenMatch view={playing} names={[name(a), name(b)]} looks={[player(a)?.look, player(b)?.look]}
-      picks={pool ? [picked(a), picked(b)] : null} result={duel.tie ? p('duelTie') : winner ? t('duel.won', { name: name(winner) }) : null}
-      pool={pool ? <HeadToHead view={playing} names={[name(a), name(b)]} resultElsewhere={decided} titleElsewhere live={{ match: stage.id, seats: [a, b] }} busy onMove={() => undefined} /> : undefined} />
+      picks={pool ? [picked(a), picked(b)] : null} hold={hold}
+      pool={pool ? <HeadToHead view={playing} names={[name(a), name(b)]} resultElsewhere={decided || hold} titleElsewhere live={{ match: stage.id, seats: [a, b] }} busy onMove={() => undefined} /> : undefined} />
     </Suspense>;
   }
   // The country duel being played: its map fills the phone, nothing around it (page 49, board 23).
@@ -144,12 +146,12 @@ export function DuelPanel({ state, stage, disabled, send, quiet = false, preview
         {host && !pool && !decided && <button type="button" disabled={disabled} onClick={() => send('duel.decide', { stageRunId: stage.id, winnerId: id })}>{p('wins', { name: name(id) })}</button>}
         {index === 0 && <span className="duel-vs-mark" aria-hidden="true">VS</span>}
       </div>; })}</div>
-    {duel.teamIds && !decided && <p className="duel-note">{duel.teamIds.map(id => teamName(state, id)).join(' · ')}</p>}
+    {duel.teamIds && !decided && !hold && <p className="duel-note">{duel.teamIds.map(id => teamName(state, id)).join(' · ')}</p>}
     {duel.poolTie ? <div className="duel-tie">
       <p className="duel-note" role="status">{poolText('timeTie')}</p>
       {host && <div className="actions">{pair.map(id => <button type="button" key={id} disabled={disabled}
         onClick={() => send('duel.decide', { stageRunId: stage.id, winnerId: id })}>{p('wins', { name: name(id) })}</button>)}{tieButton}</div>}
-    </div> : duel.tie ? <div className="duel-result" role="status">
+    </div> : duel.tie && !hold ? <div className="duel-result" role="status">
       {/* A tie (page 40): nobody gets the places and no bet pays. */}
       <span className="duel-result-icon" aria-hidden="true"><Icon name="equal" /></span>
       <strong>{p('duelTie')}</strong>
@@ -167,7 +169,7 @@ export function DuelPanel({ state, stage, disabled, send, quiet = false, preview
       : own ? <p className="duel-note">{t('duel.youBet', { name: name(own) })}</p>
       : canBet ? <p className="duel-note">{t('duel.bet')}</p> : null}
     {playing && showBoard && (stage.status === 'CLOSED' || decided) && <Suspense fallback={<p role="status">{p('opening')}</p>}>
-      <HeadToHead view={playing} names={[name(a), name(b)]} resultElsewhere={decided} titleElsewhere live={a && b ? { match: stage.id, seats: [a, b] } : undefined} busy={disabled || decided || state.view.status !== 'RUNNING'}
+      <HeadToHead view={playing} names={[name(a), name(b)]} resultElsewhere={decided || hold} titleElsewhere live={a && b ? { match: stage.id, seats: [a, b] } : undefined} busy={disabled || decided || state.view.status !== 'RUNNING'}
         onMove={(move: HeadToHeadMove) => send('duel.move', { stageRunId: stage.id, move })} onResign={() => send('duel.resign', { stageRunId: stage.id })}
         onDraw={(answer: DrawAnswer) => send('duel.draw', { stageRunId: stage.id, answer })} />
     </Suspense>}

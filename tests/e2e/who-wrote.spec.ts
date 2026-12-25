@@ -84,9 +84,9 @@ test('Who wrote this?: a card at a time, the writer sits out, the others guess, 
       await expect(board).toContainText('2 of 2 guessed');
       await host.getByRole('button', { name: /^Close answers/ }).click();
       await host.getByRole('button', { name: /^Reveal results/ }).click();
-      await expect(board).toContainText('Written by');
-      await expect(board).toContainText(names[author]!);
-      await expect(board).toContainText('1 guessed right');
+      // The shared screen names the writer, large, with who guessed right (page 60).
+      await expect(screen.locator('.res .res-title')).toHaveText(`It was ${names[author]}!`);
+      await expect(screen.locator('.res')).toContainText(names[guessers[0]!]!);
       // The phones' result (step 10.9): right or wrong, the writer's face and name; a wrong guess's face crossed out.
       await expect(first.locator('.r-verdict-title')).toHaveText('Correct!');
       await expect(first.locator('.r-verdict-sub')).toHaveText(`Written by ${names[author]}`);

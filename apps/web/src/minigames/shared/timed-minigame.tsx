@@ -52,7 +52,7 @@ export function TimedMinigame({ game, ...props }: Props & { game: MinigameKey })
     : game === 'red-or-black-roulette' ? <RoulettePhone limit={rouletteLimit ?? 0} disabled={disabled} onResult={onResult} />
     : game === 'brick-rally' ? <BrickRallyBoard map={brickMap(brick)} lives={brick.lives}
       raceStart={Date.parse(startsAt) - offset} timeLimitMs={deadlineAt ? Date.parse(deadlineAt) - Date.parse(startsAt) : undefined}
-      disabled={disabled} onClear={onResult} />
+      disabled={disabled} onClear={onResult} onEnd={onResult} />
     : null;
   return Controller || targetController ? <div className={`mg-play mg-${game}`}>
     {Controller ? <Controller key={startsAt} {...props} /> : <Countdown key={startsAt} startsAt={startsAt} offset={offset}>

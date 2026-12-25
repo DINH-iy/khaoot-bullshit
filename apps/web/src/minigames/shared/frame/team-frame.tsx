@@ -3,7 +3,6 @@ import { defaultLook, isStepMinigame, MINIGAMES, type RoomSnapshot } from '@part
 import { translate, useTexts } from '../../../i18n/texts.js';
 import { ordinal } from '../../../i18n/ordinal.js';
 import { Avatar } from '../../../players/avatar.js';
-import { formatPoints } from '../../../room/results.js';
 import { TeamBadge } from '../../../room/question-stage.js';
 import './team-frame.css';
 
@@ -11,7 +10,6 @@ import './team-frame.css';
 // with every team as one side. The server combines the members' results by the scene's rule (best, average or total).
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
-type Team = NonNullable<Stage['teams']>['teams'][number];
 type Answer = Extract<NonNullable<Stage['reveal']>['answer'], { kind: 'minigame' }>;
 export type TeamRule = 'best' | 'average' | 'total';
 
@@ -62,30 +60,6 @@ export function MinigameTeamRace({ state, stage, progress }: { state: RoomSnapsh
       <span className="mg-team-track"><span className="mg-lane-bar" style={{ width: `${Math.round(row.value / most * 100)}%` }} /><span className="mg-team-value">{value(rule, row.value)}</span></span>
     </li>)}</ol>
     <p className="mg-team-rule">{k(rule === 'best' ? 'teamScreenBest' : rule === 'total' ? 'teamScreenTotal' : 'teamScreenAverage')}</p>
-  </div>;
-}
-
-/** Board MgTvTeamResult: the teams on steps (2 · 1 · 3 · 4), each with its badge, score and what each member got. */
-export function MinigameTeamPodium({ stage, answer, format }: { stage: Stage; answer: Answer; format: (value: number | null) => ReactNode }) {
-  const k = useTexts('minigame-kit'); const value = useTeamValue(); const rule = teamRule(stage);
-  const teams = new Map(playing(stage).map(team => [team.teamId!, team]));
-  const ranked = answer.entries.filter(entry => !entry.playerId && entry.teamId && entry.place !== null && teams.has(entry.teamId)).sort((a, b) => a.place! - b.place!);
-  const shown = ranked.slice(0, 4);
-  // The winner in the middle, second left, third right, fourth after it (as the board).
-  const order = [shown[1], shown[0], shown[2], shown[3]].filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
-  const each = (team: Team) => {
-    const own = stage.reveal?.teamAwards.find(award => award.teamId === team.teamId)?.amountMilli
-      ?? stage.reveal?.awards.find(award => team.memberIds.includes(award.playerId))?.amountMilli;
-    return own && Number(own) > 0 ? k('teamPointsEach', { points: `+${formatPoints(own)}` }) : '0';
-  };
-  return <div className="mg-team-podium">{order.map((entry, at) => { const team = teams.get(entry.teamId!)!; const step = Math.min(entry.place!, 4);
-    return <div key={team.teamId} className={`mg-team-step mg-team-step-${step}`} style={{ '--delay': `${[300, 600, 0, 0][at]}ms` } as CSSProperties}>
-      <TeamBadge team={team} />
-      <p className="mg-team-step-name">{team.name}</p>
-      <p className="mg-team-step-value">{value(rule, format(entry.value))} · {each(team)}</p>
-      <span className="mg-team-step-block">{entry.place}</span>
-    </div>; })}
-    {ranked.length > shown.length && <p className="mg-more">{k('andMore', { count: ranked.length - shown.length })}</p>}
   </div>;
 }
 

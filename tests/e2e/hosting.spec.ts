@@ -118,7 +118,7 @@ test('an assigned host phone still answers and can close a round with immediate 
     await controls.getByRole('button', { name: 'Close answers' }).click();
     await expect(page.getByRole('region', { name: 'Round results' })).toContainText('Saturn it was');
     // The host's screen shows the shared screen's reveal.
-    await expect(host.getByRole('region', { name: 'Shared screen right now' })).toContainText('1 of 1 got it right');
+    await expect(host.getByRole('region', { name: 'Shared screen right now' })).toContainText('Playing host knew it');
   } finally { await hostContext.close(); }
 });
 

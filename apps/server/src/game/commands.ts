@@ -3,7 +3,7 @@ import { ROUND_CARD_MS, roundCardOf, roundMovesOn } from './rounds.js';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { TeamCelebration } from '@party/contracts';
 import type { PoolBallBehavior, PoolStart } from '@party/contracts';
-import { SubmissionValueSchema, BRICK_MAX_SECONDS, UNDERCOVER_ROLES, ANIMATION_WORDS, voteChoices, defaultLook, isSharedPrediction, isStepMinigame, MINIGAME_COUNTDOWN_MS, MINIGAMES, ROULETTE_BET_FLOOR, rouletteBetLimit, TEAM_MINIGAMES, PLAYER_COMMANDS, PlayerLookSchema, type GameCommand, type MediaKind, type MinigameSettings, type SubmissionValue } from '@party/contracts';
+import { answerIsIn, SubmissionValueSchema, BRICK_MAX_SECONDS, UNDERCOVER_ROLES, ANIMATION_WORDS, voteChoices, defaultLook, isSharedPrediction, isStepMinigame, MINIGAME_COUNTDOWN_MS, MINIGAMES, ROULETTE_BET_FLOOR, rouletteBetLimit, TEAM_MINIGAMES, PLAYER_COMMANDS, PlayerLookSchema, type GameCommand, type MediaKind, type MinigameSettings, type SubmissionValue } from '@party/contracts';
 import type { GameSession, StageRun } from '../generated/prisma/client.js';
 import { withRoomWords } from './room-settings.js';
 import { cardsChoosable, resultCardsMode, drawnStage, effectivePlay, endTeamsStages, isShowOnly, isVoteSource, judging, minigameRules, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
@@ -979,7 +979,8 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     const total = await tx.submission.count({ where: { stageRunId: source.success ? source.data.sourceStageRunId : stage.id, slotKey: 'answer' } });
     // A click on a tile (page 40) goes straight to that card; the arrows step one back or on.
     const to = command.index ?? (command.back ? index - 1 : index + 1);
-    requireGame(to >= 0 && to < total, 'INVALID_STATE');
+    // One past the last card is the round's result with everyone in it (page 60).
+    requireGame(to >= 0 && to <= total, 'INVALID_STATE');
     await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...presentation, resultCardIndex: to } as object } });
     return { ...empty, stageRunId: stage.id };
   }
@@ -1021,7 +1022,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     const next = markCard(marks, command.cardId, { skipped: true });
     const gone = new Set([...next.skipped, ...next.hidden]);
     const to = order.findIndex((id, at) => at > index && !gone.has(id));
-    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...presentation, resultCardMarks: next, ...(to >= 0 ? { resultCardIndex: to } : {}) } as object } });
+    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...presentation, resultCardMarks: next, resultCardIndex: to >= 0 ? to : order.length } as object } });
     return { ...empty, stageRunId: stage.id };
   }
   if (command.type === 'stage.reveal' || command.type === 'stage.autoReveal') {
@@ -1351,6 +1352,14 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
         // A late pin never replaces one that came in later than it was locked in.
         if (lockedLate && prior.receivedAt > lockedLate && !(SubmissionValueSchema.safeParse(prior.value).data as { open?: true } | undefined)?.open) return { stageRunId: stage.id, submissionId: prior.id };
         const changed = await tx.submission.update({ where: { id: prior.id }, data: { value, ...(rules.tiebreak === 'faster' || lockedLate ? { receivedAt: judgedAt } : {}) } });
+        return { stageRunId: stage.id, submissionId: changed.id };
+      }
+      // Brick Rally: a run that time stopped goes on when the host adds time; what it comes to then takes its place.
+      if (prior && rules.game === 'brick-rally' && !answerIsIn(prior.value)) {
+        // A phone that reloaded starts over: the run that got further stays.
+        const before = (prior.value as { bricks?: { left: number } }).bricks?.left ?? Infinity;
+        if (value.bricks && value.bricks.left > before) return { stageRunId: stage.id, submissionId: prior.id };
+        const changed = await tx.submission.update({ where: { id: prior.id }, data: { value, receivedAt: judgedAt } });
         return { stageRunId: stage.id, submissionId: changed.id };
       }
       requireGame(!prior, 'ALREADY_SUBMITTED');

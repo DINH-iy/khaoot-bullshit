@@ -26,12 +26,12 @@ export function cardMarks(stage: Stage) {
 /** Whether the host steps through the cards one by one (and so may skip some). */
 export const manualCards = (stage: Stage | null | undefined) => stage?.resultCards?.mode === 'manual';
 
-/** The card the room sees in place `from + step`, skipping skipped and hidden cards; null past either end. */
-export function stepCard(stage: Stage, from: number, step: 1 | -1): number | null {
+/** The card the room sees in place `from + step`, skipping skipped and hidden cards; null past either end. With `end` the round's result follows the last card. */
+export function stepCard(stage: Stage, from: number, step: 1 | -1, end = false): number | null {
   const answer = cardAnswer(stage); if (!answer || !manualCards(stage)) return null;
   const { skipped, hidden } = cardMarks(stage);
   for (let at = from + step; at >= 0 && at < answer.entries.length; at += step) { const id = cardId(answer.entries[at]!); if (!skipped.has(id) && !hidden.has(id)) return at; }
-  return null;
+  return end && step === 1 && from < answer.entries.length ? answer.entries.length : null;
 }
 
 /** The host's copy of the shared screen shows the cards as the room gets them (the server's roomCards, result-cards.ts). */
@@ -42,7 +42,7 @@ export function roomStage(stage: Stage): Stage {
   const gone = (entry: CardEntry) => hidden.has(cardId(entry)) || (manual && skipped.has(cardId(entry)));
   const entries = (answer.entries as CardEntry[]).filter(entry => !gone(entry));
   const before = (answer.entries as CardEntry[]).slice(0, (cards?.index ?? 0) + 1).filter(entry => !gone(entry)).length;
-  return { ...stage, ...(cards ? { resultCards: { ...cards, index: Math.max(0, Math.min(entries.length - 1, before - 1)) } } : {}),
+  return { ...stage, ...(cards ? { resultCards: { ...cards, index: cards.index >= answer.entries.length ? entries.length : Math.max(0, Math.min(entries.length - 1, before - 1)) } } : {}),
     ballot: stage.ballot?.filter(entry => !hidden.has(entry.submissionId)) ?? null,
     reveal: { ...stage.reveal!, answer: { ...answer, entries } as Answer } };
 }

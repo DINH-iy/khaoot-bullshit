@@ -59,7 +59,7 @@ type NumberAnswer = Extract<NonNullable<NonNullable<Stage['reveal']>['answer']>,
  * Guess the number, revealed: the right number big, where it lies on the range, and the closest guesses with how far
  * off they were. On a phone your own guess comes first. (No board of its own: built from QTv_number and RTv_reveal.)
  */
-export function NumberReveal({ state, stage, answer, board }: { state: RoomSnapshot; stage: Stage; answer: NumberAnswer; board: boolean }) {
+export function NumberReveal({ state, stage, answer }: { state: RoomSnapshot; stage: Stage; answer: NumberAnswer }) {
   const input = stage.input?.kind === 'number' ? stage.input : null;
   if (!input || answer.answer === null) return null;
   const right = answer.answer; const unit = input.unit;
@@ -68,19 +68,19 @@ export function NumberReveal({ state, stage, answer, board }: { state: RoomSnaps
   const who = (entry: NumberAnswer['closest'][number]) => entry.teamId ? stage.teams?.teams.find(team => team.teamId === entry.teamId)?.name ?? '…'
     : state.players.find(player => player.id === entry.playerId)?.displayName ?? '…';
   const off = (value: number) => value === right ? q('spotOn') : q('offBy', { amount: formatGuess(Math.abs(value - right), unit) });
-  return <div className={`q-number-reveal${board ? ' is-board' : ''}`}>
+  return <div className="q-number-reveal">
     <p className="q-number-reveal-label">{q('rightNumber')}</p>
     <p className="q-number-reveal-value">{formatGuess(right, unit)}</p>
     {own !== null && <p className="q-number-reveal-own" role="status">{q('yourGuessWas', { value: formatGuess(own, unit) })} · {off(own)}</p>}
     <div className="q-number-reveal-range" aria-hidden="true">
       <span className="q-number-screen-bar" />
       {answer.closest.slice(0, 3).map((entry, index) => <span key={index} className="q-number-reveal-guess" style={{ left: at(entry.value) }} />)}
-      <span className="q-number-reveal-mark" style={{ left: at(right) }}><Icon name="check" size={board ? 18 : 12} /></span>
+      <span className="q-number-reveal-mark" style={{ left: at(right) }}><Icon name="check" size={12} /></span>
     </div>
     {answer.closest.length ? <ol className="q-number-reveal-list" aria-label={q('closestWas', { names: answer.closest.map(who).join(', ') })}>
       {answer.closest.map((entry, index) => { const player = entry.playerId ? state.players.find(row => row.id === entry.playerId) : undefined;
         return <li key={index} data-closest={entry.value === answer.closest[0]!.value || undefined}>
-          {player ? <Avatar look={player.look} size={board ? 44 : 30} /> : <span className="q-number-reveal-team" aria-hidden="true" />}
+          {player ? <Avatar look={player.look} size={30} /> : <span className="q-number-reveal-team" aria-hidden="true" />}
           <span className="q-number-reveal-name">{who(entry)}</span><span className="q-number-reveal-guessed">{formatGuess(entry.value, unit)}</span><span className="q-number-reveal-off">{off(entry.value)}</span></li>; })}
     </ol> : <p className="q-number-reveal-none">{q('noGuesses')}</p>}
   </div>;
