@@ -52,7 +52,7 @@ import { PhoneDevicePicker } from '../../ui/phone-devices.js';
 import { StepStrip, stepName, type ScenePhase } from './steps/step-strip.js';
 import { StepPanel, UseElsewhereDialog } from './steps/step-panel.js';
 import { StepPreview } from './steps/step-sample.js';
-import { customCount, hasStep, stepFits, PLAYED_KINDS, sameStep, stepIcon, stepId, stepsOn, stepValue, withoutStep, withStep, type StepKey } from './steps/step-model.js';
+import { addedValue, customCount, hasStep, stepFits, PLAYED_KINDS, sameStep, stepIcon, stepId, stepsOn, stepValue, withoutStep, withStep, type StepKey } from './steps/step-model.js';
 import { stepView, stepWrite, withOwn, ownOf } from './steps/custom-step.js';
 import { StepWords } from './steps/step-words.js';
 import { CANVAS_GRIDS, setCanvasGrid, useCanvasGrid } from './fields/canvas-snap.js';
@@ -262,7 +262,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const shownStep = hasSteps ? stepHover ?? chosenStep : undefined;
   const selectStep = (step?: StepKey) => { setStepChoice(step ? { part: scenePart, step } : undefined); if (step) { deselect(); setPlacing(false); } };
   const editStep = (next: Node['stages'][number], field: string) => onChange(updateStage(definition, current.key, index, () => next), `${current.key}:${index}:${field}`);
-  const addStep = (step: StepKey) => { if (!rawPart) return; editStep(withStep(rawPart, step), `step-${step.side}-${step.name}`); selectStep(step); };
+  const addStep = (step: StepKey) => { if (!rawPart) return; editStep(withStep(rawPart, step, addedValue(step)), `step-${step.side}-${step.name}`); selectStep(step); };
   const removeStep = (step: StepKey) => {
     if (!rawPart) return; editStep(withoutStep(rawPart, step), `step-${step.side}-${step.name}`); selectStep(undefined);
     toasts.show({ id: 'canvas', tone: 'ok', undo: d.undo, text: stepTexts('removedToast', { step: stepName(stepTexts, step) }) });

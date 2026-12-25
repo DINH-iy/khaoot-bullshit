@@ -127,6 +127,34 @@ describe('steps after the reveal', () => {
     expect((await view(f)).step).toMatchObject({ side: 'after', name: 'points' });
   });
 
+  it('a leader step “when somebody new leads” is passed over, by Next and by Back, while the same one leads', async () => {
+    const scene = (key: string) => ({ key, kind: 'collect', prompt: 'Capital of Australia?', durationMs: 30_000, input: { kind: 'choice', options: [{ key: 'canberra', label: 'Canberra' }, { key: 'sydney', label: 'Sydney' }] },
+      scoring: { kind: 'correct-choice', correctChoiceKey: 'canberra', awardMilli: '1000' }, after: { points: true, leader: { when: 'new', heading: 'Top dog' }, custom: true } });
+    const f = await fixture(2, parseDefinition({ formatVersion: 2, title: 'Lead', startNodeKey: 'a', edges: [], nodes: [{ key: 'a', stages: [scene('one'), scene('two'), scene('three'), { key: 'end', kind: 'info', title: 'End', prompt: 'End', durationMs: null }] }] }));
+    const steps = async (stageRunId: string, by: number[]) => {
+      for (const index of by) await service.execute(as(f, index), answer(f.sessionId, stageRunId));
+      await hostCommand(f, 'stage.close', { stageRunId }); await hostCommand(f, 'stage.reveal', { stageRunId });
+      await hostCommand(f, 'stage.advance', { stageRunId }); expect((await view(f)).step).toMatchObject({ name: 'points' });
+      await hostCommand(f, 'stage.advance', { stageRunId }); return (await view(f)).step!;
+    };
+    const one = (await hostCommand(f, 'session.start')).stageRunId!;
+    const lead = await steps(one, [0]);
+    // The phones and the screen get the maker's words, not the choice itself.
+    expect(lead).toMatchObject({ name: 'leader', own: { heading: 'Top dog' } }); expect(JSON.stringify(lead)).not.toContain('"when"');
+    await hostCommand(f, 'stage.advance', { stageRunId: one }); expect((await view(f)).step).toMatchObject({ name: 'custom' });
+    await hostCommand(f, 'stage.stepBack', { stageRunId: one }); expect((await view(f)).step).toMatchObject({ name: 'leader' });
+    await hostCommand(f, 'stage.advance', { stageRunId: one });
+    // The same player still leads: Next goes from the points to the slide, and Back the other way.
+    const two = (await hostCommand(f, 'stage.advance', { stageRunId: one })).stageRunId!;
+    expect(await steps(two, [0])).toMatchObject({ name: 'custom' });
+    await hostCommand(f, 'stage.stepBack', { stageRunId: two }); expect((await view(f)).step).toMatchObject({ name: 'points' });
+    await hostCommand(f, 'stage.advance', { stageRunId: two }); expect((await view(f)).step).toMatchObject({ name: 'custom' });
+    // Nobody scores: nobody new either.
+    const three = (await hostCommand(f, 'stage.advance', { stageRunId: two })).stageRunId!;
+    expect(await steps(three, [])).toMatchObject({ name: 'custom' });
+    await hostCommand(f, 'stage.advance', { stageRunId: three }); expect((await view(f)).kind).toBe('info');
+  });
+
   it('Skip steps goes past the steps that are left to the next scene', async () => {
     const f = await fixture(1, quiz({ after: { right: true, points: true, scores: true, leader: true } }));
     const stageRunId = (await hostCommand(f, 'session.start')).stageRunId!;

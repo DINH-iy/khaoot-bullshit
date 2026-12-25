@@ -3,7 +3,7 @@ import { explainsFirst, introView, readExplain, readStep, stepsOf } from './expl
 import { readForming } from './teams/teams.js';
 import { roundCardUntil, roundOf } from './rounds.js';
 import { filledView, viewFill } from './placeholders.js';
-import { answerIsIn, afterSteps, beforeSteps, customSlides, stepSettings, MINIGAMES, pointsAtStake, scenePlaceAwards, scoreChip, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type FinaleMusic, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, EventCueSettingsSchema, SHOWN_TEXT_LENGTH, SubmissionValueSchema, type SessionView, GOOGLE_STILL_MEDIA_ID } from '@party/contracts';
+import { type LeaderStep, answerIsIn, afterSteps, beforeSteps, customSlides, stepSettings, MINIGAMES, pointsAtStake, scenePlaceAwards, scoreChip, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type FinaleMusic, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, EventCueSettingsSchema, SHOWN_TEXT_LENGTH, SubmissionValueSchema, type SessionView, GOOGLE_STILL_MEDIA_ID } from '@party/contracts';
 import { stepView } from '../minigames/shared/steps/engine.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { createHash } from 'node:crypto';
@@ -579,7 +579,8 @@ async function sceneStepView(tx: Transaction, run: { id: string; presentation: u
   const custom = name === 'custom' ? stepSettings(customSlides(step.side === 'before' ? stage.before?.custom : stage.after?.custom)[slide]) : {};
   // Every other step's own heading, line, text boxes and pictures (StepOwnSchema); Who got it right keeps them with its settings.
   const ownValue = name === 'title' || name === 'custom' || name === 'right' || name === 'territory' ? undefined : (step.side === 'before' ? stage.before : stage.after)?.[name as 'scores'];
-  const own = stepSettings(ownValue);
+  // When the leader shows (`when`) stays here: the step is there or it is passed over (leader.ts).
+  const { when: _when, ...own } = stepSettings(ownValue) as LeaderStep;
   const settings = { ...(name === 'title' && Object.keys(title).length ? { title } : {}), ...(name === 'right' && Object.keys(right).length ? { right } : {}),
     ...(name === 'custom' ? { custom } : {}), ...(Object.keys(own).length ? { own } : {}), ...(stage.durationMs ? { timed: true as const } : {}), index: step.index };
   if (step.side === 'before') return { ...sceneSteps, step: { side: step.side, name: name as never, ...settings } };

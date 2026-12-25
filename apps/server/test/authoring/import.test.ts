@@ -51,6 +51,13 @@ describe('importing a game from text', () => {
     expect(definition).toMatchObject({ nodes: [{ stages: [{ before: { title: true }, after: { right: true, leader: true } }] }] });
     expect(check(JSON.stringify({ title: 'A', scenes: [{ type: 'cutscene', title: 'Hi', text: 'Hi', after: { leader: true } }] })).issues).not.toEqual([]);
   });
+  it('keeps a leader step that shows only when somebody new leads', () => {
+    const scene = (leader: unknown) => ({ type: 'quiz', question: 'Q?', answers: ['a', 'b'], correct: 'a', after: { leader } });
+    const { issues, definition } = check(JSON.stringify({ title: 'A', scenes: [scene({ when: 'new', heading: 'Top dog' })] }));
+    expect(issues).toEqual([]);
+    expect(definition).toMatchObject({ nodes: [{ stages: [{ after: { leader: { when: 'new', heading: 'Top dog' } } }] }] });
+    expect(check(JSON.stringify({ title: 'A', scenes: [scene({ when: 'sometimes' })] })).issues).not.toEqual([]);
+  });
   it('takes the break screen\'s own picture, and only a library image', () => {
     const quiz = [{ type: 'quiz', question: 'Q?', answers: ['a', 'b'], correct: 'a' }];
     const breakPicture = { id: '1c6f3f6e-9d2a-4f3c-8a1e-2c4d6e8f0a1b', kind: 'image' };

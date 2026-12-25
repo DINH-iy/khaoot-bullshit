@@ -9,7 +9,7 @@ import { SceneScreenFields } from '../fields/screen-fields.js';
 import { screenLook, withScreen } from '../scene-screens.js';
 import { PLAYED_KINDS, rightOf, stepIcon, stepValue, titleOf, withSettings, withStep, type StepKey } from './step-model.js';
 import { stepName } from './step-strip.js';
-import { stepSettings, TERRITORY_SECONDS, type SceneAfter, type TerritoryStep } from '@party/contracts';
+import { stepSettings, TERRITORY_SECONDS, type LeaderStep, type SceneAfter, type TerritoryStep } from '@party/contracts';
 import { StepperRow } from '../../../ui/stepper-row.js';
 
 type T = (key: TextKeyOf<'scene-steps'>, values?: Record<string, string | number>) => string;
@@ -83,6 +83,12 @@ export function StepPanel({ definition, node, stage, step, edit, remove, useElse
         {switchRow(t('showAnswer'), shownHint(t('showAnswerHint')), right.answer !== false, on => edit(withSettings(stage, step, { answer: on ? undefined : false }), 'step-right-answer'), 'answer')}
         {switchRow(t('showTimes'), shownHint(t('showTimesHint')), right.times !== false, on => edit(withSettings(stage, step, { times: on ? undefined : false }), 'step-right-times'), 'times')}
       </>}
+      {step.name === 'leader' && (() => { const always = stepSettings<LeaderStep>((stage['after'] as SceneAfter | undefined)?.leader).when !== 'new';
+        return <div className="step-field"><span className="step-field-label" id="step-when">{t('leaderWhen')}</span>
+          <div className="segmented step-order" role="group" aria-labelledby="step-when">
+            {[false, true].map(every => <button key={String(every)} type="button" disabled={readOnly} aria-pressed={always === every}
+              onClick={() => edit(withSettings(stage, step, { when: every ? undefined : 'new' }), 'step-leader-when')}>{t(every ? 'leaderAlways' : 'leaderNew')}</button>)}</div>
+          {!phone && <p className="hint">{t(always ? 'leaderAlwaysHint' : 'leaderNewHint')}</p>}</div>; })()}
       {step.name === 'explain' && <>
         {switchRow(t('wait'), shownHint(t('waitHint')), Boolean(explain?.wait), on => { const value = { ...(stepValue(stage, step) as object | undefined) } as Record<string, unknown>;
           if (on) value['wait'] = true; else delete value['wait']; edit(withStep(stage, step, value), 'step-explain-wait'); }, 'wait')}
@@ -150,6 +156,6 @@ function ResultsTexts({ stage, readOnly, edit }: { stage: Stage; readOnly: boole
 /** A step's standard heading, shown in its empty field (the room's own words, scene-step.tsx). */
 function standardHeading(step: StepKey): string {
   if (step.name === 'explain') return translate('game-texts', 'explain.title');
-  const key = step.name === 'scores' ? 'scoreboard' : step.name === 'points' ? 'pointsTitle' : step.name === 'leader' ? 'leader' : 'right';
-  return translate('scene-step', key);
+  if (step.name === 'scores') return translate('scene-step', 'scoreboard');
+  return step.name === 'points' ? translate('small-moments', 'points') : step.name === 'leader' ? translate('small-moments', 'leadNew', { name: '…' }) : translate('small-moments', 'knewFew');
 }

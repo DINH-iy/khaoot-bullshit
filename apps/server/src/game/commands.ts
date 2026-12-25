@@ -36,6 +36,7 @@ import { checkLikely, openMostLikely } from './show/most-likely.js';
 import { acceptsUntil, closesAt, graceFor, MAX_REMAINING_MS, remainingMs, timerColumns } from './timing.js';
 import { recordBests, type BestScope } from '../minigames/shared/bests.js';
 import { afterTerritory, everyoneReady, explainedFrom, explainsFirst, explainsTerritory, withTerritory, nextStep, READY_MS, readExplain, readStep, readyFirst, stepsOf, withReady, withStep, withoutExplain } from './explain.js';
+import { passesLeader } from './leader.js';
 import { answerVerdict } from './scoring/verdicts.js';
 import { stepUndo, undoStep, type StepUndo } from './undo.js';
 import { cardOrder, markCard, readCardMarks } from './result-cards.js';
@@ -672,7 +673,9 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
   if (command.type === 'stage.stepBack') {
     const step = readStep(stage.presentation);
     requireGame(Boolean(step) && latest?.id === stage.id && (step!.side === 'after' ? Boolean(stage.revealedAt) : step!.index > 0 && stage.status === 'ACTIVE'), 'INVALID_STATE');
-    const back = step!.index > 0 ? { side: step!.side, index: step!.index - 1 } : null;
+    let back = step!.index > 0 ? { side: step!.side, index: step!.index - 1 } : null;
+    // Back passes over a leader step that Next passed over too.
+    if (back && await passesLeader(tx, stage, entry.stage, back)) back = back.index > 0 ? { side: back.side, index: back.index - 1 } : null;
     await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: withStep(stage.presentation, back) as object } });
     return { ...empty, stageRunId: stage.id };
   }
@@ -732,6 +735,8 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
       if (decidedNow) return { ...empty, awards: decidedNow, stageRunId: stage.id };
     }
     let afterStep = more || skipAfter ? null : nextStep(entry.stage, shownStep, 'after');
+    // The leader “when somebody new leads”: passed over while the same one still leads (leader.ts).
+    if (afterStep && await passesLeader(tx, stage, entry.stage, afterStep)) afterStep = nextStep(entry.stage, afterStep, 'after');
     // Opening Territory's step: who moves and what they may take. Off, or a round without teams: the step is passed over.
     while (afterStep && stepsOf(entry.stage, 'after')[afterStep.index] === 'territory') {
       const opened = await openTerritory(tx, session, definition, stage, entry.stage);

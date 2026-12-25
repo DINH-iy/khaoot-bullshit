@@ -10,6 +10,8 @@ import { roundText } from './question-stage.js';
 import { quizReveal } from './reveal-stage.js';
 import { SlideImages } from '../presentation/slide-images.js';
 import { SlideTextLayer } from '../presentation/scene-text.js';
+import { rightOf } from '../small-moments/right.js';
+import { isSmallStep, StepMoment } from '../small-moments/step-screen.js';
 import './scene-step.css';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -81,19 +83,6 @@ const plus = (milli: string | bigint) => { const value = BigInt(milli); return `
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 const byAmount = <R extends { amountMilli: string }>(a: R, b: R) => { const d = BigInt(b.amountMilli) - BigInt(a.amountMilli); return d > 0n ? 1 : d < 0n ? -1 : 0; };
 
-/** Who got it right, in the step's order: fastest first on a timed scene unless the author chose most points. */
-export function rightOf(step: Step, stage: Pick<Stage, 'teams'>) {
-  const order = step.right?.order ?? (step.timed ? 'fastest' : 'points');
-  let right: NonNullable<Step['awards']> = (step.awards ?? []).filter(award => BigInt(award.amountMilli) > 0n);
-  // A team round that gives its points to the teams: everyone in a team that scored got it right, with their team's points.
-  if (!right.length && stage.teams && step.teamAwards?.length) {
-    const scored = new Map(step.teamAwards.filter(award => BigInt(award.amountMilli) > 0n).map(award => [award.teamId, award.amountMilli]));
-    right = stage.teams.teams.flatMap(team => team.teamId && scored.has(team.teamId) ? team.memberIds.map(playerId => ({ playerId, amountMilli: scored.get(team.teamId!)! })) : []).sort(byAmount);
-  }
-  if (order === 'fastest') right.sort((a, b) => (a.ms ?? Infinity) - (b.ms ?? Infinity) || byAmount(a, b));
-  return { right, order, times: step.right?.times !== false && right.some(award => award.ms !== undefined) };
-}
-
 /** The right answer said again when nobody got it (a choice or a number), unless the author left it out. */
 function answerText(stage: Stage, step: Step): string | null {
   if (step.right?.answer === false) return null;
@@ -140,14 +129,15 @@ export function SceneStepCard({ state, stage, step, screen, backdrop }: { state:
   const player = (id: string) => state.players.find(entry => entry.id === id);
   const self = state.role === 'player' ? state.selfPlayerId : null;
   const name = momentOf(step.side, step.name);
-  const content = screen ? <ScreenStep state={state} stage={stage} step={step} name={name} t={t} player={player} />
+  const small = screen && isSmallStep(name);
+  const content = screen ? <ScreenStep state={state} stage={stage} step={step} name={name} t={t} player={player} backdrop={Boolean(backdrop ?? (stage.revealed ? stage.screens?.results : stage.screens?.intro)?.graphic)} />
     : <PhoneStep state={state} stage={stage} step={step} name={name} t={t} player={player} self={self} />;
   const custom = name === 'customBefore' || name === 'customAfter';
   return <section className={`stage-card step-card st st-${custom ? 'custom' : name}${screen ? ' is-screen' : ' is-phone'}`} aria-labelledby="step-heading">
     {backdrop}
     {/* The author's own pictures and text boxes on the step, placed on the screen as on the editor's canvas. */}
     {screen && <><SlideImages images={ownOf(step).slideImages} /><SlideTextLayer boxes={ownOf(step).textBoxes} /></>}
-    <StepChips stage={stage} screen={screen} fallback={state.view.title} />
+    {!small && <StepChips stage={stage} screen={screen} fallback={state.view.title} />}
     <div className="st-body" key={name}>{content}</div>
   </section>;
 }
@@ -164,19 +154,12 @@ export function ownOf(step: Step): StepOwn {
 
 type StepProps = { state: RoomSnapshot; stage: Stage; step: Step; name: SceneMoment; t: T; player: (id: string) => Player | undefined };
 
-/** The title card's three lines: where the scene is, its big text, the line under it. */
+/** The title card's lines on a phone: where the scene is and its big text. */
 function titleLines(stage: Stage, step: Step, t: T) {
   const scene = step.scene; const minigame = stage.kind === 'minigame';
   const where = scene ? (scene.count ? t(minigame ? 'minigameSceneOf' : 'sceneOf', { number: scene.number, count: scene.count }) : t(minigame ? 'minigameScene' : 'scene', { number: scene.number })) : minigame ? sceneKindName(stage) : '';
   const big = step.title?.text ?? (minigame || stage.kind === 'duel' ? stage.prompt : sceneKindName(stage));
-  const line = step.title?.line ?? titleLine(stage.kind, stage.input?.kind, stage.timerMs, t);
-  return { where, big, line, minigame };
-}
-
-/** The title card's line when the author wrote none: by kind of scene, a minigame its seconds (also the editor's hint). */
-export function titleLine(kind: string, input: string | undefined, timerMs: number | null | undefined, t: T = (key, values) => translate('scene-step', key, values)): string {
-  if (kind === 'minigame' && timerMs) return t('lineSeconds', { seconds: Math.round(timerMs / 1000) });
-  return t(kind === 'challenge' ? 'lineChallenge' : kind === 'vote' ? 'lineVote' : kind === 'collect' && input === 'text' ? 'lineWriting' : kind === 'collect' && input === 'drawing' ? 'lineDrawing' : 'lineQuiz');
+  return { where, big, minigame };
 }
 
 /**
@@ -185,65 +168,17 @@ export function titleLine(kind: string, input: string | undefined, timerMs: numb
  */
 export const StepTextEdit = createContext<((part: 'heading' | 'line', shown: string) => ReactNode) | null>(null);
 
-function ScreenStep({ state, stage, step, name, t, player }: StepProps) {
+function ScreenStep({ state, stage, step, name, t, player, backdrop }: StepProps & { /** A round graphic lies behind the step. */ backdrop: boolean }) {
   const editText = useContext(StepTextEdit);
   const words = (part: 'heading' | 'line', shown: string): ReactNode => editText ? editText(part, shown) : shown;
   // The author's own step is its pictures and text boxes (on the card itself); a heading for screen readers.
   if (name === 'customBefore' || name === 'customAfter') return <h2 id="step-heading" className="visually-hidden">{customHeading(step, t)}</h2>;
-  if (name === 'title') {
-    const { where, big, line, minigame } = titleLines(stage, step, t);
-    return <div className="st-title st-in">
-      {minigame && stage.minigame ? <span className="st-cover st-pop"><GameCover game={stage.minigame.game as never} /></span>
-        : <span className="st-kind st-pop"><Icon name={kindIcon(stage)} size={68} /></span>}
-      {where && <span className="st-kick">{where}</span>}
-      <h2 id="step-heading" className={`st-hd st-big${big.length > 8 ? ' is-long' : ''}`}>{words('heading', big)}</h2>
-      <span className="st-line">{words('line', line)}</span>
-    </div>;
-  }
+  // The title card, who got it right, the points and the leader (page 65).
+  if (isSmallStep(name)) return <StepMoment name={name} state={state} stage={stage} step={step} own={name === 'title' ? { heading: step.title?.text, line: step.title?.line } : ownOf(step)} words={words} backdrop={backdrop} />;
   const own = ownOf(step);
   const head = (kick: string, title: string) => <div className="st-head st-in"><span className="st-kick">{words('line', own.line ?? kick)}</span><h2 id="step-heading" className="st-hd">{words('heading', own.heading ?? title)}</h2></div>;
-  const afterRound = stage.round ? t('afterRound', { number: stage.round.number }) : t('afterSide');
-  if (name === 'first') {
-    const rows = standings(state);
-    return <>{head(t('beforeSide'), t('scoreboard'))}<List rows={rows.map((row, i) => ({ id: row.playerId, rank: i + 1, who: player(row.playerId), name: player(row.playerId)?.displayName ?? '?', total: row.amountMilli }))} dense /></>;
-  }
-  if (name === 'right') {
-    const { right, order, times } = rightOf(step, stage);
-    const kick = right.length ? t(right.length === 1 ? 'rightKickOne' : 'rightKickMany', { count: right.length, order: t(order === 'fastest' ? 'orderFastest' : 'orderPoints') }) : t('afterSide');
-    if (!right.length) {
-      const answer = answerText(stage, step);
-      return <>{head(kick, t('right'))}<div className="st-nobody st-in"><span className="st-nobody-icon st-pop"><Icon name="circle-help" size={64} /></span>
-        <span className="st-nobody-text">{t('nobody')}</span>
-        {answer && <span className="st-panel st-answer"><span className="st-answer-check"><Icon name="check" size={18} /></span>{t('answerWas', { answer })}</span>}</div></>;
-    }
-    const shown = right.slice(0, 12); const size = right.length === 1 ? 'is-one' : right.length <= 8 ? 'is-few' : 'is-many';
-    return <>{head(kick, t(right.length === 1 ? 'rightOne' : 'right'))}
-      <ul className={`st-faces ${size}`}>{shown.map((award, i) => { const who = player(award.playerId); return <li key={award.playerId} className="st-pop" style={{ '--st-delay': `${i * 40}ms` } as CSSProperties}>
-        <span className={`st-face${i === 0 && order === 'fastest' ? ' is-first' : ''}`}>{who && <Avatar look={who.look} size={right.length === 1 ? 200 : right.length <= 8 ? 132 : 92} />}
-          {i === 0 && order === 'fastest' && <span className="st-zap"><Icon name="zap" /></span>}</span>
-        <span className="st-face-name st-ell">{who?.displayName ?? '?'}</span>
-        <span className="st-pts">{plus(award.amountMilli)}</span>
-        {times && right.length <= 8 && award.ms !== undefined && <span className="st-face-time">{seconds(award.ms)}</span>}
-      </li>; })}</ul>
-      {right.length > shown.length && <p className="st-more st-panel">{t('moreRight', { count: right.length - shown.length })}</p>}</>;
-  }
-  if (name === 'points') {
-    const teams = teamRows(stage, step, player);
-    if (teams) return <>{head(t('teamGame'), t('pointsTitle'))}<List rows={teams} big /></>;
-    const rows = pointRows(state, step, player);
-    const kick = step.scene ? t('kindQ', { kind: sceneKindName(stage), number: step.scene.number }) : sceneKindName(stage);
-    return <>{head(kick, t('pointsTitle'))}<List rows={rows} big={rows.length <= 3} dense={rows.length > 6} moreText={count => t('morePoints', { count })} /></>;
-  }
-  // The leader: everyone tied for first side by side; in a team round the leading team.
-  const leaders = leadersOf(state, stage, step, player);
-  return <>{head(afterRound, t(leaders.length > 1 ? 'tied' : 'leader'))}
-    <div className={`st-leaders${leaders.length > 1 ? ' is-tie' : ''}${leaders.length > 2 ? ' is-few' : ''}${leaders.length > 4 ? ' is-many' : ''}`}>{leaders.map((leader, i) => <div key={leader.key} className="st-leader st-pop" style={{ '--st-delay': `${i * 120}ms` } as CSSProperties}>
-      <span className="st-crowned"><span className="st-crown"><Icon name="crown" size={72} /></span>
-        {leader.who ? <Avatar look={leader.who.look} size={leaders.length > 1 ? 180 : 220} /> : <span className="st-team st-team-big" style={{ background: leader.color }} />}</span>
-      <span className="st-hd st-leader-name">{leader.name}</span>
-      <span className="st-pts is-total">{leaders.length > 1 ? formatPoints(leader.total) : t('pts', { points: formatPoints(leader.total) })}</span>
-      <span className="st-panel st-leader-sub">{leader.sub(t)}</span>
-    </div>)}</div></>;
+  const rows = standings(state);
+  return <>{head(t('beforeSide'), t('scoreboard'))}<List rows={rows.map((row, i) => ({ id: row.playerId, rank: i + 1, who: player(row.playerId), name: player(row.playerId)?.displayName ?? '?', total: row.amountMilli }))} dense /></>;
 }
 
 type ListRow = { id: string; rank: number; who?: Player | undefined; team?: string | undefined; name: string; pts?: string | undefined; total?: string | undefined; me?: boolean; mates?: Player[] | undefined };

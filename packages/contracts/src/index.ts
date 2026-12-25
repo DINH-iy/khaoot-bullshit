@@ -77,3 +77,4 @@ export const IdentitySchema = z.object({
 }).strict();
 export type Identity = z.infer<typeof IdentitySchema>;
 export * from './slide-images.js';
+export * from './leader.js';

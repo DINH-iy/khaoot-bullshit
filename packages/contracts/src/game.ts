@@ -171,7 +171,7 @@ export type AfterStep = typeof AFTER_STEPS[number];
  * Steps with settings (board ST_editor, 16 Dec 2026) are an object instead of `true`; `true` (games saved before) keeps the
  * standard. Title card: `text` in place of the kind of scene, `line` under it in place of the standard line.
  * Who got it right: `order` (left out: fastest first on a timed scene, else most points), `answer: false` (nobody got it:
- * no right answer shown again), `times: false` (no answer times under the faces).
+ * no right answer shown again), `times: false` (no answer times under the faces). Leader: `when` (LeaderStepSchema).
  */
 /**
  * What the author makes their own on any step (owner, 16 Dec 2026: "Texts + own boxes", this scene only): `heading` in
@@ -185,10 +185,13 @@ export const StepOwnSchema = z.object({ heading: z.string().trim().min(1).max(60
 export type StepOwn = { heading?: string | undefined; line?: string | undefined; textBoxes?: SceneTextBox[] | undefined; slideImages?: SlideImage[] | undefined };
 export type TitleStep = { text?: string | undefined; line?: string | undefined; textBoxes?: SceneTextBox[] | undefined; slideImages?: SlideImage[] | undefined };
 export type RightStep = StepOwn & { order?: 'fastest' | 'points' | undefined; answer?: false | undefined; times?: false | undefined };
+/** `when: 'new'`: only after a scene in which somebody new takes the lead (else the step is passed over); left out: always. */
+export type LeaderStep = StepOwn & { when?: 'new' | undefined };
 export type CustomStep = { textBoxes?: SceneTextBox[] | undefined; slideImages?: SlideImage[] | undefined };
 export const TitleStepSchema = z.object({ text: z.string().trim().min(1).max(40).optional(), line: z.string().trim().min(1).max(120).optional(),
   textBoxes: SceneTextBoxesSchema.optional(), slideImages: SlideImagesSchema.optional() }).strict();
 export const RightStepSchema = StepOwnSchema.extend({ order: z.enum(['fastest', 'points']).optional(), answer: z.literal(false).optional(), times: z.literal(false).optional() }).strict();
+export const LeaderStepSchema = StepOwnSchema.extend({ when: z.literal('new').optional() }).strict();
 const OwnStep = z.union([z.literal(true), StepOwnSchema as z.ZodType<StepOwn>]);
 /** A step of the author's own (owner, 16 Dec 2026): an empty slide in the side's look with their own text boxes and pictures. */
 export const CustomStepSchema = z.object({ textBoxes: SceneTextBoxesSchema.optional(), slideImages: SlideImagesSchema.optional() }).strict();
@@ -198,11 +201,11 @@ export type CustomSlide = true | CustomStep;
 /** One slide (games saved before), or a list of them played in order. */
 export type CustomSlides = CustomSlide | CustomSlide[];
 export type SceneBefore = { title?: true | TitleStep | undefined; scores?: true | StepOwn | undefined; custom?: CustomSlides | undefined };
-export type SceneAfter = { right?: true | RightStep | undefined; points?: true | StepOwn | undefined; scores?: true | StepOwn | undefined; leader?: true | StepOwn | undefined; territory?: true | TerritoryStep | undefined; custom?: CustomSlides | undefined };
+export type SceneAfter = { right?: true | RightStep | undefined; points?: true | StepOwn | undefined; scores?: true | StepOwn | undefined; leader?: true | LeaderStep | undefined; territory?: true | TerritoryStep | undefined; custom?: CustomSlides | undefined };
 const CustomSlide = z.union([z.literal(true), CustomStepSchema as z.ZodType<CustomStep>]);
 const CustomSlidesSchema = z.union([CustomSlide, z.array(CustomSlide).min(1).max(MAX_CUSTOM_SLIDES)]);
 export const SceneBeforeSchema: z.ZodType<SceneBefore> = z.object({ title: z.union([z.literal(true), TitleStepSchema]).optional(), scores: OwnStep.optional(), custom: CustomSlidesSchema.optional() }).strict();
-export const SceneAfterSchema: z.ZodType<SceneAfter> = z.object({ right: z.union([z.literal(true), RightStepSchema]).optional(), points: OwnStep.optional(), scores: OwnStep.optional(), leader: OwnStep.optional(),
+export const SceneAfterSchema: z.ZodType<SceneAfter> = z.object({ right: z.union([z.literal(true), RightStepSchema]).optional(), points: OwnStep.optional(), scores: OwnStep.optional(), leader: z.union([z.literal(true), LeaderStepSchema as z.ZodType<LeaderStep>]).optional(),
   territory: z.union([z.literal(true), TerritoryStepSchema as z.ZodType<TerritoryStep>]).optional(), custom: CustomSlidesSchema.optional() }).strict();
 /** A side's own slides in order (none, one from games saved before, or the list). */
 export const customSlides = (value: CustomSlides | undefined): CustomSlide[] => Array.isArray(value) ? value : value ? [value] : [];

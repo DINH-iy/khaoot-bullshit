@@ -144,7 +144,7 @@ function roomStage(stage: Stage, step: StepKey, sceneNumber: number, bare = fals
     input: input?.kind === 'choice' ? { kind: 'choice', options: input.options ?? [] } : input?.kind ? { kind: input.kind } : null,
     status: step.side === 'after' ? 'CLOSED' : 'ACTIVE', deadlineAt: null, pausedRemainingMs: null, timerMs: timed ? stage['durationMs'] : null,
     submittedCount: 0, eligibleCount: SAMPLE.length, challenge: null, teams: null, route: null, info: null, scoreboard: null, ballot: null, minigame, duel: null,
-    revealAfterVote: false, revealed: step.side === 'after', reveal: null,
+    revealAfterVote: false, revealed: step.side === 'after', reveal: null, ...(stage['screens'] ? { screens: stage['screens'] } : {}),
     explain: step.name === 'explain' ? { readyIds: [id(0), id(1), id(3)], ...(explain?.text ? { text: explain.text } : {}), ...(explain?.screenOnly ? { screenOnly: true } : {}) } : null,
     sceneSteps: { before: sideBefore, after: sideAfter },
     ...(step.name === 'explain' ? {} : { step: {

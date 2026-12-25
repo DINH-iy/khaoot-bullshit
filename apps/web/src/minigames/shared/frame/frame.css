@@ -78,10 +78,6 @@
 .game-cover.mg-screen-chip-cover { width: calc(38 * var(--qu)); height: calc(24 * var(--qu)); margin-left: calc(-8 * var(--qu)); border-radius: 999px; }
 .mg-screen-status { margin: 0; color: var(--r-muted); font-size: calc(17 * var(--qf)); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.mg-count-screen { gap: calc(10 * var(--qu)); margin-top: calc(-60 * var(--qu)); padding: 0; }
-.mg-count-screen .mg-count-label { font-size: calc(26 * var(--qf)); }
-.mg-count-screen .mg-count-number { font-size: calc(280 * var(--qu)); }
-.mg-count-screen .mg-count-note { font-size: calc(20 * var(--qf)); }
 
 .mg-race-board { flex: 1; align-self: stretch; width: 100%; display: flex; flex-direction: column; gap: calc(10 * var(--qu)); min-height: 0; }
 .mg-lanes { flex: 0 1 auto; display: flex; flex-direction: column; gap: calc(10 * var(--qu)); min-height: 0; margin: 0; padding: 0; list-style: none; }

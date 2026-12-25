@@ -60,7 +60,7 @@ test('a Round scene introduces its round on every screen and moves on by itself;
     await host.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(phone.getByRole('radio', { name: 'Paris' })).toBeVisible();
     // Its scenes say so in their label.
-    await expect(screen.getByText('Final round', { exact: true }).first()).toBeVisible();
+    await expect(screen.getByText(/^Final round/).first()).toBeVisible();
   } finally {
     await screenContext.close(); await phoneContext.close();
   }

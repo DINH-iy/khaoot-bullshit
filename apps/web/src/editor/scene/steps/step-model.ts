@@ -1,4 +1,4 @@
-import { AFTER_STEPS, BEFORE_STEPS, customSlides, MAX_CUSTOM_SLIDES, pointsAtStake, stepSettings, type CustomSlide, type CustomSlides, type AfterStep, type BeforeStep, type RightStep, type SceneAfter, type SceneBefore, type TitleStep } from '@party/contracts';
+import { AFTER_STEPS, BEFORE_STEPS, customSlides, MAX_CUSTOM_SLIDES, pointsAtStake, stepSettings, type CustomSlide, type CustomSlides, type LeaderStep, type AfterStep, type BeforeStep, type RightStep, type SceneAfter, type SceneBefore, type TitleStep } from '@party/contracts';
 import type { IconName } from '../../../presentation/icons.js';
 import type { Stage } from '../../model.js';
 
@@ -52,6 +52,11 @@ export function withStep(stage: Stage, step: StepKey, value: unknown = true): St
   }
   return { ...stage, [step.side]: { ...(stage[step.side] as object | undefined), [step.name]: value } };
 }
+
+/**
+ * A step as it is added: the leader only when somebody new leads (page 65). A step a game already has stays as it was: always.
+ */
+export const addedValue = (step: StepKey): unknown => step.name === 'leader' ? { when: 'new' } satisfies LeaderStep : true;
 
 /** The scene without the step; a side with nothing left is left out, so old games stay as they were. */
 export function withoutStep(stage: Stage, step: StepKey): Stage {

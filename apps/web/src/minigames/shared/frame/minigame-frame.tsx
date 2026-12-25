@@ -3,6 +3,7 @@ import type { MinigameKey, RoomSnapshot } from '@party/contracts';
 import { useServerNow } from '../clock.js';
 import { drawShowing, minigameMoment, type Moment } from './kit.js';
 import { MinigameCount, MinigamePaused, MinigamePhoneIntro } from './phone-frame.js';
+import { CountMoment } from '../../../small-moments/count-screen.js';
 import { ExplainScreen } from '../../../how-it-works/explain-screen.js';
 
 // The game kit's frame in a room: which minigame stages it draws, the moment they are in, and the moments that look
@@ -47,13 +48,14 @@ export function MinigameMoment({ state, stage, moment, offset, remaining, screen
 }) {
   if (moment === 'intro') return screen ? <ExplainScreen state={state} stage={stage} remaining={remaining} offset={offset} />
     : state.role === 'player' ? <MinigamePhoneIntro state={state} stage={stage} remaining={remaining} disabled={disabled} onReady={onReady} /> : null;
-  if (moment === 'countdown') return <Count stage={stage} offset={offset} screen={screen} />;
+  if (moment === 'countdown') return <Count state={state} stage={stage} offset={offset} screen={screen} />;
   if (moment === 'paused' && (screen || state.role === 'player')) return <MinigamePaused screen={screen} remaining={remaining} />;
   return null;
 }
 
-function Count({ stage, offset, screen }: { stage: Stage; offset: number; screen: boolean }) {
+function Count({ state, stage, offset, screen }: { state: RoomSnapshot; stage: Stage; offset: number; screen: boolean }) {
   const now = useServerNow(offset, true);
   const left = Date.parse(stage.minigame!.startsAt!) - now;
-  return left > 0 ? <MinigameCount left={left} screen={screen} game={stage.minigame!.game as MinigameKey} /> : null;
+  if (left > 0 && screen) return <div className="results-slot"><CountMoment state={state} stage={stage} left={left} /></div>;
+  return left > 0 ? <MinigameCount left={left} game={stage.minigame!.game as MinigameKey} /> : null;
 }

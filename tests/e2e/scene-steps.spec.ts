@@ -44,15 +44,16 @@ test('a scene’s steps before the question and after the reveal play one by one
   await expect(screen.locator('.res .res-tile').first()).toContainText('Canberra');
   await next();
   // One player in the preview room: the single face, with the round graphic of the Results look behind it (board ST_right).
-  await expect(screen.getByRole('heading', { name: 'Only one got it right' })).toBeVisible();
+  await expect(screen.getByRole('heading', { name: / knew it!$/ })).toBeVisible();
   await expect(screen.locator('.round-backdrop.round-g-birthday')).toHaveCount(1);
-  await expect(screen.locator('.st-faces li')).toHaveCount(1);
+  await expect(screen.locator('.sm .sm-person')).toHaveCount(1);
   await next();
-  await expect(screen.getByRole('heading', { name: 'Points this round' })).toBeVisible();
+  await expect(screen.getByRole('heading', { name: 'Points!' })).toBeVisible();
   await next();
-  await expect(screen.getByRole('heading', { name: 'Scoreboard' })).toBeVisible();
+  // The scoreboard after a round has a sentence as its title (page 63).
+  await expect(screen.locator('.res:not(.sm) .res-title')).toBeVisible();
   await next();
-  await expect(screen.getByRole('heading', { name: 'In the lead' })).toBeVisible();
+  await expect(screen.getByRole('heading', { name: / takes the lead!$/ })).toBeVisible();
   await page.getByRole('button', { name: 'Phone', exact: true }).first().click();
   await expect(phone.getByRole('heading', { name: 'In the lead' })).toBeVisible();
 });

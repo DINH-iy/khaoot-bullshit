@@ -1245,3 +1245,20 @@ Compared on 25 Dec 2026 with `npm run design:compare` on `?components=ready` (sc
 | The host's screen | — | *Next speaker* in Undercover and the routes stay as small buttons at the bottom | They are nowhere else on the host's screen. |
 | Answers in Neon night | Filled colours, a shape | An outline in each colour, a letter | The style's own answer tiles; a style keeps its look. |
 | Lucky doors | Four doors | As many as the game has | The maker sets the number. |
+
+## 65 Small moments (step 11.7 B)
+
+| Where | Board | App | Why |
+| --- | --- | --- | --- |
+| Letters | Roboto Slab and Inter | The style's own fonts | As in 62 Paper; titles are a little wider. |
+| The last round | *Double points* | The round's own name | The app has no double points. |
+| New round | Rays and a large number on every round | On the short round card; a Round scene keeps the round graphic its maker chose, also the standard Beams | No saved game may change its round graphic. |
+| A team in front | *The Jets are in front!* | *Jets in front!* | Teams are called *Red* and *Blue* by default; "The Red are" is wrong. |
+| Points | The pill is gone once it reached the score | A copy flies into the score, the pill stays | What everybody got stays readable. |
+| Who got it right, without answer times | — | The points under the faces | There is no time to show. |
+| Who got it right in a minigame or challenge | *knew it* | *did it* | Nobody knew anything there. |
+| Who got it right, seven or more | Rows from nine | Rows from seven | Eight in a row became too small. |
+| Title card | *Question 4 of 10* with ten dots | *Scene 6 of 14* where questions are not counted; a line from 13 scenes; nothing when the end is not certain | The board has only ten questions. |
+| Points with three teams or more | The team name beside the faces | Under the faces | It was cut off. |
+| Leader with a round graphic behind it | Rays | No rays | The maker's graphic stays as it is. |
+| Title card | Goes on after 2 seconds (note on the canvas) | Waits for the host | The host starts everything. |

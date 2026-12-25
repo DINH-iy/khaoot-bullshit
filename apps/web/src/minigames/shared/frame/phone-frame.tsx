@@ -86,14 +86,14 @@ export function IntroFacts({ stage }: { stage: Stage }) {
 }
 
 /** 3-2-1, the same moment on every phone (the server's clock). */
-export function MinigameCount({ left, screen = false, game }: { left: number; screen?: boolean; game: MinigameKey }) {
+export function MinigameCount({ left, game }: { left: number; game: MinigameKey }) {
   const k = useTexts('minigame-kit'); const c = useTexts('controls'); const number = Math.max(1, Math.ceil(left / 1000));
   // A map round that comes before this phone has the map: it says so here, and plays on the simpler one (page 56).
   const files = useMapFiles(); const simpler = game === 'where-in-the-world' && (files.phase === 'loading' || files.phase === 'simple');
-  return <div className={screen ? 'mg-count mg-count-screen' : 'mg-count'} role="timer" aria-label={c('starts')}>
+  return <div className="mg-count" role="timer" aria-label={c('starts')}>
     <span className="mg-count-label">{k('getReady')}</span>
     <strong key={number} className="mg-count-number">{number}</strong>
-    <span className="mg-count-note">{screen ? k('sameMoment', { name: gameName(game) }) : simpler ? translate('getting-ready', 'withSimpler') : k('thumb')}</span>
+    <span className="mg-count-note">{simpler ? translate('getting-ready', 'withSimpler') : k('thumb')}</span>
   </div>;
 }
 

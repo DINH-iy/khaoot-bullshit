@@ -32090,9 +32090,6 @@
     "minigame-kit.roundness": {
       "en": "Roundness so far"
     },
-    "minigame-kit.sameMoment": {
-      "en": "{name} · same moment on every phone"
-    },
     "minigame-kit.seconds": {
       "en": "{count} seconds"
     },
@@ -36844,12 +36841,6 @@
       "nl": "Turn your phone upright. You’ll draw with your finger.",
       "de": "Turn your phone upright. You’ll draw with your finger.",
       "ro": "Turn your phone upright. You’ll draw with your finger."
-    },
-    "question.readyScreen": {
-      "en": "Grab your phone · {ready} of {total} ready",
-      "nl": "Grab your phone · {ready} of {total} ready",
-      "de": "Grab your phone · {ready} of {total} ready",
-      "ro": "Grab your phone · {ready} of {total} ready"
     },
     "question.readyUpload": {
       "en": "Have a picture ready to send.",
@@ -44100,29 +44091,8 @@
     "scene-step.inLead": {
       "en": "You’re in the lead!"
     },
-    "scene-step.kindQ": {
-      "en": "{kind} · Q{number}"
-    },
     "scene-step.leader": {
       "en": "In the lead"
-    },
-    "scene-step.lineChallenge": {
-      "en": "Do it for real · the host judges"
-    },
-    "scene-step.lineDrawing": {
-      "en": "You’ll draw your answer"
-    },
-    "scene-step.lineQuiz": {
-      "en": "Get your phones ready"
-    },
-    "scene-step.lineSeconds": {
-      "en": "{seconds} seconds"
-    },
-    "scene-step.lineVote": {
-      "en": "Vote on your phone"
-    },
-    "scene-step.lineWriting": {
-      "en": "You’ll write your own answer"
     },
     "scene-step.lookUp": {
       "en": "Look at the shared screen"
@@ -44135,12 +44105,6 @@
     },
     "scene-step.more": {
       "en": "and {count} more"
-    },
-    "scene-step.morePoints": {
-      "en": "and {count} more · everyone sees their own on their phone"
-    },
-    "scene-step.moreRight": {
-      "en": "and {count} more got it right"
     },
     "scene-step.nextScene": {
       "en": "the next scene"
@@ -44163,12 +44127,6 @@
     "scene-step.onScreen": {
       "en": "On screen"
     },
-    "scene-step.orderFastest": {
-      "en": "fastest first"
-    },
-    "scene-step.orderPoints": {
-      "en": "most points"
-    },
     "scene-step.points": {
       "en": "{points} points"
     },
@@ -44186,12 +44144,6 @@
     },
     "scene-step.right": {
       "en": "Who got it right"
-    },
-    "scene-step.rightKickMany": {
-      "en": "{count} players · {order}"
-    },
-    "scene-step.rightKickOne": {
-      "en": "1 player · {order}"
     },
     "scene-step.rightOf": {
       "en": "One of {count} who got it right"
@@ -44264,9 +44216,6 @@
     },
     "scene-step.tagBefore": {
       "en": "Before"
-    },
-    "scene-step.teamGame": {
-      "en": "Team game · points go to the teams"
     },
     "scene-step.teamPlus": {
       "en": "{team} {points}"
@@ -44429,6 +44378,36 @@
     },
     "scene-steps.leader": {
       "en": "Leader"
+    },
+    "scene-steps.leaderAlways": {
+      "en": "Always",
+      "nl": "Altijd",
+      "de": "Immer",
+      "ro": "Mereu"
+    },
+    "scene-steps.leaderAlwaysHint": {
+      "en": "After this scene, whoever is in front.",
+      "nl": "Na deze scène, wie er ook aan kop staat.",
+      "de": "Nach dieser Szene, egal wer führt.",
+      "ro": "După această scenă, oricine ar conduce."
+    },
+    "scene-steps.leaderNew": {
+      "en": "When somebody new leads",
+      "nl": "Als iemand anders aan kop komt",
+      "de": "Wenn jemand Neues führt",
+      "ro": "Când conduce altcineva"
+    },
+    "scene-steps.leaderNewHint": {
+      "en": "Skipped while the same player or team is still in front.",
+      "nl": "Wordt overgeslagen zolang dezelfde speler of hetzelfde team aan kop blijft.",
+      "de": "Wird übersprungen, solange dieselbe Person oder dasselbe Team führt.",
+      "ro": "Se sare peste cât timp conduce același jucător sau aceeași echipă."
+    },
+    "scene-steps.leaderWhen": {
+      "en": "When to show it",
+      "nl": "Wanneer",
+      "de": "Wann",
+      "ro": "Când apare"
     },
     "scene-steps.legendAfter": {
       "en": "After"
@@ -46850,6 +46829,246 @@
       "nl": "Verticale positie (%)",
       "de": "Vertikale Position (%)",
       "ro": "Poziție verticală (%)"
+    },
+    "small-moments.behind": {
+      "en": "{points} behind",
+      "nl": "{points} achter",
+      "de": "{points} zurück",
+      "ro": "{points} în urmă"
+    },
+    "small-moments.didFew": {
+      "en": "They did it!",
+      "nl": "Het is ze gelukt!",
+      "de": "Sie haben es geschafft!",
+      "ro": "Au reușit!"
+    },
+    "small-moments.didMany": {
+      "en": "{count} of you did it",
+      "nl": "{count} van jullie deden het",
+      "de": "{count} von euch haben es geschafft",
+      "ro": "{count} dintre voi au reușit"
+    },
+    "small-moments.didNobody": {
+      "en": "Nobody did it",
+      "nl": "Niemand is het gelukt",
+      "de": "Niemand hat es geschafft",
+      "ro": "Nimeni nu a reușit"
+    },
+    "small-moments.didOne": {
+      "en": "{name} did it!",
+      "nl": "{name} deed het!",
+      "de": "{name} hat es geschafft!",
+      "ro": "{name} a reușit!"
+    },
+    "small-moments.each": {
+      "en": "{points} each",
+      "nl": "elk {points}",
+      "de": "je {points}",
+      "ro": "câte {points}"
+    },
+    "small-moments.kindAboutPlayer": {
+      "en": "Quiz about a player",
+      "nl": "Quiz over een speler",
+      "de": "Quiz über jemanden",
+      "ro": "Quiz despre un jucător"
+    },
+    "small-moments.kindChallenge": {
+      "en": "Challenge",
+      "nl": "Uitdaging",
+      "de": "Challenge",
+      "ro": "Provocare"
+    },
+    "small-moments.kindDrawing": {
+      "en": "Drawing",
+      "nl": "Tekenen",
+      "de": "Zeichnen",
+      "ro": "Desen"
+    },
+    "small-moments.kindDuel": {
+      "en": "Duel",
+      "nl": "Duel",
+      "de": "Duell",
+      "ro": "Duel"
+    },
+    "small-moments.kindMedia": {
+      "en": "Picture or video",
+      "nl": "Foto of video",
+      "de": "Foto oder Video",
+      "ro": "Poză sau video"
+    },
+    "small-moments.kindMostLikely": {
+      "en": "Most likely to…",
+      "nl": "Wie zou het eerst…",
+      "de": "Wer würde am ehesten…",
+      "ro": "Cine ar fi cel mai probabil să…"
+    },
+    "small-moments.kindMusic": {
+      "en": "Music",
+      "nl": "Muziek",
+      "de": "Musik",
+      "ro": "Muzică"
+    },
+    "small-moments.kindNumber": {
+      "en": "Guess the number",
+      "nl": "Raad het getal",
+      "de": "Zahl raten",
+      "ro": "Ghicește numărul"
+    },
+    "small-moments.kindOrder": {
+      "en": "Put in order",
+      "nl": "Op volgorde",
+      "de": "Sortieren",
+      "ro": "Pune în ordine"
+    },
+    "small-moments.kindQuiz": {
+      "en": "Quiz",
+      "nl": "Quiz",
+      "de": "Quiz",
+      "ro": "Quiz"
+    },
+    "small-moments.kindTeams": {
+      "en": "Pick teams",
+      "nl": "Teams maken",
+      "de": "Teams bilden",
+      "ro": "Alege echipele"
+    },
+    "small-moments.kindVote": {
+      "en": "Vote",
+      "nl": "Stemmen",
+      "de": "Abstimmen",
+      "ro": "Vot"
+    },
+    "small-moments.kindWhoWrote": {
+      "en": "Who wrote this?",
+      "nl": "Wie schreef dit?",
+      "de": "Wer hat das geschrieben?",
+      "ro": "Cine a scris asta?"
+    },
+    "small-moments.kindWriting": {
+      "en": "Writing",
+      "nl": "Schrijven",
+      "de": "Schreiben",
+      "ro": "Scris"
+    },
+    "small-moments.knewFew": {
+      "en": "They knew it!",
+      "nl": "Zij wisten het!",
+      "de": "Sie wussten es!",
+      "ro": "Ei au știut!"
+    },
+    "small-moments.knewMany": {
+      "en": "{count} of you knew it",
+      "nl": "{count} van jullie wisten het",
+      "de": "{count} von euch wussten es",
+      "ro": "{count} dintre voi au știut"
+    },
+    "small-moments.knewNobody": {
+      "en": "Nobody knew it",
+      "nl": "Niemand wist het",
+      "de": "Niemand wusste es",
+      "ro": "Nimeni nu a știut"
+    },
+    "small-moments.knewOne": {
+      "en": "{name} knew it!",
+      "nl": "{name} wist het!",
+      "de": "{name} wusste es!",
+      "ro": "{name} a știut!"
+    },
+    "small-moments.lastRound": {
+      "en": "The last round",
+      "nl": "De laatste ronde",
+      "de": "Die letzte Runde",
+      "ro": "Ultima rundă"
+    },
+    "small-moments.leadNew": {
+      "en": "{name} takes the lead!",
+      "nl": "{name} neemt de leiding!",
+      "de": "{name} geht in Führung!",
+      "ro": "{name} preia conducerea!"
+    },
+    "small-moments.leadNobody": {
+      "en": "Nobody leads yet",
+      "nl": "Nog niemand aan kop",
+      "de": "Noch führt niemand",
+      "ro": "Încă nu conduce nimeni"
+    },
+    "small-moments.leadStill": {
+      "en": "Still {name}!",
+      "nl": "Nog steeds {name}!",
+      "de": "Immer noch {name}!",
+      "ro": "Tot {name}!"
+    },
+    "small-moments.leadTeam": {
+      "en": "{name} in front!",
+      "nl": "{name} aan kop!",
+      "de": "{name} vorn!",
+      "ro": "{name} în frunte!"
+    },
+    "small-moments.leadTie": {
+      "en": "Side by side!",
+      "nl": "Zij aan zij!",
+      "de": "Kopf an Kopf!",
+      "ro": "Umăr la umăr!"
+    },
+    "small-moments.leaderHead": {
+      "en": "Leader",
+      "nl": "Koploper",
+      "de": "An der Spitze",
+      "ro": "Lider"
+    },
+    "small-moments.points": {
+      "en": "Points!",
+      "nl": "Punten!",
+      "de": "Punkte!",
+      "ro": "Puncte!"
+    },
+    "small-moments.pointsHead": {
+      "en": "Points",
+      "nl": "Punten",
+      "de": "Punkte",
+      "ro": "Puncte"
+    },
+    "small-moments.question": {
+      "en": "Question {number}",
+      "nl": "Vraag {number}",
+      "de": "Frage {number}",
+      "ro": "Întrebarea {number}"
+    },
+    "small-moments.questionOf": {
+      "en": "Question {number} of {count}",
+      "nl": "Vraag {number} van {count}",
+      "de": "Frage {number} von {count}",
+      "ro": "Întrebarea {number} din {count}"
+    },
+    "small-moments.round": {
+      "en": "Round",
+      "nl": "Ronde",
+      "de": "Runde",
+      "ro": "Runda"
+    },
+    "small-moments.scene": {
+      "en": "Scene {number}",
+      "nl": "Scène {number}",
+      "de": "Szene {number}",
+      "ro": "Scena {number}"
+    },
+    "small-moments.sceneOf": {
+      "en": "Scene {number} of {count}",
+      "nl": "Scène {number} van {count}",
+      "de": "Szene {number} von {count}",
+      "ro": "Scena {number} din {count}"
+    },
+    "small-moments.seconds": {
+      "en": "{seconds} s",
+      "nl": "{seconds} s",
+      "de": "{seconds} s",
+      "ro": "{seconds} s"
+    },
+    "small-moments.startsIn": {
+      "en": "Starts in {seconds}",
+      "nl": "Begint over {seconds}",
+      "de": "Start in {seconds}",
+      "ro": "Începe în {seconds}"
     },
     "social.beforeStart": {
       "en": "Before it starts",

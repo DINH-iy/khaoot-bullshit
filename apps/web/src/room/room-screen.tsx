@@ -53,6 +53,9 @@ import { playsOnBoard } from '../while-playing/eligible.js';
 import { PlayHostTools } from '../while-playing/host-tools.js';
 import { besideOf } from '../while-playing/rounds.js';
 import { PlayScreen } from '../while-playing/screen.js';
+import { CountMoment } from '../small-moments/count-screen.js';
+import { CountSounds } from '../small-moments/count-sounds.js';
+import { RoundMoment } from '../small-moments/round-screen.js';
 import { BeforeResults, beforeScreen } from '../before-results/screen.js';
 import { useBefore } from '../before-results/moment.js';
 import { waitingFor, WaitingScreen } from '../results/waiting.js';
@@ -692,7 +695,7 @@ export function RoomScreen() {
   const zoomPhone = Boolean(role === 'player' && ((stage?.zoomOut && !stage.revealed && !question) || eyesPhone) && showingScene && (state?.view.status === 'RUNNING' || state?.view.status === 'PAUSED'));
   const roundPhone = Boolean(role === 'player' && stage && state && (state.view.status === 'RUNNING' || state.view.status === 'PAUSED')
     && !quietHead && !zoomPhone && !teamPhone && !explainPhone && !stepPhone && !verdictPhone && !scorePhone && !mgPhone && !state.hostPhone);
-  const screenClasses = screenLike && stepCard ? ' t-screen' : roundResult || scoresResult || waits || question63 ? ' q-screen res-on' : playing ? ` q-screen res-on play-on beside-${besideOf(playing)}${state!.view.status === 'PAUSED' ? ' is-held' : ''}${beforePhase === 'stamp' ? ' is-stamped' : ''}` : `${boardScreen || teamScreen || explainScreen || mgScreen || slideScreen || (screenLike && roundIntro) ? ' q-screen' : ''}${mgScreen ? ` kit-screen${mgAsks ? ' mg-asks' : ''}` : ''}${revealScreen ? ' r-screen' : ''}${cardScreen ? ' r-screen c-screen' : ''}${scoreScreen ? ' s-screen' : ''}${howScreen ? ' how-on' : ''}${resultScreen ? ' res-on' : ''}${screenLike && scoresBack ? ' s-back' : ''}${screenLike && state && finaleShown(state) ? ' f-screen' : ''}${beforePhase === 'stamp' ? ' is-stamped' : ''}`;
+  const screenClasses = screenLike && stepCard ? ' t-screen' : roundResult || scoresResult || waits || question63 ? ' q-screen res-on' : mgScreen && mgMoment === 'countdown' ? ' q-screen res-on' : playing ? ` q-screen res-on play-on beside-${besideOf(playing)}${state!.view.status === 'PAUSED' ? ' is-held' : ''}${beforePhase === 'stamp' ? ' is-stamped' : ''}` : `${boardScreen || teamScreen || explainScreen || mgScreen || slideScreen || (screenLike && roundIntro) ? ' q-screen' : ''}${mgScreen ? ` kit-screen${mgAsks ? ' mg-asks' : ''}` : ''}${revealScreen ? ' r-screen' : ''}${cardScreen ? ' r-screen c-screen' : ''}${scoreScreen ? ' s-screen' : ''}${howScreen ? ' how-on' : ''}${resultScreen ? ' res-on' : ''}${screenLike && scoresBack ? ' s-back' : ''}${screenLike && state && finaleShown(state) ? ' f-screen' : ''}${beforePhase === 'stamp' ? ' is-stamped' : ''}`;
   const connectionMenu = <ConnectionMenu status={room.shownConnection} ok={connected} slow={slowConnection(room.samples) || (hostOwn && room.late)} busy={busy} saving={room.saving} onReconnect={room.reconnect} details={<details className="conn-details"><summary>{r('details')}</summary>
           <dl className="metrics"><div><dt>{r('latest')}</dt><dd>{room.samples.length ? `${Math.round(room.samples.at(-1)!)} ms` : r('measuring')}</dd></div>
             <div><dt>{r('p95', { count: room.samples.length })}</dt><dd>{p95 === undefined ? r('measuring') : `${Math.round(p95)} ms`}</dd></div><div><dt>{r('reconnects')}</dt><dd>{room.reconnects}</dd></div><div><dt>{r('lastSaved')}</dt><dd>{room.confirmMs === null ? '—' : `${room.confirmMs} ms`}</dd></div></dl>
@@ -811,7 +814,8 @@ export function RoomScreen() {
     {stage && stepCard && !territoryShown && <SceneStepCard state={state} stage={stage} step={stepCard} screen={screenLike}
       backdrop={screenLook?.graphic && (screenLike || role === 'player') ? <RoundBackdropLayer graphic={screenLook.graphic === 'beams' ? undefined : screenLook.graphic} /> : null} />}
     {stage && !scoresNow && !stepCard && <section ref={stageRef} className={`stage-card kind-${stage.kind}${stage.minigame?.graph ? ' round-graph' : stage.minigame?.dots ? ' round-dots' : ''}`} aria-labelledby="stage-heading">
-      {roundCard && stage.round && <RoundCard round={stage.round} />}
+      {/* A new round (page 65): on the shared screen it lies over everything (below); the host's picture of that screen has it here. */}
+      {roundCard && stage.round && (role === 'player' ? <RoundCard round={stage.round} /> : hostLayout && <div className="results-slot"><div className="round-moment"><RoundMoment round={stage.round} game={state.view.title} /></div></div>)}
       {sharedSlide && stage.roundIntro?.style === 'own' && stage.roundIntro.backdrop && <RoundBackdropLayer graphic={stage.roundIntro.graphic} />}
       {screenLike && screenLook?.graphic && <RoundBackdropLayer graphic={screenLook.graphic === 'beams' ? undefined : screenLook.graphic} />}
       {teamScreen && stage.teams && <div className="q-screen-head q-team-head"><p className="q-screen-chip">{withRound(stage, stage.kind === 'teams' && stage.prompt.trim() ? stage.prompt : translate('social', 'teamsRound'))}</p>
@@ -823,7 +827,7 @@ export function RoomScreen() {
       {revealScreen && <div className="q-screen-head"><p className="q-screen-chip">{questionLabel(stage, state.view.title)}</p></div>}
       {slideScreen && roundText(stage) && <div className="q-screen-head slide-round-head"><p className="q-screen-chip">{roundText(stage)}</p></div>}
       {mgMoment === 'draw' && stage.kind === 'minigame' && <div ref={routeRef} className="draw-slot"><MinigameDraw state={state} stage={stage} offset={room.clockOffset} /></div>}
-      {mgScreen && mgMoment && mgMoment !== 'draw' && mgMoment !== 'intro' && !resultScreen && !question63 && !playing && !(stage.minigame?.game === 'draw-together' && (mgMoment === 'play' || mgMoment === 'result')) && <MinigameScreenHead state={state} stage={stage} moment={mgMoment} remaining={remaining} />}
+      {mgScreen && mgMoment && mgMoment !== 'draw' && mgMoment !== 'intro' && mgMoment !== 'countdown' && !resultScreen && !question63 && !playing && !(stage.minigame?.game === 'draw-together' && (mgMoment === 'play' || mgMoment === 'result')) && <MinigameScreenHead state={state} stage={stage} moment={mgMoment} remaining={remaining} />}
       {mgMoment && <MinigameMoment state={state} stage={stage} moment={mgMoment} offset={room.clockOffset} remaining={remaining} screen={mgScreen} disabled={disabled}
         onReady={() => command('stage.understood', { stageRunId: stage.id })} />}
       {sharedSlide && <SlideImages images={stage.slideImages} />}
@@ -1158,6 +1162,7 @@ export function RoomScreen() {
       {/* The soundboard plays where the room's sound plays: the shared screen, or the host's screen without one. */}
       {state && (role === 'display' || (role === 'host' && !state.displayConnected)) && <SoundPlayer state={state} event={room.soundEvent} />}
       {state && (role === 'display' || (role === 'host' && !state.displayConnected)) && <EventSounds state={liveState ?? state} offset={room.clockOffset} />}
+      {state && (role === 'display' || (role === 'host' && !state.displayConnected)) && <CountSounds state={liveState ?? state} offset={room.clockOffset} />}
       {/* A winning team's celebration: with its sound where the room's sound plays, and on that team's phones. */}
       {state && !hostLayout && <TeamCelebrationShow state={state} playsSound={role === 'display' || (role === 'host' && !state.displayConnected)} held={scoresHeld} />}
   </>;
@@ -1239,8 +1244,9 @@ export function RoomScreen() {
     {overlays}
     {/* Paused by the host (page 53, 38): over a phone's round, under its line; a minigame shows its own. */}
     {role === 'player' && stage && state.view.status === 'PAUSED' && !state.break.active && !mgPhone && <div className="phone-paused"><MinigamePaused kept={false} /></div>}
-    {stage && readyLeft > 0 && (role === 'player' || role === 'display') && <GetReady stage={stage} left={readyLeft} total={Math.max(readyTotal, readyLeft)} screen={role === 'display'}
-      players={{ ready: state.players.filter(player => player.connected).length, total: state.players.length }} />}
+    {stage && readyLeft > 0 && role === 'player' && <GetReady stage={stage} left={readyLeft} total={Math.max(readyTotal, readyLeft)} />}
+    {state && stage && role === 'display' && (roundCard && stage.round ? <div className="sm-over"><RoundMoment round={stage.round} game={state.view.title} /></div>
+      : readyLeft > 0 && <div className="sm-over"><CountMoment state={state} stage={stage} left={readyLeft} /></div>)}
   </main>;
   // The shared screen is always a 16:9 picture, as the editor draws it (owner, 17 Dec 2026).
   return providers(role === 'display' ? <ScreenLetterbox lookClass={lookClass} lookStyle={lookStyle}>{page}</ScreenLetterbox> : page);

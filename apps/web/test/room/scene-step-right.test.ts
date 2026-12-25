@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rightOf } from '../../src/room/scene-step.js';
+import { rightOf } from '../../src/small-moments/right.js';
 
 type Step = Parameters<typeof rightOf>[0];
 type Teams = Parameters<typeof rightOf>[1];
