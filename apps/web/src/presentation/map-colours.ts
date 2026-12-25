@@ -1,4 +1,4 @@
-import { contrast, THEME_PRESETS, type FullTheme } from '@party/contracts';
+import { contrast, paperToneOf, THEME_PRESETS, type FullTheme } from '@party/contracts';
 
 /**
  * The map's colours (page 47): the map has none of its own, it takes them from the game's style, on the shared screen
@@ -45,10 +45,12 @@ export function mapColours(theme: Pick<FullTheme, 'colors' | 'background'> & { m
   const c = theme.colors; const bg = solid(c.background); const b2 = solid(c.background2); const s = solid(c.surface); const t = solid(c.text); const a = solid(c.accent);
   const light = luminance(bg) > .4;
   let { sea1, sea2, land, line, fog } = isStudio(c) ? STUDIO_MAP : (() => {
-    const sea1 = light ? mixHex(bg, a, .24) : mixHex(s, b2, .25); const sea2 = light ? mixHex(bg, a, .36) : mixHex(b2, '#000000', .15);
+    // Paper's sea is the blue of its boards (page 62): its red accent would make it pink.
+    const blue = paperToneOf(c) ? solid(c.answers[1] ?? a) : null; const tint = blue ?? a;
+    const sea1 = light ? mixHex(bg, tint, .24) : blue ? mixHex(s, blue, .26) : mixHex(s, b2, .25); const sea2 = light ? mixHex(bg, tint, .36) : mixHex(b2, '#000000', .15);
     let land = light ? mixHex(s, t, .06) : s; let step = 0;
-    if (!light) while (contrast(land, sea1) < 1.6 && step < .6) { step += .03; land = mixHex(mixHex(s, a, .18), t, step); }
-    return { sea1, sea2, land, line: t, fog: light ? mixHex(bg, a, .34) : mixHex(b2, s, .5) };
+    if (!light) while (contrast(land, sea1) < 1.6 && step < .6) { step += .03; land = mixHex(mixHex(s, tint, .18), t, step); }
+    return { sea1, sea2, land, line: t, fog: light ? mixHex(bg, tint, .34) : mixHex(b2, s, .5) };
   })();
   const own = theme.mapColors ?? {};
   if (own.sea) { sea1 = solid(own.sea); sea2 = light ? mixHex(sea1, t, .08) : mixHex(sea1, '#000000', .3); }

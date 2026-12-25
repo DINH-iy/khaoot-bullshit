@@ -4,6 +4,9 @@ import { readConfig } from '../../../src/config.js';
 import { parseDefinition } from '../../../src/game/definition.js';
 import { createSeatReclaim, readRoomState } from '../../../src/rooms/reclaim.js';
 import type { Principal } from '../../../src/rooms/gateway.js';
+import { linkNextRoom } from '../../../src/rooms/restart.js';
+import { readGameUses, withRoomTone } from '../../../src/game/room-settings.js';
+import { newGameTheme, paperTone } from '@party/contracts';
 import { readSessionView } from '../../../src/game/views.js';
 import { secretScores } from '../../../src/game/teams/team-views.js';
 import { answer, db, fixture, hostCommand, prisma, service, start } from '../game-fixture.js';
@@ -131,5 +134,35 @@ describe('Save on tap', () => {
     // A scene with one part has no part number.
     const plain = await fixture(1, game()); await start(plain);
     expect((await readSessionView(prisma, plain.host, plain.sessionId)).stage?.part).toBeUndefined();
+  });
+});
+
+describe('Paper, light or dark in the room', () => {
+  const paper = (theme?: object) => parseDefinition({ ...game(), ...(theme ? { presentation: { theme } } : {}) });
+  const shown = async (f: World) => { const uses = await readGameUses(prisma, f.sessionId); const view = await readSessionView(prisma, f.host, f.sessionId);
+    return withRoomTone(view.presentation.themes, uses.paper, (await state(f)).paperTone).map(theme => paperTone(theme)); };
+
+  it('changes the room and stays after going back to the lobby; the saved game does not change', async () => {
+    const f = await fixture(2, paper(newGameTheme()));
+    expect(await shown(f)).toEqual(['dark']);
+    await seats.setSettings(f.sessionId, host(f), { paperTone: 'light' });
+    expect(await shown(f)).toEqual(['light']);
+    const version = await prisma.gameSession.findUniqueOrThrow({ where: { id: f.sessionId }, include: { gameVersion: true } });
+    expect(paperTone(parseDefinition(version.gameVersion.definition).presentation?.theme)).toBe('dark');
+    const next = await fixture(2, paper(newGameTheme()));
+    await prisma.$transaction(tx => linkNextRoom(tx, f.sessionId, next.sessionId));
+    expect(await shown(next)).toEqual(['light']);
+  });
+
+  it('is only for a game whose style is Paper, and only for the host', async () => {
+    for (const theme of [undefined, { preset: 'studio' }, { ...newGameTheme(), colors: { ...newGameTheme().colors, accent: '#123456' } }]) {
+      const f = await fixture(2, paper(theme)); await expect(seats.setSettings(f.sessionId, host(f), { paperTone: 'light' })).rejects.toMatchObject({ code: 'INVALID_STATE' });
+    }
+    const f = await fixture(2, paper({ preset: 'paper' })); const player: Principal = { ...host(f), role: 'player', actor: { role: 'player', playerId: f.players[0]!.id } };
+    await expect(seats.setSettings(f.sessionId, player, { paperTone: 'dark' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  it('leaves a scene with colours of its own alone', () => {
+    expect(withRoomTone([{ preset: 'paper-night' }, { colors: { background: '#112233' } }], 'dark', 'light')).toEqual([{ preset: 'paper' }, { colors: { background: '#112233' } }]);
   });
 });

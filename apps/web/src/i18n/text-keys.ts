@@ -3463,6 +3463,8 @@ export interface TextKeys {
     | "s.neon"
     | "s.neptune"
     | "s.ocean"
+    | "s.paper"
+    | "s.paper-night"
     | "s.party"
     | "s.pub"
     | "s.retro"
@@ -6805,6 +6807,10 @@ export interface TextKeys {
     | "signedInOwner"
     | "signedOut"
     | "storage";
+  "paper-tone":
+    | "dark"
+    | "label"
+    | "light";
   "party-fields":
     | "add"
     | "addPicture"
@@ -8082,6 +8088,8 @@ export interface TextKeys {
     | "musicVolume"
     | "mustAgree"
     | "openBench"
+    | "paperTone"
+    | "paperToneSub"
     | "quick"
     | "quickSub"
     | "reactions"

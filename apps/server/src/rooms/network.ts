@@ -5,7 +5,7 @@ import { registerGettingReady } from './getting-ready.js';
 import { z } from 'zod';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { prepareBorders } from '../minigames/where-in-the-world/modes.js';
-import { BeforeAnswersUploadSchema, RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, ChatGifSendSchema, hostPhoneMay, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, MediaStatusSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, RoomSnapshotSchema, SessionChangedSchema, type RoomReply, type RoomSnapshot, PlayerLookSchema, defaultLook } from '@party/contracts';
+import { BeforeAnswersUploadSchema, RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, ChatGifSendSchema, hostPhoneMay, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, MediaStatusSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, paperTone, RoomSnapshotSchema, SessionChangedSchema, type RoomReply, type RoomSnapshot, PlayerLookSchema, defaultLook } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import type { TokenVerifier } from '../auth/auth.js';
@@ -24,7 +24,7 @@ import { librarySheet, playsBeforeAnswers } from '../game/show/who-wrote.js';
 import { addSheet, answerSheets, answersWithIds, keepWhoWroteResults } from '../assets/sheets.js';
 import { defaultMediaDirectory } from '../assets/media.js';
 import { createRoomGateway, lockRoom, recordRoomChange, type Principal } from './gateway.js';
-import { lockedRoomSettings, readGameUses } from '../game/room-settings.js';
+import { lockedRoomSettings, readGameUses, withRoomTone } from '../game/room-settings.js';
 import { createSeatReclaim, isHostPhone, pendingRequests, readRoomState } from './reclaim.js';
 import { createRoomPeople } from './room-people.js';
 import { connectionCookies, SEAT_HEADER, seatOf } from './test-seats.js';
@@ -156,7 +156,8 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     const questionNumber = principal.role !== 'player' && view.stage && (QUESTION_KINDS as ReadonlySet<string>).has(view.stage.kind) && (view.status === 'RUNNING' || view.status === 'PAUSED')
       ? await readQuestionNumber(client, principal.sessionId) : null;
     const open = scene && view.stage?.step ? { ...view, stage: { ...view.stage, step: { ...view.stage.step, scene } } } : view;
-    const shown = { ...(scoresOpen ? open : secretScores(open)), awards };
+    const uses = await readGameUses(client, principal.sessionId);
+    const shown = { ...(scoresOpen ? open : secretScores(open)), presentation: { ...open.presentation, themes: withRoomTone(open.presentation.themes, uses.paper, state.paperTone) }, awards };
     // The host also sees the people added to the room and the phones asking to sign in as one of them.
     const roomPeople = principal.role === 'host' ? await people.hostView(principal.sessionId, state) : { expected: [], nameRequests: [] };
     // The host's running order (board HostRoom); a tryout has no game to run through.
@@ -168,7 +169,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     // Answers given before the game: the host sees what was uploaded (names and questions, not the answers) when the game plays them.
     // Without any of the room's own, the spreadsheet the game's scene comes with plays.
     // What the game uses: its word games (host only) and whether a map round is coming (every screen preloads the map in the lobby).
-    const uses = await readGameUses(client, principal.sessionId); const wordGames = principal.role === 'host' ? uses.wordGames : [];
+    const wordGames = principal.role === 'host' ? uses.wordGames : [];
     const playsBefore = principal.role === 'host' && !hostPhone ? await playsBeforeAnswers(client, principal.sessionId) : null;
     const gameSheet = playsBefore?.file && !state.beforeAnswers.length ? await librarySheet(client, playsBefore.file) : null;
     const answers = gameSheet?.answers ?? state.beforeAnswers;
@@ -180,7 +181,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
       ...(questionNumber ? { questionNumber } : {}),
       hostPhone, ...(principal.role === 'host' ? { hostPhonePlayerId: state.hostPhonePlayerId, remoteConnected: remoteConnected(principal.sessionId), ...(principal.remote ? { remote: true as const } : {}), ...(state.tryout ? { tryout: true as const } : {}) } : {}), selfPlayerId: principal.actor.role === 'player' ? principal.actor.playerId : null,
       // A stored look that no longer fits the parts list falls back to the default.
-      players: players.map(player => { const look = PlayerLookSchema.safeParse(player.look); return { id: player.id, displayName: player.displayName, look: look.success ? look.data : defaultLook(player.id), connected: connected.has(player.id), ...(principal.role === 'host' && player.personId ? { canBan: true } : {}) }; }), settings: { reclaimApproval: state.reclaimApproval, showScores: state.showScores, reactions: state.reactions, soundboard: state.soundboard, eventSounds: state.eventSounds, revealSound: state.revealSound, ...(state.eventCues && { eventCues: state.eventCues }), chat: state.chat, autoClose: state.autoClose, autoCloseSeconds: state.autoCloseSeconds, breakVotes: state.breakVotes, breakPercent: state.breakPercent, reactionLimit: state.reactionLimit, reactionChoices: state.reactionChoices, sideGames: state.sideGames, chips: state.chips, openInvites: state.openInvites, confirmLooks: state.confirmLooks, captainsHint: state.captainsHint, codeOnScreen: state.codeOnScreen, screenButtons: state.screenButtons, saveOnTap: state.saveOnTap, ...(state.scoresShown && (session.status === 'RUNNING' || session.status === 'PAUSED') ? { scoresShown: true as const } : {}), quickTimeSeconds: state.quickTimeSeconds, getReadySeconds: state.getReadySeconds, music: state.music, musicVolume: state.musicVolume, entranceVolume: state.entranceVolume, lobbyMusicAutoplay: state.lobbyMusicAutoplay, ...(state.musicTransport ? { musicTransport: state.musicTransport } : {}), awardAuto: state.awardAuto, awardSeconds: state.awardSeconds, ...(state.awardStep && session.status === 'FINISHED' ? { awardStep: state.awardStep } : {}), ...(state.musicMix && state.musicMix.stageRunId === view.stage?.id ? { musicMix: state.musicMix } : {}), signup: state.signup, testBench: state.testBench, ...(lockedRoomSettings(state, session.status).length ? { locked: lockedRoomSettings(state, session.status) } : {}), ...(principal.role === 'host' ? { idleCloseMinutes: state.idleCloseMinutes, keepOpen: state.keepOpen } : {}),
+      players: players.map(player => { const look = PlayerLookSchema.safeParse(player.look); return { id: player.id, displayName: player.displayName, look: look.success ? look.data : defaultLook(player.id), connected: connected.has(player.id), ...(principal.role === 'host' && player.personId ? { canBan: true } : {}) }; }), settings: { reclaimApproval: state.reclaimApproval, showScores: state.showScores, reactions: state.reactions, soundboard: state.soundboard, eventSounds: state.eventSounds, revealSound: state.revealSound, ...(state.eventCues && { eventCues: state.eventCues }), chat: state.chat, autoClose: state.autoClose, autoCloseSeconds: state.autoCloseSeconds, breakVotes: state.breakVotes, breakPercent: state.breakPercent, reactionLimit: state.reactionLimit, reactionChoices: state.reactionChoices, sideGames: state.sideGames, chips: state.chips, openInvites: state.openInvites, confirmLooks: state.confirmLooks, captainsHint: state.captainsHint, codeOnScreen: state.codeOnScreen, screenButtons: state.screenButtons, saveOnTap: state.saveOnTap, ...(uses.paper ? { paperTone: state.paperTone ?? uses.paper } : {}), ...(state.scoresShown && (session.status === 'RUNNING' || session.status === 'PAUSED') ? { scoresShown: true as const } : {}), quickTimeSeconds: state.quickTimeSeconds, getReadySeconds: state.getReadySeconds, music: state.music, musicVolume: state.musicVolume, entranceVolume: state.entranceVolume, lobbyMusicAutoplay: state.lobbyMusicAutoplay, ...(state.musicTransport ? { musicTransport: state.musicTransport } : {}), awardAuto: state.awardAuto, awardSeconds: state.awardSeconds, ...(state.awardStep && session.status === 'FINISHED' ? { awardStep: state.awardStep } : {}), ...(state.musicMix && state.musicMix.stageRunId === view.stage?.id ? { musicMix: state.musicMix } : {}), signup: state.signup, testBench: state.testBench, ...(lockedRoomSettings(state, session.status).length ? { locked: lockedRoomSettings(state, session.status) } : {}), ...(principal.role === 'host' ? { idleCloseMinutes: state.idleCloseMinutes, keepOpen: state.keepOpen } : {}),
         ...(principal.role === 'host' || hostPhone ? { autoRevealSeconds: state.autoRevealSeconds } : {}) },
       break: { active: Boolean(state.breakStartedAt) && view.status === 'PAUSED', startedAt: state.breakStartedAt, votes: state.breakVoters.length, needed: breakVotesNeeded(state.breakPercent, players.length), voted: Boolean(selfId && state.breakVoters.includes(selfId)) },
       ...(principal.role === 'host' ? { ownWords: state.ownWords, wordGames } : {}), ...(uses.mapRound ? { mapRound: true as const } : {}), ...(before ? { beforeAnswers: before } : {}), ...(order ? { runningOrder: order, undo } : {}), ...(benchList ? { benchQuestions: benchList.slice(0, 1000) } : {}),
@@ -204,8 +205,9 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
       roomAssert(room && room.status !== 'FINISHED', 'ROOM_NOT_AVAILABLE');
       const definition = parseDefinition(room.gameVersion.definition);
       const look = definition.presentation;
-      const [joining, players] = await Promise.all([people.joinInfo(room.id, readRoomState(room.state)), client.sessionPlayer.count({ where: { sessionId: room.id, leftAt: null } })]);
-      return { ok: true, data: RoomLookSchema.parse({ title: definition.title, presentation: { texts: look?.texts ?? {}, translations: look?.translations, animations: look?.animations ?? {}, themes: look?.theme ? [look.theme] : [] }, ...joining, players, started: room.status !== 'LOBBY' }) };
+      const state = readRoomState(room.state); const themes = withRoomTone(look?.theme ? [look.theme] : [], paperTone(look?.theme), state.paperTone);
+      const [joining, players] = await Promise.all([people.joinInfo(room.id, state), client.sessionPlayer.count({ where: { sessionId: room.id, leftAt: null } })]);
+      return { ok: true, data: RoomLookSchema.parse({ title: definition.title, presentation: { texts: look?.texts ?? {}, translations: look?.translations, animations: look?.animations ?? {}, themes }, ...joining, players, started: room.status !== 'LOBBY' }) };
     } catch (error) { return reply.code(error instanceof RoomError && error.code === 'RATE_LIMITED' ? 429 : 404).send(failure(error, reply.request)); }
   });
   app.get('/api/rooms/seats/:roomCode', async (request, reply) => {

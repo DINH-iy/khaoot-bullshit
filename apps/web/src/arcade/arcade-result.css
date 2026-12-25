@@ -21,6 +21,7 @@
 .ar-list li.you { background: color-mix(in srgb, var(--r-text) 8%, transparent); }
 .ar-place { width: 20px; flex: none; font-size: 15px; font-weight: 800; color: var(--r-muted); }
 .ar-place.p1 { color: #fbbf24; } .ar-place.p3 { color: #d97706; }
+.is-paper-light .ar-place.p1 { color: #a16207; } .is-paper-light .ar-place.p3 { color: #9a4a12; }
 .ar-name, .ar-points { display: flex; flex-direction: column; gap: 1px; }
 .ar-name { flex: 1; min-width: 0; }
 .ar-name strong { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

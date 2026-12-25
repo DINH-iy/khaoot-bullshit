@@ -89,6 +89,7 @@
 .ah-place.p1 { color: #fbbf24; }
 .ah-place.p2 { color: #cbd5e1; }
 .ah-place.p3 { color: #d97706; }
+.is-paper-light .ah-place.p1 { color: #a16207; } .is-paper-light .ah-place.p2 { color: #6b7280; } .is-paper-light .ah-place.p3 { color: #9a4a12; }
 .ah-board-name { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .ah-board-name strong { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ah-board-name small { font-size: 12px; color: var(--r-muted); }

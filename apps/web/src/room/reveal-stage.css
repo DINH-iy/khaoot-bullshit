@@ -183,6 +183,7 @@
 :is(.room.s-screen, .room[data-scores]) .sb-place { width: calc(34 * var(--qu)); font-size: calc(18 * var(--qf)); }
 :is(.room.s-screen, .room[data-scores]) .scoreboard.sb li[data-top] .sb-place { font-size: calc(22 * var(--qf)); }
 .room .scoreboard.sb li[data-top="1"] .sb-place { color: #fbbf24; } .room .scoreboard.sb li[data-top="2"] .sb-place { color: #e5e7eb; } .room .scoreboard.sb li[data-top="3"] .sb-place { color: #f59e0b; }
+.room.is-paper-light .scoreboard.sb li[data-top="1"] .sb-place { color: #a16207; } .room.is-paper-light .scoreboard.sb li[data-top="2"] .sb-place { color: #6b7280; } .room.is-paper-light .scoreboard.sb li[data-top="3"] .sb-place { color: #9a4a12; }
 :is(.room.s-screen, .room[data-scores]) .scoreboard.sb .avatar { width: calc(36 * var(--qu)) !important; height: calc(36 * var(--qu)) !important; }
 :is(.room.s-screen, .room[data-scores]) .scoreboard.sb.scoreboard-two .avatar { width: calc(30 * var(--qu)) !important; height: calc(30 * var(--qu)) !important; }
 :is(.room.s-screen, .room[data-scores]) .scoreboard.sb .score-name { font-size: calc(20 * var(--qf)); font-weight: 700; }

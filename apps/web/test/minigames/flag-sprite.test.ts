@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
@@ -11,6 +11,8 @@ import { describe, expect, it } from 'vitest';
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '../../src');
 const FLAGS = 'minigames/where-in-the-world/flags.ts';
 const files: string[] = [];
+/** A file's path under src, with / on Windows too. */
+const inSrc = (file: string) => relative(SRC, file).split(sep).join('/');
 (function walk(dir: string) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
@@ -43,13 +45,13 @@ const editorFile = (path: string) => path.startsWith('editor/') || /^minigames\/
 describe('the flag picture of the Places window', () => {
   it('is only reached from editor files', () => {
     const target = join(SRC, FLAGS);
-    const reaching = files.filter(file => reaches(file, target)).map(file => relative(SRC, file));
+    const reaching = files.filter(file => reaches(file, target)).map(inSrc);
     expect(reaching).toContain('minigames/where-in-the-world/place-picks.tsx');
     expect(reaching.filter(path => !editorFile(path))).toEqual([]);
   });
 
   it('only flags.ts names the picture itself', () => {
-    const naming = files.filter(file => /flag-sprite\.(webp|json)/.test(readFileSync(file, 'utf8'))).map(file => relative(SRC, file));
+    const naming = files.filter(file => /flag-sprite\.(webp|json)/.test(readFileSync(file, 'utf8'))).map(inSrc);
     expect(naming).toEqual([FLAGS]);
   });
 });

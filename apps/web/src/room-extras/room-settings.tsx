@@ -8,6 +8,7 @@ import { GET_READY_MAX, MAX_OPEN_INVITES, REACTIONS, formatRoomCode, musicMixDef
 import { MixLevels, RoundSoundControls } from './audio-controls.js';
 import { roomApi } from '../room/api.js';
 import { useTexts } from '../i18n/texts.js';
+import { PaperToneSwitch } from '../ui/paper-tone.js';
 import { HostPhonePicker } from '../room/host-player-list.js';
 import { publicJoinUrl } from '../room/join-qr.js';
 import './room-extras.css';
@@ -17,7 +18,7 @@ export type RoomSettingsPart = 'game' | 'sound' | 'host' | 'waiting' | 'joining'
 type Settings = RoomSnapshot['settings'];
 type Changeable = 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'autoClose' | 'breakVotes' | 'confirmLooks' | 'captainsHint' | 'codeOnScreen' | 'screenButtons' | 'saveOnTap' | 'chat' | 'reactionLimit'
   | 'reactionChoices' | 'autoCloseSeconds' | 'breakPercent' | 'quickTimeSeconds' | 'getReadySeconds' | 'music' | 'musicVolume' | 'lobbyMusicAutoplay' | 'musicMix' | 'eventCues' | 'keepOpen'
-  | 'autoRevealSeconds' | 'sideGames' | 'chips' | 'openInvites' | 'signup' | 'reclaimApproval' | 'testBench';
+  | 'autoRevealSeconds' | 'paperTone' | 'sideGames' | 'chips' | 'openInvites' | 'signup' | 'reclaimApproval' | 'testBench';
 
 /** What the This room and Joining tabs can do besides settings: these live in the room screen. */
 export interface RoomActions { onInvite: () => void; benchHref?: string | undefined; hostHref?: string | undefined; onBackToLobby?: (() => void) | undefined; onCloseRoom?: (() => void) | undefined; busy?: boolean }
@@ -51,6 +52,8 @@ export function RoomSettings({ state, sessionId, onError, onSaved, part, actions
     // The game's own round-closing rule, once the game has started: shown, not changeable.
     const closeLocked = (shown.locked ?? []).includes('autoClose');
     rows = <>
+      {/* Only a game in Paper has it: the shared screen, the phones and the host's preview change together; the game itself does not. */}
+      {shown.paperTone && <SettingRow label={t('paperTone')} hint={t('paperToneSub')}><fieldset className="room-tone" disabled={off}><PaperToneSwitch full={false} value={shown.paperTone} onChange={value => change('paperTone', value)} /></fieldset></SettingRow>}
       <SettingToggle label={h('sShowScores')} hint={t('scoresSub')} checked={shown.showScores} disabled={off} onChange={value => change('showScores', value)} />
       <SettingToggle label={h('sSaveOnTap')} hint={t('saveOnTapSub')} checked={shown.saveOnTap ?? false} disabled={off} onChange={value => change('saveOnTap', value)} />
       <SettingToggle label={t('reactions')} checked={shown.reactions} disabled={off} onChange={value => change('reactions', value)}>

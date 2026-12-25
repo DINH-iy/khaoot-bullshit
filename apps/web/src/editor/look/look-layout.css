@@ -124,7 +124,7 @@
 .editor .look-panel button.timer-style-option[aria-pressed=true] { border-color: var(--ui-accent); background: var(--ui-panel); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 18%, transparent); }
 .look-panel .timer-style-option > svg { display: none; } .look-panel .timer-style-thumbnail { color: var(--ui-accent-text); font-weight: 700; }
 .look-panel > :not([data-section]) { order: 90; }
-.look-panel > :is(.style-saved-note, .look-warnings) { order: -1; }
+.look-panel > :is(.style-saved-note, .look-warnings, .paper-tone) { order: -1; }
 /* Clock colours as three chips: the swatch and its name. */
 .look-panel .color-grid.timer-colors { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .editor .look-panel .timer-colors .color-field { min-height: 0; height: 36px; padding: 0 8px; gap: 8px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); box-shadow: none; font: 500 .75rem/1.2 var(--ui-font); color: var(--ui-text); }
@@ -314,3 +314,7 @@
 .look-font-choose:hover { background: var(--ui-hover); }
 .look-font-choose[aria-pressed="true"] { background: var(--ui-accent-soft); font-weight: 650; }
 .look-font-choose > .app-icon { flex: none; color: var(--ui-accent-text); }
+/* Paper (page 62): one card with the switch between light and dark under it. */
+.look-panel .preset-grid:has(.paper-style) { align-items: start; }
+.look-panel .paper-style { display: grid; align-content: start; gap: 6px; min-width: 0; }
+.editor .look-panel .ui-segmented-track button { min-height: 0; border: 0; background: none; box-shadow: none; }

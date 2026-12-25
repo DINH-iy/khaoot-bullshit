@@ -1,12 +1,12 @@
 import { z } from 'zod';
-import { BeforeAnswerSchema, GeoRoomPhotoSchema, MAX_BEFORE_ANSWERS, MAX_ROOM_PHOTOS, ROOM_SCENE_MIXES_MAX, type BeforeAnswer, type RoomSceneMix } from '@party/contracts';
+import { BeforeAnswerSchema, GeoRoomPhotoSchema, PAPER_TONES, MAX_BEFORE_ANSWERS, MAX_ROOM_PHOTOS, ROOM_SCENE_MIXES_MAX, type BeforeAnswer, type RoomSceneMix } from '@party/contracts';
 import { SceneMixesSchema, sceneMixKey, sceneMusicMedia } from '../game/scene-mixes.js';
 import { AWARD_SECONDS, AwardSecondsSchema, AwardStepSchema, AutoRevealSecondsSchema, GAME_LOCKED_SETTINGS, IdleCloseMinutesSchema, GameIdSchema, MAX_OPEN_INVITES, OPEN_INVITES_DEFAULT, ReclaimSeatSchema, REACTIONS, MUSIC_VOLUME_DEFAULT, RoomMusicMixSchema, RoomMusicTransportSchema, RevealSoundSchema, EventCueSettingsSchema, GET_READY_MAX } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { authorize, type Transaction, type TrustedActor } from '../game/model.js';
 import { lockRoom, recordRoomChange, type Principal } from './gateway.js';
-import { lockedRoomSettings } from '../game/room-settings.js';
+import { lockedRoomSettings, readGameUses } from '../game/room-settings.js';
 import { lockMediaLibrary } from '../assets/usage.js';
 import { joinToken, roomAssert, tokenHash } from './security.js';
 import { playerTotals } from '../game/teams/carryover.js';
@@ -52,6 +52,8 @@ export const RoomStateSchema = z.object({
   // A tap on an answer saves it at once and it can be changed until the round closes (from the game; rooms and games
   // from before this setting keep the Save answer button).
   saveOnTap: z.boolean().default(false),
+  // A game in Paper, light or dark in this room (left out: as the game has it).
+  paperTone: z.enum(PAPER_TONES).optional(),
   // The host's quick time button: seconds it adds (from the game, 30 unless it says otherwise).
   quickTimeSeconds: z.number().int().min(5).max(600).default(30),
   // "Get ready": seconds of countdown before every answer round (from the game, none unless it says otherwise).
@@ -223,7 +225,7 @@ export function createSeatReclaim(client: PrismaClient, config: Config, connecte
         await recordRoomChange(tx, sessionId, 'room.settings');
       });
     },
-    async setSettings(sessionId: string, principal: Principal, settings: Partial<Pick<RoomState, 'reclaimApproval' | 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'revealSound' | 'eventCues' | 'chat' | 'autoClose' | 'autoCloseSeconds' | 'breakVotes' | 'breakPercent' | 'reactionLimit' | 'reactionChoices' | 'sideGames' | 'chips' | 'openInvites' | 'confirmLooks' | 'captainsHint' | 'codeOnScreen' | 'screenButtons' | 'saveOnTap' | 'quickTimeSeconds' | 'getReadySeconds' | 'music' | 'musicVolume' | 'entranceVolume' | 'lobbyMusicAutoplay' | 'musicMix' | 'musicTransport' | 'signup' | 'testBench' | 'keepOpen' | 'autoRevealSeconds' | 'scoresShown' | 'awardAuto' | 'awardSeconds' | 'awardStep'>> & { sceneMix?: RoomSceneMix }) {
+    async setSettings(sessionId: string, principal: Principal, settings: Partial<Pick<RoomState, 'reclaimApproval' | 'showScores' | 'reactions' | 'soundboard' | 'eventSounds' | 'revealSound' | 'eventCues' | 'chat' | 'autoClose' | 'autoCloseSeconds' | 'breakVotes' | 'breakPercent' | 'reactionLimit' | 'reactionChoices' | 'sideGames' | 'chips' | 'openInvites' | 'confirmLooks' | 'captainsHint' | 'codeOnScreen' | 'screenButtons' | 'saveOnTap' | 'paperTone' | 'quickTimeSeconds' | 'getReadySeconds' | 'music' | 'musicVolume' | 'entranceVolume' | 'lobbyMusicAutoplay' | 'musicMix' | 'musicTransport' | 'signup' | 'testBench' | 'keepOpen' | 'autoRevealSeconds' | 'scoresShown' | 'awardAuto' | 'awardSeconds' | 'awardStep'>> & { sceneMix?: RoomSceneMix }) {
       const updated = Object.keys(settings);
       const onlyReveal = updated.length === 1 && updated[0] === 'autoRevealSeconds';
       roomAssert(principal.role === 'host' || (principal.role === 'player' && onlyReveal), 'FORBIDDEN');
@@ -235,6 +237,7 @@ export function createSeatReclaim(client: PrismaClient, config: Config, connecte
         // The game's own round-closing rule stays as it is once the game has started.
         const locked = lockedRoomSettings(state, session.status);
         roomAssert(!updated.some(key => (locked as string[]).includes(key) && settings[key as keyof typeof settings] !== state[key as keyof RoomState]), 'INVALID_STATE');
+        if (settings.paperTone) roomAssert((await readGameUses(client, sessionId)).paper, 'INVALID_STATE');
         // The scores between rounds: only while a game is on (the lobby and the end have their own screens).
         if (settings.scoresShown) roomAssert(session.status === 'RUNNING' || session.status === 'PAUSED', 'INVALID_STATE');
         if (settings.musicMix) {

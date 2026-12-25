@@ -89,3 +89,6 @@
   .rs-foot { display: none; }
   .room-slider input { width: 120px; }
 }
+/* Paper's Light | Dark. */
+.room-tone { min-width: 0; margin: 0; padding: 0; border: 0; } .room-tone:disabled { opacity: .6; }
+.room .room-tone .ui-segmented-track button { min-height: 0; border: 0; background: none; box-shadow: none; color: var(--ui-muted); } .room .room-tone .ui-segmented-track button[aria-checked="true"] { color: var(--ui-text); }

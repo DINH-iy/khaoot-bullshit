@@ -1,4 +1,4 @@
-import { GAME_LOCKED_SETTINGS, type MinigameKey, type MinigameSettings, type WordGame } from '@party/contracts';
+import { GAME_LOCKED_SETTINGS, paperTone, withPaperTone, type PaperTone, type Theme, type MinigameKey, type MinigameSettings, type WordGame } from '@party/contracts';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { GameDefinitionSchema, type GameDefinition } from './definition.js';
 import { allStages } from './graph.js';
@@ -34,17 +34,26 @@ export function hasMapRound(definition: GameDefinition): boolean {
   if (definition.territory) return true;
   return allStages(definition).some(({ stage }) => stage.kind === 'minigame' && (stage.game === 'where-in-the-world' || (stage.draw ?? []).some(entry => entry.game === 'where-in-the-world')));
 }
-// A room's game version never changes, so what it uses (its word games, a map round) is read once per room.
-interface GameUses { wordGames: WordGame[]; mapRound: boolean }
+// A room's game version never changes, so what it uses (its word games, a map round, Paper) is read once per room.
+interface GameUses { wordGames: WordGame[]; mapRound: boolean; paper: PaperTone | null }
 const usesBySession = new Map<string, GameUses>();
 export async function readGameUses(client: PrismaClient, sessionId: string): Promise<GameUses> {
   const known = usesBySession.get(sessionId); if (known) return known;
   const session = await client.gameSession.findUnique({ where: { id: sessionId }, select: { gameVersion: { select: { definition: true } } } });
   const parsed = session ? GameDefinitionSchema.safeParse(session.gameVersion.definition) : null;
-  const uses = parsed?.success ? { wordGames: wordGamesOf(parsed.data), mapRound: hasMapRound(parsed.data) } : { wordGames: [], mapRound: false };
+  const uses = parsed?.success ? { wordGames: wordGamesOf(parsed.data), mapRound: hasMapRound(parsed.data), paper: paperTone(parsed.data.presentation?.theme) } : { wordGames: [], mapRound: false, paper: null };
   if (usesBySession.size >= 1000) usesBySession.clear();
   usesBySession.set(sessionId, uses);
   return uses;
+}
+
+/**
+ * The look's layers (the game's first, then the scene's) with the host's Light or Dark for this room: only a game whose
+ * style is Paper has the choice, and a scene with colours of its own keeps them.
+ */
+export function withRoomTone<T>(themes: T[], paper: PaperTone | null, chosen: PaperTone | undefined): (T | Theme)[] {
+  if (!paper || !chosen || chosen === paper) return themes;
+  return themes.map((theme, index) => index === 0 ? withPaperTone(theme as Theme, chosen) : theme);
 }
 
 /**

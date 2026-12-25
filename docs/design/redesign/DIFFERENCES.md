@@ -1172,3 +1172,13 @@ Compared on 25 Dec 2026 with `npm run design:compare` on `?components=ready` (sc
 | Host: the main button | *Start now* | *Start now*; *Start the round* for a maker's own explanation | A maker can change that button's words in Look › Texts. |
 | Territory when every team takes a turn | Three steps | Two: *Win a round* is left out | Nobody has to win a round there, so that step would be wrong. |
 | Undoing *Next* back to a Territory explanation | — | It shows again | The host went back to it. |
+
+## 62 Paper, light and dark (step 11.6 A)
+
+| Where | Board | App | Why |
+| --- | --- | --- | --- |
+| Letters | Roboto Slab and Inter | The style's own slab and sans fonts | The app has no Inter or Roboto Slab; the spec names these fonts for the style. |
+| Bars in a result with a tie | — | Everyone who shares first place has the accent | The tie rule of page 60. |
+| Medal numbers on light Paper (podium, scoreboard, arcade) | — | Darker gold, silver and bronze | The usual medal colours are too pale on white. Other styles keep theirs. |
+| Real map | The map drawing of *Where in the world?* | The same blue for sea and land on the real map | Paper's accent would have made the map red. |
+| Colour changed by hand | — | The switch goes away | Asked for in the spec: from then on it is a style like any other. |

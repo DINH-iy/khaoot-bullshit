@@ -367,7 +367,9 @@
 .finale-podium li strong { font-size: calc(26 * var(--qf)); font-weight: 800; }
 .finale-podium-points { color: var(--r-muted); font-size: calc(18 * var(--qf)); font-variant-numeric: tabular-nums; }
 .finale-podium-step { display: grid; place-items: start center; width: 100%; height: calc(150 * var(--qu)); box-sizing: border-box; padding-top: calc(18 * var(--qu)); border-radius: calc(18 * var(--qu)) calc(18 * var(--qu)) 0 0;
-  background: linear-gradient(var(--r-surface), color-mix(in srgb, var(--r-surface) 40%, transparent)); color: var(--medal); font-size: calc(54 * var(--qf)); font-weight: 800; }
+  background: linear-gradient(var(--r-surface), color-mix(in srgb, var(--r-surface) 40%, transparent)); color: var(--medal-ink, var(--medal)); font-size: calc(54 * var(--qf)); font-weight: 800; }
+/* On light Paper's white cards the medal colours are too pale to read as numbers. */
+.is-paper-light .finale-podium li { --medal-ink: #6b7280; } .is-paper-light .finale-podium li[data-place="1"] { --medal-ink: #a16207; } .is-paper-light .finale-podium li[data-place="3"] { --medal-ink: #9a4a12; }
 .finale-podium li[data-place="1"] .finale-podium-step { height: calc(210 * var(--qu)); } .finale-podium li[data-place="3"] .finale-podium-step { height: calc(100 * var(--qu)); }
 @media (prefers-reduced-motion: no-preference) { .finale-podium-step { transform-origin: bottom; animation: podium-grow 600ms cubic-bezier(.2, .8, .2, 1) both; } }
 @keyframes podium-grow { from { transform: scaleY(0); } }

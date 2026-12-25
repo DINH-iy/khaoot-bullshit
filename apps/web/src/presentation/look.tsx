@@ -5,7 +5,7 @@ import { asGameLanguage, type GameLanguage } from '../i18n/game-language.js';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { fontCssFamily, useThemeFonts } from './theme-fonts.js';
 import { gameHowToPlay } from './game-names.js';
-import { contrast, EASINGS, fillText, resolveAnimation, resolveTheme, TEXT_DEFAULTS, ThemeSchema, type AnimationChoice, type CustomAnimation, type Moment, type TextKey, type TranslatedTexts, type Theme } from '@party/contracts';
+import { contrast, EASINGS, fillText, paperToneOf, resolveAnimation, resolveTheme, TEXT_DEFAULTS, ThemeSchema, type AnimationChoice, type CustomAnimation, type Moment, type TextKey, type TranslatedTexts, type Theme } from '@party/contracts';
 
 export interface LookInput { texts?: Record<string, string>; translations?: TranslatedTexts | undefined; animations?: Record<string, unknown>; themes?: unknown[] }
 export interface Look { text: (key: TextKey, values?: Record<string, string | number>) => string; animation: (moment: Moment) => CustomAnimation | null; theme: ReturnType<typeof resolveTheme>;
@@ -64,7 +64,7 @@ export function useThemeStyle(theme: ReturnType<typeof resolveTheme>) {
 const smallKind = (small: ReturnType<typeof resolveTheme>['textTypes']['small']) => !small ? '' : `${small.scale ? ' ks-small' : ''}${small.font ? ' kf-small' : ''}${small.color ? ' kc-small' : ''}${small.bold !== undefined ? ' kw-small' : ''}`;
 /** A light style: black reads better on its background than white (How it works tints lighter there). */
 const isLight = ({ background }: ReturnType<typeof resolveTheme>['colors']) => contrast(background, '#000000') > contrast(background, '#ffffff');
-export const themeClass = (theme: ReturnType<typeof resolveTheme>) => `${isLight(theme.colors) ? 'is-light ' : ''}bg-${theme.background} motion-${theme.backgroundMotion} tiles-${theme.tiles}${theme.uppercaseHeadings ? ' caps' : ''}${theme.gradients ? ' gradients' : ''} marks-${theme.markerShape} marks-${theme.markerPlace}${smallKind(theme.textTypes?.small)}`;
+export const themeClass = (theme: ReturnType<typeof resolveTheme>) => `${isLight(theme.colors) ? 'is-light ' : ''}${paperToneOf(theme.colors) === 'light' ? 'is-paper-light ' : ''}bg-${theme.background} motion-${theme.backgroundMotion} tiles-${theme.tiles}${theme.uppercaseHeadings ? ' caps' : ''}${theme.gradients ? ' gradients' : ''} marks-${theme.markerShape} marks-${theme.markerPlace}${smallKind(theme.textTypes?.small)}`;
 
 /**
  * A standard text (one the author did not change) in a language: the game's texts in every language, and the

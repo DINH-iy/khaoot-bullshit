@@ -17099,6 +17099,18 @@
       "de": "Ozean",
       "ro": "Ocean"
     },
+    "editor-look.s.paper": {
+      "en": "Paper",
+      "nl": "Papier",
+      "de": "Papier",
+      "ro": "Hârtie"
+    },
+    "editor-look.s.paper-night": {
+      "en": "Paper, dark",
+      "nl": "Papier, donker",
+      "de": "Papier, dunkel",
+      "ro": "Hârtie, întunecat"
+    },
     "editor-look.s.party": {
       "en": "Party",
       "nl": "Feest",
@@ -26136,7 +26148,10 @@
       "en": "Open Look."
     },
     "guides.style2": {
-      "en": "Open Style and pick one. Studio is the standard."
+      "en": "Open Style and pick one. Paper is the standard, light or dark.",
+      "nl": "Open Stijl en kies er een. Papier is de standaard, licht of donker.",
+      "de": "Öffne Stil und wähle einen. Papier ist der Standard, hell oder dunkel.",
+      "ro": "Deschide Stil și alege unul. Hârtie este standardul, luminos sau întunecat."
     },
     "guides.style3": {
       "en": "Changing a built-in style makes a style of your own; the built-in ones never change."
@@ -33584,6 +33599,24 @@
       "de": "Speicher",
       "ro": "Stocare"
     },
+    "paper-tone.dark": {
+      "en": "Dark",
+      "nl": "Donker",
+      "de": "Dunkel",
+      "ro": "Întunecat"
+    },
+    "paper-tone.label": {
+      "en": "Light or dark",
+      "nl": "Licht of donker",
+      "de": "Hell oder dunkel",
+      "ro": "Luminos sau întunecat"
+    },
+    "paper-tone.light": {
+      "en": "Light",
+      "nl": "Licht",
+      "de": "Hell",
+      "ro": "Luminos"
+    },
     "party-fields.add": {
       "en": "Add",
       "nl": "Toevoegen",
@@ -38908,6 +38941,18 @@
       "nl": "Open test bench ↗",
       "de": "Open test bench ↗",
       "ro": "Open test bench ↗"
+    },
+    "room-settings.paperTone": {
+      "en": "Light or dark",
+      "nl": "Licht of donker",
+      "de": "Hell oder dunkel",
+      "ro": "Luminos sau întunecat"
+    },
+    "room-settings.paperToneSub": {
+      "en": "The shared screen and all phones change together. Your saved game stays as it is.",
+      "nl": "Het gedeelde scherm en alle telefoons veranderen samen. Je opgeslagen game blijft zoals die is.",
+      "de": "Der gemeinsame Bildschirm und alle Handys wechseln zusammen. Dein gespeichertes Spiel bleibt, wie es ist.",
+      "ro": "Ecranul comun și toate telefoanele se schimbă împreună. Jocul tău salvat rămâne așa cum este."
     },
     "room-settings.quick": {
       "en": "Quick time button adds",

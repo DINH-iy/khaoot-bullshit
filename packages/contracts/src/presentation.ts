@@ -139,10 +139,17 @@ const PRESET_DEFAULTS = { textTypes: {} as z.infer<typeof TextTypesSchema>, mark
 const SPACE: FullTheme = { ...PRESET_DEFAULTS, font: 'system', headingFont: 'condensed', radius: 14, textScale: 1, background: 'glow', backgroundMotion: 'starlight', tiles: 'glass', uppercaseHeadings: true, gradients: false,
     colors: { background: '#0a1024', background2: '#21113e', surface: '#18213c', text: '#f5f4ff', muted: '#bec9e8', accent: '#a3e6ff', accentText: '#081827', success: '#97f0ba', danger: '#ffa8bd',
       answers: ['#8c275c', '#23508e', '#795324', '#206754', '#584097', '#8c422e'], answerText: '#ffffff' } };
+// Paper (page 62): a printed board game, by day and with the lights off. The two differ in their colours only.
+const PAPER_ANSWERS = ['#c2372a', '#1f5fa8', '#8f6206', '#2c7a43', '#a83f74', '#0f6f6c'];
+const paper = (colors: Omit<z.infer<typeof FullColorsSchema>, 'answers' | 'answerText'>): FullTheme => ({ ...PRESET_DEFAULTS, font: 'system', headingFont: 'slab', radius: 14, textScale: 1, background: 'dots', tiles: 'flat', uppercaseHeadings: false, gradients: false,
+  markers: 'custom', customMarks: ['▲', '◆', '●', '■', '★', '⬟'], markerShape: 'plain', colors: { ...colors, answers: [...PAPER_ANSWERS], answerText: '#ffffff' } });
 /** Starting points. Every value can be changed afterwards. */
 export const THEME_PRESETS: Record<string, { name: string; theme: FullTheme }> = {
+  // Paper, light and dark: one style with a switch (paperTone, withPaperTone). New games start with the dark one.
+  paper: { name: 'Paper', theme: paper({ background: '#f6f0e4', background2: '#eee5d3', surface: '#fffdf8', text: '#23201b', muted: '#6c6456', accent: '#c23a1a', accentText: '#ffffff', success: '#2c7a43', danger: '#b3261e' }) },
+  'paper-night': { name: 'Paper, dark', theme: paper({ background: '#1f1b16', background2: '#171410', surface: '#2e2821', text: '#f6f0e4', muted: '#b8ab96', accent: '#ff7a55', accentText: '#2a0b02', success: '#86d99a', danger: '#ff9486' }) },
   // Studio: the look the redesign's boards are drawn in (canvas-src/QStage.dc.html, look "studio"): near-black with a
-  // violet glow, violet buttons, four clear answer colours with shapes, a ring timer. New games start with it.
+  // violet glow, violet buttons, four clear answer colours with shapes, a ring timer.
   studio: { name: 'Studio', theme: { ...PRESET_DEFAULTS, font: 'system', headingFont: 'system', radius: 16, textScale: 1, background: 'gradient', tiles: 'flat', uppercaseHeadings: false, gradients: false,
     // The boards' own shapes in their order (triangle, diamond, circle, square, star), on flat tiles.
     markers: 'custom', customMarks: ['▲', '◆', '●', '■', '★', '⬟'], markerShape: 'plain', timerStyle: 'ring',
@@ -198,9 +205,9 @@ export const THEME_PRESETS: Record<string, { name: string; theme: FullTheme }> =
 // What a stored game without a style of its own resolves to: unchanged, so no existing game changes its look.
 export const DEFAULT_THEME = 'party';
 /** The style a new game starts with, and the site's own look (join screen, arcade) until the owner sets one. */
-export const NEW_GAME_THEME = 'studio';
+export const NEW_GAME_THEME = 'paper-night';
 /**
- * That style as plain values, for a new game's own look. Not `{ preset: 'studio' }`: a game on a built-in style makes
+ * That style as plain values, for a new game's own look. Not `{ preset: 'paper-night' }`: a game on a built-in style makes
  * a saved style of yours at the first change, and new games should stay as simple to change as before.
  */
 export const newGameTheme = (): Theme => structuredClone(THEME_PRESETS[NEW_GAME_THEME]!.theme);
@@ -225,6 +232,22 @@ export function resolveTheme(...layers: (Theme | undefined)[]): FullTheme {
       textTypes: { ...base.textTypes, ...(textTypes ?? {}) } } as FullTheme;
   }
   return result;
+}
+/** Paper's two sets of colours: Light | Dark in the style list, at the top of Look and in Room settings. */
+export const PAPER_TONES = ['light', 'dark'] as const;
+export type PaperTone = typeof PAPER_TONES[number];
+export const PAPER_PRESETS = { light: 'paper', dark: 'paper-night' } as const satisfies Record<PaperTone, string>;
+type FullColors = z.infer<typeof FullColorsSchema>;
+const colorKey = (colors: FullColors) => (Object.keys(FullColorsSchema.shape) as (keyof FullColors)[]).map(key => String(colors[key]).toLowerCase()).join('|');
+const PAPER_KEYS = PAPER_TONES.map(tone => [tone, colorKey(THEME_PRESETS[PAPER_PRESETS[tone]]!.theme.colors)] as const);
+/** Which of Paper's two sets these colours are, exactly; null as soon as one of them is different. */
+export const paperToneOf = (colors: FullColors): PaperTone | null => { const key = colorKey(colors); return PAPER_KEYS.find(([, own]) => own === key)?.[0] ?? null; };
+export const paperTone = (theme: Theme | undefined): PaperTone | null => theme ? paperToneOf(resolveTheme(theme).colors) : null;
+/** The same look in Paper's other set of colours: nothing but the colours changes (a look that is only the preset stays only a preset). */
+export function withPaperTone(theme: Theme, tone: PaperTone): Theme {
+  const target = PAPER_PRESETS[tone]; const onPaper = theme.preset === PAPER_PRESETS.light || theme.preset === PAPER_PRESETS.dark;
+  const { colors, ...rest } = theme; const next: Theme = onPaper ? { ...rest, preset: target } : rest;
+  return onPaper && !colors ? next : { ...next, colors: structuredClone(THEME_PRESETS[target]!.theme.colors) };
 }
 // Shape marks; screens draw each as an icon (apps/web/src/presentation/mark-icons.tsx).
 const SHAPES = ['★', '●', '▲', '■', '◆', '♥', '✚', '⬟'];

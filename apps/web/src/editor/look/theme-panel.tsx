@@ -1,4 +1,4 @@
-import { contrast, resolveTheme, TIMER_STYLES, THEME_PRESETS, type FullTheme, type Theme } from '@party/contracts';
+import { contrast, PAPER_PRESETS, paperTone, resolveTheme, TIMER_STYLES, THEME_PRESETS, withPaperTone, type FullTheme, type PaperTone, type Theme } from '@party/contracts';
 import { fontLabel } from './font-fields.js';
 import { FontsSection } from './fonts-section.js';
 import type { TextType } from '@party/contracts';
@@ -6,6 +6,7 @@ import { fontCssFamily } from '../../presentation/theme-fonts.js';
 import { defaultTimerColors, themeStyle } from '../../presentation/look.js';
 import { mapColours } from '../../presentation/map-colours.js';
 import { SwitchRow } from '../../ui/switch-row.js';
+import { PaperToneSwitch } from '../../ui/paper-tone.js';
 import '../../ui/game-slider.css';
 import { Section } from '../controls/section.js';
 import { Swatches } from '../controls/swatches.js';
@@ -26,11 +27,12 @@ import type { SavedStyle } from '@party/contracts';
 
 /** The card of a style: its backgrounds, title font, answer colours and button colour. */
 /** The built-in styles in small groups, so the list stays short; a style not listed here lands in Everyday. */
-const STYLE_GROUPS = { everyday: ['studio', 'party', 'clean', 'elegant', 'pub', 'kids'], bold: ['neon', 'retro', 'terminal'], space: ['space', 'mars', 'saturn', 'neptune', 'ocean'], occasions: ['christmas', 'birthday'], brands: ['mbou'] } as const;
+const STYLE_GROUPS = { everyday: ['paper', 'paper-night', 'studio', 'party', 'clean', 'elegant', 'pub', 'kids'], bold: ['neon', 'retro', 'terminal'], space: ['space', 'mars', 'saturn', 'neptune', 'ocean'], occasions: ['christmas', 'birthday'], brands: ['mbou'] } as const;
 type StyleGroup = 'yours' | keyof typeof STYLE_GROUPS;
 const GROUP_NAMES = { yours: 'gYours', everyday: 'gEveryday', bold: 'gBold', space: 'gSpace', occasions: 'gOccasions', brands: 'gBrands' } as const satisfies Record<StyleGroup, TextKeyOf<'editor-look'>>;
 const groupOf = (preset: string): keyof typeof STYLE_GROUPS => (Object.keys(STYLE_GROUPS) as (keyof typeof STYLE_GROUPS)[]).find(group => (STYLE_GROUPS[group] as readonly string[]).includes(preset)) ?? 'everyday';
-const presetsIn = (group: keyof typeof STYLE_GROUPS) => Object.keys(THEME_PRESETS).filter(key => groupOf(key) === group);
+/** Paper is in the list once: its card has the switch between light and dark. */
+const presetsIn = (group: keyof typeof STYLE_GROUPS) => Object.keys(THEME_PRESETS).filter(key => key !== PAPER_PRESETS.dark && groupOf(key) === group);
 
 function StyleCard({ name, theme, on, onClick }: { name: string; theme: FullTheme; on: boolean; onClick: () => void }) {
   // Board LookDesktop: the look as a small picture (“Aa” in its title font over four answer colours), the name under it.
@@ -90,6 +92,11 @@ export function ThemePanel({ theme, below, title = '', onChange, noAnswers = fal
   const current: { key: string; name: string; own: SavedStyle | null } | null =
     keys.length === 1 && layer.preset && THEME_PRESETS[layer.preset] ? { key: `preset:${layer.preset}`, name: styleName(layer.preset), own: null }
       : (() => { const own = theme && saved.styles.find(style => sameLook(style.theme, layer)); return own ? { key: `saved:${own.id}`, name: own.name, own } : null; })();
+  // Paper (page 62): which of its two sets of colours this look has (null: another style, or a colour was changed by hand),
+  // and whether the rest is Paper too. A new game holds Paper's values instead of its name, so nothing else says so.
+  const tone = paperTone(theme); const onPaper = tone !== null && sameLook(full, THEME_PRESETS[PAPER_PRESETS[tone]]!.theme);
+  // Changing it is choosing the other half of the style: it never makes or updates a style of yours.
+  const chooseTone = (next: PaperTone) => { if (theme) chooseStyle(withPaperTone(theme, next)); };
   // What a change to that style does, once asked: also update a saved style (its id), or only change this look (null).
   const [decision, setDecision] = useState<{ key: string; styleId: string | null } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -144,10 +151,11 @@ export function ThemePanel({ theme, below, title = '', onChange, noAnswers = fal
   const lookColors = [...answers, ...(Object.keys(COLOR_LABELS) as ColorName[]).map(name => full.colors[name])];
   const warnings = contrastWarnings(full);
   // Small named groups (K4): only the style starts open; each group shows what is set when closed, and stays as it was left.
-  const presetName = current?.name ?? (layer.preset && THEME_PRESETS[layer.preset] ? styleName(layer.preset) : t('yourOwn'));
+  const presetName = current?.name ?? (onPaper ? styleName(PAPER_PRESETS[tone]) : undefined) ?? (layer.preset && THEME_PRESETS[layer.preset] ? styleName(layer.preset) : t('yourOwn'));
   const fonts = fontCssFamily(full.headingFont) === fontCssFamily(full.font) ? fontLabel(full.font) : t('fontsTitles', { font: fontLabel(full.font), titles: fontLabel(full.headingFont) });
   const markName = { letters: 'A B C', numbers: '1 2 3', shapes: t('markShapes'), custom: t('markOwn'), none: t('markNone') }[full.markers];
   return <div className="look-panel">
+    {tone && <div className="paper-tone"><PaperToneSwitch label value={tone} onChange={chooseTone} /></div>}
     {/* Above the groups, so it shows whichever part of the look is open. */}
     {savedName && <p role="status" className="hint style-saved-note">{forked === savedName ? t('styleForked', { name: savedName }) : t('styleSaved', { name: savedName })}</p>}
     <Section title={t('style')} memory="look:style" open summary={presetName}>
@@ -166,8 +174,12 @@ export function ThemePanel({ theme, below, title = '', onChange, noAnswers = fal
           {/* Saving this look as a new style: a tile like the styles, with a dashed edge. */}
           <button type="button" className="preset-card new-style-card" aria-label={t('styleSaveNew')} title={t('styleSaveNew')} onClick={() => setNaming(true)}><Icon name="plus" size={22} /><span>{t('newStyle')}</span></button>
         </div>
-        : <div className="preset-grid">{presetsIn(key).map(preset =>
-          <StyleCard key={preset} name={styleName(preset)} theme={THEME_PRESETS[preset]!.theme} on={current?.key === `preset:${preset}`} onClick={() => chooseStyle({ preset })} />)}</div>}
+        : <div className="preset-grid">{presetsIn(key).map(preset => preset === PAPER_PRESETS.light
+          ? <div key={preset} className="paper-style">
+            <StyleCard name={styleName(preset)} theme={THEME_PRESETS[PAPER_PRESETS[tone ?? 'dark']]!.theme} on={onPaper} onClick={() => { if (!onPaper) chooseStyle({ preset: PAPER_PRESETS[tone ?? 'dark'] }); }} />
+            <PaperToneSwitch value={tone ?? 'dark'} onChange={next => onPaper ? chooseTone(next) : chooseStyle({ preset: PAPER_PRESETS[next] })} />
+          </div>
+          : <StyleCard key={preset} name={styleName(preset)} theme={THEME_PRESETS[preset]!.theme} on={current?.key === `preset:${preset}`} onClick={() => chooseStyle({ preset })} />)}</div>}
       </div>)}
       {saved.error && <p role="alert" className="error">{t(saved.error)}</p>}
     </Section>

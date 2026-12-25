@@ -11,7 +11,7 @@ let loaded: Loaded | undefined;
 const readSiteLook = () => loading ??= roomApi('/api/site/look').then(data => {
   const parsed = SiteLookSchema.safeParse(data);
   const site = parsed.success ? parsed.data : {};
-  // No look set by the owner yet: the site wears the standard style (Studio).
+  // No look set by the owner yet: the site wears the standard style (Paper, dark).
   loaded = { theme: site.theme ?? newGameTheme(), site };
   return loaded;
 }, () => { loading = undefined; return { theme: newGameTheme(), site: {} }; });
