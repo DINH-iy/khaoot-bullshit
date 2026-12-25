@@ -155,7 +155,7 @@ export function SimpleMap(props: RendererProps) {
   const toUnitAt = (screen: Xy, view: { c: Xy; zoom: number }): Xy => { const w = TILE * 2 ** view.zoom; return { x: view.c.x + (screen.x - size.width / 2) / w, y: view.c.y + (screen.y - size.height / 2) / w }; };
   useEffect(() => {
     const element = box.current; if (!element) return;
-    const wheel = (event: WheelEvent) => { if (!latest.current.interactive && latest.current.interactive !== undefined) return; event.preventDefault();
+    const wheel = (event: WheelEvent) => { if (latest.current.interactive === false || latest.current.interactive === 'drag') return; event.preventDefault();
       const at = local(event); const view = cameraRef.current; const anchor = toUnitAt(at, view); const zoom = view.zoom - event.deltaY * 0.002; const w = TILE * 2 ** zoom;
       move({ zoom, c: { x: anchor.x - (at.x - size.width / 2) / w, y: anchor.y - (at.y - size.height / 2) / w } }); };
     element.addEventListener('wheel', wheel, { passive: false });

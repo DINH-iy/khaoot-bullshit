@@ -59,9 +59,9 @@
 .how-time .app-icon { width: calc(44 * var(--qu)); height: calc(44 * var(--qu)); stroke-width: 2.2; color: var(--ac); }
 .how-points { display: flex; align-items: center; gap: calc(12 * var(--qu)); height: calc(60 * var(--qu)); padding: 0 calc(24 * var(--qu)); border-radius: 99px; background: color-mix(in srgb, var(--t) 12%, transparent); font-size: calc(30 * var(--qf)); font-weight: 700; font-variant-numeric: tabular-nums; }
 .how-points .app-icon { width: calc(30 * var(--qu)); height: calc(30 * var(--qu)); color: var(--ac); }
-.how-line { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: color-mix(in srgb, var(--t) 16%, transparent); }
+.how-line { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; overflow: hidden; background: color-mix(in srgb, var(--t) 16%, transparent); }
 .how-screen .how-line { height: calc(8 * var(--qu)); }
-.how-line > span { display: block; height: 100%; background: var(--ac); transform-origin: left; transition: transform 250ms linear; }
+.how-line > span { display: block; height: 100%; background: var(--ac); transition: transform 250ms linear; }
 
 /* ── The movement, once: the poster in, its picture growing, then out while the name and the steps come up ── */
 .how-screen.is-moving .how-poster { animation: how-in .4s linear both; }

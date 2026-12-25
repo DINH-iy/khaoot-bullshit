@@ -6,6 +6,7 @@ import { Avatar } from '../../players/avatar.js';
 import { Icon } from '../../presentation/icons.js';
 import { GameMap, type MapApi, type MapCamera } from '../../maps/game-map.js';
 import { geoKm, geoPoints, playerPin } from './people.js';
+import { useHostTurn, type TurnLink } from './host-turn.js';
 import { useScreenBleed } from './screen-bleed.js';
 import { useLanguage } from '../../i18n/language.js';
 import { asGameLanguage } from '../../i18n/game-language.js';
@@ -32,8 +33,8 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
  * tags, the 300 and 1,000 km rings and the ranked list. The host moves the three steps (or Replays); every screen
  * plays the same time from the room's step and its start, so they stay together. Reduced motion shows each step's end.
  */
-export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabled }: {
-  state: RoomSnapshot; stage: Stage; answer: Answer; offset: number; onAction?: ((action: GeoRevealAction) => void) | undefined; disabled: boolean;
+export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabled, link }: {
+  state: RoomSnapshot; stage: Stage; answer: Answer; offset: number; onAction?: ((action: GeoRevealAction) => void) | undefined; disabled: boolean; link?: TurnLink | undefined;
 }) {
   const g = useTexts('where-in-the-world');
   const target = answer.geoAnswer as GeoAnswer | undefined;
@@ -127,6 +128,8 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
   // The map fills the whole screen behind the head (board GG: the globe is sized and placed against the full screen),
   // its centre kept left of where the ranked list comes and a little low.
   const { card, bleed, box } = useScreenBleed();
+  // The host may turn the globe with the mouse; the shared screens follow until the next step.
+  const hand = useHostTurn({ host: state.role === 'host', stageRunId: stage.id, since: reveal.since, link, api, ready, height: box.height });
   // Board GG: the globe about 0.37–0.39 of the screen high; the flat map the whole world across the screen.
   const flat = settings.view === 'flat';
   const world = flat ? Math.log2(Math.max(1, box.width) / 512) : Math.log2(Math.max(1, 0.395 * Math.max(1, box.height) * 2 * Math.PI / 512));
@@ -151,11 +154,11 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
     return flat ? { from: start!, past: start!, answer: start!, close } : { from: start!, past: whole(eastOf(over, 20)), answer: whole(target.at), close };
   }, [ready, box.width, box.height, target, isArea, pinned.map(row => row.id).join()]);
   useEffect(() => {
-    if (!api.current || !cameras) return;
+    if (!api.current || !cameras || hand.held()) return;
     if (fogged) { api.current.jumpTo(cameras.answer); return; }
     api.current.jumpTo(view.fly > 0 ? cameraBetween(cameras.answer, cameras.close, view.fly)
       : view.turn > 0 ? cameraBetween(cameras.past, cameras.answer, view.turn) : cameraBetween(cameras.from, cameras.past, view.drift));
-  }, [cameras, view.fly, view.turn, view.drift, fogged]);
+  }, [cameras, view.fly, view.turn, view.drift, fogged, reveal.since]);
 
   if (!target) return null;
   const distance = (row: Row) => row.tenths === null ? g('noPin') : row.inside ? g('inside') : g(isArea ? 'kmOutside' : 'kmOff', { distance: geoKm(row.tenths) });
@@ -166,8 +169,8 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
   const placeOf = stage.minigame?.geoPlace && stage.minigame.geoPlace.count > 1 ? stage.minigame.geoPlace : null;
   const chip = teamRows ? g(teamRule === 'best' ? 'teamsBest' : 'teamsAverage') : placeOf ? g('placeNofM', { n: placeOf.index + 1, count: placeOf.count })
     : listed.length > RANK_ROWS ? g('playersCount', { count: listed.length }) : null;
-  return <section ref={card} className="results-card mg-results-board geo-reveal" aria-label={g('screenMapLabel')}>
-    <GameMap view={settings.view ?? 'globe'} label={g('screenMapLabel')} interactive={false} pinSize={[28, 40]} style={bleed} viewPadding={viewPadding}
+  return <section ref={card} className="results-card mg-results-board geo-reveal" aria-label={g('screenMapLabel')} {...hand.take}>
+    <GameMap view={settings.view ?? 'globe'} label={g('screenMapLabel')} interactive={hand.interactive} names={false} pinSize={[28, 40]} style={bleed} viewPadding={viewPadding}
       initial={start ?? { center: target.at, zoom: world }} cluster={bestIds ? false : { open: pinned[0]?.id ?? null }} onReady={map => { api.current = map; setReady(true); setLate(before => before ?? lateStartMs(cameIn, Date.now() + offset)); }}
       fog={fogged ? { clears: [], km: 0, from: { at: target.at, km: fogKm } } : null}
       pins={pinned.map((row, index) => ({ id: row.id, at: row.pin, color: row.color, label: row.label, drop: view.drops[index] ?? 1, ...(bestIds ? { scale: bestIds.has(row.id) ? 1.3 : 0.62 } : {}) }))}

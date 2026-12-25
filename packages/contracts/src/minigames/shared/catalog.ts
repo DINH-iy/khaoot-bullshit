@@ -4,7 +4,7 @@ import { RoulettePocketSchema, RouletteTableBetsSchema } from '../red-or-black-r
 import { DotGuessSchema, DotPatternSchema, DotSettingsSchema } from '../count-the-dots/dot-pattern.js';
 import { GraphHueSchema, GraphLineSchema, GraphRoundViewSchema, GraphSettingsSchema, GraphDataSchema } from '../draw-the-graph/graph.js';
 import { CutGuessSchema, CutSettingsSchema, CutTargetSchema } from '../cut-the-line/target.js';
-import { MAX_GEO_PLACES, PACK_LEVELS, PLACE_PACKS } from '../../geo/packs.js';
+import { MAX_GEO_PLACES, PACK_LEVELS, PLACE_KINDS, PLACE_PACKS } from '../../geo/packs.js';
 import { MinigameScoringSchema, type Closeness, type MinigameScoring } from './scoring.js';
 import { COMPASS_HALVE_KM, GeoPlayValueSchema } from '../where-in-the-world/modes.js';
 import { GEO_DEFAULT_SETTINGS, GEO_FULL_POINTS_MILLI, GEO_HALVE_DEFAULT, GeoAnswerSchema, GeoPlaceViewSchema, GeoPointSchema, GeoSettingsSchema } from '../where-in-the-world/geo.js';
@@ -376,7 +376,7 @@ export const PublicMinigameSchema = z.object({
   geoClue: z.strictObject({ name: z.string().max(120), names: z.partialRecord(z.enum(['en', 'nl', 'de', 'ro']), z.string().max(120)).optional() }).optional(),
   // Only the host's view: the place coming up when drawn live, with Draw another (page 43, board 10).
   geoNext: z.strictObject({ index: z.number().int().min(0), count: z.number().int().min(1), answer: GeoAnswerSchema, pack: z.enum(PLACE_PACKS), level: z.enum(PACK_LEVELS),
-    kind: z.enum(['city', 'spot', 'country']), used: z.array(z.partialRecord(z.enum(['en', 'nl', 'de', 'ro']), z.string().max(120))).max(12) }).optional(),
+    kind: z.enum(PLACE_KINDS), used: z.array(z.partialRecord(z.enum(['en', 'nl', 'de', 'ro']), z.string().max(120))).max(12) }).optional(),
   // A player's own photo (page 42): whose it is (now or on the reveal, as the scene says), and to its owner `geoOwn`.
   geoBy: z.string().uuid().optional(),
   // Street view (page 45): the owner's Mapillary client token, for the viewer on a screen that shows the street.

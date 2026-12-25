@@ -4,16 +4,16 @@ import { GEO_FOG_GONE_BEFORE_MS, GEO_FOG_KM, type GeoMap } from '@party/contract
 export function geoMapView(map: GeoMap | undefined) {
   return {
     see: map?.see ?? 'full', fogKm: map?.fogKm ?? GEO_FOG_KM.standard, fogLifts: map?.fogLifts === true, tapCost: map?.tapCost === true,
-    names: map?.names !== false, canSwitch: map?.canSwitch !== false, screen: map?.screen ?? 'clue',
+    names: map?.names === true, canSwitch: map?.canSwitch !== false, screen: map?.screen ?? 'clue',
   } as const;
 }
 
 /**
- * The names a phone's map shows while guessing. A clue that is the place's name is never also on the map: you would only
+ * The names a phone's map shows while guessing: none, unless the maker turned them on (owner, 25 Dec 2026). A clue that is the place's name is never also on the map: you would only
  * have to zoom in and read it. A country asked by name: no names at all; any other place: only the countries'.
  */
 export function mapNames(map: GeoMap | undefined, minigame: { geoClue?: unknown; settings?: unknown } | null | undefined): boolean | 'countries' {
-  if (map?.names === false) return false;
+  if (map?.names !== true) return false;
   if (!minigame?.geoClue) return true;
   return (minigame.settings as { answerKind?: string } | undefined)?.answerKind === 'country' ? false : 'countries';
 }

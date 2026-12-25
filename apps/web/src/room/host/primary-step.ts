@@ -8,6 +8,7 @@ import { moreLikelyCards } from '../most-likely.js';
 import { judgedAfterReveal, roundWinner } from '../celebration.js';
 import { togetherNow, togetherStep } from '../../minigames/draw-together/host.js';
 import type { HostStep } from './host-room.js';
+import { nextGeoStep } from '../../minigames/where-in-the-world/host-steps.js';
 import { manualCards, nextCardKey, stepCard } from '../result-cards.js';
 
 type Text<K extends string> = (key: K, values?: Record<string, string | number>) => string;
@@ -68,6 +69,8 @@ export function hostPrimaryStep(state: RoomSnapshot | undefined, texts: StepText
     : running && togetherNow(stage) ? togetherStep(stage!, togetherNow(stage)!, command, t('host.next'))
     : running && stage?.status === 'ACTIVE' && !stage.teams?.forming && !showOnly && !(stage.kind === 'duel' && !stage.duel?.duelistIds) ? { kind: stage.route?.method === 'draw' ? 'draw' : 'close', label: poolDuel ? poolText('closeVotes') : stage.route?.method === 'draw' ? playText('drawNow') : t('host.close'), run: () => command('stage.close', { stageRunId: stage.id }) }
     : running && stage?.status === 'CLOSED' && !stage.revealed && !showOnly && !stage.revealAfterVote && stage.kind !== 'duel' && (stage.kind !== 'route' || stage.route?.decision) ? { kind: stage.kind === 'route' ? 'announce' : 'reveal', label: stage.kind === 'route' ? t('host.announce') : stage.minigame?.game === 'heads-or-tails' ? translate('coin', 'flipNow') : t('host.reveal'), run: () => command('stage.reveal', { stageRunId: stage.id }) }
+    // Where in the world?: everyone's pins, the answer, the closest three; only then on to the next scene.
+    : !state.tryout && running && stage?.status === 'CLOSED' && stage.revealed && nextGeoStep(stage) ? { kind: 'next', label: translate('where-in-the-world', nextGeoStep(stage) === '2' ? 'stepAnswer' : 'stepClosest'), run: () => command('stage.geoReveal', { stageRunId: stage.id, action: nextGeoStep(stage) }) }
     // Who wrote this?: after a revealed card, the next card (the scene goes on) until the last.
     : !state.tryout && running && stage?.status === 'CLOSED' && stage.revealed && (moreCards(stage) || moreAboutCards(stage) || moreLikelyCards(stage)) ? { kind: 'next', label: translate('who-wrote', 'nextCard'), run: () => command('stage.advance', { stageRunId: stage.id }) }
     // A vote on pictures opens on its winner (page 41): Next goes on to the cards or the wall.

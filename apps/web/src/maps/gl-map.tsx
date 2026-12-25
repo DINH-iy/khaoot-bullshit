@@ -136,10 +136,12 @@ export function GlMap(props: RendererProps) {
   // Not interactive (locked in, the shared screen): the map moves only when the game moves it.
   useEffect(() => {
     if (!ready) return;
-    for (const handler of [ready.map.dragPan, ready.map.scrollZoom, ready.map.touchZoomRotate, ready.map.doubleClickZoom, ready.map.keyboard, ready.map.boxZoom]) handler[interactive ? 'enable' : 'disable']();
+    const drag = interactive === 'drag';
+    for (const handler of [ready.map.dragPan, ready.map.touchZoomRotate, ready.map.doubleClickZoom]) handler[interactive ? 'enable' : 'disable']();
+    for (const handler of [ready.map.scrollZoom, ready.map.keyboard, ready.map.boxZoom]) handler[interactive && !drag ? 'enable' : 'disable']();
     // Every map is made interactive (map-pool.ts): one that is not loses the grab cursor and its place in the tab order too.
-    ready.map.getCanvasContainer().classList.toggle('maplibregl-interactive', interactive);
-    if (interactive) ready.map.getCanvas().setAttribute('tabindex', '0'); else ready.map.getCanvas().removeAttribute('tabindex');
+    ready.map.getCanvasContainer().classList.toggle('maplibregl-interactive', Boolean(interactive));
+    if (interactive && !drag) ready.map.getCanvas().setAttribute('tabindex', '0'); else ready.map.getCanvas().removeAttribute('tabindex');
   }, [ready, interactive]);
   useEffect(() => {
     if (!ready) return;

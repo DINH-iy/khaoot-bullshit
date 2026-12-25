@@ -22,6 +22,8 @@ const LiveStrokeSchema = z.object({ stageRunId: GameIdSchema, turn: z.number().i
 const PointSchema = z.object({ stageRunId: GameIdSchema, at: GeoPointSchema }).strict();
 // Street view with Only the host looking around (page 45, board 02): where the host looks, for the shared screens.
 const LookSchema = z.object({ stageRunId: GameIdSchema, imageId: z.string().regex(/^(\d{1,24}|g[0-3])$/), x: z.number().min(-1).max(2), y: z.number().min(-1).max(2), bearing: z.number().min(-360).max(720), zoom: z.number().min(0).max(4) }).strict();
+// The host turned the results' map with the mouse: where it looks, for the shared screens.
+const TurnSchema = z.object({ stageRunId: GameIdSchema, since: z.string().max(40), lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180), zoom: z.number().min(-24).max(24) }).strict();
 // A phone whose street did not load (page 48, board 14): the host hears how many.
 const StreetFailSchema = z.object({ stageRunId: GameIdSchema }).strict();
 // Hot & cold (page 44): a tap on the map, answered with how warm it is.
@@ -104,7 +106,7 @@ export function registerMinigameEvents(io: Server, client: PrismaClient, live: L
     },
     connect(socket: Socket, principal: Principal) {
       if (principal.actor.role === 'host' && !principal.actor.actingPlayerId) {
-        const hostSession = principal.sessionId; let lastLook = 0;
+        const hostSession = principal.sessionId; let lastLook = 0; let lastTurn = 0;
         socket.on('geo.look', (input: unknown) => {
           const at = Date.now(); if (at - lastLook < 100) return;
           const parsed = LookSchema.safeParse(input); if (!parsed.success) return; lastLook = at;
@@ -112,6 +114,12 @@ export function registerMinigameEvents(io: Server, client: PrismaClient, live: L
             if (current?.game !== 'where-in-the-world' || current.stageRunId !== parsed.data.stageRunId) return;
             io.to(`display:${hostSession}`).volatile.emit('geo.look', parsed.data);
           }).catch(() => undefined);
+        });
+        // Only passed on to this room's own shared screens, which leave it if it is not their round; nothing is read or kept.
+        socket.on('geo.turn', (input: unknown) => {
+          const at = Date.now(); if (at - lastTurn < 50) return;
+          const parsed = TurnSchema.safeParse(input); if (!parsed.success) return; lastTurn = at;
+          io.to(`display:${hostSession}`).emit('geo.turn', parsed.data);
         });
         return () => {};
       }

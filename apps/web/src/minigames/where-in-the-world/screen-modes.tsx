@@ -1,3 +1,4 @@
+import { mapNames } from './map-view.js';
 import { useEffect, useState } from 'react';
 import './geo.css';
 import { COUNTRIES, geoNoBorders, geoRule, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
@@ -51,7 +52,7 @@ export function GeoPlayScreen({ state, stage, live }: { state: RoomSnapshot; sta
   return <div className={`geo-play-screen is-${play}`}>
     <div className="geo-play-screen-map">
       <GameMap view={play === 'compass' || play === 'paint' || play === 'border' ? 'flat' : 'globe'} label={g('mapLabel')} interactive={false} initial={initial} pins={pins} cluster={false}
-        {...(play === 'border' ? { ...askedMap(pair), onReady: setMap } : { names: play !== 'neighbours' })}
+        {...(play === 'border' ? { ...askedMap(pair), onReady: setMap } : { names: mapNames(settings.map, stage.minigame) })}
         {...(geoNoBorders(play, settings.map) ? { see: 'coast' as const } : {})}
         {...(side ? { viewPadding: { top: 0, right: 0, bottom: 0, left: 720 } } : {})}
         {...(start ? { flag: { at: start.at, scale: 0.8 }, rings: { center: start.at, opacity: 0.55, km: [500, 1000, 2000], color: '#ffffff' }, tags: [{ id: 'start', at: start.at, text: startName, opacity: 1 }] } : {})} />

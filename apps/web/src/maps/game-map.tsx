@@ -98,7 +98,8 @@ export function GameMap(props: MapProps) {
     {(!renderer || !kind) && !failed && <span className="geo-map-loading" aria-hidden="true" />}
     {failed && <p className="geo-map-failed" role="status"><Icon name="globe" />{t('failed')}</p>}
     {props.children}
-    {credit && <span className="geo-credit">© OpenStreetMap</span>}
+    {/* Only on the editor's maps: during a game no credit lies over the map (owner, 25 Dec 2026). */}
+    {credit && light && <span className="geo-credit">© OpenStreetMap</span>}
   </div>;
 }
 

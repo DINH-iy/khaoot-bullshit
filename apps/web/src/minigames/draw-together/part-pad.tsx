@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { DRAW_FRAMES_MAX, DRAWING_COLORS, DRAWING_SIZE, DRAWING_WIDTHS, MAX_DRAWING_POINTS, type PaperPart, type PlayerLook, type Stroke } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { useText } from '../../presentation/look.js';
@@ -40,14 +40,21 @@ export function zoomViews(part: PaperPart): PadView[] {
  * Drawing your part (boards 04, 05, 29, 30, 33): the paper with everyone's lines, or your part made big, then your
  * pictures, the pencils and the colours. A line stops at the edge of your part.
  */
-export function PartPad({ part, mates, pictures, onPictures, onStroke, moving, sees, drawing, count, disabled = false, onMate }: {
+export function PartPad({ part, mates, pictures, onPictures, onStroke, moving, sees, drawing, count, disabled = false, onMate, action }: {
   part: PaperPart; mates: readonly PadMate[]; pictures: readonly (readonly Line[])[]; onPictures: (pictures: Line[][]) => void;
   /** A line as it grows, and `null` after an undo; `count` lines are in the picture. */
   onStroke: (frame: number, strokeId: number, stroke: Stroke | null, count: number, finished: boolean) => void;
   moving: boolean; sees: 'everything' | 'edge' | 'nothing'; /** Everyone who draws now. */ drawing: number; count?: number; disabled?: boolean; onMate?: ((key: string) => void) | undefined;
+  /** The button that hands the part in: at the end of the tools' own row, so the paper keeps the room. */ action: ReactNode;
 }) {
   const d = useTexts('draw-together'); const words = useTexts('drawing'); const t = useText();
   const [at, setAt] = useState(0); const [playing, setPlaying] = useState(false); const [tick, setTick] = useState(0); const [tool, setTool] = useState<Tool>({ color: 0, width: 1, erasing: false });
+  // The colours and sizes wait behind the pencil (owner, 25 Dec 2026): the paper comes first.
+  const [menu, setMenu] = useState(false); const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menu) return; const away = (event: globalThis.PointerEvent) => { if (!bar.current?.contains(event.target as Node)) setMenu(false); };
+    addEventListener('pointerdown', away); return () => removeEventListener('pointerdown', away);
+  }, [menu]);
   const views = useMemo(() => zoomViews(part), [part.x, part.y, part.w, part.h]); // eslint-disable-line react-hooks/exhaustive-deps
   // Only the edge, or nothing: your part is always big (there is no paper to see).
   const always = sees !== 'everything' && views.length > 0; const [zoom, setZoom] = useState(always ? 1 : 0);
@@ -124,13 +131,20 @@ export function PartPad({ part, mates, pictures, onPictures, onStroke, moving, s
         <Icon name={zoom === 0 ? 'zoom-in' : zoom < views.length || always ? 'chevron-down' : 'zoom-out'} size={23} turn={always && zoom === views.length ? 180 : 0} /></button>}
       {moving && list.length > 1 && <button type="button" className="dt-round is-play" aria-label={d(playing ? 'stop' : 'play')} onClick={() => { setTick(0); setPlaying(value => !value); }}><Icon name={playing ? 'pause' : 'play'} size={22} /></button>}
     </div>}
-    <div className="dt-tools" role="radiogroup" aria-label={t('drawing.size')}>
-      {DOTS.map((dot, index) => <button key={dot} type="button" role="radio" aria-checked={!tool.erasing && tool.width === index} onClick={() => setTool({ ...tool, width: index, erasing: false })}><i style={{ width: dot, height: dot }} /><span>{index === 3 ? d('huge') : words(WIDTH_NAMES[index]!)}</span></button>)}
-      <button type="button" role="radio" aria-checked={tool.erasing} onClick={() => setTool({ ...tool, erasing: true })}><Icon name="eraser" size={20} /><span>{d('eraser')}</span></button>
-      <button type="button" disabled={disabled || !lines.length} onClick={undo}><Icon name="undo-2" size={20} /><span>{d('undo')}</span></button>
+    <div ref={bar} className="dt-bar" onKeyDown={event => { if (event.key === 'Escape' && menu) { setMenu(false); bar.current?.querySelector('button')?.focus(); } }}>
+      <button type="button" className="dt-pencil" aria-pressed={!tool.erasing} aria-expanded={menu} aria-label={`${t('drawing.colour')}: ${words(COLOR_NAMES[tool.color]!)} · ${tool.width === 3 ? d('huge') : words(WIDTH_NAMES[tool.width]!)}`}
+        onClick={() => { if (tool.erasing) setTool({ ...tool, erasing: false }); else setMenu(!menu); }}>
+        <i><em style={{ width: DOTS[tool.width], height: DOTS[tool.width], background: DRAWING_COLORS[tool.color] }} /></i><span>{t('drawing.colour')}</span></button>
+      <button type="button" aria-pressed={tool.erasing} onClick={() => { setTool({ ...tool, erasing: true }); setMenu(false); }}><Icon name="eraser" size={22} /><span>{d('eraser')}</span></button>
+      <button type="button" disabled={disabled || !lines.length} onClick={undo}><Icon name="undo-2" size={22} /><span>{d('undo')}</span></button>
+      {action}
+      {menu && <div className="dt-menu">
+        <div className="dt-tools" role="radiogroup" aria-label={t('drawing.size')}>{DOTS.map((dot, index) => <button key={dot} type="button" role="radio" aria-checked={tool.width === index} onClick={() => setTool({ ...tool, width: index, erasing: false })}>
+          <i style={{ width: dot, height: dot }} /><span>{index === 3 ? d('huge') : words(WIDTH_NAMES[index]!)}</span></button>)}</div>
+        <div className="dt-colors" role="radiogroup" aria-label={t('drawing.colour')}>{DRAWING_COLORS.map((color, index) => <button key={color} type="button" role="radio" aria-checked={tool.color === index} aria-label={words(COLOR_NAMES[index]!)} style={{ background: color }}
+          onClick={() => { setTool({ ...tool, color: index, erasing: false }); setMenu(false); }} />)}</div>
+      </div>}
     </div>
-    <div className="dt-colors" role="radiogroup" aria-label={t('drawing.colour')}>{DRAWING_COLORS.map((color, index) => <button key={color} type="button" role="radio" aria-checked={!tool.erasing && tool.color === index} aria-label={words(COLOR_NAMES[index]!)} style={{ background: color }}
-      onClick={() => setTool({ ...tool, color: index, erasing: false })} />)}</div>
   </div>;
 }
 const NOTHING: Stroke[] = [];

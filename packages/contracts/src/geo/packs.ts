@@ -6,6 +6,9 @@ import type { GameLanguage } from '../presentation.js';
  * Built by scripts/geo/build-packs.ts into apps/server/data/place-packs/ (committed); the server draws from them,
  * so a browser never loads a whole pack. Each place's country is ours (our shapes and country rules).
  */
+/** What a pack's place is (one list for the packs and the host's Next place card, so no kind is refused there). */
+export const PLACE_KINDS = ['city', 'spot', 'country', 'area'] as const;
+export type PlaceKind = typeof PLACE_KINDS[number];
 // `areas`: what Paint it paints (page 44): deserts, ranges, seas… (Natural Earth) and groups of countries (our shapes).
 export const PLACE_PACKS = ['world-cities', 'capitals', 'landmarks', 'islands', 'netherlands', 'mountains', 'countries', 'stadiums', 'areas'] as const;
 export type PlacePackKey = typeof PLACE_PACKS[number];
@@ -21,7 +24,7 @@ export type PlaceNames = { en: string } & Partial<Record<Exclude<GameLanguage, '
 /** One place in a pack file. `level`: how hard, 1 easy · 2 medium · 3 hard. `country`: our country code. */
 export interface PackPlace {
   id: string; names: PlaceNames; at: [number, number]; country: string; level: 1 | 2 | 3;
-  kind: 'city' | 'spot' | 'country' | 'area';
+  kind: PlaceKind;
   people?: number; metres?: number; seats?: number; km2?: number;
 }
 export interface PlacePackFile { key: string; checked: string; source: PackSource; places: PackPlace[] }
@@ -59,7 +62,7 @@ export type PackDraw = z.infer<typeof PackDrawSchema>;
 /** A place as the editor and the host see it (a drawn place, a search result): enough to show and to save as a round. */
 export const PlaceSummarySchema = z.strictObject({
   id: z.string().max(40), name: z.string().max(120), country: z.string().max(80), countryCode: z.string().max(3),
-  kind: z.enum(['city', 'spot', 'country', 'area']), lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180),
+  kind: z.enum(PLACE_KINDS), lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180),
   level: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   people: z.number().int().nonnegative().optional(), metres: z.number().int().optional(), seats: z.number().int().optional(), km2: z.number().int().optional(),
 });

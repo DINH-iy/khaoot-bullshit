@@ -410,3 +410,10 @@
 .hmp-graphic { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--r-line); border-radius: 14px; }
 .hmp-graphic .hmp-head { display: flex; align-items: center; gap: 10px; }
 .hmp-graphic .hmp-text { flex: 1; min-width: 0; }
+
+/* The map results' steps among the host's own controls: pins, answer, closest three, Replay. */
+.hr-geo-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hr .hr-geo-steps .hr-button { gap: 8px; }
+.hr .hr-geo-steps .hr-button b { opacity: .7; }
+.hr .hr-geo-steps .hr-button[aria-pressed=true] { border-color: var(--r-accent); background: color-mix(in srgb, var(--r-accent) 26%, var(--r-card)); }
+.hr-geo-turn { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; color: var(--r-muted); font-size: 14px; }

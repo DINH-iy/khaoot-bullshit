@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { RoomSnapshot } from '@party/contracts';
 import { Avatar } from '../players/avatar.js';
 import { Icon } from '../presentation/icons.js';
+import { TimeFill } from '../room/time-fill.js';
 import { clock } from '../minigames/shared/frame/kit.js';
 import { translate } from '../i18n/texts.js';
 
@@ -34,6 +35,6 @@ export function HowFoot({ state, stage, remaining, right }: { state: RoomSnapsho
   return <>
     <div className="how-foot">{explain.screenOnly ? <span /> : <div aria-hidden="true"><Faces players={state.players} readyIds={readyIds} total={total} /></div>}{right}</div>
     {!explain.screenOnly && <p className="visually-hidden" role="status">{translate('minigame-kit', 'readyLinePaused', { count: readyIds.length, total })}</p>}
-    {share !== null && <span className="how-line" aria-hidden="true"><span style={{ transform: `scaleX(${share})` }} /></span>}
+    {share !== null && <span className="how-line" aria-hidden="true"><TimeFill share={share} left={remaining ?? 0} running={stage.pausedRemainingMs == null} /></span>}
   </>;
 }

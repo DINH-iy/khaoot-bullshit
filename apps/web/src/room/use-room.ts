@@ -11,6 +11,7 @@ import { estimateClockOffset, type ClockSample } from './clock-offset.js';
 import { isUnavailablePageError } from '../navigation.js';
 import { deviceLog, note, sendGameOver, setLogRoom } from '../diagnostics/recorder.js';
 const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
+import { MapTurnSchema, type MapTurn } from '../minigames/where-in-the-world/host-turn.js';
 import { StreetLookSchema, type StreetLook } from '../minigames/where-in-the-world/street-look.js';
 import { MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
 
@@ -44,6 +45,8 @@ export function useRoom(sessionId: string | undefined, display = false) {
   const [points, setPoints] = useState<{ stageRunId: string; playerId: string; at: { lat: number; lon: number }; until: number }[]>([]);
   // Street view (page 45): where the host looks (shared screens, Only the host), and which phones could not load it (the host).
   const [look, setLook] = useState<StreetLook | null>(null);
+  // Where the host turned the results' map to (the shared screens).
+  const [turn, setTurn] = useState<MapTurn | null>(null);
   const [streetFails, setStreetFails] = useState<{ stageRunId: string; playerIds: string[] } | null>(null);
   // Hot & cold (page 44, board 11): everyone's last tap for the shared screen (never the warm words), by player.
   const [probes, setProbes] = useState<{ stageRunId: string; taps: Record<string, { n: number; found: boolean; at?: { lat: number; lon: number } }> } | null>(null);
@@ -75,9 +78,9 @@ export function useRoom(sessionId: string | undefined, display = false) {
     if (!sessionId) return;
     try { const saved = localStorage.getItem(storageKey); if (saved && saved.length < 6000) { const parsed = GameCommandSchema.safeParse(JSON.parse(saved)); if (parsed.success && parsed.data.sessionId === sessionId) { pendingRef.current = parsed.data; setPending(parsed.data); setLate(true); } } } catch { /* Online submission remains available. */ }
     let mounted = true; let syncing = false; let syncAgain = false; let reconciled = false; let connections = 0; let debounce: ReturnType<typeof setTimeout> | undefined;
-    // A failed sync tries again by itself (0.5 s, then up to 8 s apart): otherwise a screen whose sync failed (a busy server
+    // A failed sync tries again by itself (0.5 s, then up to 3 s apart): otherwise a screen whose sync failed (a busy server
     // as every screen loads the end of the game) keeps the old screen until something else changes, which may be never.
-    let syncRetry: ReturnType<typeof setTimeout> | undefined; let syncFailures = 0;
+    let syncRetry: ReturnType<typeof setTimeout> | undefined; let syncFailures = 0; let syncMessage = '';
     // The phone's clock against the server's: from heartbeats once there are any (see clock-offset.ts), until then from a snapshot.
     let clockSamples: ClockSample[] = [];
     let sawPlaying = false; let admissionRetries = 0; let admissionTimer: ReturnType<typeof setTimeout> | undefined;
@@ -170,7 +173,8 @@ export function useRoom(sessionId: string | undefined, display = false) {
       if (!mounted || !socket.connected) return; if (syncing) { syncAgain = true; return; } syncing = true;
       try {
         const state = RoomSnapshotSchema.parse(await emit('room.sync', { sessionId })); if (!mounted) return;
-        syncFailures = 0; clearTimeout(syncRetry);
+        if (syncFailures && syncMessage) setMessage(current => current === syncMessage ? '' : current); // up to date again: its message goes too
+        syncMessage = ''; syncFailures = 0; clearTimeout(syncRetry);
         setSnapshot(previous => { const next = !previous || state.view.revision >= previous.view.revision ? state : previous; latestRef.current = next; return next; });
         setLogRoom(sessionId, state.role, state.selfPlayerId);
         // The whole log once the game is over, from a device that saw it played (not one opening an old room).
@@ -181,8 +185,8 @@ export function useRoom(sessionId: string | undefined, display = false) {
         if (!mounted) return;
         if (isUnavailablePageError(error)) denyAccess(error);
         else {
-          setMessage(refusalText(error, 'syncFailed'));
-          clearTimeout(syncRetry); syncRetry = setTimeout(requestSync, Math.min(8000, 500 * 2 ** Math.min(syncFailures++, 4)));
+          syncMessage = refusalText(error, 'syncFailed'); setMessage(syncMessage);
+          clearTimeout(syncRetry); syncRetry = setTimeout(requestSync, Math.min(3000, 500 * 2 ** Math.min(syncFailures++, 3)));
         }
       }
       finally { syncing = false; if (syncAgain) { syncAgain = false; requestSync(); } }
@@ -247,6 +251,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
       setTimeout(() => { if (mounted) setPoints(current => current.filter(item => item.until > Date.now())); }, 3050);
     });
     socket.on('geo.look', (data: unknown) => { const parsed = StreetLookSchema.safeParse(data); if (mounted && parsed.success) setLook(parsed.data); });
+    socket.on('geo.turn', (data: unknown) => { const parsed = MapTurnSchema.safeParse(data); if (mounted && parsed.success) setTurn(parsed.data); });
     socket.on('geo.streetFail', (data: { stageRunId?: unknown; playerId?: unknown }) => {
       if (!mounted || typeof data?.stageRunId !== 'string' || typeof data.playerId !== 'string') return;
       const { stageRunId, playerId } = data as { stageRunId: string; playerId: string };
@@ -295,7 +300,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
   }, [sessionId, display, remember, storageKey, liveStrokes, togetherLines, reactions, poolAims]);
   return { snapshot, displayMusic, denied: deniedSession !== undefined && deniedSession === sessionId, seatTaken, attempt, connection, shownConnection, message, samples, reconnects, pending, saving, clockOffset,
     /** The pending action was not confirmed in time (or waits for the connection): it is kept and sent again by itself. */
-    late: Boolean(pending) && late, confirmMs, savedAt, go, progress, challengeTick, points, look, streetFails, probes,
+    late: Boolean(pending) && late, confirmMs, savedAt, go, progress, challengeTick, points, look, turn, streetFails, probes,
     /** Hot & cold: a tap on the map, answered by the server with how warm it is (null: no answer in time). */
     async sendProbe(stageRunId: string, at: { lat: number; lon: number }): Promise<{ word: HotWord; km?: number } | null> {
       const socket = socketRef.current; if (!socket?.connected) return null;
@@ -304,6 +309,8 @@ export function useRoom(sessionId: string | undefined, display = false) {
     },
     /** Where the host looks in a street (Only the host looks around); never stored. */
     sendLook(next: StreetLook) { socketRef.current?.volatile.emit('geo.look', next); },
+    /** The host turned the results' map; never stored. Not volatile: the last one says where it stays. */
+    sendTurn(next: MapTurn) { socketRef.current?.emit('geo.turn', next); },
     /** This phone could not load the street: the host hears it (page 48, board 14). */
     sendStreetFail(stageRunId: string) { socketRef.current?.emit('geo.streetFail', { stageRunId }); },
     /** Point at a spot for your teammates (a map round in teams); never stored. */

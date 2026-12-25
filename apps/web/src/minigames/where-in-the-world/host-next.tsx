@@ -28,7 +28,7 @@ export function GeoHostNext({ stage, disabled, send, start }: {
       <PlacesWorld className="geo-host-next-map" width={1400} box={[380, 150]} center={next.answer.at}>
         {place => <i className="geo-host-next-dot" style={place(next.answer.at)} />}</PlacesWorld>
       <span className="geo-host-next-name"><strong>{name}</strong>
-        <small>{[g(next.kind === 'city' ? 'kindCity' : next.kind === 'country' ? 'kindCountry' : 'kindSpot'), g('drawnFrom', { pack: g(`plPack_${next.pack}` as never) }), g(`plLevel_${next.level}` as never)].join(' · ')}</small></span>
+        <small>{[g(next.kind === 'city' ? 'kindCity' : next.kind === 'country' ? 'kindCountry' : next.kind === 'area' ? 'kindArea' : 'kindSpot'), g('drawnFrom', { pack: g(`plPack_${next.pack}` as never) }), g(`plLevel_${next.level}` as never)].join(' · ')}</small></span>
     </div>
     <div className="geo-host-next-actions">
       <button type="button" className="hr-button" disabled={disabled} onClick={() => send('stage.geoRedraw', { stageRunId: stage.id, which })}><Icon name="dices" size={16} />{g('drawAnother')}</button>

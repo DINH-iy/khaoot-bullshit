@@ -66,8 +66,8 @@ export function GeoPhone({ state, stage, offset = 0, disabled, canPlay, onResult
   const startName = start ? start.names?.[language] ?? start.name : '';
   const clue = stage.minigame?.geoClue; const targetName = clue ? clue.names?.[language] ?? clue.name : '';
   const names = mapNames(settings.map, stage.minigame);
-  // The country under the pin: not when a country is asked by its name, nor on a map that leaves the countries out.
-  const naming = settings.showCountry !== false && look.see !== 'coast' && look.see !== 'blind' && !(clue && names === false && look.names);
+  // The country under the pin, only when the maker wants it (owner, 25 Dec 2026): not when a country is asked by its name, nor on a map that leaves the countries out.
+  const naming = settings.showCountry === true && look.see !== 'coast' && look.see !== 'blind' && !(clue && names === false && look.names);
   const me = playerPin(state, state.selfPlayerId);
   // Joining halfway (page 48, board 03): with too little time left, this place is watched and the next one played.
   const join = stage.minigame?.geoJoin;

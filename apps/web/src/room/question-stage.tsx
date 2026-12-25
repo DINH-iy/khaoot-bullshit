@@ -6,6 +6,7 @@ import { Avatar } from '../players/avatar.js';
 import { answeredSeats } from '../ui/growing-lists.js';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { formatPoints } from './results.js';
+import { TimeFill } from './time-fill.js';
 import { ENDING_MS, formatRemaining, StageTimer, useTimerTotal } from './stage-timer.js';
 import { PhoneLine } from '../room-extras/phone-line.js';
 import './question-stage.css';
@@ -123,7 +124,7 @@ export function LineClock({ stage, remaining, timerRef }: { stage: Stage; remain
 export function LineBar({ stage, remaining }: { stage: Stage; remaining: number | null }) {
   const clock = useClock(stage, remaining);
   return clock ? <span className={`q-head-bar is-${clock.state}`} role="progressbar" aria-label={translate('room-extras', 'timeLeft')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clock.share * 100)}>
-    <span style={{ width: `${clock.share * 100}%` }} /></span> : null;
+    <TimeFill share={clock.share} left={remaining ?? 0} running={clock.state === 'running' || clock.state === 'ending'} /></span> : null;
 }
 
 /** Phone: the line at the top (page 50: Menu, the round, the time, React) over a thin time bar (boards QPhone_*). */

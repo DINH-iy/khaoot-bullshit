@@ -22,7 +22,7 @@ export function BorderPhone(props: PlayProps) {
   const pair = useBorder(stage.minigame?.geoBorder);
   const [line, setLine] = useState<DrawnLine>((geo?.line ?? []) as DrawnLine); const latest = useRef(line);
   const [history, setHistory] = useState<DrawnLine[]>([]);
-  const [changing, setChanging] = useState(false);
+  const [changing, setChanging] = useState(false); const [moving, setMoving] = useState(false);
   const locked = Boolean(own) && !sentOpen && !changing;
   useEffect(() => { if (own && !sentOpen) setChanging(false); }, [own?.open]);
   const api = useRef<MapApi | null>(null); const [ready, setReady] = useState(false);
@@ -50,12 +50,13 @@ export function BorderPhone(props: PlayProps) {
     onEnd: () => { if (latest.current.length < 2) { const before = history.at(-1); setHistory(list => list.slice(0, -1)); show(before ?? []); return; } send(); } });
   const undo = () => { const previous = history.at(-1); if (!previous) return; setHistory(list => list.slice(0, -1)); show(previous); send(); };
   return <PlayFrame stage={stage} picture={<ClueIcon icon="spline" />} question={<BorderNames stage={stage} language={language} />} line={g('playBorderLine')} hint={locked || line.length > 1 ? null : g('playBorderHint')}
-    map={{ ...askedMap(pair), lines: drawnLine('own', line, me.color, { width: 4, edge: '#ffffff' }), interactive: false, onReady: map => { api.current = map; setReady(true); } }}
+    map={{ ...askedMap(pair), lines: drawnLine('own', line, me.color, { width: 4, edge: '#ffffff' }), interactive: moving && !locked, onReady: map => { api.current = map; setReady(true); } }}
     action={locked ? <LockedSheet state={props.state} stage={stage} title={g('lockedIn')} text={waiting} change={stage.status === 'ACTIVE' && open ? g('playChange') : undefined} onChange={() => { setChanging(true); send(); }} />
       : <button type="button" className="geo-lock" disabled={!open || line.length < 2} onClick={() => { onResult({ value: 0, geo: { line }, lockedAt: new Date(Date.now() + offset).toISOString() }); setChanging(false); }}>
         <Icon name="lock" />{g('lockIn')}</button>}>
-    {!locked && <div className="geo-paint-input" {...input} aria-label={g('playBorderHint')} role="application" />}
+    {!locked && !moving && <div className="geo-paint-input" {...input} aria-label={g('playBorderHint')} role="application" />}
     {!locked && <div className="geo-tools" role="toolbar" aria-label={g('paintTools')}>
+      <button type="button" className="geo-move" aria-pressed={moving} onClick={() => setMoving(!moving)}><Icon name={moving ? 'pencil' : 'hand'} />{g(moving ? 'drawAgain' : 'moveMap')}</button>
       <button type="button" aria-label={g('paintUndo')} title={g('paintUndo')} disabled={!history.length} onClick={undo}><Icon name="rotate-ccw" /></button>
     </div>}
   </PlayFrame>;

@@ -85,7 +85,8 @@ export interface MapProps {
   paths?: MapPath[];
   tags?: MapTag[];
   initial?: MapCamera;
-  interactive?: boolean;
+  /** `drag`: only moved by dragging, so the wheel still scrolls the page and the arrow keys stay the page's own. */
+  interactive?: boolean | 'drag';
   onTap?: (at: GeoPoint) => void;
   /** A finger held still on the map for a moment (pointing at a spot in a team round; page 48, board 08). No tap follows it. */
   onHold?: (at: GeoPoint) => void;

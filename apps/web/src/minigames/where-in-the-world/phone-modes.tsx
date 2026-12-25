@@ -164,7 +164,7 @@ function PaintPhone(props: PlayProps) {
   const [history, setHistory] = useState<Dot[][]>([]);
   const brushes = settings.rules?.brushes !== false;
   const [brush, setBrush] = useState<Brush>('big');
-  const [changing, setChanging] = useState(false);
+  const [changing, setChanging] = useState(false); const [moving, setMoving] = useState(false);
   const locked = Boolean(own) && !sentOpen && !changing;
   useEffect(() => { if (own && !sentOpen) setChanging(false); }, [own?.open]);
   const api = useRef<MapApi | null>(null);
@@ -191,13 +191,14 @@ function PaintPhone(props: PlayProps) {
     { id: 'big', icon: <i className="geo-brush-dot" />, label: g('paintBig') },
     { id: 'rubber', icon: <Icon name="eraser" />, label: g('paintRubber') }] : [];
   return <PlayFrame stage={stage} picture={<ClueIcon icon="brush" />} question={g('playPaintQ', { name })} line={g('playPaintLine')} hint={locked ? null : g('playPaintHint')}
-    map={{ paint: { dots, color: me.color }, interactive: false, onReady: ready => { api.current = ready; } }}
+    map={{ paint: { dots, color: me.color }, interactive: moving && !locked, onReady: ready => { api.current = ready; } }}
     action={locked ? <LockedSheet state={props.state} stage={stage} title={g('lockedIn')} text={waiting} change={stage.status === 'ACTIVE' && open ? g('playChange') : undefined} onChange={() => { setChanging(true); sendDraft(dots); }} />
       : <button type="button" className="geo-lock" disabled={!open || dots.length === 0} onClick={() => { onResult({ value: 0, geo: { paint: dots }, lockedAt: new Date(Date.now() + offset).toISOString() }); setChanging(false); }}>
         <Icon name="lock" />{g('lockIn')}</button>}>
-    {!locked && <div className="geo-paint-input" {...input} aria-label={g('playPaintHint')} role="application" />}
+    {!locked && !moving && <div className="geo-paint-input" {...input} aria-label={g('playPaintHint')} role="application" />}
     {!locked && <div className="geo-tools" role="toolbar" aria-label={g('paintTools')}>
-      {tools.map(tool => <button key={tool.id} type="button" aria-pressed={brush === tool.id} aria-label={tool.label} title={tool.label} onClick={() => setBrush(tool.id)}>{tool.icon}</button>)}
+      <button type="button" className="geo-move" aria-pressed={moving} onClick={() => setMoving(!moving)}><Icon name={moving ? 'pencil' : 'hand'} />{g(moving ? 'drawAgain' : 'moveMap')}</button>
+      {!moving && tools.map(tool => <button key={tool.id} type="button" aria-pressed={brush === tool.id} aria-label={tool.label} title={tool.label} onClick={() => setBrush(tool.id)}>{tool.icon}</button>)}
       <button type="button" aria-label={g('paintUndo')} title={g('paintUndo')} disabled={!history.length} onClick={undo}><Icon name="rotate-ccw" /></button>
     </div>}
   </PlayFrame>;

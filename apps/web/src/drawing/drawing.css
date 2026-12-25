@@ -82,6 +82,9 @@
 .room .drawing-pad.tile-tools .drawing-row button[aria-checked=true], .room .drawing-pad.tile-tools .drawing-row .drawing-eraser[aria-pressed=true] { outline: 0; background: color-mix(in srgb, var(--r-accent, #6d3fd6) 30%, var(--r-surface, #222)); }
 .drawing-pad.tile-tools .drawing-row .tool-label, .drawing-pad.tile-tools .size-name { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin: 0; max-width: 100%; overflow: hidden; font-size: 10px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
 .drawing-pad.tile-tools .drawing-colors { gap: 8px; }
+.drawing-pad.tile-tools .compact-colors .drawing-row { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.room .drawing-pad.tile-tools .drawing-row .drawing-swatch { width: auto; }
+.room .drawing-pad.tile-tools .drawing-row .drawing-swatch[aria-expanded=true] { outline: 3px solid var(--r-accent, #6d3fd6); outline-offset: -1px; }
 .mg-turn-title { display: flex; align-items: center; gap: 10px; margin: 0; }
 .mg-turn-title strong { flex: 1; font-size: calc(19px * var(--r-scale, 1)); }
 .mg-turn-title .turn-seconds { padding: 0; background: none; color: #f59e0b; font-weight: 800; font-variant-numeric: tabular-nums; }

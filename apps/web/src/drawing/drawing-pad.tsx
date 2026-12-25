@@ -134,6 +134,8 @@ export function DrawingPad({ value, onChange, under = [], blind = false, maxStro
 
 /** Space kept free under the pad on a phone: the card's own padding and a little air. */
 const PHONE_MARGIN = 28;
+/** The paper never gets smaller than this, however little room there is: then the page scrolls. */
+const MIN_PAPER = 260;
 /**
  * On a phone (in a room or the test bench), the square takes all the height that is left: from its top to
  * the bottom of the screen (above the floating menu bar), minus the tools under it, and never wider than the
@@ -180,7 +182,7 @@ function useFitToScreen(pad: React.RefObject<HTMLDivElement | null>, surface: Re
           : (bottom - Math.max(send?.bottom ?? 0, toolsBottom)) / scale - PHONE_MARGIN;
         room = Math.min(room, Math.floor(drawn.height / scale + spare));
       }
-      const next = Math.max(128, Math.min(box.clientWidth, room));
+      const next = Math.min(box.clientWidth, Math.max(MIN_PAPER, room));
       setSize(current => current === next ? current : next);
     };
     measure();

@@ -9,7 +9,7 @@ import { countryLabels, graticule, type MapShapes } from './countries.js';
  *   view), and the country names in the game's language. It needs nothing from outside, so the round always plays.
  * - The detail, when it loads: OpenStreetMap vector tiles (OpenFreeMap to start) fade in as you zoom: the exact
  *   coastline, water, parks, roads, street grid and place names. Its own country borders and disputed lines are never
- *   drawn; ours stay on top. “© OpenStreetMap” shows while it does (game-map.tsx).
+ *   drawn; ours stay on top. “© OpenStreetMap” shows while it does on the editor's maps (game-map.tsx).
  * All colours come from the style (map-colours.ts) and change without loading the map again (paintFor).
  */
 

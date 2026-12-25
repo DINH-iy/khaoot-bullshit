@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compassWord, countryInfo, countryShare, countrySteps, geoBearing, geoNumberShare, hotShare, hotWord, paintShare, paintShares, shapePath, shapeTurn, tapsToFind, type GeoOutline } from '../../src/index.js';
+import { compassWord, countryInfo, countryShare, countrySteps, geoBearing, geoNumberShare, hotShare, hotWord, paintShare, paintShares, shapePath, shapeTurn, tapsToFind, outlineContains, type GeoOutline } from '../../src/index.js';
 
 // The other map games (page 44): the rules every screen and the server read.
 const square = (lat: number, lon: number, half: number): GeoOutline => ({ type: 'Polygon', coordinates: [[[lon - half, lat - half], [lon + half, lat - half], [lon + half, lat + half], [lon - half, lat + half], [lon - half, lat - half]]] });
@@ -44,6 +44,20 @@ describe('hot & cold', () => {
   });
 });
 
+/** The plain way to measure a painting, on the same grid. */
+function cellByCell(outline: GeoOutline, dots: [number, number, number][]) {
+  let west = 180, east = -180, south = 90, north = -90;
+  for (const [edge] of outline.type === 'Polygon' ? [outline.coordinates] : outline.coordinates) for (const [lon, lat] of edge!) { west = Math.min(west, lon); east = Math.max(east, lon); south = Math.min(south, lat); north = Math.max(north, lat); }
+  for (const [lat, lon, km] of dots) { const dLat = km / 110.57; const dLon = km / (111.32 * Math.max(0.05, Math.cos(lat * Math.PI / 180)));
+    west = Math.min(west, lon - dLon); east = Math.max(east, lon + dLon); south = Math.max(-90, Math.min(south, lat - dLat)); north = Math.min(90, Math.max(north, lat + dLat)); }
+  const cell = Math.max(east - west, north - south) / 110; let area = 0, covered = 0, outside = 0;
+  for (let row = 0; row < Math.ceil((north - south) / cell); row++) for (let column = 0; column < Math.ceil((east - west) / cell); column++) {
+    const lat = south + (row + 0.5) * cell; const lon = west + (column + 0.5) * cell; const weight = Math.cos(lat * Math.PI / 180);
+    const painted = dots.some(([dotLat, dotLon, km]) => Math.hypot((lon - dotLon) * 111.32 * weight, (lat - dotLat) * 110.57) <= km);
+    if (outlineContains(outline, { lat, lon })) { area += weight; if (painted) covered += weight; } else if (painted) outside += weight;
+  }
+  return { share: covered / area, outside: outside / area };
+}
 describe('paint it', () => {
   it('measures the share covered and the share painted outside', () => {
     const area = square(10, 10, 2);
@@ -53,6 +67,19 @@ describe('paint it', () => {
     const outside = paintShares(area, [[40, 40, 200]]);
     expect(outside.share).toBe(0);
     expect(outside.outside).toBeGreaterThan(0);
+  });
+  it('counts the same cells as asking the outline cell by cell: holes, several parts, across the date line', () => {
+    const ring = (west: number, south: number, east: number, north: number): [number, number][] => [[west, south], [east, south], [east + 1, (south + north) / 2], [east, north], [west, north], [west, south]];
+    const areas: GeoOutline[] = [
+      { type: 'Polygon', coordinates: [ring(0, 0, 20, 14), ring(6, 5, 11, 9)] },
+      { type: 'MultiPolygon', coordinates: [[ring(-8, 30, 2, 41)], [ring(9, 33, 15, 39), ring(11, 35, 12, 36)]] },
+      { type: 'Polygon', coordinates: [[[170, -20], [-172, -20], [-175, -8], [172, -6], [170, -20]]] }];
+    for (const area of areas) {
+      const [x, y] = area.type === 'Polygon' ? area.coordinates[0]![0]! : area.coordinates[0]![0]![0]!;
+      const dots = Array.from({ length: 25 }, (_, index): [number, number, number] => [y + index % 7 * 2, x + index * 0.7, 90 + index * 13]);
+      const slow = cellByCell(area, dots); const fast = paintShares(area, dots);
+      expect(slow.share).toBeGreaterThan(0.05); expect(fast.share).toBeCloseTo(slow.share, 6); expect(fast.outside).toBeCloseTo(slow.outside, 6);
+    }
   });
   it('takes painting outside off the score, never below 0', () => {
     expect(paintShare(0.8, 0.1, 1)).toBeCloseTo(0.7);

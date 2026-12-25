@@ -8,6 +8,7 @@ import { Avatar } from '../../players/avatar.js';
 import { GameMap, type MapApi, type MapCamera, type MapMark, type MapPin, type MapTag } from '../../maps/game-map.js';
 import { loadMapShapes, useBorder } from '../../maps/load-shapes.js';
 import { geoKm, geoPoints, playerPin } from './people.js';
+import { useHostTurn, type TurnLink } from './host-turn.js';
 import { useScreenBleed } from './screen-bleed.js';
 import { drawnLine, pairMarks, realBorder, useDrawing } from './border-parts.js';
 import { PLAY_COLORS } from './play-colors.js';
@@ -30,7 +31,7 @@ const labelOf = (code: string): GeoPoint | null => COUNTRIES.find(country => cou
  * the hidden city and everyone's last tap. Paint it: the gold area with one painting at a time over it. Draw the border:
  * everyone's lines in their colours, then the real border draws itself in gold.
  */
-export function GeoPlayReveal({ state, stage, answer, offset }: { state: RoomSnapshot; stage: Stage; answer: Answer; offset: number }) {
+export function GeoPlayReveal({ state, stage, answer, offset, link }: { state: RoomSnapshot; stage: Stage; answer: Answer; offset: number; link?: TurnLink | undefined }) {
   const g = useTexts('where-in-the-world'); const language = asGameLanguage(useLanguage()) ?? 'en';
   const settings = (stage.minigame?.settings ?? {}) as Partial<MinigameSettings<'where-in-the-world'>>;
   const play = settings.play ?? 'flag';
@@ -86,6 +87,7 @@ export function GeoPlayReveal({ state, stage, answer, offset }: { state: RoomSna
   // The camera: the answer and what was tapped around it, left of the ranked list.
   const { card, bleed, box } = useScreenBleed();
   const api = useRef<MapApi | null>(null); const [ready, setReady] = useState(false);
+  const hand = useHostTurn({ host: state.role === 'host', stageRunId: stage.id, since: stage.reveal?.at ?? '', link, api, ready, height: box.height });
   const focus = useMemo<GeoPoint[]>(() => {
     const corners = (shape: CountryShape | undefined) => shape && shape.box[2] - shape.box[0] < 180 ? [{ lat: shape.box[1], lon: shape.box[0] }, { lat: shape.box[3], lon: shape.box[2] }] : [];
     if (play === 'border') return pair ? [...pair.frame] : [];
@@ -102,6 +104,7 @@ export function GeoPlayReveal({ state, stage, answer, offset }: { state: RoomSna
   useEffect(() => () => { if (widen.current) clearTimeout(widen.current); }, []);
   useEffect(() => {
     const countries = play === 'flag' || play === 'shape' || play === 'neighbours';
+    if (hand.held()) return;
     if (!ready || !api.current || !box.height || !focus.length || countries && code && !shapes) return;
     const padding = { top: Math.round(box.height * 0.22), right: Math.min(380, Math.round(box.width * 0.3)), bottom: Math.round(box.height * 0.14), left: Math.round(box.width * 0.06) };
     const all = api.current.cameraFor(focus, padding, play === 'hot-cold' ? 5 : play === 'border' ? 8 : 7); if (!all) return;
@@ -110,7 +113,7 @@ export function GeoPlayReveal({ state, stage, answer, offset }: { state: RoomSna
     const close = phase.current === 'start' && countries ? api.current.cameraFor(answerBox, padding, 6) : null;
     if (!close) { phase.current = 'done'; api.current.flyTo(all, 1600); return; }
     phase.current = 'close'; api.current.flyTo(close, 2600);
-    widen.current = setTimeout(() => { phase.current = 'done'; const to = widenTo.current;
+    widen.current = setTimeout(() => { phase.current = 'done'; if (hand.held()) return; const to = widenTo.current;
       if (to && Math.abs(to.zoom - close.zoom) >= 0.3) api.current?.flyTo(to, 1400); }, 2600 + REVEAL_HOLD_MS);
   }, [ready, box.width, box.height, focus, answerBox, Boolean(shapes)]);
 
@@ -138,8 +141,8 @@ export function GeoPlayReveal({ state, stage, answer, offset }: { state: RoomSna
   };
   const shown = rows.length > RANK_ROWS ? rows.slice(0, RANK_ROWS - 1) : rows; const more = rows.length - shown.length;
   const flag = (play === 'flag' || play === 'neighbours') && stage.minigame?.geoFlag;
-  return <section ref={card} className="results-card mg-results-board geo-reveal geo-play-reveal" aria-label={g('screenMapLabel')}>
-    <GameMap view="flat" label={g('screenMapLabel')} interactive={false} pinSize={[28, 34]} style={bleed} initial={{ center: { lat: 20, lon: target?.at.lon ?? 10 }, zoom: 1.4 }}
+  return <section ref={card} className="results-card mg-results-board geo-reveal geo-play-reveal" aria-label={g('screenMapLabel')} {...hand.take}>
+    <GameMap view="flat" label={g('screenMapLabel')} interactive={hand.interactive} names={false} pinSize={[28, 34]} style={bleed} initial={{ center: { lat: 20, lon: target?.at.lon ?? 10 }, zoom: 1.4 }}
       onReady={map => { api.current = map; setReady(true); }} cluster={{}} marks={marks}
       lines={play === 'border' ? [...rows.flatMap(row => drawnLine(row.id, row.geo?.line, row.color, { width: 4, opacity: rows.length > 12 ? 0.45 : 0.85 })), ...realBorder(pair, 7, drawing)] : []} pins={pins} tags={tags}
       flag={play === 'hot-cold' && target ? { at: target.at, scale: 1 } : null}

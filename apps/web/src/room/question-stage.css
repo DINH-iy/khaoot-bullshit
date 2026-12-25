@@ -14,7 +14,7 @@
 .q-head-time { flex: none; margin-left: auto; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .q-head-time:is(.is-ending, .is-up) { color: var(--r-clock-ending, var(--r-bad)); }
 .q-head-bar { display: block; height: 6px; border-radius: 999px; background: var(--r-surface); overflow: hidden; }
-.q-head-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--r-accent); transition: width 250ms linear; }
+.q-head-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--r-accent); transition: transform 250ms linear; }
 .q-head-bar:is(.is-ending, .is-up) > span { background: var(--r-clock-ending, var(--r-bad)); }
 .q-head-bar.is-paused > span { opacity: .55; }
 @media (prefers-reduced-motion: reduce) { .q-head-bar > span { transition: none; } }

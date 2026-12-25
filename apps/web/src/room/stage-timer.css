@@ -9,7 +9,7 @@
 .timer-track-segments { gap: .18em; }
 .timer-track-cell { flex: 1; min-inline-size: 0; overflow: hidden; border-radius: 1em; background: var(--timer-track-color); }
 .timer-track-segments .timer-track-cell { border-radius: .12em; }
-.timer-track-fill { display: block; block-size: 100%; background: var(--timer-fill); transform-origin: left; transition: transform .25s linear; }
+.timer-track-fill { display: block; block-size: 100%; background: var(--timer-fill); transition: transform .25s linear; }
 .timer-ring-face { display: block; inline-size: 1.8em; block-size: 1.8em; flex: none; }
 .timer-ring-face circle { fill: none; stroke-width: 3.25; }
 .timer-ring-track { stroke: var(--timer-track-color); }

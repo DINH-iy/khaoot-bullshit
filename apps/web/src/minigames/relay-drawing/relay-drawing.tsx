@@ -112,7 +112,7 @@ function MyTurn({ sessionId, stageRunId, team, nextName, animation, turn, turnLe
         <button type="button" className="drawing-submit" aria-label={t('drawing.submit')} disabled={disabled || sent.current} onClick={send}><Icon name="send" size={16} /><span>{d('send')}</span></button></p>
       <p className="mg-turn-sub">{nextName ? c('relayNext', { team: team.name, name: nextName }) : c('relayLast', { team: team.name })}</p>
     </div>
-    <DrawingPad value={drawing} onChange={change} onStrokeProgress={progress} under={animation ? [] : parts} disabled={disabled || sent.current} label={c('teamDrawingTurn')} tiles />
+    <DrawingPad value={drawing} onChange={change} onStrokeProgress={progress} under={animation ? [] : parts} disabled={disabled || sent.current} label={c('teamDrawingTurn')} tiles compactColors />
     {error && <p role="alert" className="error">{error}</p>}
   </div>;
 }

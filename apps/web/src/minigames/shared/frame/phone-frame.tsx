@@ -8,6 +8,7 @@ import { GameCover } from '../../../presentation/game-cover.js';
 import { gameName } from '../../../presentation/game-names.js';
 import { useMapFiles } from '../../../getting-ready/signal.js';
 import { clock, introFacts, type Moment } from './kit.js';
+import { TimeFill } from '../../../room/time-fill.js';
 import { togetherLine } from '../../draw-together/words.js';
 import '../../draw-together/draw-together.css';
 import { howShown } from '../../../how-it-works/shown.js';
@@ -46,7 +47,7 @@ export function MinigamePhoneHead({ stage, moment, remaining: clockLeft, tools, 
     time={running ? <span role="timer" aria-label={translate('room-extras', 'timeLeft')}>{clock(remaining)}</span> : null}>
     {step && team?.color && <span className="dt-topbar" style={{ background: team.color }} aria-hidden="true" />}
     {share !== null && <span className={`mg-timebar${ending ? ' is-ending' : ''}`} role="progressbar" aria-label={k('timeLeft')}
-      aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share * 100)}><span style={{ width: `${share * 100}%` }} /></span>}
+      aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share * 100)}><TimeFill share={share} left={remaining ?? 0} running={stage.pausedRemainingMs == null} /></span>}
   </PhoneLine>;
 }
 

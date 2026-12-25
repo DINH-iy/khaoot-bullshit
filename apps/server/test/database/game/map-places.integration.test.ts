@@ -93,6 +93,14 @@ describe('several places in one map scene', () => {
     expect(await prisma.stageRun.count({ where: { sessionId: f.sessionId } })).toBe(3);
   });
 
+  it('gives the host the next place of every pack, areas to paint too (a refused one froze the host, 25 Dec 2026)', async () => {
+    const w = world();
+    const f = await fixture(2, game({ answer: amsterdam, play: 'paint', draw: { pack: 'areas', level: 'mixed', count: 2, live: true }, clue: 'name' }));
+    const run = (await host(w, f, 'session.start')).stageRunId!;
+    await playOut(w, f, run);
+    expect((await hostView(f)).stage!.minigame!.geoNext).toMatchObject({ index: 1, pack: 'areas', kind: 'area' });
+  });
+
   it('draws live places a room never had, shows only the host what comes next and lets the host draw another', async () => {
     const w = world();
     const f = await fixture(2, game({ answer: amsterdam, draw: { pack: 'capitals', level: 'easy', count: 3, live: true }, clue: 'name' },

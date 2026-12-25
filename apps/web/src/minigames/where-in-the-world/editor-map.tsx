@@ -13,7 +13,7 @@ const KINDS: { kind: GeoMapKind; text: 'mapFull' | 'mapCoast' | 'mapFog' | 'mapB
   { kind: 'full', text: 'mapFull' }, { kind: 'coast', text: 'mapCoast' }, { kind: 'fog', text: 'mapFog' }, { kind: 'blind', text: 'mapBlind' }];
 // The games played by tapping a country or area: the full map or no borders (the standard of Neighbours), nothing else.
 const TAP_KINDS: typeof KINDS = [{ kind: 'full', text: 'mapFull' }, { kind: 'coast', text: 'mapNoBorders' }];
-const STANDARD: Required<Pick<GeoMap, 'names' | 'canSwitch'>> = { names: true, canSwitch: true };
+const STANDARD: Required<Pick<GeoMap, 'names' | 'canSwitch'>> = { names: false, canSwitch: true };
 
 /** The scene's `map` with one change; standards are left out, so a scene that keeps them saves nothing new. */
 function withMap(settings: Settings, change: Partial<GeoMap>): Settings {

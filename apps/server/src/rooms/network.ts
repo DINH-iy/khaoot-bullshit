@@ -4,7 +4,8 @@ import { registerMediaControl } from './media-control.js';
 import { registerGettingReady } from './getting-ready.js';
 import { z } from 'zod';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { BeforeAnswersUploadSchema, RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, ChatGifSendSchema, hostPhoneMay, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, MediaStatusSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, RoomSnapshotSchema, SessionChangedSchema, type RoomReply, PlayerLookSchema, defaultLook } from '@party/contracts';
+import { prepareBorders } from '../minigames/where-in-the-world/modes.js';
+import { BeforeAnswersUploadSchema, RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, ChatGifSendSchema, hostPhoneMay, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, MediaStatusSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, RoomSnapshotSchema, SessionChangedSchema, type RoomReply, type RoomSnapshot, PlayerLookSchema, defaultLook } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import type { TokenVerifier } from '../auth/auth.js';
@@ -587,7 +588,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     }).catch(() => app.log.warn({ event: 'idle_room_reset_failed' }, 'Could not reset empty room timer'));
     const stopMinigames = minigames.connect(socket, original); reactions.connect(socket, original); poolAim.connect(socket, original); mediaControl.connect(socket, original); gettingReady.connect(socket, original);
     const expiry = setTimeout(() => { socket.emit('room.error', { code: 'CREDENTIAL_EXPIRED' }); socket.disconnect(true); }, Math.max(1, original.expiresAt.getTime() - Date.now())); expiry.unref();
-    let syncing = false; let commanding = false; let heartbeating = false; let receipting = false;
+    let syncing: Promise<RoomReply<RoomSnapshot>> | undefined; let nextSync: Promise<RoomReply<RoomSnapshot>> | undefined; let commanding = false; let heartbeating = false; let receipting = false;
     const socketPlace = (where: string) => ({ where, sessionId: id, actor: original.role });
     const current = async () => {
       roomAssert(limiter.allow(`events:${original.id}`, 180), 'RATE_LIMITED');
@@ -617,9 +618,12 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     });
     socket.on('room.sync', (input: unknown, ack: unknown) => {
       if (typeof ack !== 'function') return;
-      if (syncing) { ack({ ok: false, error: { code: 'RATE_LIMITED' } }); return; } syncing = true;
-      void (async () => { roomAssert(ConnectRoomSchema.safeParse(input).success && (input as { sessionId: string }).sessionId === id, 'FORBIDDEN'); return snapshot(await current()); })()
-        .then(data => ack({ ok: true, data })).catch(error => ack(failure(error, socketPlace('room.sync')))).finally(() => { syncing = false; });
+      if (!ConnectRoomSchema.safeParse(input).success || (input as { sessionId: string }).sessionId !== id) { ack(failure(new RoomError('FORBIDDEN'), socketPlace('room.sync'))); return; }
+      const read = (): Promise<RoomReply<RoomSnapshot>> => syncing = current().then(principal => snapshot(principal)).then(data => ({ ok: true as const, data }), error => failure(error, socketPlace('room.sync'))).finally(() => { syncing = undefined; });
+      // Asked again while the last answer is still being made (a slow moment: the screen gave up waiting): everyone who
+      // asks meanwhile gets the one after it, fresh. Refusing them left that screen behind the others for seconds.
+      const answer = !syncing ? read() : nextSync ??= syncing.then(() => { nextSync = undefined; return read(); });
+      void answer.then(reply => ack(reply));
     });
     socket.on('room.command', (input: unknown, ack: unknown) => {
       if (typeof ack !== 'function') return;
@@ -711,6 +715,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     }
   };
   const timeoutTicker = setInterval(() => { if (!closing) closeTask = closeDue(); }, 250); timeoutTicker.unref();
+  app.addHook('onReady', async () => { void prepareBorders(); });
   app.addHook('onReady', async () => {
     // Current deployment has one authoritative backend. Multiple instances need
     // room leases before enabling this startup recovery protocol.

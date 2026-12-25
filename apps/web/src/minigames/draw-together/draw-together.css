@@ -88,10 +88,12 @@
 .dt-off { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #f59e0b; color: #1d1b2e; }
 
 /* Draw */
-.dt-phone.is-drawing .dt-body { gap: 12px; padding-top: 14px; }
+.dt-phone.is-drawing .dt-body { gap: 12px; padding: 14px 0 calc(16px + env(safe-area-inset-bottom, 0px)); }
+/* The round's title is only read out while drawing: its room goes to the paper. */
+.room-player .stage-card:has(.dt-phone.is-drawing) .stage-heading-row { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .dt-pad { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
 /* The paper is as wide as the phone, or as high as what is left over the pencils: always a square. */
-.dt-square { flex: 0 1 auto; width: 100%; height: calc(100 * var(--vw, 1vw) - 32px); min-height: 150px; container-type: size; display: grid; place-items: center; }
+.dt-square { flex: 0 1 auto; width: 100%; height: calc(100 * var(--vw, 1vw) - 32px); min-height: 260px; container-type: size; display: grid; place-items: center; }
 .dt-square-in { position: relative; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); border-radius: 20px; overflow: hidden; background: #fff; }
 .dt-surface { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .dt-surface:focus { outline: none; } .dt-surface:focus-visible { outline: 3px solid var(--r-accent); outline-offset: -3px; border-radius: 20px; }
@@ -109,14 +111,24 @@
 .room .dt-frame-add { border: 2px dashed color-mix(in srgb, var(--r-text) 30%, transparent); border-radius: 11px; background: transparent; color: var(--r-text); }
 .room .dt-round { border-radius: 50%; background: color-mix(in srgb, var(--r-text) 11%, transparent); color: var(--r-text); } .room .dt-round.is-play { background: var(--r-accent); color: var(--r-accent-ink); }
 .dt-busy { display: flex; align-items: center; gap: 7px; color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); white-space: nowrap; }
+/* One row under the paper: the pencil (its menu has the colours and sizes), the eraser, undo and Done. */
+.dt-bar { position: relative; flex: none; display: flex; gap: 8px; }
+.room .dt-bar > button:not(.dt-button) { display: flex; flex: 0 0 58px; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; height: 56px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: min(16px, var(--dt-row)); background: var(--dt-soft); color: var(--r-text); box-shadow: none; }
+.room .dt-bar > button[aria-pressed=true] { background: color-mix(in srgb, var(--r-accent) 38%, transparent); }
+.room .dt-bar > button:not(.dt-button):disabled { opacity: .45; }
+.dt-bar > button > span { max-width: 100%; overflow: hidden; font-size: 11px; line-height: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.dt-pencil > i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .2); }
+.dt-pencil em { border-radius: 50%; box-shadow: 0 0 0 1px rgb(0 0 0 / .25); }
+.room .dt-bar > .dt-button { flex: 1 1 0; width: auto; min-width: 0; height: 56px; }
+.dt-menu { position: absolute; z-index: 6; left: 0; right: 0; bottom: calc(100% + 8px); display: grid; gap: 14px; padding: 14px; border-radius: var(--dt-card); background: color-mix(in srgb, var(--r-text) 12%, var(--r-bg2, #1d1b2e)); box-shadow: 0 12px 32px rgb(0 0 0 / .4); }
 .dt-tools { flex: none; display: flex; gap: 6px; }
 .room .dt-tools > button { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0; height: 46px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 12px; background: var(--dt-soft); color: var(--r-text); box-shadow: none; }
 .dt-tools i { flex: none; border-radius: 50%; background: var(--r-text); }
 .dt-tools span { max-width: 100%; overflow: hidden; font-size: 12px; line-height: 14px; font-weight: 650; white-space: nowrap; }
 .room .dt-tools > button[aria-checked=true] { background: color-mix(in srgb, var(--r-accent) 38%, transparent); }
 .room .dt-tools > button:disabled { opacity: .45; }
-.dt-colors { flex: none; display: grid; grid-template-columns: repeat(8, 36px); justify-content: space-between; gap: 8px 0; }
-.room .dt-colors > button { width: 36px; min-width: 0; height: 36px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .22); }
+.dt-colors { flex: none; display: grid; grid-template-columns: repeat(8, 32px); justify-content: space-between; gap: 12px 0; }
+.room .dt-colors > button { width: 32px; min-width: 0; height: 32px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .22); }
 .room .dt-colors > button[aria-checked=true] { box-shadow: 0 0 0 3px var(--r-bg1, var(--r-bg2)), 0 0 0 6px var(--r-accent); }
 .dt-failed { color: var(--r-bad); text-align: center; font-size: calc(15px * var(--r-scale, 1)); }
 
@@ -179,18 +191,20 @@
 .dt-bars > span > b { min-width: 52px; text-align: right; font-size: calc(17px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
 
 /* A small phone (board 33): the same screen, a little closer together. */
-@media (max-height: 740px) { .dt-phone.is-drawing .dt-body, .dt-phone.is-drawing .dt-pad { gap: 8px; } .dt-phone.is-drawing .dt-body { padding-top: 10px; } .dt-phone.is-drawing .dt-idea { min-height: 44px; } .dt-phone.is-drawing .dt-foot { padding: 10px 0 calc(12px + env(safe-area-inset-bottom, 0px)); } }
+@media (max-height: 740px) { .dt-phone.is-drawing .dt-body, .dt-phone.is-drawing .dt-pad { gap: 8px; } .dt-phone.is-drawing .dt-body { padding-top: 10px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); } .dt-phone.is-drawing .dt-idea { min-height: 44px; } }
+/* A very low screen (a phone on its side): the paper keeps its size and the page scrolls. */
+@media (max-height: 560px) { .room-player.kit-phone:not(.phone-screen):has(.dt-phone.is-drawing) { height: auto; min-height: calc(100 * var(--dvh, 1dvh)); } .dt-phone.is-drawing .dt-square { flex: none; height: 260px; } }
 .phone-screen.is-short .dt-phone.is-drawing :is(.dt-body, .dt-pad) { gap: 8px; }
 @media (max-height: 740px) { .dt-phone:not(.is-drawing) .dt-body.is-centred { gap: 14px; } .dt-film:is(.is-330, .is-300) { width: 230px; } .dt-paper-box:is(.is-330, .is-320) { width: 260px; } .dt-film.is-250 { width: 210px; } .dt-film.is-210 { width: 140px; } .dt-verdict { width: 76px; height: 76px; }
   .dt-points { font-size: calc(64px * var(--r-scale, 1)); } .room .dt-bets > button { height: 92px; } .dt-tiles.is-names { width: 280px; } .dt-tiles.is-names + .dt-note { margin-top: 14px; } .dt-body > .dt-idea + .dt-title { margin-top: 14px; } .room .dt-verdicts > button { height: 64px; } .room .dt-guesses > button { min-height: 64px; } .dt-which { margin-bottom: 14px; } }
 @media (max-height: 600px) { .dt-tiles.is-names { width: 230px; } .dt-body > .dt-idea + .dt-title { margin-top: 10px; margin-bottom: 8px; } .dt-ideas { gap: 10px; }
   .dt-phone:not(.is-drawing) .dt-body { padding-top: 8px; } .dt-phone:not(.is-drawing) .dt-body.is-centred { gap: 8px; } .dt-verdict { width: 52px; height: 52px; } .dt-points { font-size: calc(46px * var(--r-scale, 1)); } .room .dt-bets > button { height: 74px; } .dt-film:is(.is-330, .is-300) { width: 200px; }
   .dt-bars { gap: 6px; padding: 8px 12px; } .dt-foot { padding: 8px 0 calc(10px + env(safe-area-inset-bottom, 0px)); } .room .dt-guesses > button { min-height: 60px; } .dt-which { margin-bottom: 10px; } .dt-film.is-116 { width: 84px; } .dt-guesses, .dt-verdicts { gap: 8px; } }
-@media (max-width: 359px) { .phone-line:has(> .dt-topbar) .phone-line-name { font-size: calc(12px * var(--r-scale, 1)); } .phone-line:has(> .dt-topbar) .phone-line-sub { font-size: calc(11px * var(--r-scale, 1)); } .dt-status > b { font-size: calc(14px * var(--r-scale, 1)) !important; } .dt-status.is-next { gap: 8px; } .dt-status { gap: 8px; } .dt-faces { gap: 2px; } .dt-colors { grid-template-columns: repeat(8, 32px); } .room .dt-colors > button { width: 32px; height: 32px; } .dt-tools { gap: 4px; } .dt-tools span { font-size: 11px; } .room :is(.dt-frame, .dt-frame-add, .dt-round), .dt-frame svg { width: 42px; height: 42px; } .dt-frames { gap: 6px; } }
+@media (max-width: 359px) { .phone-line:has(> .dt-topbar) .phone-line-name { font-size: calc(12px * var(--r-scale, 1)); } .phone-line:has(> .dt-topbar) .phone-line-sub { font-size: calc(11px * var(--r-scale, 1)); } .dt-status > b { font-size: calc(14px * var(--r-scale, 1)) !important; } .dt-status.is-next { gap: 8px; } .dt-status { gap: 8px; } .dt-faces { gap: 2px; } .dt-colors { grid-template-columns: repeat(8, 27px); } .room .dt-colors > button { width: 27px; height: 27px; } .room .dt-bar > button:not(.dt-button) { flex-basis: 52px; } .dt-bar { gap: 6px; } .dt-tools { gap: 4px; } .dt-tools span { font-size: 11px; } .room :is(.dt-frame, .dt-frame-add, .dt-round), .dt-frame svg { width: 42px; height: 42px; } .dt-frames { gap: 6px; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .room :is(.dt-button, .dt-change, .dt-round, .dt-tools > button, .dt-colors > button, .dt-ideas > button, .dt-bets > button, .dt-guesses > button, .dt-verdicts > button) { transition: transform 100ms cubic-bezier(.2, .8, .2, 1), background-color 150ms ease-out, box-shadow 160ms, opacity 260ms; }
-  .room :is(.dt-button, .dt-change, .dt-round, .dt-tools > button, .dt-colors > button, .dt-ideas > button, .dt-bets > button, .dt-guesses > button, .dt-verdicts > button):active { transform: scale(.96); }
+  .room :is(.dt-button, .dt-change, .dt-round, .dt-bar > button, .dt-tools > button, .dt-colors > button, .dt-ideas > button, .dt-bets > button, .dt-guesses > button, .dt-verdicts > button) { transition: transform 100ms cubic-bezier(.2, .8, .2, 1), background-color 150ms ease-out, box-shadow 160ms, opacity 260ms; }
+  .room :is(.dt-button, .dt-change, .dt-round, .dt-bar > button, .dt-tools > button, .dt-colors > button, .dt-ideas > button, .dt-bets > button, .dt-guesses > button, .dt-verdicts > button):active { transform: scale(.96); }
   .dt-check, .dt-votes > span, .dt-verdict, .dt-points, .dt-fit b, .dt-pop { animation: dt-pop 420ms cubic-bezier(.2, 1.2, .3, 1) both; }
   .dt-dots > i { animation: dt-dots 1.2s ease-in-out infinite; } .dt-dots > i:nth-child(2) { animation-delay: 160ms; } .dt-dots > i:nth-child(3) { animation-delay: 320ms; }
   .dt-bars > span > i > i { animation: dt-grow 700ms cubic-bezier(.2, .8, .2, 1) both; }

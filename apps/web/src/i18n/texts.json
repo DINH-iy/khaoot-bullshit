@@ -47964,6 +47964,12 @@
       "de": "Westen",
       "ro": "vest"
     },
+    "where-in-the-world.drawAgain": {
+      "en": "Draw again",
+      "nl": "Verder tekenen",
+      "de": "Weiter zeichnen",
+      "ro": "Desenează din nou"
+    },
     "where-in-the-world.drawAnother": {
       "en": "Draw another",
       "nl": "Andere trekken",
@@ -48486,6 +48492,12 @@
       "de": "Die ganze Welt sehen",
       "ro": "Vezi toată lumea"
     },
+    "where-in-the-world.hostTurn": {
+      "en": "Drag the map to turn it; the shared screen follows",
+      "nl": "Sleep de kaart om te draaien; het grote scherm draait mee",
+      "de": "Karte ziehen zum Drehen; der große Bildschirm folgt",
+      "ro": "Trage harta ca s-o rotești; ecranul comun o urmează"
+    },
     "where-in-the-world.hotCold": {
       "en": "Cold",
       "nl": "Koud",
@@ -48659,6 +48671,12 @@
       "nl": "Deze plek is bijna klaar. Je speelt mee vanaf de volgende ronde.",
       "de": "Dieser Ort ist fast vorbei. Du spielst ab der nächsten Runde mit.",
       "ro": "Acest loc e aproape gata. Joci de la runda următoare."
+    },
+    "where-in-the-world.kindArea": {
+      "en": "Area",
+      "nl": "Gebied",
+      "de": "Gebiet",
+      "ro": "Zonă"
     },
     "where-in-the-world.kindCity": {
       "en": "City",
@@ -48974,6 +48992,12 @@
       "nl": "Wat spelers van de kaart zien",
       "de": "Was Spieler von der Karte sehen",
       "ro": "Ce văd jucătorii din hartă"
+    },
+    "where-in-the-world.moveMap": {
+      "en": "Move the map",
+      "nl": "Kaart verschuiven",
+      "de": "Karte bewegen",
+      "ro": "Mută harta"
     },
     "where-in-the-world.movePin": {
       "en": "Move my pin",
@@ -50158,10 +50182,10 @@
       "ro": "Toate cele {total} găsite!"
     },
     "where-in-the-world.playBorderHint": {
-      "en": "One finger draws, two fingers move the map",
-      "nl": "Eén vinger tekent, twee vingers schuiven de kaart",
-      "de": "Ein Finger zeichnet, zwei Finger bewegen die Karte",
-      "ro": "Un deget desenează, două degete mută harta"
+      "en": "Draw with your finger. Move the map with the button.",
+      "nl": "Teken met je vinger. Verschuif de kaart met de knop.",
+      "de": "Zeichne mit dem Finger. Bewege die Karte mit dem Knopf.",
+      "ro": "Desenează cu degetul. Mută harta cu butonul."
     },
     "where-in-the-world.playBorderLine": {
       "en": "Draw the border between them",
@@ -50284,10 +50308,10 @@
       "ro": "Atinge fiecare vecin al țării {country}"
     },
     "where-in-the-world.playPaintHint": {
-      "en": "One finger paints, two fingers move the map",
-      "nl": "Eén vinger kleurt, twee vingers schuiven de kaart",
-      "de": "Ein Finger malt, zwei Finger bewegen die Karte",
-      "ro": "Un deget pictează, două degete mută harta"
+      "en": "Paint with your finger. Move the map with the button.",
+      "nl": "Kleur met je vinger. Verschuif de kaart met de knop.",
+      "de": "Male mit dem Finger. Bewege die Karte mit dem Knopf.",
+      "ro": "Pictează cu degetul. Mută harta cu butonul."
     },
     "where-in-the-world.playPaintLine": {
       "en": "Cover it all, and as little else as you can",

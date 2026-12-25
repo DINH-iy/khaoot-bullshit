@@ -7,6 +7,7 @@ import type { HowItWorks } from '../minigames/shared/frame/how-steps.js';
 import { HowPicture } from './picture.js';
 import { howTint, howSeconds } from './shown.js';
 import { howTime } from './foot.js';
+import { TimeFill } from '../room/time-fill.js';
 import { useFit } from './fit.js';
 import './how-it-works.css';
 
@@ -45,6 +46,6 @@ export function HowPhone({ state, stage, how, remaining, longText, disabled, onR
       {mine ? <span className="how-phone-tick"><Icon name="check" size={18} /></span> : <Icon name="check" size={24} />}{k(mine ? 'youAreReady' : 'ready')}</button>
     <span className="how-phone-faces" aria-hidden="true">{faces.map(player => <span key={player.id} className={ready.has(player.id) ? undefined : 'is-waiting'}><Avatar look={player.look} size={34} /></span>)}</span>
     <p className="visually-hidden" role="status">{k('readyLinePaused', { count: ready.size, total })}</p>
-    {share !== null && <span className="how-line" aria-hidden="true"><span style={{ transform: `scaleX(${share})` }} /></span>}
+    {share !== null && <span className="how-line" aria-hidden="true"><TimeFill share={share} left={remaining ?? 0} running={stage.pausedRemainingMs == null} /></span>}
   </div>;
 }

@@ -169,9 +169,10 @@ function Draw(props: With & { mine: Team['parts'] }) {
   if (!mine.length) return <Screen><p className="dt-line">{d('nextTime')}</p></Screen>;
   if (!active) return <PartIn {...props} failed={failed} />;
   const key = keyOf(active);
-  return <Screen top className="is-drawing" foot={<button type="button" className="dt-button" disabled={up} onClick={() => void handIn(active)}><Icon name="check" size={24} />{d('done')}</button>}>
+  return <Screen top className="is-drawing">
     <Idea text={own.idea} />
     <PartPad key={name(active)} part={active} mates={mates} pictures={lines.pictures(key)} onPictures={pictures => lines.set(key, pictures)} moving={settings.moving} sees={settings.sees} disabled={up}
+      action={<button type="button" className="dt-button" disabled={up} onClick={() => void handIn(active)}><Icon name="check" size={24} />{d('done')}</button>}
       drawing={team.parts.filter(part => !part.done).length} onMate={setChosen}
       onStroke={(frame, strokeId, stroke, count, finished) => { const at = performance.now(); if (!finished && at - last.current < 100) return; last.current = at; send({ ...key, frame, strokeId, stroke, count }); }} />
     {failed && <p role="alert" className="dt-failed">{d('sendAgain')}</p>}

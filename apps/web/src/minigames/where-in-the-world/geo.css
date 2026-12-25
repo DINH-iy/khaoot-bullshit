@@ -97,13 +97,13 @@
 .geo-reveal-title span { color: var(--r-muted); font-size: calc(17 * var(--qf, 1px)); white-space: nowrap; }
 .geo-ranks { position: absolute; z-index: 2; right: calc(48 * var(--qu, 1px)); top: calc(20 * var(--qu, 1px)); bottom: calc(72 * var(--qu, 1px)); width: calc(292 * var(--qu, 1px));
   display: flex; flex-direction: column; gap: calc(6 * var(--qu, 1px)); margin: 0; padding: 0; list-style: none; overflow: hidden; pointer-events: none; }
-.geo-ranks > li { flex: none; display: flex; align-items: center; gap: calc(10 * var(--qu, 1px)); height: calc(52 * var(--qu, 1px)); padding: 0 calc(12 * var(--qu, 1px));
+.geo-ranks > li { flex: none; display: flex; align-items: center; gap: calc(10 * var(--qu, 1px)); min-height: calc(52 * var(--qu, 1px)); padding: calc(6 * var(--qu, 1px)) calc(12 * var(--qu, 1px)); box-sizing: border-box;
   border-radius: calc(12 * var(--qu, 1px)); background: color-mix(in srgb, var(--r-surface, #1C1B2A) 92%, transparent); }
 .geo-ranks > li.is-first { background: color-mix(in srgb, var(--m-hit, #FFC53D) 14%, var(--r-surface, #1C1B2A)); }
 .geo-rank-number { width: calc(18 * var(--qu, 1px)); color: var(--r-muted); font-size: calc(14 * var(--qf, 1px)); font-weight: 800; }
 .geo-rank-who { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .geo-rank-who strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(15 * var(--qf, 1px)); font-weight: 700; }
-.geo-rank-who span { color: var(--r-muted); font-size: calc(12 * var(--qf, 1px)); }
+.geo-rank-who span { color: var(--r-muted); font-size: calc(12 * var(--qf, 1px)); line-height: 1.25; overflow-wrap: anywhere; text-wrap: balance; }
 .geo-rank-points { color: var(--r-muted); font-size: calc(15 * var(--qf, 1px)); font-weight: 800; font-variant-numeric: tabular-nums; }
 .geo-rank-points.is-top { color: var(--m-hit, #FFC53D); }
 .geo-reveal-foot { position: absolute; z-index: 3; left: calc(48 * var(--qu, 1px)); bottom: calc(24 * var(--qu, 1px)); display: flex; align-items: center; flex-wrap: wrap; gap: calc(12 * var(--qu, 1px)); }
@@ -296,6 +296,9 @@
 .room .geo-tools button { display: grid; place-items: center; width: 48px; height: 48px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 12px;
   background: color-mix(in srgb, var(--r-bg1, #0E0E13) 92%, transparent); color: var(--r-text); box-shadow: none; }
 .room .geo-tools button[aria-pressed="true"] { background: var(--r-accent); color: var(--r-accent-ink); }
+/* Moving the map or drawing: one button that says what a tap changes to. */
+.geo-tools { flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 16px); }
+.room .geo-tools button.geo-move { flex: 1 0 100%; display: flex; align-items: center; justify-content: center; gap: 8px; width: auto; height: 44px; padding: 0 16px; font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; white-space: nowrap; }
 .room .geo-tools button:disabled { opacity: .45; }
 .geo-tools .app-icon { width: 20px; height: 20px; }
 .geo-brush-dot { display: block; width: 20px; height: 20px; border-radius: 50%; background: currentColor; }

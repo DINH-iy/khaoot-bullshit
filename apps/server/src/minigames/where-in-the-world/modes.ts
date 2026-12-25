@@ -1,7 +1,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  borderOff, borderPair, borderPartners, borderShare, COMPASS_HALVE_KM, countryAtPoint, countryInfo, countryShare, countrySteps, decodeCountries, GEO_PROBES_MAX, GEO_SHARES, geoNumberShare, geoRule, geoScaleOf,
+  COUNTRIES, borderOff, borderPair, borderPartners, borderShare, COMPASS_HALVE_KM, countryAtPoint, countryInfo, countryShare, countrySteps, decodeCountries, GEO_PROBES_MAX, GEO_SHARES, geoNumberShare, geoRule, geoScaleOf,
   GeoPlayValueSchema, hotShare, isCountryPlay, measurePin, paintShare, paintShares, tapsToFind, type BorderPair, type CountryTopology, type GeoAnswer, type GeoPlayValue,
   type GeoRound, type GeoSettings, type MinigameScoring, type PackPlace,
 } from '@party/contracts';
@@ -27,6 +27,13 @@ function pairOf(a: string, b: string): BorderPair | null {
 }
 /** The neighbours whose border with this country can be drawn, the longest first. */
 export function bordersOf(code: string): string[] { let list = partners.get(code); if (!list) { list = borderPartners(hi, code); partners.set(code, list); } return list; }
+/**
+ * Works the borders out ahead, a country at a time with room for the rooms in between: all at once, at the first Draw
+ * the border of a night, it kept a small server busy for seconds and nobody's screen moved.
+ */
+export async function prepareBorders(): Promise<void> {
+  for (const country of COUNTRIES) { bordersOf(country.code); await new Promise(resolve => { setTimeout(resolve, 5).unref(); }); }
+}
 /** The neighbour a place's border is drawn with: the one asked for when they share a border, else the one with the longest. */
 export const borderWith = (code: string, wanted?: string): string | null => wanted && pairOf(code, wanted) ? wanted : bordersOf(code)[0] ?? null;
 

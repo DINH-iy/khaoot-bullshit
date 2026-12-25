@@ -19,6 +19,7 @@ import { cardsWord, stepCard } from '../result-cards.js';
 import { roundTool } from './round/which-tool.js';
 import { ReadTool } from './round/read-tool.js';
 import { readingNow, readyList } from './round/reading.js';
+import { GeoHostSteps, hasGeoSteps } from '../../minigames/where-in-the-world/host-steps.js';
 import { longText } from '../../how-it-works/long-text.js';
 import { useText } from '../../presentation/look.js';
 import { Dialog } from '../../ui/dialog.js';
@@ -223,6 +224,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
         {stage && reading ? <>{hasSceneSteps(stage) && <HostStepList stage={stage} compact roomy />}<Reading state={state} stage={stage} /></>
           : stage && drawing ? <><TogetherSteps view={drawing} read={readSeen.current === stage.id} />{answered}</>
           : stage && (stepping || (stage.kind === 'teams' && stage.teams)) ? <HostStepList stage={stage} /> : <>{stage && hasSceneSteps(stage) && <HostStepList stage={stage} compact />}{answered}</>}
+        {stage && running && hasGeoSteps(stage) && <GeoHostSteps stage={stage} disabled={disabled} onAction={action => send('stage.geoReveal', { stageRunId: stage.id, action })} />}
         {state.view.status === 'FINISHED' && <AwardControls state={state} clockOffset={clockOffset} onSaved={onSaved} onError={onError} />}
         {/* Once the game is over: everything players made, to look at and download (opens in its own tab, so the room stays). */}
         {state.view.status === 'FINISHED' && <div className="hr-awards hr-gallery"><Icon name="gallery-horizontal-end" size={18} /><span className="hr-grow">{t('galleryLine')}</span>

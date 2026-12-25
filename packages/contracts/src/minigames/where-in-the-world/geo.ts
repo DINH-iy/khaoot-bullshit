@@ -63,7 +63,7 @@ export const GEO_FOG_GONE_BEFORE_MS = 5000;
  * `see`: the full map (standard), only coastlines (no borders, no country names), fog of war (dark until a tap clears
  * around it) or blind (only the grid; the equator and 0° brighter, and north). `fogKm`: one tap clears this far.
  * `fogLifts`: the fog thins by itself from the edges in, gone 5 s before the end. `tapCost`: every tap after the third
- * costs 20 points. `names`: false hides the place names. `canSwitch`: false takes away the globe / flat switch.
+ * costs 20 points. `names`: true shows the place names (standard: none, they give answers away). `canSwitch`: false takes away the globe / flat switch.
  * `screen`: what the shared screen shows while guessing: the clue only (standard) or the same map.
  */
 export const GeoMapSchema = z.strictObject({
@@ -84,7 +84,7 @@ export function geoTapCostMilli(map: GeoMap | undefined, taps: number | undefine
  * A round's settings. `answer`: kept on the server until the reveal (unless `showArea`). `inside`: a pin inside the
  * area is spot on (default on); off, every pin is measured to the area's label point. `view`: what the shared screen
  * shows and phones open with (players may switch on their phone). `showArea`: the area is drawn on the phones
- * while guessing. `showCountry`: the country under the pin shows bottom left (default on).
+ * while guessing. `showCountry`: the country under the pin shows bottom left (default off).
  */
 export const GeoSettingsSchema = z.strictObject({
   answer: GeoAnswerSchema,
@@ -264,21 +264,37 @@ function nearestOnSegment(p: GeoPoint, a: GeoPoint, b: GeoPoint): { at: GeoPoint
 const polygonsOf = (outline: GeoOutline) => outline.type === 'Polygon' ? [outline.coordinates] : outline.coordinates;
 const at = ([lon, lat]: [number, number]): GeoPoint => ({ lat, lon });
 
-/** Whether a ring holds the point (ray casting on longitude and latitude, also across the date line). */
-function ringHolds(ring: [number, number][], { lat, lon }: GeoPoint): boolean {
-  // A ring that crosses the date line jumps by almost 360°: unwrap it into one continuous run of longitudes first.
-  const unwrapped: [number, number][] = [];
+/** A ring that crosses the date line jumps by almost 360°: as one continuous run of longitudes. */
+function unwrapped(ring: [number, number][]): [number, number][] {
+  const run: [number, number][] = [];
   for (const [x, y] of ring) {
-    const previous = unwrapped.at(-1)?.[0]; let next = x;
+    const previous = run.at(-1)?.[0]; let next = x;
     if (previous !== undefined) while (next - previous > 180) next -= 360;
     if (previous !== undefined) while (previous - next > 180) next += 360;
-    unwrapped.push([next, y]);
+    run.push([next, y]);
   }
+  return run;
+}
+const TURNS = [0, 360, -360, 720, -720];
+/** Marks the cells of one line of latitude that an unwrapped ring holds. */
+function fillLine(cells: Uint8Array, ring: [number, number][], lat: number, column: (lon: number) => number, value: 0 | 1) {
+  const crossings: number[] = [];
+  for (let index = 0, previous = ring.length - 1; index < ring.length; previous = index++) {
+    const [x1, y1] = ring[previous]!; const [x2, y2] = ring[index]!;
+    if ((y1 > lat) !== (y2 > lat)) crossings.push((x2 - x1) * (lat - y1) / (y2 - y1) + x1);
+  }
+  crossings.sort((one, two) => one - two);
+  for (const turn of TURNS) for (let index = 0; index + 1 < crossings.length; index += 2) cells.fill(value, column(crossings[index]! - turn), column(crossings[index + 1]! - turn));
+}
+
+/** Whether a ring holds the point (ray casting on longitude and latitude, also across the date line). */
+function ringHolds(ring: [number, number][], { lat, lon }: GeoPoint): boolean {
+  const run = unwrapped(ring);
   let inside = false;
-  for (const shift of [0, 360, -360, 720, -720]) {
+  for (const shift of TURNS) {
     const x = lon + shift; let crossings = false;
-    for (let index = 0, previous = unwrapped.length - 1; index < unwrapped.length; previous = index++) {
-      const [x1, y1] = unwrapped[previous]!; const [x2, y2] = unwrapped[index]!;
+    for (let index = 0, previous = run.length - 1; index < run.length; previous = index++) {
+      const [x1, y1] = run[previous]!; const [x2, y2] = run[index]!;
       if ((y1 > lat) !== (y2 > lat) && x < (x2 - x1) * (lat - y1) / (y2 - y1) + x1) crossings = !crossings;
     }
     inside ||= crossings;
@@ -306,17 +322,25 @@ export function paintShares(outline: GeoOutline, dots: readonly [number, number,
   }
   const width = Math.max(1e-6, east - west); const height = Math.max(1e-6, north - south);
   const cell = Math.max(width, height) / 110; const columns = Math.max(1, Math.ceil(width / cell)); const lines = Math.max(1, Math.ceil(height / cell));
+  // A line of the grid at a time: where it crosses the edges, and where the dots reach on it. (Asking for every cell
+  // whether the outline holds it took so long that a few people painting kept a small server busy; 25 Dec 2026.)
+  const polygons = polygonsOf(outline).map(polygon => polygon.map(unwrapped));
+  const inside = new Uint8Array(columns); const hole = new Uint8Array(columns); const painted = new Uint8Array(columns);
+  const column = (lon: number) => Math.max(0, Math.min(columns, Math.ceil((lon - west) / cell - 0.5)));
   let area = 0, covered = 0, outside = 0;
   for (let row = 0; row < lines; row++) {
     const lat = south + (row + 0.5) * cell; const weight = Math.cos(lat * Math.PI / 180); const kmPerLon = 111.32 * weight;
-    // The dots near this line, once per line (a dot further than its radius north or south cannot reach it).
-    const near = dots.filter(([dotLat, , km]) => Math.abs(dotLat - lat) * 110.57 <= km);
-    for (let column = 0; column < columns; column++) {
-      const lon = west + (column + 0.5) * cell;
-      const inside = outlineContains(outline, { lat, lon });
-      const painted = near.some(([dotLat, dotLon, km]) => { const dx = (lon - dotLon) * kmPerLon; const dy = (lat - dotLat) * 110.57; return dx * dx + dy * dy <= km * km; });
-      if (inside) { area += weight; if (painted) covered += weight; } else if (painted) outside += weight;
+    inside.fill(0); painted.fill(0);
+    for (const [edge, ...holes] of polygons) {
+      if (!holes.length) { fillLine(inside, edge!, lat, column, 1); continue; }
+      hole.fill(0); fillLine(hole, edge!, lat, column, 1); for (const ring of holes) fillLine(hole, ring, lat, column, 0);
+      for (let index = 0; index < columns; index++) if (hole[index]) inside[index] = 1;
     }
+    for (const [dotLat, dotLon, km] of dots) {
+      const dy = (lat - dotLat) * 110.57; if (Math.abs(dy) > km || kmPerLon <= 0) continue;
+      const reach = Math.sqrt(km * km - dy * dy) / kmPerLon; painted.fill(1, column(dotLon - reach), column(dotLon + reach));
+    }
+    for (let index = 0; index < columns; index++) if (inside[index]) { area += weight; if (painted[index]) covered += weight; } else if (painted[index]) outside += weight;
   }
   return area > 0 ? { share: covered / area, outside: outside / area } : { share: 0, outside: dots.length ? 1 : 0 };
 }

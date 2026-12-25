@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
 const x = (key: TextKeyOf<'room-extras'>, values?: Record<string, string | number>) => translate('room-extras', key, values);
 import './stage-timer.css';
+import { TimeFill } from './time-fill.js';
 import type { RoomSnapshot, TimerStyle } from '@party/contracts';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -10,6 +11,13 @@ export function formatRemaining(ms: number): string {
   const seconds = Math.ceil(ms / 1000);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
+/** A clock corrected by less than this waits for the time to catch up; a bigger correction is shown. */
+const BACKWARD_MS = 1500;
+/**
+ * The next time left to show. The estimate of the server's clock gets a little better with every heartbeat; within one
+ * deadline such a correction must never make the time go up again (the bar would jump back).
+ */
+export const nextLeft = (shown: number | null, left: number | null) => shown !== null && left !== null && left > shown && left - shown < BACKWARD_MS ? shown : left;
 /**
  * Nominal time left on the server clock, or null when the stage has no limit.
  * `clockOffset` is server time minus this device's time, so a wrong phone
@@ -21,9 +29,10 @@ export function useRemaining(stage: Stage | null | undefined, clockOffset: numbe
   // Kept with its deadline: a step that just got a new clock must never show, or act on, what was left of the old one.
   const [shown, setShown] = useState(() => ({ deadline, left: read() }));
   useEffect(() => {
-    setShown({ deadline, left: read() });
+    const tick = () => setShown(old => ({ deadline, left: old.deadline === deadline ? nextLeft(old.left, read()) : read() }));
+    tick();
     if (deadline === null) return;
-    const interval = setInterval(() => setShown({ deadline, left: read() }), 250);
+    const interval = setInterval(tick, 250);
     return () => clearInterval(interval);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deadline, clockOffset]);
@@ -68,7 +77,7 @@ export function TimerReadout({ style, remaining, total, clockwise, text, showNum
   // The numeric readout provides the accessible timer for every face.
   return <p className={`timer ${kind === 'clock' ? 'timer-as-clock' : `timer-${kind}`}${ending ? ' timer-ending' : ''}${numbers ? ' timer-with-numbers' : ''}`}
     title={kind === 'clock' && showNumbers === undefined ? label : undefined}>
-    {remaining !== null && <TimerGraphic style={kind} left={remaining} total={total} ending={ending} up={up} paused={paused} clockwise={clockwise} />}
+    {remaining !== null && <TimerGraphic style={kind} left={remaining} total={total} ending={ending} up={up} paused={paused} clockwise={clockwise} live={live || rehearsal} />}
     <span role={live || rehearsal ? 'timer' : undefined} aria-label={live ? x('timeLeft') : undefined}
       className={numbers ? 'timer-text' : 'visually-hidden'}>{numbers && reserveLabelSpace ? <span className="timer-label-space">
         <span aria-hidden="true" data-label={text('timer.left', { time: formatRemaining(total) })} />
@@ -82,8 +91,8 @@ export function TimerReadout({ style, remaining, total, clockwise, text, showNum
 
 const remainingShare = (left: number, total: number) => Math.max(0, Math.min(1, left / Math.max(total, 1)));
 
-export function TimerGraphic({ style, left, total, ending, up, paused = false, clockwise = true }: {
-  style: TimerStyle; left: number; total: number; ending: boolean; up: boolean; paused?: boolean; clockwise?: boolean;
+export function TimerGraphic({ style, left, total, ending, up, paused = false, clockwise = true, live = false }: {
+  style: TimerStyle; left: number; total: number; ending: boolean; up: boolean; paused?: boolean; clockwise?: boolean; live?: boolean;
 }) {
   if (style === 'digits') return null;
   if (style === 'clock') return <ClockFace left={left} total={total} ending={ending} up={up} paused={paused} clockwise={clockwise} />;
@@ -98,7 +107,8 @@ export function TimerGraphic({ style, left, total, ending, up, paused = false, c
   const count = style === 'segments' ? 8 : 1;
   return <span className={`timer-graphic timer-track timer-track-${style}${status}`} aria-hidden="true">
     {Array.from({ length: count }, (_, index) => <span key={index} className="timer-track-cell">
-      <span className="timer-track-fill" style={{ transform: `scaleX(${Math.max(0, Math.min(1, share * count - index))})` }} />
+      {/* Segments empty one after the other, so only the whole bar runs as one movement. */}
+      <TimeFill className="timer-track-fill" share={Math.max(0, Math.min(1, share * count - index))} left={left} running={live && count === 1 && !paused} />
     </span>)}
   </span>;
 }
