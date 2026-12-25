@@ -1,3 +1,4 @@
+import { duelPeople } from '../while-playing/duel-frame.js';
 import { Dropdown } from '../ui/dropdown.js';
 import { lazy, Suspense, useState } from 'react';
 import { HEAD_TO_HEAD_GAMES, type DrawAnswer, type HeadToHeadMove, type RoomSnapshot } from '@party/contracts';
@@ -117,7 +118,7 @@ export function DuelPanel({ state, stage, disabled, send, quiet = false, preview
   if (state.role === 'display' && playing && (stage.status === 'CLOSED' || decided) && !teamPool) {
     const picked = (id: string) => duel.bets.find(entry => entry.playerId === id)?.count ?? 0;
     return <Suspense fallback={null}><ScreenMatch view={playing} names={[name(a), name(b)]} looks={[player(a)?.look, player(b)?.look]}
-      picks={pool ? [picked(a), picked(b)] : null} hold={hold}
+      picks={pool ? [picked(a), picked(b)] : null} hold={hold} people={duelPeople(state, stage, [a, b])}
       pool={pool ? <HeadToHead view={playing} names={[name(a), name(b)]} resultElsewhere={decided || hold} titleElsewhere live={{ match: stage.id, seats: [a, b] }} busy onMove={() => undefined} /> : undefined} />
     </Suspense>;
   }

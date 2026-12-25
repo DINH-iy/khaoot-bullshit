@@ -1,0 +1,144 @@
+/* The shared screen while people play (canvas page 64), in the board units and colours of the results (results.css). Only
+   transform, translate, scale and opacity move, and nothing does with reduced motion. */
+.be-tick { position: absolute; display: grid; place-items: center; border-radius: 50%; background: var(--ok); color: var(--bg1); }
+.be-tick > svg.app-icon { width: 66%; height: 66%; }
+.be-tick > svg path { stroke-width: 3.4; }
+.be-tick.is-in { position: static; flex: none; }
+.play-top { display: flex; align-items: center; justify-content: flex-end; }
+.play-count { display: flex; align-items: center; flex: none; box-sizing: border-box; background: var(--s); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.play-pill { display: flex; align-items: center; flex: none; box-sizing: border-box; min-width: 0; }
+.play-clock { display: flex; align-items: center; justify-content: flex-end; gap: calc(12 * var(--qu)); font-weight: 800; font-variant-numeric: tabular-nums; }
+.play-clock > svg { fill: none; stroke-width: 6; stroke-linecap: round; }
+.play-last { display: grid; place-items: center; margin-left: calc(64 * var(--qu)); border-radius: 50%; background: var(--bad); color: var(--bg1); }
+.play-ask { display: grid; place-items: center; }
+.play-ask.is-left { justify-items: start; }
+.room .play.play .play-ask > h2 { margin: 0; max-width: 100%; max-height: none; font-family: var(--fh); font-size: calc(var(--size) * var(--rf) * var(--fit, 1)); font-weight: 700; line-height: 1.08; letter-spacing: -.015em; text-align: center; text-wrap: balance; overflow-wrap: break-word; }
+.room .play.play .play-ask.is-left > h2 { text-align: left; }
+.room.caps .play.play :is(.play-ask > h2, .play-pill-name) { text-transform: uppercase; letter-spacing: .04em; }
+.play.is-many .play-middle { position: absolute; inset: 0; transform: scale(.64); transform-origin: calc(720 * var(--qu)) calc(240 * var(--qu)); }
+.play-round { flex: none; }
+.play .be-cut > * { color: var(--ac); rotate: 90deg; }
+.play-accent { flex: none; color: var(--ac); }
+.play-foot > * { margin: 0; }
+
+/* ── The big things ── */
+.play-light { position: relative; display: grid; place-items: center; border-radius: 50%; background: var(--bad); color: var(--bg1); }
+.play-light.is-go { background: var(--ok); }
+.play-ring { position: absolute; inset: 0; box-sizing: border-box; border: solid var(--bad); border-radius: 50%; opacity: 0; }
+.play-light.is-go .play-ring { border-color: var(--ok); }
+.play-beat { flex: none; box-sizing: border-box; border-radius: 50%; box-shadow: inset 0 0 0 var(--line) var(--ac); }
+.play-beat.is-on { background: var(--ac); transform: scale(1.12); }
+.play-hand { display: grid; place-items: center; flex: none; border-radius: 50%; background: var(--ac); color: var(--ai); }
+.play-hand svg path { stroke-width: 2.2; }
+.play-number { line-height: 1; font-variant-numeric: tabular-nums; }
+.play-drawn { overflow: hidden; }
+.play-clockface { display: block; fill: none; stroke: var(--t); stroke-linecap: round; stroke-linejoin: round; }
+.play-scribble { stroke-dasharray: 100; stroke-dashoffset: 0; }
+.play .play-back { display: grid; place-items: center; color: var(--at); box-shadow: inset 0 0 0 calc(12 * var(--qu)) color-mix(in srgb, var(--at) 30%, transparent); border-radius: min(calc(22 * var(--qu)), var(--r)); }
+
+/* ── The questions ── */
+.room .options-board.play-tiles { display: block; margin: 0; padding: 0; list-style: none; }
+.room .options-board.play-tiles > li { box-sizing: border-box; display: flex; align-items: center; min-width: 0; min-height: 0; margin: 0; overflow: hidden; border-radius: var(--card); color: var(--at); font-size: inherit; text-align: left; animation: none; }
+.play-tiles .res-mark { opacity: 1; }
+.play-tiles .be-label { flex: 0 1 auto; }
+.play-line { border-radius: 99px; background: color-mix(in srgb, var(--t) 16%, transparent); }
+.play-knob > span { display: grid; place-items: center; width: calc(100 * var(--qu)); height: calc(100 * var(--qu)); border-radius: 50%; background: var(--ac); color: var(--ai); transform: translateX(calc(var(--reach) * .5)); }
+.play-end { color: var(--m); }
+.play-typed { display: flex; align-items: center; box-sizing: border-box; border-radius: var(--card); background: var(--s); }
+.play-typed > i { background: var(--ac); }
+.play-bars > i { flex: none; border-radius: 99px; background: var(--ac); }
+.play-whole :is(img, video, svg) { object-fit: contain; }
+.play-numbered { display: grid; place-items: center; flex: none; border-radius: 50%; background: var(--s); }
+
+/* ── The maps: the round's own live map in the card, without its own words ── */
+.play-live { overflow: hidden; }
+.play-live :is(.geo-play-screen, .geo-screen-clue, .geo-screen-street, .geo-play-screen-map, .geo-screen-map) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; display: block; }
+.play-live :is(.geo-screen-side, .geo-play-screen-text, .geo-ranks, .geo-play-status, .geo-street-status) { display: none; }
+.play-live .geo-screen-picture { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border-radius: 0; object-fit: contain; }
+.play-asked { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(24 * var(--qu)); pointer-events: none; }
+.play-asked.is-low { justify-content: flex-end; padding-bottom: calc(24 * var(--qu)); box-sizing: border-box; }
+.play-asked.is-pair { flex-direction: row; align-items: flex-start; justify-content: center; padding-top: calc(24 * var(--qu)); box-sizing: border-box; }
+.play-pole { display: flex; align-items: flex-start; height: calc(450 * var(--qu)); }
+.play-pole > i { align-self: stretch; width: calc(20 * var(--qu)); border-radius: 99px; background: var(--t); }
+.play-pole > img, .play-flag { display: block; box-sizing: border-box; max-width: calc(620 * var(--qu)); height: calc(300 * var(--qu)); border: calc(9 * var(--qu)) solid var(--t); border-radius: calc(22 * var(--qu)); }
+.play-pole > img { margin-top: calc(40 * var(--qu)); }
+.play-flag { height: calc(220 * var(--qu)); }
+.play-shape { width: calc(490 * var(--qu)); height: calc(490 * var(--qu)); }
+.play-shape path { fill: var(--ac); }
+.play-pill-name { display: block; padding: calc(10 * var(--qu)) calc(34 * var(--qu)); border-radius: 99px; background: var(--t); color: var(--bg1); font-family: var(--fh); font-weight: 800; }
+.play-pill-name.is-dark { background: var(--bg1); color: var(--t); }
+.play-paper { position: relative; display: block; flex: none; border-radius: calc(30 * var(--qu)); background: #fff; }
+.play-paper > i { position: absolute; border: 0 dashed rgb(0 0 0 / .3); }
+.play-paper > i.is-down { top: 0; bottom: 0; border-left-width: calc(5 * var(--qu)); }
+.play-paper > i.is-across { left: 0; right: 0; border-top-width: calc(5 * var(--qu)); }
+.play-paper > span { position: absolute; transform: translate(-50%, -50%); }
+
+/* ── The host pauses: one moment, over a faint and still screen ── */
+.play-all { transition: opacity .2s; }
+.play.is-paused .play-all { opacity: .1; }
+.play.is-paused .play-all, .play.is-paused .play-all * { animation-play-state: paused !important; }
+
+/* ── The stamp of page 63 lands on it: everybody and the name stay, the rest is faint ── */
+.room.is-stamped.play-on .room-grid { opacity: 1; }
+.room.is-stamped.play-on .room-grid .res-name { visibility: visible; }
+.room.is-stamped.play-on :is(.play-all > :not(.play-under), .composition-media > div) { opacity: .3; }
+
+/* ── In the room: what still plays (a song, a video) or was placed by hand stays; the rest is this screen ── */
+.room.play-on .stage-card > .scene-positioned-chip { position: absolute; width: auto; height: auto; overflow: visible; clip-path: none; }
+.room.play-on .stage-card > .scene-composition:has(.composition-media) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; container-type: normal; transform: none; animation: none; }
+.room.play-on .scene-composition-body, .room.play-on .composition-media, .room.play-on .composition-media > div { position: static; transform: none; animation: none; }
+.room.play-on .composition-copy { display: none; }
+.room.play-on .composition-media > div { position: absolute; z-index: 3; left: calc(50% - 656 * var(--qu)); top: calc(50% - 185 * var(--qu)); width: calc(var(--beside, 530) * var(--qu)); height: calc(530 * var(--qu)); display: grid; place-items: center; overflow: hidden; border-radius: min(calc(26 * var(--qu)), var(--r-radius, 20px)); }
+.room.play-on.beside-video { --beside: 742; }
+.room.play-on .composition-media .stage-media { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; }
+.room.play-on .composition-media .stage-media.image:not(.cropped) img, .room.play-on .composition-media .stage-media video { width: 100% !important; height: 100% !important; max-width: none; max-height: none; object-fit: contain; }
+.room.play-on .composition-media .stage-media.image.cropped { width: min(100%, calc(530 * var(--qu) * var(--media-crop-ratio))); height: auto; }
+.room.play-on .composition-media .stage-media-caption { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: calc(6 * var(--qu)); background: rgb(0 0 0 / .6); color: #fff; font-size: calc(20 * var(--qu)); text-align: center; }
+/* A song: its bars are drawn; only the button of a browser that will not play by itself, or that it is being fixed, shows. */
+.room.play-on.beside-sound .composition-media > div { left: calc(50% - 300 * var(--qu)); top: calc(50% - 185 * var(--qu)); width: calc(600 * var(--qu)); height: calc(200 * var(--qu)); pointer-events: none; }
+.room.play-on.beside-sound .composition-media .stage-media { background: none; box-shadow: none; border: 0; }
+.room.play-on.beside-sound .composition-media .screen-audio { display: none; }
+.room.play-on.beside-sound .composition-media .stage-media { align-content: center; justify-items: center; }
+.room.play-on.beside-sound .composition-media .stage-media-play { pointer-events: auto; white-space: nowrap; width: max-content; }
+.room.play-on.is-held .composition-media > div { opacity: .1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .play .play-ring { animation: play-ring 1.5s ease-out infinite; }
+  .play .play-last { animation: play-last 1s ease-out infinite; }
+  .play .play-hand { animation: play-press .42s ease-in-out var(--w, 0s) infinite; }
+  .play .play-slide > * { animation: play-slide 1.4s ease-in-out infinite; }
+  .play .play-beat-in { animation: be-ask 1.4s ease-in-out infinite; }
+  .play .play-scribble { animation: play-scribble 2.6s ease-in-out infinite; }
+  .play .be-cut > * { animation: play-cut 3.5s ease-in-out infinite; }
+  .play .play-bars > i { animation: play-bar 1s ease-in-out var(--w, 0s) infinite; }
+  .play .play-knob > span { animation: play-knob 5.5s ease-in-out infinite; }
+  .play .play-typed > i { animation: play-caret 1s steps(1) infinite; }
+}
+@keyframes play-ring { from { transform: scale(.8); opacity: .7; } to { transform: scale(1.35); opacity: 0; } }
+@keyframes play-last { 0% { transform: scale(1); } 25% { transform: scale(1.1); } }
+@keyframes play-press { 50% { transform: scale(.88); } }
+@keyframes play-slide { 0%, 100% { translate: calc(-8 * var(--qu)) 0; } 50% { translate: calc(8 * var(--qu)) 0; } }
+@keyframes play-scribble { 0% { stroke-dashoffset: 100; } 85%, 100% { stroke-dashoffset: 0; } }
+@keyframes play-cut { 0% { translate: calc(-110 * var(--qu)) 0; } 55% { translate: calc(70 * var(--qu)) 0; } 70%, 100% { translate: calc(40 * var(--qu)) 0; } }
+@keyframes play-bar { 0%, 100% { transform: scaleY(.3); } 50% { transform: none; } }
+@keyframes play-knob { 0%, 100% { transform: translateX(calc(var(--reach) * .18)); } 50% { transform: translateX(calc(var(--reach) * .82)); } }
+@keyframes play-caret { 50% { opacity: 0; } }
+
+/* ── Territory: a team picks its country ── */
+.terr-card.is-picking { position: static; overflow: visible; background: none; color: inherit; }
+.play-live .terr-map { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ── A duel: its own live board between the two ── */
+.h2hs.is-now { position: fixed; display: block; padding: 0; background: var(--r-bg1); }
+.play-board { display: grid; place-items: center; }
+.play-board > * { max-width: 100%; max-height: 100%; }
+.play-board :is(.h2hs-chess, .h2hs-ttt) { width: calc(500 * var(--qu)); height: calc(500 * var(--qu)); }
+.play-board :is(.h2hs-pool, .h2hs-table) { display: flex; width: 100%; height: 100%; }
+.play-board :is(.h2hs-rps, .h2hs-creatures) { gap: calc(24 * var(--qu)); }
+.play-board :is(.h2hs-rps-pick, .h2hs-creature-icon) { font-size: calc(150 * var(--qu)); }
+.play-board .h2hs-hp { width: calc(280 * var(--qu)); }
+.play-board .cd-screen { gap: calc(16 * var(--qu)); width: 100%; font-size: calc(26 * var(--qu)); }
+.play-board .cd-screen-country { justify-content: center; font-size: calc(34 * var(--qu)); }
+.play-board .cd-screen-country:only-child { font-size: calc(72 * var(--qu)); }
+.play-board .cd-screen-country:only-child svg { width: 1em; height: 1em; }
+.play-board .cd-screen h2 { font-size: calc(36 * var(--qu)); }

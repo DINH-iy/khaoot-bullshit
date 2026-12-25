@@ -1214,3 +1214,34 @@ Compared on 25 Dec 2026 with `npm run design:compare` on `?components=ready` (sc
 | Type the answer | A question with a right answer | Writing: *Whose is the best?* | The app has no typed answer that is right or wrong. |
 | Choose the route, tied or decided by the host | — | Its own screen, as before | The host still has to choose there. |
 | Heads or Tails, the coin | A side of the coin | A question mark | With reduced motion it stands still, and a side would look like the answer. |
+
+## 64 While people play (step 11.7 A)
+
+| Where | Board | App | Why |
+| --- | --- | --- | --- |
+| Letters | Roboto Slab and Inter | The style's own fonts | As in 62 Paper. |
+| Name at the top left | The game or the kind of round | A minigame has the maker's own question when there is one; a round starts with the round (*Round 1 · Trivia · …*) | Page 63 and the result have the same line, so it does not change on the way. |
+| How a round scores, and *captains answer* | — | A small line at the bottom, where the maker did not place it | The owner's rule of 16 Dec 2026: always on the screen. |
+| Slides laid out by hand, and pictures or videos the maker moved or resized | — | As before, without this screen | What a maker placed stays exactly where it is. |
+| Pictures and videos | A picture that fills a square | The whole picture, with space around it; a video has a wider box | A cut-off picture can hide what the question is about. |
+| Put in order, Choose the route | Planets, a wave and footprints | Words only; the answer's mark | Items and routes have no picture. |
+| Draw the Graph, Pass the pencil | *Finish the line*, *Draw a holiday…* | The maker's own question or subject | The game cannot be played without it. |
+| Reaction duel | *Wait…* | *Wait for it…* | The game text a maker can change in Look & feel › Texts. |
+| Clap the beat | One circle after the other, as an example | The real beats, lit at the moment the phones have them | Everybody claps to the same ones. |
+| Hangman | Eight letters | As many as the word has | Every phone shows that too. |
+| Drive the bus with one bus for everybody; the votes of Pass the pencil; choosing, guessing and the answer in Draw together | — | As before | Their cards and drawings are the game itself. |
+| Who wrote this? | A tick on who is done | Only the count | The writer cannot answer, so the one without a tick would be the writer. |
+| About a player | The player is at the top too | Not at the top | They do not answer; they are big beside the question. |
+| Undercover | — | A tick on who had their turn; in the vote everybody large, with a tick who voted | No board for the vote. |
+| Map games | Drawn maps, a map in every colour | The round's own live map, flag, shape or street in the card; where there is only a name, the drawing of *How it works* | The spec asks for the real content. |
+| Names of map games, the compass question | *Flags*, *Compass*, *Which way is Rome from Paris?* | *Whose flag?*, *Which way?*, *From Paris, which way is Rome, and how far?* | The names used everywhere in the app; the distance counts as well. |
+| Draw together | *Draw your part of the house* | *Draw your part* | The idea is secret. |
+| Territory | — | Only while a team picks its country; the question for a country and the end as before | The board has only that moment. |
+| Duels | A drawing of each game | The live board; the moves of chess and the picks in pool are gone. Creature duel says whose turn it is, not the round | Votes stay secret until the end; the server does not send a round. |
+| Country duel | The country's shape | The country's name and the question | The shared screen gets no shape. |
+| Bets on a duel, and duels the host decides | — | Both large with crossed swords, *Who wins?* | No board. |
+| Many players | Rows of twelve | Rows of the same length | They stay in the middle whatever the number. |
+| Teams | Two teams | Up to eight; without room for faces a pill has the team's letter and name | They would become too small. |
+| The host's screen | — | *Next speaker* in Undercover and the routes stay as small buttons at the bottom | They are nowhere else on the host's screen. |
+| Answers in Neon night | Filled colours, a shape | An outline in each colour, a letter | The style's own answer tiles; a style keeps its look. |
+| Lucky doors | Four doors | As many as the game has | The maker sets the number. |

@@ -1,3 +1,4 @@
+import { TerritoryPick } from '../while-playing/territory-pick.js';
 import { useEffect, useState } from 'react';
 import type { GeoPoint, RoomSnapshot, TerritoryView } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
@@ -32,7 +33,7 @@ function TeamDot({ team, size = 30 }: { team: Team | undefined; size?: number })
 }
 
 // ---------- the shared screen (boards 16, 21, 23, 25; 46/12) ----------
-function TerritoryScreen({ view, remaining }: CardProps) {
+function TerritoryScreen({ state, stage, view, remaining }: CardProps) {
   const t = useTexts('territory'); const language = asGameLanguage(useLanguage()) ?? 'en';
   const head = stepHeading(view, language, t); const battle = view.battle?.number ? view.battle : undefined;
   const gold = view.phase === 'pick' ? view.candidates : [];
@@ -47,6 +48,8 @@ function TerritoryScreen({ view, remaining }: CardProps) {
   const others = view.teams.filter(team => !fighting.includes(team.teamId));
   const pill = view.phase === 'end' ? t('pillEnd') : battle && !battle.winner ? (others.length ? t('pillGuess', { teams: others.map(team => team.name).join(', ') }) : t('pillRules'))
     : view.phase === 'pick' ? t('pillGold') : view.bonus?.length ? t('pillBonus', { team: teamById(view, view.bonus[0]!.teamId)?.name ?? '', region: regionName(view.bonus[0]!.region, t), points: view.regionBonus ?? 0 }) : t('pillRules');
+  // While a team picks its country: the frame every round has while people play (page 64).
+  if (view.phase === 'pick' && view.mover) return <section className="stage-card terr-card is-screen is-picking" aria-labelledby="terr-heading"><TerritoryPick state={state} stage={stage} team={teamById(view, view.mover)?.name ?? ''} remaining={remaining} map={<TerritoryMap view={view} screen gold={gold} focus={focus} pins={pins} />} /></section>;
   return <section className="stage-card terr-card is-screen" aria-labelledby="terr-heading">
     <TerritoryMap view={view} screen gold={gold} focus={focus} pins={pins} />
     <div className="terr-head">

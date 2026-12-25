@@ -9,10 +9,10 @@
 .res-name { position: absolute; left: calc(64 * var(--qu)); top: calc(40 * var(--qu)); width: calc(1200 * var(--qu)); height: calc(44 * var(--qu)); display: flex; align-items: center; gap: calc(14 * var(--qu)); color: var(--m); font-size: calc(26 * var(--rf)); font-weight: 600; }
 .res-name > svg { flex: none; width: calc(28 * var(--qu)); height: calc(28 * var(--qu)); color: var(--ac); stroke-width: 2.2; }
 .res-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.room .res h2.res-title, .res h2.res-title { position: absolute; left: calc(64 * var(--qu)); width: calc(1312 * var(--qu)); height: calc(var(--size) * 1.2 * var(--qu)); max-width: none; margin: 0; padding: 0; display: block; font-family: var(--r-heading-font, inherit); font-size: calc(var(--size) * var(--qu) * var(--fit, 1)); font-weight: 700; line-height: calc(var(--size) * 1.2 * var(--qu)); letter-spacing: -.015em; color: var(--t);
+.room .res.res h2.res-title, .res h2.res-title { position: absolute; left: calc(64 * var(--qu)); width: calc(1312 * var(--qu)); height: calc(var(--size) * 1.2 * var(--qu)); max-width: none; margin: 0; padding: 0; display: block; font-family: var(--r-heading-font, inherit); font-size: calc(var(--size) * var(--qu) * var(--fit, 1)); font-weight: 700; line-height: calc(var(--size) * 1.2 * var(--qu)); letter-spacing: -.015em; color: var(--t);
   text-align: center; white-space: nowrap; text-transform: none; }
-.room .res h2.res-title.is-left { text-align: left; }
-.room.caps .res h2.res-title { text-transform: uppercase; letter-spacing: .04em; }
+.room .res.res h2.res-title.is-left { text-align: left; }
+.room.caps .res.res h2.res-title { text-transform: uppercase; letter-spacing: .04em; }
 .res-head { font-family: var(--r-heading-font, inherit); font-weight: 700; line-height: 1.2; letter-spacing: -.015em; white-space: nowrap; }
 .res-lines { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; fill: none; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 

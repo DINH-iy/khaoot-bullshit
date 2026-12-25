@@ -52626,6 +52626,318 @@
       "de": "Herauszoomen",
       "ro": "Depărtează"
     },
+    "while-playing.about": {
+      "en": "About a player",
+      "nl": "Over een speler",
+      "de": "Über einen Spieler",
+      "ro": "Despre un jucător"
+    },
+    "while-playing.angle": {
+      "en": "Make it {degrees}°",
+      "nl": "Maak er {degrees}° van",
+      "de": "Mach daraus {degrees}°",
+      "ro": "Fă-l de {degrees}°"
+    },
+    "while-playing.border": {
+      "en": "Draw the border",
+      "nl": "Teken de grens",
+      "de": "Zeichnet die Grenze",
+      "ro": "Desenează granița"
+    },
+    "while-playing.brick": {
+      "en": "Break them all!",
+      "nl": "Sla ze allemaal kapot!",
+      "de": "Macht alle kaputt!",
+      "ro": "Spargeți-le pe toate!"
+    },
+    "while-playing.challenge": {
+      "en": "Challenge",
+      "nl": "Uitdaging",
+      "de": "Herausforderung",
+      "ro": "Provocare"
+    },
+    "while-playing.circle": {
+      "en": "Draw a circle",
+      "nl": "Teken een cirkel",
+      "de": "Zeichne einen Kreis",
+      "ro": "Desenează un cerc"
+    },
+    "while-playing.clap": {
+      "en": "Clap with the beat",
+      "nl": "Klap op de maat",
+      "de": "Klatscht im Takt",
+      "ro": "Bate din palme pe ritm"
+    },
+    "while-playing.clock": {
+      "en": "Stop at {seconds} seconds",
+      "nl": "Stop op {seconds} seconden",
+      "de": "Stopp bei {seconds} Sekunden",
+      "ro": "Oprește la {seconds} secunde"
+    },
+    "while-playing.coin": {
+      "en": "Heads or tails?",
+      "nl": "Kop of munt?",
+      "de": "Kopf oder Zahl?",
+      "ro": "Cap sau pajură?"
+    },
+    "while-playing.countDone": {
+      "en": "{count} of {total}",
+      "nl": "{count} van {total}",
+      "de": "{count} von {total}",
+      "ro": "{count} din {total}"
+    },
+    "while-playing.cut": {
+      "en": "Cut it at {percent}%",
+      "nl": "Knip op {percent}%",
+      "de": "Schneide bei {percent} %",
+      "ro": "Taie la {percent}%"
+    },
+    "while-playing.done": {
+      "en": "ready",
+      "nl": "klaar",
+      "de": "fertig",
+      "ro": "gata"
+    },
+    "while-playing.doors": {
+      "en": "Pick a door",
+      "nl": "Kies een deur",
+      "de": "Wähle eine Tür",
+      "ro": "Alege o ușă"
+    },
+    "while-playing.dots": {
+      "en": "Count fast!",
+      "nl": "Tel snel!",
+      "de": "Zählt schnell!",
+      "ro": "Numără repede!"
+    },
+    "while-playing.dotsGuess": {
+      "en": "How many were there?",
+      "nl": "Hoeveel waren het er?",
+      "de": "Wie viele waren es?",
+      "ro": "Câte au fost?"
+    },
+    "while-playing.drawPart": {
+      "en": "Draw your part",
+      "nl": "Teken jouw deel",
+      "de": "Zeichne deinen Teil",
+      "ro": "Desenează partea ta"
+    },
+    "while-playing.drawing": {
+      "en": "Drawing",
+      "nl": "Tekenen",
+      "de": "Zeichnen",
+      "ro": "Desen"
+    },
+    "while-playing.draws": {
+      "en": "{name} draws",
+      "nl": "{name} tekent",
+      "de": "{name} zeichnet",
+      "ro": "{name} desenează"
+    },
+    "while-playing.flag": {
+      "en": "Whose flag is this?",
+      "nl": "Van welk land is deze vlag?",
+      "de": "Wessen Flagge ist das?",
+      "ro": "Al cui este acest steag?"
+    },
+    "while-playing.graph": {
+      "en": "Finish the line",
+      "nl": "Maak de lijn af",
+      "de": "Vervollständige die Linie",
+      "ro": "Termină linia"
+    },
+    "while-playing.guessWord": {
+      "en": "{name} guesses the word",
+      "nl": "{name} raadt het woord",
+      "de": "{name} errät das Wort",
+      "ro": "{name} ghicește cuvântul"
+    },
+    "while-playing.hangman": {
+      "en": "Guess the word",
+      "nl": "Raad het woord",
+      "de": "Errate das Wort",
+      "ro": "Ghicește cuvântul"
+    },
+    "while-playing.hotCold": {
+      "en": "Find the secret place",
+      "nl": "Vind de geheime plek",
+      "de": "Findet den geheimen Ort",
+      "ro": "Găsește locul secret"
+    },
+    "while-playing.majority": {
+      "en": "Left or right?",
+      "nl": "Links of rechts?",
+      "de": "Links oder rechts?",
+      "ro": "Stânga sau dreapta?"
+    },
+    "while-playing.moment": {
+      "en": "One moment",
+      "nl": "Een momentje",
+      "de": "Einen Moment",
+      "ro": "O clipă"
+    },
+    "while-playing.neighbours": {
+      "en": "Name the neighbours of {country}",
+      "nl": "Noem de buurlanden van {country}",
+      "de": "Nenne die Nachbarn von {country}",
+      "ro": "Numește vecinii: {country}"
+    },
+    "while-playing.number": {
+      "en": "Guess the number",
+      "nl": "Raad het getal",
+      "de": "Errate die Zahl",
+      "ro": "Ghicește numărul"
+    },
+    "while-playing.order": {
+      "en": "Put in order",
+      "nl": "Zet op volgorde",
+      "de": "In die richtige Reihenfolge",
+      "ro": "Pune în ordine"
+    },
+    "while-playing.paint": {
+      "en": "Paint {name}",
+      "nl": "Kleur {name} in",
+      "de": "Male {name} aus",
+      "ro": "Colorează: {name}"
+    },
+    "while-playing.photo": {
+      "en": "Photo",
+      "nl": "Foto",
+      "de": "Foto",
+      "ro": "Fotografie"
+    },
+    "while-playing.photoVideo": {
+      "en": "Photo or video",
+      "nl": "Foto of video",
+      "de": "Foto oder Video",
+      "ro": "Fotografie sau video"
+    },
+    "while-playing.poll": {
+      "en": "Poll",
+      "nl": "Peiling",
+      "de": "Umfrage",
+      "ro": "Sondaj"
+    },
+    "while-playing.question": {
+      "en": "Question",
+      "nl": "Vraag",
+      "de": "Frage",
+      "ro": "Întrebare"
+    },
+    "while-playing.questionN": {
+      "en": "Question {number}",
+      "nl": "Vraag {number}",
+      "de": "Frage {number}",
+      "ro": "Întrebarea {number}"
+    },
+    "while-playing.questionOf": {
+      "en": "Question {number} of {count}",
+      "nl": "Vraag {number} van {count}",
+      "de": "Frage {number} von {count}",
+      "ro": "Întrebarea {number} din {count}"
+    },
+    "while-playing.relay": {
+      "en": "Pass the pencil",
+      "nl": "Geef het potlood door",
+      "de": "Gebt den Stift weiter",
+      "ro": "Dați creionul mai departe"
+    },
+    "while-playing.roulette": {
+      "en": "Place your bets!",
+      "nl": "Zet in!",
+      "de": "Macht eure Einsätze!",
+      "ro": "Faceți pariurile!"
+    },
+    "while-playing.route": {
+      "en": "Choose the route",
+      "nl": "Kies de route",
+      "de": "Wählt den Weg",
+      "ro": "Alegeți drumul"
+    },
+    "while-playing.shape": {
+      "en": "Which country is this?",
+      "nl": "Welk land is dit?",
+      "de": "Welches Land ist das?",
+      "ro": "Ce țară este aceasta?"
+    },
+    "while-playing.shoots": {
+      "en": "{name} shoots",
+      "nl": "{name} stoot",
+      "de": "{name} stößt",
+      "ro": "{name} lovește"
+    },
+    "while-playing.speed": {
+      "en": "Run to the flag!",
+      "nl": "Ren naar de vlag!",
+      "de": "Lauft zur Fahne!",
+      "ro": "Aleargă la steag!"
+    },
+    "while-playing.street": {
+      "en": "Where is this?",
+      "nl": "Waar is dit?",
+      "de": "Wo ist das?",
+      "ro": "Unde este asta?"
+    },
+    "while-playing.tapsTogether": {
+      "en": "taps together",
+      "nl": "tikken samen",
+      "de": "Taps zusammen",
+      "ro": "atingeri împreună"
+    },
+    "while-playing.territoryPick": {
+      "en": "{team} picks a country",
+      "nl": "{team} kiest een land",
+      "de": "{team} wählt ein Land",
+      "ro": "{team} alege o țară"
+    },
+    "while-playing.turn": {
+      "en": "{name}’s turn",
+      "nl": "{name} is aan de beurt",
+      "de": "{name} ist dran",
+      "ro": "Rândul lui {name}"
+    },
+    "while-playing.typed": {
+      "en": "Type the answer",
+      "nl": "Typ het antwoord",
+      "de": "Tippe die Antwort",
+      "ro": "Scrie răspunsul"
+    },
+    "while-playing.undercover": {
+      "en": "One word about yours",
+      "nl": "Eén woord over dat van jou",
+      "de": "Ein Wort zu deinem Wort",
+      "ro": "Un cuvânt despre al tău"
+    },
+    "while-playing.video": {
+      "en": "Video",
+      "nl": "Video",
+      "de": "Video",
+      "ro": "Video"
+    },
+    "while-playing.vote": {
+      "en": "Vote for the best",
+      "nl": "Stem op de beste",
+      "de": "Stimmt für das Beste",
+      "ro": "Votați cel mai bun"
+    },
+    "while-playing.voteOut": {
+      "en": "Who is undercover?",
+      "nl": "Wie is undercover?",
+      "de": "Wer ist undercover?",
+      "ro": "Cine este sub acoperire?"
+    },
+    "while-playing.whoWins": {
+      "en": "Who wins?",
+      "nl": "Wie wint er?",
+      "de": "Wer gewinnt?",
+      "ro": "Cine câștigă?"
+    },
+    "while-playing.writing": {
+      "en": "Writing",
+      "nl": "Schrijven",
+      "de": "Schreiben",
+      "ro": "Scriere"
+    },
     "who-wrote.cardN": {
       "en": "Card {number}"
     },

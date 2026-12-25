@@ -61,7 +61,7 @@ export function waitingPeople(state: RoomSnapshot, stage: Stage): Waiting[] {
   return state.players.map(player => ({ entrant: seat(state, stage, { playerId: player.id }), out: answered ? !answered.includes(player.id) : false }));
 }
 
-interface Props { state: RoomSnapshot; stage: Stage; phase: Phase; offset: number }
+interface Props { state: RoomSnapshot; stage: Stage; phase: Phase; offset: number; /** The stamp lands on the page-64 screen, which already has the name and everybody. */ over?: boolean }
 function useScreen({ state, stage }: Pick<Props, 'state' | 'stage'>): { icon: IconName; name: string; tint: number; question: string; picture: ReactNode; people: Waiting[]; look: TitleLook } | null {
   const screen = beforeScreen(stage); if (!screen) return null; const people = waitingPeople(state, stage); const teams = people[0]?.entrant.team ? people.length : 0; const look = { top: 84, size: 84 }; const own = stage.prompt.trim();
   if (screen.kind === 'game') {
@@ -81,15 +81,15 @@ function RevealLine({ stage, offset }: { stage: Stage; offset: number }) {
 }
 
 /** Between a game and its results: the stamp over the game, the question, or that nobody played. */
-export function BeforeResults({ state, stage, phase, offset }: Props) {
+export function BeforeResults({ state, stage, phase, offset, over = false }: Props) {
   const screen = useScreen({ state, stage }); const root = useRef<HTMLElement>(null); const paused = state.view.status === 'PAUSED'; const words = !screen ? '' : phase === 'stamp' ? stampWords(stage.closing!, stage.minigame?.game === 'tap-race') : phase === 'nobody' ? t('nobody') : screen.question; useFit(root, words); useWalkOut(root);
   if (!screen) return null; const look = phase === 'nobody' ? { top: 96, size: 92 } : screen.look;
   return <section ref={root} className={`res be is-${phase}${paused ? ' is-paused' : ''}`} style={{ '--how-tint': `var(--a${screen.tint})` } as CSSProperties} aria-label={words}>
     <div className="res-board">
-      <p className="res-name"><Icon name={screen.icon} size={28} /><span>{screen.name}</span></p>
+      {!over && <p className="res-name"><Icon name={screen.icon} size={28} /><span>{screen.name}</span></p>}
       {phase === 'stamp' ? <>
         <div className="be-stamp-room"><b className="be-stamp res-head" data-fit="stamp"><span>{words}</span></b></div>
-        <People people={screen.people} box={[64, 540, 1312, 220]} face={130} gap={64} name={26} />
+        {!over && <People people={screen.people} box={[64, 540, 1312, 220]} face={130} gap={64} name={26} />}
       </> : <>
         <h2 className="res-title" data-fit="title" style={{ top: u(look.top), '--size': look.size } as CSSProperties}>{words}</h2>
         {phase === 'nobody' ? <><div className="res-middle" style={{ ...at(595, 290, 250, 250), background: 'color-mix(in srgb, var(--t) 10%, transparent)', color: 'var(--m)' }}><Pic name={screen.icon} size={130} /></div><p className="res-sentence" style={{ ...at(320, 640, 800, 60), fontSize: u(32) }}>{t('next')}</p></> : screen.picture}

@@ -7,6 +7,10 @@ import { gameName } from '../presentation/game-names.js';
 import { Icon } from '../presentation/icons.js';
 import { CountryDuelScreen } from './country-duel-board.js';
 import { useTexts } from '../i18n/texts.js';
+import type { Waiting } from '../before-results/parts.js';
+import { GAME_COVERS } from '../presentation/game-covers.js';
+import type { Entrant } from '../results/model.js';
+import { DuelFrame, duelTitle } from '../while-playing/duel-frame.js';
 import { CREATURE_ICONS, CREATURE_NAMES } from './creature-board.js';
 import { h } from './h2h-words.js';
 import { TttMark, type Seat } from './match-frame.js';
@@ -56,7 +60,8 @@ function MoveList({ history }: { history: string[] }) {
   </div>;
 }
 
-export function ScreenMatch({ view, names, looks, picks, hold = false, pool }: {
+export function ScreenMatch({ view, names, looks, picks, hold = false, pool, people }: {
+  /** In a room, who is in it: until the replay the match stands in the frame of page 64. */ people?: { pair: Entrant[]; others: Waiting[] };
   view: HeadToHeadView; names: [string, string]; looks: [PlayerLook | undefined, PlayerLook | undefined];
   /** Pool in a room: how many picked each player. */ picks?: [number, number] | null;
   /** Decided: the last position stays for a moment, without playing it back, until the result comes. */ hold?: boolean;
@@ -110,6 +115,9 @@ export function ScreenMatch({ view, names, looks, picks, hold = false, pool }: {
       {toMove !== null && <p className="h2hs-note">{board.shotClock ? `${h('shotClock', { seconds: board.shotClock.seconds })} ` : ''}{h('poolNote', { name: names[toMove] })}</p>}
     </aside>}</div>;
 
+  if (people && !replay && (!over || hold)) return <DuelFrame icon={GAME_COVERS[view.game].icon} name={gameName(view.game)} pair={people.pair} others={people.others}
+    title={duelTitle(view.game, names, { toMove, wins: board.game === 'rps' || board.game === 'country-duel' ? board.wins as [number, number] : undefined })}>
+    {board.game === 'chess' ? <ChessGrid fen={board.fen} from={board.lastMove?.from ?? null} to={board.lastMove?.to ?? null} /> : board.game === 'eight-ball' ? <div className="h2hs-table">{pool}</div> : body}</DuelFrame>;
   // Mounted on the room itself (inside its look), over the room's bar: the match is the whole screen.
   const frame = <div className={`h2hs h2hs-game-${view.game}`} role="region" aria-label={h('versus', { first: names[0], second: names[1] })}>
     <header className="h2hs-head"><p className="h2hs-chip"><GameCover game={view.game} className="h2hs-cover" />{h('screenChip', { game: gameName(view.game) })}</p>{meta && <p className="h2hs-meta">{meta}</p>}</header>

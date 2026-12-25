@@ -6,12 +6,17 @@ import type { Entrant } from '../results/model.js';
 import { closedCards, crowd, lanesOf } from './layout.js';
 
 /** Somebody waiting for the result. `out`: they did not answer. */
-export interface Waiting { entrant: Entrant; out: boolean }
+export interface Waiting { entrant: Entrant; out: boolean; /** While people play (page 64): their answer is in, so they stand still with a tick; in a team, each member's own. */ done?: boolean; doneIds?: readonly string[] }
 export type Box = readonly [left: number, top: number, width: number, height: number];
 
 /** A face that cannot stand still. */
 export const Hop = ({ children, index }: { children: ReactNode; index: number }) => <span className="be-hop" style={{ '--w': `${-(index % 6) * .2}s` } as CSSProperties}>{children}</span>;
-export const HopFace = ({ who, size, index, mask }: { who: Waiting; size: number; index: number; mask?: ReactNode }) => <Hop index={index}><span className="res-person-face"><Face entrant={who.entrant} size={size} out={who.out} />{mask}</span></Hop>;
+/** The green tick of who is done, at the bottom right of a face. */
+export const Tick = ({ size }: { size: number }) => <span className="be-tick" style={{ width: u(size * .34), height: u(size * .34), right: u(size * -.06), bottom: u(size * -.02) }}><Icon name="check" /></span>;
+export const HopFace = ({ who, size, index, mask }: { who: Waiting; size: number; index: number; mask?: ReactNode }) => {
+  const face = <span className="res-person-face"><Face entrant={who.entrant} size={size} out={who.out} />{mask}{who.done && <Tick size={size} />}</span>;
+  return who.done ? face : <Hop index={index}>{face}</Hop>;
+};
 /** An icon in board units. */
 export const Pic = ({ name, size, color, full = false }: { name: IconName; size: number; color?: string; full?: boolean }) => <i className={`be-icon${full ? ' is-full' : ''}`} style={{ width: u(size), height: u(size), ...(color ? { color } : {}) }}><Icon name={name} size={size} /></i>;
 /** A question mark in the title's letters. */
@@ -22,7 +27,7 @@ export const Card = ({ box, className = '', style, children }: { box: Box; class
 const Name = ({ who, size, width, gap }: { who: Waiting; size: number; width: number; gap: number }) => <b className={`res-cut${who.out ? ' res-value' : ''}`} style={{ width: u(width + gap - 6), margin: `${u(size * .3)} ${u(-(gap - 6) / 2)} 0`, textAlign: 'center', fontSize: f(size), fontWeight: 700, lineHeight: 1.15 }}>{who.entrant.name}</b>;
 /** Everybody in a box: on one line with their names, in smaller rows with many; teams with their name and their players. */
 export function People({ people, box, face, gap, name, mask }: { people: readonly Waiting[]; box: Box; face: number; gap: number; name: number; mask?: (size: number) => ReactNode }) {
-  const [, , width, height] = box;
+  const [, , width, height] = box; if (!people.length) return null;
   if (people[0]?.entrant.team && people.every(who => who.entrant.team!.members.length <= 6)) { const scale = teamScale(people, width, height); if (scale >= .5) return <div className="res-faces" style={{ ...at(...box), gap: u(110 * scale), flexWrap: 'nowrap' }}>{people.map((who, index) => <TeamLine key={who.entrant.key} who={who} scale={scale} index={index} />)}</div>; }
   const look = crowd(people.length, width, height, { face, gap, name });
   return <div className="be-people" style={at(...box)}><div className="res-faces" style={{ gap: `${u(10)} ${u(look.gap)}`, width: u(look.perRow * (look.face + look.gap) - look.gap + 1) }}>
@@ -38,7 +43,7 @@ function TeamLine({ who, scale, index }: { who: Waiting; scale: number; index: n
 /** A team's players in a row, a few and a number with a big team. */
 export function Members({ who, size, gap, index = 0, most = 6 }: { who: Waiting; size: number; gap: number; index?: number; most?: number }) {
   const { members } = who.entrant.team!; const shown = members.length > most ? members.slice(0, most - 1) : members;
-  return <span className="res-row-in" style={{ gap: u(gap), flex: 'none' }}>{shown.map((member, at) => <HopFace key={member.id} who={{ out: who.out, entrant: { ...who.entrant, key: member.id, person: member, team: null } }} size={size} index={index + at} />)}{shown.length < members.length && <b className="res-value" style={{ fontSize: f(size * .4) }}>+{members.length - shown.length}</b>}</span>;
+  return <span className="res-row-in" style={{ gap: u(gap), flex: 'none' }}>{shown.map((member, at) => <HopFace key={member.id} who={{ out: who.out, done: who.doneIds?.includes(member.id) ?? who.done ?? false, entrant: { ...who.entrant, key: member.id, person: member, team: null } }} size={size} index={index + at} />)}{shown.length < members.length && <b className="res-value" style={{ fontSize: f(size * .4) }}>+{members.length - shown.length}</b>}</span>;
 }
 
 /** A row per team, with its players and its result still closed. */
