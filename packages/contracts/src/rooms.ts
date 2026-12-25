@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { GameIdSchema, GameErrorCodeSchema, GameKeySchema, SessionViewSchema, UNDO_STEPS } from './game.js';
 import { PlayerLookSchema } from './players.js';
 import { ArcadeLinkSchema } from './arcade.js';
+import { NextUpSchema } from './next-scene.js';
 import { PAPER_TONES, TranslatedTextsSchema } from './presentation.js';
 import { EventCueSettingsSchema, MusicMixSchema, SceneMusicSchema } from './media.js';
 /** The longest "Get ready" countdown before a round, in seconds. */
@@ -164,6 +165,8 @@ export const RoomSnapshotSchema = z.object({
     file: z.string().max(120).optional(), fromGame: z.literal(true).optional() }).strict().optional(),
   // Host only: the scenes played, playing and certainly coming (absent for everyone else and on older servers).
   runningOrder: z.array(RunningOrderRowSchema).max(200).optional(),
+  // Host only: which animation Next brings (see NextUpSchema); absent while that is not certain or not left to chance.
+  nextUp: NextUpSchema.optional(),
   // Host of a practice room only: every question, in order, for the test bench's question navigation. Absent elsewhere.
   benchQuestions: z.array(BenchQuestionSchema).max(1000).optional(),
   // The host went back to the lobby: this room has ended and everyone moves into this one (phones and the shared screen follow by themselves).

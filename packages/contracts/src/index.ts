@@ -50,6 +50,7 @@ export * from './minigames/eight-ball/pool.js';
 export { shootPool } from './minigames/eight-ball/physics.js';
 export * from './arcade.js';
 export * from './media.js';
+export * from './next-scene.js';
 export * from './party-extras.js';
 export * from './admin.js';
 export * from './roles.js';

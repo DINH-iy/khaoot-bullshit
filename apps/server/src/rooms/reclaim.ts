@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BeforeAnswerSchema, GeoRoomPhotoSchema, PAPER_TONES, MAX_BEFORE_ANSWERS, MAX_ROOM_PHOTOS, ROOM_SCENE_MIXES_MAX, type BeforeAnswer, type RoomSceneMix } from '@party/contracts';
+import { NextSceneViewSchema, BeforeAnswerSchema, GeoRoomPhotoSchema, PAPER_TONES, MAX_BEFORE_ANSWERS, MAX_ROOM_PHOTOS, ROOM_SCENE_MIXES_MAX, type BeforeAnswer, type RoomSceneMix } from '@party/contracts';
 import { SceneMixesSchema, sceneMixKey, sceneMusicMedia } from '../game/scene-mixes.js';
 import { AWARD_SECONDS, AwardSecondsSchema, AwardStepSchema, AutoRevealSecondsSchema, GAME_LOCKED_SETTINGS, IdleCloseMinutesSchema, GameIdSchema, MAX_OPEN_INVITES, OPEN_INVITES_DEFAULT, ReclaimSeatSchema, REACTIONS, MUSIC_VOLUME_DEFAULT, RoomMusicMixSchema, RoomMusicTransportSchema, RevealSoundSchema, EventCueSettingsSchema, GET_READY_MAX } from '@party/contracts';
 import type { Config } from '../config.js';
@@ -97,6 +97,8 @@ export const RoomStateSchema = z.object({
   geoPhotos: z.array(GeoRoomPhotoSchema).max(MAX_ROOM_PHOTOS).optional(),
   // Territory (game/territory/territory.ts): who owns each country for the whole game, the steps played, whose turn it is,
   // the region bonuses paid, the battle questions asked, and the teams' last lineup and points setting.
+  /** The animation to the end awards (game/next-scene/play.ts). */
+  nextScene: NextSceneViewSchema.optional(),
   territory: z.object({ owners: z.record(z.string().regex(/^[A-Z0-9]{3}$/), GameIdSchema), rounds: z.number().int().min(0), turn: z.number().int().min(0),
     bonuses: z.array(z.string().max(80)).max(400), used: z.array(z.string().max(60)).max(3000), lineupId: GameIdSchema.optional(),
     points: z.enum(['team', 'members', 'both']).optional(), ended: z.literal(true).optional() }).strict().optional(),

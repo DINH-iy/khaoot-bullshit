@@ -2,6 +2,7 @@ import { ballotTally } from './scoring/ballot.js';
 import { explainsFirst, introView, readExplain, readStep, stepsOf } from './explain.js';
 import { readForming } from './teams/teams.js';
 import { roundCardUntil, roundOf } from './rounds.js';
+import { readNextScene } from './next-scene/play.js';
 import { filledView, viewFill } from './placeholders.js';
 import { type LeaderStep, answerIsIn, afterSteps, beforeSteps, customSlides, stepSettings, MINIGAMES, pointsAtStake, scenePlaceAwards, scoreChip, DEFAULT_SOUNDBOARD, isStepMinigame, type MinigameSettings, type FinaleMusic, type Presentation, mergePresentationTexts, GameIdSchema, sceneMediaUrl, SessionViewSchema, type GameMusic, type PublicMusic, type YouTubeClip, type SceneMedia, type SceneMusic, EventCueSettingsSchema, SHOWN_TEXT_LENGTH, SubmissionValueSchema, type SessionView, GOOGLE_STILL_MEDIA_ID } from '@party/contracts';
 import { stepView } from '../minigames/shared/steps/engine.js';
@@ -369,6 +370,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const shownAnswer = roomShare ? { ...fullAnswer, entries: roomShare.entries } : fullAnswer;
       const cardsView = cardMode !== undefined && current?.revealedAt ? { mode: cardMode, revealedAt: (current.presentation as { resultCardsFrom?: string }).resultCardsFrom ?? current.revealedAt.toISOString(), index: roomShare ? roomShare.index : cardIndex } : null;
       const marksView = !current?.revealedAt ? null : fullHost ? anyMarks ? marks : null : marks.unnamed.length ? { unnamed: marks.unnamed } : null;
+      const shownNextScene = session.status === 'FINISHED' ? readNextScene(session.state) : readNextScene(current?.presentation);
       const view = SessionViewSchema.parse({ formatVersion: 1, sessionId: session.id, revision: session.revision, status: session.status, title: definition.title,
         stage: current && entry ? { id: current.id, nodeKey: current.nodeKey, stageKey: current.stageKey, kind: entry.stage.kind, prompt: entry.stage.prompt, translations: entry.stage.translations,
           input: entry.stage.kind === 'collect' ? publicInput(entry.stage.input, `${current.id}:${actorKey(actor.data)}`)
@@ -448,6 +450,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         ...(lastAwards.length ? { lastAwards: lastAwards.map(row => ({ playerId: row.recipientPlayerId!, amountMilli: (row._sum.amountMilli ?? 0n).toString() })) } : {}),
         teamStandings: await teamStandings(tx, session.id, playerTotals),
         presentation: viewPresentation(definition.presentation, entry?.stage.presentation),
+        ...(shownNextScene ? { nextScene: shownNextScene } : {}),
         wheel: await wheelView(tx, session.id, definition, current, actor.data.role === 'host'),
         ...(definition.phoneEffects ? { phoneEffects: true } : {}),
         ...(definition.phoneQuestion ? { phoneQuestion: true } : {}),

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { arrivingMs } from '../next-scene/running.js';
 import { AWARD_SECONDS, type RoomSnapshot } from '@party/contracts';
 
 type Settings = Pick<RoomSnapshot['settings'], 'awardAuto' | 'awardSeconds' | 'awardStep'>;
@@ -21,7 +22,8 @@ export function awardIndex(settings: Settings, count: number, now: number, shown
 /** The award shown now, ticking over by itself while the awards move on (`offset`: server time minus this device's). */
 export function useAwardIndex(state: RoomSnapshot, offset: number): number {
   const count = state.view.awards?.length ?? 0;
-  const shownAt = useRef(Date.now() + offset);
+  // Not under the animation that brings them (page 66).
+  const shownAt = useRef(Date.now() + offset + arrivingMs(state.view.nextScene, Date.now() + offset));
   const [now, setNow] = useState(() => Date.now() + offset);
   const auto = state.settings.awardAuto !== false && count > 1;
   useEffect(() => {

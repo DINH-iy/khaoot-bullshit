@@ -1,3 +1,4 @@
+import { NextScenePanel } from '../../next-scene/choose-panel.js';
 import { useState } from 'react';
 import { mergePresentationTexts, THEME_PRESETS, type Presentation, type TextType } from '@party/contracts';
 import { PHONE, useMatches } from '../shell/bar-model.js';
@@ -39,7 +40,7 @@ function changesIn(section: Section, layer: Presentation): number {
   const theme = (layer.theme ?? {}) as Record<string, unknown>;
   if (section === 'colours') return Object.keys((theme['colors'] ?? {}) as object).length;
   if (section === 'texts') return Object.keys(layer.texts ?? {}).length;
-  if (section === 'animations') return Object.keys(layer.animations ?? {}).length;
+  if (section === 'animations') return Object.keys(layer.animations ?? {}).length + (layer.nextScene && (layer.nextScene.use !== 'surprise' || Object.keys(layer.nextScene).length > 1) ? 1 : 0);
   return (PART_FIELDS[section] ?? []).filter(field => theme[field] !== undefined).length;
 }
 const short = (text: string) => text.length > 48 ? `${text.slice(0, 46)}…` : text;
@@ -119,7 +120,8 @@ export function LookView({ d, selected, gameId }: { d: DraftState; selected: str
       {SECTIONS[section].groups && <SectionOnly.Provider value={SECTIONS[section].groups!}><LookContext.Provider value={look}><ThemePanel onTextKind={setTextKind} theme={layer.theme} below={live.kind === 'game' ? [] : [game.theme]} title={definition.title} onChange={theme => update({ theme }, 'theme')}
         applyTypes={live.kind === 'game' && !d.readOnly ? <ApplyTextTypes definition={definition} apply={(next, notice) => { if (next !== definition) d.change(next, undefined, 'look:text-types'); d.setNotice(notice); }} /> : undefined} /></LookContext.Provider></SectionOnly.Provider>}
       {section === 'texts' && <TranslatedTextsPanel layer={layer} below={below} language={textLanguage} onLanguageChange={setTextLanguage} onChange={update} />}
-      {section === 'animations' && <AnimationPanel animations={layer.animations} below={below.animations ?? {}} onChange={animations => update({ animations }, 'animations')} />}
+      {section === 'animations' && <AnimationPanel animations={layer.animations} below={below.animations ?? {}} onChange={animations => update({ animations }, 'animations')}
+        top={<NextScenePanel choice={layer.nextScene} game={live.kind === 'scene' ? game.nextScene ?? null : undefined} lookStyle={style} onChange={nextScene => { const { nextScene: _old, ...rest } = layer; d.change(withLayer(definition, live, nextScene ? { ...rest, nextScene } : rest) as Definition, undefined, `look:${scopeValue(live)}:nextScene`); }} />} />}
       {section === 'phoneMenu' && <PhoneMenuPanel icons={game.phoneMenuIcons} onChange={phoneMenuIcons => update({ phoneMenuIcons }, 'phoneMenuIcons')} />}
       </fieldset>
       {SECTIONS[section].groups && <p className="hint look-nothing">{n('nothingHere')}</p>}

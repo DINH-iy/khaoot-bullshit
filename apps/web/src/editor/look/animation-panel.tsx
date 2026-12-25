@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { ANIMATION_PRESETS, DEFAULT_ANIMATIONS, EASINGS, MOMENTS, resolveAnimation, type AnimationChoice, type CustomAnimation, type Moment } from '@party/contracts';
 import { play } from '../../presentation/look.js';
 import { Dropdown } from '../../ui/dropdown.js';
@@ -42,13 +42,14 @@ function Sample({ animation, list }: { animation: CustomAnimation | null; list: 
 }
 
 /** For each moment in the game: pick a ready-made animation, or build one from blocks. */
-export function AnimationPanel({ animations, below, onChange }: { animations: Record<string, AnimationChoice> | undefined; below: Record<string, AnimationChoice>; onChange: (animations: Record<string, AnimationChoice>) => void }) {
+export function AnimationPanel({ animations, below, onChange, top }: { top?: ReactNode; animations: Record<string, AnimationChoice> | undefined; below: Record<string, AnimationChoice>; onChange: (animations: Record<string, AnimationChoice>) => void }) {
   const current = animations ?? {}; const [open, setOpen] = useState<Moment | null>(null); const [shown, setShown] = useState<Moment | null>(null);
   const set = (moment: Moment, choice: AnimationChoice | null) => { const next = { ...current }; if (choice) next[moment] = choice; else delete next[moment]; onChange(next); };
   // Animations built anywhere in this game can be reused for other moments.
   const own = [...Object.values(below), ...Object.values(current)].filter((choice): choice is Extract<AnimationChoice, { custom: CustomAnimation }> => 'custom' in choice)
     .filter((choice, index, all) => all.findIndex(other => JSON.stringify(other) === JSON.stringify(choice)) === index);
   return <div className="look-panel">
+    {top}
     <p className="hint">{t('lessMotion')}</p>
     {(Object.keys(MOMENTS) as Moment[]).map(moment => {
       const choice = current[moment] ?? below[moment]; const resolved = resolveAnimation(choice, moment);

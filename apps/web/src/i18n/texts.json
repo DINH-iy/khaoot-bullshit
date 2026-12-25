@@ -33842,6 +33842,324 @@
       "de": "Zeitleistenzoom",
       "ro": "Zoom cronologie"
     },
+    "next-scene.about.bus": {
+      "en": "Everybody gets on, and the bus brings the next scene",
+      "nl": "Iedereen stapt in, en de bus brengt de volgende scène",
+      "de": "Alle steigen ein, und der Bus bringt die nächste Szene",
+      "ro": "Toată lumea urcă, iar autobuzul aduce scena următoare"
+    },
+    "next-scene.about.closeup": {
+      "en": "A circle closes on whoever leads, and opens again",
+      "nl": "Een cirkel sluit om wie er voorstaat, en gaat weer open",
+      "de": "Ein Kreis schließt sich um den, der führt, und öffnet sich wieder",
+      "ro": "Un cerc se închide pe cine conduce și se deschide din nou"
+    },
+    "next-scene.about.dive": {
+      "en": "You dive into the picture of the next scene",
+      "nl": "Je duikt in het plaatje van de volgende scène",
+      "de": "Du tauchst in das Bild der nächsten Szene ein",
+      "ro": "Te scufunzi în imaginea scenei următoare"
+    },
+    "next-scene.about.film": {
+      "en": "You step back, the next picture slides in",
+      "nl": "Je doet een stap terug, het volgende beeld schuift binnen",
+      "de": "Du trittst zurück, das nächste Bild gleitet herein",
+      "ro": "Faci un pas înapoi, iar imaginea următoare alunecă în cadru"
+    },
+    "next-scene.about.lift": {
+      "en": "Doors close, the next number, doors open",
+      "nl": "Deuren dicht, het volgende nummer, deuren open",
+      "de": "Türen zu, die nächste Nummer, Türen auf",
+      "ro": "Ușile se închid, numărul următor, ușile se deschid"
+    },
+    "next-scene.about.page": {
+      "en": "The old screen is pulled away like paper",
+      "nl": "Het oude scherm wordt weggetrokken als papier",
+      "de": "Der alte Bildschirm wird wie Papier weggezogen",
+      "ro": "Ecranul vechi este tras ca o foaie de hârtie"
+    },
+    "next-scene.about.paint": {
+      "en": "Paint runs down over the screen",
+      "nl": "Verf loopt over het scherm naar beneden",
+      "de": "Farbe läuft über den Bildschirm herunter",
+      "ro": "Vopseaua se scurge peste ecran"
+    },
+    "next-scene.about.shapes": {
+      "en": "Triangle, diamond, circle, square: big, bigger, gone",
+      "nl": "Driehoek, ruit, cirkel, vierkant: groot, groter, weg",
+      "de": "Dreieck, Raute, Kreis, Quadrat: groß, größer, weg",
+      "ro": "Triunghi, romb, cerc, pătrat: mare, mai mare, dispărut"
+    },
+    "next-scene.about.slam": {
+      "en": "The next card falls on top of it",
+      "nl": "De volgende kaart valt eroverheen",
+      "de": "Die nächste Karte fällt obendrauf",
+      "ro": "Cartea următoare cade deasupra"
+    },
+    "next-scene.about.soft": {
+      "en": "One fades into the other. The calmest",
+      "nl": "Het ene vloeit over in het andere. De rustigste",
+      "de": "Das eine geht in das andere über. Die ruhigste",
+      "ro": "Una trece ușor în cealaltă. Cea mai calmă"
+    },
+    "next-scene.about.stripes": {
+      "en": "The answer colours sweep over the screen",
+      "nl": "De antwoordkleuren vegen over het scherm",
+      "de": "Die Antwortfarben ziehen über den Bildschirm",
+      "ro": "Culorile răspunsurilor trec peste ecran"
+    },
+    "next-scene.about.walk": {
+      "en": "Your players walk, the world comes along",
+      "nl": "Je spelers lopen, de wereld loopt mee",
+      "de": "Deine Spieler laufen, die Welt kommt mit",
+      "ro": "Jucătorii merg, iar lumea vine cu ei"
+    },
+    "next-scene.another": {
+      "en": "Another",
+      "nl": "Een andere",
+      "de": "Eine andere",
+      "ro": "Alta"
+    },
+    "next-scene.anotherHint": {
+      "en": "Take a different animation that fits",
+      "nl": "Neem een andere animatie die past",
+      "de": "Eine andere passende Animation nehmen",
+      "ro": "Ia altă animație potrivită"
+    },
+    "next-scene.asBefore": {
+      "en": "As before",
+      "nl": "Zoals voorheen",
+      "de": "Wie bisher",
+      "ro": "Ca înainte"
+    },
+    "next-scene.asBeforeHint": {
+      "en": "No animation to the next scene: only the scene start below.",
+      "nl": "Geen animatie naar de volgende scène: alleen de start van de scène hieronder.",
+      "de": "Keine Animation zur nächsten Szene: nur der Szenenstart unten.",
+      "ro": "Fără animație spre scena următoare: doar începutul scenei de mai jos."
+    },
+    "next-scene.asGame": {
+      "en": "As the game",
+      "nl": "Zoals het spel",
+      "de": "Wie das Spiel",
+      "ro": "Ca jocul"
+    },
+    "next-scene.asGameHint": {
+      "en": "The way to this scene follows the choice of the whole game.",
+      "nl": "De weg naar deze scène volgt de keuze van het hele spel.",
+      "de": "Der Weg zu dieser Szene folgt der Wahl des ganzen Spiels.",
+      "ro": "Trecerea la această scenă urmează alegerea întregului joc."
+    },
+    "next-scene.awards": {
+      "en": "The awards",
+      "nl": "De prijzen",
+      "de": "Die Auszeichnungen",
+      "ro": "Premiile"
+    },
+    "next-scene.comingIn": {
+      "en": "Coming in",
+      "nl": "Komt binnen",
+      "de": "Kommt herein",
+      "ro": "Urmează acum"
+    },
+    "next-scene.fits": {
+      "en": "Fits what comes next",
+      "nl": "Past bij wat er komt",
+      "de": "Passt zu dem, was kommt",
+      "ro": "Se potrivește cu ce urmează"
+    },
+    "next-scene.fitsHint": {
+      "en": "Off: any of the chosen ones, whatever comes.",
+      "nl": "Uit: elke gekozen animatie, wat er ook komt.",
+      "de": "Aus: jede der gewählten, egal was kommt.",
+      "ro": "Dezactivat: oricare dintre cele alese, orice ar urma."
+    },
+    "next-scene.inGame": {
+      "en": "In the game",
+      "nl": "In het spel",
+      "de": "Im Spiel",
+      "ro": "În joc"
+    },
+    "next-scene.inGameCount": {
+      "en": "{count} of {total}",
+      "nl": "{count} van {total}",
+      "de": "{count} von {total}",
+      "ro": "{count} din {total}"
+    },
+    "next-scene.leaveOutTitle": {
+      "en": "Surprise me: tap one to leave it out",
+      "nl": "Verras me: tik er een aan om die weg te laten",
+      "de": "Überrasch mich: tippe eine an, um sie wegzulassen",
+      "ro": "Surprinde-mă: atinge una ca să o lași deoparte"
+    },
+    "next-scene.name.bus": {
+      "en": "The bus",
+      "nl": "De bus",
+      "de": "Der Bus",
+      "ro": "Autobuzul"
+    },
+    "next-scene.name.closeup": {
+      "en": "Close-up",
+      "nl": "Close-up",
+      "de": "Nahaufnahme",
+      "ro": "Prim-plan"
+    },
+    "next-scene.name.dive": {
+      "en": "Dive in",
+      "nl": "Duik erin",
+      "de": "Eintauchen",
+      "ro": "Scufundare"
+    },
+    "next-scene.name.film": {
+      "en": "Film strip",
+      "nl": "Filmstrook",
+      "de": "Filmstreifen",
+      "ro": "Bandă de film"
+    },
+    "next-scene.name.lift": {
+      "en": "The lift",
+      "nl": "De lift",
+      "de": "Der Aufzug",
+      "ro": "Liftul"
+    },
+    "next-scene.name.page": {
+      "en": "Next page",
+      "nl": "Volgende pagina",
+      "de": "Nächste Seite",
+      "ro": "Pagina următoare"
+    },
+    "next-scene.name.paint": {
+      "en": "Paint",
+      "nl": "Verf",
+      "de": "Farbe",
+      "ro": "Vopsea"
+    },
+    "next-scene.name.shapes": {
+      "en": "Shapes",
+      "nl": "Vormen",
+      "de": "Formen",
+      "ro": "Forme"
+    },
+    "next-scene.name.slam": {
+      "en": "Slam",
+      "nl": "Klap",
+      "de": "Aufprall",
+      "ro": "Trântit"
+    },
+    "next-scene.name.soft": {
+      "en": "Soft",
+      "nl": "Zacht",
+      "de": "Sanft",
+      "ro": "Lin"
+    },
+    "next-scene.name.stripes": {
+      "en": "Stripes",
+      "nl": "Strepen",
+      "de": "Streifen",
+      "ro": "Dungi"
+    },
+    "next-scene.name.walk": {
+      "en": "Walk on",
+      "nl": "Doorlopen",
+      "de": "Weitergehen",
+      "ro": "Mergem mai departe"
+    },
+    "next-scene.newRound": {
+      "en": "A new round",
+      "nl": "Een nieuwe ronde",
+      "de": "Eine neue Runde",
+      "ro": "O rundă nouă"
+    },
+    "next-scene.newRoundHint": {
+      "en": "A round with its own graphic keeps its own entrance.",
+      "nl": "Een ronde met een eigen beeld houdt zijn eigen opkomst.",
+      "de": "Eine Runde mit eigener Grafik behält ihren eigenen Auftritt.",
+      "ro": "O rundă cu grafică proprie își păstrează intrarea."
+    },
+    "next-scene.nextUp": {
+      "en": "Next up",
+      "nl": "Hierna",
+      "de": "Als Nächstes",
+      "ro": "Urmează"
+    },
+    "next-scene.onTheWay": {
+      "en": "On the way…",
+      "nl": "Onderweg…",
+      "de": "Unterwegs…",
+      "ro": "Pe drum…"
+    },
+    "next-scene.sampleAnswers": {
+      "en": "Canberra, Sydney, Melbourne, Perth",
+      "nl": "Canberra, Sydney, Melbourne, Perth",
+      "de": "Canberra, Sydney, Melbourne, Perth",
+      "ro": "Canberra, Sydney, Melbourne, Perth"
+    },
+    "next-scene.sampleNext": {
+      "en": "Drawing",
+      "nl": "Tekenen",
+      "de": "Zeichnen",
+      "ro": "Desen"
+    },
+    "next-scene.sampleTitle": {
+      "en": "Three of you knew it",
+      "nl": "Drie van jullie wisten het",
+      "de": "Drei von euch wussten es",
+      "ro": "Trei dintre voi au știut"
+    },
+    "next-scene.skip": {
+      "en": "Skip",
+      "nl": "Overslaan",
+      "de": "Überspringen",
+      "ro": "Sari peste"
+    },
+    "next-scene.speed": {
+      "en": "Speed",
+      "nl": "Snelheid",
+      "de": "Geschwindigkeit",
+      "ro": "Viteză"
+    },
+    "next-scene.speed.fast": {
+      "en": "Fast",
+      "nl": "Snel",
+      "de": "Schnell",
+      "ro": "Rapid"
+    },
+    "next-scene.speed.normal": {
+      "en": "Normal",
+      "nl": "Normaal",
+      "de": "Normal",
+      "ro": "Normal"
+    },
+    "next-scene.speed.slow": {
+      "en": "Slow",
+      "nl": "Langzaam",
+      "de": "Langsam",
+      "ro": "Lent"
+    },
+    "next-scene.surprise": {
+      "en": "Surprise me",
+      "nl": "Verras me",
+      "de": "Überrasch mich",
+      "ro": "Surprinde-mă"
+    },
+    "next-scene.surpriseBig": {
+      "en": "Surprise me, the big ones",
+      "nl": "Verras me, de grote",
+      "de": "Überrasch mich, die großen",
+      "ro": "Surprinde-mă, cele mari"
+    },
+    "next-scene.title": {
+      "en": "To the next scene",
+      "nl": "Naar de volgende scène",
+      "de": "Zur nächsten Szene",
+      "ro": "Spre scena următoare"
+    },
+    "next-scene.with": {
+      "en": "With",
+      "nl": "Met",
+      "de": "Mit",
+      "ro": "Cu"
+    },
     "owner.actionLog": {
       "en": "Action log",
       "nl": "Logboek",

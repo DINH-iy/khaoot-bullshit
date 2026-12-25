@@ -1262,3 +1262,21 @@ Compared on 25 Dec 2026 with `npm run design:compare` on `?components=ready` (sc
 | Points with three teams or more | The team name beside the faces | Under the faces | It was cut off. |
 | Leader with a round graphic behind it | Rays | No rays | The maker's graphic stays as it is. |
 | Title card | Goes on after 2 seconds (note on the canvas) | Waits for the host | The host starts everything. |
+
+## 66 To the next scene (step 11.7 C)
+
+| Where | Board | App | Why |
+| --- | --- | --- | --- |
+| Letters | Roboto Slab and Inter | The style's own fonts | As in 62 Paper. |
+| Players | Always on the screen | They fade in and out | The scenes before and after have their own faces. |
+| Soft, halfway | The old scene is dimmed too | The next scene fades in over the old one | Dimming both makes the screen dip to dark. |
+| Dive in, the end | The tile is part of the next scene | It fades out | Real scenes have no such tile. |
+| Choices in Look › Animations | Twelve pictures | Also *As before* (a scene: *As the game*) and a line of explanation; two columns in the sidebar | Existing games have no choice, and must be able to go back to that. |
+| Pictures of the choices | Players | Sample characters | The editor has no room; in a room only real players show. |
+| A new round | Three animations in the table | The four big ones, Paint too | The text says "the big ones"; the table and the text differ. |
+| A round with the standard Beams | — | An animation first, then the beams | It is not a graphic the maker chose. |
+| *Next up* | On every result | Not when the coming scene has a fixed animation; a question shows its kind, not its text | Nothing is left to choose; the question stays a surprise. |
+| The clock | Starts after the animation | 0.25 second later, up to 1 second more when the scene has a picture | Every screen gets the time to hear of it and to load the picture. |
+| Old screen with an embedded video or a live 3D map | — | That part can be empty while it leaves | A browser cannot copy it. |
+| Close-up | Closes on the leader | On somebody at random when scores are secret or shared | Who leads stays secret. |
+| Stripes and Shapes | The same colours in the same order | The order moves on each time | Asked for: another colour each time (26 Dec 2026). |

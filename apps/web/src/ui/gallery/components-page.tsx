@@ -20,6 +20,7 @@ import { DropdownFamily } from './dropdown-family.js';
 import { HowItWorksPage } from './how-it-works-page.js';
 import { GettingReadyPage } from './getting-ready-page.js';
 import { TogetherPage } from './together-page.js';
+import { NextScenePage } from './next-scene-page.js';
 import './components-page.css';
 
 const SWATCHES = ['bg', 'panel', 'soft', 'border', 'text', 'muted', 'accent', 'accent-soft', 'warn'];
@@ -56,6 +57,8 @@ export function ComponentsPage() {
   if (params.get('components') === 'ready') return <GettingReadyPage params={params} />;
   // ?components=together: page 54's Draw together, every step on the phone and the shared screen.
   if (params.get('components') === 'together') return <TogetherPage params={params} />;
+  // ?components=next-scene: page 66's animations to the next scene, the host's line and the choices.
+  if (params.get('components') === 'next-scene') return <NextScenePage params={params} />;
   return <main className="components-page">
     <header><h1>{t('title')}</h1><p>{t('intro')}</p></header>
     <div className="components-halves">

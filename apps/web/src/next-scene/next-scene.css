@@ -1,0 +1,38 @@
+/* To the next scene (canvas page 66): what stands behind and in front of the two screens while one gives way to the
+   other, in board units (1440 × 810) scaled to the screen. The style decides the colours, letters and corners. */
+.ns-layer { --t: var(--r-text); --ac: var(--r-accent); --ai: var(--r-accent-ink); --at: var(--a-text); --bg1: var(--r-bg1); --s: var(--r-surface); --r: var(--r-radius, 24px);
+  position: absolute; left: 0; top: 0; width: 1440px; height: 810px; overflow: hidden; transform-origin: 0 0; pointer-events: none; color: var(--t); font-family: var(--r-font, inherit); }
+.ns-layer.is-still, .ns-layer.is-still.is-still * { animation: none; }
+.ns-fill, .ns-board { position: absolute; left: 0; top: 0; width: 1440px; height: 810px; }
+svg.ns-fill { display: block; overflow: visible; }
+.ns-wall { background: color-mix(in srgb, var(--t) 9%, var(--bg1)); }
+.ns-accent { background: var(--ns-c); }
+.ns-face { position: absolute; display: block; line-height: 0; }
+.ns-face.is-walking { animation: ns-walk .3s ease-in-out infinite; animation-delay: var(--w, 0s); }
+@keyframes ns-walk { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-12px) rotate(5deg); } }
+.ns-ground { position: absolute; left: 0; top: 774px; width: 2880px; height: 6px; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--t) 30%, transparent) 0 60px, transparent 60px 100px); }
+.ns-ground.is-back { left: -1440px; }
+.ns-door { position: absolute; box-sizing: border-box; border: 5px solid color-mix(in srgb, var(--t) 40%, transparent); background: var(--s); box-shadow: inset 0 0 0 26px color-mix(in srgb, var(--t) 7%, var(--s)); }
+.ns-number { position: absolute; left: 570px; top: 180px; width: 300px; height: 300px; display: grid; place-items: center; }
+.ns-number > b { display: grid; place-items: center; width: 260px; height: 260px; border-radius: 50%; background: var(--ac); color: var(--ai); font: 700 170px/1 var(--r-heading-font, inherit); font-variant-numeric: tabular-nums; }
+.ns-tile { position: absolute; left: 580px; top: 100px; width: 280px; height: 280px; display: grid; place-items: center; border-radius: calc(min(34px, var(--r) * 1.4) * 1.6); background: var(--ns-c); color: var(--ns-i); }
+.ns-stripe { position: absolute; }
+.ns-shape { transform-origin: 0 0; transform-box: view-box; }
+.ns-tile .app-icon path { stroke-width: 1.9; }
+.ns-paint { overflow: visible; position: absolute; left: 0; top: 0; display: block; fill: var(--ns-c); }
+.ns-bus { position: absolute; left: 0; top: 26px; width: 1303px; height: 780px; }
+.ns-bus > div { position: relative; width: 1200px; height: 700px; transform: scale(1.086); transform-origin: 0 0; }
+.ns-bus svg { display: block; }
+/* No screen to come from (the host starts in the lobby): the style's own background. */
+.ns-plain { background: linear-gradient(160deg, var(--r-bg1), var(--r-bg2, var(--r-bg1))); }
+
+/* A small picture of one animation: two sample screens and the same decor. */
+.ns-picture { position: relative; display: block; overflow: hidden; width: 100%; aspect-ratio: 216 / 122; background: var(--r-bg1); isolation: isolate; }
+.ns-screen { position: absolute; left: 0; top: 0; display: block; width: 1440px; height: 810px; background: linear-gradient(160deg, var(--r-bg1), var(--r-bg2, var(--r-bg1))); }
+.ns-screen { overflow: hidden; z-index: 1; }
+.ns-screen > b { position: absolute; left: 64px; width: 1312px; text-align: center; font-family: var(--r-heading-font, inherit); font-weight: 700; line-height: 1.2; letter-spacing: -.015em; white-space: nowrap; color: var(--t); }
+.ns-screen > .ns-old-title { top: 76px; font-size: 90px; }
+.ns-screen > .ns-next-name { top: 410px; font-size: 120px; }
+.ns-old-answers { position: absolute; left: 64px; top: 226px; width: 1312px; display: grid; grid-template-columns: 645px 645px; gap: 22px; }
+.ns-old-answers > span { display: flex; align-items: center; gap: 26px; height: 170px; padding: 0 40px; box-sizing: border-box; border-radius: min(34px, var(--r) * 1.4); color: var(--at); font: 700 60px/1.2 var(--r-heading-font, inherit); letter-spacing: -.015em; }
+.ns-old-answers i { font: 400 43px/1 sans-serif; }

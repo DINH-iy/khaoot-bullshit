@@ -104,6 +104,8 @@ import { SlideChip, SlideTimer } from '../presentation/slide-timer.js';
 import { wheelCues } from '../room-extras/wheel-clicks.js';
 import { WheelStill } from '../room-extras/wheel-still.js';
 import { ScreenLetterbox } from './screen-letterbox.js';
+import { NextSceneLayer } from '../next-scene/layer.js';
+import { heldTime, useArriving } from '../next-scene/running.js';
 import { useMusicDip } from '../room-extras/music-dip.js';
 import { SlideImages } from '../presentation/slide-images.js';
 import { SceneComposition } from '../presentation/scene-composition.js';
@@ -306,7 +308,9 @@ export function RoomScreen() {
   const openingCue = sceneOpen && sceneOpen !== 'default' ? sceneOpen : state?.settings.eventCues?.open;
   const roundIntro = Boolean(stage?.roundIntro && !stage.roundIntro.style && (stage.round || stage.roundIntro.plain));
   const closedPhase = useBefore(stage, room.clockOffset);
-  const remaining = useRemaining(stage, room.clockOffset); const timeUp = remaining === 0 && stage?.pausedRemainingMs === null;
+  // On the way to this scene (page 66): its own time stands still until the animation is over.
+  const nextScene = state?.view.nextScene; const arriving = useArriving(nextScene, room.clockOffset);
+  const remaining = heldTime(useRemaining(stage, room.clockOffset), nextScene, room.clockOffset); const timeUp = remaining === 0 && stage?.pausedRemainingMs === null;
   // A minigame in the game kit's frame (canvas page 22): its moment (How to play, 3-2-1, Play, Done, Result, Paused).
   const kitMoment = useMinigameMoment(state, stage, room.clockOffset);
   // An arcade map round's last answer gives way to the result page a few seconds later (page 49).
@@ -416,7 +420,8 @@ export function RoomScreen() {
   useMoment(duelRef, 'duelEnter', showingScene && stage?.kind === 'duel' && stage.status === 'CLOSED' ? stage.id : null, {}, look);
   useMoment(finaleRef, 'finaleEnter', state?.view.status === 'FINISHED' ? state.view.sessionId : null, {}, look);
   // A Round scene in a round graphic arrives in the graphic's own way; the look's scene entry would zoom a full-screen picture.
-  useMoment(stageRef, stage?.kind === 'info' ? 'cutscene' : 'sceneEnter', roundIntro ? null : stage?.id, {}, look);
+  // An animation to the next scene (page 66) comes in the place of the scene's own start.
+  useMoment(stageRef, stage?.kind === 'info' ? 'cutscene' : 'sceneEnter', roundIntro || nextScene ? null : stage?.id, {}, look);
   useMoment(answersRef, 'answersEnter', stage?.status === 'ACTIVE' && stage.input ? stage.id : null, { staggerChildren: true }, look);
   useMoment(savedRef, 'answerSaved', state?.view.ownSubmission?.id, {}, look);
   useMoment(timerRef, 'timerEnding', remaining !== null && remaining > 0 && remaining <= 5000 && stage?.pausedRemainingMs === null ? `${stage?.id}:ending` : null, {}, look);
@@ -468,7 +473,9 @@ export function RoomScreen() {
     const left = hadScores.current && !scoresNow; hadScores.current = scoresNow; setScoresBack(left);
     if (!left) return; const timer = setTimeout(() => setScoresBack(false), 400); return () => clearTimeout(timer);
   }, [scoresNow]);
-  const readyLeft = useGetReady(stage?.kind === 'collect' && stage.status === 'ACTIVE' && state?.view.status === 'RUNNING' ? stage.countdownUntil : undefined, room.clockOffset);
+  // On the way to the next scene the count waits: a phone already has it, at its first number, over a question nobody may answer yet.
+  const readyIn = useGetReady(stage?.kind === 'collect' && stage.status === 'ACTIVE' && state?.view.status === 'RUNNING' && (!arriving || state?.role === 'player') ? stage.countdownUntil : undefined, room.clockOffset);
+  const readyLeft = arriving && state?.settings.getReadySeconds ? Math.min(readyIn, state.settings.getReadySeconds * 1000) : readyIn;
   if (gone) return <RoomGone reason={gone} game={lastSeen.current?.title} code={lastSeen.current?.code} scores={lastSeen.current?.scores} />;
   if (roomUnavailable) return null;
   if (sessionId && !state && !error && !room.message) return <Loader full className="join-startup" label={r('connecting')} />;
@@ -1177,7 +1184,7 @@ export function RoomScreen() {
     state={state} stage={stage} remaining={stage && stage.status === 'ACTIVE' ? remaining : null} disabled={disabled} connection={{ ok: connected, slow: slowConnection(room.samples) }}
     unconfirmed={room.late && room.pending ? room.pending.type : null} onSaved={settingSaved}
     streetFails={room.streetFails && room.streetFails.stageRunId === stage?.id ? room.streetFails.playerIds : []}
-    send={command} onTimer={change => timer(change)} step={primary} skip={nextAlso ? () => command('stage.advance', { stageRunId: stage!.id }) : null}
+    send={command} onTimer={change => timer(change)} step={arriving ? { kind: 'skip', label: translate('next-scene', 'skip'), run: () => command('nextScene.skip') } : primary} skip={nextAlso && !arriving ? () => command('stage.advance', { stageRunId: stage!.id }) : null}
     onReopen={running && stage?.status === 'CLOSED' && !stage.revealed && !poolDuel && !showOnly && !stage.route?.decision && stage.route?.method !== 'host'
       ? ms => command('stage.reopen', { stageRunId: stage.id, durationMs: ms }) : null}
     onBreak={() => { void roomApi(`/api/rooms/${sessionId}/break`, {}).catch(() => setError(h('breakFailed'))); }}
@@ -1197,7 +1204,8 @@ export function RoomScreen() {
     reactionChoices: state.settings.reactionChoices, reactionLimit: state.settings.reactionLimit, playerId: state.selfPlayerId, onReact: room.sendReaction,
     breakVotes: state.settings.breakVotes && state.view.status === 'RUNNING' ? { votes: state.break.votes, needed: state.break.needed, voted: state.break.voted } : null, onBreak: voteBreak,
     menuIcons: state.view.presentation.phoneMenuIcons, breakMark: t('break.icon') } : null;
-  const providers = (children: React.ReactNode) => <MapRoundContext.Provider value={stage?.id ?? null}><PhoneControlsContext.Provider value={phoneControls}><PlaceholderFillContext.Provider value={placeholderFill}><LookContext.Provider value={look}><PoolAimContext.Provider value={poolAim}><RoomSessionContext.Provider value={sessionId ?? null}><StageActionSlot.Provider value={actionSlot}>{children}</StageActionSlot.Provider></RoomSessionContext.Provider></PoolAimContext.Provider></LookContext.Provider></PlaceholderFillContext.Provider></PhoneControlsContext.Provider></MapRoundContext.Provider>;
+  const providers = (children: React.ReactNode) => <MapRoundContext.Provider value={stage?.id ?? null}><PhoneControlsContext.Provider value={phoneControls}><PlaceholderFillContext.Provider value={placeholderFill}><LookContext.Provider value={look}><PoolAimContext.Provider value={poolAim}><RoomSessionContext.Provider value={sessionId ?? null}><StageActionSlot.Provider value={actionSlot}>{children}
+    <NextSceneLayer view={nextScene} offset={room.clockOffset} players={state?.players ?? []} root={roomRoot} on={!state ? null : role === 'player' ? 'phone' : role === 'display' ? 'screen' : 'host'} lookClass={lookClass} lookStyle={lookStyle} /></StageActionSlot.Provider></RoomSessionContext.Provider></PoolAimContext.Provider></LookContext.Provider></PlaceholderFillContext.Provider></PhoneControlsContext.Provider></MapRoundContext.Provider>;
   // The host's own lobby (board LobbyHost), on the test bench too so starting does not jump from the game's colours to the app's; a tryout keeps the panel on the right.
   if (host && state && state.view.status === 'LOBBY' && !state.tryout && !state.arcade) return providers(<>
     <HostLobbyScreen rootRef={roomRoot} className={`room room-host in-lobby hr-app ui-scheme${connected ? '' : ' offline'}`} style={appScheme}
@@ -1217,7 +1225,7 @@ export function RoomScreen() {
     {roomBar}
     {state?.hostPhone && role === 'player' && state.view.status !== 'FINISHED' && <div className="host-phone-controls">
       <Popover label={rounds('controls')} text={rounds('controls')} closeOnAction>
-        {primary && !forming && <button type="button" className="primary" disabled={disabled} onClick={primary.run}>{primary.label}</button>}
+        {arriving ? <button type="button" className="primary" disabled={disabled} onClick={() => command('nextScene.skip')}>{translate('next-scene', 'skip')}</button> : primary && !forming && <button type="button" className="primary" disabled={disabled} onClick={primary.run}>{primary.label}</button>}
         {stage && onSceneStep(stage) && running && stage.step && (stage.step.side === 'after' || (stage.step.index ?? 0) > 0) && <button type="button" disabled={disabled} onClick={() => command('stage.stepBack', { stageRunId: stage.id })}>{translate('scene-step', 'stepBack')}</button>}
         {stage && onSceneStep(stage) && running && <button type="button" disabled={disabled} onClick={() => command('stage.skipSteps', { stageRunId: stage.id })}>{translate('scene-step', 'skipSteps')}</button>}
         {running && <button type="button" disabled={disabled} onClick={() => command('session.pause')}>{t('host.pause')}</button>}
@@ -1236,7 +1244,7 @@ export function RoomScreen() {
         the retry choice appears once it is really stuck (sending stopped without a confirmation). */}
     {toasts}
     {/* While Get ready counts down, the round under it waits: nothing in it can be reached yet. */}
-    {state && <div className="room-grid" inert={readyLeft > 0 && role === 'player' || undefined}>
+    {state && <div className="room-grid" inert={(readyLeft > 0 || arriving) && role === 'player' || undefined}>
       <div className="room-main">{mainContent}</div>
       {hostAside}
     </div>}

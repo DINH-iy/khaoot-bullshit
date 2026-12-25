@@ -1,0 +1,24 @@
+/* The host's line about the way to the next scene (page 66, board HostNext), in the app's own colours; only its small pictures wear the game's look. */
+.ns-card { flex: none; display: flex; align-items: center; gap: 16px; box-sizing: border-box; min-height: 92px; padding: 0 16px; border-radius: 13px; background: var(--r-card); box-shadow: inset 0 0 0 1px var(--r-line); }
+.ns-card-tile { display: grid; place-items: center; flex: none; width: 62px; height: 62px; border-radius: 14px; }
+.ns-card-what { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ns-card :is(.ns-card-what, .ns-card-name) > span { font-size: 13px; line-height: 1.2; color: var(--r-muted); }
+.ns-card :is(.ns-card-what, .ns-card-name) > b { overflow: hidden; font-size: 17px; font-weight: 700; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.ns-card-how { flex: none; display: flex; align-items: center; gap: 16px; }
+.ns-card-how > .ns-picture { width: 112px; height: 63px; aspect-ratio: auto; border-radius: 8px; box-shadow: 0 0 0 1px var(--r-line); }
+.ns-card-name { display: flex; flex-direction: column; gap: 3px; min-width: 66px; }
+.ns-card .ns-card-name > span { font-size: 12px; }
+.ns-card .ns-card-name > b { font-size: 15px; }
+.ns-card-other { flex: none; }
+.ns-card-bar { flex: none; width: 180px; height: 8px; border-radius: 4px; overflow: hidden; background: var(--r-card-strong, var(--r-line)); }
+.ns-card-bar > i { display: block; height: 100%; background: var(--r-accent); transform-origin: 0 50%; animation: ns-bar linear both; }
+@keyframes ns-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (max-width: 760px) {
+  .ns-card { flex-wrap: wrap; gap: 14px; padding: 14px; border-radius: 16px; }
+  .ns-card-tile { width: 52px; height: 52px; }
+  .ns-card-what { flex: 1 1 calc(100% - 66px); }
+  .ns-card-how { flex: 1; gap: 12px; min-width: 0; }
+  .ns-card-how > .ns-picture { flex: none; width: 104px; height: 58px; }
+  .ns-card .ns-card-name > span { display: none; }
+  .ns-card-bar { width: 100%; }
+}

@@ -20,6 +20,7 @@ import { parseDefinition } from '../game/definition.js';
 import { readUndoOffer } from '../game/undo.js';
 import { readBenchQuestions } from '../game/bench-jump.js';
 import { QUESTION_KINDS, readQuestionNumber, readRunningOrder, readSceneNumber } from '../game/running-order.js';
+import { nextUpFor } from '../game/next-scene/play.js';
 import { librarySheet, playsBeforeAnswers } from '../game/show/who-wrote.js';
 import { addSheet, answerSheets, answersWithIds, keepWhoWroteResults } from '../assets/sheets.js';
 import { defaultMediaDirectory } from '../assets/media.js';
@@ -164,6 +165,8 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     const order = principal.role === 'host' && !hostPhone && !state.tryout ? await readRunningOrder(client, principal.sessionId) : null;
     // The host's Undo toast: the latest Close answers, Reveal or Next while it can still be taken back.
     const undo = order ? await readUndoOffer(client, principal.sessionId) : null;
+    // Which animation Next brings, and whether there is another that fits (the result line's Next up).
+    const nextUp = principal.role === 'host' && !state.tryout ? await nextUpFor(client, principal.sessionId) : null;
     // The test bench's question navigation (practice rooms only): every question of the game, in order.
     const benchList = order ? await readBenchQuestions(client, principal.sessionId) : null;
     // Answers given before the game: the host sees what was uploaded (names and questions, not the answers) when the game plays them.
@@ -184,7 +187,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
       players: players.map(player => { const look = PlayerLookSchema.safeParse(player.look); return { id: player.id, displayName: player.displayName, look: look.success ? look.data : defaultLook(player.id), connected: connected.has(player.id), ...(principal.role === 'host' && player.personId ? { canBan: true } : {}) }; }), settings: { reclaimApproval: state.reclaimApproval, showScores: state.showScores, reactions: state.reactions, soundboard: state.soundboard, eventSounds: state.eventSounds, revealSound: state.revealSound, ...(state.eventCues && { eventCues: state.eventCues }), chat: state.chat, autoClose: state.autoClose, autoCloseSeconds: state.autoCloseSeconds, breakVotes: state.breakVotes, breakPercent: state.breakPercent, reactionLimit: state.reactionLimit, reactionChoices: state.reactionChoices, sideGames: state.sideGames, chips: state.chips, openInvites: state.openInvites, confirmLooks: state.confirmLooks, captainsHint: state.captainsHint, codeOnScreen: state.codeOnScreen, screenButtons: state.screenButtons, saveOnTap: state.saveOnTap, ...(uses.paper ? { paperTone: state.paperTone ?? uses.paper } : {}), ...(state.scoresShown && (session.status === 'RUNNING' || session.status === 'PAUSED') ? { scoresShown: true as const } : {}), quickTimeSeconds: state.quickTimeSeconds, getReadySeconds: state.getReadySeconds, music: state.music, musicVolume: state.musicVolume, entranceVolume: state.entranceVolume, lobbyMusicAutoplay: state.lobbyMusicAutoplay, ...(state.musicTransport ? { musicTransport: state.musicTransport } : {}), awardAuto: state.awardAuto, awardSeconds: state.awardSeconds, ...(state.awardStep && session.status === 'FINISHED' ? { awardStep: state.awardStep } : {}), ...(state.musicMix && state.musicMix.stageRunId === view.stage?.id ? { musicMix: state.musicMix } : {}), signup: state.signup, testBench: state.testBench, ...(lockedRoomSettings(state, session.status).length ? { locked: lockedRoomSettings(state, session.status) } : {}), ...(principal.role === 'host' ? { idleCloseMinutes: state.idleCloseMinutes, keepOpen: state.keepOpen } : {}),
         ...(principal.role === 'host' || hostPhone ? { autoRevealSeconds: state.autoRevealSeconds } : {}) },
       break: { active: Boolean(state.breakStartedAt) && view.status === 'PAUSED', startedAt: state.breakStartedAt, votes: state.breakVoters.length, needed: breakVotesNeeded(state.breakPercent, players.length), voted: Boolean(selfId && state.breakVoters.includes(selfId)) },
-      ...(principal.role === 'host' ? { ownWords: state.ownWords, wordGames } : {}), ...(uses.mapRound ? { mapRound: true as const } : {}), ...(before ? { beforeAnswers: before } : {}), ...(order ? { runningOrder: order, undo } : {}), ...(benchList ? { benchQuestions: benchList.slice(0, 1000) } : {}),
+      ...(principal.role === 'host' ? { ownWords: state.ownWords, wordGames } : {}), ...(uses.mapRound ? { mapRound: true as const } : {}), ...(before ? { beforeAnswers: before } : {}), ...(order ? { runningOrder: order, undo } : {}), ...(nextUp ? { nextUp } : {}), ...(benchList ? { benchQuestions: benchList.slice(0, 1000) } : {}),
       seatRequests: principal.role === 'host' ? pendingRequests(state).map(request => ({ requestId: request.id, playerId: request.playerId, requestedAt: request.requestedAt })) : [], ...roomPeople, nextRoom: state.nextRoom, roomClosed: state.roomClosed, arcade });
   };
 

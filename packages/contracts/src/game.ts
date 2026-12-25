@@ -2,6 +2,7 @@ import { PartyExtrasSchema, TeamCelebrationSchema } from './party-extras.js';
 import { TeamColorSchema } from './team-colors.js';
 import { PhoneMenuIconsSchema } from './phone-menu.js';
 import { z } from 'zod';
+import { NextSceneViewSchema } from './next-scene.js';
 import { DrawAnswerSchema, HeadToHeadKeySchema, HeadToHeadMoveSchema, HeadToHeadViewSchema } from './head-to-head.js';
 import { TimerStyleSchema, ColorSchema, GAME_LANGUAGES, PresentationSchema, ThemeSchema, AnimationChoiceSchema, TranslatedTextsSchema } from './presentation.js';
 import { MINIGAME_KEYS, MinigameRevealSchema, MinigameValueSchema, PublicMinigameSchema, type MinigameKey } from './minigames/shared/catalog.js';
@@ -400,6 +401,10 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   z.object({ ...hostEnvelope, type: z.literal('answers.card'), stageRunId: GameIdSchema, submissionId: GameIdSchema, skipped: z.boolean().optional(), named: z.literal(true).optional() }).strict(),
   // The host skips the round card of a scene that starts a new round.
   z.object({ ...hostEnvelope, type: z.literal('stage.skipRoundCard'), stageRunId: GameIdSchema }).strict(),
+  // To the next scene: end the animation that plays now, on every screen (nothing plays: nothing happens), or take a
+  // different one that fits for the coming scene (`stageRunId`: the round whose result is on).
+  z.object({ ...hostEnvelope, type: z.literal('nextScene.skip') }).strict(),
+  z.object({ ...hostEnvelope, type: z.literal('nextScene.another'), stageRunId: GameIdSchema }).strict(),
   // A minigame draw in one scene: the host draws a game (`index` absent: at random) or picks one (`index`: its place in the draw).
   z.object({ ...hostEnvelope, type: z.literal('stage.draw'), stageRunId: GameIdSchema, index: z.number().int().min(0).max(7).optional() }).strict(),
   // Takes back the host's latest Close answers, Reveal or Next (`stepCommandId`: that step's commandId), within
@@ -520,7 +525,7 @@ export const UNDO_SECONDS = 6;
 export const UNDO_STEPS = ['close', 'reveal', 'next'] as const;
 export type UndoStep = typeof UNDO_STEPS[number];
 /** Round commands available to the phone holding delegated host controls. */
-export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.skipSteps', 'stage.stepBack', 'stage.celebrate', 'stage.reveal', 'stage.hold', 'stage.nextResult', 'stage.resultCards', 'stage.winnerShown', 'answers.show', 'answers.card'] as const;
+export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.skipSteps', 'stage.stepBack', 'stage.celebrate', 'stage.reveal', 'stage.hold', 'stage.nextResult', 'stage.resultCards', 'stage.winnerShown', 'answers.show', 'answers.card', 'nextScene.skip', 'nextScene.another'] as const;
 /** Whether the phone with the host controls may send this as the host. Draw together's own moves stay the player's; only going on is the host's. */
 export const hostPhoneMay = (command: { type?: string | undefined; action?: unknown }) => (HOST_PHONE_COMMANDS as readonly string[]).includes(command.type ?? '')
   || (command.type === 'together.act' && (command.action === 'next' || command.action === 'answer'));
@@ -917,6 +922,8 @@ export const SessionViewSchema = z.object({
   lastAwards: z.array(z.object({ playerId: GameIdSchema, amountMilli: SignedMilliSchema }).strict()).optional(),
   // The look and texts for this moment: the game's, with the current scene's changes on top.
   presentation: z.object({ texts: z.record(z.string(), z.string()), translations: TranslatedTextsSchema.optional(), animations: z.record(z.string(), AnimationChoiceSchema), phoneMenuIcons: PhoneMenuIconsSchema.optional(), themes: z.array(ThemeSchema).max(2) }).strict(),
+  // The animation that brought (or is bringing) the scene, or the end awards, on screen; absent: none.
+  nextScene: NextSceneViewSchema.optional(),
   wheel: WheelViewSchema,
   // The room's music (absent in older views; null: the game has none).
   music: PublicMusicSchema.nullable().optional(),

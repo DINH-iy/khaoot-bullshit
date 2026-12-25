@@ -1,4 +1,5 @@
 import { pickPlaceholders } from './placeholders.js';
+import { anotherNextScene, leadOf, nextSceneFor, skipNextScene, type Leaving } from './next-scene/play.js';
 import { ROUND_CARD_MS, roundCardOf, roundMovesOn } from './rounds.js';
 import { randomInt, randomUUID } from 'node:crypto';
 import type { TeamCelebration } from '@party/contracts';
@@ -64,7 +65,10 @@ export interface Effect {
 async function openStage(tx: Transaction, sessionId: string, number: number, entry: Located, definition: GameDefinition, now: Date,
   poolTryout?: { players: [string] | [string, string] | undefined; seconds: number | undefined; ballBehavior: PoolBallBehavior | undefined; start: PoolStart | undefined },
   // Who wrote this?: the run of the card before, when the scene goes on with its next card.
-  previous?: StageRun): Promise<StageRun> {
+  previous?: StageRun,
+  // Next (or Start) brought the room here: the animation to this scene, if the game has one, plays first (next-scene/play.ts).
+  leaving?: Leaving): Promise<StageRun> {
+  const arrived = entry;
   const players = await tx.sessionPlayer.findMany({ where: { sessionId, leftAt: null }, select: { id: true }, orderBy: { id: 'asc' } });
   let presentation = {};
   // A minigame draw in one scene: one of its games is picked now, once, and kept with the run; from here on the scene
@@ -195,14 +199,18 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
   if (firstStep) { presentation = { ...withStep(presentation, firstStep), explain: readExplain(presentation) ?? { readyIds: [], bare: true } }; readyMs = null; timed = false; }
   // An older scene that starts a round shows its round card first: the round itself (its countdown, minigame start and clock) starts after it.
   const card = roundCardOf(entry.stage) && !duelStartsImmediately && !continued ? ROUND_CARD_MS : 0;
-  const startsAt = new Date(now.getTime() + card);
+  const nextScene = leaving && !continued ? await nextSceneFor(tx, sessionId, definition, leaving, arrived, lineupId, now) : null;
+  // The scene's own clock never runs under the animation that brings it.
+  const lead = Math.max(card, leadOf(nextScene, now));
+  const startsAt = new Date(now.getTime() + lead);
   if (presentation && !firstStep && !('forming' in presentation) && !drawPending(presentation)) presentation = explainedFrom(presentation, startsAt);
   // A minigame starts (after its countdown) as soon as players can play it.
   if (timed) presentation = { ...presentation, ...countdownPresentation(entry.stage, startsAt, eligible, (await tx.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { state: true } })).state) };
   if (timed) presentation = await withTogether(tx, sessionId, entry.stage, presentation, lineupId, (await tx.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { state: true } })).state);
   const poolSeconds = duelStartsImmediately && !teamDuelUnavailable && entry.stage.kind === 'duel' ? poolTryout?.seconds ?? entry.stage.matchSeconds : undefined;
   const played = poolSeconds !== undefined ? poolSeconds * 1000 : timed ? await startedDuration(tx, entry.stage, lineupId, presentation, startsAt) : null;
-  const duration = played === null ? (readyMs === null ? null : readyMs + card) : played + (poolSeconds !== undefined ? 0 : card);
+  const duration = played === null ? (readyMs === null ? null : readyMs + lead) : played + (poolSeconds !== undefined ? 0 : lead);
+  if (nextScene) presentation = { ...presentation, nextScene, ...(played !== null ? { roundStartedAt: startsAt.toISOString() } : {}) };
   // Placeholders in the scene's texts ({player}, {team}, {dice}…) are picked now, once, for every screen.
   const fill = await pickPlaceholders(tx, sessionId, definition, entry.stage, ids, lineupId);
   if (fill) presentation = { ...presentation, fill };
@@ -487,7 +495,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
   }
   if (command.type === 'session.start') {
     requireGame(session.status === 'LOBBY' && !roomState.tryout, 'INVALID_STATE');
-    return { ...empty, stageRunId: (await openStage(tx, session.id, 1, firstStage(definition), definition, now)).id };
+    return { ...empty, stageRunId: (await openStage(tx, session.id, 1, firstStage(definition), definition, now, undefined, undefined, { run: null, awards: [] })).id };
   }
   if (command.type === 'session.pause' || command.type === 'session.resume') {
     requireGame(session.status === (command.type === 'session.pause' ? 'RUNNING' : 'PAUSED'), 'INVALID_STATE');
@@ -569,6 +577,8 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     const undone = await undoStep(tx, session, actor, command, now);
     return { ...empty, stageRunId: undone.stageRunId, awards: undone.awards };
   }
+  if (command.type === 'nextScene.skip') return { ...empty, stageRunId: await skipNextScene(tx, session, definition, now) };
+  if (command.type === 'nextScene.another') return { ...empty, stageRunId: await anotherNextScene(tx, session.id, command.stageRunId) };
   requireGame(session.status === 'RUNNING' || (command.type === 'stage.timer' && session.status === 'PAUSED'), 'INVALID_STATE');
   const found = await tx.stageRun.findFirst({ where: { sessionId: session.id, id: command.stageRunId } });
   requireGame(found && found.nodeKey === session.currentNodeKey, 'INVALID_STATE');
@@ -752,10 +762,12 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
       // Territory's end screen first (board 25): most countries wins, and the points per country.
       const ended = command.type === 'stage.advance' ? await territoryEnd(tx, session, definition, stage, now) : null;
       if (ended) return { ...empty, awards: [...awards, ...ended], stageRunId: stage.id };
-      await tx.gameSession.update({ where: { id: session.id }, data: { status: 'FINISHED', endedAt: now, currentNodeKey: null } });
+      const nextScene = await nextSceneFor(tx, session.id, definition, { run: stage, awards }, null, null, now);
+      const { state } = await tx.gameSession.findUniqueOrThrow({ where: { id: session.id }, select: { state: true } });
+      await tx.gameSession.update({ where: { id: session.id }, data: { status: 'FINISHED', endedAt: now, currentNodeKey: null, ...(nextScene ? { state: { ...(state as object), nextScene } } : {}) } });
       return { ...empty, awards, ...finished };
     }
-    const opened = await openStage(tx, session.id, stage.number + 1, next, definition, now, undefined, more ? stage : undefined);
+    const opened = await openStage(tx, session.id, stage.number + 1, next, definition, now, undefined, more ? stage : undefined, more ? undefined : { run: stage, awards });
     // Next can be undone when the scene it opened stands on its own: not one that starts by making teams, a party
     // choice or a duel (those set up more than the scene itself). The end of the game pays chips: never undone.
     const undoable = !placeMovesOn && !readForming(opened.presentation) && !['route', 'duel', 'teams'].includes(next.stage.kind);

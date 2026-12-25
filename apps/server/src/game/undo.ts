@@ -17,8 +17,8 @@ import type { Award } from './teams/teams.js';
 /** The toast shows UNDO_SECONDS; an Undo pressed at the last moment on a slow connection still counts. */
 export const UNDO_GRACE_MS = 4000;
 const STEP_OF: Record<string, UndoStep> = { 'stage.close': 'close', 'stage.reveal': 'reveal', 'stage.advance': 'next' };
-/** Player actions that do not move the room on (a new look), so they do not end the chance to undo. */
-const QUIET = ['player.look'];
+/** What does not move the room on (a player's new look, the animation between scenes), so it does not end the chance to undo. */
+const QUIET = ['player.look', 'nextScene.skip', 'nextScene.another'];
 
 const StepUndoSchema = z.object({
   formatVersion: z.literal(1),

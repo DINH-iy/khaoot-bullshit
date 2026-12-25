@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { TerritorySettingsSchema, TerritoryStepSchema, TERRITORY_MAPS, AFTER_STEPS, BEFORE_STEPS, TitleStepSchema, LeaderStepSchema, StepOwnSchema, RightStepSchema, ROUND_GRAPHICS, SHOWN_ANSWER_LAYOUTS, SHOWN_ANSWER_NAMES, CHAIN_OUTCOMES, CHAIN_COMPARISONS, CHAIN_FILTERS, CHAIN_OPERATORS, PLACEHOLDERS, PHONE_SHOWS, BUILTIN_SOUNDS, EVENT_CUE_MOMENTS, ANIMATION_PRESETS, AWARD_RULES, GameRoomSettingsSchema, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MinigameSettingsSchemas, MOMENTS, PHONE_MENU_ACTIONS, PHONE_MENU_GLYPHS, RevealEasingSchema, THEME_PRESETS, ThemeSchema, LEGACY_THEME_FIELDS } from '@party/contracts';
+import { NEXT_SCENES, NEXT_SCENE_SPEEDS, NextSceneChoiceSchema, TerritorySettingsSchema, TerritoryStepSchema, TERRITORY_MAPS, AFTER_STEPS, BEFORE_STEPS, TitleStepSchema, LeaderStepSchema, StepOwnSchema, RightStepSchema, ROUND_GRAPHICS, SHOWN_ANSWER_LAYOUTS, SHOWN_ANSWER_NAMES, CHAIN_OUTCOMES, CHAIN_COMPARISONS, CHAIN_FILTERS, CHAIN_OPERATORS, PLACEHOLDERS, PHONE_SHOWS, BUILTIN_SOUNDS, EVENT_CUE_MOMENTS, ANIMATION_PRESETS, AWARD_RULES, GameRoomSettingsSchema, HEAD_TO_HEAD_KEYS, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MinigameSettingsSchemas, MOMENTS, PHONE_MENU_ACTIONS, PHONE_MENU_GLYPHS, RevealEasingSchema, THEME_PRESETS, ThemeSchema, LEGACY_THEME_FIELDS } from '@party/contracts';
 
 // The instructions the app copies for an AI ("Copy instructions for an AI") must know every
 // feature an author can use, or AI-made games silently miss them. When a feature is added,
@@ -50,6 +50,9 @@ describe('the instructions for an AI know every feature', () => {
     expect(missing(quoted(fields))).toEqual([]);
     expect(missing(quoted(fields.flatMap(field => optionsOf(ThemeSchema.shape[field as keyof typeof ThemeSchema.shape]))))).toEqual([]);
     expect(missing(quoted([...Object.keys(ANIMATION_PRESETS), ...Object.keys(MOMENTS)]))).toEqual([]);
+  });
+  it('the animation to the next scene: every one, and every setting', () => {
+    expect(missing(['nextScene', 'surprise', ...NEXT_SCENES, ...NEXT_SCENE_SPEEDS, ...Object.keys(NextSceneChoiceSchema.shape)])).toEqual([]);
   });
   it('host points on writing, upload and drawing rounds', () => {
     expect(instructions).toMatch(/Points on `"writing"`, `"upload"` and `"drawing"`: add `"maxPoints"/);

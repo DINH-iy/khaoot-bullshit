@@ -1,6 +1,7 @@
 import { UploadedFontSchema } from './fonts.js';
 import { PhoneMenuIconsSchema } from './phone-menu.js';
 import { z } from 'zod';
+import { NextSceneChoiceSchema } from './next-scene.js';
 import { MINIGAME_KEYS, MINIGAMES, type MinigameKey } from './minigames/shared/catalog.js';
 
 // How a game looks, sounds (later) and moves. Everything players, the shared
@@ -338,7 +339,9 @@ export type GameLanguage = typeof GAME_LANGUAGES[number];
 export const TranslatedTextsSchema = z.partialRecord(z.enum(GAME_LANGUAGES), TextsSchema);
 export type TranslatedTexts = z.infer<typeof TranslatedTextsSchema>;
 const AnimationsSchema = z.record(z.string(), AnimationChoiceSchema).refine(animations => Object.keys(animations).every(key => key in MOMENTS), 'Unknown moment');
-export const PresentationSchema = z.object({ texts: TextsSchema.optional(), translations: TranslatedTextsSchema.optional(), theme: ThemeSchema.optional(), animations: AnimationsSchema.optional(), phoneMenuIcons: PhoneMenuIconsSchema.optional() }).strict();
+export const PresentationSchema = z.object({ texts: TextsSchema.optional(), translations: TranslatedTextsSchema.optional(), theme: ThemeSchema.optional(), animations: AnimationsSchema.optional(), phoneMenuIcons: PhoneMenuIconsSchema.optional(),
+  // To the next scene (canvas page 66); left out: as before, the scene start animation (`sceneEnter`).
+  nextScene: NextSceneChoiceSchema.optional() }).strict();
 export type Presentation = z.infer<typeof PresentationSchema>;
 
 export function mergePresentationTexts(game?: Presentation, scene?: Presentation) {
