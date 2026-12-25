@@ -176,6 +176,7 @@ Rules for components:
 The full spec is the “Game kit” board on page 22. In short:
 - Phone (page 50 replaces the head of page 22): status bar · line 60 px (Menu, icon + name 16 px, time 18 px, React; in teams the team’s letter in place of the icon) · time bar 6 px · play area · action zone (58–76 px button + 20 px and the safe area).
 - Shared screen: header chip + status · one-line title (40 px) · stage · footer counts (“and N more”). 56 px side margins.
+- How to play on the shared screen: a poster (name, one line, one moving picture) for 3 seconds, then three steps of at most four words; in the game’s style with one of its answer colours, no long text. Phones show the three steps with the same pictures (page 58).
 - Moments: How to play → Ready (all ready or 15 s) → 3-2-1 → Play → Done (waiting) → Result. Pause freezes and keeps progress.
 - One control pattern per game: big pad · choices (colour + symbol, sized to content, never stretched to fill) · aim then Lock in · number pick · draw (16 colours + sizes, eraser, undo, clear) · board/keys · stop the moment · turns.
 - Reuse the app's real game visuals, never a look-alike: the pool table is the app's own canvas drawing; roulette is the app's wheel (real pocket order, CSS conic wheel, bowl, turret, ball) and RouletteBoard (0 + 1–18 | 19–36 halves, dozens/columns row, outside row, Free/1/5/10/25/100 chips + your own chip) everywhere it appears.

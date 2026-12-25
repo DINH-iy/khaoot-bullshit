@@ -21,6 +21,7 @@ export const GAME_COVERS: Record<ArcadeGame, { icon: IconName; glow: string; dar
   'heads-or-tails': { icon: 'coins', glow: '#e9b208', dark: '#713f12' },
   'red-or-black-roulette': { icon: 'ferris-wheel', glow: '#da2626', dark: '#1c1b28' },
   'relay-drawing': { icon: 'pencil', glow: '#a754f6', dark: '#581c87' },
+  'draw-together': { icon: 'brush', glow: '#36a2eb', dark: '#312e81' },
   hangman: { icon: 'a-large-small', glow: '#63738a', dark: '#1e293b' },
   bus: { icon: 'bus', glow: '#f39d0c', dark: '#1e3a8a' },
   majority: { icon: 'arrow-left-right', glow: '#2662e9', dark: '#be123c' },

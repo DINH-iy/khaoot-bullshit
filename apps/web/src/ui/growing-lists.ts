@@ -34,10 +34,10 @@ export function answeredSeats(players: number, max = 18): { shown: number; more:
 export const HOST_LIST_SEARCH_FROM = 13;
 /** A phone's Players sheet with search shows this many rows, then “and N more” (board DockPlayers). */
 export const PHONE_PLAYERS_SHOWN = 9;
-export type PlayerFilter = 'all' | 'away';
-export function filterPlayers<T extends { displayName: string; connected: boolean }>(players: readonly T[], query: string, filter: PlayerFilter): T[] {
+export type PlayerFilter = 'all' | 'away' | 'loading';
+export function filterPlayers<T extends { id?: string; displayName: string; connected: boolean }>(players: readonly T[], query: string, filter: PlayerFilter, loading?: ReadonlySet<string>): T[] {
   const wanted = fold(query.trim());
-  return players.filter(player => (filter === 'all' || !player.connected) && (!wanted || fold(player.displayName).includes(wanted)));
+  return players.filter(player => (filter === 'all' || (filter === 'away' ? !player.connected : Boolean(player.id && loading?.has(player.id)))) && (!wanted || fold(player.displayName).includes(wanted)));
 }
 /** Lower case without accents, so “noor” finds “Nóor”. */
 const fold = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase();

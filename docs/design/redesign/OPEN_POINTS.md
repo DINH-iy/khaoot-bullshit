@@ -1,6 +1,6 @@
 # Open points (redesign)
 
-The one list of what is still open, one line per point. What is built is in BUILD_PLAN.md; where a built screen differs from its board on purpose is in [DIFFERENCES.md](DIFFERENCES.md). When a point is done, delete it (no strike-through, no “done”). Checks on real phones, TVs and the Pi are the owner's and are not listed here. The old, longer list (with notes and decisions) is in git before 23 December 2026.
+The one list of what is still open, one line per point. What still has to be built is in [BUILD_PLAN.md](BUILD_PLAN.md); where a built screen differs from its board on purpose is in [DIFFERENCES.md](DIFFERENCES.md). When a point is done, delete it (no strike-through, no “done”). Checks on real phones, TVs and the Pi are the owner's and are not listed here. The old, longer list (with notes and decisions) is in git before 23 December 2026.
 
 ## 1. Your decisions
 

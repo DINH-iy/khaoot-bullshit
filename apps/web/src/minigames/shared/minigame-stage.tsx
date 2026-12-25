@@ -18,6 +18,9 @@ import { formatPoints } from '../../room/results.js';
 import type { Result } from './countdown.js';
 import { RelayDrawing } from '../relay-drawing/relay-drawing.js';
 import { UndercoverTable, type UndercoverAct } from '../undercover/undercover.js';
+import { TogetherPhone, type TogetherAct } from '../draw-together/phone.js';
+import { TogetherScreen } from '../draw-together/screen.js';
+import type { TogetherLive } from '../draw-together/live-lines.js';
 import { StepPhone, StepScreen, type SendMove } from './steps/step-game.js';
 import { useServerNow } from './clock.js';
 import { ClapCue } from '../clap-beat/clap-beat.js';
@@ -46,13 +49,15 @@ export interface MinigameLive { strokes: LiveStrokes; sendStroke: (message: { st
   /** Street view (page 45): where the host looks, and the phones that could not load the street (the host's). */
   look?: StreetLook | null; sendLook?: (look: StreetLook) => void; streetFails?: { stageRunId: string; playerIds: string[] } | null; sendStreetFail?: (stageRunId: string) => void;
   /** Hot & cold (page 44): everyone's last tap (screens), and a tap answered with how warm it is (phones). */
+  /** Draw together: the team's lines while they are drawn. */
+  together?: TogetherLive;
   probes?: { stageRunId: string; taps: Record<string, { n: number; found: boolean; at?: GeoPoint }> } | null; sendProbe?: (stageRunId: string, at: GeoPoint) => Promise<{ word: HotWord; km?: number } | null> }
 
 /**
  * A running minigame. Phones get the controls (or their own result once sent);
  * the shared screen and host see how to play, the countdown and GO.
  */
-export function MinigameStage({ state, stage, offset, canPlay, disabled, onResult, live, onPart, onMove, onUndercover, framed = false }: { state: RoomSnapshot; stage: Stage; offset: number; canPlay: boolean; disabled: boolean; onResult: (result: Result) => void; live: MinigameLive; onPart: (turn: number, assetId: string) => void ; onMove: SendMove; onUndercover: UndercoverAct;
+export function MinigameStage({ state, stage, offset, canPlay, disabled, onResult, live, onPart, onMove, onUndercover, onTogether, remaining = null, framed = false }: { state: RoomSnapshot; stage: Stage; offset: number; canPlay: boolean; disabled: boolean; onResult: (result: Result) => void; live: MinigameLive; onPart: (turn: number, assetId: string) => void ; onMove: SendMove; onUndercover: UndercoverAct; onTogether?: TogetherAct; /** The time left in the round's step. */ remaining?: number | null;
   /** In the game kit's frame (room screens): the frame shows the name, How to play, 3-2-1 and Paused; Done is the kit's. */ framed?: boolean }) {
   const t = useText(); const minigame = stage.minigame!;
   const c = useTexts('controls');
@@ -85,6 +90,11 @@ export function MinigameStage({ state, stage, offset, canPlay, disabled, onResul
     return <p className="mg-paused" role="status">{waitsForFlip ? translate('coin', 'waitFlip') : t('progress.locked')}</p>;
   }
   const settings = minigame.settings as MinigameSettings;
+  // Draw together: its own screens, step by step (page 54).
+  if (minigame.game === 'draw-together') { if (!minigame.together) return null;
+    if (state.view.status === 'PAUSED') return <p className="mg-paused" role="status">{t('phase.paused')}</p>;
+    return state.role === 'player' && live.together ? <TogetherPhone state={state} stage={stage} view={minigame.together} offset={offset} remaining={remaining} disabled={disabled} act={(action, extra) => onTogether?.(action, extra)} live={live.together} />
+      : <TogetherScreen state={state} stage={stage} view={minigame.together} offset={offset} remaining={remaining} />; }
   if (minigame.game === 'relay-drawing') return state.view.status === 'PAUSED' ? <p className="mg-paused" role="status">{t('phase.paused')}</p>
     : <RelayDrawing state={state} stage={stage} offset={offset} canPlay={canPlay} disabled={disabled} onVote={(teamId, value = 0) => send({ value, teamId })} onPart={onPart} live={live} />;
   // Undercover / Mr. White: one table for everyone, each phone with its own secret word.

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
-import { formatRoomCode, type MusicProgress, type RoomSnapshot } from '@party/contracts';
+import { formatRoomCode, type FilesState, type MusicProgress, type RoomFiles, type RoomSnapshot } from '@party/contracts';
 import { Icon } from '../../presentation/icons.js';
 import { Avatar } from '../../players/avatar.js';
 import { useTexts, type TextKeyOf, type Translate } from '../../i18n/texts.js';
@@ -13,6 +13,7 @@ import { HostBar } from './host-bar.js';
 import { useAnchored, type MenuItem } from './round-tools.js';
 import { rowName } from './running-order.js';
 import type { HostStep } from './host-room.js';
+import { countReady, FaceRing, FilesText, NO_FILES, ReadyCheck, ReadyLine, ReadyNote } from '../../getting-ready/host-ready.js';
 import './host-room.css';
 import './host-lobby-screen.css';
 
@@ -26,19 +27,22 @@ type T = Translate<TextKeyOf<'host-lobby'>>;
  * the right the big Start, what is ready, how to invite and what phones do while waiting. On a phone: the code, the
  * checks and the players behind one row, with Start pinned at the bottom. Colours are the app's (light or dark), not the game's.
  */
-export function HostLobbyScreen({ connectionMenu, state, disabled, connection, menu, send, onError, start, onSettings, onInvite, requests, benchHref, music, playersRef, className, style, rootRef, children }: {
-  state: RoomSnapshot; disabled: boolean; connection: { ok: boolean; slow: boolean }; menu: readonly MenuItem[]; send: Send; onError: (message: string) => void;
+export function HostLobbyScreen({ connectionMenu, files = NO_FILES, state, disabled, connection, menu, send, onError, start, onSettings, onInvite, requests, benchHref, music, playersRef, className, style, rootRef, children }: {
+  state: RoomSnapshot; files?: RoomFiles | undefined; disabled: boolean; connection: { ok: boolean; slow: boolean }; menu: readonly MenuItem[]; send: Send; onError: (message: string) => void;
   start: HostStep | null; onSettings: (tab?: 'sound' | 'waiting' | 'host') => void; onInvite: () => void; requests: ReactNode; benchHref: string | undefined;
   connectionMenu?: ReactNode; music: MusicProgress | null | undefined; playersRef?: Ref<HTMLDivElement>; className: string; style?: CSSProperties | undefined; rootRef?: Ref<HTMLElement>; children?: ReactNode;
 }) {
-  const t = useTexts('host-lobby'); const hr = useTexts('host-room'); const g = useTexts('growing-lists');
+  const t = useTexts('host-lobby'); const hr = useTexts('host-room'); const g = useTexts('growing-lists'); const gr = useTexts('getting-ready');
   const [people, setPeople] = useState(false); const [sheet, setSheet] = useState(false);
   const [query, setQuery] = useState(''); const [filter, setFilter] = useState<PlayerFilter>('all');
   const fresh = useFresh(state.players);
   const url = publicJoinUrl(location.origin, state.roomCode);
   const copy = () => navigator.clipboard.writeText(url);
   const many = state.players.length >= HOST_LIST_SEARCH_FROM;
-  const shown = many ? filterPlayers(state.players, query, filter) : state.players;
+  const loading = countReady(state.players, files).waiting;
+  // The filter Getting ready is there only while someone is in it.
+  const chosen = filter === 'loading' && !loading.length ? 'all' : filter;
+  const shown = many ? filterPlayers(state.players, query, chosen, new Set(loading.map(player => player.id))) : state.players;
   const away = state.players.filter(player => !player.connected).length;
   const first = state.runningOrder?.find(row => row.state === 'next');
   const count = t(state.players.length === 1 ? 'playersOne' : 'playersCount', { count: state.players.length });
@@ -59,13 +63,13 @@ export function HostLobbyScreen({ connectionMenu, state, disabled, connection, m
     {many && <div className="hl-search">
       <label className="hl-find"><Icon name="search" size={14} /><input type="search" aria-label={g('findPlayer')} placeholder={g('findPlayer')} value={query} onChange={event => setQuery(event.target.value)} /></label>
       <div className="hl-filters" role="group" aria-label={g('whichPlayers')}>
-        {([['all', g('allPlayers', { count: state.players.length })], ['away', g('reconnecting', { count: away })]] as const).map(([value, label]) =>
-          <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}
+        {([['all', g('allPlayers', { count: state.players.length })], ...(loading.length ? [['loading', gr('filter', { count: loading.length })] as const] : []), ['away', g('reconnecting', { count: away })]] as const).map(([value, label]) =>
+          <button key={value} type="button" aria-pressed={chosen === value} onClick={() => setFilter(value)}>{label}</button>)}
       </div>
     </div>}
     {many && !shown.length && <p role="status" className="hl-hint">{g('noMatch', { query })}</p>}
     <div ref={playersRef} role="list" className={`hl-players${many ? ' is-many' : ''}`}>
-      {shown.map(player => <LobbyRow key={player.id} player={player} fresh={fresh.has(player.id)} state={state} disabled={disabled} send={send} onError={onError} t={t} />)}
+      {shown.map(player => <LobbyRow key={player.id} player={player} files={files.players[player.id]} fresh={fresh.has(player.id)} state={state} disabled={disabled} send={send} onError={onError} t={t} />)}
     </div>
   </>;
   const peopleButton = (short: boolean) => (state.expected !== undefined) && <button type="button" className="hr-ghost hl-people-button" aria-expanded={people} onClick={() => setPeople(!people)}>{t(people ? 'hidePeople' : short ? 'addPeopleShort' : 'addPeople')}</button>;
@@ -75,7 +79,7 @@ export function HostLobbyScreen({ connectionMenu, state, disabled, connection, m
     <div className="hl-body">
       <section className="hl-main" aria-labelledby="lobby-heading">
         {requests}
-        <div className="hl-head"><h2 id="lobby-heading">{t('players', { count: state.players.length })}</h2>{peopleButton(false)}</div>
+        <div className="hl-head"><h2 id="lobby-heading">{t('players', { count: state.players.length })}</h2><ReadyLine players={state.players} files={files} />{peopleButton(false)}</div>
         {people && <div className="hl-people"><ExpectedPeople state={state} sessionId={state.view.sessionId} onError={onError} /></div>}
         {list}
         <p className="hl-hint">{t('hint')}</p>
@@ -85,7 +89,7 @@ export function HostLobbyScreen({ connectionMenu, state, disabled, connection, m
         {start && <button type="button" className="hl-start" disabled={disabled || start.blocked} onClick={start.run}>
           <span className="hl-start-main"><Icon name="play" size={18} />{start.label}<kbd aria-hidden="true">{t('space')}</kbd></span>
           <span className="hl-start-sub">{first ? t('startFirst', { players: count, name: rowName(first, hr) }) : count}</span></button>}
-        <LobbyChecks state={state} music={music} onScreen={onInvite} onError={onError} onBefore={() => onSettings('host')} t={t} />
+        <LobbyChecks files={files} onPlayers={() => setSheet(true)} state={state} music={music} onScreen={onInvite} onError={onError} onBefore={() => onSettings('host')} t={t} />
         <button type="button" className="hl-code-card" onClick={onInvite}>
           <span className="hl-code-qr"><JoinQr origin={location.origin} roomCode={state.roomCode} link={false} copy={false} /></span>
           <span className="hl-code-text"><small>{t('codeShare')}</small><strong>{formatRoomCode(state.roomCode)}</strong></span></button>
@@ -96,7 +100,7 @@ export function HostLobbyScreen({ connectionMenu, state, disabled, connection, m
         </section>
         <WaitingCard state={state} disabled={disabled} onError={onError} t={t} />
         <button type="button" className="hl-players-row" onClick={() => setSheet(true)} aria-haspopup="dialog">
-          <span className="hl-faces" aria-hidden="true">{state.players.slice(0, 5).map(player => <Avatar key={player.id} look={player.look} size={28} />)}</span>
+          <span className="hl-faces" aria-hidden="true">{state.players.slice(0, 5).map(player => countReady(state.players, files).total ? <span key={player.id} className="hl-face"><FaceRing files={files.players[player.id]} size={38} /><Avatar look={player.look} size={30} /><span className={`hl-dot${player.connected ? '' : ' is-off'}`} /></span> : <Avatar key={player.id} look={player.look} size={28} />)}</span>
           <span className="hl-players-count">{count}</span>
           {requestCount > 0 && <span className="hl-badge">{t(requestCount === 1 ? 'requestsOne' : 'requestsN', { count: requestCount })}</span>}
           <Icon name="chevron-right" size={14} /></button>
@@ -106,6 +110,7 @@ export function HostLobbyScreen({ connectionMenu, state, disabled, connection, m
     </div>
     {start && <div className="hl-dock"><button type="button" className="hl-start" disabled={disabled || start.blocked} onClick={start.run}><span className="hl-start-main"><Icon name="play" size={18} />{start.label}</span></button></div>}
     {sheet && <PlayersSheet onClose={() => setSheet(false)} title={t('players', { count: state.players.length })} action={peopleButton(true)}>
+      <ReadyNote players={state.players} files={files} />
       {requests}
       {people && <div className="hl-people"><ExpectedPeople state={state} sessionId={state.view.sessionId} onError={onError} /></div>}
       {list}
@@ -134,12 +139,12 @@ function useFresh(players: readonly Player[]): Set<string> {
 }
 
 /** One player (board LobbyHost): face with the connection dot, name, how they are in; ••• opens their tools. */
-function LobbyRow({ player, fresh, state, disabled, send, onError, t }: { player: Player; fresh: boolean; state: RoomSnapshot; disabled: boolean; send: Send; onError: (message: string) => void; t: T }) {
+function LobbyRow({ player, files, fresh, state, disabled, send, onError, t }: { player: Player; files: FilesState | undefined; fresh: boolean; state: RoomSnapshot; disabled: boolean; send: Send; onError: (message: string) => void; t: T }) {
   const { open, setOpen, box } = useAnchored(); const h = useTexts('host');
   const status = !player.connected ? 'away' : fresh ? 'new' : 'phone';
   return <div ref={box} role="listitem" className={`hl-row is-${status}${open ? ' is-open' : ''}`}>
-    <span className="hl-face"><Avatar look={player.look} size={36} /><span className="hl-dot" aria-hidden="true" /></span>
-    <span className="hl-row-text"><span className="hl-name">{player.displayName}</span><span className="visually-hidden"> · {h(player.connected ? 'connected' : 'disconnected')} · </span><span className="hl-state">{t(status === 'away' ? 'stAway' : status === 'new' ? 'stNew' : 'stPhone')}</span></span>
+    <span className="hl-face"><FaceRing files={files} /><Avatar look={player.look} size={36} /><span className="hl-dot" aria-hidden="true" /></span>
+    <span className="hl-row-text"><span className="hl-name">{player.displayName}</span><span className="visually-hidden"> · {h(player.connected ? 'connected' : 'disconnected')} · </span><span className={`hl-state${status === 'phone' && files && (files.state === 'ready' || files.state === 'simple') ? ' has-tick' : ''}`}>{status === 'phone' && files ? <FilesText files={files} /> : t(status === 'away' ? 'stAway' : status === 'new' ? 'stNew' : 'stPhone')}</span></span>
     <button type="button" className="hr-ghost hr-icon hl-manage" aria-label={t('manage', { name: player.displayName })} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="ellipsis" size={16} /></button>
     {open && <div className="hr-pop hl-tools" role="dialog" aria-label={t('manage', { name: player.displayName })}>
       <PlayerTools player={player} state={state} disabled={disabled} send={(type, extra) => send(type, extra)} onError={onError} /></div>}
@@ -147,14 +152,17 @@ function LobbyRow({ player, fresh, state, disabled, send, onError, t }: { player
 }
 
 /** What is ready before the start (board LobbyHost): the shared screen, the music (with its controls behind *Change*), anyone reconnecting, the side games. */
-function LobbyChecks({ state, music, onScreen, onError, onBefore, t }: { state: RoomSnapshot; music: MusicProgress | null | undefined; onScreen: () => void; onError: (message: string) => void; onBefore: () => void; t: T }) {
+function LobbyChecks({ files, onPlayers, state, music, onScreen, onError, onBefore, t }: { files: RoomFiles; onPlayers: () => void; state: RoomSnapshot; music: MusicProgress | null | undefined; onScreen: () => void; onError: (message: string) => void; onBefore: () => void; t: T }) {
   const away = state.players.filter(player => !player.connected);
   const { open, setOpen, box } = useAnchored();
   const track = state.view.music?.playlist[0]?.title;
-  const s = state.settings;
+  const s = state.settings; const gr = useTexts('getting-ready');
+  // The shared screen's own download: a line under it, only for the host.
+  const screen = state.displayConnected && files.screen && files.screen.state !== 'ready' ? gr(files.screen.state === 'simple' ? 'simplerMap' : files.screen.state === 'slow' ? 'hostSlow' : 'gettingMap') : null;
   return <ul className="hl-card hl-checks" aria-label={t('checks')}>
+    <ReadyCheck players={state.players} files={files} onOpen={onPlayers} />
     {state.players.length === 0 && <Check ok={false} title={t('nobody')} sub={t('nobodySub')} />}
-    <Check ok={state.displayConnected === true} title={t(state.displayConnected ? 'screenOn' : 'screenOff')} sub={t(state.displayConnected ? 'screenName' : 'screenOffSub')}
+    <Check ok={state.displayConnected === true} title={t(state.displayConnected ? 'screenOn' : 'screenOff')} sub={screen ?? t(state.displayConnected ? 'screenName' : 'screenOffSub')}
       action={state.displayConnected ? undefined : <button type="button" className="hl-act" onClick={onScreen}>{t('openScreen')}</button>} />
     {state.view.music && <Check ok={s.music !== false} title={t(s.music !== false ? 'musicOn' : 'musicOff')}
       sub={s.music !== false ? (track ? t('musicLine', { track, volume: s.musicVolume }) : `${s.musicVolume}%`) : t('musicLineOff')}

@@ -27,6 +27,7 @@ import { GeoPlayResult } from '../where-in-the-world/phone-result-modes.js';
 import { Icon } from '../../presentation/icons.js';
 import { Avatar } from '../../players/avatar.js';
 import { PlaceCard } from '../../room/place-card.js';
+import { TogetherPhoneResult } from '../draw-together/phone-end.js';
 import { ResultPoints } from '../../room/reveal-stage.js';
 import './phone-result.css';
 import './frame/frame.css';
@@ -37,6 +38,10 @@ type Answer = Extract<Reveal['answer'], { kind: 'minigame' }>;
 export function MinigamePhoneResult({ stage, state, answer, reveal, label, offset }: {
   stage: Stage; state: RoomSnapshot; answer: Answer; reveal: Reveal; label: string; offset: number;
 }) {
+  if (stage.minigame?.together) return <TogetherPhoneResult state={state} stage={stage} view={stage.minigame.together} offset={offset} awardMilli={reveal.awards.find(award => award.playerId === state.selfPlayerId)?.amountMilli} />;
+  return <PhoneResult stage={stage} state={state} answer={answer} reveal={reveal} label={label} offset={offset} />;
+}
+function PhoneResult({ stage, state, answer, reveal, label, offset }: { stage: Stage; state: RoomSnapshot; answer: Answer; reveal: Reveal; label: string; offset: number }) {
   const t = useTexts('minigame-phone-results'); const kit = useTexts('minigame-kit'); const coinText = useTexts('coin');
   const c = useTexts('controls');
   const roulette = useTexts('roulette');

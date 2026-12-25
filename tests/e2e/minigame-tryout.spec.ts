@@ -122,7 +122,7 @@ test('a tryout shows the shared screen (boards Tryout_tap, Tryout_pool): the str
 
 test('every hosted minigame opens and reveals a compact phone result in the bench', async ({ page, baseURL }) => {
   test.skip(test.info().project.name !== 'desktop-chrome', 'The bench is exercised on the desktop.');
-  test.setTimeout(120_000);
+  test.setTimeout(220_000);
   await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
   await openTryout(page);
   const panel = page.getByRole('region', { name: 'Minigame Tryout' });
@@ -137,7 +137,7 @@ test('every hosted minigame opens and reveals a compact phone result in the benc
     'stop-clock': '.mg-stop-clock', 'lucky-doors': '.door-picks', 'perfect-circle': '.drawing-pad', 'cut-the-line': '.mg-cut-line',
     'match-the-angle': '.mg-match-angle', 'count-the-dots': '.mg-dot-form', 'draw-the-graph': '.graph-phone',
     'heads-or-tails': '.coin-choices', 'red-or-black-roulette': '.roulette-table',
-    'relay-drawing': '.mg-relay', 'brick-rally': '.brick-rally', bus: '.bus-picks', majority: '.majority-picks', hangman: '.hangman-keys',
+    'relay-drawing': '.mg-relay', 'brick-rally': '.brick-rally', bus: '.bus-picks', majority: '.majority-picks', hangman: '.hangman-keys', 'draw-together': '.dt-phone',
     // Two bench phones are too few for Undercover: it says so (the three-phone game is tested below).
     undercover: '.uc-few', 'where-in-the-world': '.geo-phone:not(.geo-phone-result)',
   };
@@ -167,18 +167,20 @@ test('every hosted minigame opens and reveals a compact phone result in the benc
     for (const frame of [host, phone]) {
       const heading = frame.locator('#stage-heading');
       // Team games show a team setup title before the actual round starts.
-      if (game === 'relay-drawing' || game === 'bus') await expect(heading).toBeVisible();
+      if (game === 'relay-drawing' || game === 'bus' || game === 'draw-together') await expect(heading).toBeVisible();
       else await expect(heading).toHaveText(title);
       const card = frame.locator('.kind-minigame');
       expect(await card.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
     }
-    if (game === 'relay-drawing' || game === 'bus') {
+    if (game === 'relay-drawing' || game === 'bus' || game === 'draw-together') {
       await host.getByRole('button', { name: /start.*teams/i }).click();
     }
     await startMinigame(host);
     const active = phone.locator(playSurface[game]).first();
     await expect(active).toBeVisible();
     expect(await active.evaluate(overflow), `${game} play controls`).toEqual({ horizontal: 0, underMenu: 0 });
+    // It has steps of its own instead of answers that close; the whole round is in draw-together.spec.ts.
+    if (game === 'draw-together') continue;
     await host.getByRole('button', { name: 'Close answers', exact: true }).click();
     await expect(active).toHaveCount(0);
     const result = phone.locator('.mg-personal-result, .dot-result, .geo-phone-result');

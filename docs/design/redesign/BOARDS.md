@@ -529,3 +529,188 @@ Every screen at its real size, for `npm run design:compare -- 55-dropdowns/<view
 - [16-style-pub-quiz-short-list](boards/55-dropdowns/views/16-style-pub-quiz-short-list.jpg) · 380×560
 - [17-style-neon-night-numbers](boards/55-dropdowns/views/17-style-neon-night-numbers.jpg) · 380×560
 - [18-style-bright-and-playful-icons](boards/55-dropdowns/views/18-style-bright-and-playful-icons.jpg) · 380×560
+
+## 56 Getting ready
+
+Build spec: [prompts/getting-ready-build.md](prompts/getting-ready-build.md). The movement and the exact words are on the third board.
+
+| Board | Size | Picture | Source |
+|---|---|---|---|
+| The phone: every state, when it goes differently, five styles | 2970×3152 | [GR_board.jpg](boards/56-getting-ready/GR_board.jpg) | [GR_board.dc.html](canvas-src/GR_board.dc.html) (screens in [ReadyPhone.dc.html](canvas-src/ReadyPhone.dc.html)) |
+| The host lobby with 4 and 40 players, Start pressed early, the host’s phone | 2970×5196 | [GR_board2.jpg](boards/56-getting-ready/GR_board2.jpg) | [GR_board2.dc.html](canvas-src/GR_board2.dc.html) (screens in [ReadyHost.dc.html](canvas-src/ReadyHost.dc.html)) |
+| The shared screen, how it moves, the exact words | 2970×3148 | [GR_board3.jpg](boards/56-getting-ready/GR_board3.jpg) | [GR_board3.dc.html](canvas-src/GR_board3.dc.html) (screens in [ReadyTv.dc.html](canvas-src/ReadyTv.dc.html)) |
+
+Every screen at its real size, for `npm run design:compare -- 56-getting-ready/<view> "<url>"`:
+
+- [01-phone-try-it](boards/56-getting-ready/views/01-phone-try-it.jpg) · 390×844
+- [02-phone-this-game-needs-nothing](boards/56-getting-ready/views/02-phone-this-game-needs-nothing.jpg) · 390×844
+- [03-phone-just-started](boards/56-getting-ready/views/03-phone-just-started.jpg) · 390×844
+- [04-phone-halfway](boards/56-getting-ready/views/04-phone-halfway.jpg) · 390×844
+- [05-phone-ready](boards/56-getting-ready/views/05-phone-ready.jpg) · 390×844
+- [06-phone-slow-after-20-seconds](boards/56-getting-ready/views/06-phone-slow-after-20-seconds.jpg) · 390×844
+- [07-phone-it-didnt-work](boards/56-getting-ready/views/07-phone-it-didnt-work.jpg) · 390×844
+- [08-else-connection-lost](boards/56-getting-ready/views/08-else-connection-lost.jpg) · 390×844
+- [09-else-back-again](boards/56-getting-ready/views/09-else-back-again.jpg) · 390×844
+- [10-else-joined-after-start](boards/56-getting-ready/views/10-else-joined-after-start.jpg) · 390×844
+- [11-else-the-map-round-comes-too-soon](boards/56-getting-ready/views/11-else-the-map-round-comes-too-soon.jpg) · 390×844
+- [12-else-tap-the-bars-simpler-map](boards/56-getting-ready/views/12-else-tap-the-bars-simpler-map.jpg) · 390×844
+- [13-style-pub-quiz](boards/56-getting-ready/views/13-style-pub-quiz.jpg) · 390×844
+- [14-style-pub-quiz-ready](boards/56-getting-ready/views/14-style-pub-quiz-ready.jpg) · 390×844
+- [15-style-bright-playful](boards/56-getting-ready/views/15-style-bright-playful.jpg) · 390×844
+- [16-style-bright-playful-ready](boards/56-getting-ready/views/16-style-bright-playful-ready.jpg) · 390×844
+- [17-style-clean](boards/56-getting-ready/views/17-style-clean.jpg) · 390×844
+- [18-style-neon-night](boards/56-getting-ready/views/18-style-neon-night.jpg) · 390×844
+- [19-host-this-game-needs-nothing](boards/56-getting-ready/views/19-host-this-game-needs-nothing.jpg) · 1440×900
+- [20-host-almost-everyone-and-a-long-name](boards/56-getting-ready/views/20-host-almost-everyone-and-a-long-name.jpg) · 1440×900
+- [21-host-click-the-line](boards/56-getting-ready/views/21-host-click-the-line.jpg) · 1440×900
+- [22-host-everyone-is-ready](boards/56-getting-ready/views/22-host-everyone-is-ready.jpg) · 1440×900
+- [23-host-all-kinds-together](boards/56-getting-ready/views/23-host-all-kinds-together.jpg) · 1440×900
+- [24-host-40-players](boards/56-getting-ready/views/24-host-40-players.jpg) · 1440×900
+- [25-host-you-pressed-start-anyway](boards/56-getting-ready/views/25-host-you-pressed-start-anyway.jpg) · 1440×900
+- [26-hostphone-needs-nothing](boards/56-getting-ready/views/26-hostphone-needs-nothing.jpg) · 390×844
+- [27-hostphone-getting-ready](boards/56-getting-ready/views/27-hostphone-getting-ready.jpg) · 390×844
+- [28-hostphone-tap-it](boards/56-getting-ready/views/28-hostphone-tap-it.jpg) · 390×844
+- [29-hostphone-everyone-is-ready](boards/56-getting-ready/views/29-hostphone-everyone-is-ready.jpg) · 390×844
+- [30-hostphone-you-pressed-start-anyway](boards/56-getting-ready/views/30-hostphone-you-pressed-start-anyway.jpg) · 390×844
+- [31-screen-needs-nothing-or-it-is-slow-or-it-didnt-work](boards/56-getting-ready/views/31-screen-needs-nothing-or-it-is-slow-or-it-didnt-work.jpg) · 1440×810
+- [32-screen-getting-ready](boards/56-getting-ready/views/32-screen-getting-ready.jpg) · 1440×810
+- [33-screen-ready](boards/56-getting-ready/views/33-screen-ready.jpg) · 1440×810
+
+## 58 How it works
+
+Build spec: [prompts/how-it-works.md](prompts/how-it-works.md). The pictures: [assets/how-to](assets/how-to). The fade in eight frames (0.6, 2.9, 3.35, 3.6, 3.9, 4.2, 4.6 and 9 s): [fade.jpg](boards/58-how-it-works/fade.jpg). Page 57 (HW_board, HowTo) has the four versions the owner chose from; it is not built.
+
+| Board | Size | Picture | Source |
+|---|---|---|---|
+| The poster and the fade (live), the posters of the 20 minigames | 2970×2612 | [IN_board.jpg](boards/58-how-it-works/IN_board.jpg) | [IN_board.dc.html](canvas-src/IN_board.dc.html) (screens in [Intro.dc.html](canvas-src/Intro.dc.html)) |
+| The same screen in all 17 built-in styles and one of the owner’s own | 2970×4304 | [IN_board5.jpg](boards/58-how-it-works/IN_board5.jpg) | [IN_board5.dc.html](canvas-src/IN_board5.dc.html) (screens in [Intro.dc.html](canvas-src/Intro.dc.html)) |
+| The three steps of the 20 minigames | 2970×2416 | [IN_board2.jpg](boards/58-how-it-works/IN_board2.jpg) | [IN_board2.dc.html](canvas-src/IN_board2.dc.html) (screens in [Intro.dc.html](canvas-src/Intro.dc.html)) |
+| The nine other ways to play the map, Territory, Draw together, the duel games | 2970×4404 | [IN_board4.jpg](boards/58-how-it-works/IN_board4.jpg) | [IN_board4.dc.html](canvas-src/IN_board4.dc.html) (screens in [IntroMore.dc.html](canvas-src/IntroMore.dc.html)) |
+| Your own explanation, 40 players, other styles, the phone, the host | 2970×3346 | [IN_board3.jpg](boards/58-how-it-works/IN_board3.jpg) | [IN_board3.dc.html](canvas-src/IN_board3.dc.html) (screens in [Intro.dc.html](canvas-src/Intro.dc.html), [IntroPhone.dc.html](canvas-src/IntroPhone.dc.html), [IntroHost.dc.html](canvas-src/IntroHost.dc.html)) |
+
+Every screen, for `npm run design:compare -- 58-how-it-works/<view> "<url>"`:
+
+- [poster-reaction](boards/58-how-it-works/views/poster-reaction.jpg) · 1440×810
+- [steps-reaction](boards/58-how-it-works/views/steps-reaction.jpg) · 1440×810
+- [poster-clap-beat](boards/58-how-it-works/views/poster-clap-beat.jpg) · 1440×810
+- [steps-clap-beat](boards/58-how-it-works/views/steps-clap-beat.jpg) · 1440×810
+- [poster-tap-race](boards/58-how-it-works/views/poster-tap-race.jpg) · 1440×810
+- [steps-tap-race](boards/58-how-it-works/views/steps-tap-race.jpg) · 1440×810
+- [poster-speed-run](boards/58-how-it-works/views/poster-speed-run.jpg) · 1440×810
+- [steps-speed-run](boards/58-how-it-works/views/steps-speed-run.jpg) · 1440×810
+- [poster-brick-rally](boards/58-how-it-works/views/poster-brick-rally.jpg) · 1440×810
+- [steps-brick-rally](boards/58-how-it-works/views/steps-brick-rally.jpg) · 1440×810
+- [poster-stop-clock](boards/58-how-it-works/views/poster-stop-clock.jpg) · 1440×810
+- [steps-stop-clock](boards/58-how-it-works/views/steps-stop-clock.jpg) · 1440×810
+- [poster-lucky-doors](boards/58-how-it-works/views/poster-lucky-doors.jpg) · 1440×810
+- [steps-lucky-doors](boards/58-how-it-works/views/steps-lucky-doors.jpg) · 1440×810
+- [poster-perfect-circle](boards/58-how-it-works/views/poster-perfect-circle.jpg) · 1440×810
+- [steps-perfect-circle](boards/58-how-it-works/views/steps-perfect-circle.jpg) · 1440×810
+- [poster-cut-the-line](boards/58-how-it-works/views/poster-cut-the-line.jpg) · 1440×810
+- [steps-cut-the-line](boards/58-how-it-works/views/steps-cut-the-line.jpg) · 1440×810
+- [poster-match-the-angle](boards/58-how-it-works/views/poster-match-the-angle.jpg) · 1440×810
+- [steps-match-the-angle](boards/58-how-it-works/views/steps-match-the-angle.jpg) · 1440×810
+- [poster-count-the-dots](boards/58-how-it-works/views/poster-count-the-dots.jpg) · 1440×810
+- [steps-count-the-dots](boards/58-how-it-works/views/steps-count-the-dots.jpg) · 1440×810
+- [poster-draw-the-graph](boards/58-how-it-works/views/poster-draw-the-graph.jpg) · 1440×810
+- [steps-draw-the-graph](boards/58-how-it-works/views/steps-draw-the-graph.jpg) · 1440×810
+- [poster-heads-or-tails](boards/58-how-it-works/views/poster-heads-or-tails.jpg) · 1440×810
+- [steps-heads-or-tails](boards/58-how-it-works/views/steps-heads-or-tails.jpg) · 1440×810
+- [poster-red-or-black-roulette](boards/58-how-it-works/views/poster-red-or-black-roulette.jpg) · 1440×810
+- [steps-red-or-black-roulette](boards/58-how-it-works/views/steps-red-or-black-roulette.jpg) · 1440×810
+- [poster-relay-drawing](boards/58-how-it-works/views/poster-relay-drawing.jpg) · 1440×810
+- [steps-relay-drawing](boards/58-how-it-works/views/steps-relay-drawing.jpg) · 1440×810
+- [poster-bus](boards/58-how-it-works/views/poster-bus.jpg) · 1440×810
+- [steps-bus](boards/58-how-it-works/views/steps-bus.jpg) · 1440×810
+- [poster-majority](boards/58-how-it-works/views/poster-majority.jpg) · 1440×810
+- [steps-majority](boards/58-how-it-works/views/steps-majority.jpg) · 1440×810
+- [poster-hangman](boards/58-how-it-works/views/poster-hangman.jpg) · 1440×810
+- [steps-hangman](boards/58-how-it-works/views/steps-hangman.jpg) · 1440×810
+- [poster-undercover](boards/58-how-it-works/views/poster-undercover.jpg) · 1440×810
+- [steps-undercover](boards/58-how-it-works/views/steps-undercover.jpg) · 1440×810
+- [poster-where-in-the-world](boards/58-how-it-works/views/poster-where-in-the-world.jpg) · 1440×810
+- [steps-where-in-the-world](boards/58-how-it-works/views/steps-where-in-the-world.jpg) · 1440×810
+- [poster-where-in-the-world-street](boards/58-how-it-works/views/poster-where-in-the-world-street.jpg) · 1440×810
+- [steps-where-in-the-world-street](boards/58-how-it-works/views/steps-where-in-the-world-street.jpg) · 1440×810
+- [poster-where-in-the-world-flag](boards/58-how-it-works/views/poster-where-in-the-world-flag.jpg) · 1440×810
+- [steps-where-in-the-world-flag](boards/58-how-it-works/views/steps-where-in-the-world-flag.jpg) · 1440×810
+- [poster-where-in-the-world-shape](boards/58-how-it-works/views/poster-where-in-the-world-shape.jpg) · 1440×810
+- [steps-where-in-the-world-shape](boards/58-how-it-works/views/steps-where-in-the-world-shape.jpg) · 1440×810
+- [poster-where-in-the-world-compass](boards/58-how-it-works/views/poster-where-in-the-world-compass.jpg) · 1440×810
+- [steps-where-in-the-world-compass](boards/58-how-it-works/views/steps-where-in-the-world-compass.jpg) · 1440×810
+- [poster-where-in-the-world-neighbours](boards/58-how-it-works/views/poster-where-in-the-world-neighbours.jpg) · 1440×810
+- [steps-where-in-the-world-neighbours](boards/58-how-it-works/views/steps-where-in-the-world-neighbours.jpg) · 1440×810
+- [poster-where-in-the-world-hot-cold](boards/58-how-it-works/views/poster-where-in-the-world-hot-cold.jpg) · 1440×810
+- [steps-where-in-the-world-hot-cold](boards/58-how-it-works/views/steps-where-in-the-world-hot-cold.jpg) · 1440×810
+- [poster-where-in-the-world-paint](boards/58-how-it-works/views/poster-where-in-the-world-paint.jpg) · 1440×810
+- [steps-where-in-the-world-paint](boards/58-how-it-works/views/steps-where-in-the-world-paint.jpg) · 1440×810
+- [poster-where-in-the-world-border](boards/58-how-it-works/views/poster-where-in-the-world-border.jpg) · 1440×810
+- [steps-where-in-the-world-border](boards/58-how-it-works/views/steps-where-in-the-world-border.jpg) · 1440×810
+- [poster-where-in-the-world-count](boards/58-how-it-works/views/poster-where-in-the-world-count.jpg) · 1440×810
+- [steps-where-in-the-world-count](boards/58-how-it-works/views/steps-where-in-the-world-count.jpg) · 1440×810
+- [poster-territory](boards/58-how-it-works/views/poster-territory.jpg) · 1440×810
+- [steps-territory](boards/58-how-it-works/views/steps-territory.jpg) · 1440×810
+- [poster-rps](boards/58-how-it-works/views/poster-rps.jpg) · 1440×810
+- [steps-rps](boards/58-how-it-works/views/steps-rps.jpg) · 1440×810
+- [poster-tictactoe](boards/58-how-it-works/views/poster-tictactoe.jpg) · 1440×810
+- [steps-tictactoe](boards/58-how-it-works/views/steps-tictactoe.jpg) · 1440×810
+- [poster-chess](boards/58-how-it-works/views/poster-chess.jpg) · 1440×810
+- [steps-chess](boards/58-how-it-works/views/steps-chess.jpg) · 1440×810
+- [poster-creature-duel](boards/58-how-it-works/views/poster-creature-duel.jpg) · 1440×810
+- [steps-creature-duel](boards/58-how-it-works/views/steps-creature-duel.jpg) · 1440×810
+- [poster-eight-ball](boards/58-how-it-works/views/poster-eight-ball.jpg) · 1440×810
+- [steps-eight-ball](boards/58-how-it-works/views/steps-eight-ball.jpg) · 1440×810
+- [poster-country-duel](boards/58-how-it-works/views/poster-country-duel.jpg) · 1440×810
+- [steps-country-duel](boards/58-how-it-works/views/steps-country-duel.jpg) · 1440×810
+- [poster-draw-together](boards/58-how-it-works/views/poster-draw-together.jpg) · 1440×810
+- [steps-draw-together](boards/58-how-it-works/views/steps-draw-together.jpg) · 1440×810
+- [style-studio-poster](boards/58-how-it-works/views/style-studio-poster.jpg) · 694×390
+- [style-studio-steps](boards/58-how-it-works/views/style-studio-steps.jpg) · 694×390
+- [style-party-poster](boards/58-how-it-works/views/style-party-poster.jpg) · 694×390
+- [style-party-steps](boards/58-how-it-works/views/style-party-steps.jpg) · 694×390
+- [style-clean-poster](boards/58-how-it-works/views/style-clean-poster.jpg) · 694×390
+- [style-clean-steps](boards/58-how-it-works/views/style-clean-steps.jpg) · 694×390
+- [style-gala-poster](boards/58-how-it-works/views/style-gala-poster.jpg) · 694×390
+- [style-gala-steps](boards/58-how-it-works/views/style-gala-steps.jpg) · 694×390
+- [style-pub-quiz-poster](boards/58-how-it-works/views/style-pub-quiz-poster.jpg) · 694×390
+- [style-pub-quiz-steps](boards/58-how-it-works/views/style-pub-quiz-steps.jpg) · 694×390
+- [style-bright-playful-poster](boards/58-how-it-works/views/style-bright-playful-poster.jpg) · 694×390
+- [style-bright-playful-steps](boards/58-how-it-works/views/style-bright-playful-steps.jpg) · 694×390
+- [style-neon-night-poster](boards/58-how-it-works/views/style-neon-night-poster.jpg) · 694×390
+- [style-neon-night-steps](boards/58-how-it-works/views/style-neon-night-steps.jpg) · 694×390
+- [style-retro-arcade-poster](boards/58-how-it-works/views/style-retro-arcade-poster.jpg) · 694×390
+- [style-retro-arcade-steps](boards/58-how-it-works/views/style-retro-arcade-steps.jpg) · 694×390
+- [style-ascii-terminal-poster](boards/58-how-it-works/views/style-ascii-terminal-poster.jpg) · 694×390
+- [style-ascii-terminal-steps](boards/58-how-it-works/views/style-ascii-terminal-steps.jpg) · 694×390
+- [style-space-poster](boards/58-how-it-works/views/style-space-poster.jpg) · 694×390
+- [style-space-steps](boards/58-how-it-works/views/style-space-steps.jpg) · 694×390
+- [style-mars-poster](boards/58-how-it-works/views/style-mars-poster.jpg) · 694×390
+- [style-mars-steps](boards/58-how-it-works/views/style-mars-steps.jpg) · 694×390
+- [style-saturn-poster](boards/58-how-it-works/views/style-saturn-poster.jpg) · 694×390
+- [style-saturn-steps](boards/58-how-it-works/views/style-saturn-steps.jpg) · 694×390
+- [style-neptune-poster](boards/58-how-it-works/views/style-neptune-poster.jpg) · 694×390
+- [style-neptune-steps](boards/58-how-it-works/views/style-neptune-steps.jpg) · 694×390
+- [style-ocean-poster](boards/58-how-it-works/views/style-ocean-poster.jpg) · 694×390
+- [style-ocean-steps](boards/58-how-it-works/views/style-ocean-steps.jpg) · 694×390
+- [style-christmas-poster](boards/58-how-it-works/views/style-christmas-poster.jpg) · 694×390
+- [style-christmas-steps](boards/58-how-it-works/views/style-christmas-steps.jpg) · 694×390
+- [style-birthday-poster](boards/58-how-it-works/views/style-birthday-poster.jpg) · 694×390
+- [style-birthday-steps](boards/58-how-it-works/views/style-birthday-steps.jpg) · 694×390
+- [style-mbo-utrecht-poster](boards/58-how-it-works/views/style-mbo-utrecht-poster.jpg) · 694×390
+- [style-mbo-utrecht-steps](boards/58-how-it-works/views/style-mbo-utrecht-steps.jpg) · 694×390
+- [style-your-own-style-poster](boards/58-how-it-works/views/style-your-own-style-poster.jpg) · 694×390
+- [style-your-own-style-steps](boards/58-how-it-works/views/style-your-own-style-steps.jpg) · 694×390
+- [own-one-or-two-lines](boards/58-how-it-works/views/own-one-or-two-lines.jpg) · 938×528
+- [own-with-your-own-picture](boards/58-how-it-works/views/own-with-your-own-picture.jpg) · 938×528
+- [own-a-long-one](boards/58-how-it-works/views/own-a-long-one.jpg) · 938×528
+- [more-40-players](boards/58-how-it-works/views/more-40-players.jpg) · 694×390
+- [more-bright-playful](boards/58-how-it-works/views/more-bright-playful.jpg) · 694×390
+- [more-neon-night](boards/58-how-it-works/views/more-neon-night.jpg) · 694×390
+- [more-pub-quiz-your-own-words](boards/58-how-it-works/views/more-pub-quiz-your-own-words.jpg) · 694×390
+- [phone-studio](boards/58-how-it-works/views/phone-studio.jpg) · 390×844
+- [phone-after-you-tap-ready](boards/58-how-it-works/views/phone-after-you-tap-ready.jpg) · 390×844
+- [phone-bright-playful](boards/58-how-it-works/views/phone-bright-playful.jpg) · 390×844
+- [phone-neon-night](boards/58-how-it-works/views/phone-neon-night.jpg) · 390×844
+- [phone-pub-quiz](boards/58-how-it-works/views/phone-pub-quiz.jpg) · 390×844
+- [phone-clean](boards/58-how-it-works/views/phone-clean.jpg) · 390×844
+- [host-the-host-screen](boards/58-how-it-works/views/host-the-host-screen.jpg) · 1440×900

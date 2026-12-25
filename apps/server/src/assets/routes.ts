@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { stat } from 'node:fs/promises';
 import type { Readable } from 'node:stream';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { DrawingSchema, GameIdSchema, MAX_DRAWING_BYTES, TEAM_SOUND_MAX_BYTES, type MediaKind, type RoomReply } from '@party/contracts';
+import { clipStroke, DrawingSchema, edgeMarks, GameIdSchema, MAX_DRAWING_BYTES, TEAM_SOUND_MAX_BYTES, type MediaKind, type RoomReply } from '@party/contracts';
 import { sniffLibrary } from './library.js';
 import { z } from 'zod';
 import type { Config } from '../config.js';
@@ -15,7 +15,11 @@ import { readWhoWrote } from '../game/show/who-wrote.js';
 import { createRoomGateway, type Principal } from '../rooms/gateway.js';
 import { allowedOrigin, RateLimiter, RoomError, roomAssert } from '../rooms/security.js';
 import { cleanUpMedia } from './cleanup.js';
-import { assetPath, cleanPicture, sendStored, defaultMediaDirectory, MAX_PICTURE_BYTES, MAX_UPLOAD_BYTES, removeStored, SESSION_MEDIA_BYTES, storeBytes, storeUpload, UPLOAD_CONTENT_TYPES, UploadTooLarge } from './media.js';
+import { keepAsset, mayOpenDrawing } from './drawings.js';
+import { readMinigameRun } from '../minigames/shared/rules.js';
+import { drawerNow } from '../minigames/draw-together/rules.js';
+import { rememberEdges } from '../minigames/draw-together/edge-memory.js';
+import { assetPath, cleanPicture, sendStored, defaultMediaDirectory, MAX_PICTURE_BYTES, MAX_UPLOAD_BYTES, removeStored, SESSION_MEDIA_BYTES, storeUpload, UPLOAD_CONTENT_TYPES, UploadTooLarge } from './media.js';
 import { recordProblem } from '../diagnostics/problems.js';
 import { inGallery } from '../gallery/collect.js';
 import { readGeoPlace } from '../minigames/where-in-the-world/places.js';
@@ -135,16 +139,10 @@ export function registerAssetRoutes(app: FastifyInstance, client: PrismaClient, 
     });
   });
 
-  const DrawingUploadSchema = z.object({ purpose: z.enum(['answer', 'part', 'avatar']), drawing: DrawingSchema }).strict();
+  // `together`: which part of the paper it is (Draw together).
+  const DrawingUploadSchema = z.object({ purpose: z.enum(['answer', 'part', 'avatar']), drawing: DrawingSchema, together: z.object({ turn: z.number().int().min(0), paper: z.number().int().min(0), part: z.number().int().min(0) }).strict().optional() }).strict();
   /** Stores server-checked bytes as an asset of this player, within the room's storage budget. */
-  const keep = async (sessionId: string, playerId: string, bytes: Buffer, data: { kind: 'DRAWING' | 'IMAGE'; contentType: string; stageRunId: string | null }) => {
-    const used = await client.asset.aggregate({ where: { sessionId, removedAt: null }, _sum: { byteSize: true } });
-    roomAssert((used._sum.byteSize ?? 0) + bytes.length <= SESSION_MEDIA_BYTES, 'STORAGE_FULL');
-    const assetId = randomUUID(); const stored = await storeBytes(bytes, directory, sessionId, assetId);
-    try { await client.asset.create({ data: { id: assetId, sessionId, playerId, stageRunId: data.stageRunId, kind: data.kind, contentType: data.contentType, purpose: data.stageRunId ? 'ANSWER' : 'AVATAR', byteSize: stored.byteSize, sha256: stored.sha256 } }); }
-    catch (error) { await removeStored(directory, sessionId, assetId).catch(() => undefined); throw error; }
-    return assetId;
-  };
+  const keep = keepAsset(client, directory);
   // A drawing: an answer in a drawing round, one turn of Pass the pencil, or a drawn picture of the player.
   // Checked against the drawing rules, then stored exactly as re-written by the server.
   app.post('/api/rooms/:sessionId/drawings', { bodyLimit: MAX_DRAWING_BYTES + 1024 }, async (request, reply) => {
@@ -165,6 +163,17 @@ export function registerAssetRoutes(app: FastifyInstance, client: PrismaClient, 
         const view = await readSessionView(client, principal.actor, sessionId); const stage = view.stage;
         roomAssert(view.status === 'RUNNING' && stage?.status === 'ACTIVE' && !stage.teams?.forming, 'INVALID_STATE');
         if (body.data.purpose === 'answer') { roomAssert(stage.input?.kind === 'drawing' && !view.ownSubmission, 'INVALID_STATE'); roomAssert((body.data.drawing.strokes.length) <= stage.input.maxStrokes, 'INVALID_COMMAND'); }
+        else if (body.data.together) {
+          // Draw together: only the part this player draws now; whatever lies outside it is cut off.
+          const { turn, paper, part } = body.data.together; const run = await client.stageRun.findUniqueOrThrow({ where: { id: stage.id }, select: { presentation: true } });
+          const table = readMinigameRun(run.presentation)?.together;
+          const mine = table?.phase === 'draw' && table.turn === turn ? table.parts.find(entry => entry.turn === turn && entry.paper === paper && entry.part === part && drawerNow(entry) === playerId) : undefined;
+          roomAssert(mine, 'INVALID_STATE');
+          const drawing = { v: 1 as const, strokes: body.data.drawing.strokes.flatMap(stroke => clipStroke(stroke, mine)).slice(0, 600) };
+          const assetId = await keep(sessionId, playerId, Buffer.from(JSON.stringify(drawing)), { kind: 'DRAWING', contentType: 'application/json', stageRunId: stage.id });
+          rememberEdges(assetId, edgeMarks(drawing.strokes, mine));
+          return { ok: true, data: { assetId } };
+        }
         else roomAssert(stage.minigame?.game === 'relay-drawing', 'INVALID_STATE');
         stageRunId = stage.id;
       }
@@ -211,20 +220,22 @@ export function registerAssetRoutes(app: FastifyInstance, client: PrismaClient, 
       try { principal = await gateway.authenticate(sessionId, request.headers.cookie); }
       catch { principal = await gateway.authenticate(sessionId, request.headers.cookie, true); }
       roomAssert(limiter.allow(`download:${principal.id}`, 600), 'RATE_LIMITED');
-      const asset = await client.asset.findFirst({ where: { id: assetId, sessionId }, include: { stage: { select: { revealedAt: true } }, submission: { select: { slotKey: true } } } });
+      const asset = await client.asset.findFirst({ where: { id: assetId, sessionId }, include: { stage: { select: { revealedAt: true, presentation: true, nodeKey: true, stageKey: true } }, submission: { select: { slotKey: true } } } });
       roomAssert(asset && !asset.removedAt, 'NOT_FOUND');
       // Pictures of players, teams' own sounds and the turns of a relay drawing are for the whole room, straight away.
       const open = asset.purpose === 'AVATAR' || asset.purpose === 'SOUND' || Boolean(asset.submission?.slotKey.startsWith('part-'));
+      // A part of Draw together: its own team while it draws, everyone from the moment it is guessed (never the idea with it).
+      const together = asset.submission?.slotKey.startsWith('draw-') && !asset.stage?.revealedAt ? await mayOpenDrawing(client, asset, principal) : false;
       // Before the reveal only the uploader and the host can look; afterwards the whole room can.
       const own = principal.actor.role === 'player' && principal.actor.playerId === asset.playerId;
       // During a vote on that round, the room sees the uploads without names.
-      const latest = open || own || principal.role === 'host' || asset.stage?.revealedAt ? null : await client.stageRun.findFirst({ where: { sessionId }, orderBy: { number: 'desc' }, select: { presentation: true } });
+      const latest = open || own || together || principal.role === 'host' || asset.stage?.revealedAt ? null : await client.stageRun.findFirst({ where: { sessionId }, orderBy: { number: 'desc' }, select: { presentation: true } });
       const ballot = latest ? VotePresentationSchema.safeParse(latest.presentation) : null;
       // During a Show answers scene, the room sees the answers of the rounds it shows (its view decides whose names show).
       const shown = latest ? AnswersStateSchema.safeParse(latest.presentation) : null;
       // During Who wrote this?, the room sees the card on show (without its name).
       const card = latest ? readWhoWrote(latest.presentation) : null;
-      const during = open || own || principal.role === 'host' || asset.stage?.revealedAt || (ballot?.success && ballot.data.sourceStageRunId === asset.stageRunId && asset.submissionId)
+      const during = open || own || together || principal.role === 'host' || asset.stage?.revealedAt || (ballot?.success && ballot.data.sourceStageRunId === asset.stageRunId && asset.submissionId)
         || (shown?.success && asset.stageRunId && shown.data.answerSources.includes(asset.stageRunId) && asset.submissionId)
         || (card && asset.submissionId && card.cards[card.index] === asset.submissionId)
         // A player's photo from the lobby (page 42): the room sees it once a scene plays it (its id is sent only then).

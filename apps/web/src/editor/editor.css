@@ -341,7 +341,7 @@
 .option-row input:not([type=radio]) { min-height: 40px; }
 /* What was chosen when the scene was added (which minigame, how a duel is won). */
 .ed-chosen { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--e-accent-soft); }
-.ed-chosen strong { color: var(--e-text); } .ed-chosen span { font-size: .82rem; color: var(--e-muted); }
+.ed-chosen strong { color: var(--e-text); } .ed-chosen span:where(:not(.room *)) { font-size: .82rem; color: var(--e-muted); }
 /* Game settings: a drawer on the right with the whole game's settings, in the same groups as the scene panel. */
 .game-settings-layer { position: fixed; inset: 0; z-index: 40; }
 .game-settings-outside { position: absolute; inset: 0; }

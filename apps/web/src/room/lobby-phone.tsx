@@ -9,6 +9,8 @@ import { PLAYABLE_SIDE_GAMES, sideGameShortName, type SideGame } from '../side-g
 import { phoneSheets } from '../room-extras/phone-line.js';
 import { quickPicks, readSideHistory } from '../side-games/side-history.js';
 import { stackFaces } from '../ui/faces.js';
+import { ReadyRing } from '../getting-ready/ring.js';
+import { NO_SIGNAL, type ReadySignal } from '../getting-ready/signal.js';
 import { LobbyPhotos } from '../minigames/where-in-the-world/lobby-photos.js';
 const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
 
@@ -23,19 +25,25 @@ const GAME_TINT: Record<SideGame, string> = { slots: '#FB7185', blackjack: '#94A
  * name, the room code and your connection) is the room's (phone-connection.tsx). Colours, fonts and shapes from the style.
  * A maker's own lobby texts (Look › Texts) stay: their title in place of your name, their line in place of “Waiting for the host”.
  */
-export function PlayerLobby({ state, me, onChangeLook, onOpenGames }: { state: RoomSnapshot; me: Player; onChangeLook: () => void; onOpenGames: (game: SideGame | null) => void }) {
+export function PlayerLobby({ state, me, signal = NO_SIGNAL, onChangeLook, onOpenGames }: { state: RoomSnapshot; me: Player; signal?: ReadySignal; onChangeLook: () => void; onOpenGames: (game: SideGame | null) => void }) {
   const t = useText();
   const { sideGames } = state.settings;
   const { shown } = stackFaces(state.players, 5);
   const count = state.players.length;
   const own = (key: 'lobby.playerTitle' | 'lobby.playerText') => state.view.presentation.texts?.[key];
   const title = own('lobby.playerTitle') ? t('lobby.playerTitle', { name: me.displayName }) : me.displayName;
-  const line = own('lobby.playerText') ? t('lobby.playerText') : r('waitingHost');
+  const waiting = own('lobby.playerText') ? t('lobby.playerText') : r('waitingHost');
+  // Getting ready (page 56): the ring around your face, and this line says what happens; then the waiting line is back.
+  const ring = signal.kind === 'loading' || signal.kind === 'slow' || signal.kind === 'ready'; const ready = signal.kind === 'ready';
+  const line = signal.kind === 'none' ? waiting : signal.lost ? translate('getting-ready', 'reconnecting')
+    : translate('getting-ready', ({ loading: 'gettingMap', slow: 'slow', ready: 'ready', simple: 'simple' } as const)[signal.kind]);
   return <>
     <div className="lobby-me">
       <span className="lobby-me-face">
+        {ring && <span className={`gr-face${signal.lost ? ' is-lost' : ''}${signal.leaving ? ' is-leaving' : ''}`} aria-hidden="true"><ReadyRing size={194} thickness={6} share={signal.share} done={ready} /></span>}
         <Avatar look={me.look} size={176} />
         <button type="button" className="lobby-me-edit" aria-label={t('players.changeLook')} title={t('players.changeLook')} onClick={onChangeLook}><Icon name="pencil" size={21} /></button>
+        {ready && <span className={`gr-face${signal.leaving ? ' is-leaving' : ''}`} aria-hidden="true"><span className="gr-tick"><Icon name="check" size={27} /></span></span>}
       </span>
       <h2 id="lobby-heading">{title}</h2>
       <span className="lobby-dots" aria-hidden="true"><span /><span /><span /></span>

@@ -29,6 +29,8 @@ export * from './minigames/draw-the-graph/graph.js';
 export * from './minigames/heads-or-tails/coin.js';
 export * from './minigames/hangman/hangman.js';
 export * from './minigames/undercover/undercover.js';
+export * from './minigames/draw-together/draw-together.js';
+export * from './minigames/draw-together/ideas.js';
 export * from './minigames/red-or-black-roulette/roulette.js';
 export * from './phone-menu.js';
 export * from './minigames/speed-run/course.js';

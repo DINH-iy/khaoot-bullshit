@@ -92,6 +92,7 @@ export function ArcadeGameSettingsFields({ game, chosen, disabled, onChange }: {
   const own = chosen?.values ?? {};
   // A setting set to undefined goes back to the standard one (a random target, no fixed dot count).
   const setValues = (patch: Values) => onChange({ ...chosen, values: Object.fromEntries(Object.entries({ ...own, ...patch }).filter(([, value]) => value !== undefined)) as ArcadeGameSettings['values'] });
+  const drawing = useTexts('draw-together');
   const fields: ReactNode[] = [];
   const add = (node: ReactNode) => fields.push(node);
   const levels = isMinigameKey(game) ? difficultiesOf(game, values as MinigameSettings) : [];
@@ -101,7 +102,7 @@ export function ArcadeGameSettingsFields({ game, chosen, disabled, onChange }: {
       onChange={value => { if (value !== 'own') onChange({ ...chosen, values: chosenWithDifficulty(game, own, values as MinigameSettings, value) as ArcadeGameSettings['values'] }); }} />);
     if (!level) add(<p key="difficulty-own" className="arcade-meta">{difficulty('ownHint')}</p>);
   }
-  if (now.seconds !== null && game !== 'where-in-the-world') add(<Stepper key="seconds" label={t('roundTime')} value={now.seconds} min={ARCADE_SECONDS_MIN} max={game === 'brick-rally' ? BRICK_MAX_SECONDS : ARCADE_SECONDS_MAX} step={5} unit="s" disabled={disabled}
+  if (now.seconds !== null && game !== 'where-in-the-world' && game !== 'draw-together') add(<Stepper key="seconds" label={t('roundTime')} value={now.seconds} min={ARCADE_SECONDS_MIN} max={game === 'brick-rally' ? BRICK_MAX_SECONDS : ARCADE_SECONDS_MAX} step={5} unit="s" disabled={disabled}
     onChange={value => onChange({ ...chosen, seconds: value })} />);
   switch (game) {
     case 'brick-rally':
@@ -150,6 +151,18 @@ export function ArcadeGameSettingsFields({ game, chosen, disabled, onChange }: {
       add(<Stepper key="turn" label={t('timePerTurn')} value={Number(values['secondsPerTurn'])} min={5} max={60} step={5} unit="s" disabled={disabled} onChange={secondsPerTurn => setValues({ secondsPerTurn })} />);
       add(<Stepper key="vote" label={t('votingTime')} value={Number(values['voteSeconds'])} min={10} max={120} step={5} unit="s" disabled={disabled} onChange={voteSeconds => setValues({ voteSeconds })} />);
       break;
+    case 'draw-together': {
+      const paper = values['way'] !== 'each'; const scenes = Number(values['scenes']);
+      add(<Choice key="way" label={drawing('set.way')} value={String(values['way'])} disabled={disabled} options={[{ value: 'paper', text: drawing('set.paper') }, { value: 'each', text: drawing('set.each') }]} onChange={way => setValues({ way, ...(way === 'each' ? { linesUp: false } : {}) })} />);
+      if (paper) add(<Choice key="sees" label={drawing('set.sees')} value={String(values['sees'])} disabled={disabled}
+        options={[{ value: 'everything', text: drawing('set.everything') }, { value: 'edge', text: drawing('set.edge') }, { value: 'nothing', text: drawing('set.nothing') }]} onChange={sees => setValues({ sees, ...(sees === 'everything' ? { linesUp: false } : {}) })} />);
+      add(<Choice key="moving" label={drawing('set.moving')} value={values['moving'] === false ? 'off' : 'on'} disabled={disabled} options={onOff(t('on'), t('off'))} onChange={value => setValues({ moving: value === 'on' })} />);
+      if (paper) add(<Stepper key="scenes" label={drawing('set.scenes')} value={scenes} min={1} max={5} disabled={disabled} onChange={value => setValues({ scenes: value })} />);
+      add(<Stepper key="draw" label={drawing(paper && scenes > 1 ? 'set.perScene' : 'set.toDraw')} value={Number(values['drawSeconds'])} min={15} max={300} step={15} unit="s" disabled={disabled} onChange={drawSeconds => setValues({ drawSeconds })} />);
+      add(<Stepper key="guess" label={drawing('set.toGuess')} value={Number(values['guessSeconds'])} min={20} max={180} step={5} unit="s" disabled={disabled} onChange={guessSeconds => setValues({ guessSeconds })} />);
+      add(<Choice key="words" label={drawing('ideas.language')} value={String(values['wordLanguage'] ?? 'en')} disabled={disabled} options={wordLanguages} onChange={wordLanguage => setValues({ wordLanguage })} />);
+      break;
+    }
     case 'bus': {
       const sips = values['sips'] as number[];
       [t('redOrBlack'), t('higherOrLower'), t('insideOrOutside'), t('theSuit')].forEach((label, index) => add(<Stepper key={`sips-${index}`} label={t('sips', { label })} value={sips[index] ?? 0} min={0} max={20} disabled={disabled}

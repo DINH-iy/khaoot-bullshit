@@ -12,7 +12,7 @@ const loaded = new Map<string, string>();
 type Word = Extract<TextKeyOf<'minigame-kit'>, `picture.${string}`>;
 const WORDS: Partial<Record<string, Record<string, Word>>> = {
   'reaction-1': { Wait: 'picture.wait' }, 'reaction-3': { Wait: 'picture.wait' }, 'tap-race-1': { TAP: 'picture.tap' },
-  'bus-1': { Red: 'picture.red', Black: 'picture.black' }, 'undercover-1': { Tea: 'picture.tea' }, 'undercover-2': { Hot: 'picture.hot', Drink: 'picture.drink' },
+  'bus-1': { Red: 'picture.red', Black: 'picture.black' }, 'draw-together-3': { 'House!': 'picture.house' }, 'undercover-1': { Tea: 'picture.tea' }, 'undercover-2': { Hot: 'picture.hot', Drink: 'picture.drink' },
   'heads-or-tails-1': { H: 'picture.heads', T: 'picture.tails' }, 'heads-or-tails-3': { H: 'picture.heads' },
   'where-in-the-world.border-1': { Germany: 'picture.germany', Poland: 'picture.poland' }, 'where-in-the-world.neighbours-1': { Germany: 'picture.germany' },
   'where-in-the-world.hot-cold-2': { Cold: 'picture.cold', Warm: 'picture.warm', 'Hot!': 'picture.hotNow' },

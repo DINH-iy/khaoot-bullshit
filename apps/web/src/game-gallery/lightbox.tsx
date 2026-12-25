@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import type { GalleryItem, PlayerLook } from '@party/contracts';
 import { StoredDrawing } from '../drawing/drawing-view.js';
+import { PlayedDrawing, StillDrawing } from '../minigames/draw-together/paper.js';
+import { say } from '../minigames/draw-together/words.js';
 import { Avatar } from '../players/avatar.js';
 import { Icon } from '../presentation/icons.js';
 import { assetUrl } from '../room/media-upload.js';
@@ -15,6 +17,9 @@ export function GalleryFace({ item, faces, size }: { item: GalleryItem; faces: R
 /** A picture, GIF, video or drawing, whole. `still`: a tile or a thumbnail (a video shows its first frame). */
 export function GalleryMedia({ sessionId, item, still = false }: { sessionId: string; item: GalleryItem; still?: boolean }) {
   const t = useTexts('gallery'); const id = item.assetIds?.[0];
+  // A scene of Draw together moves when it is opened; its tile stands still.
+  if (item.film) { const scenes = [{ paper: 0, parts: item.film.parts }]; const label = t('drawingBy', { name: item.by });
+    return still ? <StillDrawing sessionId={sessionId} scenes={scenes} label={label} /> : <PlayedDrawing className="gg-film" sessionId={sessionId} scenes={scenes} label={label} />; }
   if (item.kind === 'drawing') return <StoredDrawing sessionId={sessionId} assetIds={item.assetIds ?? []} label={t('drawingBy', { name: item.by })} />;
   if (!id) return null;
   if (item.kind === 'video') return still ? <video src={`${assetUrl(sessionId, id)}#t=0.1`} muted playsInline preload="metadata" aria-label={t('videoBy', { name: item.by })} tabIndex={-1} />
@@ -43,7 +48,8 @@ export function Lightbox({ sessionId, items, index, place, faces, saving, onInde
     <div className="gg-light-top">
       <GalleryFace item={item} faces={faces} size={32} />
       <span className="gg-light-who"><strong>{t(BY[item.kind as keyof typeof BY] ?? 'pictureByPlain', { name: item.by })}</strong><small>{t('lightPlace', { place, current: index + 1, total: items.length })}</small>
-        {item.caption && <small className="gg-light-caption">“{item.caption}”</small>}</span>
+        {item.caption && <small className="gg-light-caption">“{item.caption}”</small>}
+        {item.film && item.film.by.length > 0 && <small className="gg-light-caption">{say('drawnBy', { names: item.film.by.join(', ') })}</small>}</span>
       <button type="button" className="gg-light-download" disabled={saving} onClick={() => onDownload(item)}><Icon name="download" size={15} />{t('download')}</button>
       <button type="button" className="gg-light-round" aria-label={t('close')} onClick={onClose} autoFocus><Icon name="x" size={18} /></button>
     </div>

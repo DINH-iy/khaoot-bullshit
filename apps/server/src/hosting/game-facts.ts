@@ -30,7 +30,7 @@ export function gameFacts(definition: GameDefinition, builtInKey?: string): { fe
   for (const stage of stages) {
     if (stage.kind === 'collect') found.add(({ choice: 'quiz', number: 'quiz', order: 'order', text: 'writing', drawing: 'drawing', media: 'uploads' } as const)[stage.input.kind]);
     if (stage.kind === 'vote') found.add('votes');
-    if (stage.kind === 'minigame') { found.add('minigames'); if (stage.game === 'perfect-circle' || stage.game === 'relay-drawing') found.add('drawing'); }
+    if (stage.kind === 'minigame') { found.add('minigames'); if (stage.game === 'perfect-circle' || stage.game === 'relay-drawing' || stage.game === 'draw-together') found.add('drawing'); }
     if (stage.kind === 'challenge') found.add('challenges');
     if (stage.kind === 'route') found.add('routes');
     if (stage.kind === 'duel') found.add('duels');

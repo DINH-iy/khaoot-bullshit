@@ -1,5 +1,6 @@
 import { AwardMilliSchema, PlacesSchema, placePoints, type ScoreChip, type StakePoints } from './game.js';
 
+import { DRAW_TOGETHER_DEFAULTS, DrawTogetherSettingsSchema } from './minigames/draw-together/draw-together.js';
 import { isMinigameKey, isSharedPrediction, minigameScoring } from './minigames/shared/catalog.js';
 
 /** A minigame's points for 1st, 2nd, 3rd… when the scene leaves them out. */
@@ -33,6 +34,11 @@ export function pointsAtStake(stage: Record<string, unknown>): StakePoints | nul
   // The host gives up to the maximum, or the points of the place they give.
   if (stage['kind'] === 'challenge') return round(stage['places'] ? firstPlace(stage['places']) : milli(stage['maxAwardMilli']), true);
   if (stage['kind'] === 'minigame') {
+    // Draw together has its own points: a guess that is right, a drawing that is recognised and a right bet.
+    if (stage['game'] === 'draw-together') {
+      const parsed = DrawTogetherSettingsSchema.safeParse(stage['settings']); const settings = parsed.success ? parsed.data : DRAW_TOGETHER_DEFAULTS; const { points } = settings;
+      return round(BigInt(points.gotIt + points.drawersGotIt + points.bet + (settings.linesUp ? points.linesUp : 0)) * 1000n, true);
+    }
     // Closeness scoring: the most a result can earn (Where in the world? scores by closeness even without its own scoring).
     const game = stage['game'];
     const scoring = (typeof game === 'string' && isMinigameKey(game) ? minigameScoring(game, stage['scoring'], stage['settings']) : null) as Record<string, unknown> | null ?? stage['scoring'] as Record<string, unknown> | undefined;
@@ -76,7 +82,7 @@ export function scenePlaceAwards(stage: Record<string, unknown>): ScenePlaceAwar
   const scoring = stage['scoring'] as Record<string, unknown> | undefined;
   const game = stage['game'];
   let amounts = configuredPlacePoints(stage);
-  if (kind === 'minigame' && typeof game === 'string' && isMinigameKey(game) && game !== 'lucky-doors' && game !== 'red-or-black-roulette' && !minigameScoring(game, stage['scoring'], stage['settings'])) {
+  if (kind === 'minigame' && typeof game === 'string' && isMinigameKey(game) && game !== 'lucky-doors' && game !== 'red-or-black-roulette' && game !== 'draw-together' && !minigameScoring(game, stage['scoring'], stage['settings'])) {
     const winnersOnly = game === 'undercover' || game === 'majority' || isSharedPrediction(game);
     const list = minigamePlacePoints(stage);
     amounts = winnersOnly ? list.slice(0, 1) : list;

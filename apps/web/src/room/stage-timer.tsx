@@ -18,16 +18,17 @@ export function formatRemaining(ms: number): string {
 export function useRemaining(stage: Stage | null | undefined, clockOffset: number): number | null {
   const deadline = stage?.deadlineAt ? Date.parse(stage.deadlineAt) : null;
   const read = () => deadline === null ? null : Math.max(0, deadline - (Date.now() + clockOffset));
-  const [remaining, setRemaining] = useState(read);
+  // Kept with its deadline: a step that just got a new clock must never show, or act on, what was left of the old one.
+  const [shown, setShown] = useState(() => ({ deadline, left: read() }));
   useEffect(() => {
-    setRemaining(read());
+    setShown({ deadline, left: read() });
     if (deadline === null) return;
-    const interval = setInterval(() => setRemaining(read()), 250);
+    const interval = setInterval(() => setShown({ deadline, left: read() }), 250);
     return () => clearInterval(interval);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deadline, clockOffset]);
   if (stage?.pausedRemainingMs != null) return stage.pausedRemainingMs;
-  return remaining;
+  return shown.deadline === deadline ? shown.left : read();
 }
 /** The last seconds: the clock pulses red, and flashes red once time is up. */
 export const ENDING_MS = 5000;

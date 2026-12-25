@@ -7212,6 +7212,1026 @@
       "de": "Diese Daten verwenden",
       "ro": "Folosește aceste date"
     },
+    "draw-together.addPicture": {
+      "en": "Add a picture",
+      "nl": "Plaatje toevoegen",
+      "de": "Bild hinzufügen",
+      "ro": "Adaugă o imagine"
+    },
+    "draw-together.anotherPart": {
+      "en": "Another part in the next scene",
+      "nl": "Volgende scène een ander deel",
+      "de": "Nächste Szene ein anderer Teil",
+      "ro": "Altă parte în scena următoare"
+    },
+    "draw-together.areDrawing": {
+      "en": "{count} are drawing",
+      "nl": "{count} tekenen",
+      "de": "{count} zeichnen",
+      "ro": "{count} desenează"
+    },
+    "draw-together.betRight": {
+      "en": "Right: +{points} for you",
+      "nl": "Goed: +{points} voor jou",
+      "de": "Richtig: +{points} für dich",
+      "ro": "Corect: +{points} pentru tine"
+    },
+    "draw-together.betWon": {
+      "en": "You bet right: +{points}",
+      "nl": "Goed voorspeld: +{points}",
+      "de": "Richtig getippt: +{points}",
+      "ro": "Ai prezis corect: +{points}"
+    },
+    "draw-together.change": {
+      "en": "Change",
+      "nl": "Wijzig",
+      "de": "Ändern",
+      "ro": "Schimbă"
+    },
+    "draw-together.choosing": {
+      "en": "Choosing",
+      "nl": "Kiest",
+      "de": "Wählt",
+      "ro": "Alege"
+    },
+    "draw-together.close": {
+      "en": "Close",
+      "nl": "Bijna",
+      "de": "Fast",
+      "ro": "Aproape"
+    },
+    "draw-together.done": {
+      "en": "Done",
+      "nl": "Klaar",
+      "de": "Fertig",
+      "ro": "Gata"
+    },
+    "draw-together.drawersDecide": {
+      "en": "The team that drew it decides",
+      "nl": "De tekenaars beslissen",
+      "de": "Die Zeichner entscheiden",
+      "ro": "Decide echipa care a desenat"
+    },
+    "draw-together.drawingOf": {
+      "en": "{name}’s drawing",
+      "nl": "Tekening van {name}",
+      "de": "Bild von {name}",
+      "ro": "Desen: {name}"
+    },
+    "draw-together.drawingReady": {
+      "en": "Your drawing is ready!",
+      "nl": "Jullie tekening is klaar!",
+      "de": "Euer Bild ist fertig!",
+      "ro": "Desenul vostru e gata!"
+    },
+    "draw-together.drawnBy": {
+      "en": "Drawn by {names}",
+      "nl": "Getekend door {names}",
+      "de": "Gezeichnet von {names}",
+      "ro": "Desenat de {names}"
+    },
+    "draw-together.eraser": {
+      "en": "Eraser",
+      "nl": "Gum",
+      "de": "Radierer",
+      "ro": "Radieră"
+    },
+    "draw-together.gone": {
+      "en": "{name} is gone",
+      "nl": "{name} is weg",
+      "de": "{name} ist weg",
+      "ro": "{name} a plecat"
+    },
+    "draw-together.goneAsk": {
+      "en": "Will you draw that part too?",
+      "nl": "Teken jij dat deel ook?",
+      "de": "Zeichnest du den Teil auch?",
+      "ro": "Desenezi și partea aceea?"
+    },
+    "draw-together.got": {
+      "en": "Got it",
+      "nl": "Goed",
+      "de": "Richtig",
+      "ro": "Corect"
+    },
+    "draw-together.guessLabel": {
+      "en": "Your guess",
+      "nl": "Jouw antwoord",
+      "de": "Dein Tipp",
+      "ro": "Răspunsul tău"
+    },
+    "draw-together.guessOf": {
+      "en": "{name}’s guess",
+      "nl": "Antwoord van {name}",
+      "de": "Tipp von {name}",
+      "ro": "Răspuns: {name}"
+    },
+    "draw-together.guessing": {
+      "en": "{name} are guessing",
+      "nl": "{name} raadt",
+      "de": "{name} rät",
+      "ro": "{name} ghicește"
+    },
+    "draw-together.host.allSent": {
+      "en": "All guesses are in",
+      "nl": "Alle antwoorden zijn binnen",
+      "de": "Alle Tipps sind da",
+      "ro": "Toate răspunsurile au sosit"
+    },
+    "draw-together.host.drawingNo": {
+      "en": "Drawing {n} of {total}",
+      "nl": "Tekening {n} van {total}",
+      "de": "Zeichnung {n} von {total}",
+      "ro": "Desenul {n} din {total}"
+    },
+    "draw-together.host.guessesNow": {
+      "en": "Their ideas so far",
+      "nl": "Hun ideeën tot nu toe",
+      "de": "Ihre Ideen bisher",
+      "ro": "Ideile lor până acum"
+    },
+    "draw-together.host.hDraw": {
+      "en": "Everyone is drawing",
+      "nl": "Iedereen tekent",
+      "de": "Alle zeichnen",
+      "ro": "Toată lumea desenează"
+    },
+    "draw-together.host.hGuess": {
+      "en": "{name} are guessing",
+      "nl": "{name} raadt",
+      "de": "{name} rät",
+      "ro": "{name} ghicește"
+    },
+    "draw-together.host.hPick": {
+      "en": "Teams pick an idea",
+      "nl": "Teams kiezen een idee",
+      "de": "Teams wählen eine Idee",
+      "ro": "Echipele aleg o idee"
+    },
+    "draw-together.host.hRight": {
+      "en": "Is {name}’s guess right?",
+      "nl": "Klopt het antwoord van {name}?",
+      "de": "Stimmt der Tipp von {name}?",
+      "ro": "Este corect răspunsul echipei {name}?"
+    },
+    "draw-together.host.hRightMany": {
+      "en": "Are the guesses right?",
+      "nl": "Kloppen de antwoorden?",
+      "de": "Stimmen die Tipps?",
+      "ro": "Sunt corecte răspunsurile?"
+    },
+    "draw-together.host.ideas": {
+      "en": "Ideas",
+      "nl": "Ideeën",
+      "de": "Ideen",
+      "ro": "Idei"
+    },
+    "draw-together.host.isRight": {
+      "en": "Is it right?",
+      "nl": "Klopt het?",
+      "de": "Stimmt es?",
+      "ro": "E corect?"
+    },
+    "draw-together.host.judgeFirst": {
+      "en": "Choose Not it, Close or Got it first.",
+      "nl": "Kies eerst Niet goed, Bijna of Goed.",
+      "de": "Wähle zuerst Falsch, Fast oder Richtig.",
+      "ro": "Alege întâi Greșit, Aproape sau Corect."
+    },
+    "draw-together.host.newIdeas": {
+      "en": "New ideas for {name}",
+      "nl": "Nieuwe ideeën voor {name}",
+      "de": "Neue Ideen für {name}",
+      "ro": "Idei noi pentru {name}"
+    },
+    "draw-together.host.nextDrawing": {
+      "en": "Next drawing",
+      "nl": "Volgende tekening",
+      "de": "Nächste Zeichnung",
+      "ro": "Desenul următor"
+    },
+    "draw-together.host.nextScene": {
+      "en": "Next scene",
+      "nl": "Volgende scène",
+      "de": "Nächste Szene",
+      "ro": "Scena următoare"
+    },
+    "draw-together.host.oneTeam": {
+      "en": "This game needs two teams with players. Make teams first, or go on.",
+      "nl": "Dit spel heeft twee teams met spelers nodig. Maak eerst teams, of ga verder.",
+      "de": "Dieses Spiel braucht zwei Teams mit Spielern. Bilde zuerst Teams, oder mach weiter.",
+      "ro": "Jocul are nevoie de două echipe cu jucători. Fă întâi echipele sau mergi mai departe."
+    },
+    "draw-together.host.onlyYou": {
+      "en": "Only you see this",
+      "nl": "Alleen jij ziet dit",
+      "de": "Nur du siehst das",
+      "ro": "Doar tu vezi asta"
+    },
+    "draw-together.host.otherIdeas": {
+      "en": "Their other ideas",
+      "nl": "Hun andere ideeën",
+      "de": "Ihre anderen Ideen",
+      "ro": "Celelalte idei ale lor"
+    },
+    "draw-together.host.partsIn": {
+      "en": "{count} of {total} parts are in",
+      "nl": "{count} van {total} delen zijn binnen",
+      "de": "{count} von {total} Teilen sind da",
+      "ro": "{count} din {total} părți au sosit"
+    },
+    "draw-together.host.picking": {
+      "en": "{count} of {total} teams picked",
+      "nl": "{count} van {total} teams hebben gekozen",
+      "de": "{count} von {total} Teams haben gewählt",
+      "ro": "{count} din {total} echipe au ales"
+    },
+    "draw-together.host.playAgain": {
+      "en": "Play it again",
+      "nl": "Speel opnieuw af",
+      "de": "Nochmal abspielen",
+      "ro": "Redă din nou"
+    },
+    "draw-together.host.sentGuess": {
+      "en": "{name} sent their guess",
+      "nl": "{name} heeft een antwoord gestuurd",
+      "de": "{name} hat den Tipp geschickt",
+      "ro": "{name} a trimis răspunsul"
+    },
+    "draw-together.host.showAnswer": {
+      "en": "Show the answer",
+      "nl": "Toon het antwoord",
+      "de": "Antwort zeigen",
+      "ro": "Arată răspunsul"
+    },
+    "draw-together.host.showDrawings": {
+      "en": "Show the drawings",
+      "nl": "Toon de tekeningen",
+      "de": "Zeichnungen zeigen",
+      "ro": "Arată desenele"
+    },
+    "draw-together.host.showPoints": {
+      "en": "Show the points",
+      "nl": "Toon de punten",
+      "de": "Punkte zeigen",
+      "ro": "Arată punctele"
+    },
+    "draw-together.host.startDrawing": {
+      "en": "Start drawing",
+      "nl": "Start met tekenen",
+      "de": "Zeichnen starten",
+      "ro": "Începe desenul"
+    },
+    "draw-together.host.stepDraw": {
+      "en": "Draw",
+      "nl": "Tekenen",
+      "de": "Zeichnen",
+      "ro": "Desenare"
+    },
+    "draw-together.host.stepPick": {
+      "en": "Pick",
+      "nl": "Kiezen",
+      "de": "Wählen",
+      "ro": "Alegere"
+    },
+    "draw-together.host.stepPoints": {
+      "en": "Points",
+      "nl": "Punten",
+      "de": "Punkte",
+      "ro": "Puncte"
+    },
+    "draw-together.host.stillBusy": {
+      "en": "Still busy: {names}",
+      "nl": "Nog bezig: {names}",
+      "de": "Noch dabei: {names}",
+      "ro": "Încă ocupați: {names}"
+    },
+    "draw-together.host.stopGuessing": {
+      "en": "Stop guessing",
+      "nl": "Stop met raden",
+      "de": "Raten beenden",
+      "ro": "Oprește ghicitul"
+    },
+    "draw-together.host.teamPicked": {
+      "en": "{name} picked",
+      "nl": "{name} heeft gekozen",
+      "de": "{name} hat gewählt",
+      "ro": "{name} a ales"
+    },
+    "draw-together.host.wrote": {
+      "en": "{count} of {total} wrote a guess",
+      "nl": "{count} van {total} hebben iets ingevuld",
+      "de": "{count} von {total} haben geraten",
+      "ro": "{count} din {total} au scris un răspuns"
+    },
+    "draw-together.hostDeciding": {
+      "en": "The host is deciding",
+      "nl": "De host beslist",
+      "de": "Der Host entscheidet",
+      "ro": "Gazda decide"
+    },
+    "draw-together.huge": {
+      "en": "Huge",
+      "nl": "Dikst",
+      "de": "Riesig",
+      "ro": "Uriaș"
+    },
+    "draw-together.idea": {
+      "en": "The idea",
+      "nl": "Het idee",
+      "de": "Die Idee",
+      "ro": "Ideea"
+    },
+    "draw-together.ideas.enough": {
+      "en": "{count} · enough for {teams} teams",
+      "nl": "{count} · genoeg voor {teams} teams",
+      "de": "{count} · genug für {teams} Teams",
+      "ro": "{count} · destule pentru {teams} echipe"
+    },
+    "draw-together.ideas.fill": {
+      "en": "Fill up with ready-made ideas",
+      "nl": "Aanvullen met kant-en-klare ideeën",
+      "de": "Mit fertigen Ideen auffüllen",
+      "ro": "Completează cu idei gata făcute"
+    },
+    "draw-together.ideas.fillGame": {
+      "en": "In the language of the game.",
+      "nl": "In de taal van het spel.",
+      "de": "In der Sprache des Spiels.",
+      "ro": "În limba jocului."
+    },
+    "draw-together.ideas.fillRoom": {
+      "en": "When there are fewer than three per team.",
+      "nl": "Als er minder dan drie per team zijn.",
+      "de": "Wenn es weniger als drei pro Team sind.",
+      "ro": "Când sunt mai puțin de trei per echipă."
+    },
+    "draw-together.ideas.fills": {
+      "en": "{count} · ready-made ones fill up",
+      "nl": "{count} · aangevuld met kant-en-klare",
+      "de": "{count} · fertige füllen auf",
+      "ro": "{count} · completate cu idei gata făcute"
+    },
+    "draw-together.ideas.language": {
+      "en": "Language of the ready-made ideas",
+      "nl": "Taal van de kant-en-klare ideeën",
+      "de": "Sprache der fertigen Ideen",
+      "ro": "Limba ideilor gata făcute"
+    },
+    "draw-together.ideas.look": {
+      "en": "Look",
+      "nl": "Bekijk",
+      "de": "Ansehen",
+      "ro": "Vezi"
+    },
+    "draw-together.ideas.need": {
+      "en": "{count} · {need} needed for 2 teams",
+      "nl": "{count} · {need} nodig voor 2 teams",
+      "de": "{count} · {need} nötig für 2 Teams",
+      "ro": "{count} · {need} necesare pentru 2 echipe"
+    },
+    "draw-together.ideas.own": {
+      "en": "Your own ideas",
+      "nl": "Je eigen ideeën",
+      "de": "Deine eigenen Ideen",
+      "ro": "Ideile tale"
+    },
+    "draw-together.ideas.ready": {
+      "en": "{count} ready-made ideas",
+      "nl": "{count} kant-en-klare ideeën",
+      "de": "{count} fertige Ideen",
+      "ro": "{count} idei gata făcute"
+    },
+    "draw-together.ideas.remove": {
+      "en": "Remove {idea}",
+      "nl": "{idea} weghalen",
+      "de": "{idea} entfernen",
+      "ro": "Șterge {idea}"
+    },
+    "draw-together.ideas.skipped": {
+      "en": "An idea is 2 to 60 characters.",
+      "nl": "Een idee is 2 tot 60 tekens.",
+      "de": "Eine Idee hat 2 bis 60 Zeichen.",
+      "ro": "O idee are între 2 și 60 de caractere."
+    },
+    "draw-together.ideas.title": {
+      "en": "Drawing ideas",
+      "nl": "Tekenideeën",
+      "de": "Zeichenideen",
+      "ro": "Idei de desen"
+    },
+    "draw-together.ideas.type": {
+      "en": "Type an idea, or paste a list",
+      "nl": "Typ een idee, of plak een lijst",
+      "de": "Idee tippen oder Liste einfügen",
+      "ro": "Scrie o idee sau lipește o listă"
+    },
+    "draw-together.isRight": {
+      "en": "Is that right?",
+      "nl": "Klopt dat?",
+      "de": "Stimmt das?",
+      "ro": "E corect?"
+    },
+    "draw-together.linesUp": {
+      "en": "lines up",
+      "nl": "sluit aan",
+      "de": "passt",
+      "ro": "se leagă"
+    },
+    "draw-together.mostVotes": {
+      "en": "Most votes wins",
+      "nl": "Meeste stemmen wint",
+      "de": "Mehrheit gewinnt",
+      "ro": "Majoritatea decide"
+    },
+    "draw-together.needTeams": {
+      "en": "This game needs two teams",
+      "nl": "Dit spel heeft twee teams nodig",
+      "de": "Dieses Spiel braucht zwei Teams",
+      "ro": "Jocul are nevoie de două echipe"
+    },
+    "draw-together.next": {
+      "en": "Next",
+      "nl": "Straks",
+      "de": "Danach",
+      "ro": "Urmează"
+    },
+    "draw-together.nextPicture": {
+      "en": "Next picture",
+      "nl": "Volgend plaatje",
+      "de": "Nächstes Bild",
+      "ro": "Imaginea următoare"
+    },
+    "draw-together.nextPlace": {
+      "en": "Next: {place}",
+      "nl": "Straks: {place}",
+      "de": "Danach: {place}",
+      "ro": "Urmează: {place}"
+    },
+    "draw-together.nextTime": {
+      "en": "You draw from the next scene on",
+      "nl": "Jij tekent mee vanaf de volgende scène",
+      "de": "Du zeichnest ab der nächsten Szene mit",
+      "ro": "Desenezi din scena următoare"
+    },
+    "draw-together.no": {
+      "en": "No",
+      "nl": "Nee",
+      "de": "Nein",
+      "ro": "Nu"
+    },
+    "draw-together.noGuess": {
+      "en": "No guess",
+      "nl": "Geen antwoord",
+      "de": "Kein Tipp",
+      "ro": "Niciun răspuns"
+    },
+    "draw-together.not": {
+      "en": "Not it",
+      "nl": "Fout",
+      "de": "Falsch",
+      "ro": "Greșit"
+    },
+    "draw-together.ofTotal": {
+      "en": "{count} of {total}",
+      "nl": "{count} van {total}",
+      "de": "{count} von {total}",
+      "ro": "{count} din {total}"
+    },
+    "draw-together.onNow": {
+      "en": "Your drawing is on!",
+      "nl": "Jullie tekening is er!",
+      "de": "Euer Bild läuft!",
+      "ro": "E desenul vostru!"
+    },
+    "draw-together.othersGuessing": {
+      "en": "The others are guessing",
+      "nl": "De anderen raden",
+      "de": "Die anderen raten",
+      "ro": "Ceilalți ghicesc"
+    },
+    "draw-together.paper": {
+      "en": "Your part of the paper",
+      "nl": "Jouw deel van het vel",
+      "de": "Dein Teil des Blatts",
+      "ro": "Partea ta din foaie"
+    },
+    "draw-together.partIn": {
+      "en": "Your part is in!",
+      "nl": "Jouw deel is binnen!",
+      "de": "Dein Teil ist da!",
+      "ro": "Partea ta a ajuns!"
+    },
+    "draw-together.partYours": {
+      "en": "This part is yours",
+      "nl": "Dit deel is van jou",
+      "de": "Das ist dein Teil",
+      "ro": "Partea asta e a ta"
+    },
+    "draw-together.pickTitle": {
+      "en": "Pick what you’ll draw",
+      "nl": "Kies wat jullie tekenen",
+      "de": "Wählt euer Bild",
+      "ro": "Alegeți ce desenați"
+    },
+    "draw-together.picked": {
+      "en": "Picked",
+      "nl": "Gekozen",
+      "de": "Gewählt",
+      "ro": "Ales"
+    },
+    "draw-together.picture": {
+      "en": "Picture {n}",
+      "nl": "Plaatje {n}",
+      "de": "Bild {n}",
+      "ro": "Imaginea {n}"
+    },
+    "draw-together.place.bottomLeft": {
+      "en": "bottom left",
+      "nl": "linksonder",
+      "de": "unten links",
+      "ro": "stânga jos"
+    },
+    "draw-together.place.bottomMiddle": {
+      "en": "bottom middle",
+      "nl": "middenonder",
+      "de": "unten Mitte",
+      "ro": "mijloc jos"
+    },
+    "draw-together.place.bottomRight": {
+      "en": "bottom right",
+      "nl": "rechtsonder",
+      "de": "unten rechts",
+      "ro": "dreapta jos"
+    },
+    "draw-together.place.bottomSecond": {
+      "en": "bottom, second",
+      "nl": "onder, tweede",
+      "de": "unten, Zweiter",
+      "ro": "jos, a doua"
+    },
+    "draw-together.place.bottomThird": {
+      "en": "bottom, third",
+      "nl": "onder, derde",
+      "de": "unten, Dritter",
+      "ro": "jos, a treia"
+    },
+    "draw-together.place.left": {
+      "en": "left",
+      "nl": "links",
+      "de": "links",
+      "ro": "stânga"
+    },
+    "draw-together.place.middle": {
+      "en": "the middle",
+      "nl": "het midden",
+      "de": "die Mitte",
+      "ro": "mijlocul"
+    },
+    "draw-together.place.new": {
+      "en": "a new part",
+      "nl": "een nieuw deel",
+      "de": "ein neuer Teil",
+      "ro": "o parte nouă"
+    },
+    "draw-together.place.right": {
+      "en": "right",
+      "nl": "rechts",
+      "de": "rechts",
+      "ro": "dreapta"
+    },
+    "draw-together.place.topLeft": {
+      "en": "top left",
+      "nl": "linksboven",
+      "de": "oben links",
+      "ro": "stânga sus"
+    },
+    "draw-together.place.topMiddle": {
+      "en": "top middle",
+      "nl": "middenboven",
+      "de": "oben Mitte",
+      "ro": "mijloc sus"
+    },
+    "draw-together.place.topRight": {
+      "en": "top right",
+      "nl": "rechtsboven",
+      "de": "oben rechts",
+      "ro": "dreapta sus"
+    },
+    "draw-together.place.topSecond": {
+      "en": "top, second",
+      "nl": "boven, tweede",
+      "de": "oben, Zweiter",
+      "ro": "sus, a doua"
+    },
+    "draw-together.place.topThird": {
+      "en": "top, third",
+      "nl": "boven, derde",
+      "de": "oben, Dritter",
+      "ro": "sus, a treia"
+    },
+    "draw-together.placeYours": {
+      "en": "{place} is yours",
+      "nl": "{place} is van jou",
+      "de": "{place} gehört dir",
+      "ro": "{place} e a ta"
+    },
+    "draw-together.play": {
+      "en": "Play",
+      "nl": "Afspelen",
+      "de": "Abspielen",
+      "ro": "Redă"
+    },
+    "draw-together.points.bet": {
+      "en": "A right bet",
+      "nl": "Goed gegokt",
+      "de": "Richtig gewettet",
+      "ro": "Pariu câștigat"
+    },
+    "draw-together.points.close": {
+      "en": "Close",
+      "nl": "Bijna goed",
+      "de": "Fast richtig",
+      "ro": "Aproape"
+    },
+    "draw-together.points.drawersClose": {
+      "en": "The team that drew it, for Close",
+      "nl": "Het team dat tekende, bij Bijna",
+      "de": "Das Zeichenteam, bei Fast",
+      "ro": "Echipa care a desenat, la Aproape"
+    },
+    "draw-together.points.drawersGotIt": {
+      "en": "The team that drew it, for Got it",
+      "nl": "Het team dat tekende, bij Goed",
+      "de": "Das Zeichenteam, bei Richtig",
+      "ro": "Echipa care a desenat, la Corect"
+    },
+    "draw-together.points.gotIt": {
+      "en": "Got it",
+      "nl": "Goed geraden",
+      "de": "Richtig geraten",
+      "ro": "Ghicit corect"
+    },
+    "draw-together.points.linesUp": {
+      "en": "The lines that meet best",
+      "nl": "De best aansluitende lijnen",
+      "de": "Die am besten passenden Linien",
+      "ro": "Cele mai bine unite linii"
+    },
+    "draw-together.ready": {
+      "en": "Ready",
+      "nl": "Klaar",
+      "de": "Bereit",
+      "ro": "Gata"
+    },
+    "draw-together.said": {
+      "en": "{name} said",
+      "nl": "{name} zei",
+      "de": "{name} sagte",
+      "ro": "{name} a spus"
+    },
+    "draw-together.say": {
+      "en": "{name} say",
+      "nl": "{name} zegt",
+      "de": "{name} sagt",
+      "ro": "{name} spune"
+    },
+    "draw-together.sceneOf": {
+      "en": "Scene {n} of {total}",
+      "nl": "Scène {n} van {total}",
+      "de": "Szene {n} von {total}",
+      "ro": "Scena {n} din {total}"
+    },
+    "draw-together.sceneOfLow": {
+      "en": "scene {n} of {total}",
+      "nl": "scène {n} van {total}",
+      "de": "Szene {n} von {total}",
+      "ro": "scena {n} din {total}"
+    },
+    "draw-together.sceneReady": {
+      "en": "Scene {n} is ready!",
+      "nl": "Scène {n} is klaar!",
+      "de": "Szene {n} ist fertig!",
+      "ro": "Scena {n} e gata!"
+    },
+    "draw-together.sceneStarts": {
+      "en": "Scene {n} starts",
+      "nl": "Scène {n} begint",
+      "de": "Szene {n} beginnt",
+      "ro": "Începe scena {n}"
+    },
+    "draw-together.sceneYours": {
+      "en": "You draw scene {n}",
+      "nl": "Jij tekent scène {n}",
+      "de": "Du zeichnest Szene {n}",
+      "ro": "Tu desenezi scena {n}"
+    },
+    "draw-together.send": {
+      "en": "Send",
+      "nl": "Verstuur",
+      "de": "Senden",
+      "ro": "Trimite"
+    },
+    "draw-together.sendAgain": {
+      "en": "That didn’t arrive. Try again.",
+      "nl": "Niet aangekomen. Probeer opnieuw.",
+      "de": "Nicht angekommen. Versuch es noch mal.",
+      "ro": "Nu a ajuns. Încearcă din nou."
+    },
+    "draw-together.set.choices": {
+      "en": "Ideas to choose from",
+      "nl": "Ideeën om uit te kiezen",
+      "de": "Ideen zur Auswahl",
+      "ro": "Idei din care alegi"
+    },
+    "draw-together.set.decides": {
+      "en": "Who decides if a guess is right",
+      "nl": "Wie bepaalt of een antwoord goed is",
+      "de": "Wer entscheidet, ob ein Tipp stimmt",
+      "ro": "Cine decide dacă răspunsul e corect"
+    },
+    "draw-together.set.drawers": {
+      "en": "The team that drew it",
+      "nl": "Het team dat tekende",
+      "de": "Das Team, das zeichnete",
+      "ro": "Echipa care a desenat"
+    },
+    "draw-together.set.each": {
+      "en": "A scene each",
+      "nl": "Ieder een scène",
+      "de": "Jeder eine Szene",
+      "ro": "Câte o scenă"
+    },
+    "draw-together.set.edge": {
+      "en": "Only the edge",
+      "nl": "Alleen de rand",
+      "de": "Nur den Rand",
+      "ro": "Doar marginea"
+    },
+    "draw-together.set.everything": {
+      "en": "Everything",
+      "nl": "Alles",
+      "de": "Alles",
+      "ro": "Totul"
+    },
+    "draw-together.set.host": {
+      "en": "The host",
+      "nl": "De host",
+      "de": "Der Host",
+      "ro": "Gazda"
+    },
+    "draw-together.set.linesUp": {
+      "en": "Points for lines that meet",
+      "nl": "Punten voor lijnen die aansluiten",
+      "de": "Punkte für passende Linien",
+      "ro": "Puncte pentru linii care se unesc"
+    },
+    "draw-together.set.linesUpHint": {
+      "en": "For Only the edge and Nothing.",
+      "nl": "Voor Alleen de rand en Niets.",
+      "de": "Für Nur den Rand und Nichts.",
+      "ro": "Pentru Doar marginea și Nimic."
+    },
+    "draw-together.set.moving": {
+      "en": "Moving pictures",
+      "nl": "Bewegende plaatjes",
+      "de": "Bewegte Bilder",
+      "ro": "Imagini în mișcare"
+    },
+    "draw-together.set.movingHint": {
+      "en": "Up to three pictures per part. Off: still drawings.",
+      "nl": "Tot drie plaatjes per deel. Uit: stilstaande tekeningen.",
+      "de": "Bis zu drei Bilder pro Teil. Aus: stehende Zeichnungen.",
+      "ro": "Până la trei imagini pe parte. Oprit: desene fixe."
+    },
+    "draw-together.set.nothing": {
+      "en": "Nothing",
+      "nl": "Niets",
+      "de": "Nichts",
+      "ro": "Nimic"
+    },
+    "draw-together.set.paper": {
+      "en": "One paper together",
+      "nl": "Samen op één blad",
+      "de": "Zusammen auf einem Blatt",
+      "ro": "O foaie împreună"
+    },
+    "draw-together.set.perScene": {
+      "en": "Time per scene",
+      "nl": "Tijd per scène",
+      "de": "Zeit pro Szene",
+      "ro": "Timp per scenă"
+    },
+    "draw-together.set.scenes": {
+      "en": "Scenes",
+      "nl": "Scènes",
+      "de": "Szenen",
+      "ro": "Scene"
+    },
+    "draw-together.set.sees": {
+      "en": "What you see of the others",
+      "nl": "Wat je van de anderen ziet",
+      "de": "Was du von den anderen siehst",
+      "ro": "Ce vezi de la ceilalți"
+    },
+    "draw-together.set.toDraw": {
+      "en": "Time to draw",
+      "nl": "Tijd om te tekenen",
+      "de": "Zeit zum Zeichnen",
+      "ro": "Timp de desenat"
+    },
+    "draw-together.set.toGuess": {
+      "en": "Time to guess",
+      "nl": "Tijd om te raden",
+      "de": "Zeit zum Raten",
+      "ro": "Timp de ghicit"
+    },
+    "draw-together.set.way": {
+      "en": "How a team draws",
+      "nl": "Hoe een team tekent",
+      "de": "Wie ein Team zeichnet",
+      "ro": "Cum desenează o echipă"
+    },
+    "draw-together.showStarts": {
+      "en": "Now they guess!",
+      "nl": "Nu gaan ze raden!",
+      "de": "Jetzt wird geraten!",
+      "ro": "Acum se ghicește!"
+    },
+    "draw-together.stampClose": {
+      "en": "Close!",
+      "nl": "Bijna!",
+      "de": "Fast!",
+      "ro": "Aproape!"
+    },
+    "draw-together.stampGot": {
+      "en": "Got it!",
+      "nl": "Goed!",
+      "de": "Richtig!",
+      "ro": "Corect!"
+    },
+    "draw-together.stampNot": {
+      "en": "Not it!",
+      "nl": "Fout!",
+      "de": "Falsch!",
+      "ro": "Greșit!"
+    },
+    "draw-together.stop": {
+      "en": "Stop",
+      "nl": "Stop",
+      "de": "Stopp",
+      "ro": "Oprește"
+    },
+    "draw-together.teamDeciding": {
+      "en": "{name} are deciding",
+      "nl": "{name} beslist",
+      "de": "{name} entscheidet",
+      "ro": "{name} decide"
+    },
+    "draw-together.teamGuess": {
+      "en": "Your team’s guess",
+      "nl": "Jullie antwoord",
+      "de": "Euer Tipp",
+      "ro": "Răspunsul echipei"
+    },
+    "draw-together.teamOnly": {
+      "en": "Only your team sees these",
+      "nl": "Alleen je team ziet dit",
+      "de": "Nur dein Team sieht das",
+      "ro": "Doar echipa ta vede asta"
+    },
+    "draw-together.theDrawing": {
+      "en": "The drawing",
+      "nl": "De tekening",
+      "de": "Das Bild",
+      "ro": "Desenul"
+    },
+    "draw-together.theyClose": {
+      "en": "They were close!",
+      "nl": "Ze zaten er dichtbij!",
+      "de": "Sie waren nah dran!",
+      "ro": "Au fost aproape!"
+    },
+    "draw-together.theyGot": {
+      "en": "They got it!",
+      "nl": "Ze raadden het!",
+      "de": "Sie haben es!",
+      "ro": "Au ghicit!"
+    },
+    "draw-together.theyNot": {
+      "en": "They didn’t get it",
+      "nl": "Ze raadden het niet",
+      "de": "Nicht erraten",
+      "ro": "Nu au ghicit"
+    },
+    "draw-together.tvDraw": {
+      "en": "One paper, everyone draws",
+      "nl": "Eén vel, iedereen tekent",
+      "de": "Ein Blatt, alle zeichnen",
+      "ro": "O foaie, toți desenează"
+    },
+    "draw-together.tvEach": {
+      "en": "Everyone draws a scene",
+      "nl": "Iedereen tekent een scène",
+      "de": "Jeder zeichnet eine Szene",
+      "ro": "Fiecare desenează o scenă"
+    },
+    "draw-together.tvPick": {
+      "en": "Pick an idea on your phone",
+      "nl": "Kies een idee op je telefoon",
+      "de": "Wählt eine Idee am Handy",
+      "ro": "Alegeți o idee pe telefon"
+    },
+    "draw-together.undo": {
+      "en": "Undo",
+      "nl": "Terug",
+      "de": "Zurück",
+      "ro": "Înapoi"
+    },
+    "draw-together.watch": {
+      "en": "You’re not in a team this round",
+      "nl": "Je zit deze ronde niet in een team",
+      "de": "Du bist diese Runde in keinem Team",
+      "ro": "Nu ești într-o echipă runda asta"
+    },
+    "draw-together.whatIs": {
+      "en": "What is this?",
+      "nl": "Wat is dit?",
+      "de": "Was ist das?",
+      "ro": "Ce este?"
+    },
+    "draw-together.whichSend": {
+      "en": "Which one do we send?",
+      "nl": "Welke sturen we?",
+      "de": "Welchen schicken wir?",
+      "ro": "Pe care îl trimitem?"
+    },
+    "draw-together.willThey": {
+      "en": "Will they get it?",
+      "nl": "Raden ze het?",
+      "de": "Erraten sie es?",
+      "ro": "Vor ghici?"
+    },
+    "draw-together.yes": {
+      "en": "Yes",
+      "nl": "Ja",
+      "de": "Ja",
+      "ro": "Da"
+    },
+    "draw-together.yesMe": {
+      "en": "Yes, me",
+      "nl": "Ja, ik",
+      "de": "Ja, ich",
+      "ro": "Da, eu"
+    },
+    "draw-together.you": {
+      "en": "You",
+      "nl": "Jij",
+      "de": "Du",
+      "ro": "Tu"
+    },
+    "draw-together.youClose": {
+      "en": "So close!",
+      "nl": "Bijna goed!",
+      "de": "Ganz knapp!",
+      "ro": "Foarte aproape!"
+    },
+    "draw-together.youGot": {
+      "en": "You got it!",
+      "nl": "Geraden!",
+      "de": "Erraten!",
+      "ro": "Ați ghicit!"
+    },
+    "draw-together.youNot": {
+      "en": "Not this time",
+      "nl": "Deze keer niet",
+      "de": "Diesmal nicht",
+      "ro": "Nu de data asta"
+    },
+    "draw-together.yourGuess": {
+      "en": "Your guess",
+      "nl": "Jullie antwoord",
+      "de": "Euer Tipp",
+      "ro": "Răspunsul vostru"
+    },
+    "draw-together.zoomIn": {
+      "en": "Make your part big",
+      "nl": "Jouw deel groot",
+      "de": "Deinen Teil vergrößern",
+      "ro": "Mărește partea ta"
+    },
+    "draw-together.zoomOut": {
+      "en": "Show the whole paper",
+      "nl": "Hele vel tonen",
+      "de": "Ganzes Blatt zeigen",
+      "ro": "Arată toată foaia"
+    },
+    "draw-together.zoomRest": {
+      "en": "Show the rest of your part",
+      "nl": "Rest van jouw deel",
+      "de": "Rest deines Teils",
+      "ro": "Restul părții tale"
+    },
     "drawing.area": {
       "en": "drawing area",
       "nl": "tekengebied",
@@ -9164,6 +10184,24 @@
       "nl": "Begin bij de laatste stip en teken de rest van de grafiek. Wie het dichtstbij zit, wint.",
       "de": "Beginne am letzten Punkt und zeichne den Graphen weiter. Der kleinste Abstand gewinnt.",
       "ro": "Pornește de la ultimul punct și desenează restul graficului. Câștigă cine se apropie cel mai mult."
+    },
+    "editor-catalog.draw-together": {
+      "en": "Draw together",
+      "nl": "Samen tekenen",
+      "de": "Zusammen malen",
+      "ro": "Desen împreună"
+    },
+    "editor-catalog.draw-together.d": {
+      "en": "A team draws on one paper, everyone in their own part. The other team guesses what it is.",
+      "nl": "Een team tekent op één vel, iedereen in een eigen deel. Het andere team raadt wat het is.",
+      "de": "Ein Team zeichnet auf einem Blatt, jeder in seinem Teil. Das andere Team rät, was es ist.",
+      "ro": "O echipă desenează pe o singură foaie, fiecare în partea lui. Cealaltă echipă ghicește ce este."
+    },
+    "editor-catalog.draw-together.h": {
+      "en": "Pick an idea with your team. Everyone draws their own part of one paper, at the same time. Then the other team guesses what it is.",
+      "nl": "Kies met je team een idee. Iedereen tekent tegelijk een eigen deel van één vel. Daarna raadt het andere team wat het is.",
+      "de": "Wählt im Team eine Idee. Alle zeichnen gleichzeitig ihren Teil auf einem Blatt. Dann rät das andere Team, was es ist.",
+      "ro": "Alegeți împreună o idee. Toți desenează în același timp, fiecare partea lui de pe foaie. Apoi cealaltă echipă ghicește ce este."
     },
     "editor-catalog.eight-ball": {
       "en": "8-ball pool",
@@ -23798,6 +24836,150 @@
       "de": "Dreh am Rad",
       "ro": "Învârte roata"
     },
+    "getting-ready.allReady": {
+      "en": "All phones ready",
+      "nl": "Alle telefoons klaar",
+      "de": "Alle Handys bereit",
+      "ro": "Toate telefoanele gata"
+    },
+    "getting-ready.anyTime": {
+      "en": "You can start any time",
+      "nl": "Je kunt altijd starten",
+      "de": "Du kannst jederzeit starten",
+      "ro": "Poți începe oricând"
+    },
+    "getting-ready.everyRound": {
+      "en": "Every round works",
+      "nl": "Elke ronde werkt",
+      "de": "Jede Runde geht",
+      "ro": "Toate rundele merg"
+    },
+    "getting-ready.explain": {
+      "en": "Phones get the map once, while they wait here. A phone that isn’t ready catches up during the game, or plays with a simpler map.",
+      "nl": "Telefoons halen de kaart één keer op, terwijl ze hier wachten. Een telefoon die niet klaar is, haalt het in tijdens het spel of speelt met een simpele kaart.",
+      "de": "Handys laden die Karte einmal, während sie hier warten. Ein Handy, das noch nicht bereit ist, holt es im Spiel nach oder spielt mit einer einfachen Karte.",
+      "ro": "Telefoanele iau harta o singură dată, cât așteaptă aici. Un telefon care nu e gata recuperează în timpul jocului sau joacă cu o hartă mai simplă."
+    },
+    "getting-ready.explainShort": {
+      "en": "You can start any time. The others catch up, or play with a simpler map.",
+      "nl": "Je kunt altijd starten. De anderen halen het in of spelen met een simpele kaart.",
+      "de": "Du kannst jederzeit starten. Die anderen holen es nach oder spielen mit einer einfachen Karte.",
+      "ro": "Poți începe oricând. Ceilalți recuperează sau joacă cu o hartă mai simplă."
+    },
+    "getting-ready.filter": {
+      "en": "Getting ready {count}",
+      "nl": "Nog niet klaar {count}",
+      "de": "Noch nicht bereit {count}",
+      "ro": "Se pregătesc {count}"
+    },
+    "getting-ready.gettingMap": {
+      "en": "Getting the map ready",
+      "nl": "De kaart wordt klaargezet",
+      "de": "Die Karte wird vorbereitet",
+      "ro": "Se pregătește harta"
+    },
+    "getting-ready.haveMap": {
+      "en": "They have the map",
+      "nl": "Ze hebben de kaart",
+      "de": "Sie haben die Karte",
+      "ro": "Au harta"
+    },
+    "getting-ready.hostReady": {
+      "en": "Ready",
+      "nl": "Klaar",
+      "de": "Bereit",
+      "ro": "Gata"
+    },
+    "getting-ready.hostSimple": {
+      "en": "Ready · simpler map",
+      "nl": "Klaar · simpele kaart",
+      "de": "Bereit · einfache Karte",
+      "ro": "Gata · hartă mai simplă"
+    },
+    "getting-ready.hostSlow": {
+      "en": "Still getting the map ready",
+      "nl": "Kaart wordt nog klaargezet",
+      "de": "Karte wird noch vorbereitet",
+      "ro": "Încă se pregătește harta"
+    },
+    "getting-ready.noteMany": {
+      "en": "{count} phones are still getting the map ready. They’ll catch up.",
+      "nl": "{count} telefoons zetten de kaart nog klaar. Ze halen het in.",
+      "de": "{count} Handys bereiten die Karte noch vor. Sie holen es nach.",
+      "ro": "{count} telefoane încă pregătesc harta. Vor recupera."
+    },
+    "getting-ready.noteOne": {
+      "en": "1 phone is still getting the map ready. It’ll catch up.",
+      "nl": "1 telefoon zet de kaart nog klaar. Die haalt het in.",
+      "de": "1 Handy bereitet die Karte noch vor. Es holt es nach.",
+      "ro": "1 telefon încă pregătește harta. Va recupera."
+    },
+    "getting-ready.ready": {
+      "en": "Ready to play",
+      "nl": "Klaar om te spelen",
+      "de": "Bereit zum Spielen",
+      "ro": "Gata de joc"
+    },
+    "getting-ready.readyCount": {
+      "en": "{ready} of {total} phones ready",
+      "nl": "{ready} van {total} telefoons klaar",
+      "de": "{ready} von {total} Handys bereit",
+      "ro": "{ready} din {total} telefoane gata"
+    },
+    "getting-ready.readyOne": {
+      "en": "{ready} of {total} phone ready",
+      "nl": "{ready} van {total} telefoon klaar",
+      "de": "{ready} von {total} Handy bereit",
+      "ro": "{ready} din {total} telefon gata"
+    },
+    "getting-ready.reconnecting": {
+      "en": "Reconnecting…",
+      "nl": "Opnieuw verbinden…",
+      "de": "Verbindung wird hergestellt…",
+      "ro": "Se reconectează…"
+    },
+    "getting-ready.simple": {
+      "en": "Ready, with a simpler map",
+      "nl": "Klaar, met een simpele kaart",
+      "de": "Bereit, mit einfacher Karte",
+      "ro": "Gata, cu o hartă mai simplă"
+    },
+    "getting-ready.simplerMap": {
+      "en": "Simpler map",
+      "nl": "Simpele kaart",
+      "de": "Einfache Karte",
+      "ro": "Hartă mai simplă"
+    },
+    "getting-ready.slow": {
+      "en": "A bit longer, that’s fine",
+      "nl": "Duurt iets langer, geen punt",
+      "de": "Dauert noch etwas",
+      "ro": "Mai durează puțin, e în regulă"
+    },
+    "getting-ready.still": {
+      "en": "still getting ready",
+      "nl": "nog niet klaar",
+      "de": "noch nicht bereit",
+      "ro": "încă se pregătesc"
+    },
+    "getting-ready.stillMore": {
+      "en": "and {count} more, still getting ready",
+      "nl": "en nog {count}, nog niet klaar",
+      "de": "und {count} weitere, noch nicht bereit",
+      "ro": "și încă {count}, se pregătesc"
+    },
+    "getting-ready.tryAgain": {
+      "en": "Try again",
+      "nl": "Opnieuw",
+      "de": "Nochmal",
+      "ro": "Din nou"
+    },
+    "getting-ready.withSimpler": {
+      "en": "With a simpler map",
+      "nl": "Met een simpele kaart",
+      "de": "Mit einer einfachen Karte",
+      "ro": "Cu o hartă mai simplă"
+    },
     "graph-authoring.alreadySaved": {
       "en": "This series is already in the graph library.",
       "nl": "Deze reeks staat al in de grafiekbibliotheek.",
@@ -30074,6 +31256,12 @@
       "de": "Zeichne die Linie fertig.",
       "ro": "Termină linia."
     },
+    "minigame-kit.line.draw-together": {
+      "en": "Drawn by all of you.",
+      "nl": "Samen getekend.",
+      "de": "Von euch allen gemalt.",
+      "ro": "Desenat de voi toți."
+    },
     "minigame-kit.line.eight-ball": {
       "en": "Clear your balls, then the 8.",
       "nl": "Eerst jouw ballen, dan de 8.",
@@ -30313,6 +31501,12 @@
       "nl": "Heet!",
       "de": "Heiß!",
       "ro": "Arde!"
+    },
+    "minigame-kit.picture.house": {
+      "en": "House!",
+      "nl": "Huis!",
+      "de": "Haus!",
+      "ro": "Casă!"
     },
     "minigame-kit.picture.poland": {
       "en": "Poland",
@@ -30577,6 +31771,24 @@
       "nl": "Dichtstbij wint",
       "de": "Am nächsten gewinnt",
       "ro": "Cel mai aproape câștigă"
+    },
+    "minigame-kit.step.draw-together.1": {
+      "en": "Draw your part",
+      "nl": "Teken jouw deel",
+      "de": "Zeichne deinen Teil",
+      "ro": "Desenează partea ta"
+    },
+    "minigame-kit.step.draw-together.2": {
+      "en": "It becomes one",
+      "nl": "Het wordt één geheel",
+      "de": "Es wird ein Bild",
+      "ro": "Devine un întreg"
+    },
+    "minigame-kit.step.draw-together.3": {
+      "en": "The others guess",
+      "nl": "De anderen raden",
+      "de": "Die anderen raten",
+      "ro": "Ceilalți ghicesc"
     },
     "minigame-kit.step.eight-ball.1": {
       "en": "Aim and shoot",
@@ -37040,6 +38252,12 @@
     "room-words.sub": {
       "en": "Only you see them; a round already playing keeps its word."
     },
+    "room-words.subFromNext": {
+      "en": "Only you see them. Used from the next round on.",
+      "nl": "Alleen jij ziet ze. Vanaf de volgende ronde in gebruik.",
+      "de": "Nur du siehst sie. Ab der nächsten Runde im Spiel.",
+      "ro": "Doar tu le vezi. Folosite de la runda următoare."
+    },
     "room-words.title": {
       "en": "Your words for this room"
     },
@@ -37051,6 +38269,30 @@
     },
     "room-words.typeWord": {
       "en": "Type a word, Enter"
+    },
+    "room-words.useIdeas": {
+      "en": "drawing ideas: {count}",
+      "nl": "tekenideeën: {count}",
+      "de": "Zeichenideen: {count}",
+      "ro": "idei de desen: {count}"
+    },
+    "room-words.usePairs": {
+      "en": "pairs: {count}",
+      "nl": "paren: {count}",
+      "de": "Paare: {count}",
+      "ro": "perechi: {count}"
+    },
+    "room-words.useWords": {
+      "en": "words: {count}",
+      "nl": "woorden: {count}",
+      "de": "Wörter: {count}",
+      "ro": "cuvinte: {count}"
+    },
+    "room-words.using": {
+      "en": "In use: {parts}",
+      "nl": "In gebruik: {parts}",
+      "de": "Im Einsatz: {parts}",
+      "ro": "În uz: {parts}"
     },
     "room-words.vs": {
       "en": "vs"

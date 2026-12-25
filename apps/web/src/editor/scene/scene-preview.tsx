@@ -1,4 +1,4 @@
-import { DEFAULT_TEAM_NAMES, MAX_SCENE_TEXT_SCALE, MIN_SCENE_TEXT_SCALE, defaultTeamColor, type RoundGraphic, type RoundPart, type ScenePhone, type SceneTextStyle } from '@party/contracts';
+import { type DrawTogetherSettings, DEFAULT_TEAM_NAMES, MAX_SCENE_TEXT_SCALE, parseMinigameSettings, MIN_SCENE_TEXT_SCALE, defaultTeamColor, type RoundGraphic, type RoundPart, type ScenePhone, type SceneTextStyle } from '@party/contracts';
 import { phoneTextStyle } from '../../presentation/phone-look.js';
 import { unlockSound } from '../../room-extras/celebrate.js';
 import { WheelDisc } from '../../room-extras/show-extras.js';
@@ -54,6 +54,7 @@ import { FormingScreen, hasSetUp, PhoneForming, PhoneTeams, TeamsScreen, type Te
 import { MinigameReadyScreen, PhoneMinigameReady, showsMinigameReady } from './minigame-ready.js';
 import { cardText, isRoundScene, isWheelScene, isDrawScene, isSharedDraw, withRemappedText, optionsOf, quizKind, uniqueKey, type Definition, type Node, type Stage } from '../model.js';
 import { MinigamePractice } from './minigame-practice.js';
+import { TogetherPreview, type TogetherMoment } from '../../minigames/draw-together/preview.js';
 import { GAME_COVERS } from '../../presentation/game-covers.js';
 import { MINIGAME_GROUPS } from '../controls/minigame-groups.js';
 import { ScenePractice } from './scene-practice.js';
@@ -94,7 +95,7 @@ function keepShownSize(stage: Stage, target: SceneTextTarget, scale: number | un
   return updateTextFormat(stage, target, { scale: Math.max(MIN_SCENE_TEXT_SCALE, Math.min(MAX_SCENE_TEXT_SCALE, Math.round((scale ?? 100) * fit))) });
 }
 
-export function ScenePreview({ definition, node, index, device, canvas, interactive, compactIntro, phonePicker = true, autoStart = false, screen, under, stepText, backdrop, teamPhase = 'final' }: PreviewProps & {
+export function ScenePreview({ definition, node, index, device, canvas, interactive, compactIntro, phonePicker = true, autoStart = false, togetherMoment = 'draw', screen, under, stepText, backdrop, teamPhase = 'final' }: PreviewProps & {
   /** A step before or after the scene, drawn as the room does under the canvas that edits its own boxes. */ under?: ReactNode;
   /** A step's graphic: the one its side's look puts behind it in the room. */ backdrop?: RoundGraphic | 'beams' | undefined;
   /** Pick teams: which of its three steps is shown (the scene bar's Make teams › Set up › Final teams). */ teamPhase?: TeamPhase;
@@ -103,6 +104,8 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   screen?: { name: 'intro' | 'results'; graphic?: RoundGraphic | 'beams' | undefined } | undefined;
   /** Practice starts at once (the Try dialog with both devices), without a Start practice button first. */
   autoStart?: boolean;
+  /** Draw together's preview: picking an idea (its Drawing ideas tab) or drawing. */
+  togetherMoment?: TogetherMoment;
   device: Device; canvas?: CanvasControls | undefined; interactive?: boolean; compactIntro?: boolean;
   /** false: the phone model is chosen somewhere else on the page (the Scene editor's toolbar). */
   phonePicker?: boolean;
@@ -262,6 +265,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   // A minigame as the room shows it before play (owner, 14 Dec 2026): the game kit's Ready moment, not the scene's title,
   // which the panel edits and the room shows while playing.
   const minigameReady = !interactive && minigame && showsMinigameReady(stage) ? minigame : undefined;
+  const together = interactive && minigame === 'draw-together' ? <TogetherPreview settings={(parseMinigameSettings('draw-together', stage['settings']) ?? MINIGAMES['draw-together'].defaults) as DrawTogetherSettings} moment={togetherMoment} screen={device === 'sharedScreen'} /> : null;
   const phoneLabel = compactPhone && minigame === 'draw-the-graph' && isDefaultGraphQuestion(label)
     ? graphText(GraphSettingsSchema.safeParse(stage['settings']).data?.graph ? 'trendQuestion' : 'sampleQuestion')
     : compactPhone && !label && minigame ? gameName(minigame) : label;
@@ -270,7 +274,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   // Only a phone with nothing to do shows the eyes, in the middle; a phone that answers just answers (owner, 16 Dec 2026).
   const lookAtScreen = phoneShows === 'nothing' && (stage.kind === 'info' || stage.kind === 'challenge') ? <EyesOnScreen text={translate('room', 'eyesText')} /> : null;
   const minigameIntro = minigame ? <MinigamePreview stage={stage} game={minigame} text={look.text} compact={Boolean(compactIntro)} /> : null;
-  const practice = interactive ? <LookContext.Provider value={look}>
+  const practice = together && device === 'sharedScreen' ? <LookContext.Provider value={look}>{together}</LookContext.Provider> : interactive ? <LookContext.Provider value={look}>
     {minigame === 'count-the-dots' && device === 'phone' ? <DotGuessForm disabled onResult={() => {}} />
       : minigame ? <MinigamePractice autoStart={autoStart} stage={stage} game={minigame} shared={device === 'sharedScreen'} intro={compactPhone &&
         (minigame === 'cut-the-line' || (minigame === 'draw-the-graph' && !compactIntro)) ? null : minigameIntro} /> : <ScenePractice autoStart={autoStart} definition={definition} stage={stage} options={draw ? drawOptions : options} timerPlacement={device === 'sharedScreen' ? timerPlacement : undefined} timerStyle={device === 'sharedScreen' ? sharedTimerStyle : theme.timerStyle} />}
@@ -439,7 +443,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
           if (!replaying) unlockSound();
           setReplaying(replaying > 0 ? 0 : Date.now());
         }}><Icon name={replaying ? 'square' : 'rotate-ccw'} size={14} />{labels(replaying ? 'stopAnimation' : 'playAnimation')}</button>}
-      <div ref={slideRef} onClickCapture={pickChip} className={`tv-screen room room-display ${classes}`} data-timer-placed={interactive && timerPlacement ? true : undefined} data-question={questionStage || undefined} data-teams={teamsStage || undefined} data-minigame={device === 'sharedScreen' && minigameReady ? '' : undefined} data-scores={scoresStage || undefined}
+      <div ref={slideRef} onClickCapture={pickChip} className={`tv-screen room room-display ${classes}${together ? ' q-screen kit-screen' : ''}`} data-timer-placed={interactive && timerPlacement ? true : undefined} data-question={questionStage || undefined} data-teams={teamsStage || undefined} data-minigame={device === 'sharedScreen' && minigameReady ? '' : undefined} data-scores={scoresStage || undefined}
         data-slide={challengeStage || (device === 'sharedScreen' && !interactive && stage.kind === 'info' && !roundGraphic) ? '' : undefined} style={style}
         onPointerDown={canvas && !canvas.readOnly ? event => {
           if (!(event.target as HTMLElement).closest('.scene-slide-image')) canvas.selectImage();
@@ -485,7 +489,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         <SceneComposition layout={layout} media={sharedMedia}>
           {stage.kind === 'info' && !customStep && !titlePlacement && !usesGraphic && (canvas ? primaryCanvasText('titleStyle')
             : <p {...sceneTextProps(visibleTitleStyle, 'heading')}><SceneTextContent text={title} format={visibleTitleStyle} /></p>)}
-          {!promptPlacement && !customStep && !usesGraphic && !teamsStage && !minigameReady && (canvas ? primaryCanvasText('promptStyle')
+          {!promptPlacement && !customStep && !usesGraphic && !teamsStage && !minigameReady && !together && (canvas ? primaryCanvasText('promptStyle')
             : slideTypography ? <p {...sceneTextProps(visiblePromptStyle)} {...(questionStage ? { 'data-fit-text': 'line', 'data-fit-larger': '' } : {})}><SceneTextContent text={prompt} format={visiblePromptStyle} /></p> : <p className="tv-prompt">{prompt}</p>)}
           {/* A question placed by hand floats; its usual place stays, so the answers keep theirs (as in the room). */}
           {promptPlacement && questionStage && <p {...sceneTextProps({ ...(visiblePromptStyle?.size ? { size: visiblePromptStyle.size } : {}), ...(visiblePromptStyle?.scale ? { scale: visiblePromptStyle.scale } : {}) })} data-fit-text="line" aria-hidden="true" data-spacer="">{prompt}</p>}
@@ -572,6 +576,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         {phoneShows === 'nothing' ? <EyesOnScreen text={translate('room', 'eyesRound', { number: 1 })} /> : roundGraphic}</div>
       : minigameReady ? <div className={`phone-screen room room-player q-phone kit-phone ${classes}`} style={style}>
         <PhoneMinigameReady stage={stage} game={minigameReady} />
+      </div> : together ? <div className={`phone-screen room room-player q-phone kit-phone ${classes}`} style={style}><LookContext.Provider value={look}>{together}</LookContext.Provider>
       </div> : teamNames && !interactive ? <div className={`phone-screen room room-player q-phone ${classes}`} style={style}>
         {/* Pick teams: the phone as the room draws it once the teams are set (room/teams.tsx), your own team big. */}
         {teamPhase === 'final' ? <PhoneTeams teams={teamNames.map((name, position) => ({ name, color: defaultTeamColor(name, position) }))} sceneTitle={prompt} own={teamRules.screen} />

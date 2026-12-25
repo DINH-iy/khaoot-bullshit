@@ -81,7 +81,8 @@ export const RoomStateSchema = z.object({
   // Whose practice room it is (person and browser): another editor's practice room is never replaced by yours.
   rehearsalBy: z.string().max(120).nullable().default(null),
   // The host's own words for Galgje and Undercover rounds in this room (RoomWordsSchema); never shown to players.
-  ownWords: z.object({ words: z.array(z.string().max(30)).max(200), pairs: z.array(z.tuple([z.string().max(30), z.string().max(30)])).max(100) }).strict().default({ words: [], pairs: [] }),
+  ownWords: z.object({ words: z.array(z.string().max(30)).max(200), pairs: z.array(z.tuple([z.string().max(30), z.string().max(30)])).max(100),
+    ideas: z.array(z.string().max(400)).max(200).optional(), fillIdeas: z.boolean().optional() }).strict().default({ words: [], pairs: [] }),
   // Answers people gave before the game, uploaded by the host for Who wrote this? (game/show/who-wrote.ts); never shown to players as such.
   beforeAnswers: z.array(BeforeAnswerSchema).max(MAX_BEFORE_ANSWERS).default([]),
   // The name of the spreadsheet they came from (null: none, or no answers).

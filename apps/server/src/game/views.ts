@@ -22,6 +22,8 @@ import { readGeoReveal } from '../minigames/where-in-the-world/reveal.js';
 import { graphHue } from '../minigames/draw-the-graph/graph.js';
 import { readUndercover, undercoverOwn, undercoverView } from '../minigames/undercover/rules.js';
 import { relayPlan } from '../minigames/relay-drawing/relay.js';
+import { tableNow } from '../minigames/draw-together/play.js';
+import { togetherView } from '../minigames/draw-together/view.js';
 import { wheelView } from './show/wheel.js';
 import { sharedFinaleSlides } from './show/finale.js';
 import { minigameOutcome } from '../minigames/shared/outcome.js';
@@ -195,6 +197,10 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const relay = rules?.game === 'relay-drawing' && run && context && current ? await relayView(tx, current.id, relayPlan(context, rules.settings as MinigameSettings<'relay-drawing'>, run), context.teamOf, viewer, revealed) : null;
       // Undercover: the table everyone sees, and only this viewer's own word.
       const undercoverTable = rules?.game === 'undercover' && current ? readUndercover(current.presentation) : null;
+      // Draw together: only what this screen may see of the round now. Its own ideas list never goes to anyone (one of them is played).
+      const together = rules?.game === 'draw-together' && current ? tableNow(current, rules.settings as MinigameSettings<'draw-together'>) : null;
+      const togetherShown = together ? togetherView(together, rules!.settings as MinigameSettings<'draw-together'>, { playerId: viewer, host: actor.data.role === 'host' && !actor.data.actingPlayerId },
+        new Map((await tx.sessionTeam.findMany({ where: { id: { in: together.teams.map(team => team.teamId) } }, select: { id: true, name: true } })).map(team => [team.id, team.name]))) : null;
       const revealSettings = revealEasing === undefined ? {} : { revealEasing };
       const geoSettings = rules?.game === 'where-in-the-world' ? rules.settings as MinigameSettings<'where-in-the-world'> : null;
       const geoPlace = geoSettings && current ? readGeoPlace(current.presentation) : null;
@@ -235,6 +241,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         // Galgje: never the author's word list (one of them is the answer).
         : rules.game === 'hangman' ? { lives: (rules.settings as MinigameSettings<'hangman'>).lives }
         : rules.game === 'undercover' ? (({ pairs: _pairs, ...shown }) => shown)(rules.settings as MinigameSettings<'undercover'>)
+        : rules.game === 'draw-together' ? (({ ideas: _ideas, ...shown }) => shown)(rules.settings as MinigameSettings<'draw-together'>)
         // Where in the world?: never the answer before the reveal (an area only when the round shows it, as geoArea).
         : rules.game === 'where-in-the-world' ? (({ answer: _answer, places: _places, draw: _draw, spares: _spares, surprise: _surprise, secret: _secret, shown: found, ...shown }) => ({ ...shown, answerKind: _answer.kind,
           // The street only once its place has started (page 45); with Only the host looking around, not to the players' phones.
@@ -242,10 +249,10 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
             ? { shown: { ...(found.credit ? { credit: found.credit } : {}), ...(found.street && !geoWaiting && !(viewer && shown.street?.who === 'host') ? { street: found.street } : {}) } } : {}) }))(rules.settings as MinigameSettings<'where-in-the-world'>)
         // Speed run's maze is drawn for the round: the screens draw it as the course.
         : run?.course ? { ...rules.settings, course: run.course }
-        : rules.settings, relay, steps, ...(undercoverTable ? { undercover: { view: undercoverView(undercoverTable), ...(viewer && undercoverOwn(undercoverTable, viewer) ? { own: undercoverOwn(undercoverTable, viewer)! } : {}) } } : {}), startsAt: current?.status === 'ACTIVE' ? run?.startsAt ?? null : null, // GO is never sent ahead of time, so a phone cannot tap at a known moment.
+        : rules.settings, relay, steps, ...(togetherShown ? { together: togetherShown } : {}), ...(undercoverTable ? { undercover: { view: undercoverView(undercoverTable), ...(viewer && undercoverOwn(undercoverTable, viewer) ? { own: undercoverOwn(undercoverTable, viewer)! } : {}) } } : {}), startsAt: current?.status === 'ACTIVE' ? run?.startsAt ?? null : null, // GO is never sent ahead of time, so a phone cannot tap at a known moment.
         ...(run?.cutTarget === undefined ? {} : { cutTarget: run.cutTarget }),
         ...(rules.tiebreak === 'faster' ? { tiebreak: 'faster' as const } : {}),
-        ...(!rules.scoring && MINIGAMES[rules.game].better !== 'none' && rules.game !== 'relay-drawing' ? { placesMilli: (stageEntry ? stagePlaces(stageEntry) : null) ?? rules.placementMilli } : {}),
+        ...(!rules.scoring && MINIGAMES[rules.game].better !== 'none' && rules.game !== 'relay-drawing' && rules.game !== 'draw-together' ? { placesMilli: (stageEntry ? stagePlaces(stageEntry) : null) ?? rules.placementMilli } : {}),
         ...(rules.scoring ? { scoring: rules.scoring } : {}),
         ...(context ? { teamResult: rules.teamResult } : {}),
         ...(run?.angleTarget === undefined ? {} : { angleTarget: run.angleTarget }),

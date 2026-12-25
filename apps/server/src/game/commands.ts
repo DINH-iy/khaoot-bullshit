@@ -18,6 +18,7 @@ import { changeGraphPlayback } from '../minigames/draw-the-graph/playback.js';
 import { changeGeoReveal } from '../minigames/where-in-the-world/reveal.js';
 import { shiftDotWindow } from '../minigames/count-the-dots/dots.js';
 import { relayPlan, TURN_GRACE_MS } from '../minigames/relay-drawing/relay.js';
+import { actTogether, isTogether, openingMs, stopTogether, timeUpTogether, withTogether, type Played } from '../minigames/draw-together/play.js';
 import { stepDecide, stepMove } from '../minigames/shared/steps/engine.js';
 import { dealUndercover, readUndercover, undercoverMove, undercoverWinners } from '../minigames/undercover/rules.js';
 import type { LiveSignals } from '../minigames/tap-race/live.js';
@@ -196,6 +197,7 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
   if (presentation && !firstStep && !('forming' in presentation) && !drawPending(presentation)) presentation = explainedFrom(presentation, startsAt);
   // A minigame starts (after its countdown) as soon as players can play it.
   if (timed) presentation = { ...presentation, ...countdownPresentation(entry.stage, startsAt, eligible, (await tx.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { state: true } })).state) };
+  if (timed) presentation = await withTogether(tx, sessionId, entry.stage, presentation, lineupId, (await tx.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { state: true } })).state);
   const poolSeconds = duelStartsImmediately && !teamDuelUnavailable && entry.stage.kind === 'duel' ? poolTryout?.seconds ?? entry.stage.matchSeconds : undefined;
   const played = poolSeconds !== undefined ? poolSeconds * 1000 : timed ? await startedDuration(tx, entry.stage, lineupId, presentation, startsAt) : null;
   const duration = played === null ? (readyMs === null ? null : readyMs + card) : played + (poolSeconds !== undefined ? 0 : card);
@@ -225,7 +227,7 @@ async function startExplained(tx: Transaction, stage: StageRun, definitionStage:
   }
   if (definitionStage.kind === 'duel' && readyFirst(definitionStage)) { await startDuel(tx, stage, definitionStage, rest, now); return; }
   // `roundStartedAt`: when the round itself started, after its steps and explanation (answer times on Who got it right).
-  const started = { ...rest, roundStartedAt: now.toISOString(), ...countdownPresentation(definitionStage, now, EligibilitySchema.safeParse(stage.eligibility).data?.playerIds ?? [], roomState) };
+  const started = await withTogether(tx, stage.sessionId, definitionStage, { ...rest, roundStartedAt: now.toISOString(), ...countdownPresentation(definitionStage, now, EligibilitySchema.safeParse(stage.eligibility).data?.playerIds ?? [], roomState) }, stage.lineupId, roomState);
   await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: started as object, ...timerColumns(await countdownDuration(tx, definitionStage, stage.lineupId, started, now), false, now) } });
 }
 /**
@@ -260,12 +262,13 @@ async function drawMinigame(tx: Transaction, stage: StageRun, definition: GameDe
     return;
   }
   const playerIds = EligibilitySchema.safeParse(stage.eligibility).data?.playerIds ?? [];
-  const started = { ...presentation, ...countdownPresentation(drawn, new Date(now.getTime() + DRAW_SHOW_MS), playerIds, session.state) };
+  const started = await withTogether(tx, stage.sessionId, drawn, { ...presentation, ...countdownPresentation(drawn, new Date(now.getTime() + DRAW_SHOW_MS), playerIds, session.state) }, stage.lineupId, session.state);
   await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: started as object, ...timerColumns(await countdownDuration(tx, drawn, stage.lineupId, started, now), paused, now) } });
 }
 /** A minigame's clock when its countdown starts now (no round card in front of it): the 3-2-1 comes on top of the play time. */
 async function countdownDuration(tx: Transaction, stage: StageDefinition, lineupId: string | null, presentation: unknown, now: Date) {
   const duration = await startedDuration(tx, stage, lineupId, presentation, now);
+  if (isTogether(stage)) return duration;
   const startsAt = stage.kind === 'minigame' ? readMinigameRun(presentation)?.startsAt : undefined;
   if (duration === null || stage.kind !== 'minigame' || !startsAt) return duration;
   return Math.max(duration, Date.parse(startsAt) - now.getTime() + (stage.durationMs ?? MINIGAMES[minigameRules(stage).game].defaultSeconds * 1000));
@@ -292,6 +295,8 @@ function playableDuration(stage: StageDefinition, duration: number | null) {
 }
 const getReadySeconds = (roomState: unknown) => { const seconds = (roomState as { getReadySeconds?: unknown } | null | undefined)?.getReadySeconds; return typeof seconds === 'number' && seconds > 0 ? seconds : 0; };
 async function startedDuration(tx: Transaction, stage: StageDefinition, lineupId: string | null, presentation: unknown, now: Date) {
+  // Draw together has a clock per step: this is its first, picking an idea.
+  if (isTogether(stage)) return openingMs(presentation, now);
   if (stage.kind === 'minigame' && stage.game === 'brick-rally') {
     const countdown = stage.countdownSeconds === undefined ? MINIGAME_COUNTDOWN_MS : stage.countdownSeconds * 1000;
     return countdown + Math.min(stage.durationMs ?? MINIGAMES[stage.game].defaultSeconds * 1000, BRICK_MAX_SECONDS * 1000);
@@ -515,6 +520,8 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
       } else if (!pausing && run && (run.cutTarget !== undefined || run.angleTarget !== undefined || run.graph)) {
         // Keep the target and let the remaining timer be used entirely for play.
         restart = { presentation: { ...(active.presentation as object), minigame: { ...run, startsAt: now.toISOString() } } };
+      } else if (run?.together) {
+        // Draw together goes on exactly where it was: its table stays, its clock was frozen.
       } else if (!pausing && entry?.stage.kind === 'minigame' && run) {
         // Step games keep their sides; a running team vote gets its full time again.
         const rules0 = minigameRules(entry.stage);
@@ -744,6 +751,16 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     const undoable = !placeMovesOn && !readForming(opened.presentation) && !['route', 'duel', 'teams'].includes(next.stage.kind);
     return { ...empty, awards, stageRunId: opened.id, ...finished, ...(undoable ? { undo: stepUndo(stage, session, now, { revealed, opened: opened.id }) } : {}) };
   }
+  // Draw together: every move, and the clock of the step it is in. The last answer ends the round and shows its points.
+  if (command.type === 'together.act' || ((command.type === 'stage.close' || command.type === 'stage.timeout') && stage.status === 'ACTIVE' && isTogether(entry.stage) && readMinigameRun(stage.presentation)?.together)) {
+    requireGame(stage.status === 'ACTIVE' && isTogether(entry.stage) && !readForming(stage.presentation) && !readExplain(stage.presentation), 'INVALID_STATE');
+    const played: Played = command.type === 'together.act' ? await actTogether(tx, stage, entry.stage, session.state, command, actor.role === 'player' ? actor.playerId : null, now)
+      : command.type === 'stage.close' ? await stopTogether(tx, stage, now) : await timeUpTogether(tx, stage, entry.stage, now);
+    if (!played.ended) return { ...empty, stageRunId: stage.id };
+    const over = await tx.stageRun.update({ where: { id: stage.id }, data: { status: 'CLOSED', closedAt: now, ...timerColumns(null, false, now) } });
+    await reveal(tx, over, now, { definition, mode: session.mode });
+    return { ...empty, stageRunId: stage.id, awards: await revealAwards(tx, over, entry.stage) };
+  }
   if (command.type === 'stage.close' || command.type === 'stage.timeout') {
     if (command.type === 'stage.timeout' && stage.status === 'ACTIVE' && drawPending(stage.presentation) && !readForming(stage.presentation)) {
       // Nobody drew: the timer draws the game picked when the scene opened.
@@ -812,7 +829,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     if ('lineupId' in result) {
       // Confirmed: the round starts now, with its timer, for the players in a team (after its explanation, if it has one).
       const explaining = readExplain(rest);
-      const started = explaining ? explainedFrom(rest, now) : { ...rest, ...countdownPresentation(entry.stage, now, [], session.state) };
+      const started = explaining ? explainedFrom(rest, now) : await withTogether(tx, session.id, entry.stage, { ...rest, ...countdownPresentation(entry.stage, now, [], session.state) }, result.lineupId, session.state);
       // The Ready moment's clock starts now that the teams are known.
       const timer = drawPending(rest) ? timerColumns(DRAW_WAIT_MS, false, now) : explaining?.auto ? timerColumns(READY_MS, false, now) : explaining ? {} : timerColumns(await countdownDuration(tx, entry.stage, result.lineupId, started, now), false, now);
       await tx.stageRun.update({ where: { id: stage.id }, data: { lineupId: result.lineupId, presentation: started as object, eligibility: { formatVersion: 1, playerIds: result.playerIds }, ...timer } });

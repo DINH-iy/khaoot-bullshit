@@ -5,7 +5,7 @@ How the redesign canvases get into the app, step by step. Every step is one smal
 - **★ New** = something the app doesn’t do yet (the full list is in FEATURES.md).
 - Step numbers match the canvas pages; the numbers of finished steps are not reused.
 
-**Built so far (24 December 2026):** steps 1–4, 5.1–5.5, 5.7 (Where in the world?, on the new map), 5.8 (the map foundation), 5.9 (places: packs, by hand, photos, several places in one scene, live draws), 5.10 (what players see: coastlines, fog, blind), 5.11 (when it goes differently, players' photos from the lobby), 5.12 (street view and Surprise me), 5.13 (the other map games), 5.14 (Territory), 5.15 (map games in the arcade, Territory as one game and the country duel), 6, 7.1–7.14 (7.14: showing off what players made, page 41), 8, 9, 10.1 (the line at the top of the phone, page 50), 10.2 (one sheet for every menu, page 51), 10.3 (your answer is in, page 53), 10.4 (your result, page 53), 10.5 (while you answer and in between, page 53) 10.6 (side games on your own, pages 51 and 52, with blackjack's split and double) and 10.7 (against someone: the challenges list, Challenge someone, the one match frame with ⋯ and the one end screen, both players' progress in Brick Rally) and 10.8 (your look on one screen: × closes without saving, the dice is Surprise me, thickness as a slider) and 10.9 (the other rounds by the same rules: who wrote this, most likely to, about a player, party choice, duels and bets, song and video, the map, the country duel, show answers). What each one covered is in git history (the tag `redesign-boards` holds the plan with every row); what is still open about them is in OPEN_POINTS.md, and kept differences from their boards in DIFFERENCES.md.
+This plan only lists what still has to be built. Finished steps are in git history (the tag `redesign-boards` holds the plan with every row until then), what is still open about them is in [OPEN_POINTS.md](OPEN_POINTS.md), and kept differences from their boards are in [DIFFERENCES.md](DIFFERENCES.md).
 
 ## Match the board (definition of done)
 
@@ -41,12 +41,10 @@ Every game and every style that exists now must keep working and look the way it
 
 ## Steps still to build
 
-The map rounds (5.9 to 5.15) and Showing off (7.14) are built. **The phone (10.1 to 10.9) is built.** **11.1 (dropdowns) stands on its own** and can go before or between them. **11.2 (Draw together) can come now** (10.4 is built), because it uses the new phone parts. Then 5.6. Read [prompts/phone.md](prompts/phone.md) first.
+Read [prompts/phone.md](prompts/phone.md) first.
 
 | # | Step | Canvas | Where in the app |
 |---|---|---|---|
-| 11.1 | **Dropdowns**: the app's own dropdown everywhere, with icons, lines, samples, numbers and search; Places with maps, flags and how many places there are; the 30 browser lists replaced. Spec: [prompts/dropdowns.md](prompts/dropdowns.md). | 55 | ui/dropdown, where-in-the-world/editor-places, 19 files |
-| 11.2 | ★ **Draw together**: a new team minigame. One paper, everyone in their own part, one still drawing or scenes that move; the other team guesses, the host decides. Spec: [prompts/draw-together.md](prompts/draw-together.md). | 54 | minigames/draw-together, server rules, contracts, room-extras/room-words |
 | 5.6 | ★ **New minigames** (33 ideas): build them one at a time on the game kit, each as its own step with its phone and TV boards. Start with the ones that reuse existing parts (Hangman with the host’s word, Five Letters, Count the Crowd, Memory Grid, Follow the Signal, Share or Snatch, Secret Auction), then the team games (Codebreaker team vs team, Control Room, Split it Evenly, Shadow Match), then the action games (Stack Attack, Flap, Runner, Kart Dash…). | 35 | minigames/<new-game>/ + contracts + server rules |
 
 ★ items that need server work as well as screens get their contract and server change in the same step, with tests.

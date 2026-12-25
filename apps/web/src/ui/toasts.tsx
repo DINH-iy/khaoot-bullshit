@@ -2,6 +2,7 @@ import { useSyncExternalStore, type CSSProperties } from 'react';
 import { Icon, type IconName } from '../presentation/icons.js';
 import { useTexts } from '../i18n/texts.js';
 import { toastLifetime, type ToastTone } from './toast.js';
+import { ReadyRing } from '../getting-ready/ring.js';
 import './components.css';
 
 export interface ToastMessage {
@@ -10,6 +11,8 @@ export interface ToastMessage {
   undo?: () => void;
   /** Another action, such as “Check again”. */
   action?: { label: string; run: () => void };
+  /** A small ring in place of the icon, this full (Getting ready, page 56). */
+  ring?: number;
   /** How long it stays (ms) instead of its tone's time: an Undo the server offers for less than 6 s (it was taken a moment ago). */
   stayMs?: number;
 }
@@ -53,7 +56,7 @@ export function Toast({ toast, dismiss }: { toast: ToastMessage & { leaving?: bo
   const icon = toast.undo ? 'undo-2' : TONE_ICON[toast.tone];
   const lifetime = lifetimeOf(toast);
   return <div className={`ui-toast ${toast.tone}${toast.leaving ? ' leaving' : ''}`} role={toast.tone === 'error' ? 'alert' : 'status'}>
-    {toast.tone === 'busy' ? <Icon name="loader-circle" size={16} className="ui-spinner" /> : icon && <Icon name={icon} size={16} />}
+    {toast.ring !== undefined ? <ReadyRing size={18} thickness={3} share={toast.ring} /> : toast.tone === 'busy' ? <Icon name="loader-circle" size={16} className="ui-spinner" /> : icon && <Icon name={icon} size={16} />}
     <span className="ui-toast-text">{toast.text}</span>
     {toast.undo && <button type="button" className="ui-press" onClick={() => { toast.undo!(); dismiss(); }}>{t('undo')}</button>}
     {toast.action && <button type="button" className="ui-press" onClick={() => toast.action!.run()}>{toast.action.label}</button>}

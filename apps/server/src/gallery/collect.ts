@@ -5,6 +5,8 @@ import { locateRunStage } from '../game/graph.js';
 import { sharedFinaleSlides } from '../game/show/finale.js';
 import { teamStandings } from '../game/teams/team-views.js';
 import { roomAssert } from '../rooms/security.js';
+import { readMinigameRun } from '../minigames/shared/rules.js';
+import { drawerNow, papersOf } from '../minigames/draw-together/rules.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const FILE_KINDS = { IMAGE: 'image', GIF: 'gif', VIDEO: 'video', DRAWING: 'drawing', AUDIO: 'audio' } as const;
@@ -68,6 +70,13 @@ export async function readGallery(client: PrismaClient, sessionId: string, reten
       }
       for (const [teamId, parts] of relay) items.push({ id: teamId, kind: 'drawing', by: teamName.get(teamId) ?? playerName.get(teamId) ?? '',
         assetIds: parts.sort((a, b) => a.turn - b.turn).map(part => part.assetId), contentType: 'application/json' });
+      // Draw together: each scene of a team's drawing is one item, moving when it moves, with everyone who drew it.
+      const table = readMinigameRun(run.presentation)?.together;
+      for (const team of table?.teams ?? []) for (const { parts } of papersOf(table!, team.teamId)) {
+        const kept = parts.map(part => ({ part, assets: part.assets.filter(id => file(id)) })); const drawn = kept.filter(entry => entry.assets.length); if (!drawn.length) continue;
+        items.push({ id: drawn[0]!.assets[0]!, kind: 'drawing', by: teamName.get(team.teamId) ?? '', assetIds: drawn.map(entry => entry.assets[0]!).slice(0, 60), contentType: 'application/json', ...(team.idea ? { caption: team.idea } : {}),
+          film: { parts: kept.map(({ part: { x, y, w, h }, assets }) => ({ x, y, w, h, assets })), by: [...new Set(drawn.map(entry => playerName.get(drawerNow(entry.part)) ?? ''))].filter(Boolean) } });
+      }
       if (!items.length) return [];
       return [{ number: run.number, title: locateRunStage(definition, run)?.stage.prompt ?? '', items }];
     });

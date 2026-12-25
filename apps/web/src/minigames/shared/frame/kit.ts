@@ -15,7 +15,7 @@ const k = (key: Parameters<typeof translate<'minigame-kit'>>[1], values?: Record
 export type ControlPattern = 'pad' | 'choices' | 'aim' | 'number' | 'draw' | 'board' | 'stop' | 'turns';
 const PATTERN: Record<MinigameKey, ControlPattern> = {
   'tap-race': 'pad', reaction: 'pad', 'clap-beat': 'pad', 'lucky-doors': 'choices', 'heads-or-tails': 'choices', majority: 'choices', bus: 'choices',
-  'cut-the-line': 'aim', 'match-the-angle': 'aim', 'draw-the-graph': 'aim', 'count-the-dots': 'number', 'perfect-circle': 'draw', 'relay-drawing': 'draw',
+  'cut-the-line': 'aim', 'match-the-angle': 'aim', 'draw-the-graph': 'aim', 'count-the-dots': 'number', 'perfect-circle': 'draw', 'relay-drawing': 'draw', 'draw-together': 'draw',
   hangman: 'board', 'red-or-black-roulette': 'board', 'speed-run': 'board', 'brick-rally': 'board', 'stop-clock': 'stop', undercover: 'turns',
   // Where in the world?: aim (drop and drag the pin), then Lock in.
   'where-in-the-world': 'aim',

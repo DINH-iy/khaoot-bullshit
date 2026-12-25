@@ -3,6 +3,8 @@ import { AwardMilliSchema, COIN_SIDES, type MinigameScoring, type MinigameTiebre
 import { route, type Award, type TeamContext } from '../../game/teams/teams.js';
 import { places, rankValue, teamValue, type MinigameRun } from './rules.js';
 import { closenessPoints, quickBonus } from './closeness.js';
+import { togetherPoints } from '../draw-together/rules.js';
+import { togetherAwards } from '../draw-together/awards.js';
 
 export interface MinigameRules { game: MinigameKey; settings: MinigameSettings; placementMilli: string[]; teamResult: 'best' | 'average' | 'total'; tiebreak: MinigameTiebreak; scoring?: MinigameScoring | null; playMs?: number | null }
 interface Row { playerId: string | null; teamId: string | null; value: unknown; receivedAt?: Date }
@@ -42,6 +44,15 @@ export function minigameOutcome(rules: MinigameRules, rows: Row[], context: Team
     const pointsOf = (place: number | undefined) => place === undefined ? 0n : BigInt(AwardMilliSchema.parse(rules.placementMilli[place - 1] ?? '0'));
     return { entries: tallies.map(tally => ({ playerId: null, teamId: tally.teamId, value: tally.votes, place: placed.get(tally) ?? null })).sort((a, b) => (a.place ?? 999) - (b.place ?? 999)),
       awards: tallies.flatMap(tally => route({ amountMilli: pointsOf(placed.get(tally)), stageRunId, awardKey: `minigame:${stageRunId}:team:${tally.teamId}`, reason: 'Minigame place' }, { teamId: tally.teamId }, context)) };
+  }
+  if (rules.game === 'draw-together') {
+    // Its own points (draw-together/rules.ts); the teams' totals of this round make the places.
+    if (!context || !run?.together) return { entries: [], awards: [] };
+    const table = run.together; const settings = rules.settings as MinigameSettings<'draw-together'>; const earned = togetherPoints(table, settings);
+    const totals = table.teams.map(team => ({ teamId: team.teamId, points: earned.filter(entry => entry.teamId === team.teamId).reduce((sum, entry) => sum + entry.points, 0) }));
+    const placed = places(totals, team => team.points > 0 ? -team.points : null);
+    return { entries: totals.map(team => ({ playerId: null, teamId: team.teamId, value: team.points, place: placed.get(team) ?? null })).sort((a, b) => (a.place ?? 999) - (b.place ?? 999)),
+      awards: togetherAwards(table, settings, context, stageRunId) };
   }
   const pointsFor = (place: number | undefined) => place === undefined ? 0n : BigInt(AwardMilliSchema.parse(rules.placementMilli[place - 1] ?? '0'));
   if (rules.game === 'red-or-black-roulette') {

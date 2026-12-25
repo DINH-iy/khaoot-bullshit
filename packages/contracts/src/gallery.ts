@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DRAW_FRAMES_MAX, PartSchema } from './minigames/draw-together/draw-together.js';
 import { GameIdSchema } from './game.js';
 import { PlayerLookSchema } from './players.js';
 
@@ -23,6 +24,8 @@ export const GalleryItemSchema = z.object({
   caption: z.string().max(80).optional(),
   // A video's length as the phone measured it when sending (videos sent from 23 Dec 2026 on).
   durationMs: z.number().int().min(1).max(600_000).optional(),
+  // One scene of Draw together: its parts with their pictures (they move when there is more than one), and everyone who drew it.
+  film: z.object({ parts: z.array(PartSchema.extend({ assets: z.array(GameIdSchema).max(DRAW_FRAMES_MAX) }).strict()).max(64), by: z.array(z.string().max(200)).max(64) }).strict().optional(),
   // The player who made it (a team's item has none): their face comes from `faces`.
   playerId: GameIdSchema.optional(),
 }).strict();

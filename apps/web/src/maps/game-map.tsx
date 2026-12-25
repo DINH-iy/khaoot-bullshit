@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { resolveTheme } from '@party/contracts';
 import { useLanguage } from '../i18n/language.js';
 import { asGameLanguage } from '../i18n/game-language.js';
@@ -12,6 +12,7 @@ import { PaintLayer } from './paint.js';
 import { loadMapShapes } from './load-shapes.js';
 import { loadMapConfig, loadMapLibrary } from './load-map.js';
 import { warmUpMap } from './map-pool.js';
+import { mapFiles, mapForRound } from './map-files.js';
 import type { GameLanguage } from '@party/contracts';
 import { EDITOR_COLOURS } from './map-style.js';
 import type { MapShapes } from './countries.js';
@@ -19,6 +20,9 @@ import type { MapApi, MapProps } from './types.js';
 import './map.css';
 
 export * from './types.js';
+
+/** The round (stage run) the maps inside belong to: in a room a round keeps the map it started with (map-files.ts). */
+export const MapRoundContext = createContext<string | null>(null);
 
 /**
  * The one map of the map rounds (pages 42, 47, 48), on phones, the shared screen and in the editor. Our own country
@@ -30,7 +34,16 @@ export function GameMap(props: MapProps) {
   const { light = false, pinSize = [28, 40] } = props;
   const frame = useRef<HTMLDivElement>(null);
   const t = useTexts('maps');
-  const [kind, setKind] = useState<'gl' | 'simple'>(() => hasWebGl() ? 'gl' : 'simple');
+  const round = useContext(MapRoundContext);
+  // `null`: a round whose map is not decided yet (its files only just started to come in).
+  const [kind, setKind] = useState<'gl' | 'simple' | null>(() => !hasWebGl() ? 'simple' : round === null ? 'gl' : null);
+  useEffect(() => {
+    if (kind !== null || round === null) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const decide = () => { clearTimeout(timer); const map = mapForRound(round); if ('kind' in map) setKind(map.kind); else timer = setTimeout(decide, map.wait); };
+    decide(); const stop = mapFiles.subscribe(decide);
+    return () => { stop(); clearTimeout(timer); };
+  }, [kind, round]);
   const [shapes, setShapes] = useState<{ hi: MapShapes; lo: MapShapes } | null>(null);
   const [failed, setFailed] = useState(false);
   const [credit, setCredit] = useState(false);
@@ -79,10 +92,10 @@ export function GameMap(props: MapProps) {
     <span className="geo-stars" aria-hidden="true" />
     <span className="geo-globe-glow" aria-hidden="true" />
     <span className="geo-globe-sea" aria-hidden="true" />
-    {renderer && (kind === 'gl' ? <GlMap key="gl" {...renderer} /> : <SimpleMap key="simple" {...renderer} />)}
+    {renderer && kind && (kind === 'gl' ? <GlMap key="gl" {...renderer} /> : <SimpleMap key="simple" {...renderer} />)}
     {renderer && props.paint && <PaintLayer api={api} paint={props.paint} />}
     {renderer && props.fog && <FogLayer api={api} fog={props.fog} colour={colours!.fog} />}
-    {!renderer && !failed && <span className="geo-map-loading" aria-hidden="true" />}
+    {(!renderer || !kind) && !failed && <span className="geo-map-loading" aria-hidden="true" />}
     {failed && <p className="geo-map-failed" role="status"><Icon name="globe" />{t('failed')}</p>}
     {props.children}
     {credit && <span className="geo-credit">© OpenStreetMap</span>}
@@ -96,11 +109,20 @@ export function GameMap(props: MapProps) {
  * `warm` (the room) the map itself is made too, in the game's language.
  */
 export function preloadMap(warm?: GameLanguage): void {
-  void loadMapShapes().catch(() => undefined);
-  if (!hasWebGl()) return;
-  void loadMapLibrary().catch(() => undefined); void loadMapConfig();
+  const detailed = hasWebGl();
+  if (mapFiles.get().phase === 'none') mapFiles.begin(detailed ? ['library', 'worker', 'shapes'] : ['shapes']);
+  if (mapFiles.get().phase === 'loading') void Promise.all([loadMapShapes(), detailed ? loadMapLibrary() : null])
+    .then(() => { if (detailed) mapFiles.ready(); else mapFiles.simple(false); }, () => mapFiles.simple(true));
+  if (!detailed) return;
+  void loadMapConfig();
   // The room also makes the page's map ahead of time, out of sight (map-pool.ts), so play does not wait for it.
   if (warm) warmUpMap(warm);
+}
+
+/** *Try again* (the phone's connection sheet): the download starts once more, for the next map round. */
+export function retryMap(): void {
+  const files = mapFiles.get(); if (files.phase !== 'simple' || !files.retry) return;
+  mapFiles.begin(['library', 'worker', 'shapes']); preloadMap();
 }
 
 /** How long a finger stays still on the map to point at a spot. */

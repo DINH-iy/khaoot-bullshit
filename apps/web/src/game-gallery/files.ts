@@ -1,4 +1,4 @@
-import { DRAWING_COLORS, DRAWING_SIZE, strokePath, type Gallery, type GalleryItem } from '@party/contracts';
+import { DRAWING_COLORS, DRAWING_SIZE, strokePath, type Gallery, type GalleryItem, type Stroke } from '@party/contracts';
 import { loadDrawing } from '../drawing/drawing-view.js';
 import { assetUrl } from '../room/media-upload.js';
 import { makeZip, type ZipEntry } from './zip.js';
@@ -25,18 +25,29 @@ const points = (milli: string) => (Number(milli) / 1000).toLocaleString('en');
 /** A drawing (a relay drawing is its turns on top of each other) as a PNG, on white as the game shows it. */
 export async function drawingPng(sessionId: string, assetIds: readonly string[]): Promise<Blob> {
   const drawings = await Promise.all(assetIds.map(id => loadDrawing(sessionId, id)));
+  return paint(context => strokesOn(context, drawings.flatMap(drawing => drawing.strokes)));
+}
+function strokesOn(context: CanvasRenderingContext2D, strokes: readonly Stroke[]) {
+  for (const stroke of strokes) { context.strokeStyle = DRAWING_COLORS[stroke.c] ?? '#000000'; context.lineWidth = stroke.w; context.stroke(new Path2D(strokePath(stroke))); }
+}
+function paint(draw: (context: CanvasRenderingContext2D) => void): Promise<Blob> {
   const canvas = document.createElement('canvas'); canvas.width = DRAWING_SIZE; canvas.height = DRAWING_SIZE;
   const context = canvas.getContext('2d')!;
   context.fillStyle = '#ffffff'; context.fillRect(0, 0, DRAWING_SIZE, DRAWING_SIZE);
   context.lineCap = 'round'; context.lineJoin = 'round';
-  for (const stroke of drawings.flatMap(drawing => drawing.strokes)) {
-    context.strokeStyle = DRAWING_COLORS[stroke.c] ?? '#000000'; context.lineWidth = stroke.w; context.stroke(new Path2D(strokePath(stroke)));
-  }
+  draw(context);
   return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('NO_PNG')), 'image/png'));
+}
+
+/** A scene of Draw together as a PNG: every part's first picture, cut off at the part's edges as on the paper. */
+async function filmPng(sessionId: string, film: NonNullable<GalleryItem['film']>): Promise<Blob> {
+  const parts = await Promise.all(film.parts.filter(part => part.assets.length).map(async part => ({ part, drawing: await loadDrawing(sessionId, part.assets[0]!) })));
+  return paint(context => { for (const { part, drawing } of parts) { context.save(); context.beginPath(); context.rect(part.x, part.y, part.w, part.h); context.clip(); strokesOn(context, drawing.strokes); context.restore(); } });
 }
 
 /** One item's file: the stored bytes, or a drawing made into a PNG. */
 export async function itemBlob(sessionId: string, item: GalleryItem): Promise<Blob> {
+  if (item.film) return filmPng(sessionId, item.film);
   if (item.kind === 'drawing') return drawingPng(sessionId, item.assetIds ?? []);
   const response = await fetch(assetUrl(sessionId, item.assetIds![0]!), { credentials: 'same-origin' });
   if (!response.ok) throw new Error(String(response.status));

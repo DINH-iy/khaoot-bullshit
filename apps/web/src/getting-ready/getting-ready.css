@@ -1,0 +1,66 @@
+/* Getting ready (page 56): one ring, everywhere. Phones and the shared screen: the game's accent and its own green; the
+   host's screens: the app's colours (their --r-* point at them). */
+.gr-ring { display: block; fill: none; stroke-linecap: round; }
+.gr-track { stroke: var(--gr-track, color-mix(in srgb, var(--r-text) 13%, transparent)); }
+.gr-fill { stroke: var(--gr-colour, var(--r-accent)); stroke-dashoffset: var(--gr-gap); }
+.gr-ring.is-done .gr-fill { stroke: var(--r-ok); stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .gr-fill { transition: stroke-dashoffset 400ms cubic-bezier(.2,.8,.2,1); }
+  .gr-ring.is-turning { animation: gr-turn 1.6s linear infinite; }
+  /* Board 7: the ring closes in 150 ms, turns green in 50, and then the tick pops in. */
+  .gr-ring.is-done .gr-fill { transition: stroke-dashoffset 150ms ease-out, stroke 50ms linear 150ms; }
+  .gr-tick { animation: gr-pop 200ms 200ms cubic-bezier(.2,1.2,.3,1) backwards; }
+  .gr-face.is-leaving, .gr-name.is-leaving > :is(.gr-ring, .gr-tick) { animation: gr-out 260ms ease-in forwards; }
+}
+@keyframes gr-turn { to { transform: rotate(360deg); } }
+@keyframes gr-pop { from { opacity: 0; transform: scale(.4); } }
+@keyframes gr-out { to { opacity: 0; transform: scale(1.06); } }
+
+/* Around the player's own face: 194 px on a face of 176, and as much larger on a small phone's face. */
+.gr-face { position: absolute; inset: -5.114%; pointer-events: none; }
+.gr-face .gr-ring { width: 100%; height: 100%; }
+.gr-face.is-lost { opacity: .4; }
+.gr-face.is-lost .gr-ring { animation-play-state: paused; }
+.gr-face .gr-tick { position: absolute; right: 1.55%; top: 4.64%; width: 48px; height: 48px; box-shadow: 0 0 0 5px var(--r-bg1, #000); }
+.gr-tick { display: grid; place-items: center; border-radius: 50%; background: var(--r-ok); color: var(--r-bg1, #000); }
+
+/* Behind the game's name on the shared screen (24 px at 1440). */
+.gr-name { display: flex; align-items: center; gap: calc(14 * var(--tu)); min-height: calc(26 * var(--tu)); }
+.gr-name .gr-ring, .gr-name .gr-tick { flex: none; width: calc(24 * var(--tu)); height: calc(24 * var(--tu)); }
+.gr-name .gr-tick .app-icon { width: 60%; height: 60%; }
+
+/* The phone's connection sheet: *Simpler map*, the only place with a button for it. */
+.gr-sheet-row { display: flex; align-items: center; gap: 13px; min-height: 64px; box-sizing: border-box; margin: 0 0 14px; padding: 8px 10px 8px 14px; border-radius: min(18px, var(--r-radius)); background: color-mix(in srgb, var(--r-text) 7%, transparent); text-align: left; }
+.gr-sheet-row > .app-icon { flex: none; color: var(--r-accent); }
+.gr-sheet-row > span { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.gr-sheet-row b { font-size: calc(16px * var(--r-scale, 1)); font-weight: 700; }
+.gr-sheet-row small { color: var(--r-muted); font-size: calc(14px * var(--r-scale, 1)); }
+.room .gr-sheet-row button, .pc-conn-sheet .gr-sheet-row button { flex: none; display: flex; align-items: center; gap: 8px; width: auto; height: 44px; min-height: 0; margin: 0; padding: 0 16px; border: 0; border-radius: 999px; box-shadow: none;
+  background: color-mix(in srgb, var(--r-text) 12%, transparent); color: var(--r-text); font: inherit; font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; white-space: nowrap; }
+
+/* The host: a ring around each face, the line above the list with its explanation, and the row on the host's phone. */
+.hl-face .gr-ring { position: absolute; left: -4px; top: -4px; }
+.hl-row.is-away .hl-face .gr-ring { opacity: .4; }
+.hl-dot.is-off { background: #f59e0b; }
+.hl .gr-ring { --gr-track: var(--r-line); }
+.hl-state.has-tick { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.hl-state .app-icon, .gr-line .app-icon.gr-ok { color: var(--r-ok); }
+.hl-state .app-icon path, .gr-line .gr-ok path, .gr-tick .app-icon path { stroke-width: 3.2; }
+.hr .hr-anchor.gr-anchor { display: flex; flex: 1; }
+.hl-head h2:has(+ .gr-anchor) { flex: none; }
+.hr .gr-line { display: flex; align-items: center; gap: 9px; height: 32px; min-height: 0; padding: 0 11px 0 10px; border-radius: 999px; border: 1px solid var(--r-line); background: var(--r-card); color: var(--r-text); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.hr .gr-line[aria-expanded="true"] { border-color: var(--r-accent); }
+.gr-line > .app-icon:last-child:not(.gr-ok) { color: var(--r-muted); }
+.hr .gr-pop { top: 40px; bottom: auto; left: 0; right: auto; width: 340px; box-sizing: border-box; padding: 16px; transform-origin: top left; }
+.gr-pop h3 { margin: 0 0 10px; font-size: 14px; font-weight: 650; }
+.gr-pop p { margin: 0; font-size: 13px; line-height: 19px; color: var(--r-muted); }
+.gr-who { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 16px; padding-left: 4px; font-size: 13px; color: var(--r-muted); }
+.hl-checks button.gr-check { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.hl-checks .gr-check .app-icon { color: var(--r-muted); }
+.hl-checks .gr-only-phone { display: none; }
+.gr-sheet-note { display: flex; align-items: flex-start; gap: 12px; margin: 6px 4px 0; padding: 13px 14px; border-radius: 12px; background: var(--r-bg2); }
+.gr-sheet-note > span { display: flex; flex-direction: column; gap: 4px; }
+.gr-sheet-note b { font-size: 14px; font-weight: 650; } .gr-sheet-note small { font-size: 13px; line-height: 19px; color: var(--r-muted); }
+.hl-faces .hl-face { width: 30px; height: 30px; margin-right: 10px; } .hl-faces .hl-face .avatar { width: 30px; height: 30px; margin: 0; box-shadow: none; }
+@media (max-width: 760px) { .hl-checks .gr-only-phone { display: flex; } }
+.ui-toast .gr-ring { flex: none; --gr-colour: var(--ui-accent); --gr-track: color-mix(in srgb, currentColor 22%, transparent); }

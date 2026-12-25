@@ -122,7 +122,9 @@ import { MostLikelyBoard, MostLikelyPhone } from './most-likely.js';
 import { HostLobbyScreen } from './host/host-lobby-screen.js';
 import { TvLobby } from './tv-lobby.js';
 import type { MenuItem } from './host/round-tools.js';
-import { preloadMap } from '../maps/game-map.js';
+import { MapRoundContext, preloadMap, retryMap } from '../maps/game-map.js';
+import { useMapFiles, useReadySignal } from '../getting-ready/signal.js';
+import { countReady, quarterShare } from '../getting-ready/host-ready.js';
 
 const first = new URL(location.href);
 // A host/display access token arrives once, in the first address; it is taken out of the address at once.
@@ -297,6 +299,10 @@ export function RoomScreen() {
   const mapRound = Boolean(state?.mapRound && !state.tryout) || stage?.minigame?.game === 'where-in-the-world' || Boolean(stage?.territory);
   const mapLanguage = asGameLanguage(language) ?? 'en';
   useEffect(() => { if (mapRound) preloadMap(mapLanguage); }, [mapRound, mapLanguage]);
+  // Getting ready (page 56): this device's own ring, and what it tells the host's screens (again after a reconnect).
+  const mapFilesNow = useMapFiles(); const { signal: readySignal, report: filesReport } = useReadySignal(room.connection === 'Connected', state?.role === 'display' ? 1000 : undefined);
+  const tellsFiles = mapRound && (state?.role === 'player' || state?.role === 'display'); const filesKey = filesReport ? `${filesReport.state}:${filesReport.quarter}` : '';
+  useEffect(() => { if (tellsFiles && filesReport && room.connection === 'Connected') room.sendFiles(filesReport); }, [tellsFiles, filesKey, room.connection]);
   // Time is up with an answer chosen or typed but not sent (a choice, text, an order, an upload, a route vote): send it
   // anyway; the server still takes it during its short grace period. Drawings do the same in DrawingAnswer.
   useEffect(() => {
@@ -414,6 +420,16 @@ export function RoomScreen() {
     else hostToasts.dismiss('retry');
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hostLate]);
+  // Start pressed while phones still get the map: the game just starts, and a note says they will catch up (page 56).
+  const statusBefore = useRef<string | undefined>(undefined); const statusNow = state?.view.status;
+  useEffect(() => {
+    const started = statusBefore.current === 'LOBBY' && statusNow === 'RUNNING'; statusBefore.current = statusNow;
+    if (!started || state?.role !== 'host' || !room.roomFiles) return;
+    const { waiting } = countReady(state.players, room.roomFiles); if (!waiting.length) return;
+    hostToasts.show({ id: 'getting-ready', tone: 'info', stayMs: 5000, ring: waiting.reduce((sum, player) => sum + quarterShare(room.roomFiles!.players[player.id]!), 0) / waiting.length,
+      text: translate('getting-ready', waiting.length === 1 ? 'noteOne' : 'noteMany', { count: waiting.length }) });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [statusNow]);
   const settingSaved = () => hostToasts.show({ id: 'saved', tone: 'ok', text: hr0('saved') });
   // The host's own screens wear the app's colours, light or dark as chosen in the app (not the game's look).
   const [appScheme] = useState(() => schemeStyle(currentTheme()));
@@ -482,7 +498,7 @@ export function RoomScreen() {
   const me = state?.players.find(player => player.id === state.selfPlayerId);
   const poolAim = { store: room.poolAims, send: room.sendPoolAim };
   const minigameLive = { go: room.go, progress: room.progress, sendTaps: room.sendTaps, strokes: room.liveStrokes, sendStroke: room.sendStroke, points: room.points, sendPoint: room.sendPoint, connected,
-    look: room.look, sendLook: room.sendLook, streetFails: room.streetFails, sendStreetFail: room.sendStreetFail, probes: room.probes, sendProbe: room.sendProbe };
+    look: room.look, sendLook: room.sendLook, streetFails: room.streetFails, sendStreetFail: room.sendStreetFail, probes: room.probes, sendProbe: room.sendProbe, together: { lines: room.togetherLines, send: room.sendTogether, sync: room.syncTogether, connected } };
   const saved = stage?.kind === 'duel' ? translate('social', 'betPlaced') : t((stage?.kind === 'vote' || stage?.kind === 'route' ? (captainAnswers(stage?.teams ?? null) ? 'vote.savedTeam' : 'vote.saved') : captainAnswers(stage?.teams ?? null) ? 'answer.savedTeam' : 'answer.saved') as TextKey);
 
   // The one big button the host needs right now, plus the less frequent ones.
@@ -651,7 +667,8 @@ export function RoomScreen() {
             <div><dt>{r('p95', { count: room.samples.length })}</dt><dd>{p95 === undefined ? r('measuring') : `${Math.round(p95)} ms`}</dd></div><div><dt>{r('reconnects')}</dt><dd>{room.reconnects}</dd></div><div><dt>{r('lastSaved')}</dt><dd>{room.confirmMs === null ? '—' : `${room.confirmMs} ms`}</dd></div></dl>
           <p>{r('roundTripNote')}</p></details>} />;
   const connInfo: ConnectionInfo = { quality: connectionQuality(connected, slowConnection(room.samples)), ms: room.samples.length ? Math.round(room.samples.at(-1)!) : null,
-    dropped: room.reconnects, savedAt: room.savedAt, busy, kept: Boolean(room.pending), onReconnect: room.reconnect };
+    dropped: room.reconnects, savedAt: room.savedAt, busy, kept: Boolean(room.pending), onReconnect: room.reconnect,
+    simpleMap: mapRound && mapFilesNow.phase === 'simple' ? { retry: mapFilesNow.retry ? retryMap : null } : undefined };
   const roomHeading = state && <h2 id="room-heading" className="room-code"><span className="visually-hidden">Room </span>{formatRoomCode(state.roomCode)}</h2>;
   const pageHeading = <h1 className="visually-hidden">{state ? r(role === 'host' ? 'hostScreen' : role === 'display' ? 'sharedScreen' : 'yourPhone', { title: state.view.title }) : r('partyRoom')}</h1>;
   // A phone (page 53, 40): in the lobby the game, its code and the connection's bars; after that no bar at all, the connection
@@ -676,7 +693,7 @@ export function RoomScreen() {
   // it's live (a minigame everyone plays), or just its name.
   const teamNow = teamNowOf(stage, state?.selfPlayerId ?? null, mgMoment === 'play' && stage && room.progress?.stageRunId === stage.id ? room.progress.counts : undefined);
   const lineTeam: LineTeam | undefined = role === 'player' && state && stage && myTeam && !forming ? {
-    mark: <TeamMark team={myTeam} />, crown: captainRound(stage) && Boolean(myTeam.captainId),
+    mark: <TeamMark team={myTeam} />, color: myTeam.color, crown: captainRound(stage) && Boolean(myTeam.captainId),
     sub: captainRound(stage) && myTeam.captainId ? (myTeam.captainId === state.selfPlayerId ? translate('room-extras', 'lineYouAnswer') : translate('room-extras', 'lineAnswers', { name: teamCaptain?.displayName ?? '…' }))
       : teamNow ?? myTeam.name } : undefined;
   const voteBreak = (vote: boolean) => { void roomApi(`/api/rooms/${sessionId}/break`, { vote }).catch(() => setError(r('voteFailed'))); };
@@ -726,7 +743,7 @@ export function RoomScreen() {
   const mainContent = state && <>
     {state.arcade && role === 'player' && <ArcadeLeaderNext state={state} disabled={disabled} />}
     {state.view.status === 'LOBBY' && !state.arcade && <section className={role === 'player' && me ? 'lobby lobby-phone' : 'lobby'} aria-labelledby="lobby-heading">
-      {role === 'player' ? (me ? <PlayerLobby state={state} me={me} onChangeLook={() => setEditingLook(true)} onOpenGames={game => setOpenGames({ game, at: Date.now() })} />
+      {role === 'player' ? (me ? <PlayerLobby state={state} me={me} signal={readySignal} onChangeLook={() => setEditingLook(true)} onOpenGames={game => setOpenGames({ game, at: Date.now() })} />
         : <><h2 id="lobby-heading">{t('lobby.playerTitle', { name: '' })}</h2><p>{t('lobby.playerText')}</p></>)
         // The host's own screen (board LobbyHost): the players, each with their tools; joining is in the panel on the right.
         : role === 'host' && !onBench ? <div className="host-lobby host-sheet players">
@@ -735,7 +752,7 @@ export function RoomScreen() {
           <p className="host-lobby-hint">{hl('hint')}</p>
           <ExpectedPeople state={state} sessionId={state.view.sessionId} onError={setError} />
         </div>
-        : role === 'display' && !onBench ? <TvLobby state={state} listRef={playersRef} />
+        : role === 'display' && !onBench ? <TvLobby state={state} signal={readySignal} listRef={playersRef} />
         : <>{/* Like a party game's lobby: how to join across the top, then a stage of seats that fill up as people join. */}
           {/* On the test bench the phones are added with its + and the room code is in its bar: no join strip there. */}
           {!onBench && <div className="lobby-band">
@@ -765,7 +782,7 @@ export function RoomScreen() {
       {(revealScreen || challengeShown) && <div className="q-screen-head"><p className="q-screen-chip">{questionLabel(stage, state.view.title)}</p></div>}
       {slideScreen && roundText(stage) && <div className="q-screen-head slide-round-head"><p className="q-screen-chip">{roundText(stage)}</p></div>}
       {mgMoment === 'draw' && stage.kind === 'minigame' && <div ref={routeRef} className="draw-slot"><MinigameDraw state={state} stage={stage} offset={room.clockOffset} /></div>}
-      {mgScreen && mgMoment && mgMoment !== 'draw' && mgMoment !== 'intro' && <MinigameScreenHead state={state} stage={stage} moment={mgMoment} remaining={remaining} />}
+      {mgScreen && mgMoment && mgMoment !== 'draw' && mgMoment !== 'intro' && !(stage.minigame?.game === 'draw-together' && (mgMoment === 'play' || mgMoment === 'result')) && <MinigameScreenHead state={state} stage={stage} moment={mgMoment} remaining={remaining} />}
       {mgMoment && <MinigameMoment state={state} stage={stage} moment={mgMoment} offset={room.clockOffset} remaining={remaining} screen={mgScreen} disabled={disabled}
         onReady={() => command('stage.understood', { stageRunId: stage.id })} />}
       {sharedSlide && <SlideImages images={stage.slideImages} />}
@@ -867,7 +884,8 @@ export function RoomScreen() {
         onResult={result => command('submission.submit', { stageRunId: stage.id, value: { kind: 'minigame', ...result } })}
         live={minigameLive} onPart={(turn, assetId) => command('minigame.part', { stageRunId: stage.id, turn, assetId })}
         onMove={(step, option, decide) => command('minigame.move', { stageRunId: stage.id, step, option, ...(decide ? { decide: true } : {}) })}
-        onUndercover={(action, round, extra) => command('undercover.act', { stageRunId: stage.id, action, round, ...extra })} /></div>}
+        onUndercover={(action, round, extra) => command('undercover.act', { stageRunId: stage.id, action, round, ...extra })}
+        onTogether={(action, extra) => command('together.act', { stageRunId: stage.id, action, ...extra })} remaining={remaining} /></div>}
       {stage.kind === 'route' && <div ref={routeRef} className={stage.route?.method === 'draw' ? 'draw-slot' : undefined}>{stage.route?.method === 'draw' ? <MinigameDraw state={state} stage={stage} offset={room.clockOffset} />
         : <RouteChoice state={state} stage={stage} disabled={disabled} send={command} quiet={Boolean(question)} />}</div>}
       {stage.kind === 'duel' && !explaining && <div ref={duelRef}><DuelPanel key={stage.id} state={state} stage={stage} disabled={disabled || (poolDuel && stage.status === 'CLOSED' && timeUp && Boolean(stage.deadlineAt))} send={command} quiet={Boolean(question)} preview={hostLayout} /></div>}
@@ -1135,11 +1153,11 @@ export function RoomScreen() {
     reactionChoices: state.settings.reactionChoices, reactionLimit: state.settings.reactionLimit, playerId: state.selfPlayerId, onReact: room.sendReaction,
     breakVotes: state.settings.breakVotes && state.view.status === 'RUNNING' ? { votes: state.break.votes, needed: state.break.needed, voted: state.break.voted } : null, onBreak: voteBreak,
     menuIcons: state.view.presentation.phoneMenuIcons, breakMark: t('break.icon') } : null;
-  const providers = (children: React.ReactNode) => <PhoneControlsContext.Provider value={phoneControls}><PlaceholderFillContext.Provider value={placeholderFill}><LookContext.Provider value={look}><PoolAimContext.Provider value={poolAim}><RoomSessionContext.Provider value={sessionId ?? null}><StageActionSlot.Provider value={actionSlot}>{children}</StageActionSlot.Provider></RoomSessionContext.Provider></PoolAimContext.Provider></LookContext.Provider></PlaceholderFillContext.Provider></PhoneControlsContext.Provider>;
+  const providers = (children: React.ReactNode) => <MapRoundContext.Provider value={stage?.id ?? null}><PhoneControlsContext.Provider value={phoneControls}><PlaceholderFillContext.Provider value={placeholderFill}><LookContext.Provider value={look}><PoolAimContext.Provider value={poolAim}><RoomSessionContext.Provider value={sessionId ?? null}><StageActionSlot.Provider value={actionSlot}>{children}</StageActionSlot.Provider></RoomSessionContext.Provider></PoolAimContext.Provider></LookContext.Provider></PlaceholderFillContext.Provider></PhoneControlsContext.Provider></MapRoundContext.Provider>;
   // The host's own lobby (board LobbyHost), on the test bench too so starting does not jump from the game's colours to the app's; a tryout keeps the panel on the right.
   if (host && state && state.view.status === 'LOBBY' && !state.tryout && !state.arcade) return providers(<>
     <HostLobbyScreen rootRef={roomRoot} className={`room room-host in-lobby hr-app ui-scheme${connected ? '' : ' offline'}`} style={appScheme}
-      state={state} disabled={disabled} connection={{ ok: connected, slow: slowConnection(room.samples) }} menu={hostMenu.filter(item => item.key !== 'people')}
+      files={room.roomFiles} state={state} disabled={disabled} connection={{ ok: connected, slow: slowConnection(room.samples) }} menu={hostMenu.filter(item => item.key !== 'people')}
       send={command} onError={setError} start={primary} onSettings={tab => { if (tab) setSettingsTab(tab); setSheet('settings'); }} onInvite={() => setSheet('invite')}
       requests={<><SeatRequests state={state} sessionId={state.view.sessionId} onError={setError} /><NameRequests state={state} sessionId={state.view.sessionId} onError={setError} /></>}
       benchHref={onBench ? undefined : benchHref} music={state.displayConnected ? room.displayMusic : localMusic} connectionMenu={connectionMenu}>

@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
-import { BRICK_MAX_SECONDS, isMinigameKey, MINIGAME_COUNTDOWN_MS, MINIGAMES, parseMinigameSettings, type MinigameSettings } from '@party/contracts';
+import { BRICK_MAX_SECONDS, DRAW_TOGETHER_DEFAULTS, isMinigameKey, MINIGAME_COUNTDOWN_MS, MINIGAMES, parseMinigameSettings, type MinigameSettings } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { isDefaultGraphQuestion } from '../../minigames/draw-the-graph/graph-question.js';
 import { gameName } from '../../presentation/game-names.js';
@@ -12,10 +12,12 @@ import { MinigameFields } from './fields/minigame-fields.js';
 import { ScenePreview } from './scene-preview.js';
 import { SwitchRow } from '../../ui/switch-row.js';
 import { GeoMapFields } from '../../minigames/where-in-the-world/editor-map.js';
+import { TogetherIdeas } from '../../minigames/draw-together/editor-fields.js';
+import { say as together } from '../../minigames/draw-together/words.js';
 import './minigame-configuration.css';
 
 type EntryPanel = 'import' | 'settings';
-type Panel = EntryPanel | 'map' | 'timing' | 'preview';
+type Panel = EntryPanel | 'map' | 'ideas' | 'timing' | 'preview';
 
 type Props = { definition: Definition; node: Node; index: number; onApply: (stage: Stage, graphs: GraphImport[]) => void };
 
@@ -96,8 +98,8 @@ function ConfigurationDialog({ definition, node, index, onApply, initial, initia
 
   const compactGraph = graph && device === 'sharedScreen';
   const graphSource = graph && <SavedGraphSelect entries={[...saved, ...added]} onPick={setGraph} />;
-  const fieldsPanel = <div key="fields" className="configuration-fields" role="region" aria-label={panel === 'timing' ? t('timing') : t('settings')}>
-    <div className="configuration-pane" hidden={panel === 'timing' || panel === 'map'}>
+  const fieldsPanel = <div key="fields" className="configuration-fields" role="region" aria-label={panel === 'timing' ? t('timing') : panel === 'ideas' ? together('ideas.title') : t('settings')}>
+    <div className="configuration-pane" hidden={panel === 'timing' || panel === 'map' || panel === 'ideas'}>
       {!compactGraph && graphSource}
       <MinigameFields part="settings" compactGraph={compactGraph} graphSource={graphSource} definition={draftDefinition} node={draftNode} index={index}
         onChange={next => {
@@ -109,6 +111,9 @@ function ConfigurationDialog({ definition, node, index, onApply, initial, initia
     {game === 'where-in-the-world' && <div className="configuration-pane" hidden={panel !== 'map'}>
       <GeoMapFields settings={draft['settings'] as MinigameSettings<'where-in-the-world'>} onSettings={settings => setDraft(previous => ({ ...previous, settings }))} />
     </div>}
+    {game === 'draw-together' && known && <div className="configuration-pane" hidden={panel !== 'ideas'}>
+      <TogetherIdeas settings={(parseMinigameSettings('draw-together', draft['settings']) ?? DRAW_TOGETHER_DEFAULTS) as MinigameSettings<'draw-together'>} onChange={settings => setDraft(previous => ({ ...previous, settings }))} />
+    </div>}
     <div className="configuration-pane" hidden={panel !== 'timing'}>
       <label>{inspector(game === 'draw-the-graph' ? 'graphQuestion' : 'lMinigame')}
         <textarea rows={1} value={draft.prompt ?? ''} maxLength={2000} onChange={event => {
@@ -117,14 +122,15 @@ function ConfigurationDialog({ definition, node, index, onApply, initial, initia
         }} />
       </label>
       <div className="configuration-timing">
-        <label>{inspector(game === 'count-the-dots' ? 'dotGuessTime' : 'timer')}
+        {/* Draw together's steps have their own times, on its Settings tab. */}
+        {game !== 'draw-together' && <label>{inspector(game === 'count-the-dots' ? 'dotGuessTime' : 'timer')}
           <input type="number" inputMode="numeric" min={1} max={maxSeconds} placeholder={known ? String(MINIGAMES[game].defaultSeconds) : undefined}
             value={typeof draft.durationMs === 'number' ? Math.round(draft.durationMs / 1000) : ''} onChange={event => {
               const seconds = event.currentTarget.valueAsNumber;
               const durationMs = Number.isFinite(seconds) ? Math.round(Math.min(3600, Math.max(1, seconds))) * 1000 : null;
               setDraft(previous => ({ ...previous, durationMs }));
             }} />
-        </label>
+        </label>}
         <label>{rounds('countdown')}
           <input type="number" min={0} max={15} value={Number(draft['countdownSeconds'] ?? MINIGAME_COUNTDOWN_MS / 1000)}
             onChange={event => {
@@ -143,7 +149,7 @@ function ConfigurationDialog({ definition, node, index, onApply, initial, initia
     </div>
   </div>;
   const previewPanel = <div key="preview" className="configuration-preview" ref={preview} role="region" aria-label={fields('preview')}>
-    <ScenePreview key={JSON.stringify([game, draft['settings'], draft.durationMs, draft['countdownSeconds'], device])}
+    <ScenePreview key={JSON.stringify([game, draft['settings'], draft.durationMs, draft['countdownSeconds'], device, game === 'draw-together' && panel === 'ideas'])} togetherMoment={panel === 'ideas' ? 'pick' : 'draw'}
       definition={draftDefinition} node={draftNode} index={index} device={device} interactive compactIntro />
   </div>;
 
@@ -163,6 +169,7 @@ function ConfigurationDialog({ definition, node, index, onApply, initial, initia
         <div className="segmented configuration-nav" ref={navigation} role="group" aria-label={t('title')}>
           <button type="button" aria-pressed={panel === 'settings'} onClick={() => setPanel('settings')}>{t('settings')}</button>
           {game === 'where-in-the-world' && <button type="button" aria-pressed={panel === 'map'} onClick={() => setPanel('map')}>{geo('mapTab')}</button>}
+          {game === 'draw-together' && <button type="button" aria-pressed={panel === 'ideas'} onClick={() => setPanel('ideas')}>{together('ideas.title')}</button>}
           <button type="button" aria-pressed={panel === 'timing'} onClick={() => setPanel('timing')}>{t('timing')}</button>
           <button className="configuration-preview-tab" type="button" aria-pressed={panel === 'preview'} onClick={() => setPanel('preview')}>{fields('preview')}</button>
         </div>

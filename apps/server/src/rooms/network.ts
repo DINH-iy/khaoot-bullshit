@@ -1,9 +1,10 @@
 import { secretScores } from '../game/teams/team-views.js';
 import { Server } from 'socket.io';
 import { registerMediaControl } from './media-control.js';
+import { registerGettingReady } from './getting-ready.js';
 import { z } from 'zod';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { BeforeAnswersUploadSchema, RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, ChatGifSendSchema, HOST_PHONE_COMMANDS, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, MediaStatusSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, RoomSnapshotSchema, SessionChangedSchema, type RoomReply, PlayerLookSchema, defaultLook } from '@party/contracts';
+import { BeforeAnswersUploadSchema, RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, ChatGifSendSchema, hostPhoneMay, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, MediaStatusSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, RoomSnapshotSchema, SessionChangedSchema, type RoomReply, PlayerLookSchema, defaultLook } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import type { TokenVerifier } from '../auth/auth.js';
@@ -30,6 +31,8 @@ import { closeRoom } from './close.js';
 import { reconcileEmptyRooms } from './idle-close.js';
 import { followRoom } from './restart.js';
 import { createLiveSignals } from '../minigames/tap-race/live.js';
+import { tickTogether } from '../minigames/draw-together/live.js';
+import { drawingStore } from '../assets/drawings.js';
 import { registerMinigameEvents } from './minigame-events.js';
 import { createRoomChat } from './chat.js';
 import { chatPhotoKeeper } from '../gallery/chat-photos.js';
@@ -57,7 +60,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     keepWhoWroteResults(client, config.MEDIA_DIR ?? defaultMediaDirectory, app.log));
   const minigames = registerMinigameEvents(io, client, live, app.log);
   const poolAim = registerPoolAim();
-  const mediaControl = registerMediaControl(io);
+  const mediaControl = registerMediaControl(io); const gettingReady = registerGettingReady(io);
   const reactions = registerReactions(io, client); const chat = createRoomChat(client, chatPhotoKeeper(client, config.MEDIA_DIR ?? defaultMediaDirectory, () => app.log.warn({ event: 'chat_photo_not_kept' }, 'Chat photo not kept for the gallery'))); const breaks = createBreaks(client, service);
   /** `from`: the HTTP request, or for a socket event its name, the room and who sent it (for the owner's logs). */
   const failure = (error: unknown, from?: FastifyRequest | { where: string; sessionId: string | null; actor: string }): RoomReply<never> => {
@@ -582,7 +585,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     if (original.role !== 'display') void client.gameSession.updateMany({
       where: { id, idleCloseAt: { not: null } }, data: { idleCloseAt: null },
     }).catch(() => app.log.warn({ event: 'idle_room_reset_failed' }, 'Could not reset empty room timer'));
-    const stopMinigames = minigames.connect(socket, original); reactions.connect(socket, original); poolAim.connect(socket, original); mediaControl.connect(socket, original);
+    const stopMinigames = minigames.connect(socket, original); reactions.connect(socket, original); poolAim.connect(socket, original); mediaControl.connect(socket, original); gettingReady.connect(socket, original);
     const expiry = setTimeout(() => { socket.emit('room.error', { code: 'CREDENTIAL_EXPIRED' }); socket.disconnect(true); }, Math.max(1, original.expiresAt.getTime() - Date.now())); expiry.unref();
     let syncing = false; let commanding = false; let heartbeating = false; let receipting = false;
     const socketPlace = (where: string) => ({ where, sessionId: id, actor: original.role });
@@ -622,8 +625,8 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
       if (typeof ack !== 'function') return;
       if (commanding) { ack({ ok: false, error: { code: 'RATE_LIMITED' } }); return; } commanding = true;
       void (async () => { const principal = await current(); roomAssert(input && typeof input === 'object' && (input as { sessionId?: string }).sessionId === id, 'FORBIDDEN');
-        const { type, move } = input as { type?: string; move?: { game?: string } };
-        const delegated = principal.role === 'player' && (HOST_PHONE_COMMANDS as readonly string[]).includes(type ?? '');
+        const { type, move, action } = input as { type?: string; move?: { game?: string }; action?: unknown };
+        const delegated = principal.role === 'player' && hostPhoneMay({ type, action });
         const receipt = await service.execute(delegated ? await hostPhoneActor(principal) : principal.actor, input);
         // The outbox remains the durable fallback. Watching clients can fetch this committed shot immediately.
         if (type === 'duel.move' && move?.game === 'eight-ball') {
@@ -699,6 +702,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     if (closing || shuttingDown) return; closing = true;
     // Team votes in step games whose time ran out are decided too, about once a second.
     if (++voteTicks % 4 === 0) await decideDueVotes(client as never, service).catch(() => app.log.warn({ event: 'step_votes_unavailable' }, 'Deciding team votes unavailable'));
+    if (voteTicks % 2 === 0) await tickTogether(client, service, shownPlayers, drawingStore(client, config)).catch(() => app.log.warn({ event: 'draw_together_unavailable' }, 'Draw together could not go on'));
     try { const { closed, failed } = await closeExpiredStages(client, service, undefined, timeoutBackoff); if (closed) app.log.info({ event: 'stages_timed_out', count: closed }, 'Timed stages closed'); if (failed) app.log.warn({ event: 'stage_timeout_failed', count: failed }, 'Some timed stages could not be closed; retrying later'); }
     catch { app.log.warn({ event: 'stage_timeout_unavailable' }, 'Timed stage closing unavailable'); }
     finally {

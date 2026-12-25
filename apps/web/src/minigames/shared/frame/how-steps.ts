@@ -16,7 +16,7 @@ export type HowItWorks = { key: HowKey; name: string; line: string; steps: HowSt
 /** The step whose picture stands for the whole game, on its poster. */
 const POSTER: Record<HowKey, 1 | 2 | 3> = {
   reaction: 2, 'clap-beat': 1, 'tap-race': 2, 'speed-run': 3, 'brick-rally': 2, 'stop-clock': 2, 'lucky-doors': 2, 'perfect-circle': 1, 'cut-the-line': 2, 'match-the-angle': 2,
-  'count-the-dots': 1, 'draw-the-graph': 2, 'heads-or-tails': 1, 'red-or-black-roulette': 2, 'relay-drawing': 2, bus: 2, majority: 1, hangman: 2, undercover: 2,
+  'count-the-dots': 1, 'draw-the-graph': 2, 'heads-or-tails': 1, 'red-or-black-roulette': 2, 'relay-drawing': 2, 'draw-together': 2, bus: 2, majority: 1, hangman: 2, undercover: 2,
   'where-in-the-world': 2, 'where-in-the-world.street': 1, 'where-in-the-world.flag': 1, 'where-in-the-world.shape': 1, 'where-in-the-world.compass': 2, 'where-in-the-world.neighbours': 2,
   'where-in-the-world.hot-cold': 2, 'where-in-the-world.paint': 2, 'where-in-the-world.border': 2, 'where-in-the-world.count': 2,
   territory: 2, rps: 2, tictactoe: 2, chess: 1, 'creature-duel': 2, 'eight-ball': 2, 'country-duel': 1,
@@ -25,7 +25,7 @@ const POSTER: Record<HowKey, 1 | 2 | 3> = {
 export type HowTint = 1 | 2 | 3 | 4 | 5 | 6;
 const TINT: Record<HowKey, HowTint> = {
   reaction: 6, 'clap-beat': 1, 'tap-race': 5, 'speed-run': 4, 'brick-rally': 1, 'stop-clock': 2, 'lucky-doors': 6, 'perfect-circle': 4, 'cut-the-line': 1,
-  'match-the-angle': 5, 'count-the-dots': 2, 'draw-the-graph': 4, 'heads-or-tails': 3, 'red-or-black-roulette': 1, 'relay-drawing': 5, bus: 6, majority: 2, hangman: 5,
+  'match-the-angle': 5, 'count-the-dots': 2, 'draw-the-graph': 4, 'heads-or-tails': 3, 'red-or-black-roulette': 1, 'relay-drawing': 5, 'draw-together': 5, bus: 6, majority: 2, hangman: 5,
   undercover: 5, 'where-in-the-world': 2, 'where-in-the-world.street': 2, 'where-in-the-world.flag': 3, 'where-in-the-world.shape': 1, 'where-in-the-world.compass': 4, 'where-in-the-world.neighbours': 4, 'where-in-the-world.hot-cold': 6, 'where-in-the-world.paint': 5,
   'where-in-the-world.border': 6, 'where-in-the-world.count': 2, territory: 1, rps: 1, tictactoe: 2, chess: 3, 'creature-duel': 4, 'eight-ball': 4, 'country-duel': 3,
 };

@@ -279,7 +279,7 @@ test('a minigame draw in one scene opens on its cards; the host chooses the game
     await host.getByRole('dialog', { name: 'Choose it myself' }).getByRole('button', { name: 'Stop the clock' }).click();
     await expect(phone.getByRole('status').filter({ hasText: 'Next up: Stop the clock' })).toBeVisible();
     await expect(phone.locator('.draw-card.is-drawn strong')).toHaveText('Stop the clock');
-    await expect(phone.getByRole('button', { name: /I.m ready/ })).toBeVisible({ timeout: 12_000 });
+    await expect(phone.getByRole('button', { name: 'Ready' })).toBeVisible({ timeout: 12_000 });
     await expect(phone.getByRole('region', { name: 'The games in the draw' })).toHaveCount(0);
   } finally {
     await phoneContext.close();

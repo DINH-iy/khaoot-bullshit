@@ -26,6 +26,7 @@ Play and tune one game at a time. Keep the current game under **In review**, and
 - [ ] **Roulette** — Bet points on numbers and outside bets, check the stake limit (score or minimum stake), green zero, the rolling ball, and that wins and losses change the score. Check that arcade and solo Roulette (play chips) use the same table.
 - [ ] **Lucky doors** — Check that the reveal and points match the selected door in shuffled and fixed modes.
 - [ ] **Pass the pencil** — Check turn handoff, live drawing, voting, and the animation variant.
+- [ ] **Draw together** — With real phones and fingers: is a part big enough with six or eight in a team, is 45 seconds per scene right, does *lines up* give fair percentages, do the ready-made ideas get guessed about half the time?
 - [ ] **Drive the bus** — Check every choice and the captain and voting flows in a team round, and calling a rainbow (right and wrong) in round 4.
 - [ ] **Left or right** — Check private picks, the majority reveal, and what happens when the room splits evenly.
 - [ ] **Slot machine** — Check reel pacing, the final symbols, payout display, and reduced motion.

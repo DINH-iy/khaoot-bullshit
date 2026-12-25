@@ -4,6 +4,10 @@ import { HangmanWordSchema, UndercoverPairSchema, type RoomSnapshot } from '@par
 import { roomApi } from '../room/api.js';
 import { useTexts } from '../i18n/texts.js';
 import { Icon } from '../presentation/icons.js';
+import { gameName } from '../presentation/game-names.js';
+import { Segmented } from '../ui/segmented.js';
+import { IdeaList } from '../minigames/draw-together/idea-list.js';
+import { say } from '../minigames/draw-together/words.js';
 import { SettingRow } from './setting-toggle.js';
 import './room-words.css';
 
@@ -26,8 +30,10 @@ export function RoomWords({ state, sessionId }: { state: RoomSnapshot; sessionId
   const w = useTexts('room-words'); const [open, setOpen] = useState(false);
   if (!offersRoomWords(state)) return null;
   const own = state.ownWords ?? { words: [], pairs: [] };
-  const using = own.words.length > 0 || own.pairs.length > 0;
-  return <SettingRow label={w('title')} hint={using ? w('inUse', { words: own.words.length, pairs: own.pairs.length }) : w('gameWords')}>
+  const drawing = state.wordGames!.includes('draw-together'); const ideas = own.ideas?.length ?? 0;
+  const using = own.words.length > 0 || own.pairs.length > 0 || ideas > 0;
+  const parts = [own.words.length ? w('useWords', { count: own.words.length }) : '', own.pairs.length ? w('usePairs', { count: own.pairs.length }) : '', ideas ? w('useIdeas', { count: ideas }) : ''].filter(Boolean).join(', ');
+  return <SettingRow label={w('title')} hint={using ? drawing ? w('using', { parts }) : w('inUse', { words: own.words.length, pairs: own.pairs.length }) : w('gameWords')}>
     <button type="button" className="small-button" aria-haspopup="dialog" onClick={() => setOpen(true)}>{w('edit')}</button>
     {open && <RoomWordsDialog state={state} sessionId={sessionId} onClose={() => setOpen(false)} />}
   </SettingRow>;
@@ -44,6 +50,11 @@ export function RoomWordsDialog({ state, sessionId, onClose }: { state: RoomSnap
   const games = state.wordGames ?? [];
   const [words, setWords] = useState<string[]>(own.words);
   const [pairs, setPairs] = useState<[string, string][]>(own.pairs.length ? own.pairs.map(pair => [...pair] as [string, string]) : [['', '']]);
+  // With drawing ideas there are three lists: one at a time, in tabs (page 54, board 24).
+  const drawing = games.includes('draw-together'); const playing = state.view.stage?.minigame?.game;
+  const [tab, setTab] = useState<typeof games[number]>(games.find(game => game === playing) ?? (drawing ? 'draw-together' : games[0]!));
+  const shown = (game: typeof games[number]) => games.includes(game) && (!drawing || tab === game);
+  const [ideas, setIdeas] = useState<string[]>(own.ideas ?? []); const [fill, setFill] = useState(own.fillIdeas !== false);
   const [typed, setTyped] = useState(''); const [skipped, setSkipped] = useState<{ count: number; reason: Skip } | null>(null);
   const [busy, setBusy] = useState(false); const [failed, setFailed] = useState(false);
   const anchor = useRef<HTMLSpanElement>(null); const box = useRef<HTMLDialogElement>(null); const input = useRef<HTMLInputElement>(null);
@@ -54,7 +65,7 @@ export function RoomWordsDialog({ state, sessionId, onClose }: { state: RoomSnap
   useEffect(() => {
     if (!root || !box.current) return; const previous = document.activeElement as HTMLElement | null;
     if (!box.current.open) box.current.showModal();
-    if (games.includes('hangman')) input.current?.focus();
+    input.current?.focus();
     return () => previous?.focus?.();
   }, [root]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -78,22 +89,25 @@ export function RoomWordsDialog({ state, sessionId, onClose }: { state: RoomSnap
   const badPairs = filled.filter(pair => !UndercoverPairSchema.safeParse(pair.map(part => part.trim())).success).length;
   const save = () => {
     const body = { words: games.includes('hangman') ? words : own.words,
-      pairs: games.includes('undercover') ? filled.flatMap(pair => { const parsed = UndercoverPairSchema.safeParse(pair.map(part => part.trim())); return parsed.success ? [parsed.data] : []; }).slice(0, MAX_PAIRS) : own.pairs };
+      pairs: games.includes('undercover') ? filled.flatMap(pair => { const parsed = UndercoverPairSchema.safeParse(pair.map(part => part.trim())); return parsed.success ? [parsed.data] : []; }).slice(0, MAX_PAIRS) : own.pairs,
+      ...(drawing ? { ideas, fillIdeas: fill } : {}) };
     setBusy(true); setFailed(false);
     void roomApi(`/api/rooms/${sessionId}/words`, body).then(() => onClose()).catch(() => setFailed(true)).finally(() => setBusy(false));
   };
-  const clearAll = () => { setWords([]); setPairs([['', '']]); setTyped(''); setSkipped(null); };
-  const anything = words.length > 0 || filled.length > 0;
+  const clearAll = () => { if (drawing && tab === 'draw-together') { setIdeas([]); return; } if (drawing && tab === 'undercover') { setPairs([['', '']]); return; } if (drawing) { setWords([]); setTyped(''); setSkipped(null); return; } setWords([]); setPairs([['', '']]); setTyped(''); setSkipped(null); };
+  const anything = drawing ? (tab === 'draw-together' ? ideas : tab === 'undercover' ? filled : words).length > 0 : words.length > 0 || filled.length > 0;
   const note = failed ? w('failed') : skipped ? w(skipped.count === 1 ? 'skippedOne' : 'skippedMany', { count: skipped.count, reason: w(skipped.reason) })
     : badPairs ? w(badPairs === 1 ? 'pairSkippedOne' : 'pairSkippedMany', { count: badPairs }) : '';
 
-  const dialog = <dialog ref={box} className="rw-dialog" aria-labelledby={`${id}-title`} aria-describedby={`${id}-sub`}
+  const dialog = <dialog ref={box} className={`rw-dialog${drawing ? ' has-tabs' : ''}`} aria-labelledby={`${id}-title`} aria-describedby={`${id}-sub`}
     onCancel={event => { event.preventDefault(); onClose(); }} onPointerDown={event => { if (event.target === event.currentTarget) onClose(); }}>
       <header className="rw-head"><span className="rw-head-icon" aria-hidden="true"><Icon name="type" size={16} /></span>
-        <span className="rw-head-text"><h2 id={`${id}-title`}>{w('title')}</h2><span id={`${id}-sub`}>{w('sub')}</span></span>
+        <span className="rw-head-text"><h2 id={`${id}-title`}>{w('title')}</h2><span id={`${id}-sub`}>{w(drawing ? 'subFromNext' : 'sub')}</span></span>
         <button type="button" className="rw-icon" aria-label={w('close')} title={w('close')} onClick={onClose}><Icon name="x" size={16} /></button></header>
-      <div className={`rw-body${games.length < 2 ? ' is-single' : ''}`}>
-        {games.includes('hangman') && <section className="rw-col" aria-labelledby={`${id}-words`}>
+      <div className={`rw-body${games.length < 2 || drawing ? ' is-single' : ''}`}>
+        {drawing && games.length > 1 && <Segmented value={tab} onChange={setTab} options={(['hangman', 'undercover', 'draw-together'] as const).filter(game => games.includes(game)).map(game => ({ value: game, label: game === 'draw-together' ? say('ideas.title') : gameName(game) }))} />}
+        {shown('draw-together') && <IdeaList title={say('ideas.title')} ideas={ideas} fill={fill} choices={3} fillHint={say('ideas.fillRoom')} onIdeas={setIdeas} onFill={setFill} inputRef={input} />}
+        {shown('hangman') && <section className="rw-col" aria-labelledby={`${id}-words`}>
           <span className="rw-label"><span id={`${id}-words`}>{w('words')}</span>{own.words.length > 0 && <span className="rw-badge">{w('inUseNext')}</span>}</span>
           <div className="rw-chips" onClick={event => { if (event.target === event.currentTarget) input.current?.focus(); }}>
             <ul className="rw-chip-list" aria-label={w('words')}>{words.map(word => <li key={word} className="rw-chip">{word}
@@ -105,7 +119,7 @@ export function RoomWordsDialog({ state, sessionId, onClose }: { state: RoomSnap
           </div>
           <span className="rw-hint">{w('wordsHint')}</span>
         </section>}
-        {games.includes('undercover') && <section className="rw-col" aria-labelledby={`${id}-pairs`}>
+        {shown('undercover') && <section className="rw-col" aria-labelledby={`${id}-pairs`}>
           <span className="rw-label" id={`${id}-pairs`}>{w('pairs')}</span>
           <ul className="rw-pairs">{pairs.map((pair, index) => <li key={index} className="rw-pair">
             <input type="text" value={pair[0]} aria-label={w('pairFirst', { number: index + 1 })} maxLength={30} autoComplete="off" onChange={event => setPair(index, 0, event.target.value)} />

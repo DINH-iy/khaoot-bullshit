@@ -6,6 +6,7 @@ import { moreCards } from '../who-wrote.js';
 import { moreAboutCards } from '../about-player.js';
 import { moreLikelyCards } from '../most-likely.js';
 import { judgedAfterReveal, roundWinner } from '../celebration.js';
+import { togetherNow, togetherStep } from '../../minigames/draw-together/host.js';
 import type { HostStep } from './host-room.js';
 import { manualCards, nextCardKey, stepCard } from '../result-cards.js';
 
@@ -63,6 +64,8 @@ export function hostPrimaryStep(state: RoomSnapshot | undefined, texts: StepText
     : running && stage?.status === 'ACTIVE' && stage.explain ? { kind: 'explain', label: stage.step?.side === 'before' ? t('host.next') : stage.explain.auto ? translate('host-room', 'startNow') : t('explain.start'), run: () => command('stage.explained', { stageRunId: stage.id }) }
     // A challenge whose clock the host starts: Start the clock first (Close answers stays next to it).
     : running && stage?.status === 'ACTIVE' && stage.clockWaitMs ? { kind: 'clock', label: h('startClock', { time: formatRemaining(stage.clockWaitMs) }), run: () => timer({ kind: 'set', ms: stage.clockWaitMs }) }
+    // Draw together goes step by step (page 54).
+    : running && togetherNow(stage) ? togetherStep(stage!, togetherNow(stage)!, command, t('host.next'))
     : running && stage?.status === 'ACTIVE' && !stage.teams?.forming && !showOnly && !(stage.kind === 'duel' && !stage.duel?.duelistIds) ? { kind: stage.route?.method === 'draw' ? 'draw' : 'close', label: poolDuel ? poolText('closeVotes') : stage.route?.method === 'draw' ? playText('drawNow') : t('host.close'), run: () => command('stage.close', { stageRunId: stage.id }) }
     : running && stage?.status === 'CLOSED' && !stage.revealed && !showOnly && !stage.revealAfterVote && stage.kind !== 'duel' && (stage.kind !== 'route' || stage.route?.decision) ? { kind: stage.kind === 'route' ? 'announce' : 'reveal', label: stage.kind === 'route' ? t('host.announce') : stage.minigame?.game === 'heads-or-tails' ? translate('coin', 'flipNow') : t('host.reveal'), run: () => command('stage.reveal', { stageRunId: stage.id }) }
     // Who wrote this?: after a revealed card, the next card (the scene goes on) until the last.

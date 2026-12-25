@@ -48,6 +48,7 @@ Legend: **Built** · **Parts ready** (can be made in the editor now, maybe as a 
 | Finish the doodle | Everyone completes the same starting scribble | Built |
 | Perfect circle | Roundest circle wins, scored automatically | Built |
 | Pass the pencil | Teams take turns on one picture, live; then vote | Built |
+| Draw together | A team draws one idea on one paper, everyone their own part, live; the other teams guess | Built |
 | Speed sketch | 15 seconds to draw, then vote | Parts ready |
 | One line | Draw without lifting your finger | New mechanic: small (one-stroke option) |
 | Trace it from memory | Shape shown 3 s, redraw it; scored automatically | New mechanic: shape comparison |

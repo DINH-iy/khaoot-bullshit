@@ -7,6 +7,8 @@ import { locateRunStage } from '../game/graph.js';
 import { EligibilitySchema } from '../game/model.js';
 import { readMinigameRun } from '../minigames/shared/rules.js';
 import { relayPlan, TURN_GRACE_MS } from '../minigames/relay-drawing/relay.js';
+import { connectTogether } from '../minigames/draw-together/live.js';
+import type { TogetherTable } from '../minigames/draw-together/rules.js';
 import { teamContext } from '../game/teams/teams.js';
 import { freezeLive, liveNeed } from '../minigames/where-in-the-world/live.js';
 import type { Transaction } from '../game/model.js';
@@ -25,7 +27,7 @@ const StreetFailSchema = z.object({ stageRunId: GameIdSchema }).strict();
 // Hot & cold (page 44): a tap on the map, answered with how warm it is.
 const ProbeSchema = z.object({ stageRunId: GameIdSchema, at: GeoPointSchema }).strict();
 interface Running { live: ReturnType<typeof liveNeed>; hot: { answer: GeoAnswer; within: number; showKm: boolean } | null; stageRunId: string; game: string; seconds: number; startsAt: string; goAt: string | null; players: Set<string>; relay: { plan: ReturnType<typeof relayPlan>; teamOf: Map<string, string> } | null;
-  team: { teamOf: Map<string, string>; members: Map<string, string[]> } | null }
+  team: { teamOf: Map<string, string>; members: Map<string, string[]> } | null; together: { table: TogetherTable; settings: MinigameSettings<'draw-together'> } | null }
 
 /**
  * Live minigame traffic next to the durable commands: round-trip pings to
@@ -48,7 +50,8 @@ export function registerMinigameEvents(io: Server, client: PrismaClient, live: L
         const geo = rules.game === 'where-in-the-world' ? rules.settings as MinigameSettings<'where-in-the-world'> : null;
         result = { live: geo ? liveNeed(geo, stage.presentation) : null, hot: geo?.play === 'hot-cold' ? { answer: geo.answer, within: geoRule(geo.rules, 'within'), showKm: geo.rules?.showKm !== false } : null, stageRunId: stage.id, game: rules.game, seconds: rules.game === 'tap-race' ? (rules.settings as { seconds: number }).seconds : 0, startsAt: run.startsAt, goAt: run.goAt, players: new Set(eligible.success ? eligible.data.playerIds : []),
           relay: context && rules.game === 'relay-drawing' ? { plan: relayPlan(context, rules.settings as MinigameSettings<'relay-drawing'>, run), teamOf: context.teamOf } : null,
-          team: context && rules.game === 'where-in-the-world' && context.answers === 'everyone' ? { teamOf: context.teamOf, members: context.members } : null };
+          team: context && rules.game === 'where-in-the-world' && context.answers === 'everyone' ? { teamOf: context.teamOf, members: context.members } : null,
+          together: rules.game === 'draw-together' && run.together ? { table: run.together, settings: rules.settings as MinigameSettings<'draw-together'> } : null };
       }
     }
     cache.set(sessionId, { at: Date.now(), running: result }); if (cache.size > 1024) cache.delete(cache.keys().next().value!);
@@ -130,6 +133,7 @@ export function registerMinigameEvents(io: Server, client: PrismaClient, live: L
           socket.to(`session:${sessionId}`).emit('drawing.live', { ...parsed.data, teamId, playerId });
         }).catch(() => undefined);
       });
+      connectTogether(io, socket, sessionId, playerId, running);
       // Pointing at a spot: passed on only to the player's own teammates, at most one a second. Never stored.
       let lastPoint = 0;
       socket.on('geo.point', (input: unknown) => {

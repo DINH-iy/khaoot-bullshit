@@ -4,6 +4,8 @@ import { Icon } from '../presentation/icons.js';
 import { useTexts } from '../i18n/texts.js';
 import { JoinQr } from './join-qr.js';
 import { LobbySeats } from './lobby-seats.js';
+import { ReadyRing } from '../getting-ready/ring.js';
+import type { ReadySignal } from '../getting-ready/signal.js';
 import './tv-lobby.css';
 
 // The shared screen's lobby (canvas page 15, boards Lobby, LobbyTv18, LobbyTv30, LobbyTv120). English only for now.
@@ -12,13 +14,16 @@ import './tv-lobby.css';
  * How to join on the left (the game, *Join on your phone*, a card with the QR, the address and the code, the song at
  * the bottom); who is in on the right: round seats that fill up, smaller from 13 and 21 players, a wall of names past 30.
  */
-export function TvLobby({ state, listRef }: { state: RoomSnapshot; listRef?: Ref<HTMLUListElement> | undefined }) {
+export function TvLobby({ state, signal, listRef }: { state: RoomSnapshot; signal?: ReadySignal; listRef?: Ref<HTMLUListElement> | undefined }) {
   const t = useTexts('tv-lobby');
   const count = state.players.length;
   const song = state.settings.music !== false ? state.view.music?.playlist[0]?.title : undefined;
   return <section className={`tv-lobby${count > 20 ? ' is-narrow' : ''}`} aria-labelledby="lobby-heading">
     <div className="tv-join">
-      <p className="tv-game">{state.view.title}</p>
+      {/* Getting ready (page 56): a small ring behind the name, no words; slow or not worked: nothing. */}
+      {signal && (signal.kind === 'loading' || signal.kind === 'ready') ? <p className={`tv-game gr-name${signal.leaving ? ' is-leaving' : ''}`}>{state.view.title}
+        {signal.kind === 'ready' ? <span className="gr-tick" aria-hidden="true"><Icon name="check" size={14} /></span> : <ReadyRing size={24} thickness={4} share={signal.share} />}</p>
+        : <p className="tv-game">{state.view.title}</p>}
       <h2 id="lobby-heading" className="tv-join-title">{t('join')}</h2>
       <div className="tv-join-card">
         <span className="tv-qr"><JoinQr origin={location.origin} roomCode={state.roomCode} link={false} copy={false} /></span>

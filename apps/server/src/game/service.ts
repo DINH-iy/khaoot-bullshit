@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import { AWARD_SECONDS, CommandReceiptSchema, GameCommandSchema, OPEN_INVITES_DEFAULT, HOST_PHONE_COMMANDS, PLAYER_COMMANDS, SessionChangedSchema, type CommandReceipt, type GameCommand, type GameErrorCode } from '@party/contracts';
+import { AWARD_SECONDS, CommandReceiptSchema, GameCommandSchema, OPEN_INVITES_DEFAULT, hostPhoneMay, PLAYER_COMMANDS, SessionChangedSchema, type CommandReceipt, type GameErrorCode } from '@party/contracts';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { applyCommand } from './commands.js';
 import { closeSoonWhenAllIn } from './auto-close.js';
@@ -59,7 +59,7 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
           }
           await authorize(tx, session, actor.data);
           if (!PLAYER_COMMANDS.includes(command.type)) requireHost(actor.data);
-          if (actor.data.role === 'host' && actor.data.actingPlayerId) requireGame((HOST_PHONE_COMMANDS as readonly GameCommand['type'][]).includes(command.type), 'FORBIDDEN');
+          if (actor.data.role === 'host' && actor.data.actingPlayerId) requireGame(hostPhoneMay(command), 'FORBIDDEN');
           if ((command.type === 'stage.autoReveal' || command.type === 'stage.cardFailed')) requireGame(actor.data.role === 'host' && !actor.data.credentialProof && !actor.data.actingPlayerId, 'FORBIDDEN');
           const previous = await tx.gameCommand.findUnique({ where: { sessionId_actorKey_commandKey: { sessionId: session.id, actorKey: key, commandKey: command.commandId } } });
           if (previous) {

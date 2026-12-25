@@ -24,7 +24,7 @@ export function teamRule(stage: Stage): TeamRule {
 export function teamScored(stage: Stage | null | undefined): stage is Stage {
   const game = stage?.minigame?.game;
   return Boolean(game && stage!.teams && !stage!.teams.forming && stage!.teams.answers !== 'captain' && !isStepMinigame(game)
-    && game !== 'relay-drawing' && game !== 'undercover' && MINIGAMES[game].better !== 'none');
+    && game !== 'relay-drawing' && game !== 'draw-together' && game !== 'undercover' && MINIGAMES[game].better !== 'none');
 }
 /** The teams that play (a team with nobody in it sits out). */
 const playing = (stage: Stage) => (stage.teams?.teams ?? []).filter(team => team.teamId && team.memberIds.length > 0);

@@ -6,7 +6,10 @@ import { AnswerStatus } from '../../../room/answer-status.js';
 import { Icon } from '../../../presentation/icons.js';
 import { GameCover } from '../../../presentation/game-cover.js';
 import { gameName } from '../../../presentation/game-names.js';
+import { useMapFiles } from '../../../getting-ready/signal.js';
 import { clock, introFacts, type Moment } from './kit.js';
+import { togetherLine } from '../../draw-together/words.js';
+import '../../draw-together/draw-together.css';
 import { howShown } from '../../../how-it-works/shown.js';
 import { HowPhone } from '../../../how-it-works/how-phone.js';
 import { longText } from '../../../how-it-works/long-text.js';
@@ -25,20 +28,23 @@ type Stage = NonNullable<RoomSnapshot['view']['stage']>;
  * In teams the team's mark and its place or name take the game's place (`team`).
  */
 export function MinigamePhoneHead({ stage, moment, remaining: clockLeft, tools, team, shownAs, preview = false }: { stage: Stage; moment: Moment; remaining: number | null; tools?: ReactNode;
-  /** A team round: your team's mark and the line under the name. */ team?: { mark: ReactNode; sub: string; crown: boolean } | undefined;
+  /** A team round: your team's mark and the line under the name. */ team?: { mark: ReactNode; sub: string; crown: boolean; color?: string } | undefined;
   /** The game named in the head instead (an arcade Territory turn is a map question, board 49/18). */ shownAs?: ArcadeGame | undefined;
   /** The editor's phone pictures. */ preview?: boolean }) {
   const k = useTexts('minigame-kit'); const game = stage.minigame!.game as MinigameKey;
   // Stop the clock is about guessing the time: it never shows how much is left.
-  const remaining = game === 'stop-clock' ? null : clockLeft;
+  // Draw together: every step has its own clock and its own line under the name (page 54).
+  const step = game === 'draw-together' ? togetherLine(stage, clockLeft) : null;
+  const remaining = game === 'stop-clock' ? null : step ? step.left : clockLeft; const length = step ? step.total : stage.timerMs;
   const running = moment === 'play' && remaining !== null;
-  const share = running && stage.timerMs ? Math.max(0, Math.min(1, remaining / stage.timerMs)) : null;
+  const share = running && length ? Math.max(0, Math.min(1, remaining / length)) : null;
   const ending = running && remaining <= 3000;
   // A map game played another way is named by that way (page 50: Whose flag?), as the editor's picker names it.
   const play = game === 'where-in-the-world' ? (stage.minigame!.settings as { play?: string } | undefined)?.play : undefined;
   const name = shownAs ? gameName(shownAs) : play && (MAP_PRESETS as readonly string[]).includes(play) ? mapPresetName(play as MapPreset) : gameName(game);
-  return <PhoneLine name={name} mark={team?.mark ?? <GameMark game={shownAs ?? game} />} sub={team?.sub} crown={team?.crown} tools={tools} preview={preview} ending={ending}
+  return <PhoneLine name={name} mark={team?.mark ?? <GameMark game={shownAs ?? game} />} sub={(moment === 'play' ? step?.sub : undefined) ?? team?.sub} crown={step ? false : team?.crown} tools={tools} preview={preview} ending={ending}
     time={running ? <span role="timer" aria-label={translate('room-extras', 'timeLeft')}>{clock(remaining)}</span> : null}>
+    {step && team?.color && <span className="dt-topbar" style={{ background: team.color }} aria-hidden="true" />}
     {share !== null && <span className={`mg-timebar${ending ? ' is-ending' : ''}`} role="progressbar" aria-label={k('timeLeft')}
       aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share * 100)}><span style={{ width: `${share * 100}%` }} /></span>}
   </PhoneLine>;
@@ -81,10 +87,12 @@ export function IntroFacts({ stage }: { stage: Stage }) {
 /** 3-2-1, the same moment on every phone (the server's clock). */
 export function MinigameCount({ left, screen = false, game }: { left: number; screen?: boolean; game: MinigameKey }) {
   const k = useTexts('minigame-kit'); const c = useTexts('controls'); const number = Math.max(1, Math.ceil(left / 1000));
+  // A map round that comes before this phone has the map: it says so here, and plays on the simpler one (page 56).
+  const files = useMapFiles(); const simpler = game === 'where-in-the-world' && (files.phase === 'loading' || files.phase === 'simple');
   return <div className={screen ? 'mg-count mg-count-screen' : 'mg-count'} role="timer" aria-label={c('starts')}>
     <span className="mg-count-label">{k('getReady')}</span>
     <strong key={number} className="mg-count-number">{number}</strong>
-    <span className="mg-count-note">{screen ? k('sameMoment', { name: gameName(game) }) : k('thumb')}</span>
+    <span className="mg-count-note">{screen ? k('sameMoment', { name: gameName(game) }) : simpler ? translate('getting-ready', 'withSimpler') : k('thumb')}</span>
   </div>;
 }
 

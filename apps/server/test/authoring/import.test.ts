@@ -9,7 +9,9 @@ import { builtInGames } from '../../src/game/templates.js';
 
 const guide = readFileSync(new URL('../../../../docs/guides/importing-games.md', import.meta.url), 'utf8');
 const instructions = guide.slice(guide.indexOf('<!-- ai-instructions:start -->'), guide.indexOf('<!-- ai-instructions:end -->'));
-const example = /```json\s*([\s\S]*?)```/.exec(instructions)![1]!;
+// The short game the AI instructions show, and a game that uses nearly every feature (checked in detail below).
+const shortExample = /```json\s*([\s\S]*?)```/.exec(instructions)![1]!;
+const example = readFileSync(new URL('./every-feature-game.json', import.meta.url), 'utf8');
 const check = (text: string) => { const definition = importDefinition(text); expect(definition).not.toBeNull(); return { issues: inspectDefinition(definition).issues, definition: definition! }; };
 
 describe('importing a game from text', () => {
@@ -61,7 +63,18 @@ describe('importing a game from text', () => {
     expect(issues).toEqual([]);
     expect(definition).toMatchObject({ nodes: [{ stages: [{ phone }] }] });
   });
-  it('imports the example from the AI instructions with every setting right and no problems', () => {
+  it('imports the example from the AI instructions with no problems, its routes coming back together', () => {
+    const { issues, definition } = check(shortExample);
+    expect(issues).toEqual([]);
+    const { edges } = definition as { edges: { from: string; to: string }[] };
+    expect(edges.filter(edge => edge.to === 'round-final').map(edge => edge.from).sort()).toEqual(['portrait', 'statue']);
+  });
+  it('Draw together: ideas next to the game, numbers within their limits, unusable ideas and impossible combinations left out', () => {
+    const { issues, definition } = check(JSON.stringify({ title: 'Draw', scenes: [{ id: 'a', type: 'minigame', game: 'draw-together', ideas: ['A dog drives a car', 'a dog drives a car!', 'x', 7], scenes: 99, linesUp: true, settings: { way: 'each', fill: false, points: { bet: -4 } } }] }));
+    expect(issues).toEqual([]);
+    expect((definition as { nodes: { stages: Record<string, unknown>[] }[] }).nodes[0]!.stages[0]).toMatchObject({ settings: { way: 'each', scenes: 5, drawSeconds: 45, linesUp: false, ideas: ['A dog drives a car'], fill: false, points: { gotIt: 10, bet: 0 } } });
+  });
+  it('imports a game with nearly every feature with every setting right and no problems', () => {
     const { issues, definition } = check(example);
     expect(issues).toEqual([]);
     const game = definition as { formatVersion: number; nodes: { key: string; stages: Record<string, unknown>[] }[]; edges: { from: string; to: string; option?: string }[] };
@@ -100,9 +113,11 @@ describe('importing a game from text', () => {
     expect(stage('pool')).toMatchObject({ kind: 'duel', pick: 'random', durationMs: 20_000, betMilli: '2000', matchSeconds: 120,
       contest: { kind: 'game', game: 'eight-ball', settings: { ballBehavior: { preset: 'arcade' }, start: { side: 'random', percent: 30 }, felt: 'blue' } }, places: { kind: 'list', pointsMilli: ['10000'] } });
     // The minigame draw: a party choice decided by a draw, one minigame scene per game; the team game gets teams for that round.
-    expect(stage('draw')).toMatchObject({ kind: 'route', durationMs: null, decide: { method: 'draw' }, options: [{ label: 'Tap race' }, { label: 'Relay drawing' }] });
-    expect(game.edges.filter(edge => edge.from === 'draw').map(edge => edge.to)).toEqual(['draw-tap', 'draw-relay']);
+    expect(stage('draw')).toMatchObject({ kind: 'route', durationMs: null, decide: { method: 'draw' }, options: [{ label: 'Tap race' }, { label: 'Relay drawing' }, { label: 'Draw together' }] });
+    expect(game.edges.filter(edge => edge.from === 'draw').map(edge => edge.to)).toEqual(['draw-tap', 'draw-relay', 'draw-together']);
     expect(stage('draw-relay')).toMatchObject({ kind: 'minigame', game: 'relay-drawing', play: { kind: 'teams', lineup: { kind: 'round' } } });
+    expect(stage('draw-together')).toMatchObject({ kind: 'minigame', game: 'draw-together', play: { kind: 'teams', lineup: { kind: 'round' } }, settings: { way: 'paper', sees: 'edge', moving: true, scenes: 2, drawSeconds: 60, guessSeconds: 40, choices: 2, decides: 'host',
+      linesUp: true, points: { gotIt: 12, close: 5, bet: 2 }, ideas: ['A penguin misses the bus', 'Grandma wins the lottery'], wordLanguage: 'nl' } });
     expect(stage('draw-tap')).not.toHaveProperty('play');
     expect(stage('shared-draw')).toMatchObject({ kind: 'minigame', draw: [{ game: 'reaction' }, { game: 'stop-clock', durationMs: 20_000 }] });
     expect(game.edges.filter(edge => edge.from === 'shared-draw')).toEqual([{ key: 'shared-draw-to-draw', from: 'shared-draw', to: 'draw' }]);

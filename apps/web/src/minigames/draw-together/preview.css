@@ -1,0 +1,3 @@
+/* Draw together in the editor's previews: the screen keeps the preview's own size instead of the window's. */
+.preview .tv-screen.kit-screen.q-screen { height: auto; }
+.preview .tv-screen.kit-screen.q-screen > .room-grid { position: absolute; inset: 0; }

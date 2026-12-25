@@ -6,7 +6,8 @@ import './phone-connection.css';
 
 /** How a phone's connection is doing (page 53, 41–43): good, slow (still connected), or gone and trying again. */
 export type Quality = 'good' | 'slow' | 'lost';
-export type ConnectionInfo = { quality: Quality; ms: number | null; dropped: number; savedAt: number | null; busy: boolean; kept: boolean; onReconnect: () => void };
+export type ConnectionInfo = { quality: Quality; ms: number | null; dropped: number; savedAt: number | null; busy: boolean; kept: boolean; onReconnect: () => void;
+  /** This phone plays on the simpler map (page 56); `retry`: getting the real one can be tried again. */ simpleMap?: { retry: (() => void) | null } | undefined };
 
 const NAME: Record<Quality, TextKeyOf<'room'>> = { good: 'connGood', slow: 'connSlow', lost: 'connLost' };
 
@@ -62,6 +63,8 @@ export function ConnectionSheet({ info, onClose }: { info: ConnectionInfo; onClo
       <li><Icon name="refresh-cw" size={22} /><b>{info.dropped}</b><span>{r('connDropped')}</span></li>
       <li><Icon name="check-check" size={22} /><b>{saved}</b><span>{r('connSaved')}</span></li>
     </ul>
+    {info.simpleMap && <div className="gr-sheet-row"><Icon name="map" size={22} /><span><b>{translate('getting-ready', 'simplerMap')}</b><small>{translate('getting-ready', 'everyRound')}</small></span>
+      {info.simpleMap.retry && <button type="button" onClick={info.simpleMap.retry}><Icon name="refresh-cw" size={16} />{translate('getting-ready', 'tryAgain')}</button>}</div>}
     <button type="button" className={`pc-conn-again${info.quality === 'good' ? '' : ' is-primary'}`} disabled={info.busy} onClick={info.onReconnect}>
       <Icon name="refresh-cw" size={20} />{r(info.quality === 'lost' ? 'connTryNow' : 'connReconnect')}</button>
   </BottomSheet>;

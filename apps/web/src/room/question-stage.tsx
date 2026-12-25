@@ -103,7 +103,7 @@ function useClock(stage: Stage, remaining: number | null) {
 }
 
 /** Your team in the phone's line (page 50): its mark, and under the round's name the one thing that matters now. */
-export type LineTeam = { mark: ReactNode; sub: string; crown: boolean };
+export type LineTeam = { mark: ReactNode; sub: string; crown: boolean; color?: string };
 
 /** The time in the phone's line: the numbers, or the style's own clock face. Read out as the time left; “Time is up” once it is. */
 export function LineClock({ stage, remaining, timerRef }: { stage: Stage; remaining: number | null; timerRef?: RefObject<HTMLDivElement | null> | undefined }) {

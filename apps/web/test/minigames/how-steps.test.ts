@@ -10,8 +10,7 @@ const all = texts.texts as Record<string, Record<string, string>>; const languag
 const root = join(import.meta.dirname, '../../../..');
 const pictures = join(root, 'apps/web/src/how-it-works/pictures');
 /** The canvas's own list: names, words and the picture on each poster (and which of the style's answer colours). */
-const board = (JSON.parse(readFileSync(join(root, 'docs/design/redesign/assets/how-to/how-to.json'), 'utf8')) as { key: string; name: string; line: string; steps: string[]; poster: number; answerColour: number }[])
-  .filter(entry => entry.key !== 'draw-together');
+const board = (JSON.parse(readFileSync(join(root, 'docs/design/redesign/assets/how-to/how-to.json'), 'utf8')) as { key: string; name: string; line: string; steps: string[]; poster: number; answerColour: number }[]);
 const settingsOf = (key: string) => { const preset = key.split('.')[1]; return preset ? mapPresetSettings(preset as typeof MAP_PRESETS[number]) as unknown as Record<string, unknown> : undefined; };
 const describeKey = (key: string) => howItWorks(key.split('.')[0] as ArcadeGame, settingsOf(key));
 

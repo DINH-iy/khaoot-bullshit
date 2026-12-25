@@ -27,7 +27,7 @@ export const lockedRoomSettings = (state: { gameLocks: readonly LockedSetting[] 
 export function wordGamesOf(definition: GameDefinition): WordGame[] {
   const games = new Set<string>();
   for (const { stage } of allStages(definition)) if (stage.kind === 'minigame') { games.add(stage.game); for (const entry of stage.draw ?? []) games.add(entry.game); }
-  return (['hangman', 'undercover'] as const).filter(game => games.has(game));
+  return (['hangman', 'undercover', 'draw-together'] as const).filter(game => games.has(game));
 }
 /** Whether the game has a map round (Where in the world?, also one a draw can land on, or Territory): the lobby then preloads the map. */
 export function hasMapRound(definition: GameDefinition): boolean {

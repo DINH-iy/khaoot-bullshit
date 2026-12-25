@@ -18,6 +18,7 @@ import { perfectCircle } from '../perfect-circle/judge.js';
 import { whereInTheWorld } from '../where-in-the-world/judge.js';
 import { drawHangmanWord } from '../hangman/rules.js';
 import { dealBus } from '../bus/rules.js';
+import { TogetherTableSchema } from '../draw-together/rules.js';
 import { CLOCK_SLACK_MS, NO_FAIRNESS, type Fairness } from './fairness.js';
 import type { ClaimedResult, JudgedResult, ResultJudge } from './judging.js';
 
@@ -41,6 +42,8 @@ export const MinigameRunSchema = z.object({ startsAt: z.string().datetime(), goA
   course: z.array(z.string().length(COURSE_WIDTH)).length(COURSE_HEIGHT).optional(),
   // Drive the bus with one bus for everyone: the four cards all sides play (secret; screens see only the cards turned).
   busCards: z.array(PlayingCardSchema).length(4).optional(),
+  // Draw together: the whole round (its secrets too; view.ts says who sees what).
+  together: TogetherTableSchema.optional(),
   steps: z.record(z.string(), StepSideSchema).optional(), raceElapsedMs: z.number().int().min(0).optional(), relayPausedAt: z.string().datetime().optional(), relayPrompts: z.array(z.number().int().min(0).max(ANIMATION_WORDS.length - 1)).length(ANIMATION_WORDS.length).optional() }).strict();
 export type MinigameRun = z.infer<typeof MinigameRunSchema>;
 export const readMinigameRun = (presentation: unknown): MinigameRun | null => {
@@ -134,7 +137,7 @@ export function judgeResult(game: MinigameKey, settings: MinigameSettings, run: 
 /** A number to rank by (lower is better), or null when the result does not rank (false start). */
 export function rankValue(game: MinigameKey, settings: MinigameSettings, value: { value: number; early?: true | undefined }): number | null {
   // Pass the pencil is ranked by its votes (see minigameOutcome), not by one result per player.
-  if (value.early || game === 'relay-drawing') return null;
+  if (value.early || game === 'relay-drawing' || game === 'draw-together') return null;
   // Stop the clock keeps the stopped time as its result; it ranks by the distance from the target.
   if (game === 'stop-clock') return Math.abs(value.value - (settings as MinigameSettings<'stop-clock'>).targetMs);
   const { better } = MINIGAMES[game];

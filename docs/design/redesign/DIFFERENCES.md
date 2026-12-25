@@ -1116,3 +1116,59 @@ A tenth map game the owner asked for after the boards were made; no board shows 
 |---|---|---|---|
 | Picker's Maps group, arcade's Choose a game (46/01, 49/01) | No such game | *Draw the border*, after Paint it | The owner's request. |
 | Reveal (44/13) | One painting at a time | Everyone's lines at once, then the real border in gold | Lines do not cover each other as paintings do. |
+
+## 54 Draw together (11.2)
+
+Compared on 25 Dec 2026 next to the boards on `?components=together` (view=…), in the editor and in real rooms with four phones.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Letters, faces, team colours | Inter, the board's characters | The style's own font, the app's players and the team's own colour | As on every screen. |
+| The step line of the host | Ticks only | The current step also has the app's pin mark; *How it works* is in it only when this screen showed it | The step line of every other round. |
+| *New ideas for Jets*, *Play it again* | On the board's own places | New ideas under *More*; Play it again next to the clock while a drawing is up | The host's bar has one main button; the rest goes where it goes in other rounds. |
+| *Will you draw her part too?* | her | *that part* | The app doesn't know what someone wants to be called. |
+| The + after your third picture | Stays | Goes away | Three is the most; a button that does nothing is worse. |
+| The clock | One per step | The round's own timer, set again at each step | Pause, *+30 s* and *Set…* then work as in every round. *Timer* is gone from *Text & timing*: the times are under Settings. |
+| Team bars on the phone | — | The game's standings plus what this round has given so far | Otherwise the bars would only move after the round. |
+| A team of more than eight | — | Two papers per turn, so nobody's part gets too small (with one scene: smaller parts) | Not on a board; a part must stay big enough for a finger. |
+| Joining halfway | — | Into the smallest team, with a part from the next scene on | Not on a board. |
+| Empty parts, empty drawings | — | A part nobody drew stays white; a team that drew nothing is skipped | Nothing to guess. |
+| Three or more teams | — | The team that drew earns once, for the best guess | Otherwise drawing pays more the more teams there are. |
+| A tie in a team's vote | — | The captain's choice, otherwise the first | Not on a board. |
+| Without a host (arcade) | — | It goes on by itself and the team that drew decides | Nobody else can. |
+| A phone with the host controls | — | It can go on, but not judge | It is also a player's phone, and would see the ideas. |
+| *Your words*, *Pick teams* and other tabs in it (24) | Three tabs | Tabs only when the game has Draw together, and only the lists it can play | Other games keep the two columns they had. |
+| Drawing ideas in the editor (28) | No language | A choice of language under the ready-made ideas | Hangman and Undercover have it in the same place. |
+| Badge with few ideas | — | *4 · ready-made ones fill up*, or in amber *4 · 6 needed for 2 teams* when that is off | The board only shows enough. |
+| Game gallery | — | Each scene is a tile; opened it moves, with everyone who drew it. The download is the first picture as PNG | The spec asks for the gallery; no board shows it. |
+
+## 56 Getting ready (11.3)
+
+Compared on 25 Dec 2026 with `npm run design:compare` on `?components=ready` (screen=phone, sheet, tv, host; kind=…) and in a real room.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Letters | Inter | The style’s own font (the computer’s) | The app loads no Inter; every screen looks like this. |
+| The map round comes too soon | A ring with 3, the pin and *Where in the world?*, *With a simpler map* under it | The countdown of every minigame (*Get ready… 3*), with *With a simpler map* in place of its usual line | That countdown is the game kit’s; only the line belongs to this step. |
+| The note after Start | White, in the middle | The app’s own toast at the bottom right, with the ring | The spec: use the toasts that exist. |
+| A phone that cannot draw the detailed map at all | — | *Simpler map* in the sheet, without *Try again* | Trying again would never help there. |
+| A page opened during a map round | — | The round’s first map waits up to 3 seconds for the files, then the simpler one | Otherwise every reload in a round would give the simpler map. |
+| What the ring counts | — | The library, its worker and the country shapes, by their size unpacked | The browser does not say how much of a packed file is in. The street detail comes from outside while playing and is not counted. |
+
+## 58 How it works (11.4)
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Letters in Studio | Inter | The style's own font (the computer's) | The app loads no Inter; every Studio screen looks like this. A name can break over fewer lines (*Rock paper scissors* in two). |
+| Phone, top line | Name and time only | Menu before the name and React after it; the name gets smaller when it does not fit between them | Page 50's line is on every round; without Menu nobody could leave or change anything here. |
+| Phone, the faces | Four | At most six, who is ready first | One line, also on a narrow phone. |
+| Points at stake switched on for a minigame, without words | — | The poster and steps, with the points chip next to the time | Only a maker's own words replace the poster. |
+| Paused on the shared screen | — | Everything stands still where it is | The spec asks for a pause that freezes; no board shows it. |
+| Words in the pictures (*Wait*, *TAP*, *Germany*…) | English | In the app's language, in smaller letters when the word is longer | They are part of the explanation. |
+| A maker's own explanation as a step before a question | No chip at the top | *Before the question* with its dots stays at the top right | Page 37's step chips, which these scenes had already. |
+| Host: +15 s and Set… | Normal | Grey while players read | The time can't be changed until the round starts. |
+| Host: the step line | Always, *How it works* with a tick | Only when the scene has steps of its own; the current step has the app's pin mark | The step line of every other round. |
+| Host: the text to read | Two short sentences | The game's whole how to play | It is the long text that left the shared screen; nothing of it may get lost. |
+| Host: the main button | *Start now* | *Start now*; *Start the round* for a maker's own explanation | A maker can change that button's words in Look › Texts. |
+| Territory when every team takes a turn | Three steps | Two: *Win a round* is left out | Nobody has to win a round there, so that step would be wrong. |
+| Undoing *Next* back to a Territory explanation | — | It shows again | The host went back to it. |

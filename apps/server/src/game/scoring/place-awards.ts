@@ -28,7 +28,7 @@ export function earned(stage: StageDefinition, value: SubmissionValue): { amount
 export async function revealAwards(tx: Transaction, stage: StageRun, definition: StageDefinition): Promise<Award[]> {
   if (definition.kind === 'minigame') {
     const rows = await tx.submission.findMany({ where: { stageRunId: stage.id, slotKey: 'answer' }, select: { playerId: true, teamId: true, value: true, receivedAt: true }, orderBy: { receivedAt: 'asc' } });
-    const run = isSharedPrediction(definition.game) ? readMinigameRun(stage.presentation) : undefined;
+    const run = isSharedPrediction(definition.game) || definition.game === 'draw-together' ? readMinigameRun(stage.presentation) : undefined;
     return minigameOutcome(minigameRules(definition), rows, await teamContext(tx, stage), stage.id, run).awards;
   }
   if (definition.kind === 'collect' && definition.scoring.kind === 'closest-number') return guessAwards(tx, stage, definition);

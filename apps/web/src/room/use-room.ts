@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { testSeat } from './test-seat.js';
 import { io, type Socket } from 'socket.io-client';
 import { createLiveStrokes } from '../drawing/live-strokes.js';
+import { createTogetherLines } from '../minigames/draw-together/live-lines.js';
 import { createReactionStore } from '../room-extras/reactions.js';
 import { createPoolAimStore } from '../head-to-head/eight-ball/live-aim.js';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
@@ -11,7 +12,7 @@ import { isUnavailablePageError } from '../navigation.js';
 import { deviceLog, note, sendGameOver, setLogRoom } from '../diagnostics/recorder.js';
 const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
 import { StreetLookSchema, type StreetLook } from '../minigames/where-in-the-world/street-look.js';
-import { MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, HeartbeatReplySchema, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
+import { MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
 
 /** How long an action may wait for the server before it shows as “Not confirmed yet”. */
 const LATE_MS = 2500;
@@ -51,8 +52,10 @@ export function useRoom(sessionId: string | undefined, display = false) {
   // The host's latest play, pause or restart for the shared screen's media.
   const [mediaControl, setMediaControl] = useState<(MediaControl & { id: number }) | null>(null);
   const [mediaStatus, setMediaStatus] = useState<MediaStatus | null>(null);
+  // How far the phones and the shared screen are with the game's big files (page 56); only the host's screens hear it.
+  const [roomFiles, setRoomFiles] = useState<RoomFiles>();
   const [soundEvent, setSoundEvent] = useState<{ id: number; playerId: string; sound: number } | null>(null); const [soundUntil, setSoundUntil] = useState(0);
-  const [liveStrokes] = useState(createLiveStrokes); const [reactions] = useState(createReactionStore); const [poolAims] = useState(createPoolAimStore);
+  const [liveStrokes] = useState(createLiveStrokes); const [togetherLines] = useState(createTogetherLines); const [reactions] = useState(createReactionStore); const [poolAims] = useState(createPoolAimStore);
   const socketRef = useRef<Socket | undefined>(undefined); const pendingRef = useRef<GameCommand | undefined>(undefined); const sendRef = useRef<(command: GameCommand) => void>(() => {});
   // What the host was looking at when acting: used to decide whether a conflicting action is still meant.
   const latestRef = useRef<RoomSnapshot | undefined>(undefined); const basisRef = useRef('');
@@ -67,7 +70,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
   useEffect(() => {
     // Another room (back to the lobby): nothing of the previous room may show or act in the meantime.
     setSnapshot(undefined);
-    setDisplayMusic(undefined);
+    setDisplayMusic(undefined); setRoomFiles(undefined);
     setDeniedSession(undefined); setSeatTaken(false);
     if (!sessionId) return;
     try { const saved = localStorage.getItem(storageKey); if (saved && saved.length < 6000) { const parsed = GameCommandSchema.safeParse(JSON.parse(saved)); if (parsed.success && parsed.data.sessionId === sessionId) { pendingRef.current = parsed.data; setPending(parsed.data); setLate(true); } } } catch { /* Online submission remains available. */ }
@@ -235,6 +238,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
     socket.on('room.ping', (_input: unknown, ack: unknown) => { if (typeof ack === 'function') ack(); });
     socket.on('minigame.go', (data: { stageRunId?: unknown; goAt?: unknown }) => { if (mounted && typeof data?.stageRunId === 'string' && typeof data.goAt === 'string') { setGo({ stageRunId: data.stageRunId, goAt: data.goAt, receivedAt: performance.now() }); requestSync(); } });
     socket.on('drawing.live', (data: unknown) => { if (mounted) liveStrokes.apply(data); });
+    socket.on('together.live', (data: unknown) => { if (mounted) togetherLines.apply(data); });
     // A teammate pointing at a spot on the map (page 48, board 08): shown for three seconds, the newest per teammate.
     socket.on('geo.point', (data: { stageRunId?: unknown; playerId?: unknown; at?: { lat?: unknown; lon?: unknown } }) => {
       if (!mounted || typeof data?.stageRunId !== 'string' || typeof data.playerId !== 'string' || typeof data.at?.lat !== 'number' || typeof data.at.lon !== 'number') return;
@@ -254,6 +258,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
       const tap = { n: data.n, found: data.found === true, ...(at ? { at } : {}) }; const { stageRunId, playerId } = data as { stageRunId: string; playerId: string };
       setProbes(current => ({ stageRunId, taps: { ...(current?.stageRunId === stageRunId ? current.taps : {}), [playerId]: tap } }));
     });
+    socket.on('room.files', (data: unknown) => { const parsed = RoomFilesSchema.safeParse(data); if (mounted && parsed.success) setRoomFiles(parsed.data); });
     socket.on('room.reaction', (data: unknown) => { if (mounted) reactions.add(data); });
     socket.on('room.music-progress', (data: unknown) => {
       const progress = MusicProgressSchema.nullable().safeParse(data);
@@ -287,7 +292,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
     const foreground = () => { if (!document.hidden) { if (!refused && !socket.connected) socket.connect(); reconciled = false; requestSync(); void heartbeat(); } };
     document.addEventListener('visibilitychange', foreground); window.addEventListener('online', foreground); socket.connect();
     return () => { mounted = false; clearTimeout(retryTimer); clearTimeout(syncRetry); clearTimeout(lateTimer.current); setLogRoom(null); clearInterval(interval); if (debounce) clearTimeout(debounce); if (admissionTimer) clearTimeout(admissionTimer); document.removeEventListener('visibilitychange', foreground); window.removeEventListener('online', foreground); socket.removeAllListeners(); socket.disconnect(); socketRef.current = undefined; };
-  }, [sessionId, display, remember, storageKey, liveStrokes, reactions, poolAims]);
+  }, [sessionId, display, remember, storageKey, liveStrokes, togetherLines, reactions, poolAims]);
   return { snapshot, displayMusic, denied: deniedSession !== undefined && deniedSession === sessionId, seatTaken, attempt, connection, shownConnection, message, samples, reconnects, pending, saving, clockOffset,
     /** The pending action was not confirmed in time (or waits for the connection): it is kept and sent again by itself. */
     late: Boolean(pending) && late, confirmMs, savedAt, go, progress, challengeTick, points, look, streetFails, probes,
@@ -317,10 +322,19 @@ export function useRoom(sessionId: string | undefined, display = false) {
     /** The 8-ball shooter's aim while lining up; dropped when the connection is busy, the next one replaces it. */
     sendMusicProgress(progress: MusicProgress | null) { socketRef.current?.volatile.emit('room.music-progress', progress); },
     sendPoolAim(aim: PoolAim) { socketRef.current?.volatile.emit('room.pool-aim', aim); },
+    roomFiles,
+    /** How far this phone or shared screen is with the game's big files (page 56). */
+    sendFiles(state: FilesState) { if (socketRef.current?.connected) socketRef.current.emit('room.files', state); },
     /** An emoji or sticker for the shared screen; fire-and-forget (the server limits the pace). */
     sendReaction(reaction: number) { socketRef.current?.volatile.emit('room.react', { reaction }); },
     /** A stroke of a Pass the pencil turn while it is drawn (others see it grow); `stroke: null` with a smaller `count` is an undo. */
     sendStroke(message: { stageRunId: string; turn: number; strokeId: number; stroke: unknown; count: number }) { socketRef.current?.volatile.emit('drawing.stroke', message); },
+    /** Draw together: the team's lines while they are drawn, a line of your own part, and the whole paper again after a lost connection. */
+    togetherLines, sendTogether(message: TogetherStroke) { socketRef.current?.volatile.emit('together.stroke', message); },
+    async syncTogether(stageRunId: string): Promise<unknown[] | null> {
+      const socket = socketRef.current; if (!socket?.connected) return null;
+      try { const reply = await socket.timeout(5000).emitWithAck('together.sync', { stageRunId }) as { ok?: boolean; lines?: unknown }; return reply?.ok && Array.isArray(reply.lines) ? reply.lines : null; } catch { return null; }
+    },
     send(command: GameCommand) { if (pendingRef.current && !quietPin(pendingRef.current)) return; basisRef.current = basisOf(latestRef.current); remember(command); sendRef.current(command); }, retry() { if (!pendingRef.current) return; if (socketRef.current && !socketRef.current.connected) socketRef.current.connect(); else sendRef.current(pendingRef.current); },
     discard() { remember(); setMessage(r('discarded')); }, reconnect() { socketRef.current?.disconnect().connect(); },
   };

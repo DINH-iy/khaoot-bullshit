@@ -1,0 +1,204 @@
+/* Draw together (page 54). Sizes from the boards at 390 × 844; colours, corners and fonts from the game's style. */
+
+/* ── Phone ── */
+/* The round fills the phone under the line; the board's own edges: 16 at the sides, 22 under the button. */
+.room-player.kit-phone .room-grid:has(.kind-minigame):not(:has(.round-graph)):has(.dt-phone) { padding: 0 16px; }
+/* While drawing the page never scrolls: the paper takes what is left. */
+.room-player.kit-phone:not(.phone-screen):has(.dt-phone.is-drawing) { height: calc(100 * var(--dvh, 1dvh)); min-height: 0; }
+.room-player.kit-phone :is(.room-grid, .stage-card):has(.dt-phone.is-drawing) { min-height: 0; }
+.room.kit-phone :is(.answers-slot, .stage-card) div:has(> .dt-phone), .room.kit-phone :is(.answers-slot, .stage-card) div:has(> .dt-form) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.dt-form { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; margin: 0; }
+.dt-phone { --dt-card: min(22px, var(--r-radius, 22px)); --dt-row: min(18px, var(--r-radius, 18px)); --dt-soft: color-mix(in srgb, var(--r-text) 8%, transparent);
+  position: relative; flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; color: var(--r-text); }
+.dt-phone > * { position: relative; }
+.dt-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-top: 16px; }
+.dt-body.is-centred { align-items: center; justify-content: center; gap: 22px; }
+.dt-foot { flex: none; padding: 14px 0 calc(22px + env(safe-area-inset-bottom, 0px)); }
+/* The team's colour along the top of the phone. */
+.phone-line:has(> .dt-topbar) { position: relative; }
+.dt-topbar { position: absolute; left: 0; right: 0; top: 0; height: 5px; }
+
+.room .dt-phone :where(h3, p) { margin: 0; }
+.room .dt-title { flex: none; margin: 0 0 18px; font-family: var(--r-heading-font); font-size: calc(23px * var(--r-scale, 1)); line-height: 1.26; font-weight: 800; text-align: left; letter-spacing: normal; }
+.room .dt-title.is-24, .room .dt-title.is-25 { margin: 0; font-size: calc(24px * var(--r-scale, 1)); text-align: center; }
+.room .dt-title.is-25 { font-size: calc(25px * var(--r-scale, 1)); }
+.room .dt-title.is-right { margin-top: 26px; }
+.room .dt-line { font-size: calc(25px * var(--r-scale, 1)); line-height: 1.3; font-weight: 700; text-align: center; text-wrap: balance; }
+.room .dt-line.is-21 { font-size: calc(21px * var(--r-scale, 1)); }
+.room .dt-line.is-small { color: var(--r-muted); font-size: calc(17px * var(--r-scale, 1)); }
+.room .dt-line.is-ok { color: var(--r-ok); }
+.room .dt-note { display: flex; align-items: center; justify-content: center; gap: 9px; color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); line-height: 1.3; font-weight: 400; text-align: center; }
+.dt-note .app-icon { flex: none; }
+.dt-check { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--r-ok); color: var(--r-bg1, var(--r-bg2)); }
+.dt-check .app-icon path { stroke-width: 3; }
+.room .dt-button { display: flex; align-items: center; justify-content: center; gap: 11px; width: 100%; height: 60px; min-height: 0; margin: 0; padding: 0 12px; border: 0; border-radius: var(--dt-row); background: var(--r-accent); color: var(--r-accent-ink);
+  box-shadow: none; font-size: calc(18px * var(--r-scale, 1)); font-weight: 750; white-space: nowrap; }
+.room .dt-button:disabled { opacity: .55; }
+.room .dt-button.is-quiet { background: color-mix(in srgb, var(--r-text) 10%, transparent); color: var(--r-text); }
+.dt-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dt-badge .q-team-badge { display: grid; place-items: center; flex: none; width: 36px; height: 36px; margin: 0; border-radius: min(11px, calc(var(--r-radius, 11px) * .7)); color: #fff; font-size: 18px; font-weight: 800; line-height: 1; }
+.dt-badge.is-24 .q-team-badge { width: 24px; height: 24px; border-radius: 7px; font-size: 12px; }
+.dt-badge.is-30 .q-team-badge { width: 30px; height: 30px; border-radius: 9px; font-size: 15px; }
+.dt-badge { display: inline-flex; flex: none; }
+.dt-dots { display: inline-flex; flex: none; gap: 6px; }
+.dt-dots > i { width: 8px; height: 8px; border-radius: 50%; background: var(--r-muted); }
+
+.dt-status { display: flex; align-items: center; gap: 13px; box-sizing: border-box; height: 60px; padding: 0 16px 0 10px; border-radius: var(--dt-row); background: var(--dt-soft); }
+.dt-status > b { flex: 1 1 auto; min-width: 0; font-size: calc(16px * var(--r-scale, 1)); font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The words after the faces may take two lines: never cut off, in any language. */
+.dt-status > .dt-faces + b { overflow: visible; font-size: calc(15px * var(--r-scale, 1)); line-height: 1.15; white-space: normal; text-wrap: balance; }
+.dt-status.is-short { padding-right: 8px; } .dt-status.is-short > b { font-size: calc(17px * var(--r-scale, 1)); font-weight: 700; }
+.dt-status.is-next { gap: 14px; padding: 0 20px; } .dt-status.is-next:has(> .dt-tiles) { padding: 0 18px 0 10px; }
+.dt-status.is-team { gap: 12px; padding: 0 16px 0 12px; }
+.dt-status.is-wait { padding-right: 18px; }
+.dt-faces { display: flex; align-items: center; gap: 6px; flex: none; }
+.dt-faces .avatar { display: block; }
+.dt-faces > i { box-sizing: border-box; width: 30px; height: 30px; border-radius: 50%; border: 2px dashed color-mix(in srgb, var(--r-text) 26%, transparent); }
+.dt-faces > b { font-size: calc(14px * var(--r-scale, 1)); font-weight: 750; font-variant-numeric: tabular-nums; }
+.dt-votes { display: flex; align-items: center; flex: none; padding-left: 8px; }
+.dt-votes > span { margin-left: -8px; } .dt-votes > b { margin-left: 4px; font-size: 13px; } .dt-votes .avatar { display: block; }
+.room .dt-change { display: flex; align-items: center; gap: 8px; flex: none; height: 44px; min-height: 0; margin: 0; padding: 0 14px; border: 0; border-radius: min(999px, calc(var(--r-radius, 22px) * 2)); background: color-mix(in srgb, var(--r-text) 12%, transparent);
+  color: var(--r-text); box-shadow: none; font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; white-space: nowrap; }
+
+/* The idea stays in view while the team draws it. */
+.room .dt-idea { flex: none; display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 52px; padding: 8px 16px; border-radius: var(--dt-row); background: color-mix(in srgb, var(--r-accent) 16%, transparent); text-align: left; }
+.dt-idea .app-icon { flex: none; color: var(--r-accent); }
+.dt-idea b { flex: 1; min-width: 0; overflow-wrap: break-word; font-size: calc(18px * var(--r-scale, 1)); line-height: 1.28; font-weight: 750; }
+
+/* Pick */
+.dt-ideas { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+.room .dt-ideas > button { display: flex; align-items: center; gap: 14px; flex: 1 1 0; min-height: 64px; max-height: 168px; margin: 0; padding: 18px 20px; border: 0; border-radius: var(--dt-card); background: var(--dt-soft); color: inherit; box-shadow: none; text-align: left; }
+.dt-ideas b { flex: 1; min-width: 0; font-family: var(--r-heading-font); font-size: calc(22px * var(--r-scale, 1)); line-height: 1.27; font-weight: 800; overflow-wrap: break-word; }
+.room .dt-ideas > .dt-note { flex: none; margin-top: 14px; }
+.room :is(.dt-ideas > button, .dt-guesses > button, .dt-verdicts > button, .dt-bets > button)[aria-checked=true] { box-shadow: inset 0 0 0 3px var(--r-accent); }
+.room :is(.dt-ideas > button, .dt-guesses > button, .dt-verdicts > button, .dt-bets > button):disabled { opacity: 1; }
+
+/* The paper as tiles */
+.dt-tiles { position: relative; flex: none; align-self: center; }
+.dt-tiles > span { position: absolute; box-sizing: border-box; padding: var(--gap, 4px); display: grid; }
+.dt-body > .dt-idea + .dt-title { margin-top: 24px; margin-bottom: 14px; }
+.dt-tiles.is-names { width: min(358px, 100%); aspect-ratio: 1; max-height: calc(100% - 200px); }
+.dt-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 0; border-radius: min(20px, var(--r-radius, 20px)); background: color-mix(in srgb, var(--r-text) 9%, transparent); overflow: hidden; }
+.dt-tile b { max-width: calc(100% - 10px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(17px * var(--r-scale, 1)); font-weight: 700; }
+.dt-tiles.is-many .dt-tile { gap: 4px; border-radius: 14px; } .dt-tiles.is-many .dt-tile b { font-size: calc(14px * var(--r-scale, 1)); }
+.dt-tile.is-you { background: color-mix(in srgb, var(--r-accent) 24%, transparent); box-shadow: inset 0 0 0 3px var(--r-accent); }
+.dt-tiles.is-names + .dt-note { margin-top: 32px; }
+.dt-tiles.is-gone { width: 288px; height: 288px; } .dt-tiles.is-gone .dt-tile { border-radius: min(18px, var(--r-radius, 18px)); }
+.dt-tile.is-gone { background: rgb(245 158 11 / .22); box-shadow: inset 0 0 0 3px #f59e0b; } .dt-tile.is-gone > .avatar { opacity: .45; }
+.dt-off { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #f59e0b; color: #1d1b2e; }
+
+/* Draw */
+.dt-phone.is-drawing .dt-body { gap: 12px; padding-top: 14px; }
+.dt-pad { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+/* The paper is as wide as the phone, or as high as what is left over the pencils: always a square. */
+.dt-square { flex: 0 1 auto; width: 100%; height: calc(100 * var(--vw, 1vw) - 32px); min-height: 150px; container-type: size; display: grid; place-items: center; }
+.dt-square-in { position: relative; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); border-radius: 20px; overflow: hidden; background: #fff; }
+.dt-surface { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.dt-surface:focus { outline: none; } .dt-surface:focus-visible { outline: 3px solid var(--r-accent); outline-offset: -3px; border-radius: 20px; }
+.dt-cut { stroke: rgb(29 27 46 / .3); stroke-width: 2; stroke-dasharray: 6 5; } .dt-cut.is-zoomed { stroke: #8b8b97; }
+.dt-mine { fill: none; stroke: var(--r-accent); stroke-width: 4; }
+.dt-face { position: absolute; pointer-events: none; border-radius: 50%; } .dt-face .avatar { display: block; }
+.dt-face.has-ring { background: #fff; box-shadow: 0 0 0 2px #fff; }
+.dt-frames { flex: none; display: flex; align-items: center; gap: 8px; height: 46px; }
+.dt-gap { flex: 1; }
+.room :is(.dt-frame, .dt-frame-add, .dt-round) { position: relative; display: grid; place-items: center; flex: none; width: 46px; min-width: 0; height: 46px; min-height: 0; margin: 0; padding: 0; border: 0; box-shadow: none; }
+.room .dt-frame { border-radius: 11px; background: #fff; overflow: visible; }
+.dt-frame svg { display: block; width: 46px; height: 46px; border-radius: 11px; }
+.dt-frame b { position: absolute; left: 4px; top: 3px; color: #63636d; font-size: 12px; line-height: 14px; font-weight: 700; }
+.room .dt-frame[aria-pressed=true] { box-shadow: 0 0 0 3px var(--r-bg1, var(--r-bg2)), 0 0 0 6px var(--r-accent); }
+.room .dt-frame-add { border: 2px dashed color-mix(in srgb, var(--r-text) 30%, transparent); border-radius: 11px; background: transparent; color: var(--r-text); }
+.room .dt-round { border-radius: 50%; background: color-mix(in srgb, var(--r-text) 11%, transparent); color: var(--r-text); } .room .dt-round.is-play { background: var(--r-accent); color: var(--r-accent-ink); }
+.dt-busy { display: flex; align-items: center; gap: 7px; color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); white-space: nowrap; }
+.dt-tools { flex: none; display: flex; gap: 6px; }
+.room .dt-tools > button { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0; height: 46px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 12px; background: var(--dt-soft); color: var(--r-text); box-shadow: none; }
+.dt-tools i { flex: none; border-radius: 50%; background: var(--r-text); }
+.dt-tools span { max-width: 100%; overflow: hidden; font-size: 12px; line-height: 14px; font-weight: 650; white-space: nowrap; }
+.room .dt-tools > button[aria-checked=true] { background: color-mix(in srgb, var(--r-accent) 38%, transparent); }
+.room .dt-tools > button:disabled { opacity: .45; }
+.dt-colors { flex: none; display: grid; grid-template-columns: repeat(8, 36px); justify-content: space-between; gap: 8px 0; }
+.room .dt-colors > button { width: 36px; min-width: 0; height: 36px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .22); }
+.room .dt-colors > button[aria-checked=true] { box-shadow: 0 0 0 3px var(--r-bg1, var(--r-bg2)), 0 0 0 6px var(--r-accent); }
+.dt-failed { color: var(--r-bad); text-align: center; font-size: calc(15px * var(--r-scale, 1)); }
+
+/* A drawing that plays */
+.dt-film { position: relative; display: block; flex: none; }
+.dt-paper { display: block; width: 100%; height: 100%; border-radius: 20px; background: #fff; }
+.dt-film { max-width: 100%; aspect-ratio: 1; } .dt-film.is-300 { width: 300px; } .dt-film.is-330 { width: 330px; } .dt-film.is-250 { width: 250px; } .dt-film.is-210 { width: 210px; } .dt-film.is-116 { width: 116px; } .dt-film.is-116 .dt-paper { border-radius: 13px; }
+.dt-paper-box { position: relative; display: block; flex: none; max-width: 100%; aspect-ratio: 1; width: 330px; } .dt-paper-box.is-320 { width: 320px; } .dt-paper-box > .dt-film { width: 100%; }
+.dt-film-buttons { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 8px; }
+.room .dt-film-buttons > button { display: grid; place-items: center; width: 44px; min-width: 0; height: 44px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: #1d1b2e; color: #fff; box-shadow: none; }
+.dt-film.is-116 .dt-film-buttons { right: 4px; bottom: 4px; gap: 4px; } .room .dt-film.is-116 .dt-film-buttons > button { width: 36px; height: 36px; }
+.dt-busy-chip { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 6px; border-radius: 999px; background: #1d1b2e; } .dt-busy-chip .dt-dots > i { background: #fff; }
+.dt-body.is-centred:has(> .dt-paper-box) { gap: 26px; }
+.dt-tiles.is-pieces { width: min(328px, 100%); aspect-ratio: 1; }
+.dt-piece { position: relative; display: grid; min-width: 0; min-height: 0; border-radius: 16px; overflow: hidden; background: #fff; } .dt-piece > svg:not(.avatar) { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; }
+.dt-piece.is-busy { place-items: center; box-sizing: border-box; border: 2px dashed color-mix(in srgb, var(--r-text) 26%, transparent); background: transparent; }
+.dt-piece > .avatar { position: absolute; right: 8px; bottom: 8px; }
+.dt-tiles.is-snap { width: 100%; height: 100%; --gap: 0; border-radius: 20px; overflow: hidden; background: #fff; } .dt-snap { display: block; } .dt-snap svg { display: block; width: 100%; height: 100%; }
+.dt-steps { display: flex; flex: none; gap: 7px; } .dt-steps i { width: 9px; height: 9px; border-radius: 99px; background: var(--r-accent); } .dt-steps i.is-now { width: 26px; }
+.dt-tiles.is-map { width: 78px; height: 78px; --gap: 2px; } .dt-tiles.is-map i { border-radius: 8px; background: color-mix(in srgb, var(--r-text) 16%, transparent); } .dt-tiles.is-map i.is-you { background: var(--r-accent); }
+.dt-status .dt-tiles.is-map { width: 44px; height: 44px; --gap: 1px; } .dt-status .dt-tiles.is-map i { border-radius: 5px; }
+.dt-next { display: flex; align-items: center; gap: 14px; } .dt-next > span { display: flex; flex-direction: column; gap: 4px; } .dt-next small { color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); } .dt-next b { font-size: calc(20px * var(--r-scale, 1)); font-weight: 750; }
+.room .dt-fit { display: flex; align-items: baseline; gap: 10px; } .dt-fit b { color: var(--r-ok); font-family: var(--r-heading-font); font-size: calc(72px * var(--r-scale, 1)); line-height: 1; font-weight: 800; } .dt-fit span { font-size: calc(23px * var(--r-scale, 1)); font-weight: 750; }
+
+/* Bet, guess, vote */
+.dt-body:has(> .dt-bets) { gap: 18px; }
+.dt-bets { align-self: stretch; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.room .dt-bets > button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; height: 118px; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: var(--dt-card); background: var(--dt-soft); color: inherit; box-shadow: none; }
+.room .dt-bets > button.is-dim { opacity: .35; } .dt-bets b { font-size: calc(19px * var(--r-scale, 1)); font-weight: 750; }
+:is(.dt-bets, .dt-verdicts) button > span:first-child { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; } .dt-verdicts button > span:first-child { width: 48px; height: 48px; }
+:is(.dt-bets, .dt-verdicts, .dt-all, .dt-screen) .is-ok, .dt-verdict.is-ok { background: var(--r-ok); color: var(--r-bg1, var(--r-bg2)); } :is(.dt-bets, .dt-verdicts, .dt-all, .dt-screen) .is-ac, .dt-verdict.is-ac { background: var(--r-accent); color: var(--r-bg1, var(--r-bg2)); }
+:is(.dt-bets, .dt-verdicts, .dt-all, .dt-screen) .is-bad, .dt-verdict.is-bad { background: var(--r-bad); color: var(--r-bg1, var(--r-bg2)); } :is(.dt-bets, .dt-verdicts, .dt-all) .app-icon path { stroke-width: 3; }
+.dt-ask { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+.dt-form .dt-body { align-items: stretch; }
+.room .dt-input { flex: none; display: flex; align-items: center; box-sizing: border-box; height: 60px; margin: 0; padding: 0 18px; border-radius: var(--dt-row); background: color-mix(in srgb, var(--r-text) 9%, transparent); box-shadow: inset 0 0 0 2px var(--r-accent); }
+.room .dt-input input:not([type=radio]):not([type=checkbox]) { width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--r-text); box-shadow: none; font-size: calc(19px * var(--r-scale, 1)); font-weight: 700; }
+.dt-which { flex: none; display: flex; align-items: center; gap: 16px; margin-bottom: 24px; } .room .dt-which h3 { font-family: var(--r-heading-font); font-size: calc(25px * var(--r-scale, 1)); line-height: 1.24; font-weight: 800; text-align: left; }
+.dt-guesses, .dt-verdicts { display: flex; flex-direction: column; gap: 12px; } .dt-guesses { min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.room .dt-guesses > button { display: flex; align-items: center; gap: 14px; flex: none; width: 100%; min-height: 78px; margin: 0; padding: 10px 16px; border: 0; border-radius: var(--dt-card); background: var(--dt-soft); color: inherit; box-shadow: none; text-align: left; }
+.dt-guesses b { flex: 1; min-width: 0; font-size: calc(18px * var(--r-scale, 1)); line-height: 1.28; font-weight: 700; overflow-wrap: anywhere; }
+.room .dt-verdicts > button { display: flex; align-items: center; gap: 14px; width: 100%; height: 76px; margin: 0; padding: 0 18px 0 14px; border: 0; border-radius: var(--dt-card); background: var(--dt-soft); color: inherit; box-shadow: none; text-align: left; }
+.dt-verdicts b { flex: 1; font-size: calc(20px * var(--r-scale, 1)); font-weight: 750; }
+.room .dt-note.is-foot { min-height: 24px; }
+.dt-which-team { display: flex; justify-content: center; gap: 10px; margin-top: 12px; } .room .dt-which-team > button { position: relative; min-width: 44px; min-height: 44px; margin: 0; padding: 4px; border: 0; border-radius: 13px; background: none; box-shadow: none; color: var(--r-ok); }
+.room .dt-which-team > button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--r-accent); } .dt-which-team .app-icon { position: absolute; right: -3px; bottom: -3px; border-radius: 50%; background: var(--r-bg1, #111); }
+
+.dt-card { align-self: stretch; flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 18px; border-radius: var(--dt-card); background: var(--dt-soft); text-align: center; }
+.dt-idea + .dt-card { margin-top: 14px; }
+.dt-card > span { display: flex; align-items: center; gap: 8px; color: var(--r-muted); font-size: calc(14px * var(--r-scale, 1)); line-height: 24px; font-weight: 600; } .dt-card > b { max-width: 100%; font-family: var(--r-heading-font); font-size: calc(21px * var(--r-scale, 1)); line-height: 1.28; font-weight: 800; overflow-wrap: anywhere; text-wrap: balance; }
+.dt-card.is-idea { background: var(--r-accent); color: var(--r-accent-ink); } .dt-card.is-idea > span { color: inherit; font-weight: 700; line-height: 18px; opacity: .8; }
+/* The answer: a glow in the colour of the verdict, behind everything. */
+.dt-phone:is(.is-ok, .is-ac, .is-bad)::before { content: ""; position: absolute; inset: -60px -16px 0; background: radial-gradient(circle at 50% 36%, color-mix(in srgb, var(--dt-glow) 26%, transparent), transparent 62%); pointer-events: none; }
+.dt-phone.is-ok { --dt-glow: var(--r-ok); } .dt-phone.is-ac { --dt-glow: var(--r-accent); } .dt-phone.is-bad { --dt-glow: var(--r-bad); }
+.dt-phone.is-answer .dt-body { gap: 20px; }
+.dt-verdict { display: grid; place-items: center; flex: none; width: 104px; height: 104px; border-radius: 50%; } .dt-verdict .app-icon path { stroke-width: 3; }
+.dt-points { color: var(--r-ok); font-family: var(--r-heading-font); font-size: calc(92px * var(--r-scale, 1)); line-height: 1; font-weight: 800; }
+.room .dt-all { align-self: stretch; display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; } .dt-all li { display: flex; align-items: center; gap: 12px; margin: 0; padding: 10px 14px; border-radius: var(--dt-row); background: var(--dt-soft); } .dt-all b { flex: 1; min-width: 0; font-size: calc(16px * var(--r-scale, 1)); font-weight: 700; overflow-wrap: anywhere; } .dt-all li > span:last-child { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; }
+.dt-bars { display: flex; flex-direction: column; gap: 12px; padding: 15px 16px; border-radius: min(18px, var(--r-radius, 18px)); background: color-mix(in srgb, var(--r-text) 8%, transparent); }
+.dt-bars > span { display: flex; align-items: center; gap: 12px; } .dt-bars > span > i { flex: 1; height: 10px; border-radius: 9px; background: color-mix(in srgb, var(--r-text) 9%, transparent); overflow: hidden; } .dt-bars > span > i > i { display: block; height: 100%; border-radius: 9px; }
+.dt-bars > span > b { min-width: 52px; text-align: right; font-size: calc(17px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* A small phone (board 33): the same screen, a little closer together. */
+@media (max-height: 740px) { .dt-phone.is-drawing .dt-body, .dt-phone.is-drawing .dt-pad { gap: 8px; } .dt-phone.is-drawing .dt-body { padding-top: 10px; } .dt-phone.is-drawing .dt-idea { min-height: 44px; } .dt-phone.is-drawing .dt-foot { padding: 10px 0 calc(12px + env(safe-area-inset-bottom, 0px)); } }
+.phone-screen.is-short .dt-phone.is-drawing :is(.dt-body, .dt-pad) { gap: 8px; }
+@media (max-height: 740px) { .dt-phone:not(.is-drawing) .dt-body.is-centred { gap: 14px; } .dt-film:is(.is-330, .is-300) { width: 230px; } .dt-paper-box:is(.is-330, .is-320) { width: 260px; } .dt-film.is-250 { width: 210px; } .dt-film.is-210 { width: 140px; } .dt-verdict { width: 76px; height: 76px; }
+  .dt-points { font-size: calc(64px * var(--r-scale, 1)); } .room .dt-bets > button { height: 92px; } .dt-tiles.is-names { width: 280px; } .dt-tiles.is-names + .dt-note { margin-top: 14px; } .dt-body > .dt-idea + .dt-title { margin-top: 14px; } .room .dt-verdicts > button { height: 64px; } .room .dt-guesses > button { min-height: 64px; } .dt-which { margin-bottom: 14px; } }
+@media (max-height: 600px) { .dt-tiles.is-names { width: 230px; } .dt-body > .dt-idea + .dt-title { margin-top: 10px; margin-bottom: 8px; } .dt-ideas { gap: 10px; }
+  .dt-phone:not(.is-drawing) .dt-body { padding-top: 8px; } .dt-phone:not(.is-drawing) .dt-body.is-centred { gap: 8px; } .dt-verdict { width: 52px; height: 52px; } .dt-points { font-size: calc(46px * var(--r-scale, 1)); } .room .dt-bets > button { height: 74px; } .dt-film:is(.is-330, .is-300) { width: 200px; }
+  .dt-bars { gap: 6px; padding: 8px 12px; } .dt-foot { padding: 8px 0 calc(10px + env(safe-area-inset-bottom, 0px)); } .room .dt-guesses > button { min-height: 60px; } .dt-which { margin-bottom: 10px; } .dt-film.is-116 { width: 84px; } .dt-guesses, .dt-verdicts { gap: 8px; } }
+@media (max-width: 359px) { .phone-line:has(> .dt-topbar) .phone-line-name { font-size: calc(12px * var(--r-scale, 1)); } .phone-line:has(> .dt-topbar) .phone-line-sub { font-size: calc(11px * var(--r-scale, 1)); } .dt-status > b { font-size: calc(14px * var(--r-scale, 1)) !important; } .dt-status.is-next { gap: 8px; } .dt-status { gap: 8px; } .dt-faces { gap: 2px; } .dt-colors { grid-template-columns: repeat(8, 32px); } .room .dt-colors > button { width: 32px; height: 32px; } .dt-tools { gap: 4px; } .dt-tools span { font-size: 11px; } .room :is(.dt-frame, .dt-frame-add, .dt-round), .dt-frame svg { width: 42px; height: 42px; } .dt-frames { gap: 6px; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .room :is(.dt-button, .dt-change, .dt-round, .dt-tools > button, .dt-colors > button, .dt-ideas > button, .dt-bets > button, .dt-guesses > button, .dt-verdicts > button) { transition: transform 100ms cubic-bezier(.2, .8, .2, 1), background-color 150ms ease-out, box-shadow 160ms, opacity 260ms; }
+  .room :is(.dt-button, .dt-change, .dt-round, .dt-tools > button, .dt-colors > button, .dt-ideas > button, .dt-bets > button, .dt-guesses > button, .dt-verdicts > button):active { transform: scale(.96); }
+  .dt-check, .dt-votes > span, .dt-verdict, .dt-points, .dt-fit b, .dt-pop { animation: dt-pop 420ms cubic-bezier(.2, 1.2, .3, 1) both; }
+  .dt-dots > i { animation: dt-dots 1.2s ease-in-out infinite; } .dt-dots > i:nth-child(2) { animation-delay: 160ms; } .dt-dots > i:nth-child(3) { animation-delay: 320ms; }
+  .dt-bars > span > i > i { animation: dt-grow 700ms cubic-bezier(.2, .8, .2, 1) both; }
+  .dt-flash { animation: dt-flash 420ms ease-out both; }
+  .dt-snap { animation: dt-snap 620ms cubic-bezier(.3, 1.5, .5, 1) both; }
+}
+@keyframes dt-pop { 0% { opacity: 0; transform: scale(.4); } 60% { opacity: 1; transform: scale(1.12); } }
+@keyframes dt-dots { 0%, 60%, 100% { opacity: .3; transform: none; } 30% { opacity: 1; transform: translateY(-6px); } }
+@keyframes dt-grow { from { width: 0; } }
+@keyframes dt-flash { 50% { fill: #ffe9a8; } }
+@keyframes dt-snap { from { transform: translate(var(--dx), var(--dy)); } }

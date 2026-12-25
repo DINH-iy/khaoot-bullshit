@@ -1,6 +1,7 @@
 import { MAX_OWN_REACTIONS } from './party-extras.js';
 import { HangmanWordSchema } from './minigames/hangman/hangman.js';
 import { UndercoverPairSchema } from './minigames/undercover/undercover.js';
+import { DrawIdeaSchema } from './minigames/draw-together/draw-together.js';
 import { z } from 'zod';
 import { GameIdSchema, GameErrorCodeSchema, GameKeySchema, SessionViewSchema, UNDO_STEPS } from './game.js';
 import { PlayerLookSchema } from './players.js';
@@ -150,9 +151,9 @@ export const RoomSnapshotSchema = z.object({
   expected: z.array(z.object({ personId: GameIdSchema, name: z.string(), joined: z.boolean() }).strict()).optional(),
   nameRequests: z.array(z.object({ requestId: GameIdSchema, personId: GameIdSchema, requestedAt: z.string().datetime() }).strict()).optional(),
   // Host only: the host's own words for Galgje and Undercover in this room (absent for everyone else).
-  ownWords: z.object({ words: z.array(z.string()), pairs: z.array(z.tuple([z.string(), z.string()])) }).strict().optional(),
+  ownWords: z.object({ words: z.array(z.string()), pairs: z.array(z.tuple([z.string(), z.string()])), ideas: z.array(z.string()).optional(), fillIdeas: z.boolean().optional() }).strict().optional(),
   // Host only: the word games this game can play; *Your words for this room* is offered only when there is one (owner, 21 Dec 2026).
-  wordGames: z.array(z.enum(['hangman', 'undercover'])).optional(),
+  wordGames: z.array(z.enum(['hangman', 'undercover', 'draw-together'])).optional(),
   // The game has a map round (Where in the world?, Territory): screens preload the map from the lobby on. Says nothing about where.
   mapRound: z.literal(true).optional(),
   // Host only, when the game plays answers given before the game (Who wrote this?): what the host uploaded, without the answers.
@@ -172,6 +173,16 @@ export const RoomSnapshotSchema = z.object({
   // An arcade round: its lobby, and whether this phone is the leader who runs the round (absent outside the arcade).
   arcade: ArcadeLinkSchema.nullable().optional(),
 }).strict();
+/**
+ * How far a device is with the big files a game needs (page 56, Getting ready; today the map's). A phone or shared screen
+ * tells it when it changes; `quarter`: how much is in (0 to 3) while it is on its way. `simple`: it plays on the simpler map.
+ * A signal only: starting, rounds and points never look at it, and it is kept nowhere but in the running server.
+ */
+export const FilesStateSchema = z.object({ state: z.enum(['loading', 'slow', 'ready', 'simple']), quarter: z.number().int().min(0).max(3) }).strict();
+export type FilesState = z.infer<typeof FilesStateSchema>;
+/** What only the host's screens hear: every phone that told something, and the shared screen. */
+export const RoomFilesSchema = z.object({ players: z.record(GameIdSchema, FilesStateSchema), screen: FilesStateSchema.nullable() }).strict();
+export type RoomFiles = z.infer<typeof RoomFilesSchema>;
 // Seat takeover from a new phone. The request ID is created by that phone and
 // kept while it waits; repeating the request checks on it.
 export const ReclaimSeatSchema = z.object({ roomCode: RoomCodeSchema, playerId: GameIdSchema, requestId: GameIdSchema }).strict();
@@ -235,9 +246,11 @@ export const ReactionSchema = z.object({ reaction: z.number().int().min(0).max(R
  * The host's own words for this room: Galgje words and Undercover word pairs. The next Galgje or Undercover
  * round that starts uses them instead of its scene's words (empty: the scene's). Only the host ever sees them.
  */
-export const RoomWordsSchema = z.object({ words: z.array(HangmanWordSchema).max(200), pairs: z.array(UndercoverPairSchema).max(100) }).strict();
+export const RoomWordsSchema = z.object({ words: z.array(HangmanWordSchema).max(200), pairs: z.array(UndercoverPairSchema).max(100),
+  // Draw together: the host's own drawing ideas (they go before the game's), and whether ready-made ones fill up.
+  ideas: z.array(DrawIdeaSchema).max(200).optional(), fillIdeas: z.boolean().optional() }).strict();
 export type RoomWords = z.output<typeof RoomWordsSchema>;
-export type WordGame = 'hangman' | 'undercover';
+export type WordGame = 'hangman' | 'undercover' | 'draw-together';
 export type RoomSnapshot = z.infer<typeof RoomSnapshotSchema>;
 import { MediaKindSchema } from './game.js';
 import { GameSummarySchema } from './authoring.js';

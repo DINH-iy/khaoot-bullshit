@@ -28,6 +28,8 @@ export function loadDrawing(sessionId: string, assetId: string): Promise<Drawing
   }
   return pending;
 }
+/** A drawing the app already has (the editor's pictures, the component gallery): shown under this ID without a server. */
+export const knownDrawing = (sessionId: string, assetId: string, drawing: Drawing) => { cache.set(`${sessionId}/${assetId}`, Promise.resolve(drawing)); };
 /** Stored drawings by asset ID, in order; missing ones are left out until they arrive. */
 export function useDrawings(sessionId: string, assetIds: readonly string[]): Drawing[] {
   const key = assetIds.join(','); const [drawings, setDrawings] = useState<Drawing[]>([]);

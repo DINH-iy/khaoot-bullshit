@@ -70,3 +70,5 @@ Things the redesign shows that the app doesn’t do yet, or does differently. Sc
 - **Your answer is in, and your result (53).** Your own answer stays, you see who has answered, and every result has the same order with your place and the gap to the next player.
 - **Draw together (54).** A team draws on one square paper, everyone live in their own equal part; one still drawing, or up to five scenes that move. The other team guesses, the team that drew bets on it, the host decides: Not it, Close or Got it. Own ideas in the editor and the room.
 - **Dropdowns with search (55).** One dropdown for the whole app; in Places the world as small maps, countries with flags and how many places each one has.
+- **Getting ready (56).** In the lobby a thin ring around each player's face fills while the phone gets the map; the host sees “3 of 4 phones ready” and can start any time.
+- **How it works as a poster and three steps (58).** The shared screen shows a poster for 3 seconds, then three moving steps; every way to play the map has its own. New before a duel’s betting and once for Territory. The long text is on the host’s screen to read out.

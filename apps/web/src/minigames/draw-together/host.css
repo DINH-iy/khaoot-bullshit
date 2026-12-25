@@ -1,0 +1,38 @@
+/* Draw together in the host's Round tab (page 54, boards 22, 23 and 25). Colours are the app's: the host room's --r-*. */
+.dth { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding-top: 4px; }
+.dth :is(h3, p, ul) { margin: 0; }
+.dth > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 2px; } .dth > header h3 { font-size: 15px; font-weight: 700; } .dth > header span { font-size: 12px; color: var(--r-muted); }
+.dth-card { display: flex; flex-direction: column; gap: 7px; min-width: 0; padding: 14px; box-sizing: border-box; border: 1px solid var(--r-line); border-radius: 12px; background: var(--r-bg2); }
+.dth-card.is-team { gap: 11px; padding: 13px; }
+.dth-team { display: flex; align-items: center; gap: 10px; min-width: 0; } .dth-team b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; } .dth-team > span:last-child { flex: none; font-size: 12px; color: var(--r-muted); }
+.dth .dt-badge .q-team-badge { display: grid; place-items: center; flex: none; margin: 0; width: 26px; height: 26px; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 800; line-height: 1; } .dth-label .dt-badge .q-team-badge { width: 20px; height: 20px; border-radius: 6px; font-size: 10px; }
+.dth-now { display: flex; flex-wrap: wrap; gap: 14px; }
+/* The paper as a small map: who draws where, green once it is in. */
+.dth-map { position: relative; flex: none; width: 95px; height: 95px; margin: -1.5px 0 -1.5px -1.5px; } .dth-map > span { position: absolute; box-sizing: border-box; padding: 1.5px; } .dth-map i { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 7px; background: var(--r-card-strong); overflow: hidden; }
+.dth-map .is-done i { box-shadow: inset 0 0 0 1.5px var(--ui-ok, #22c55e); } .dth-map:has(> :nth-child(5)) .avatar { width: 20px; height: 20px; }
+.dth-idea { flex: 1 1 120px; min-width: 0; display: flex; flex-direction: column; gap: 7px; } .dth-idea b { font-size: 14px; line-height: 19px; font-weight: 600; overflow-wrap: anywhere; }
+.dth-only { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--r-muted); }
+.dth-label { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--r-muted); } .dth-big { font-size: 18px; line-height: 24px; font-weight: 700; overflow-wrap: anywhere; }
+.dth-ideas { display: flex; flex-direction: column; gap: 5px; padding: 0; list-style: none; } .dth-ideas li { margin: 0; font-size: 14px; line-height: 19px; font-weight: 600; }
+.dth-one { display: flex; flex-direction: column; gap: 12px; }
+.dth-verdicts { display: flex; gap: 8px; }
+.rt .dth-verdicts button { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 0; height: 108px; border: 1px solid var(--r-line); border-radius: 12px; background: var(--r-card); }
+.rt .dth-verdicts button[aria-pressed=true] { border-color: var(--r-accent); background: var(--ui-accent-soft); opacity: 1; }
+.dth-verdicts i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #131316; } .dth-verdicts i.is-bad { background: #f87171; } .dth-verdicts i.is-close { background: #fbbf24; } .dth-verdicts i.is-ok { background: #22c55e; } .dth-verdicts i path { stroke-width: 3; }
+.dth-verdicts b { font-size: 14px; font-weight: 700; } .dth-verdicts span { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--r-muted); } .dth-verdicts kbd { padding: 0 5px; border: 1px solid var(--r-line); border-radius: 4px; background: none; font: inherit; font-size: 11px; }
+.dth-others { margin-top: 8px; } .dth-others ul { margin-top: 4px; padding: 0; list-style: none; } .dth-others li { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; border-top: 1px solid var(--r-line); font-size: 13px; font-weight: 500; } .dth-others li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .dth-others .avatar { flex: none; }
+.dth-note { font-size: 13px; line-height: 1.45; color: var(--r-muted); }
+.hr-steps.is-compact.dt-host-steps { min-height: 54px; box-sizing: border-box; padding: 10px 6px; }
+.hr-steps.dt-host-steps li:not(.is-done):not(.is-now) .hr-step-dot::before { content: none; }
+
+/* The host's phone while a guess waits (board 25): its own head, the screen, the idea and the guess, one button. */
+.dth-phone-head { display: none; }
+@media (max-width: 760px) {
+  .hr-round-sheet:has(.dth) { margin: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; } .hr-round-sheet:has(.dth)::before { display: none; }
+  .hr.is-judging .dth-phone-head { display: flex; align-items: center; gap: 12px; height: 60px; box-sizing: border-box; padding: 0 16px; border-bottom: 1px solid var(--r-line); background: var(--r-bg2); }
+  .dth-phone-head > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; } .dth-phone-head b { font-size: 16px; font-weight: 700; } .dth-phone-head small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--r-muted); }
+  .hr .dth-phone-head button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 40px; padding: 0 13px; border: 1px solid var(--r-line); border-radius: 9px; background: var(--r-card); color: var(--r-text); font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .hr.is-judging :is(.hr-bar, .hr-main-head, .hr-steps, .hr-answered, .hr-tabs, .hr-side, .dth-title, .hr-notes) { display: none; }
+  .hr.is-judging .hr-main { padding-top: 16px; }
+  .hr.is-judging .hr-dock .hr-tools > :not(.hr-primary) { display: none; }
+}

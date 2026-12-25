@@ -6,6 +6,7 @@ import { CardsTool } from './cards-tool.js';
 import { AnswersTool } from './answers-tool.js';
 import { ChecksTool } from './checks-tool.js';
 import { ReadTool } from './read-tool.js';
+import { togetherNow, TogetherTool } from '../../../minigames/draw-together/host.js';
 import { DuelTool } from './duel-tool.js';
 import { GeoHostNext } from '../../../minigames/where-in-the-world/host-next.js';
 import { GeoHostPlaces } from '../../../minigames/where-in-the-world/host-places.js';
@@ -25,6 +26,7 @@ export function RoundTab({ state, tool, disabled, send, streetFails = [] }: { st
   const props = { state, stage, disabled: disabled || state.view.status !== 'RUNNING', send };
   return <div className="rt" key={tool.key}>
     {tool.kind === 'read' && <ReadTool state={state} stage={stage} />}
+    {tool.kind === 'together' && togetherNow(stage) && <TogetherTool {...props} view={togetherNow(stage)!} />}
     {tool.kind === 'judge' && <JudgeTool {...props} />}
     {tool.kind === 'criteria' && <CriteriaTool {...props} />}
     {tool.kind === 'cards' && <CardsTool {...props} />}

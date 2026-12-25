@@ -13,6 +13,7 @@ import { PlayerLookSchema } from './players.js';
 import { DrawingSchema } from './drawing.js';
 import { SlideImagesSchema, type SlideImage } from './slide-images.js';
 import { GameKeySchema } from './game-key.js';
+import { DRAW_FRAMES_MAX, DRAW_PHASES, DRAW_VERDICTS, DrawGuessSchema } from './minigames/draw-together/draw-together.js';
 import { RoundPartsSchema, ScenePrimaryTextPlacementSchema, SceneTextBoxPlacementSchema, SceneTextMarksSchema, ScenePromptSchema, SceneTextBoxesSchema, SceneTextStyleSchema, SceneTitleSchema, type SceneTextBox } from './scene-text.js';
 import { MediaLayoutSchema, PublicMusicSchema, PublicSceneMediaSchema, YouTubeClipSchema } from './media.js';
 
@@ -497,6 +498,14 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   // (move on: the host any time, a player once the clue, vote or guess time is up).
   z.object({ ...envelope, type: z.literal('undercover.act'), stageRunId: GameIdSchema, action: z.enum(['clued', 'vote', 'guess', 'next']), round: z.number().int().min(1).max(64),
     playerId: GameIdSchema.optional(), guess: z.string().trim().min(1).max(60).optional() }).strict(),
+  // Draw together. A player: `pick` an idea, `ready`, `done` (a part with its pictures), `change` (draw on), `take` (the part of
+  // someone who left), `guess`, `vote` for a guess, `bet`, `verdict` (when the team that drew decides). The host: `next`,
+  // `verdict`, `answer`, `ideas` (three new ones for a team), `replay`. `away`: the server says whose phone is gone.
+  z.object({ ...envelope, type: z.literal('together.act'), stageRunId: GameIdSchema, action: z.enum(['pick', 'ready', 'done', 'change', 'take', 'guess', 'vote', 'bet', 'verdict', 'next', 'answer', 'ideas', 'replay', 'away']),
+    phase: z.enum(DRAW_PHASES).optional(), turn: z.number().int().min(0).max(99).optional(), show: z.number().int().min(0).max(63).optional(), idea: z.number().int().min(0).max(9).optional(),
+    paper: z.number().int().min(0).max(255).optional(), part: z.number().int().min(0).max(255).optional(), assets: z.array(GameIdSchema).max(DRAW_FRAMES_MAX).optional(),
+    yes: z.boolean().optional(), text: DrawGuessSchema.optional(), playerId: GameIdSchema.optional(), teamId: GameIdSchema.optional(), verdict: z.enum(DRAW_VERDICTS).optional(),
+    players: z.array(GameIdSchema).max(512).optional() }).strict(),
   z.object({ ...envelope, type: z.literal('minigame.decide'), stageRunId: GameIdSchema, side: z.string().min(1).max(80), step: z.number().int().min(0).max(63), now: z.literal(true).optional() }).strict(),
 ]);
 export type GameCommand = z.infer<typeof GameCommandSchema>;
@@ -507,8 +516,11 @@ export const UNDO_STEPS = ['close', 'reveal', 'next'] as const;
 export type UndoStep = typeof UNDO_STEPS[number];
 /** Round commands available to the phone holding delegated host controls. */
 export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.skipSteps', 'stage.stepBack', 'stage.celebrate', 'stage.reveal', 'stage.nextResult', 'stage.resultCards', 'stage.winnerShown', 'answers.show', 'answers.card'] as const;
+/** Whether the phone with the host controls may send this as the host. Draw together's own moves stay the player's; only going on is the host's. */
+export const hostPhoneMay = (command: { type?: string | undefined; action?: unknown }) => (HOST_PHONE_COMMANDS as readonly string[]).includes(command.type ?? '')
+  || (command.type === 'together.act' && (command.action === 'next' || command.action === 'answer'));
 /** Commands available to an ordinary player. */
-export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'submission.caption', 'submission.pick', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'duel.move', 'duel.resign', 'duel.draw', 'territory.pick', 'territory.answer', 'territory.winner'];
+export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'submission.caption', 'submission.pick', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'together.act', 'duel.move', 'duel.resign', 'duel.draw', 'territory.pick', 'territory.answer', 'territory.winner'];
 export const CommandReceiptSchema = z.object({
   formatVersion: z.literal(1), commandId: GameIdSchema, sessionId: GameIdSchema,
   revision: RevisionSchema, type: z.enum(GameCommandSchema.options.map(option => option.shape.type.value)),

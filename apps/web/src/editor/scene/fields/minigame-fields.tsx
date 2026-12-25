@@ -18,6 +18,7 @@ import { MINIGAME_GROUPS } from '../../controls/minigame-groups.js';
 import { ChoiceDialog } from '../../controls/choice-dialog.js';
 import { updateStage, withMinigame, type Definition, type Node, type Stage } from '../../model.js';
 import { Segmented } from '../../controls/segmented.js';
+import { TogetherFields, TogetherPoints } from '../../../minigames/draw-together/editor-fields.js';
 import { translate, useTexts, type TextKeyOf } from '../../../i18n/texts.js';
 import { Dropdown } from '../../../ui/dropdown.js';
 import { gameDescription, gameName } from '../../../presentation/game-names.js';
@@ -83,6 +84,7 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
         onChange={event => setPlaces({ kind: 'list', pointsMilli: [toMilli(event.currentTarget.value)] })} />{t('pts')}
     </span></label>;
   }
+  if (part === 'points' && game === 'draw-together') return settings && <TogetherPoints settings={settings as MinigameSettings<'draw-together'>} onChange={setSettings} />;
   if (part === 'points') return known && game !== 'lucky-doors' ? <>
     {game === 'where-in-the-world' ? <GeoPointsFields scoring={stage['scoring']} onScoring={next => edit(current => ({ ...current, scoring: next }), 'scoring')} {...geoSplit(stage, edit)} />
       : MINIGAMES[game].closeness ? <ClosenessFields game={game} stage={stage} placement={placement} edit={edit} places={<PlacesFields legend={t('byPlace')} hint={t('byPlaceHint')} required value={places} onChange={setPlaces} fallback={placement} />} />
@@ -208,6 +210,7 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
       </div>
       <label className="check"><input type="checkbox" checked={value.animation === true} onChange={event => setSettings({ ...value, animation: event.target.checked }, 'animation')} />{a('settings')}</label>
       <p className="hint">{value.animation ? a('settingsHint') : t('relayHint')}</p></>; })()}
+    {game === 'draw-together' && settings && <TogetherFields settings={settings as MinigameSettings<'draw-together'>} onChange={setSettings} />}
     {game === 'bus' && settings && (() => { const sips = (settings as MinigameSettings<'bus'>).sips; return <div className="door-list">
       {/* Each team its own four cards, or one bus: the same cards for everyone, a card turning once every team has guessed it. */}
       <Segmented label={t('busCards')} value={(settings as MinigameSettings<'bus'>).oneBus ? 'one' : 'each'}

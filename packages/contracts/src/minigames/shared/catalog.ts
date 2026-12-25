@@ -12,6 +12,7 @@ import { COURSE_HEIGHT, COURSE_WIDTH, raceCourseHasRoute } from '../speed-run/co
 import { BrickSettingsSchema, BrickTraceSchema } from '../brick-rally/brick-rally.js';
 import { HangmanSettingsSchema } from '../hangman/hangman.js';
 import { UNDERCOVER_ROLES, UndercoverOwnSchema, UndercoverRevealSchema, UndercoverSettingsSchema, UndercoverViewSchema } from '../undercover/undercover.js';
+import { DRAW_TOGETHER_DEFAULTS, DrawTogetherSettingsSchema, DrawTogetherViewSchema } from '../draw-together/draw-together.js';
 
 const Milli = z.string().regex(/^(0|[1-9][0-9]{0,11})$/);
 
@@ -68,6 +69,8 @@ export const MinigameSettingsSchemas = {
   hangman: HangmanSettingsSchema,
   // Undercover / Mr. White: secret words, clues out loud, vote one player out each round (see undercover.ts).
   undercover: UndercoverSettingsSchema,
+  // Draw together: a team draws on one paper, everyone in their own part; the others guess (see draw-together.ts).
+  'draw-together': DrawTogetherSettingsSchema,
   // Where in the world?: everyone drops a pin on the map; points halve with the distance to the answer (see geo.ts).
   'where-in-the-world': GeoSettingsSchema,
 } as const;
@@ -198,15 +201,19 @@ export const MINIGAMES: { [K in MinigameKey]: MinigameInfo & { defaults: Minigam
   undercover: { name: 'Undercover', description: 'Everyone has a secret word, but someone’s is different, and Mr. White has none. Give clues, then vote them out.',
     howToPlay: 'Your phone shows your secret word. In turns, say one clue about it out loud, without saying the word. Then vote out who you think has another word. Civilians win when every impostor is out; impostors win when they are as many as the civilians. A voted-out Mr. White may guess the word to win.',
     better: 'none', defaults: { undercovers: 1, mrWhite: true, turnSeconds: 30, voteSeconds: 45, wordLanguage: 'en' }, defaultSeconds: 900 },
+  // Its clock runs per step (pick, draw, guess…): `defaultSeconds` is only the first one, picking an idea.
+  'draw-together': { name: 'Draw together', description: 'A team draws on one paper, everyone in their own part. The other team guesses what it is.',
+    howToPlay: 'Pick an idea with your team. Everyone draws in their own part of the paper, at the same time. Then the other team guesses what it is.',
+    better: 'none', defaults: DRAW_TOGETHER_DEFAULTS, defaultSeconds: 20 },
   // The result is the distance in tenths of a km (0: spot on, inside the area).
   'where-in-the-world': { name: 'Where in the world?', description: 'Drop a pin on the map where you think the answer is.',
     howToPlay: 'Spin the globe or drag the map, pinch or use + and − to zoom, and tap to drop your pin. Drag it to fine-tune, then lock in. Until time is up, Move my pin unlocks it. The closer you are, the more points.',
     better: 'lower', closeness: { unit: 'km', perUnit: 10, max: 20_016, within: 100, scale: 3000, halve: 1500 }, defaults: GEO_DEFAULT_SETTINGS, defaultSeconds: 30 },
 };
 /** Team games: played in teams unless the scene says otherwise (a new scene gets the game's teams, or teams of its own). */
-export const TEAM_MINIGAMES: readonly MinigameKey[] = ['relay-drawing', 'bus'];
+export const TEAM_MINIGAMES: readonly MinigameKey[] = ['relay-drawing', 'draw-together', 'bus'];
 /** Minigames that only work as a team round. Drive the bus can also be played alone (each player their own bus; owner, 12 Dec 2026). */
-export const TEAM_ONLY_MINIGAMES: readonly MinigameKey[] = ['relay-drawing'];
+export const TEAM_ONLY_MINIGAMES: readonly MinigameKey[] = ['relay-drawing', 'draw-together'];
 /** Minigames always played alone, also in a team game (each player for themselves). */
 export const SOLO_MINIGAMES: readonly MinigameKey[] = ['draw-the-graph', 'heads-or-tails', 'red-or-black-roulette', 'undercover', 'brick-rally'];
 /** Games that require a host or shared display, unavailable in phone-only Arcade lobbies. */
@@ -405,6 +412,8 @@ export const PublicMinigameSchema = z.object({
   steps: z.object({ decides: z.enum(TEAM_DECIDES), sides: z.array(StepSideViewSchema) }).strict().nullable().optional(),
   // Undercover: the table everyone sees, and this phone's own word (never another's).
   undercover: z.object({ view: UndercoverViewSchema, own: UndercoverOwnSchema.optional() }).strict().optional(),
+  // Draw together: what this screen may see of the round now (the server leaves out what is still secret).
+  together: DrawTogetherViewSchema.optional(),
   relay: z.object({ guessUntil: z.string().datetime().optional(), animation: z.object({ prompt: z.number().int().min(0).max(ANIMATION_WORDS.length - 1), targetTeamId: z.string().uuid().nullable() }).strict().optional(), turns: z.number().int().min(1), voteAt: z.string().datetime().nullable(),
     teams: z.array(z.object({ teamId: z.string().uuid(), name: z.string(), word: z.number().int().min(0).max(ANIMATION_WORDS.length - 1).optional(), drawers: z.array(z.string().uuid()), parts: z.array(z.object({ turn: z.number().int().min(0), assetId: z.string().uuid() }).strict()) }).strict()) }).strict().nullable(),
 }).strict();

@@ -1,5 +1,6 @@
 import { ROUND_GRAPHICS, RoundPartsSchema, type RoundGraphic, AWARD_SECONDS, FinaleLookSchema, BreakPictureSchema, BRICK_MAX_SECONDS, CARRYOVERS, BUILTIN_SOUNDS, MAX_OWN_REACTIONS, MAX_SOUNDS, HEX_COLOR, IdleCloseMinutesSchema, GET_READY_MAX, MAX_ANSWER_SOURCES, MAX_CRITERIA, SHOWN_ANSWER_NAMES, pointsAtStake } from '@party/contracts';
 import { DEFAULT_TEAM_NAMES, DIFFICULTIES, difficultiesOf, parseMinigameSettings, withDifficulty, HEAD_TO_HEAD_GAMES, HEAD_TO_HEAD_KEYS, isMinigameKey, MAX_OPEN_INVITES, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MINIGAMES, TEAM_MINIGAMES, TEAM_ONLY_MINIGAMES, type MinigameKey, SceneMediaSchema, SceneMusicSchema, GameMusicSchema, RevealSoundSchema, EventCueSettingsSchema } from '@party/contracts';
+import { togetherFrom } from './draw-together.js';
 // Text import. Accepts the exact game format, or a simpler one written for
 // people and AI assistants (documented in apps/web/src/hosting/ai-guide.ts):
 // seconds instead of milliseconds, points as plain numbers, answers as plain
@@ -255,8 +256,10 @@ function stageOfType(raw: Json, key: string, type: string, prompt: string, durat
         ...(count(raw['turnSeconds'], 10, 120) === undefined ? {} : { turnSeconds: count(raw['turnSeconds'], 10, 120) }), ...(count(raw['voteSeconds'], 15, 180) === undefined ? {} : { voteSeconds: count(raw['voteSeconds'], 15, 180) }),
         ...(Array.isArray(raw['pairs']) ? { pairs: raw['pairs'].filter(Array.isArray).map(pair => (pair as unknown[]).slice(0, 2).map(entry => text(entry).slice(0, 30))).slice(0, 100) } : {}),
         ...(['en', 'nl', 'de', 'ro'].includes(text(raw['wordLanguage'])) ? { wordLanguage: text(raw['wordLanguage']) } : {}) } } : {};
+      // Draw together: only what differs from the standard round, in `settings` or next to `game`; `ideas` as a list of texts, `points` per moment.
+      const drawing = game === 'draw-together' ? { settings: togetherFrom(raw, own) } : {};
       const timer = durationMs ?? (known ? MINIGAMES[game].defaultSeconds * 1000 : null);
-      const made: Json = { ...(isObject(raw['settings']) ? { settings: raw['settings'] } : {}), ...sips, ...coinFlip, ...brick, ...hangman, ...undercover };
+      const made: Json = { ...(isObject(raw['settings']) ? { settings: raw['settings'] } : {}), ...sips, ...coinFlip, ...brick, ...hangman, ...undercover, ...drawing };
       // `"difficulty"`: "easy" or "hard" fills in the settings that make the game easier or harder ("normal": the standard ones), where the game has it.
       const level = DIFFICULTIES.find(entry => entry === text(raw['difficulty']).toLowerCase()); const played = known && level ? parseMinigameSettings(game, made['settings']) : null;
       if (played && level && difficultiesOf(game as MinigameKey, played).includes(level)) made['settings'] = withDifficulty(game as MinigameKey, played, level);

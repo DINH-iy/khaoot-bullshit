@@ -6,7 +6,10 @@
 /* A closed <dialog> stays hidden. */
 .rw-dialog:not([open]) { display: none; }
 .rw-dialog { width: min(680px, calc(100% - 40px)); max-width: none; max-height: calc(100dvh - 40px); margin: auto; padding: 0; border: 0; display: flex; flex-direction: column; border-radius: 16px; background: var(--ui-panel); color: var(--ui-text); box-shadow: 0 24px 70px rgb(0 0 0 / .3); overflow: hidden; outline: none; font-family: var(--ui-font, inherit); }
+.rw-dialog.has-tabs { width: min(560px, calc(100% - 40px)); }
 .rw-dialog :is(h2, p) { margin: 0; }
+/* The app's own switch and choice bar keep their shape among the room's buttons. */
+.rw-dialog .ui-switch { min-height: 0; } .rw-dialog .ui-segmented-track button { min-height: 0; border: 0; background: none; box-shadow: none; color: var(--ui-muted); } .rw-dialog .ui-segmented-track button[aria-checked=true] { color: var(--ui-text); }
 .rw-head { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--ui-border-soft); }
 .rw-head-icon { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--ui-accent-soft); color: var(--ui-accent-text); }
 .rw-head-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
@@ -59,7 +62,7 @@
 
 /* On a phone: a sheet from the bottom, one column, bigger targets. */
 @media (max-width: 640px) {
-  .rw-dialog { width: 100%; max-height: 92dvh; margin: auto 0 0; border-radius: 20px 20px 0 0; }
+  .rw-dialog, .rw-dialog.has-tabs { width: 100%; max-height: 92dvh; margin: auto 0 0; border-radius: 20px 20px 0 0; }
   .rw-body { grid-template-columns: 1fr; }
   .rw-dialog .rw-pair input:not([type=radio]):not([type=checkbox]) { height: 44px; font-size: 16px; }
   .rw-dialog input.rw-type:not([type=radio]):not([type=checkbox]) { height: 36px; font-size: 16px; }

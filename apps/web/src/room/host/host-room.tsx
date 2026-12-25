@@ -23,12 +23,13 @@ import { longText } from '../../how-it-works/long-text.js';
 import { useText } from '../../presentation/look.js';
 import { Dialog } from '../../ui/dialog.js';
 import { RoundTab } from './round/round-tab.js';
+import { judgeKey, newIdeas, playAgain, togetherBusy, togetherHeading, togetherHint, togetherKicker, togetherNow, TogetherSteps } from '../../minigames/draw-together/host.js';
 import { offersRoomWords, RoomWordsDialog } from '../../room-extras/room-words.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra?: Record<string, unknown>) => void;
 /** The host's next step, as room-screen.tsx works it out; `kind` gives it its key and the step that may go next to it. */
-export interface HostStep { kind: 'start' | 'resume' | 'teams' | 'naming' | 'explain' | 'clock' | 'close' | 'reveal' | 'next' | 'draw' | 'announce'; label: string; run: () => void; blocked?: boolean }
+export interface HostStep { kind: 'start' | 'resume' | 'teams' | 'naming' | 'explain' | 'clock' | 'close' | 'reveal' | 'next' | 'draw' | 'announce' | 'together' | 'answer'; label: string; run: () => void; blocked?: boolean }
 
 /**
  * The host's screen during a game (canvas page 16, boards HostRoom, …Closed, …Revealed, …Time, …Lobby, …Retry and the
@@ -69,6 +70,10 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
   const timed = Boolean(stage && stage.status === 'ACTIVE' && !stage.teams?.forming && !drawWaits);
   // While the players read How it works its time is fixed (it starts by itself, or when the host starts it).
   const reading = Boolean(stage && readingNow(stage)); const changesTime = timed && !stage?.explain;
+  // Draw together goes step by step, each with its own clock or none (page 54).
+  const drawing = togetherNow(stage); const readSeen = useRef<string | null>(null); if (reading && stage) readSeen.current = stage.id;
+  const judging = Boolean(stage && drawing?.phase === 'judge' && stage.minigame?.settings && (stage.minigame.settings as { decides?: string }).decides !== 'drawers');
+  const again = stage && drawing ? playAgain(stage, drawing, send) : null; const ticks = drawing ? remaining !== null && drawing.phase !== 'scene' : true;
   // After the answers close a round that had a clock keeps its time box, at 0:00 and greyed (boards HostRoomClosed, …Revealed).
   const clockShown = Boolean(stage?.timerMs && !['info', 'scoreboard', 'answers'].includes(stage.kind) && !drawWaits);
   const pause = () => send(paused ? 'session.resume' : 'session.pause');
@@ -108,7 +113,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
     : step?.kind === 'close' && stage?.input ? { label: t('revealNow'), run: () => { setRevealAfter(stage.id); step.run(); } }
     : step?.kind === 'reveal' && onReopen ? { label: t('reopen'), run: () => onReopen(30_000) }
     : running && stage && state.view.wheel.canSpin ? { label: t(state.view.wheel.spin ? 'spinAgain' : 'spin'), run: () => send('wheel.spin', { stageRunId: stage.id }) } : null;
-  const stepKey = step ? { close: 'C', reveal: 'R', next: '→', resume: 'P', explain: 'N' }[step.kind as 'close'] : undefined;
+  const stepKey = step ? { close: 'C', reveal: 'R', next: '→', resume: 'P', explain: 'N', together: 'N', answer: 'S' }[step.kind as 'close'] : undefined;
   const morePart = moreQuestions(stage);
   // “Next: question 5” (board HostRoomRevealed); its name stays “Next”, the hint under the tools says where it goes.
   const stepLabel = step?.kind === 'next' && morePart ? <span>{step.label}<span aria-hidden="true">{t('nextPartSuffix', { part: morePart })}</span></span> : step?.label;
@@ -116,7 +121,8 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
     ...(readOnPhone && longText(gameText, readOnPhone) ? [{ key: 'read', label: t('readTitle'), icon: 'book-open' as const, run: () => setReadOpen(true) }] : []),
     ...(onReopen ? [{ key: 'reopen', label: t('reopen30'), icon: 'undo-2' as const, run: () => onReopen(30_000) }, { key: 'reopen-free', label: t('reopenNoLimit'), icon: 'infinity' as const, run: () => onReopen(null) }] : []),
     ...(skip ? [{ key: 'skip', label: t('skip'), icon: 'skip-forward' as const, run: skip, kbd: 'S' }] : []),
-    ...(changesTime && remaining !== null ? [{ key: 'clear', label: t('removeLimit'), icon: 'timer-off' as const, run: () => onTimer({ kind: 'clear' }) }] : []),
+    ...(stage && drawing ? newIdeas(stage, drawing, send) : []),
+    ...(changesTime && remaining !== null && !drawing ? [{ key: 'clear', label: t('removeLimit'), icon: 'timer-off' as const, run: () => onTimer({ kind: 'clear' }) }] : []),
     ...(running && stage && state.view.wheel.canSpin && secondary?.label !== t('spin') && secondary?.label !== t('spinAgain') ? [{ key: 'spin', label: t(state.view.wheel.spin ? 'spinAgain' : 'spin'), icon: 'ferris-wheel' as const, run: () => send('wheel.spin', { stageRunId: stage.id }) }] : []),
     // The last wheel result stays in the corner until the host clears it (unless its scene ends it sooner).
     ...(running && stage && state.view.wheel.current && !wheelOpen ? [{ key: 'wheel-clear', label: t('clearWheelNote'), icon: 'eraser' as const, run: () => send('wheel.clear', { stageRunId: stage.id }) }] : []),
@@ -131,8 +137,9 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
 
   // Keys while hosting (DESIGN.md §5): P pause, C close, R reveal, → next, N start now, S skip, T set the time, + add time.
   const cardBack = cardNav && cardNav.back !== null ? () => toCard(cardNav.back) : null;
-  const keys = useRef({ pause, step, skip, timed: changesTime, cardBack, add: () => onTimer({ kind: 'add', ms: state.settings.quickTimeSeconds * 1000 }), disabled });
-  keys.current = { pause, step, skip, timed: changesTime, cardBack, add: () => onTimer({ kind: 'add', ms: state.settings.quickTimeSeconds * 1000 }), disabled };
+  const verdict = (number: number) => running && stage && drawing ? judgeKey(stage, drawing, send, number) : null;
+  const keys = useRef({ pause, step, skip, verdict, timed: changesTime, cardBack, add: () => onTimer({ kind: 'add', ms: state.settings.quickTimeSeconds * 1000 }), disabled });
+  keys.current = { pause, step, skip, verdict, timed: changesTime, cardBack, add: () => onTimer({ kind: 'add', ms: state.settings.quickTimeSeconds * 1000 }), disabled };
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -146,6 +153,10 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
       else if (key === 'r' && k.step?.kind === 'reveal') go(k.step.run);
       else if ((key === 'arrowright' || key === 'n') && k.step?.kind === 'next') go(k.step.run);
       else if (key === 'n' && k.step?.kind === 'explain') go(k.step.run);
+      else if ((key === 'arrowright' || key === 'n') && k.step?.kind === 'together') go(k.step.run);
+      // Is it right? 1 Not it, 2 Close, 3 Got it; then S shows the answer (page 54).
+      else if (/^[123]$/.test(key) && k.verdict(Number(key))) go(k.verdict(Number(key)));
+      else if ((key === 's' || key === 'arrowright') && k.step?.kind === 'answer') { if (!k.step.blocked) go(k.step.run); }
       // ← the card before, while the host shows result cards one by one (page 40); → is the big button (Next photo).
       else if (key === 'arrowleft' && k.cardBack) go(k.cardBack);
       else if (key === 's' && k.skip) go(k.skip);
@@ -155,22 +166,25 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
     document.addEventListener('keydown', onKey); return () => document.removeEventListener('keydown', onKey);
   }, [running, paused, remaining]);
 
-  const heading = headingFor(state, stage, t);
-  const kicker = stage ? [now ? rowName(now, t) : state.view.title, stage.part ? t('partOf', { part: stage.part.index, count: stage.part.count }).toLowerCase() : null].filter(Boolean).join(' · ') : state.view.title;
+  const heading = stage && drawing && running && !state.break.active && !state.settings.scoresShown ? togetherHeading(stage, drawing) : headingFor(state, stage, t);
+  const kicker = stage ? [now ? rowName(now, t) : state.view.title, stage.part ? t('partOf', { part: stage.part.index, count: stage.part.count }).toLowerCase() : null, drawing ? togetherKicker(drawing) : null].filter(Boolean).join(' · ') : state.view.title;
   const hint = (stage && state.view.status !== 'PAUSED' ? stepHint(stage, (key, values) => translate('scene-step', key, values)) : null)
     // Result cards one by one (board HT_tools · Photos): how to move through them, and when a judged round's points show.
     ?? (cardNav && stage && state.view.status !== 'PAUSED' ? translate('round-tools', stage.challenge && stage.kind === 'collect' ? 'hintCardsPoints' : 'hintCards', { things: translate('round-tools', cardsWord(stage)).toLowerCase() }) : null)
-    ?? hintFor(state, stage, step, nextRow ? rowName(nextRow, t) : null, t);
+    ?? (stage && drawing && running ? togetherHint(stage, drawing) : null) ?? hintFor(state, stage, step, nextRow ? rowName(nextRow, t) : null, t);
   // “Connected · playing”, “Paused” (board HostRoomLobby), “Slow connection · retrying” (board HostRoomRetry).
   const connText = !connection.ok ? t('offline') : connection.slow || unconfirmed ? t('slow') : paused ? t('paused') : `${t('connected')} · ${t(status === 'FINISHED' ? 'finished' : 'playing')}`;
   const connTone = !connection.ok || connection.slow || unconfirmed ? 'warn' : 'ok';
   // The big button keeps its action while the server has not confirmed it (board HostRoomRetry): it says so.
   const waiting = Boolean(step && unconfirmed && STEP_COMMAND[step.kind] === unconfirmed);
-  const answered = stage ? <Answered state={state} stage={stage} /> : null;
+  const busy = stage && drawing ? togetherBusy(drawing) : null;
+  const answered = busy ? <div className="hr-answered"><strong>{busy.text}</strong><span className="hr-grow" /><Waiting players={state.players.filter(player => busy.ids.includes(player.id))} text={names => translate('draw-together', 'host.stillBusy', { names })} /></div>
+    : stage ? <Answered state={state} stage={stage} /> : null;
   const primaryButton = step && <button type="button" className={`hr-primary${waiting ? ' is-unconfirmed' : ''}`} disabled={disabled || step.blocked} aria-busy={waiting || undefined} onClick={step.run}>
     {waiting ? <><Icon name="loader-circle" size={16} className="ui-spinner" />{t('notConfirmed')}</> : <>{stepLabel}{stepKey && <kbd aria-hidden="true">{stepKey}</kbd>}</>}</button>;
   const tools = <div className="hr-tools" role="toolbar" aria-label={t('moreTools')}>
-    {(timed || clockShown) && <TimeBox remaining={timed ? remaining : 0} quickSeconds={state.settings.quickTimeSeconds} canChange={changesTime && running} disabled={disabled} onTimer={onTimer} openSignal={timeSignal} />}
+    {(timed || clockShown) && ticks && <TimeBox remaining={timed ? remaining : 0} quickSeconds={state.settings.quickTimeSeconds} canChange={changesTime && running} disabled={disabled} onTimer={onTimer} openSignal={timeSignal} />}
+    {again && running && <button type="button" className="hr-button" disabled={disabled} onClick={again}><Icon name="play" size={15} />{translate('draw-together', 'host.playAgain')}</button>}
     <MoreMenu items={items} head={changesTime && remaining !== null ? <>
       <span className="hr-pop-title">{t('roundTools')}</span><span className="hr-menu-label">{t('timeLeft')}</span>
       <span className="hr-time-chips">{[['+10 s', { kind: 'add', ms: 10_000 }], ['+30 s', { kind: 'add', ms: 30_000 }], ['+1 min', { kind: 'add', ms: 60_000 }], ['0:30', { kind: 'set', ms: 30_000 }]].map(([text, change]) =>
@@ -187,7 +201,9 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
     {primaryButton}
   </div>;
 
-  return <main ref={rootRef} className={`hr ${className}`} style={style}>
+  return <main ref={rootRef} className={`hr ${judging && running ? 'is-judging ' : ''}${className}`} style={style}>
+    {judging && running && phone && stage && drawing && <header className="dth-phone-head"><span><b>{translate('draw-together', 'host.isRight')}</b><small>{togetherKicker(drawing)} · {translate('draw-together', 'ofTotal', { count: drawing.show + 1, total: drawing.shows })}</small></span>
+      <button type="button" disabled={disabled} onClick={again ?? undefined}><Icon name="play" size={15} />{translate('draw-together', 'host.playAgain')}</button></header>}
     <HostBar state={state} menu={menu} stateText={connText} tone={connTone} code={{ title: t('shareInvite'), run: onInvite }} onSettings={onSettings} onScreen={onInvite} connection={connectionMenu}>
       {(running || paused) && <button type="button" className="hr-button hr-pause" disabled={disabled} onClick={pause}><Icon name={paused ? 'play' : 'pause'} size={13} /><span className="hr-desk-only">{t(paused ? 'resume' : 'pause')}</span><kbd aria-hidden="true">P</kbd></button>}
     </HostBar>
@@ -205,6 +221,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
         {phone && tool && !readOnPhone && <div className="hr-round-sheet">{roundPanel}</div>}
         {/* A scene with steps keeps its roadmap the whole scene (owner, 15 Dec 2026: it went away after Next), small next to who answered. */}
         {stage && reading ? <>{hasSceneSteps(stage) && <HostStepList stage={stage} compact roomy />}<Reading state={state} stage={stage} /></>
+          : stage && drawing ? <><TogetherSteps view={drawing} read={readSeen.current === stage.id} />{answered}</>
           : stage && (stepping || (stage.kind === 'teams' && stage.teams)) ? <HostStepList stage={stage} /> : <>{stage && hasSceneSteps(stage) && <HostStepList stage={stage} compact />}{answered}</>}
         {state.view.status === 'FINISHED' && <AwardControls state={state} clockOffset={clockOffset} onSaved={onSaved} onError={onError} />}
         {/* Once the game is over: everything players made, to look at and download (opens in its own tab, so the room stays). */}
@@ -271,7 +288,7 @@ function Answered({ state, stage }: { state: RoomSnapshot; stage: Stage }) {
 }
 
 /** The command each kind of next step sends, to tell which button an unconfirmed action belongs to. */
-const STEP_COMMAND: Record<HostStep['kind'], string> = { start: 'session.start', resume: 'session.resume', teams: 'teams.confirm', naming: 'teams.step', explain: 'stage.explained', clock: 'stage.timer', close: 'stage.close', draw: 'stage.close', reveal: 'stage.reveal', announce: 'stage.reveal', next: 'stage.advance' };
+const STEP_COMMAND: Record<HostStep['kind'], string> = { start: 'session.start', resume: 'session.resume', teams: 'teams.confirm', naming: 'teams.step', explain: 'stage.explained', clock: 'stage.timer', close: 'stage.close', draw: 'stage.close', reveal: 'stage.reveal', announce: 'stage.reveal', next: 'stage.advance', together: 'together.act', answer: 'together.act' };
 
 type T = Translate<TextKeyOf<'host-room'>>;
 /** What is happening now, in a few words, over the screen. */
