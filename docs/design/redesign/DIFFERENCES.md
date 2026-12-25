@@ -1182,3 +1182,14 @@ Compared on 25 Dec 2026 with `npm run design:compare` on `?components=ready` (sc
 | Medal numbers on light Paper (podium, scoreboard, arcade) | — | Darker gold, silver and bronze | The usual medal colours are too pale on white. Other styles keep theirs. |
 | Real map | The map drawing of *Where in the world?* | The same blue for sea and land on the real map | Paper's accent would have made the map red. |
 | Colour changed by hand | — | The switch goes away | Asked for in the spec: from then on it is a style like any other. |
+
+## 62 The app without purple (step 11.6 B)
+
+| Where | Board | App | Why |
+| --- | --- | --- | --- |
+| Text on a filled delete button | Dark on pink-red, white on the light one | The same, as a token of its own (`--ui-on-danger`) | The table has no name for it. |
+| `--ui-accent-soft` in the dark | #3F2519 | #3F2519 everywhere | Nothing shines through it in the app any more, so the see-through version is not needed. |
+| Steps before a scene (dots, scene bar) | — | The accent, pink for the steps after | They were purple. |
+| Selection on the editor's canvas | — | The accent with a thin line in the other tone around it | It lies on every style. |
+| Tab colour, app icon | — | — | The app has none. |
+| Still purple | — | Styles, answer colours, covers, group colours, categories (admin, mixer, routes), pack rarity, editors' cursors, places on the map, the drawing pen's ring | Content, or part of a game's look. |

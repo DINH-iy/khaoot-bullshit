@@ -11,7 +11,7 @@
 .cv-tile .game-cover { width: 100%; border-radius: 6px; }
 .cv-tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; padding: 0 2px; }
 .cv-tile-name { font-size: .875rem; font-weight: 600; }
-.cv-own, .cv-badge { flex: none; padding: 2px 7px; border-radius: 6px; background: var(--ui-accent-soft, #ede9fe); color: var(--ui-accent); font-size: .6875rem; font-weight: 600; }
+.cv-own, .cv-badge { flex: none; padding: 2px 7px; border-radius: 6px; background: var(--ui-accent-soft); color: var(--ui-accent); font-size: .6875rem; font-weight: 600; }
 .cv-badge:not(.own) { background: var(--ui-subtle, #f4f4f5); color: var(--ui-muted); }
 .cv-none { margin: 24px 0; }
 .aui-card.cv-detail { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 14px; padding: 16px; }

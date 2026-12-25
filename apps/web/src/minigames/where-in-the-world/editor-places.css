@@ -141,7 +141,7 @@
 .places-phone-title small { font: 400 .75rem var(--ui-font); color: var(--ui-muted); }
 .places-phone-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px; }
 .places-source { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border: 1px solid var(--ui-border); border-radius: 14px; background: var(--ui-panel); }
-.places-source-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, var(--ui-accent), #2f9be0); color: #fff; font-size: 1.25rem; line-height: 1; }
+.places-source-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #b8430f, #2f7bd9); color: #fff; font-size: 1.25rem; line-height: 1; }
 .places-source-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .places-source-text b { font: 600 .875rem/1.3 var(--ui-font); }
 .places-source-text small { font: 400 .75rem/1.3 var(--ui-font); color: var(--ui-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -159,7 +159,7 @@
 .places-dialog.is-phone > footer { flex: none; height: auto; display: flex; gap: 8px; padding: 12px 12px calc(20px + env(safe-area-inset-bottom)); border: 0; background: var(--ui-bg); }
 .places-dialog.is-phone > footer button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; min-height: 0; padding: 0 12px; border-radius: 12px; font: 600 .9375rem var(--ui-font); white-space: nowrap; }
 .places-dialog .places-phone-again { border: 1px solid var(--ui-border); background: var(--ui-panel); color: var(--ui-text); }
-.places-dialog .places-phone-add { border: 0; background: var(--ui-accent); color: #fff; }
+.places-dialog .places-phone-add { border: 0; background: var(--ui-accent); color: var(--ui-on-accent); }
 .places-phone-rows .places-world { background: light-dark(#d3e3f3, #1d2a3a); }
 .places-phone-rows .places-world path { fill: light-dark(#f7f8fa, #3a4560); stroke: light-dark(#d3e3f3, #1d2a3a); }
 .places-phone-rows .places-dot { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: #e0a10b; box-shadow: 0 0 0 1.5px #fff; }

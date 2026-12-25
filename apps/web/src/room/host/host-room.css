@@ -245,7 +245,7 @@
 
 /* Messages: one ink pill at the bottom of the middle (boards HostRoomRetry, …Revealed): dark on a light screen, light on a dark one. */
 .hr-toasts .ui-toast-stack { position: static; translate: none; width: auto; max-width: min(560px, calc(100vw - 32px)); }
-.hr-toasts .ui-toast, .hr-toasts .ui-toast.warn { min-height: 0; padding: 7px 7px 7px 14px; border-radius: 12px; background: light-dark(#18181b, #ededf0); color: light-dark(#fff, #17171b);
+.hr-toasts .ui-toast, .hr-toasts .ui-toast.warn { min-height: 0; padding: 7px 7px 7px 14px; border-radius: 12px; background: light-dark(#23201b, #f6f0e4); color: light-dark(#fff, #23201b);
   box-shadow: 0 12px 32px rgb(0 0 0 / .25); font-size: 13px; font-weight: 500; }
 .hr-toasts .ui-toast:not(:has(button)) { padding-right: 14px; }
 .hr-toasts .ui-toast .ui-toast-text { min-width: 0; padding: 3px 0; }

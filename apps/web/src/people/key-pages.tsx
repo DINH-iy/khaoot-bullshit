@@ -60,7 +60,7 @@ function saveKeyPicture(name: string, code: string, label: string) {
   const g = canvas.getContext('2d'); if (!g) return;
   // The card's own colours: the look's accent, darkening towards the corner, and its ink.
   const page = document.querySelector('.entry-page'); const css = page ? getComputedStyle(page) : null;
-  const accent = css?.getPropertyValue('--r-accent').trim() || '#6d4fe0'; const ink = css?.getPropertyValue('--r-accent-ink').trim() || '#ffffff';
+  const accent = css?.getPropertyValue('--r-accent').trim() || '#b8430f'; const ink = css?.getPropertyValue('--r-accent-ink').trim() || '#ffffff';
   g.fillStyle = accent; g.fillRect(0, 0, 1200, 675);
   const shade = g.createLinearGradient(0, 0, 1200, 675); shade.addColorStop(0, 'rgb(0 0 0 / 0)'); shade.addColorStop(1, 'rgb(0 0 0 / .45)');
   g.fillStyle = shade; g.fillRect(0, 0, 1200, 675);

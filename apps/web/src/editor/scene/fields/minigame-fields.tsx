@@ -42,7 +42,7 @@ const ms = (text: string, min: number, max: number) => Math.round(Math.min(max, 
  * whose minigame is still to be chosen (for example one imported from text).
  */
 /** How the counting speeds up, drawn as its curve (page 55, “with a sample”). */
-const curve = (path: string): CSSProperties => ({ background: `#1d1d22 center / 26px 16px no-repeat url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'><path d='${path}' fill='none' stroke='#a894ff' stroke-width='1.8' stroke-linecap='round'/></svg>`)}")` });
+const curve = (path: string): CSSProperties => ({ background: `#272219 center / 26px 16px no-repeat url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'><path d='${path}' fill='none' stroke='#ff9f84' stroke-width='1.8' stroke-linecap='round'/></svg>`)}")` });
 const EASING_SAMPLES: Record<typeof RevealEasingSchema.options[number], CSSProperties> = {
   'ease-in': curve('M2 14 C14 14 20 8 24 2'), 'ease-out': curve('M2 14 C6 8 12 2 24 2'), 'ease-in-out': curve('M2 14 C12 14 14 2 24 2'),
   linear: curve('M2 14 L24 2'), instant: curve('M2 14 L2 2 L24 2'),

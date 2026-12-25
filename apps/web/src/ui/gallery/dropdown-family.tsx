@@ -20,9 +20,9 @@ const LINES: DropdownOption[] = [{ value: 'playlist', label: 'The game’s playl
 const listen = { icon: 'play' as const, label: 'Listen', run: () => undefined };
 const SOUNDS: DropdownOption[] = [{ value: 'same', label: 'Same as the game', action: listen }, { value: 'off', label: 'Off' }, { value: 'soft', label: 'Soft percussion', action: listen },
   { value: 'airhorn', label: 'Airhorn Friday', group: 'Uploaded sound', action: listen }, { value: 'applause', label: 'Applause · 6', icon: 'folder', group: 'One at random from a folder', action: listen }];
-const SAMPLES: DropdownOption[] = [{ value: 'scene', label: 'Same as the scene', sample: { background: 'repeating-linear-gradient(45deg,#5a5a66 0 3px,#3a3a42 3px 6px)' } },
-  { value: 'plain', label: 'Plain', sample: { background: '#3B2F7A' } }, { value: 'gradient', label: 'Gradient', sample: { background: 'linear-gradient(135deg,#6D4FE0,#0891B2)' } },
-  { value: 'dots', label: 'Dots', sample: { background: 'radial-gradient(circle, #8B74FF 1.4px, transparent 1.6px) 0 0 / 6px 6px, #1D1D22' } }];
+const SAMPLES: DropdownOption[] = [{ value: 'scene', label: 'Same as the scene', sample: { background: 'repeating-linear-gradient(45deg,#6c6456 0 3px,#4b4237 3px 6px)' } },
+  { value: 'plain', label: 'Plain', sample: { background: '#7A2F14' } }, { value: 'gradient', label: 'Gradient', sample: { background: 'linear-gradient(135deg,#B8430F,#0891B2)' } },
+  { value: 'dots', label: 'Dots', sample: { background: 'radial-gradient(circle, #FF7A55 1.4px, transparent 1.6px) 0 0 / 6px 6px, #272219' } }];
 const TIMES: DropdownOption[] = [...[5, 10, 15, 30, 45, 60].map(seconds => ({ value: String(seconds), label: `${seconds} s` })), { value: 'none', label: 'Unlimited', wide: true }];
 const MEDIUM: DropdownOption[] = [{ value: 'easy', label: 'Easy' }, { value: 'medium', label: 'Medium' }, { value: 'hard', label: 'Hard' }];
 const NL_FLAG: CSSProperties = { width: 21, height: 14, borderRadius: 2, background: 'linear-gradient(#ae1c28 33.3%, #fff 0 66.6%, #21468b 0)', boxShadow: 'inset 0 0 0 1px rgb(255 255 255 / .14)' };

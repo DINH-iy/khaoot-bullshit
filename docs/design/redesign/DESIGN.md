@@ -17,24 +17,25 @@ The one place for tokens, components, motion and the rules we agreed while desig
 
 | Token | Light | Dark |
 |---|---|---|
-| bg | #F6F6F7 | #131316 |
-| chrome (bars) | #FBFBFC | #17171B |
-| panel (cards, dialogs) | #FFFFFF | #1D1D22 |
-| soft (segmented track, chips) | #F0F0F2 | #26262C |
-| hover | #F1F1F3 | #26262C |
-| border | #E4E4E8 | #2C2C33 |
-| borderSoft | #EEEEF1 | #25252B |
-| borderStrong (switch off) | #CFCFD6 | #3A3A42 |
-| text | #18181B | #EDEDF0 |
-| muted | #63636D | #A1A1AB |
-| accent | #6D4FE0 | #8B74FF |
-| accentHover | #5F42D2 | #9C88FF |
-| accentText | #5638C9 | #B9A8FF |
-| accentSoft | #EFEBFF | rgb(139 116 255 / .16) |
-| onAccent | #FFFFFF | #120B2E |
-| warn / warnBg | #B45309 / #FEF3C7 | #FBBF24 / #3A2C0C |
-| danger | #DC2626 | #F87171 |
-| ok (live, connected) | #16A34A | #22C55E |
+| bg | #F6F0E4 | #171410 |
+| chrome (bars) | #FBF7EE | #1F1B16 |
+| panel (cards, dialogs) | #FFFDF8 | #272219 |
+| soft (segmented track, chips) | #F0E8D8 | #2E2821 |
+| hover | #F1EADC | #2E2821 |
+| border | #E4DAC7 | #3A332A |
+| borderSoft | #ECE4D4 | #322C24 |
+| borderStrong (switch off) | #CDC0A9 | #4B4237 |
+| text | #23201B | #F6F0E4 |
+| muted | #6C6456 | #B8AB96 |
+| accent | #B8430F | #FF7A55 |
+| accentHover | #9F380A | #FF8E6E |
+| accentText | #9F380A | #FF9F84 |
+| accentSoft | #FBE7DA | #3F2519 |
+| onAccent | #FFFFFF | #2A0B02 |
+| warn / warnBg | #8F5A00 / #FDEFC8 | #FBBF24 / #3A2C0C |
+| danger | #C0143C | #FF6B8B |
+| onDanger (a filled delete button) | #FFFFFF | #2A0B02 |
+| ok (live, connected) | #1B7F42 | #5FCF7F |
 | scrim | rgb(24 24 27 / .18) | rgb(0 0 0 / .45) |
 | shadow (popover, dialog) | 0 12px 40px rgb(24 24 27/.14), 0 2px 6px rgb(24 24 27/.06) | 0 12px 40px rgb(0 0 0/.5), 0 2px 6px rgb(0 0 0/.3) |
 

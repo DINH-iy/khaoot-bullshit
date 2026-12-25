@@ -4,10 +4,10 @@
  * phones they come from the game's style (--r-*), so the list wears the style's colours, corners and font.
  */
 :where(.ed-dropdown, .ed-dropdown-list, .ed-dropdown-layer, .round-sound-menu) {
-  --dd-field: light-dark(#ffffff, #131316); --dd-panel: var(--ui-panel); --dd-soft: var(--ui-soft); --dd-hover: var(--ui-hover);
-  --dd-line: var(--ui-border); --dd-line-strong: light-dark(#bdbdc6, #4a4a54);
+  --dd-field: light-dark(#fffdf8, #171410); --dd-panel: var(--ui-panel); --dd-soft: var(--ui-soft); --dd-hover: var(--ui-hover);
+  --dd-line: var(--ui-border); --dd-line-strong: var(--ui-border-strong);
   --dd-text: var(--ui-text); --dd-muted: var(--ui-muted); --dd-accent: var(--ui-accent); --dd-accent-text: var(--ui-accent-text);
-  --dd-chosen: light-dark(#efebff, #2a2645); --dd-warn: var(--ui-warn); --dd-danger: var(--ui-danger);
+  --dd-chosen: var(--ui-accent-soft); --dd-warn: var(--ui-warn); --dd-danger: var(--ui-danger);
   --dd-radius: 9px; --dd-radius-pop: var(--ui-radius-popover); --dd-font: var(--ui-font); --dd-shadow: var(--ui-shadow);
 }
 /* Players' phones: the game's style. */
@@ -22,10 +22,10 @@
 }
 /* The host's screens keep the app's own colours (host-room.css). */
 .room.hr-app :is(.ed-dropdown, .ed-dropdown-list, .ed-dropdown-layer, .round-sound-menu) {
-  --dd-field: light-dark(#ffffff, #131316); --dd-panel: var(--ui-panel); --dd-soft: var(--ui-soft); --dd-hover: var(--ui-hover);
-  --dd-line: var(--ui-border); --dd-line-strong: light-dark(#bdbdc6, #4a4a54);
+  --dd-field: light-dark(#fffdf8, #171410); --dd-panel: var(--ui-panel); --dd-soft: var(--ui-soft); --dd-hover: var(--ui-hover);
+  --dd-line: var(--ui-border); --dd-line-strong: var(--ui-border-strong);
   --dd-text: var(--ui-text); --dd-muted: var(--ui-muted); --dd-accent: var(--ui-accent); --dd-accent-text: var(--ui-accent-text);
-  --dd-chosen: light-dark(#efebff, #2a2645); --dd-warn: var(--ui-warn); --dd-danger: var(--ui-danger);
+  --dd-chosen: var(--ui-accent-soft); --dd-warn: var(--ui-warn); --dd-danger: var(--ui-danger);
   --dd-radius: 9px; --dd-radius-pop: var(--ui-radius-popover); --dd-font: var(--ui-font); --dd-shadow: var(--ui-shadow);
 }
 

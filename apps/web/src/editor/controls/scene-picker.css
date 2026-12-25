@@ -34,7 +34,7 @@
 .picker-stage { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; height: 140px; padding: 14px; box-sizing: border-box; border-radius: 12px; background: #15151a; color: #fff; overflow: hidden; }
 .picker-stage > strong { font: 700 .75rem/1.3 var(--ui-font); letter-spacing: .02em; text-transform: uppercase; text-align: center; }
 .picker-stage .game-cover { position: absolute; inset: 0; width: 100%; height: 100%; }
-.picker-stage-where { position: absolute; left: 10px; bottom: 8px; font: 600 .5625rem/1 var(--ui-font); letter-spacing: .06em; text-transform: uppercase; color: #9a9aa6; }
+.picker-stage-where { position: absolute; left: 10px; bottom: 8px; font: 600 .5625rem/1 var(--ui-font); letter-spacing: .06em; text-transform: uppercase; color: #a39884; }
 .picker-about { flex: 1; display: flex; flex-direction: column; gap: 6px; } .picker-about strong { font: 600 1rem/1.3 var(--ui-font); }
 .picker-about p { margin: 0; font: 400 .8125rem/1.5 var(--ui-font); color: var(--ui-muted); }
 .picker-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; } .picker-chips span { padding: 3px 8px; border-radius: 6px; background: var(--ui-soft); font: 500 .6875rem/1.3 var(--ui-font); color: var(--ui-muted); }
@@ -78,9 +78,9 @@
 .picker-stage { border-radius: 10px; padding: 12px; } .picker-stage > strong { font: 700 .75rem/1.3 var(--ui-font); letter-spacing: 0; }
 .picker-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; width: 180px; } .picker-tiles i { height: 22px; border-radius: 4px; background: #e11d48; }
 .picker-tiles i:nth-child(2) { background: #2563eb; } .picker-tiles i:nth-child(3) { background: #d97706; } .picker-tiles i:nth-child(4) { background: #059669; }
-.picker-bars { display: flex; flex-direction: column; gap: 5px; width: 180px; } .picker-bars i { height: 14px; width: 80%; border-radius: 4px; background: #8b74ff; }
-.picker-bars i:nth-child(2) { width: 45%; background: #3f3f49; } .picker-bars i:nth-child(3) { width: 25%; background: #3f3f49; }
-.picker-big { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: #8b74ff; color: #fff; }
+.picker-bars { display: flex; flex-direction: column; gap: 5px; width: 180px; } .picker-bars i { height: 14px; width: 80%; border-radius: 4px; background: var(--ui-accent); }
+.picker-bars i:nth-child(2) { width: 45%; background: #4b4237; } .picker-bars i:nth-child(3) { width: 25%; background: #4b4237; }
+.picker-big { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: var(--ui-accent); color: var(--ui-on-accent); }
 .picker-preview .picker-chips { margin: 0; padding: 0; } .picker-chips span { display: flex; align-items: center; height: 22px; padding: 0 8px; box-sizing: border-box; }
 .picker-grow { flex: 1; }
 .picker-preview { gap: 12px; } .picker-preview .picker-about { flex: none; gap: 4px; } .picker-about strong { font: 650 .9375rem/1.3 var(--ui-font); }

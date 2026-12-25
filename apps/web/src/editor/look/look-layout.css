@@ -64,7 +64,7 @@
 .editor .look-preview .look-play { display: flex; align-items: center; gap: 8px; height: 36px; min-height: 0; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-panel); color: var(--ui-text); font: 500 .8125rem/1 var(--ui-font); }
 .editor .look-preview .look-play:hover { background: var(--ui-hover); }
 .look-foot { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 16px; }
-.look-scene-pill { display: inline-flex; align-items: center; height: 36px; padding: 0 4px 0 6px; border-radius: 999px; background: light-dark(#15151a, #ededf0); color: light-dark(#fff, #15151a); max-width: 100%; }
+.look-scene-pill { display: inline-flex; align-items: center; height: 36px; padding: 0 4px 0 6px; border-radius: 999px; background: light-dark(#23201b, #f6f0e4); color: light-dark(#fff, #23201b); max-width: 100%; }
 .look-scene-pill.on { box-shadow: 0 0 0 2px var(--ui-bg), 0 0 0 4px var(--ui-accent); }
 .editor .look-scene-pill .look-scene-name { display: flex; align-items: center; gap: 8px; min-width: 0; height: 28px; min-height: 0; padding: 0 4px 0 2px; border: 0; border-radius: 999px; background: none; color: inherit; font: 600 .8125rem/1 var(--ui-font); }
 .look-scene-pill .look-scene-name b { flex: none; display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: rgb(128 128 128 / .35); font: 600 .6875rem/1 var(--ui-font); }
@@ -303,7 +303,7 @@
 .look-stage[data-mark-kind="heading"] .scene-text-heading:not(textarea),
 .look-stage[data-mark-kind="body"] .scene-text-body:not(textarea),
 .look-stage[data-mark-kind="small"] :is(.scene-text-small:not(textarea), .q-screen-chip, .q-head-label, .q-head-time, .q-screen-answered .progress-line, .q-ring-face) { outline: 2px solid #fff; outline-offset: 3px; border-radius: 6px; }
-.look-kind-mark { position: absolute; z-index: 5; display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--ui-accent); color: #fff; font: 600 11px var(--ui-font); pointer-events: none; }
+.look-kind-mark { position: absolute; z-index: 5; display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--ui-accent); color: var(--ui-on-accent); font: 600 11px var(--ui-font); pointer-events: none; }
 .look-kind-colours .color-trigger.color-trigger.look-swatch { display: grid; place-items: center; width: 30px; min-height: 0; height: 30px; padding: 0; gap: 0; border: 1px dashed var(--ui-border-strong); border-radius: 8px; color: var(--ui-muted); justify-self: auto; }
 .look-kind-colours .color-trigger.look-swatch > .color-chip { display: none; }
 .look-kind-foot > .hint { flex: 1; min-width: 0; }

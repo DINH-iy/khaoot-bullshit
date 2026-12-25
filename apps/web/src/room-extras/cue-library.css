@@ -30,7 +30,7 @@
 .lib-picker .cue-library .cue-library-pick { flex: 1; min-width: 0; height: 44px; min-height: 0; gap: 10px; padding: 0 44px 0 8px; border-radius: 9px; color: var(--ui-text); }
 .lib-picker .cue-library .cue-library-pick:focus-visible { outline: 3px solid color-mix(in srgb, var(--ui-accent) 35%, transparent); outline-offset: -1px; }
 .lib-picker .cue-library-art { width: 30px; height: 30px; border-radius: 7px; background: var(--ui-soft); color: var(--ui-muted); }
-.lib-picker .cue-library-list li.is-now .cue-library-art { background: var(--ui-accent); color: #fff; }
+.lib-picker .cue-library-list li.is-now .cue-library-art { background: var(--ui-accent); color: var(--ui-on-accent); }
 .lib-picker .cue-library-name { font-size: 13px; font-weight: 600; }
 .lib-picker .cue-library-length { flex: none; font-size: 12px; color: var(--ui-muted); font-variant-numeric: tabular-nums; }
 .lib-picker .cue-library .cue-library-play { position: absolute; right: 8px; top: 8px; width: 28px; height: 28px; border-radius: 8px; background: none; color: var(--ui-text); transition: transform 100ms cubic-bezier(.2, .8, .2, 1), background-color 150ms ease-out; }

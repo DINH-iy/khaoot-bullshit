@@ -4,8 +4,8 @@
   /* The editor's own names for the app's tokens (ui/tokens.css): one set of colours for the whole editor. */
   --e-bg: var(--ui-bg); --e-panel: var(--ui-panel); --e-card: var(--ui-panel);
   --e-border: var(--ui-border); --e-text: var(--ui-text); --e-muted: var(--ui-muted);
-  --e-accent: var(--ui-accent); --e-accent-soft: var(--ui-accent-soft); --e-line: light-dark(#8d90a0, #8a8fa0);
-  --e-danger: light-dark(#b91c1c, #f87171); --e-dot: light-dark(#d8d8de, #2a2a31);
+  --e-accent: var(--ui-accent); --e-accent-soft: var(--ui-accent-soft); --e-line: light-dark(#9a8f7c, #8f8370);
+  --e-danger: var(--ui-danger); --e-dot: light-dark(#ddd2bd, #322c24);
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; height: 100dvh; background: var(--e-bg); color: var(--e-text);
 }
 .editor-main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; min-height: 0; max-width: none; margin: 0; padding: 0; }
@@ -14,7 +14,7 @@
 .editor .title-input:hover, .editor .title-input:focus { border-color: var(--e-border); background: var(--e-bg); }
 .crumb { margin: 0 6px; color: var(--e-muted); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: min(36rem, 60vw); } .crumb a { color: inherit; }
 .flow-tools button, .inspector button { background: var(--e-panel); color: var(--e-text); border: 1px solid var(--e-border); }
-.editor button.accent { background: var(--e-accent); color: light-dark(#fff, #1d1730); border-color: var(--e-accent); }
+.editor button.accent { background: var(--e-accent); color: var(--ui-on-accent); border-color: var(--e-accent); }
 .tabs { display: inline-flex; padding: 4px; gap: 4px; border-radius: 12px; background: light-dark(#e8e8ee, #16171b); }
 .tabs button { background: transparent; color: var(--e-muted); border: 0; min-height: 40px; }
 .tabs button[aria-selected="true"] { background: var(--e-panel); color: var(--e-text); }
@@ -52,14 +52,14 @@
 .kind-route .card-label, .start-flag { color: var(--e-accent); }
 .card-thumb { display: grid; place-items: center; height: 44px; border-radius: 8px; margin-bottom: 10px; font-weight: 800; font-size: 1.3rem; line-height: 1; overflow: hidden; text-align: center; padding: 0 8px;
   background: light-dark(#f0eadb, #3d3624); color: light-dark(#8a6514, #f0c66e); }
-.thumb-info { background: light-dark(#1d1d22, #f2f2f5); color: light-dark(#fff, #1d1d22); font-size: .95rem; }
+.thumb-info { background: light-dark(#23201b, #f6f0e4); color: light-dark(#fff, #23201b); font-size: .95rem; }
 .thumb-route { background: var(--e-accent-soft); color: var(--e-accent); }
 .thumb-challenge { background: light-dark(#dff2ec, #20382f); color: light-dark(#1d6b54, #8fe0c4); }
-.thumb-vote, .thumb-scoreboard { background: light-dark(#e9e2ff, #33294f); color: var(--e-accent); }
+.thumb-vote, .thumb-scoreboard { background: var(--ui-accent-soft); color: var(--e-accent); }
 .thumb-text, .thumb-media { background: light-dark(#e2ecfa, #22304a); color: light-dark(#2457a6, #9cc0ff); }
 .card-title { margin: 0; font-weight: 650; font-size: 1.02rem; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .card-line { margin: 4px 0 0; color: var(--e-muted); font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.card-problems { position: absolute; right: 12px; top: 12px; margin: 0; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 700; background: var(--e-danger); color: light-dark(#fff, #2a0d12); }
+.card-problems { position: absolute; right: 12px; top: 12px; margin: 0; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 700; background: var(--e-danger); color: var(--ui-on-danger); }
 /* Ports: round handles on the card edge, with generous invisible hit areas. */
 .port { position: absolute; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; border: 2px solid var(--e-line); background: var(--e-bg); box-sizing: border-box; }
 .port::after { content: ''; position: absolute; inset: -14px; border-radius: 50%; }
@@ -83,7 +83,7 @@
 .option-row { display: flex; gap: 8px; align-items: center; } .option-row input:not([type=radio]) { flex: 1; min-width: 0; }
 .option-row input[type=radio] { width: 22px; height: 22px; flex: none; }
 .hint, .start-note { margin: 0; color: var(--e-muted); font-size: .9rem; }
-.editor button.danger { background: var(--e-danger); color: light-dark(#fff, #2a0d12); border-color: var(--e-danger); }
+.editor button.danger { background: var(--e-danger); color: var(--ui-on-danger); border-color: var(--e-danger); }
 .editor button.danger-outline { color: var(--e-danger); border-color: var(--e-danger); background: transparent; }
 .editor button.danger-outline:hover:not(:disabled), .editor button.danger-outline:focus-visible { background: color-mix(in srgb, var(--e-danger) 12%, transparent); }
 @media (max-width: 700px) {
@@ -164,13 +164,13 @@
 .editor .scene-row:hover { background: var(--e-bg) !important; }
 .editor .scene-row.current { border-color: var(--e-accent) !important; background: var(--e-accent-soft) !important; }
 .row-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; flex: none; background: light-dark(#f0eadb, #3d3624); color: light-dark(#8a6514, #f0c66e); }
-.row-icon.thumb-info { background: light-dark(#1d1d22, #f2f2f5); color: light-dark(#fff, #1d1d22); }
+.row-icon.thumb-info { background: light-dark(#23201b, #f6f0e4); color: light-dark(#fff, #23201b); }
 .row-icon.thumb-route, .row-icon.thumb-vote, .row-icon.thumb-scoreboard, .row-icon.thumb-minigame, .row-icon.thumb-draw { background: var(--e-accent-soft); color: var(--e-accent); }
 .row-icon.thumb-challenge { background: light-dark(#dff2ec, #20382f); color: light-dark(#1d6b54, #8fe0c4); }
 .row-icon.thumb-text, .row-icon.thumb-media, .row-icon.thumb-order { background: light-dark(#e2ecfa, #22304a); color: light-dark(#2457a6, #9cc0ff); }
 .row-text { display: grid; min-width: 0; } .row-text small { color: var(--e-muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; }
 .row-text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.row-problems { margin-left: auto; padding: 1px 8px; border-radius: 999px; background: var(--e-danger); color: light-dark(#fff, #2a0d12); font-size: .75rem; font-weight: 700; }
+.row-problems { margin-left: auto; padding: 1px 8px; border-radius: 999px; background: var(--e-danger); color: var(--ui-on-danger); font-size: .75rem; font-weight: 700; }
 .scene-timeline-detail { display: none; }
 .scene-stage { overflow: auto; padding: 24px; display: grid; gap: 16px; align-content: start; background-color: var(--e-bg); background-image: radial-gradient(var(--e-dot) 1.2px, transparent 1.2px); background-size: 24px 24px; }
 .part-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -187,7 +187,7 @@
 .tv-options { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .tv-options.order { grid-template-columns: 1fr; }
 .tv-options:not(.options-board) li { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 10px; background: rgb(255 255 255 / .1); font-weight: 600; }
-.tv-options:not(.options-board) li > .answer-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #b8a2ff; color: #1d1730; font-weight: 800; flex: none; }
+.tv-options:not(.options-board) li > .answer-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #ff9f84; color: #2a0b02; font-weight: 800; flex: none; }
 /* Show answers in the preview: one sample card and who wrote it, as the shared screen shows a card. */
 .tv-answer-sample { display: flex; align-items: center; gap: calc(3 * var(--cq, 1cqw)); }
 .tv-answer-sample p { flex: 1; margin: 0; padding: calc(3 * var(--cq, 1cqw)); border-radius: calc(1.5 * var(--cq, 1cqw)); background: var(--r-surface, #fff2); font-size: calc(3.2 * var(--cq, 1cqw)); font-weight: 800; text-align: center; }
@@ -389,7 +389,7 @@
 .editor .flow-group-colours button[aria-pressed="true"] { border-color: var(--e-accent); }
 .flow-group-swatch {
   display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
-  background: var(--group-colour, var(--e-accent)); color: light-dark(#fff, #1d1d22);
+  background: var(--group-colour, var(--e-accent)); color: light-dark(#fff, #23201b);
 }
 .flow-group[data-group-colour^="#"] :is(.flow-group-name, .card-label, .thumb-group) {
   color: color-mix(in srgb, var(--group-colour) 46%, var(--e-text));
@@ -399,7 +399,7 @@
 .ed-dialog h2 { margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; } .ed-dialog p { margin: 0; color: var(--e-muted); }
 .ed-dialog .actions { justify-content: flex-end; }
 .ed-dialog button { background: var(--e-panel); color: var(--e-text); border: 1px solid var(--e-border); }
-.ed-dialog button.danger { background: var(--e-danger); color: light-dark(#fff, #2a0d12); border-color: var(--e-danger); }
+.ed-dialog button.danger { background: var(--e-danger); color: var(--ui-on-danger); border-color: var(--e-danger); }
 /* ---------- Spacing and chevrons (overrides) ---------- */
 /* One drawn chevron for every group that opens: points right when closed, down when open, centred on the title. */
 .ed-section > summary::before, .game-settings-panel details.game-settings > summary::before {
@@ -464,14 +464,14 @@
 
 /* Character counter under a nearly full text field (field-limit.tsx). */
 .field-limit { position: fixed; z-index: 60; transform: translate(-100%, 4px); padding: 2px 8px; border-radius: 6px; font-size: .78rem; font-variant-numeric: tabular-nums; pointer-events: none;
-  background: light-dark(#2b2540, #ece8f8); color: light-dark(#fff, #1d1b2e); }
-.field-limit.full { background: var(--e-danger); color: light-dark(#fff, #2a0d12); }
+  background: light-dark(#23201b, #f6f0e4); color: light-dark(#fff, #23201b); }
+.field-limit.full { background: var(--e-danger); color: var(--ui-on-danger); }
 
 /* A few buttons for one setting (quiz layout, what a scoreboard shows, a look's background…). */
 .segmented { display: flex; flex-wrap: wrap; gap: 6px; }
 .segmented button { min-height: 36px; padding: 4px 12px; border-radius: 999px; }
 .segmented button { background: var(--e-panel); color: var(--e-text); border: 1px solid var(--e-border); }
-.segmented button[aria-pressed=true] { background: light-dark(#2a1d5c, var(--e-accent)); color: light-dark(#fff, #1d1730); border-color: light-dark(#2a1d5c, var(--e-accent)); font-weight: 600; }
+.segmented button[aria-pressed=true] { background: var(--e-accent); color: var(--ui-on-accent); border-color: var(--e-accent); font-weight: 600; }
 .ed-choice { display: grid; gap: 6px; } .ed-choice > .field-title { margin: 0; }
 /* Field titles in the scene panel read like the other labels, not like section captions. */
 .ed-choice > .field-title { font-size: .9rem; font-weight: 600; text-transform: none; letter-spacing: normal; color: var(--e-text); }
@@ -722,7 +722,7 @@
 .check-row { display: flex; align-items: center; gap: 4px; }
 /* Checkboxes in the editor: a rounded box in the editor's colour, its words on the same line. */
 .editor input[type=checkbox] { appearance: none; flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; border: 2px solid var(--e-line); border-radius: 6px; background: var(--e-panel); cursor: pointer; transition: background .12s, border-color .12s; }
-.editor input[type=checkbox]::after { content: ""; width: 10px; height: 5px; margin-top: -3px; border: solid light-dark(#fff, #1d1730); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg) scale(0); transition: transform .12s; }
+.editor input[type=checkbox]::after { content: ""; width: 10px; height: 5px; margin-top: -3px; border: solid var(--ui-on-accent); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg) scale(0); transition: transform .12s; }
 .editor input[type=checkbox]:checked { background: var(--e-accent); border-color: var(--e-accent); }
 .editor input[type=checkbox]:checked::after { transform: rotate(-45deg) scale(1); }
 .editor input[type=checkbox]:focus-visible { outline: 2px solid var(--e-accent); outline-offset: 2px; }
@@ -1098,10 +1098,10 @@
 .scene-canvas .canvas-text-box[data-fixed] > .canvas-text-reading { block-size: var(--box-height); }
 
 .canvas-box-frame { position: relative; min-width: 0; border-radius: 4px; }
-/* Board SceneCanvas: a thin violet outline, white square grips, a knob on a stem above the box. The handles sit inside
+/* Board SceneCanvas: a thin outline in the app's accent with a line in the other tone around it (it lies on any style), white square grips, a knob on a stem above the box. The handles sit inside
    the frame, so they turn with it and stay on the box; only the selected object shows them. */
-.canvas-box-frame:hover:not([data-selected]) { outline: 1px solid color-mix(in srgb, #8B74FF 70%, transparent); outline-offset: 1px; }
-.canvas-box-frame[data-selected] { outline: 1.5px solid #8B74FF; outline-offset: 1px; }
+.canvas-box-frame:hover:not([data-selected]) { outline: 1px solid color-mix(in srgb, var(--ui-accent) 80%, transparent); outline-offset: 1px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-on-accent) 70%, transparent); }
+.canvas-box-frame[data-selected] { outline: 1.5px solid var(--ui-accent); outline-offset: 1px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-on-accent) 70%, transparent), 0 0 0 3.5px color-mix(in srgb, var(--ui-on-accent) 70%, transparent); }
 .room .canvas-box-handle {
   position: absolute; z-index: 3; display: block; margin: 0; padding: 0; min-height: 0;
   border: 0; background: transparent; color: var(--e-text); box-shadow: none;
@@ -1116,9 +1116,9 @@
 .room .canvas-box-handle.move.drag-surface { inset: 0; clip-path: none; border-radius: 4px; }
 /* A picture is picked by clicking it (board SceneCanvasPicture), not only from the panel. */
 .room .canvas-box-frame > .canvas-box-handle.move.drag-surface { pointer-events: auto; }
-.room .canvas-box-handle.move:focus-visible { outline: 2px solid var(--e-focus, #8B74FF); outline-offset: -9px; }
+.room .canvas-box-handle.move:focus-visible { outline: 2px solid var(--e-focus, var(--ui-accent)); outline-offset: -9px; }
 .room .canvas-box-handle.resize {
-  width: 10px; height: 10px; margin: -5px; border-radius: 3px; background: #fff; border: 1.5px solid #8B74FF;
+  width: 10px; height: 10px; margin: -5px; border-radius: 3px; background: #fff; border: 1.5px solid var(--ui-accent);
   box-shadow: 0 1px 2px rgb(0 0 0 / .25);
 }
 /* A bigger invisible target around each grip for fingers and quick pointers. */
@@ -1131,14 +1131,14 @@
 .room .canvas-box-handle.grip-s { left: 50%; top: calc(100% + 1px); cursor: ns-resize; }
 .room .canvas-box-handle.grip-sw { left: -1px; top: calc(100% + 1px); cursor: nesw-resize; }
 .room .canvas-box-handle.grip-w { left: -1px; top: 50%; cursor: ew-resize; }
-.room .canvas-box-handle.resize:focus-visible { outline: 2px solid #8B74FF; outline-offset: 2px; }
+.room .canvas-box-handle.resize:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
 .room .canvas-box-handle.rotate {
   left: calc(50% - 8px); top: -36px; width: 16px; height: 16px; border-radius: 50%;
-  background: #fff; border: 1.5px solid #8B74FF; box-shadow: 0 1px 2px rgb(0 0 0 / .25); cursor: grab;
+  background: #fff; border: 1.5px solid var(--ui-accent); box-shadow: 0 1px 2px rgb(0 0 0 / .25); cursor: grab;
 }
-.room .canvas-box-handle.rotate::after { content: ''; position: absolute; left: calc(50% - .75px); top: 100%; width: 1.5px; height: 21px; background: #8B74FF; pointer-events: none; }
+.room .canvas-box-handle.rotate::after { content: ''; position: absolute; left: calc(50% - .75px); top: 100%; width: 1.5px; height: 21px; background: var(--ui-accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-on-accent) 70%, transparent); pointer-events: none; }
 .room .canvas-box-handle.rotate:active { cursor: grabbing; }
-.room .canvas-box-handle.rotate:focus-visible { outline: 2px solid #8B74FF; outline-offset: 2px; }
+.room .canvas-box-handle.rotate:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
 .canvas-image-frame { width: 100%; }
 .canvas-box-frame[data-dragging] { z-index: 2; }
 .canvas-snap-guides { position: fixed; inset: 0; z-index: 146; pointer-events: none; }

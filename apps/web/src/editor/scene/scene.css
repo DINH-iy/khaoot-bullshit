@@ -464,7 +464,7 @@
 .editor .scene-editor .scene-props .choice-card:hover { border-color: var(--ui-border-strong); }
 .editor .scene-editor .scene-props .choice-card[aria-pressed="true"] { border-color: var(--ui-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 16%, transparent); }
 .scene-props .choice-card-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--ui-soft); color: var(--ui-muted); }
-.scene-props .choice-card[aria-pressed="true"] .choice-card-icon { background: var(--ui-accent); color: #fff; }
+.scene-props .choice-card[aria-pressed="true"] .choice-card-icon { background: var(--ui-accent); color: var(--ui-on-accent); }
 .scene-props .choice-card-text { flex: 1; min-width: 0; display: grid; gap: 2px; } .scene-props .choice-card-text strong { font: 600 .8125rem/1.3 var(--ui-font); } .scene-props .choice-card-text small { font: 400 .75rem/1.35 var(--ui-font); color: var(--ui-muted); }
 .scene-props .choice-card .seg-radio { flex: none; width: 16px; height: 16px; border: 1.5px solid var(--ui-border-strong); border-radius: 50%; background: var(--ui-panel); }
 .scene-props .choice-card[aria-pressed="true"] .seg-radio { border-color: var(--ui-accent); background: var(--ui-accent); box-shadow: inset 0 0 0 3px var(--ui-panel); }
@@ -662,7 +662,7 @@
 .scene-props .duel-card .duel-card-actions > button { width: 100%; justify-content: center; }
 /* Guess the number (step 4.1): the slider's range under the right number. */
 .scene-props .guess-number-range { display: flex; flex-direction: column; gap: 10px; }
-.scene-props .field-problem { color: var(--ui-danger, #dc2626); }
+.scene-props .field-problem { color: var(--ui-danger); }
 /* The picture's height limits (a share of the screen's height) count against the 1440 × 810 screen drawn here, not the
    editor's window, so a wide picture stays inside the screen as it does on the room's shared screen. */
 :is(.scene-editor, .simple-stage, .look-scene) .tv-screen[data-question] { --dvh: calc(8.1 * var(--qu)); }
@@ -714,11 +714,11 @@
 .editor .item-file .small-button { margin: 4px 0 0; }
 
 /* The toolbar over a selected item stays white, whatever the editor's colours (board SceneCanvasAnswer). */
-.editor .canvas-object-toolbar { color-scheme: light; --e-text: #18181b; --e-muted: #63636d; --e-panel: #fff; --e-bg: #f6f6f7; --e-border: #e4e4e8; --e-line: #cfcfd6; --e-accent-soft: #efebff;
-  --ui-text: #18181b; --ui-muted: #63636d; --ui-panel: #fff; --ui-bg: #f6f6f7; --ui-soft: #f0f0f2; --ui-hover: #f2f2f4; --ui-border: #e4e4e8; background: #fff; color: #18181b; border-color: #e4e4e8; }
-.canvas-object-toolbar .canvas-tool-divider { align-self: stretch; width: 1px; margin: 6px 3px; background: #e4e4e8; }
+.editor .canvas-object-toolbar { color-scheme: light; --e-text: #23201b; --e-muted: #6c6456; --e-panel: #fffdf8; --e-bg: #f6f0e4; --e-border: #e4dac7; --e-line: #cdc0a9; --e-accent-soft: #fbe7da;
+  --ui-text: #23201b; --ui-muted: #6c6456; --ui-panel: #fffdf8; --ui-bg: #f6f0e4; --ui-soft: #f0e8d8; --ui-hover: #f1eadc; --ui-border: #e4dac7; background: #fffdf8; color: #23201b; border-color: #e4dac7; }
+.canvas-object-toolbar .canvas-tool-divider { align-self: stretch; width: 1px; margin: 6px 3px; background: #e4dac7; }
 .editor .canvas-object-toolbar .canvas-tool-turn { min-width: 40px; font-variant-numeric: tabular-nums; }
-.canvas-readout { position: absolute; top: 100%; left: 50%; z-index: 3; translate: -50% 12px; padding: 3px 8px; border-radius: 6px; background: #8b74ff; color: #fff; font: 600 11px/1.3 Inter, system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
+.canvas-readout { position: absolute; top: 100%; left: 50%; z-index: 3; translate: -50% 12px; padding: 3px 8px; border-radius: 6px; background: #b8430f; color: #fff; font: 600 11px/1.3 Inter, system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
 .editor .item-switch .ui-switch { width: 36px; height: 22px; min-height: 0; padding: 0; border: 0; border-radius: 999px; background: var(--ui-border-strong); box-shadow: none; }
 .editor .item-switch .ui-switch[aria-checked="true"] { background: var(--ui-accent); }
 
@@ -820,9 +820,9 @@
 
 /* A scene's steps in the scene list: a dot per step before and after, the scene itself the bigger dot between. */
 
-/* The scene list's small roadmap (board SceneRoadmap, owner 16 Dec 2026): a dot per step, purple above the icon for the
+/* The scene list's small roadmap (board SceneRoadmap, owner 16 Dec 2026): a dot per step, orange above the icon for the
    steps before, pink below for the steps after; the selected scene opens into its steps on one line through its icon. */
-.scene-editor { --road-before: light-dark(#6d4fe0, #9f8bff); --road-after: light-dark(#db2777, #f472b6); }
+.scene-editor { --road-before: var(--ui-accent); --road-after: light-dark(#db2777, #f472b6); }
 .scene-editor .row-station { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; align-self: stretch; }
 .scene-editor .row-dot { flex: none; width: 5px; height: 5px; border-radius: 50%; }
 .scene-editor .row-dot.is-before { background: var(--road-before); }
@@ -889,7 +889,7 @@
 /* The reveal of a round of drawings or uploads (moment-preview.tsx): the room's gallery or card, with its own heading row. */
 .scene-stage .tv-screen .canvas-moment.canvas-cards { inset: calc(36 * var(--qu)) calc(56 * var(--qu)); }
 .canvas-sample-doodle { width: 62%; height: 62%; fill: none; stroke: #33406e; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
-.canvas-sample-upload { display: grid; place-items: center; width: 100%; height: 100%; background: color-mix(in srgb, var(--r-accent, #8B74FF) 14%, #fff); color: color-mix(in srgb, var(--r-accent, #8B74FF) 70%, #18181b); }
+.canvas-sample-upload { display: grid; place-items: center; width: 100%; height: 100%; background: color-mix(in srgb, var(--r-accent, var(--ui-accent)) 14%, #fff); color: color-mix(in srgb, var(--r-accent, var(--ui-accent)) 70%, #23201b); }
 .canvas-sample-upload svg { width: 26%; height: auto; }
 
 /* The doodle drawn in the editor (owner, 16 Dec 2026: even spacing): colours, then the sizes with the eraser in one
@@ -924,7 +924,7 @@
 
 /* Pick teams › Set up while the teams pick nothing themselves: its screen with a note that the room skips it (editor colours). */
 .canvas-skipped { position: absolute; z-index: 30; left: 50%; bottom: 4%; translate: -50% 0; display: flex; align-items: center; gap: 6px; width: max-content;
-  max-width: 88%; margin: 0; padding: 6px 12px; border-radius: 999px; background: rgb(20 18 28 / .88); color: #fff; font: 600 12px/1.3 var(--font-ui, system-ui), sans-serif;
+  max-width: 88%; margin: 0; padding: 6px 12px; border-radius: 999px; background: rgb(23 20 16 / .88); color: #fff; font: 600 12px/1.3 var(--font-ui, system-ui), sans-serif;
   letter-spacing: 0; text-transform: none; box-shadow: 0 4px 16px rgb(0 0 0 / .3); pointer-events: none; }
 .phone-screen .canvas-skipped { bottom: 6%; border-radius: 12px; font-size: 11px; text-align: left; }
 .scene-canvas .tv-screen .canvas-captains-hint { align-self: center; display: flex; align-items: center; gap: calc(8 * var(--qu)); margin: calc(-12 * var(--qu)) auto 0; padding: calc(6 * var(--qu)) calc(16 * var(--qu)); border-radius: 999px; width: fit-content; background: var(--r-surface); color: var(--r-muted); font-size: calc(17 * var(--qf)); font-weight: 600; }
@@ -934,7 +934,7 @@
 /* A game text typed in place on the canvas (presentation/look-text.tsx): a quiet dashed line shows it can be typed. */
 .scene-canvas .look-text-edit { cursor: text; outline: 0; border-radius: 3px; text-decoration: underline dashed color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: .2em; }
 .scene-canvas .look-text-edit:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
-.scene-canvas .look-text-edit[data-typing] { text-decoration: none; background: color-mix(in srgb, currentColor 10%, transparent); box-shadow: 0 0 0 2px var(--ui-accent, #7c5cff); }
+.scene-canvas .look-text-edit[data-typing] { text-decoration: none; background: color-mix(in srgb, currentColor 10%, transparent); box-shadow: 0 0 0 2px var(--ui-accent); }
 /* A results sample on the canvas: nothing in it can be pressed, but its game texts can be typed over (look-text.tsx). */
 .scene-canvas [data-sample] { pointer-events: none; user-select: none; }
 .scene-canvas [data-sample] .look-text-edit { pointer-events: auto; user-select: text; }
@@ -950,10 +950,10 @@
 .scene-props .chip-library-text .hint { margin: 0; font-size: 12px; }
 .scene-props .chip-library-add { flex: none; display: inline-flex; align-items: center; gap: 4px; }
 /* The chips in the top line and under a challenge can be selected on the canvas (owner, 17 Dec 2026): a pointer over
-   them, and the canvas's purple outline on the selected one. */
+   them, and the canvas's outline on the selected one. */
 .scene-canvas .tv-screen [data-chip] { cursor: pointer; pointer-events: auto; }
-.scene-canvas .tv-screen [data-chip]:hover:not([data-chip-selected]) { outline: 1.5px dashed color-mix(in srgb, #8B74FF 70%, transparent); outline-offset: 2px; }
-.scene-canvas .tv-screen [data-chip-selected] { outline: 1.5px solid #8B74FF; outline-offset: 2px; }
+.scene-canvas .tv-screen [data-chip]:hover:not([data-chip-selected]) { outline: 1.5px dashed color-mix(in srgb, var(--ui-accent) 70%, transparent); outline-offset: 2px; }
+.scene-canvas .tv-screen [data-chip-selected] { outline: 1.5px solid var(--ui-accent); outline-offset: 2px; filter: drop-shadow(0 0 1px color-mix(in srgb, var(--ui-on-accent) 70%, transparent)); }
 /* The room's own head line inside the canvas's head (a scene played in teams) takes the full width, as in the room: the
    team chips in the middle, the clock on the right (owner, 17 Dec 2026: they bunched up on the left). */
 .tv-screen > .canvas-question-head > .q-screen-head { flex: 1; min-width: 0; }

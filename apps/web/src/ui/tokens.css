@@ -6,25 +6,26 @@
  */
 :root, .ui-scheme {
   /* Colours */
-  --ui-bg: light-dark(#f6f6f7, #131316);
-  --ui-chrome: light-dark(#fbfbfc, #17171b);
-  --ui-panel: light-dark(#ffffff, #1d1d22);
-  --ui-soft: light-dark(#f0f0f2, #26262c);
-  --ui-hover: light-dark(#f1f1f3, #26262c);
-  --ui-border: light-dark(#e4e4e8, #2c2c33);
-  --ui-border-soft: light-dark(#eeeef1, #25252b);
-  --ui-border-strong: light-dark(#cfcfd6, #3a3a42);
-  --ui-text: light-dark(#18181b, #ededf0);
-  --ui-muted: light-dark(#63636d, #a1a1ab);
-  --ui-accent: light-dark(#6d4fe0, #8b74ff);
-  --ui-accent-hover: light-dark(#5f42d2, #9c88ff);
-  --ui-accent-text: light-dark(#5638c9, #b9a8ff);
-  --ui-accent-soft: light-dark(#efebff, rgb(139 116 255 / .16));
-  --ui-on-accent: light-dark(#ffffff, #120b2e);
-  --ui-warn: light-dark(#b45309, #fbbf24);
-  --ui-warn-bg: light-dark(#fef3c7, #3a2c0c);
-  --ui-danger: light-dark(#dc2626, #f87171);
-  --ui-ok: light-dark(#16a34a, #22c55e);
+  --ui-bg: light-dark(#f6f0e4, #171410);
+  --ui-chrome: light-dark(#fbf7ee, #1f1b16);
+  --ui-panel: light-dark(#fffdf8, #272219);
+  --ui-soft: light-dark(#f0e8d8, #2e2821);
+  --ui-hover: light-dark(#f1eadc, #2e2821);
+  --ui-border: light-dark(#e4dac7, #3a332a);
+  --ui-border-soft: light-dark(#ece4d4, #322c24);
+  --ui-border-strong: light-dark(#cdc0a9, #4b4237);
+  --ui-text: light-dark(#23201b, #f6f0e4);
+  --ui-muted: light-dark(#6c6456, #b8ab96);
+  --ui-accent: light-dark(#b8430f, #ff7a55);
+  --ui-accent-hover: light-dark(#9f380a, #ff8e6e);
+  --ui-accent-text: light-dark(#9f380a, #ff9f84);
+  --ui-accent-soft: light-dark(#fbe7da, #3f2519);
+  --ui-on-accent: light-dark(#ffffff, #2a0b02);
+  --ui-warn: light-dark(#8f5a00, #fbbf24);
+  --ui-warn-bg: light-dark(#fdefc8, #3a2c0c);
+  --ui-danger: light-dark(#c0143c, #ff6b8b);
+  --ui-on-danger: light-dark(#ffffff, #2a0b02);
+  --ui-ok: light-dark(#1b7f42, #5fcf7f);
   --ui-scrim: light-dark(rgb(24 24 27 / .18), rgb(0 0 0 / .45));
   --ui-shadow-far: light-dark(rgb(24 24 27 / .14), rgb(0 0 0 / .5));
   --ui-shadow-near: light-dark(rgb(24 24 27 / .06), rgb(0 0 0 / .3));

@@ -51,7 +51,7 @@ export function GroupColourDialog({ colour, onClose, onSelect }: {
   const t = useTexts('editor-flow');
   const label = useTexts('flow-group-colours');
   const controls = useTexts('editor-controls');
-  const [custom, setCustom] = useState(() => colour?.startsWith('#') ? colour : '#6d4fe0');
+  const [custom, setCustom] = useState(() => colour?.startsWith('#') ? colour : '#b8430f');
   return <GroupDialog title={t('groupColour')} onClose={onClose}>
     <div className="flow-group-colours">
       {(['default', ...FLOW_GROUP_COLOURS] as const).map(choice => {

@@ -1,10 +1,10 @@
 /* The app's colour picker: a trigger showing the colour, and its panel over the page. */
 .color-pop, .color-trigger {
-  --pick-border: var(--e-border, var(--r-line, light-dark(#928b9f, #655e74)));
-  --pick-panel: var(--e-panel, var(--r-surface, light-dark(#fff, #252130)));
-  --pick-text: var(--e-text, var(--r-text, light-dark(#221f2a, #f4efff)));
-  --pick-muted: var(--e-muted, var(--r-muted, light-dark(#625a71, #c2b9d3)));
-  --pick-accent: var(--e-accent, var(--r-accent, light-dark(#6440bb, #b9a2ff)));
+  --pick-border: var(--e-border, var(--r-line, light-dark(#9a8f7c, #6b604f)));
+  --pick-panel: var(--e-panel, var(--r-surface, light-dark(#fffdf8, #272219)));
+  --pick-text: var(--e-text, var(--r-text, light-dark(#23201b, #f6f0e4)));
+  --pick-muted: var(--e-muted, var(--r-muted, light-dark(#6c6456, #b8ab96)));
+  --pick-accent: var(--e-accent, var(--r-accent, light-dark(#b8430f, #ff7a55)));
   --pick-danger: var(--e-danger, light-dark(#a3122a, #ff9aa8));
   --pick-checker: repeating-conic-gradient(light-dark(#d4d4dc, #50525e) 0 25%, light-dark(#fff, #2c2e36) 0 50%) 0 0 / 10px 10px;
 }
@@ -46,7 +46,7 @@
 /* HEX | RGBA, and the eyedropper at the end. */
 .color-format { display: flex; align-items: center; gap: 6px; }
 .color-pop .color-format button { min-height: 32px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--pick-border); background: var(--pick-panel); color: var(--pick-text); font-size: .8rem; font-weight: 600; letter-spacing: .04em; }
-.color-pop .color-format button[aria-pressed=true] { background: light-dark(#2a1d5c, var(--pick-accent)); color: light-dark(#fff, #1d1730); border-color: light-dark(#2a1d5c, var(--pick-accent)); }
+.color-pop .color-format button[aria-pressed=true] { background: light-dark(#23201b, var(--pick-accent)); color: light-dark(#fff, #2a0b02); border-color: light-dark(#23201b, var(--pick-accent)); }
 .color-pop .color-format .color-dropper { display: grid; place-items: center; width: 36px; height: 36px; min-height: 0; margin-left: auto; padding: 0; border-radius: 10px; letter-spacing: 0; }
 .color-pop .color-format .color-dropper:hover { border-color: var(--pick-accent); color: var(--pick-accent); }
 

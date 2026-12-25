@@ -32,10 +32,10 @@
 .step-tile-name { font-size: 10.5px; font-weight: 600; color: var(--ui-muted); }
 /* The red × on the chosen step (board: top right of the tile). */
 .step-tile-remove { position: absolute; top: -7px; right: -7px; display: grid; place-items: center; width: 18px; height: 18px; min-width: 0; min-height: 0; padding: 0; border: 2px solid var(--ui-panel);
-  border-radius: 50%; background: var(--ui-danger); color: #fff; cursor: pointer; }
+  border-radius: 50%; background: var(--ui-danger); color: var(--ui-on-danger); cursor: pointer; }
 
 .step-scene { display: flex; align-items: center; gap: 10px; min-width: 170px; max-width: 240px; height: 52px; padding: 0 14px; border: 0; border-radius: 10px;
-  background: #18181b; color: #fff; text-align: left; cursor: pointer; }
+  background: #23201b; color: #fff; text-align: left; cursor: pointer; }
 .step-scene[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ui-accent); }
 .step-scene-icon { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: rgb(255 255 255 / .12); flex: none; }
 .step-scene-words { display: grid; min-width: 0; }
@@ -54,7 +54,7 @@
 .step-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px; border: 0; border-radius: 8px; background: none; color: inherit; text-align: left; cursor: pointer; }
 .step-menu-item:hover, .step-menu-item:focus-visible { background: var(--ui-soft); }
 .step-menu-item[aria-disabled="true"] { opacity: .55; cursor: default; }
-.step-menu-thumb { flex: none; width: 72px; height: 40px; overflow: hidden; border-radius: 6px; background: #18181b; }
+.step-menu-thumb { flex: none; width: 72px; height: 40px; overflow: hidden; border-radius: 6px; background: #23201b; }
 .step-menu-words { display: grid; flex: 1; min-width: 0; }
 .step-menu-name { font-size: 13px; font-weight: 600; }
 .step-menu-line { font-size: 12px; color: var(--ui-muted); }
@@ -155,7 +155,7 @@
 .editor .step-custom-add > button { justify-content: center; margin: 0; }
 
 /* ===== The scene bar under the canvas (boards SceneBarBoard, SceneBarOverflow; owner, 16 Dec 2026) ===== */
-.stepbar { --step-before: light-dark(#6d4fe0, #9f8bff); --step-after: light-dark(#db2777, #f472b6); --step-before-text: light-dark(#5638c9, #b9a8ff); --step-after-text: light-dark(#be185d, #f9a8d4);
+.stepbar { --step-before: var(--ui-accent); --step-after: light-dark(#db2777, #f472b6); --step-before-text: var(--ui-accent-text); --step-after-text: light-dark(#be185d, #f9a8d4);
   --tw: 88px; --th: 50px; --tgap: 18px; --link: 28px;
   container: stepbar / inline-size; display: block; padding: 14px 0 4px; }
 .stepbar-row { display: flex; align-items: flex-start; justify-content: center; }
@@ -201,7 +201,7 @@
 /* A step: its real picture, numbered in play order, an edge in its side's colour, its name under it. */
 .stepbar-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; width: var(--tw); }
 .stepbar .stepbar-thumb { position: relative; display: block; width: var(--tw); height: var(--th); min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 9px; overflow: hidden;
-  background: #18181b; box-shadow: 0 0 0 1px var(--ui-border); cursor: pointer; }
+  background: #23201b; box-shadow: 0 0 0 1px var(--ui-border); cursor: pointer; }
 .stepbar .stepbar-thumb[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ui-panel), 0 0 0 4px var(--step-before); }
 .stepbar .stepbar-thumb.is-after[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ui-panel), 0 0 0 4px var(--step-after); }
 .stepbar-thumb .step-thumb { width: var(--tw); height: var(--th); }
@@ -213,7 +213,7 @@
 .stepbar-name { max-width: var(--tw); overflow: hidden; font-size: 11px; font-weight: 550; color: var(--ui-muted); white-space: nowrap; text-overflow: ellipsis; }
 .stepbar-thumb[aria-pressed="true"] ~ .stepbar-name { font-weight: 700; color: var(--ui-text); }
 .stepbar .stepbar-remove { position: absolute; top: -7px; right: -7px; display: grid; place-items: center; width: 20px; height: 20px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%;
-  background: var(--ui-danger); color: #fff; box-shadow: 0 0 0 2px var(--ui-bg, var(--ui-panel)); cursor: pointer; z-index: 1; }
+  background: var(--ui-danger); color: var(--ui-on-danger); box-shadow: 0 0 0 2px var(--ui-bg, var(--ui-panel)); cursor: pointer; z-index: 1; }
 .stepbar-arrow { display: grid; place-items: center; width: var(--tgap); height: var(--th); color: var(--step-before); }
 .stepbar-arrow.is-after { color: var(--step-after); }
 .stepbar-arrow svg { stroke-width: 2.5; }
@@ -221,29 +221,29 @@
 /* The scene: its name, then Question › Reveal (the canvas shows the one pressed). */
 .stepbar-scene { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; flex: 0 1 auto; }
 .stepbar-scene-box { max-width: 100%; }
-.stepbar-scene-box { display: flex; align-items: stretch; height: var(--th); padding: 4px; box-sizing: border-box; border-radius: 12px; background: #18181b; color: #fafafa; }
+.stepbar-scene-box { display: flex; align-items: stretch; height: var(--th); padding: 4px; box-sizing: border-box; border-radius: 12px; background: #23201b; color: #fafafa; }
 .stepbar-scene-box[data-on] { box-shadow: 0 0 0 2px var(--ui-bg, var(--ui-panel)), 0 0 0 4px var(--ui-accent); }
 .stepbar .stepbar-scene-name { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 200px; height: auto; min-height: 0; padding: 0 10px 0 6px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
 .stepbar-scene-icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: #3f3f46; }
 .stepbar-scene-words { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .stepbar-scene-title { overflow: hidden; font-size: 13px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
-.stepbar-scene-line { overflow: hidden; font-size: 11px; color: #a1a1aa; white-space: nowrap; text-overflow: ellipsis; }
-.stepbar-phases { display: flex; align-items: center; gap: 4px; padding: 0 4px; color: #71717a; }
+.stepbar-scene-line { overflow: hidden; font-size: 11px; color: #b8ab96; white-space: nowrap; text-overflow: ellipsis; }
+.stepbar-phases { display: flex; align-items: center; gap: 4px; padding: 0 4px; color: #8a7f6c; }
 .stepbar-scene-name + .stepbar-phases { border-left: 1px solid #3f3f46; }
 .stepbar .stepbar-phase { display: flex; align-items: center; gap: 5px; height: 100%; min-height: 0; padding: 0 9px; border: 0; border-radius: 8px; background: none; color: #fafafa; font-size: 11px; font-weight: 650; cursor: pointer; white-space: nowrap; }
 .stepbar .stepbar-phase[aria-pressed="true"] { background: #3f3f46; }
-.stepbar .stepbar-phase[data-skipped] { color: #71717a; font-weight: 500; }
+.stepbar .stepbar-phase[data-skipped] { color: #8a7f6c; font-weight: 500; }
 .stepbar .stepbar-phase[data-skipped][aria-pressed="true"] { color: #d4d4d8; }
 .stepbar .stepbar-phase:hover:not(:disabled) { background: #27272a; }
 .stepbar .stepbar-phase[aria-pressed="true"]:hover { background: #3f3f46; }
-.stepbar .stepbar-phase:disabled { color: #71717a; cursor: default; }
+.stepbar .stepbar-phase:disabled { color: #8a7f6c; cursor: default; }
 .stepbar-note { font-size: 11px; color: var(--ui-muted); white-space: nowrap; }
 .stepbar-foot { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 14px 0 0; font-size: 12px; color: var(--ui-muted); }
 
 /* Too tight (board SceneBarOverflow): a stack of up to three thumbnails with a count, “Title card +2” under it. */
 .stepbar .stepbar-pile { display: flex; flex-direction: column; align-items: center; gap: 6px; height: auto; min-height: 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .stepbar-cards { position: relative; width: 94px; height: 54px; }
-.stepbar-card { position: absolute; left: calc(var(--at) * 7px); top: calc(var(--at) * 4px); width: 80px; height: 45px; border-radius: 8px; overflow: hidden; background: #18181b;
+.stepbar-card { position: absolute; left: calc(var(--at) * 7px); top: calc(var(--at) * 4px); width: 80px; height: 45px; border-radius: 8px; overflow: hidden; background: #23201b;
   box-shadow: 0 0 0 1px var(--ui-border), 0 2px 6px rgb(0 0 0 / .15); }
 .stepbar-card .step-thumb { width: 80px; height: 45px; }
 .stepbar-card .step-thumb > .tv-screen { transform: scale(.0625); }
@@ -278,7 +278,7 @@
 .step-side-row[data-on], .step-side-row:hover { background: var(--ui-soft); }
 .stepbar .step-side-pick { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; height: auto; min-height: 0; padding: 5px 6px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
 .step-side-n { width: 16px; font-size: 11px; font-weight: 700; color: var(--ui-muted); text-align: right; }
-.step-side-thumb { flex: none; width: 64px; height: 36px; border-radius: 6px; overflow: hidden; background: #18181b; box-shadow: 0 0 0 1px var(--ui-border); }
+.step-side-thumb { flex: none; width: 64px; height: 36px; border-radius: 6px; overflow: hidden; background: #23201b; box-shadow: 0 0 0 1px var(--ui-border); }
 .step-side-thumb .step-thumb { width: 64px; height: 36px; }
 .step-side-thumb .step-thumb > .tv-screen { transform: scale(.05); }
 .step-side-name { flex: 1; font-size: 13px; font-weight: 500; }
@@ -335,11 +335,11 @@
 .canvas-step-under > .tv-screen { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: inherit; }
 .tv-screen:has(> .canvas-step-under) > :is(.scene-slide-text-layer, .scene-slide-image-layer, .scene-slide-images) { z-index: 2; }
 .step-words { pointer-events: auto; cursor: text; border-radius: 6px; outline: 2px dashed transparent; outline-offset: 4px; transition: outline-color .12s ease-out; }
-.step-words:hover { outline-color: color-mix(in srgb, #8B74FF 70%, transparent); }
-.step-words:focus { outline: 2px solid #8B74FF; }
+.step-words:hover { outline-color: color-mix(in srgb, var(--ui-accent) 70%, transparent); }
+.step-words:focus { outline: 2px solid var(--ui-accent); box-shadow: 0 0 0 7px color-mix(in srgb, var(--ui-on-accent) 70%, transparent); }
 .step-words:empty::before { content: '\200b'; }
 .team-phase-none { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 12px; }
 .team-phase-none > svg { flex: none; margin-top: 2px; }
 /* A map scene's places (page 46, board 02): Place 1 of 8 beside the scene's name. */
 .stepbar-place { display: flex; margin: 0; }
-.stepbar-scene-box .stepbar-place .ed-dropdown { width: auto; height: 26px; min-height: 0; gap: 6px; padding: 0 7px 0 8px; border: 0; border-radius: 7px; background: #26262c; color: #ededf0; font: 600 12px var(--ui-font); }
+.stepbar-scene-box .stepbar-place .ed-dropdown { width: auto; height: 26px; min-height: 0; gap: 6px; padding: 0 7px 0 8px; border: 0; border-radius: 7px; background: #2e2821; color: #f6f0e4; font: 600 12px var(--ui-font); }

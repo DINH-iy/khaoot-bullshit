@@ -76,7 +76,7 @@
 .mixer-lane[data-muted] .mixer-clip { opacity: .4; }
 /* A track that is not heard (muted, or another is solo): its head fades too, its buttons stay clear. */
 .mixer-head[data-muted] :is(.mixer-head-name, .mixer-volume) { opacity: .45; }
-.mixer-point-tip { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; height: 18px; padding: 0 6px; border-radius: 5px; background: #18181B; color: #fff; font: 700 10px/18px var(--ui-font); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.mixer-point-tip { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; height: 18px; padding: 0 6px; border-radius: 5px; background: #23201b; color: #fff; font: 700 10px/18px var(--ui-font); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
 .mixer-moment-row { flex: 1; }
 .mixer-moment { position: absolute; top: 30px; bottom: 0; z-index: 2; border-left: 1px dashed color-mix(in srgb, var(--ui-accent) 55%, transparent); pointer-events: none; }
 .mixer-moment-label { position: absolute; top: 3px; margin-left: 3px; height: 16px; padding: 0 6px; border-radius: 4px; background: var(--ui-accent-soft); color: var(--ui-accent-text); font-size: 10px; font-weight: 650; line-height: 16px; white-space: nowrap; }

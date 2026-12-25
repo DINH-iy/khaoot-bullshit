@@ -1,13 +1,13 @@
 /* Admin pages: the working area beside the admin sidebar (admin-shell.css), 20 × 24 in from the edges (boards Adm_*). */
 main.admin-page { width: auto; max-width: none; margin: 0; padding: 20px 24px 48px; box-sizing: border-box; }
 .admin-page select { min-height: 40px; padding: 6px 10px; border-radius: 8px; border: 1px solid light-dark(#8a8a8a, #888); background: light-dark(#fff, #171717); color: inherit; font: inherit; }
-.admin-page button.danger { background: transparent; color: light-dark(#9d1717, #ffb4b4); border: 1px solid currentColor; }
-.admin-page button.danger:hover:not(:disabled), .admin-page button.danger:focus-visible { background: light-dark(#fdecec, #3a1c22); }
+.admin-page button.danger { background: transparent; color: var(--ui-danger); border: 1px solid currentColor; }
+.admin-page button.danger:hover:not(:disabled), .admin-page button.danger:focus-visible { background: color-mix(in srgb, var(--ui-danger) 10%, transparent); }
 @media (max-width: 700px) { main.admin-page { padding: 12px 16px 40px; } }
 .admin-intro { margin: 16px 0; max-width: 46rem; }
 
-.admin-page button.primary { background: #6d3fd6; border-color: #6d3fd6; color: #fff; font-weight: 700; }
-.admin-page button.primary:disabled { background: light-dark(#cfc7e6, #3a3550); border-color: transparent; color: light-dark(#5f5873, #9a93b0); }
+.admin-page button.primary { background: var(--ui-accent); border-color: var(--ui-accent); color: var(--ui-on-accent); font-weight: 700; }
+.admin-page button.primary:disabled { background: var(--ui-border); border-color: transparent; color: var(--ui-muted); }
 /* Admin → GIFs (KLIPY keys): one row per key, its end only, Remove in red; the add form below. */
 .klipy-keys { display: flex; flex-direction: column; gap: 16px; max-width: 640px; }
 .klipy-key-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }

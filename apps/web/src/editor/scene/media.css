@@ -286,7 +286,7 @@
 .trim-save { display: flex; flex-direction: column; gap: 14px; font-family: var(--ui-font); }
 .trim-save-clip { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--ui-soft); }
 .trim-save-clip > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: .8125rem; } .trim-save-clip small { font-size: .75rem; color: var(--ui-muted); font-variant-numeric: tabular-nums; }
-.trim-save-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9px; background: #5b21b6; color: #fff; }
+.trim-save-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9px; background: var(--ui-accent); color: var(--ui-on-accent); }
 .trim-save-play { display: grid; place-items: center; width: 34px; height: 34px; min-height: 0; padding: 0; border: 1px solid var(--ui-border); border-radius: 50%; background: var(--ui-panel); color: var(--ui-text); }
 .trim-save > label { display: flex; flex-direction: column; gap: 6px; font-size: .75rem; font-weight: 500; color: var(--ui-muted); }
 .trim-save > label > input { height: 38px; padding: 0 12px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); font-size: .875rem; }
@@ -307,7 +307,7 @@
   border: 1px solid var(--ui-border, var(--e-border)); border-radius: 12px; background: var(--ui-panel, var(--e-panel)); color: var(--ui-text, var(--e-text)); box-shadow: 0 12px 36px rgb(0 0 0 / .22); overflow: hidden; }
 .song-picker-head { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 12px 6px; font-size: .8125rem; }
 .song-picker-head span { color: var(--ui-muted, var(--e-muted)); font-size: .75rem; }
-.song-picker-search { display: flex; align-items: center; gap: 6px; margin: 0 10px 6px; padding: 0 10px; border: 1.5px solid var(--ui-accent, #8B74FF); border-radius: 9px; color: var(--ui-muted, var(--e-muted)); }
+.song-picker-search { display: flex; align-items: center; gap: 6px; margin: 0 10px 6px; padding: 0 10px; border: 1.5px solid var(--ui-accent); border-radius: 9px; color: var(--ui-muted, var(--e-muted)); }
 .song-picker-search input { flex: 1; min-width: 0; min-height: 32px; padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; font-size: .8125rem; outline: none; }
 .song-picker-list { overflow: auto; padding: 0 6px 6px; }
 .song-picker-list h4 { margin: 8px 6px 4px; color: var(--ui-muted, var(--e-muted)); font-size: .6875rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }

@@ -115,7 +115,7 @@
   padding: 12px 20px; border-top: 1px solid var(--e-border);
 }
 .configuration-actions button { min-height: 44px; }
-.editor .configuration-window .configuration-apply { background: var(--e-accent); border-color: var(--e-accent); color: light-dark(#fff, #20163d); font-weight: 750; }
+.editor .configuration-window .configuration-apply { background: var(--e-accent); border-color: var(--e-accent); color: var(--ui-on-accent); font-weight: 750; }
 @media (min-width: 761px) {
   .configuration-compact-graph .graph-edit-cutoff {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
@@ -169,7 +169,7 @@
   gap: 8px;
   background: var(--e-accent);
   border-color: var(--e-accent);
-  color: light-dark(#fff, #20163d);
+  color: var(--ui-on-accent);
   font-weight: 750;
 }
 .configuration-columns[hidden], .configuration-actions[hidden], .configuration-toolbar[hidden] { display: none; }

@@ -3,7 +3,7 @@
 
 /* The button: a dark pill at the bottom left; a round icon on a phone. */
 .feedback-tab { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 1000; display: inline-flex; align-items: center; gap: 8px;
-  height: 36px; min-height: 0; margin: 0; padding: 0 14px 0 12px; border: 0; border-radius: 999px; background: #18181b; color: #fff;
+  height: 36px; min-height: 0; margin: 0; padding: 0 14px 0 12px; border: 0; border-radius: 999px; background: #23201b; color: #fff;
   font: 600 .875rem/1 var(--ui-font); box-shadow: 0 4px 14px rgb(0 0 0 / .22); cursor: pointer; opacity: .92; transition: opacity 150ms ease-out, transform 100ms var(--ui-ease); }
 .feedback-tab:hover, .feedback-tab:focus-visible { opacity: 1; }
 .feedback-tab:active { transform: scale(.97); }
@@ -82,12 +82,12 @@
 
 /* Pointing at something: the bar (top middle; at the bottom on a phone) and the thing under the pointer, ringed and named. */
 .feedback-picker-bar { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 1002; display: flex; gap: 10px; align-items: center;
-  height: 44px; padding: 0 6px 0 16px; box-sizing: border-box; border-radius: 999px; background: #18181b; color: #fff; font: 600 .9375rem var(--ui-font); box-shadow: 0 10px 30px rgb(0 0 0 / .35); white-space: nowrap; }
+  height: 44px; padding: 0 6px 0 16px; box-sizing: border-box; border-radius: 999px; background: #23201b; color: #fff; font: 600 .9375rem var(--ui-font); box-shadow: 0 10px 30px rgb(0 0 0 / .35); white-space: nowrap; }
 .feedback-picker-bar button { height: 32px; min-height: 0; margin: 0; padding: 0 12px; border: 0; border-radius: 999px; background: #3f3f46; color: #fff; font: 600 .8125rem var(--ui-font); cursor: pointer; }
-.feedback-picker-bar button:hover { background: #52525b; }
+.feedback-picker-bar button:hover { background: #4b4237; }
 .fbk-pick-narrow { display: none; }
 .feedback-picker-box { position: fixed; z-index: 1001; pointer-events: none; border-radius: 10px; box-shadow: 0 0 0 2px var(--ui-accent), 0 0 0 6px color-mix(in srgb, var(--ui-accent) 22%, transparent); }
-.feedback-picker-box span { position: absolute; right: 0; bottom: calc(100% + 8px); max-width: 80vw; padding: 5px 10px; border-radius: 6px; background: #18181b; color: #fff;
+.feedback-picker-box span { position: absolute; right: 0; bottom: calc(100% + 8px); max-width: 80vw; padding: 5px 10px; border-radius: 6px; background: #23201b; color: #fff;
   font: 600 .8125rem var(--ui-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .feedback-picker-box span.below { top: calc(100% + 8px); bottom: auto; }
 @media (max-width: 600px) {

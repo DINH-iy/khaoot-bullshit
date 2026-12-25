@@ -10,7 +10,7 @@
 /* Two classes: MapLibre's own .maplibregl-map (position: relative) loads later and would win over one. */
 .geo-map-canvas > .geo-map-gl, .geo-map-warm > .geo-map-gl { position: absolute; inset: 0; }
 .geo-map-warm { position: fixed; left: -10000px; top: 0; width: 390px; height: 844px; opacity: 0; pointer-events: none; contain: strict; }
-.geo-map-canvas:focus-visible { outline: 2px solid var(--r-accent, #8B74FF); outline-offset: -2px; }
+.geo-map-canvas:focus-visible { outline: 2px solid var(--r-accent, var(--ui-accent)); outline-offset: -2px; }
 .geo-map .maplibregl-canvas { outline: none; }
 
 /* The globe (board GeoGlobe): a sea lighter towards its upper left, a soft glow in the style's accent around it, and

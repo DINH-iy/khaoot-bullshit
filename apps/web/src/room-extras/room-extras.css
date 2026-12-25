@@ -66,7 +66,7 @@
   --cue-text: var(--e-text, light-dark(#23252d, #eef0f5));
   --cue-muted: var(--e-muted, light-dark(#626775, #b1b7c6));
   --cue-line: var(--e-border, light-dark(#dce0e7, #404550));
-  --cue-focus: var(--e-accent, light-dark(#6346cf, #b8a2ff));
+  --cue-focus: var(--e-accent, var(--ui-accent));
   display: grid; min-width: 0; margin: 4px 0; padding: 6px 12px 4px;
   border: 1px solid var(--cue-line); border-radius: 12px; background: var(--cue-panel); color: var(--cue-text);
 }

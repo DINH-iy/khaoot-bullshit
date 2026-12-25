@@ -18,24 +18,25 @@ The app's own tokens live in [apps/web/src/ui/tokens.css](../../apps/web/src/ui/
 
 | Token | Use | Light | Dark |
 | --- | --- | --- | --- |
-| `--ui-bg` | page background | #F6F6F7 | #131316 |
-| `--ui-chrome` | bars | #FBFBFC | #17171B |
-| `--ui-panel` | cards, dialogs | #FFFFFF | #1D1D22 |
-| `--ui-soft` | segmented track, chips | #F0F0F2 | #26262C |
-| `--ui-hover` | row and button hover | #F1F1F3 | #26262C |
-| `--ui-border` | borders | #E4E4E8 | #2C2C33 |
-| `--ui-border-soft` | dividers | #EEEEF1 | #25252B |
-| `--ui-border-strong` | switch off | #CFCFD6 | #3A3A42 |
-| `--ui-text` | text | #18181B | #EDEDF0 |
-| `--ui-muted` | hints, section labels | #63636D | #A1A1AB |
-| `--ui-accent` | primary action, selection | #6D4FE0 | #8B74FF |
-| `--ui-accent-hover` | primary hover | #5F42D2 | #9C88FF |
-| `--ui-accent-text` | accent text and icons on soft | #5638C9 | #B9A8FF |
-| `--ui-accent-soft` | icon squares, selected rows | #EFEBFF | rgb(139 116 255 / .16) |
-| `--ui-on-accent` | text on accent | #FFFFFF | #120B2E |
-| `--ui-warn` / `--ui-warn-bg` | warnings | #B45309 / #FEF3C7 | #FBBF24 / #3A2C0C |
-| `--ui-danger` | remove, delete, errors | #DC2626 | #F87171 |
-| `--ui-ok` | live, connected | #16A34A | #22C55E |
+| `--ui-bg` | page background | #F6F0E4 | #171410 |
+| `--ui-chrome` | bars | #FBF7EE | #1F1B16 |
+| `--ui-panel` | cards, dialogs | #FFFDF8 | #272219 |
+| `--ui-soft` | segmented track, chips | #F0E8D8 | #2E2821 |
+| `--ui-hover` | row and button hover | #F1EADC | #2E2821 |
+| `--ui-border` | borders | #E4DAC7 | #3A332A |
+| `--ui-border-soft` | dividers | #ECE4D4 | #322C24 |
+| `--ui-border-strong` | switch off | #CDC0A9 | #4B4237 |
+| `--ui-text` | text | #23201B | #F6F0E4 |
+| `--ui-muted` | hints, section labels | #6C6456 | #B8AB96 |
+| `--ui-accent` | primary action, selection | #B8430F | #FF7A55 |
+| `--ui-accent-hover` | primary hover | #9F380A | #FF8E6E |
+| `--ui-accent-text` | accent text and icons on soft | #9F380A | #FF9F84 |
+| `--ui-accent-soft` | icon squares, selected rows | #FBE7DA | #3F2519 |
+| `--ui-on-accent` | text on accent | #FFFFFF | #2A0B02 |
+| `--ui-warn` / `--ui-warn-bg` | warnings | #8F5A00 / #FDEFC8 | #FBBF24 / #3A2C0C |
+| `--ui-danger` | remove, delete, errors | #C0143C | #FF6B8B |
+| `--ui-on-danger` | text on a filled delete button | #FFFFFF | #2A0B02 |
+| `--ui-ok` | live, connected | #1B7F42 | #5FCF7F |
 | `--ui-scrim` | behind dialogs and sheets | rgb(24 24 27 / .18) | rgb(0 0 0 / .45) |
 | `--ui-shadow` | popovers, dialogs | 0 12px 40px rgb(24 24 27/.14), 0 2px 6px rgb(24 24 27/.06) | 0 12px 40px rgb(0 0 0/.5), 0 2px 6px rgb(0 0 0/.3) |
 | `--ui-focus-ring` | keyboard focus | 3px accent ring at 18% + 1px accent | same |

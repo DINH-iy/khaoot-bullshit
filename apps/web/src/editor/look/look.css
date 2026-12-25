@@ -20,7 +20,7 @@
 /* The style in use: the editor's accent edge with a glow, and an "In use" badge (on every style's own colours). */
 .preset-card.on { border-color: var(--e-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--e-accent) 45%, transparent); }
 .style-in-use { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 6px; border-radius: 999px;
-  background: var(--e-accent); color: light-dark(#fff, #1d1730); font-family: var(--e-font, inherit); font-size: .72rem; font-weight: 800; letter-spacing: .02em; }
+  background: var(--e-accent); color: var(--ui-on-accent); font-family: var(--e-font, inherit); font-size: .72rem; font-weight: 800; letter-spacing: .02em; }
 .preset-card:has(.style-in-use) { padding-bottom: 32px; }
 .style-current { margin: 0; color: var(--e-muted); font-size: .88rem; } .style-current strong { color: var(--e-text); }
 .style-groups button { position: relative; }
@@ -41,12 +41,12 @@
 
 .moment { gap: 8px; }
 .anim-sample { display: grid; gap: 8px; }
-.anim-stage { display: flex; gap: 4px; padding: 6px; border-radius: 10px; background: #241a4d; min-width: 56px; justify-content: center; overflow: hidden; }
+.anim-stage { display: flex; gap: 4px; padding: 6px; border-radius: 10px; background: #2e2821; min-width: 56px; justify-content: center; overflow: hidden; }
 .anim-box, .anim-stage .tile { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: #ffcf4a; color: #2a1d00; font-weight: 800; }
 .anim-stage.list .tile:nth-child(2) { background: #5ee6a8; } .anim-stage.list .tile:nth-child(3) { background: #7cb3ff; } .anim-stage.list .tile:nth-child(4) { background: #ff8ab8; }
 .anim-builder { display: grid; gap: 10px; background: var(--e-bg); color: var(--e-text); border-radius: 12px; padding: 10px; }
 .frame-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.frame-block { background: var(--e-card); color: var(--e-text); border: 1px solid var(--e-border); border-left: 6px solid #6d3fd6; border-radius: 10px; padding: 8px 10px; display: grid; gap: 6px; }
+.frame-block { background: var(--e-card); color: var(--e-text); border: 1px solid var(--e-border); border-left: 6px solid var(--e-accent); border-radius: 10px; padding: 8px 10px; display: grid; gap: 6px; }
 .frame-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; } .frame-head label { display: flex; gap: 6px; align-items: center; font-weight: 500; }
 .frame-props { display: grid; gap: 4px; }
 .frame-prop { display: grid; grid-template-columns: minmax(130px, auto) 1fr; gap: 8px; align-items: center; min-height: 32px; } .frame-prop.unused { opacity: .7; }
@@ -58,7 +58,7 @@
 .look-preview { display: grid; gap: 12px; }
 .look-devices { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .look-devices figure { margin: 0; display: grid; gap: 6px; } .look-devices figcaption { font-weight: 700; color: var(--e-muted); }
-.room.room-preview { min-height: 0; padding: 16px; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 30px rgb(30 20 70 / .2); }
+.room.room-preview { min-height: 0; padding: 16px; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 30px rgb(24 20 16 / .2); }
 .look-tv .room-preview { min-height: 340px; } .look-phone { --phone-max-h: 72dvh; width: 100%; } .look-phone .room-preview { flex: 1; min-width: 0; min-height: 0; overflow: hidden; border-radius: 0; box-shadow: none; padding: calc(var(--phone-top, 0px) + 8px) 12px calc(var(--phone-bottom, 0px) + 12px); }
 /* The preview is a small copy of the room: same proportions, smaller type. */
 .room.room-preview { font-size: calc(13px * var(--r-scale)); }
@@ -191,7 +191,7 @@
 .style-change-dialog input { min-height: 44px; padding: 4px 10px; border-radius: 10px; border: 1px solid var(--e-border); font: inherit; font-weight: 400; background: var(--e-bg, var(--e-panel)); color: var(--e-text); }
 .style-change-actions { display: grid; gap: 8px; }
 .style-change-actions button { min-height: 44px; }
-.ed-dialog .style-change-actions button.primary { background: var(--e-accent); border-color: var(--e-accent); color: light-dark(#fff, #1d1730); font-weight: 700; }
+.ed-dialog .style-change-actions button.primary { background: var(--e-accent); border-color: var(--e-accent); color: var(--ui-on-accent); font-weight: 700; }
 .timer-colors { display: grid; gap: 8px; }
 /* "This scene" uses the same frame as the other moments: the shared screen two thirds, the phone one third, same captions. */
 .look-scene .preview { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -279,5 +279,5 @@
 .map-look-row .color-chip { width: 28px; height: 28px; border-radius: 8px; flex: none; }
 .map-look-name { font-size: 14px; font-weight: 500; flex: 1; min-width: 0; }
 .map-look-from { font-size: 12px; color: var(--e-muted); font-weight: 400; }
-.map-look-note { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0 0; padding: 10px 12px; border-radius: 10px; background: light-dark(#f1f1f4, #26262c); font-size: 12px; color: var(--e-muted); }
+.map-look-note { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--ui-soft); font-size: 12px; color: var(--e-muted); }
 .map-look-note svg { flex: none; margin-top: 1px; }

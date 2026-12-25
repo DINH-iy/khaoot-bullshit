@@ -32,7 +32,7 @@
 .pn-day ul { display: flex; flex-direction: column; gap: 18px; margin: 0 0 12px; padding: 0; list-style: none; }
 .pn-day li { display: flex; align-items: flex-start; gap: 12px; margin: 0; font-size: .9375rem; line-height: 1.4; }
 .pn-area { flex: none; display: grid; place-items: center; width: 62px; height: 22px; margin-top: -1px; border-radius: var(--ui-radius-badge); font-size: .6875rem; font-weight: 700; }
-.pn-area.is-editor { background: light-dark(#ede9fe, rgb(139 116 255 / .18)); color: light-dark(#5b3fc4, #c4b5fd); }
+.pn-area.is-editor { background: var(--ui-accent-soft); color: var(--ui-accent-text); }
 .pn-area.is-host { background: light-dark(#e0f2fe, rgb(56 189 248 / .16)); color: light-dark(#075985, #7dd3fc); }
 .pn-area.is-players { background: light-dark(#dcfce7, rgb(34 197 94 / .16)); color: light-dark(#166534, #86efac); }
 .pn-area.is-games { background: light-dark(#fef3c7, rgb(251 191 36 / .16)); color: light-dark(#92400e, #fcd34d); }

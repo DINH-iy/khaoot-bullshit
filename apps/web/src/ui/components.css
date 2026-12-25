@@ -22,7 +22,7 @@
 .ui-button:is(.secondary, .ghost):hover:not(:disabled) { background: var(--ui-hover); }
 .ui-button.danger { background: var(--ui-panel); color: var(--ui-danger); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-danger) 40%, transparent); }
 .ui-button.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--ui-danger) 8%, var(--ui-panel)); }
-.ui-button.danger.solid { background: var(--ui-danger); color: #fff; box-shadow: none; }
+.ui-button.danger.solid { background: var(--ui-danger); color: var(--ui-on-danger); box-shadow: none; }
 .ui-button.sm { height: 28px; padding: 0 10px; border-radius: 7px; font-size: .75rem; }
 .ui-button.lg { height: 48px; padding: 0 18px; border-radius: var(--ui-radius-popover); font-size: 1rem; }
 .ui-button.full { width: 100%; }
@@ -113,23 +113,23 @@
 /* On a phone at the top, under the status bar, so the answer buttons stay free; newest on top. */
 @media (max-width: 640px) { .ui-toast-stack { top: max(56px, env(safe-area-inset-top)); bottom: auto; left: 12px; right: 12px; width: auto; flex-direction: column-reverse; align-items: flex-start; } }
 .ui-toast { display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 100%; min-height: 44px; padding: 6px 6px 6px 14px; border-radius: var(--ui-radius-popover);
-  background: #18181b; color: #fff; box-shadow: 0 12px 40px rgb(24 24 27 / .18), 0 2px 6px rgb(24 24 27 / .08); font: 500 .8125rem/1.4 var(--ui-font); pointer-events: auto;
+  background: #23201b; color: #fff; box-shadow: 0 12px 40px rgb(24 24 27 / .18), 0 2px 6px rgb(24 24 27 / .08); font: 500 .8125rem/1.4 var(--ui-font); pointer-events: auto;
   animation: ui-toast-in var(--ui-dur-toast) var(--ui-ease) both; }
 .ui-toast.leaving { animation: ui-toast-out calc(var(--ui-dur-toast) * .7) var(--ui-ease) both; }
 .ui-toast-text { flex: 1 1 auto; min-width: min(14ch, 40vw); padding: 6px 0; }
 .ui-toast .app-icon { flex: none; }
-.ui-toast.ok > .app-icon { color: #4ade80; } .ui-toast.info > .app-icon { color: #a796ff; }
-.ui-toast.warn { background: #fffbeb; color: #18181b; } .ui-toast.warn > .app-icon { color: #b45309; }
-.ui-toast.error { background: #fef2f2; color: #18181b; } .ui-toast.error > .app-icon { color: #dc2626; }
+.ui-toast.ok > .app-icon { color: #4ade80; } .ui-toast.info > .app-icon { color: #ff9f84; }
+.ui-toast.warn { background: #fffbeb; color: #23201b; } .ui-toast.warn > .app-icon { color: #b45309; }
+.ui-toast.error { background: #fef2f2; color: #23201b; } .ui-toast.error > .app-icon { color: #c0143c; }
 .ui-toast button { flex: none; height: 32px; min-height: 0; padding: 0 12px; border: 0; border-radius: var(--ui-radius-control); font: 600 .8125rem/1 var(--ui-font); white-space: nowrap; cursor: pointer;
   background: rgb(255 255 255 / .14); color: #fff; }
-.ui-toast:is(.warn, .error) button { background: #18181b; color: #fff; }
+.ui-toast:is(.warn, .error) button { background: #23201b; color: #fff; }
 .ui-toast button.ui-toast-close { width: 32px; padding: 0; background: transparent; color: inherit; opacity: .7; }
 /* The Undo countdown: a ring that empties over the toast's life. */
 /* The Undo countdown is a pie (board UiToast): a light disc that the elapsed time eats clockwise. */
 .ui-toast-ring { flex: none; width: 20px; height: 20px; margin-right: 6px; rotate: -90deg; }
 .ui-toast-ring circle { fill: rgb(255 255 255 / .8); stroke: none; }
-.ui-toast-ring circle.gone { fill: none; stroke: #18181b; stroke-width: 8; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: .75; animation: ui-countdown var(--toast-life, 6s) linear both; }
+.ui-toast-ring circle.gone { fill: none; stroke: #23201b; stroke-width: 8; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: .75; animation: ui-countdown var(--toast-life, 6s) linear both; }
 @keyframes ui-countdown { to { stroke-dashoffset: 0; } }
 @keyframes ui-toast-in { from { opacity: 0; transform: translateY(8px) scale(var(--ui-pop-scale)); } }
 @keyframes ui-toast-out { to { opacity: 0; transform: translateY(4px); } }

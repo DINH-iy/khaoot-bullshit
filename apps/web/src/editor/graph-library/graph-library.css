@@ -105,7 +105,7 @@
 .editor .graph-library-dialog .dial-step { border-radius: 50%; }
 .editor .graph-library-dialog button:hover:not(:disabled) { border-color: var(--e-accent); }
 .editor .graph-library-dialog :is(button, input, textarea, select):focus-visible { outline: 2px solid var(--e-accent); outline-offset: 2px; }
-.editor .graph-library-dialog :is(.accent, .configuration-apply) { background: var(--e-accent); border-color: var(--e-accent); color: light-dark(#fff, #20163d); font-weight: 750; }
+.editor .graph-library-dialog :is(.accent, .configuration-apply) { background: var(--e-accent); border-color: var(--e-accent); color: var(--ui-on-accent); font-weight: 750; }
 .editor .graph-library-dialog .segmented button[aria-pressed="true"] { border-color: var(--e-accent); background: var(--e-accent-soft); }
 @media (min-width: 681px) {
   .graph-library-edit-body .graph-edit-cutoff { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
@@ -187,7 +187,7 @@
 .graph-library-big .graph-chart { width: 100%; }
 .graph-library-detail-actions { display: flex; gap: 8px; }
 .editor .graph-library-dialog .graph-library-detail-actions button { display: grid; place-items: center; width: 40px; min-height: 0; height: 36px; padding: 0; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); }
-.editor .graph-library-dialog .graph-library-detail-actions .graph-library-delete { border-color: var(--ui-danger); color: light-dark(#b91c1c, #fca5a5); }
+.editor .graph-library-dialog .graph-library-detail-actions .graph-library-delete { border-color: var(--ui-danger); color: var(--ui-danger); }
 .graph-library-pick { margin: auto; text-align: center; }
 @media (max-width: 760px) {
   .graph-library-dialog[data-view="list"] .graph-library-browser { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }

@@ -21,7 +21,7 @@ const alpha = (colour: string, share: number) => { const [r, g, b] = [1, 3, 5].m
 /** The detail's land and sea take over from ours from this zoom (our coastline is generalised; theirs is exact). */
 export const DETAIL_ZOOM = 5.5;
 /** The editor's map: the app's own light colours, whatever the game's style. */
-export const EDITOR_COLOURS: MapColours = { light: true, sea1: '#cfe0f1', sea2: '#c3d6eb', land: '#fbfbfc', line: '#18181b', glow: '#8b74ff', hit: '#e58a00', hitInk: '#1a1206', fog: '#e4e4e7', glowOn: false, stars: false };
+export const EDITOR_COLOURS: MapColours = { light: true, sea1: '#cfe0f1', sea2: '#c3d6eb', land: '#fbfbfc', line: '#18181b', glow: '#b8430f', hit: '#e58a00', hitInk: '#1a1206', fog: '#e4e4e7', glowOn: false, stars: false };
 
 const name = (language: GameLanguage) => ['coalesce', ['get', `name:${language}`], ['get', 'name:latin'], ['get', 'name']];
 

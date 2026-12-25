@@ -46,7 +46,7 @@
 .simple-order { flex: none; width: 22px; text-align: center; font: 600 .8125rem/1 var(--ui-font); color: var(--ui-muted); }
 .simple-editor :is(.simple-tick, .simple-x) { flex: none; display: grid; place-items: center; width: 36px; height: 36px; min-height: 0; padding: 0; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-muted); }
 .simple-editor .simple-tick[aria-pressed="true"] { border-color: #16a34a; background: #16a34a; color: #fff; } .simple-editor :is(.simple-tick, .simple-x):hover:not(:disabled, [aria-pressed="true"]) { background: var(--ui-hover); color: var(--ui-text); }
-.simple-editor .simple-x { width: 28px; border: 0; background: none; color: var(--ui-danger, #dc2626); } .simple-editor .simple-x:hover:not(:disabled) { background: color-mix(in srgb, var(--ui-danger, #dc2626) 10%, transparent); color: var(--ui-danger, #dc2626); } .simple-editor :is(.simple-tick, .simple-x):disabled { opacity: .35; }
+.simple-editor .simple-x { width: 28px; border: 0; background: none; color: var(--ui-danger); } .simple-editor .simple-x:hover:not(:disabled) { background: color-mix(in srgb, var(--ui-danger) 10%, transparent); color: var(--ui-danger); } .simple-editor :is(.simple-tick, .simple-x):disabled { opacity: .35; }
 .simple-editor .simple-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 32px; min-height: 0; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--ui-accent-text); font: 600 .875rem/1 var(--ui-font); }
 .simple-editor .simple-link:hover { background: var(--ui-accent-soft); }
 .simple-times { display: flex; flex-direction: column; gap: 6px; }
@@ -92,8 +92,8 @@
 .simple-media-name { min-width: 0; max-width: 150px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 .8125rem/1.3 var(--ui-font); color: var(--ui-muted); }
 .simple-editor .simple-button { flex: none; height: 36px; min-height: 0; padding: 0 14px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); color: var(--ui-text); font: 600 .875rem/1 var(--ui-font); }
 .simple-editor .simple-button:hover { background: var(--ui-hover); }
-.simple-editor .simple-x.danger { width: 36px; border: 1px solid color-mix(in srgb, var(--ui-danger, #dc2626) 35%, transparent); color: var(--ui-danger, #dc2626); }
-.simple-editor .simple-x.danger:hover { background: color-mix(in srgb, var(--ui-danger, #dc2626) 10%, transparent); color: var(--ui-danger, #dc2626); }
+.simple-editor .simple-x.danger { width: 36px; border: 1px solid color-mix(in srgb, var(--ui-danger) 35%, transparent); color: var(--ui-danger); }
+.simple-editor .simple-x.danger:hover { background: color-mix(in srgb, var(--ui-danger) 10%, transparent); color: var(--ui-danger); }
 .simple-editor .ed-dropdown.simple-select { width: auto; max-width: 220px; min-height: 36px; height: 36px; font-weight: 600; }
 .simple-brand [data-mark]::before { content: attr(data-mark); }
 main.simple-editor { max-width: none; margin: 0; padding: 0; }
@@ -108,4 +108,4 @@ main.simple-editor { max-width: none; margin: 0; padding: 0; }
 .simple-number legend { padding: 0; margin-bottom: 2px; font: 600 .8125rem/1.3 var(--ui-font); color: var(--ui-text); }
 .simple-number-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .simple-number .hint { margin: 0; font: 400 .75rem/1.4 var(--ui-font); color: var(--ui-muted); }
-.simple-number .field-problem { color: var(--ui-danger, #dc2626); }
+.simple-number .field-problem { color: var(--ui-danger); }
