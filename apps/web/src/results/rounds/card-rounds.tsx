@@ -11,7 +11,7 @@ import { everyone, RoundScreen, seat, tile, type RoundProps } from './shared.js'
 
 type Of<K extends string> = Extract<NonNullable<NonNullable<Stage['reveal']>['answer']>, { kind: K }>;
 /** A player, also one who only answered before the game and is not in the room. */
-const known = (state: RoomSnapshot, stage: Stage, id: string, people: readonly { id: string; name: string }[] = []): Entrant => { const entrant = seat(state, stage, { playerId: id }); const outside = state.players.some(player => player.id === id) ? undefined : people.find(person => person.id === id);
+export const known = (state: RoomSnapshot, stage: Stage, id: string, people: readonly { id: string; name: string }[] = []): Entrant => { const entrant = seat(state, stage, { playerId: id }); const outside = state.players.some(player => player.id === id) ? undefined : people.find(person => person.id === id);
   return outside ? { ...entrant, name: outside.name, person: { id, name: outside.name, look: defaultLook(id) } } : entrant; };
 /** The question with where the round is: “Who wrote this? · 2 of 5”. */
 const cardName = (words: string, card: { index: number; total: number }) => card.total > 1 ? `${words} · ${t('labelCardOf', { current: card.index + 1, total: card.total })}` : words;

@@ -17,7 +17,7 @@ const milli = (points: string) => points === '0' ? '0' : `${points}000`;
  * with the look being edited, not by copies of them. `role`: whose screen; `moment`: where the game is.
  */
 export function sampleRoom({ title, prompt, options, role, moment }: {
-  title: string; prompt: string; options: string[]; role: 'display' | 'player'; moment: 'lobby' | 'question' | 'saved' | 'results' | 'scores';
+  title: string; prompt: string; options: string[]; role: 'display' | 'player'; moment: 'lobby' | 'question' | 'saved' | 'before' | 'results' | 'scores';
 }): RoomSnapshot {
   const now = new Date().toISOString();
   const keys = options.map((_, index) => `answer${index + 1}`);
@@ -25,7 +25,7 @@ export function sampleRoom({ title, prompt, options, role, moment }: {
   const stage: Stage = {
     id: '5a1f0c1e-0000-4000-8000-0000000000aa', nodeKey: 'sample', stageKey: 'main', kind: 'collect', prompt,
     input: { kind: 'choice', options: options.map((label, index) => ({ key: keys[index]!, label })) } as Stage['input'],
-    status: revealed ? 'CLOSED' : 'ACTIVE', deadlineAt: revealed ? null : new Date(Date.now() + 15000).toISOString(), pausedRemainingMs: null, timerMs: 20000,
+    status: revealed || moment === 'before' ? 'CLOSED' : 'ACTIVE', ...(moment === 'before' ? { closing: { at: now, by: 'all' as const } } : {}), deadlineAt: revealed || moment === 'before' ? null : new Date(Date.now() + 15000).toISOString(), pausedRemainingMs: null, timerMs: 20000,
     submittedCount: moment === 'question' ? 2 : 3, eligibleCount: PLAYERS.length, challenge: null, teams: null, explain: null, route: null,
     info: null, scoreboard: null, ballot: null, minigame: null, duel: null, revealAfterVote: false, revealed,
     reveal: revealed ? {
@@ -41,7 +41,7 @@ export function sampleRoom({ title, prompt, options, role, moment }: {
       // The scoreboard: a scoreboard scene, as games show it between rounds.
       stage: moment === 'lobby' ? null : moment === 'scores' ? { ...stage, kind: 'scoreboard', prompt: 'Scoreboard', input: null, status: 'ACTIVE', pausedRemainingMs: null, timerMs: null,
         submittedCount: 0, eligibleCount: 0, scoreboard: { show: 'players' }, revealed: false, reveal: null } : stage, serverTime: now,
-      ownSubmission: role === 'player' && (moment === 'saved' || moment === 'results') && keys[0] ? { id: '5a1f0c1e-0000-4000-8000-0000000000bb', value: { kind: 'choice', choiceKey: keys[0] } } : null,
+      ownSubmission: role === 'player' && (moment === 'saved' || moment === 'before' || moment === 'results') && keys[0] ? { id: '5a1f0c1e-0000-4000-8000-0000000000bb', value: { kind: 'choice', choiceKey: keys[0] } } : null,
       standings: moment === 'lobby' ? [] : PLAYERS.map(([playerId], index) => ({ playerId, amountMilli: milli(POINTS[index]!) })),
       ...(moment === 'scores' ? { lastAwards: PLAYERS.map(([playerId], index) => ({ playerId, amountMilli: milli(ROUND_POINTS[index]!) })) } : {}),
       presentation: { texts: {}, animations: {}, themes: [] },

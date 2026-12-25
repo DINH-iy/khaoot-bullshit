@@ -39,6 +39,7 @@ import { afterTerritory, everyoneReady, explainedFrom, explainsFirst, explainsTe
 import { answerVerdict } from './scoring/verdicts.js';
 import { stepUndo, undoStep, type StepUndo } from './undo.js';
 import { cardOrder, markCard, readCardMarks } from './result-cards.js';
+import { closingFrom, holdClosing, hostFlips, isClosing, readClosing, withClosing } from './closing.js';
 import { currentJudgments, judgmentOpen, takeBack } from './scoring/judgments.js';
 import { replacedPoints, requireBenchRoom } from './bench-jump.js';
 import { followedTeams, formingCommand, gameLineupForRound, pickedLineupForRound, readForming, route, startForming, teamContext, type Award, type TeamContext } from './teams/teams.js';
@@ -493,6 +494,10 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     // Continuing also ends a break (the room remembers a break in its state) and clears any votes for one.
     const state = session.state && typeof session.state === 'object' && !Array.isArray(session.state) ? session.state as Record<string, unknown> : {};
     await tx.gameSession.update({ where: { id: session.id }, data: { status: pausing ? 'PAUSED' : 'RUNNING', ...(pausing ? {} : { state: { ...state, breakStartedAt: null, breakVoters: [] } as object }) } });
+    // A closed round's count to its result stands still too.
+    const last = await tx.stageRun.findFirst({ where: { sessionId: session.id }, orderBy: { number: 'desc' } });
+    const closing = last && isClosing(last) ? holdClosing(last, pausing, 'pause', now) : null;
+    if (last && closing) await tx.stageRun.update({ where: { id: last.id }, data: { presentation: withClosing(last.presentation, closing) } });
     // A pause freezes the clock; resuming restarts it with the same remainder.
     const active = await tx.stageRun.findFirst({ where: { sessionId: session.id, OR: [{ status: 'ACTIVE' }, { deadlineAt: { not: null } }, { pausedRemainingMs: { not: null } }] }, orderBy: { number: 'desc' } });
     if (active) {
@@ -803,9 +808,9 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
       requireGame(run?.coin !== undefined || run?.roulette !== undefined, 'INVALID_STATE');
     }
     const poolSeconds = entry.stage.kind === 'duel' && readDuel(stage.presentation)?.match?.game === 'eight-ball' ? entry.stage.matchSeconds : undefined;
-    await tx.stageRun.update({ where: { id: stage.id }, data: { status: 'CLOSED', closedAt: now, ...timerColumns(poolSeconds === undefined ? null : poolSeconds * 1000, false, now) } });
+    const closed = await tx.stageRun.update({ where: { id: stage.id }, data: { status: 'CLOSED', closedAt: now, presentation: withClosing(stage.presentation, { by: command.type === 'stage.timeout' ? 'time' : 'host' }), ...timerColumns(poolSeconds === undefined ? null : poolSeconds * 1000, false, now) } });
     // A choice picked on a phone but not sent yet still counts (picks.ts).
-    const picked = await sendPicks(tx, stage, entry.stage);
+    const picked = await sendPicks(tx, closed, entry.stage);
     if (flip) {
       await reveal(tx, stage, now, { definition, mode: session.mode });
       return { ...empty, stageRunId: stage.id, awards: await revealAwards(tx, stage, entry.stage) };
@@ -1034,7 +1039,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     requireGame(!isVoteSource(definition, entry.nodeKey, entry.stage.key), 'INVALID_STATE');
     if (command.type === 'stage.autoReveal') {
       const delay = (session.state as { autoRevealSeconds?: number | null } | null)?.autoRevealSeconds;
-      requireGame(typeof delay === 'number' && stage.closedAt && now.getTime() >= stage.closedAt.getTime() + delay * 1000 &&
+      requireGame(typeof delay === 'number' && stage.closedAt && readClosing(stage.presentation).heldMs === undefined && now.getTime() >= closingFrom(stage).getTime() + delay * 1000 &&
         !isShowOnly(entry.stage) && entry.stage.kind !== 'teams' && !readExplain(stage.presentation) && !hostFlips(entry.stage), 'INVALID_STATE');
       if (entry.stage.kind === 'challenge') {
         const eligible = EligibilitySchema.parse(stage.eligibility).playerIds;
@@ -1045,6 +1050,13 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     // The host's own Reveal can be undone (not an automatic one, and not a party choice's announcement).
     const undoable = command.type === 'stage.reveal' && ['collect', 'vote', 'challenge', 'minigame'].includes(entry.stage.kind);
     return { ...empty, stageRunId: stage.id, awards: await revealAwards(tx, stage, entry.stage), ...(undoable ? { undo: stepUndo(stage, session, now, { revealed, opened: null }) } : {}) };
+  }
+  if (command.type === 'stage.hold') {
+    requireGame(isClosing(stage), 'INVALID_STATE');
+    const closing = holdClosing(stage, command.hold, 'host', now);
+    requireGame(closing, 'INVALID_STATE');
+    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: withClosing(stage.presentation, closing) } });
+    return { ...empty, stageRunId: stage.id };
   }
   if (command.type === 'stage.reopen') {
     // Once the answer has been shown, or a judgment recorded, the stage stays closed.
@@ -1416,11 +1428,6 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
       awards: result ? route({ ...result, stageRunId: stage.id, awardKey: `answer:${submission.id}` }, { playerId: by.playerId ?? actor.playerId, teamId: by.teamId }, context) : [] };
   }
   throw new GameError('INVALID_COMMAND');
-}
-
-/** Heads or Tails set to wait for the host: the coin is flipped by the host's Reveal, never by closing or auto-reveal. */
-function hostFlips(stage: { kind: string; game?: string; settings?: unknown }): boolean {
-  return stage.kind === 'minigame' && stage.game === 'heads-or-tails' && (stage.settings as { flip?: string } | undefined)?.flip === 'host';
 }
 
 /** A scene whose round graphic can be replayed: a Round scene in a graphic (not its own design), or a cutscene over one. */

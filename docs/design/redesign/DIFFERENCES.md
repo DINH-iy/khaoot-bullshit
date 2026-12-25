@@ -1193,3 +1193,24 @@ Compared on 25 Dec 2026 with `npm run design:compare` on `?components=ready` (sc
 | Selection on the editor's canvas | — | The accent with a thin line in the other tone around it | It lies on every style. |
 | Tab colour, app icon | — | — | The app has none. |
 | Still purple | — | Styles, answer colours, covers, group colours, categories (admin, mixer, routes), pack rarity, editors' cursors, places on the map, the drawing pen's ring | Content, or part of a game's look. |
+
+## 63 Before the results (step 11.6 C)
+
+| Where | Board | App | Why |
+| --- | --- | --- | --- |
+| When the result comes | By itself after 3 seconds | When the host presses *Reveal results*; new games keep *Automatically reveal results* off | The owner's decision (25 Dec 2026): the question stays until the host shows the result. |
+| The line at the bottom, *Wait* and *Go on* | Always | Only with *Automatically reveal results* on | Without it there is nothing to count or to stop. |
+| Letters | Roboto Slab and Inter | The style's own fonts | As in 62 Paper; the titles stand a few pixels lower because of it. |
+| Heads or Tails that lands when the guesses close, and Roulette | The question first | The result at once, as before | The server flips and spins as it closes; the coin's moment is the maker's own setting. A coin the host flips has the question. |
+| Name at the top left | The game or the map game | The maker's own question when there is one | The result has the same line, so it does not change on the way. |
+| Stamp | The game behind it at 30 percent | The same; a game whose screen goes empty when it closes has only its title behind the stamp | The game's own screen stays, nothing is drawn for it. |
+| Photos, order items, challenge prizes | Own icons and pictures | The real photos; words only; a trophy on each | As on page 60: items have no picture, prizes no icon. |
+| Map games | A flag and a name on every map | The real flag, shape or country of the round, otherwise the drawing of *How it works* | Only what the players already saw may show. |
+| Challenge without named prizes | — | One card with a trophy | No board. |
+| Duel | The drawing of each game | Only for a duel the host decides, with a large question mark | A duel played in the app was seen by everybody (the spec's rule). |
+| Teams of more than five or six | — | A few faces and *+11* | They would become too small; a result does the same. |
+| Pass the pencil | Faces and team name in one line | The team name under the faces | It fits with large teams and long names. |
+| Territory, Making teams, Draw together | A screen | None | They have no wait between the end and the result. |
+| Type the answer | A question with a right answer | Writing: *Whose is the best?* | The app has no typed answer that is right or wrong. |
+| Choose the route, tied or decided by the host | — | Its own screen, as before | The host still has to choose there. |
+| Heads or Tails, the coin | A side of the coin | A question mark | With reduced motion it stands still, and a side would look like the answer. |

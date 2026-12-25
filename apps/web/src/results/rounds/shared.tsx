@@ -11,7 +11,7 @@ import { at, f, Points, Ranking, ResultScreen, u, type TitleLook } from '../part
 /** The rounds that are not minigames, each with its icon and its own one of the style's answer colours (as How it works). */
 export const ROUNDS = {
   quiz: { icon: 'circle-help', tint: 2 }, poll: { icon: 'vote', tint: 3 }, number: { icon: 'hash', tint: 5 }, order: { icon: 'list-ordered', tint: 2 }, writing: { icon: 'message-square-text', tint: 6 }, pictures: { icon: 'camera', tint: 6 },
-  wrote: { icon: 'venetian-mask', tint: 1 }, about: { icon: 'user', tint: 4 }, likely: { icon: 'users', tint: 3 }, challenge: { icon: 'trophy', tint: 5 }, scores: { icon: 'trophy', tint: 2 },
+  wrote: { icon: 'venetian-mask', tint: 1 }, about: { icon: 'user', tint: 4 }, likely: { icon: 'users', tint: 3 }, challenge: { icon: 'trophy', tint: 5 }, scores: { icon: 'trophy', tint: 2 }, votes: { icon: 'vote', tint: 2 }, route: { icon: 'vote', tint: 2 }, duel: { icon: 'swords', tint: 1 },
 } as const satisfies Record<string, { icon: IconName; tint: number }>;
 export type RoundKind = keyof typeof ROUNDS;
 export interface RoundProps { state: RoomSnapshot; stage: Stage }

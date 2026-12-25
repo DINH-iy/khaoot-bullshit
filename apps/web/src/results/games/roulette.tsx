@@ -17,14 +17,15 @@ export function betLine(bets: RouletteBets): string {
   return bets.length === 1 ? resultText('labelBetOn', { amount: decimal(stake), pick: pickName(bets[0]!.guess) }) : resultText('labelBetsOn', { amount: decimal(stake), bets: bets.length <= 9 ? resultText(`number${bets.length}` as 'number2') : bets.length });
 }
 
-function Wheel({ pocket }: { pocket: number }) {
+/** The wheel with the ball on `pocket`; `waiting`: it still turns, without a ball to read anything from. */
+export function Wheel({ pocket = 0, waiting = false, box = [80, 176, 560, 560] }: { pocket?: number; waiting?: boolean; box?: readonly [number, number, number, number] }) {
   const step = 360 / ROULETTE_POCKETS; const stop = ROULETTE_ORDER.findIndex(value => value === pocket); const point = (degrees: number) => { const turn = (degrees - 90) * Math.PI / 180; return `${(250 * Math.cos(turn)).toFixed(1)} ${(250 * Math.sin(turn)).toFixed(1)}`; };
-  return <svg className="res-wheel" viewBox="-280 -280 560 560" aria-hidden="true" style={{ ...at(80, 176, 560, 560), '--spin': `${SPIN_SECONDS}s` } as CSSProperties}>
+  return <svg className="res-wheel" viewBox="-280 -280 560 560" aria-hidden="true" style={{ ...at(...box), '--spin': `${SPIN_SECONDS}s` } as CSSProperties}>
     <circle r="276" fill="#6B4226" /><circle r="262" fill="#C89B4F" />
-    <g className="res-wheel-turn">{ROULETTE_ORDER.map((value, index) => { const middle = (index - stop) * step; return <g key={value}><path d={`M0 0L${point(middle - step / 2)}A250 250 0 0 1 ${point(middle + step / 2)}z`} fill={FILL[rouletteColor(value)]} />
+    <g className={waiting ? 'be-turn' : 'res-wheel-turn'}>{ROULETTE_ORDER.map((value, index) => { const middle = (index - stop) * step; return <g key={value}><path d={`M0 0L${point(middle - step / 2)}A250 250 0 0 1 ${point(middle + step / 2)}z`} fill={FILL[rouletteColor(value)]} />
       <text transform={`rotate(${middle.toFixed(2)}) translate(0 -222)`} textAnchor="middle">{value}</text></g>; })}
       <circle r="156" fill="#C89B4F" /><circle r="148" fill="#2B1B12" /><circle r="30" fill="#C89B4F" /></g>
-    <g className="res-wheel-ball"><circle cy="-178" r="14" fill="#fff" /></g></svg>;
+    {!waiting && <g className="res-wheel-ball"><circle cy="-178" r="14" fill="#fff" /></g>}</svg>;
 }
 
 /** Roulette: the wheel, the number, and what everybody's bets made. With many the best three, then who won and who lost. */

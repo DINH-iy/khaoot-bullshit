@@ -13,9 +13,9 @@ import { ScenePreview } from '../scene/scene-preview.js';
 import { TimerReadout } from '../../room/stage-timer.js';
 import { PhoneFrame } from '../../ui/phone-devices.js';
 
-type Moment_ = 'scene' | 'join' | 'lobby' | 'question' | 'saved' | 'results' | 'scores';
-const MOMENTS_SHOWN = { scene: 'vScene', join: 'vJoin', lobby: 'vLobby', question: 'vQuestion', saved: 'vSaved', results: 'vResults', scores: 'vScores' } as const satisfies Record<Moment_, TextKeyOf<'editor-look'>>;
-const PLAYS: Record<Moment_, { moment: Moment; list: boolean }> = { scene: { moment: 'sceneEnter', list: false }, join: { moment: 'sceneEnter', list: false }, lobby: { moment: 'lobbyJoin', list: false }, question: { moment: 'answersEnter', list: true }, saved: { moment: 'answerSaved', list: false }, results: { moment: 'reveal', list: true }, scores: { moment: 'scoreboard', list: true } };
+type Moment_ = 'scene' | 'join' | 'lobby' | 'question' | 'saved' | 'before' | 'results' | 'scores';
+const MOMENTS_SHOWN = { scene: 'vScene', join: 'vJoin', lobby: 'vLobby', question: 'vQuestion', saved: 'vSaved', before: 'vBefore', results: 'vResults', scores: 'vScores' } as const satisfies Record<Moment_, TextKeyOf<'editor-look'>>;
+const PLAYS: Record<Moment_, { moment: Moment; list: boolean }> = { scene: { moment: 'sceneEnter', list: false }, join: { moment: 'sceneEnter', list: false }, lobby: { moment: 'lobbyJoin', list: false }, question: { moment: 'answersEnter', list: true }, saved: { moment: 'answerSaved', list: false }, before: { moment: 'answersEnter', list: false }, results: { moment: 'reveal', list: true }, scores: { moment: 'scoreboard', list: true } };
 
 /** A question to show: the scene being styled, or else the first question in the game, or else an example. */
 function sampleStage(definition: Definition, scope: Scope): { prompt: string; options: string[] } {
@@ -54,7 +54,7 @@ export function LookPreview({ definition, scope, style, className, shownScene, o
     requestAnimationFrame(() => { play(tvRef.current, look.animation(moment), { staggerChildren: list }); play(phoneRef.current, look.animation(next === 'question' ? 'answersEnter' : moment), { staggerChildren: list }); });
   };
   // One device at a time (board LookDesktop): the switch on top, the scene and the moments to look at along the bottom.
-  const order: Moment_[] = ['question', 'lobby', 'results', 'scores', 'join', 'saved'];
+  const order: Moment_[] = ['question', 'lobby', 'before', 'results', 'scores', 'join', 'saved'];
   return <div className="look-preview" data-device={device}>
     <div className="look-tools">
       <div className="segmented look-device" role="group" aria-label={tx('deviceShown')}>

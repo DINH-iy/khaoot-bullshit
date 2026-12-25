@@ -112,7 +112,8 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
     // A challenge waiting for its clock can still be closed without one.
     : step?.kind === 'clock' && stage ? { label: t('closeWithoutClock'), run: () => send('stage.close', { stageRunId: stage.id }) }
     : step?.kind === 'close' && stage?.input ? { label: t('revealNow'), run: () => { setRevealAfter(stage.id); step.run(); } }
-    : step?.kind === 'reveal' && onReopen ? { label: t('reopen'), run: () => onReopen(30_000) }
+    // The result comes by itself: the host can stop that, and let it go on again (page 63). Reopen answers is in More.
+    : step?.kind === 'reveal' && stage?.closing?.revealMs !== undefined ? { label: t(stage.closing.wait ? 'goOn' : 'wait'), run: () => send('stage.hold', { stageRunId: stage.id, hold: !stage.closing?.wait }) }
     : running && stage && state.view.wheel.canSpin ? { label: t(state.view.wheel.spin ? 'spinAgain' : 'spin'), run: () => send('wheel.spin', { stageRunId: stage.id }) } : null;
   const stepKey = step ? { close: 'C', reveal: 'R', next: '→', resume: 'P', explain: 'N', together: 'N', answer: 'S' }[step.kind as 'close'] : undefined;
   const morePart = moreQuestions(stage);

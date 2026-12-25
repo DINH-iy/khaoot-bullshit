@@ -20,8 +20,7 @@ export function MinigameScreenHead({ state, stage, moment, remaining: clockLeft 
   const remaining = game === 'stop-clock' ? null : clockLeft;
   const total = stage.eligibleCount || state.players.length;
   // The round leads the chip on every moment (Round 2 · Trivia · Minigame · Tap race).
-  const right = moment === 'play' ? [remaining !== null ? k('left', { time: clock(remaining) }) : null, k('players', { count: total })].filter(Boolean).join(' · ')
-    : moment === 'done' ? k('doneCount', { count: stage.submittedCount, total }) : moment === 'result' ? k('results') : '';
+  const right = moment === 'play' ? [remaining !== null ? k('left', { time: clock(remaining) }) : null, k('players', { count: total })].filter(Boolean).join(' · ') : moment === 'result' ? k('results') : '';
   return <div className="mg-screen-head" role="group" aria-label={translate('room', 'thisRound')}>
     <p className="mg-screen-chip"><GameCover game={game} className="mg-screen-chip-cover" /><span>{withRound(stage, k('minigame', { name: gameName(game) }))}</span></p>
     {right && <p className="mg-screen-status">{right}</p>}

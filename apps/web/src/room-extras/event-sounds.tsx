@@ -34,7 +34,7 @@ export function EventSounds({ state, offset }: { state: RoomSnapshot; offset: nu
     for (const page of pages) for (const type of ['pointerdown', 'keydown'] as const) page.addEventListener(type, prepare, { capture: true });
     return () => { for (const page of pages) for (const type of ['pointerdown', 'keydown'] as const) page.removeEventListener(type, prepare, { capture: true }); };
   }, []);
-  // Round end, reveal and winner: when the state changes, not when a screen first loads it.
+  // Round end (the thud of the stamp before the results), reveal and winner: when the state changes, not when a screen first loads it.
   useEffect(() => {
     const before = seen.current; const status = state.view.status;
     const list = folderList.current;

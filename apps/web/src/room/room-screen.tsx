@@ -49,6 +49,8 @@ import { HowPhone, HowPhoneName, HowPhoneTime } from '../how-it-works/how-phone.
 import { howShown } from '../how-it-works/shown.js';
 import { notePlaying } from '../results/fresh.js';
 import { hasRoundResult, RoundResult } from '../results/round-result.js';
+import { BeforeResults, beforeScreen } from '../before-results/screen.js';
+import { useBefore } from '../before-results/moment.js';
 import { waitingFor, WaitingScreen } from '../results/waiting.js';
 import { useDuelDone } from '../results/duel-hold.js';
 import { duelOver } from '../results/rounds/duel.js';
@@ -296,6 +298,7 @@ export function RoomScreen() {
   const sceneOpen = state?.view.music?.scene.cues?.open;
   const openingCue = sceneOpen && sceneOpen !== 'default' ? sceneOpen : state?.settings.eventCues?.open;
   const roundIntro = Boolean(stage?.roundIntro && !stage.roundIntro.style && (stage.round || stage.roundIntro.plain));
+  const closedPhase = useBefore(stage, room.clockOffset);
   const remaining = useRemaining(stage, room.clockOffset); const timeUp = remaining === 0 && stage?.pausedRemainingMs === null;
   // A minigame in the game kit's frame (canvas page 22): its moment (How to play, 3-2-1, Play, Done, Result, Paused).
   const kitMoment = useMinigameMoment(state, stage, room.clockOffset);
@@ -591,6 +594,8 @@ export function RoomScreen() {
   const waits = screenLike && showingScene && state && !stepCard && state.view.status !== 'FINISHED' ? waitingFor(stage) : null;
   // A decided duel's last move is still on the shared screen; its result comes after it.
   const duelHeld = Boolean(screenLike && !roundResult && stage?.kind === 'duel' && stage.revealed && duelOver(stage) && state?.view.status !== 'FINISHED');
+  // Between a game and its results (page 63): the stamp on the game that closed, then one question until the result.
+  const beforePhase = screenLike && showingScene && state && !stepCard && !scoresNow && !waits && state.view.status !== 'FINISHED' && stage && !stage.revealed && beforeScreen(stage) ? closedPhase : null; const beforeStage = beforePhase && stage ? stage : null; const question63 = beforePhase === 'question' || beforePhase === 'nobody';
   const howScreen = screenLike && (mgMoment === 'intro' || explainScreen);
   const how = state && stage && role === 'player' && (mgMoment === 'intro' || (explainPhone && !stage.explain?.screenOnly)) ? howShown(state, stage) : null;
   // A step before or after the scene on a phone (board ST_parts): the round's quiet head, the step's own layout.
@@ -680,7 +685,7 @@ export function RoomScreen() {
   const zoomPhone = Boolean(role === 'player' && ((stage?.zoomOut && !stage.revealed && !question) || eyesPhone) && showingScene && (state?.view.status === 'RUNNING' || state?.view.status === 'PAUSED'));
   const roundPhone = Boolean(role === 'player' && stage && state && (state.view.status === 'RUNNING' || state.view.status === 'PAUSED')
     && !quietHead && !zoomPhone && !teamPhone && !explainPhone && !stepPhone && !verdictPhone && !scorePhone && !mgPhone && !state.hostPhone);
-  const screenClasses = screenLike && stepCard ? ' t-screen' : roundResult || scoresResult || waits ? ' q-screen res-on' : `${boardScreen || teamScreen || explainScreen || mgScreen || slideScreen || (screenLike && roundIntro) ? ' q-screen' : ''}${mgScreen ? ` kit-screen${mgAsks ? ' mg-asks' : ''}` : ''}${revealScreen ? ' r-screen' : ''}${cardScreen ? ' r-screen c-screen' : ''}${scoreScreen ? ' s-screen' : ''}${howScreen ? ' how-on' : ''}${resultScreen ? ' res-on' : ''}${screenLike && scoresBack ? ' s-back' : ''}${screenLike && state && finaleShown(state) ? ' f-screen' : ''}`;
+  const screenClasses = screenLike && stepCard ? ' t-screen' : roundResult || scoresResult || waits || question63 ? ' q-screen res-on' : `${boardScreen || teamScreen || explainScreen || mgScreen || slideScreen || (screenLike && roundIntro) ? ' q-screen' : ''}${mgScreen ? ` kit-screen${mgAsks ? ' mg-asks' : ''}` : ''}${revealScreen ? ' r-screen' : ''}${cardScreen ? ' r-screen c-screen' : ''}${scoreScreen ? ' s-screen' : ''}${howScreen ? ' how-on' : ''}${resultScreen ? ' res-on' : ''}${screenLike && scoresBack ? ' s-back' : ''}${screenLike && state && finaleShown(state) ? ' f-screen' : ''}${beforePhase === 'stamp' ? ' is-stamped' : ''}`;
   const connectionMenu = <ConnectionMenu status={room.shownConnection} ok={connected} slow={slowConnection(room.samples) || (hostOwn && room.late)} busy={busy} saving={room.saving} onReconnect={room.reconnect} details={<details className="conn-details"><summary>{r('details')}</summary>
           <dl className="metrics"><div><dt>{r('latest')}</dt><dd>{room.samples.length ? `${Math.round(room.samples.at(-1)!)} ms` : r('measuring')}</dd></div>
             <div><dt>{r('p95', { count: room.samples.length })}</dt><dd>{p95 === undefined ? r('measuring') : `${Math.round(p95)} ms`}</dd></div><div><dt>{r('reconnects')}</dt><dd>{room.reconnects}</dd></div><div><dt>{r('lastSaved')}</dt><dd>{room.confirmMs === null ? '—' : `${room.confirmMs} ms`}</dd></div></dl>
@@ -746,6 +751,7 @@ export function RoomScreen() {
         : <>{phoneLine && plainLine(state.view.status === 'FINISHED' ? state.view.title : questionLabel(stage, state.view.title), roundPhone ? { time: <LineClock stage={stage} remaining={remaining} />, bar: <LineBar stage={stage} remaining={remaining} /> } : undefined)}
           {!roundResult && !scoresResult && !boardScreen && !teamScreen && !explainScreen && !revealScreen && !scoreScreen && !cardScreen && !mgScreen && !slideScreen && !roundIntro && !(phoneLine && state.view.status === 'FINISHED') && <RoundBar state={state} stage={stage} phase={phase} remaining={remaining} timerRef={timerRef} positionedTimer={Boolean(timerPlacement) || Boolean(phoneLine)} tools={state.arcade?.leader && role === 'player' && !phoneLine ? <ArcadeLeaderMenu state={state} disabled={disabled} /> : undefined} />}</>)}
   </>;
+  const stamp = beforePhase === 'stamp' && beforeStage && state && <BeforeResults key={beforeStage.closing!.at} state={state} stage={beforeStage} phase="stamp" offset={room.clockOffset} />;
   const toasts = <>
       {role === 'player' && (state ? <ConnectionPill info={connInfo} /> : lostConnection && <OfflineBanner kept={Boolean(room.pending)} />)}
       {role === 'display' && lostConnection && state && <ScreenOffline roomCode={state.roomCode} attempt={room.attempt} />}
@@ -801,7 +807,7 @@ export function RoomScreen() {
       {revealScreen && <div className="q-screen-head"><p className="q-screen-chip">{questionLabel(stage, state.view.title)}</p></div>}
       {slideScreen && roundText(stage) && <div className="q-screen-head slide-round-head"><p className="q-screen-chip">{roundText(stage)}</p></div>}
       {mgMoment === 'draw' && stage.kind === 'minigame' && <div ref={routeRef} className="draw-slot"><MinigameDraw state={state} stage={stage} offset={room.clockOffset} /></div>}
-      {mgScreen && mgMoment && mgMoment !== 'draw' && mgMoment !== 'intro' && !resultScreen && !(stage.minigame?.game === 'draw-together' && (mgMoment === 'play' || mgMoment === 'result')) && <MinigameScreenHead state={state} stage={stage} moment={mgMoment} remaining={remaining} />}
+      {mgScreen && mgMoment && mgMoment !== 'draw' && mgMoment !== 'intro' && !resultScreen && !question63 && !(stage.minigame?.game === 'draw-together' && (mgMoment === 'play' || mgMoment === 'result')) && <MinigameScreenHead state={state} stage={stage} moment={mgMoment} remaining={remaining} />}
       {mgMoment && <MinigameMoment state={state} stage={stage} moment={mgMoment} offset={room.clockOffset} remaining={remaining} screen={mgScreen} disabled={disabled}
         onReady={() => command('stage.understood', { stageRunId: stage.id })} />}
       {sharedSlide && <SlideImages images={stage.slideImages} />}
@@ -881,24 +887,25 @@ export function RoomScreen() {
       {question && stage.kind === 'challenge' && !eyesPhone && stage.hostClock && (screenLike || role === 'player') && <ChallengeClock stage={stage} remaining={remaining} screen={screenLike} />}
       {stage.kind === 'answers' && <div className="answers-slot-show"><AnswersBoard state={state} stage={stage} board={screenLike} /></div>}
       {waits && <div className="results-slot"><WaitingScreen what={waits} state={state} stage={stage} /></div>}
+      {question63 && beforeStage && <div className="results-slot"><BeforeResults key={beforeStage.closing!.at} state={state} stage={beforeStage} phase={beforePhase!} offset={room.clockOffset} /></div>}
       {roundResult && <div className="results-slot"><RoundResult state={state} stage={roundResult} /></div>}
-      {stage.kind === 'whowrote' && !explaining && !roundResult && <div className="answers-slot-show">{screenLike ? <WhoWroteBoard state={state} stage={stage} timer={<StageTimer stage={stage} remaining={remaining} />} />
+      {stage.kind === 'whowrote' && !explaining && !roundResult && !question63 && <div className="answers-slot-show">{screenLike ? <WhoWroteBoard state={state} stage={stage} timer={<StageTimer stage={stage} remaining={remaining} />} />
         : role === 'player' ? <WhoWrotePhone key={stage.id} state={state} stage={stage} disabled={disabled || timeUp} send={command}
           canGuess={!state.view.ownSubmission && stage.status === 'ACTIVE' && running && !timeUp} /> : null}</div>}
-      {stage.kind === 'mostlikely' && !explaining && !roundResult && <div className="answers-slot-show">{screenLike ? <MostLikelyBoard state={state} stage={stage} timer={<StageTimer stage={stage} remaining={remaining} />} />
+      {stage.kind === 'mostlikely' && !explaining && !roundResult && !question63 && <div className="answers-slot-show">{screenLike ? <MostLikelyBoard state={state} stage={stage} timer={<StageTimer stage={stage} remaining={remaining} />} />
         : role === 'player' ? <MostLikelyPhone key={stage.id} state={state} stage={stage} disabled={disabled || timeUp} send={command}
           canVote={!state.view.ownSubmission && stage.status === 'ACTIVE' && running && !timeUp} /> : null}</div>}
-      {stage.kind === 'aboutplayer' && !explaining && !roundResult && <div className="answers-slot-show">{screenLike ? <AboutPlayerBoard state={state} stage={stage} timer={<StageTimer stage={stage} remaining={remaining} />} />
+      {stage.kind === 'aboutplayer' && !explaining && !roundResult && !question63 && <div className="answers-slot-show">{screenLike ? <AboutPlayerBoard state={state} stage={stage} timer={<StageTimer stage={stage} remaining={remaining} />} />
         : role === 'player' ? <AboutPlayerPhone key={stage.id} state={state} stage={stage} disabled={disabled || timeUp} send={command}
           canGuess={!state.view.ownSubmission && stage.status === 'ACTIVE' && running && !timeUp} /> : null}</div>}
-      {stage.kind === 'vote' && !stage.revealed && screenLike && picturesVote(stage) && <div className="results-slot"><PictureVoteScreen state={state} stage={stage} title={showName(stage, state.view.title)} /></div>}
-      {stage.kind === 'vote' && !stage.revealed && !(screenLike && picturesVote(stage)) && <div ref={ballotRef} className="ballot-slot"><VoteBallot key={stage.id} state={state} stage={stage} disabled={disabled || timeUp} canVote={role === 'player' && !answerBlock && !state.view.ownSubmission && stage.status === 'ACTIVE' && running}
+      {stage.kind === 'vote' && !stage.revealed && !question63 && screenLike && picturesVote(stage) && <div className="results-slot"><PictureVoteScreen state={state} stage={stage} title={showName(stage, state.view.title)} /></div>}
+      {stage.kind === 'vote' && !stage.revealed && !question63 && !(screenLike && picturesVote(stage)) && <div ref={ballotRef} className="ballot-slot"><VoteBallot key={stage.id} state={state} stage={stage} disabled={disabled || timeUp} canVote={role === 'player' && !answerBlock && !state.view.ownSubmission && stage.status === 'ACTIVE' && running}
         onVote={value => command('submission.submit', { stageRunId: stage.id, value })} />{boardScreen && <p className="q-seats-hint">{translate('social', 'screenVoteHint')}</p>}</div>}
       {/* Phones see the count in the top bar (x/y); the host and the shared screen keep the line. */}
       {stage.kind !== 'challenge' && stage.kind !== 'route' && stage.kind !== 'duel' && role !== 'player' && !showOnly && !stage.revealed && !boardScreen && !mgScreen && <p className="progress-line">{t(stage.kind === 'vote' ? 'progress.voted' : 'progress.answered', { count: stage.submittedCount, total: stage.eligibleCount })}{stage.status === 'CLOSED' ? ` · ${t('progress.locked')}` : ''}</p>}
       {host && !hostLayout && stage.kind === 'challenge' && stage.status === 'CLOSED' && !stage.revealed && running && <JudgePanel state={state} stage={stage} disabled={disabled} send={command} />}
       {stage.countdownUntil && role !== 'player' && <Countdown startsAt={stage.countdownUntil} offset={room.clockOffset}>{null}</Countdown>}
-      {stage.kind === 'minigame' && !stage.revealed && !waits && (!mgMoment || mgMoment === 'play' || mgMoment === 'done') && <div ref={miniRef}><MinigameStage framed={Boolean(mgMoment)} state={state} stage={stage} offset={room.clockOffset}
+      {stage.kind === 'minigame' && !stage.revealed && !waits && !question63 && (!mgMoment || mgMoment === 'play' || mgMoment === 'done') && <div ref={miniRef}><MinigameStage framed={Boolean(mgMoment)} state={state} stage={stage} offset={room.clockOffset}
         disabled={playDisabled || (timeUp && (stage.minigame?.game === 'cut-the-line' || stage.minigame?.game === 'match-the-angle' || stage.minigame?.game === 'where-in-the-world'
           || stage.minigame?.game === 'count-the-dots' || stage.minigame?.game === 'draw-the-graph' || isSharedPrediction(stage.minigame?.game ?? '')))}
         canPlay={role === 'player' && !answerBlock && stage.status === 'ACTIVE' && running}
@@ -909,7 +916,7 @@ export function RoomScreen() {
         onTogether={(action, extra) => command('together.act', { stageRunId: stage.id, action, ...extra })} remaining={remaining} /></div>}
       {stage.kind === 'route' && <div ref={routeRef} className={stage.route?.method === 'draw' ? 'draw-slot' : undefined}>{stage.route?.method === 'draw' ? <MinigameDraw state={state} stage={stage} offset={room.clockOffset} />
         : <RouteChoice state={state} stage={stage} disabled={disabled} send={command} quiet={Boolean(question)} />}</div>}
-      {stage.kind === 'duel' && !explaining && !roundResult && !waits && <div ref={duelRef}><DuelPanel key={stage.id} state={state} stage={stage} disabled={disabled || (poolDuel && stage.status === 'CLOSED' && timeUp && Boolean(stage.deadlineAt))} send={command} quiet={Boolean(question)} preview={hostLayout} hold={duelHeld} /></div>}
+      {stage.kind === 'duel' && !explaining && !roundResult && !waits && !question63 && <div ref={duelRef}><DuelPanel key={stage.id} state={state} stage={stage} disabled={disabled || (poolDuel && stage.status === 'CLOSED' && timeUp && Boolean(stage.deadlineAt))} send={command} quiet={Boolean(question)} preview={hostLayout} hold={duelHeld} /></div>}
       {!roundResult && !duelHeld && !waits && stage.kind !== 'route' && stage.kind !== 'whowrote' && stage.kind !== 'aboutplayer' && stage.kind !== 'mostlikely' && stage.revealed && !(duelPhone && (stage.duel?.winnerId || stage.duel?.tie)) && (!poolDuel || ((role !== 'player' || !state.screenConnected) && stage.duel?.pick !== 'teams' && stage.reveal?.awards.length)) && <div ref={resultsRef} className="results-slot"><StageResults state={state} stage={stage} board={cardScreen || mgScreen} cardTitle={questionLabel(stage, state.view.title)} offset={room.clockOffset} onNext={() => command('stage.nextResult', { stageRunId: stage.id })}
         show={{ reactions: state.settings.reactions ? room.reactions : undefined, onReact: room.sendReaction, ...(role === 'display' ? { onCardFailed: (cardId: string) => room.sendCardFailed(stage.id, cardId) } : {}) }}
         onGraphPlayback={action => command('stage.graphPlayback', { stageRunId: stage.id, action })} onGeoReveal={action => command('stage.geoReveal', { stageRunId: stage.id, action })} mapTurn={{ turn: room.turn, send: room.sendTurn }} disabled={disabled} /></div>}
@@ -1188,7 +1195,7 @@ export function RoomScreen() {
   // The host chooses the drawn game (*Choose it myself*).
   const pickDialog = draw && picking === stage?.id && <DrawPickDialog options={draw.options} games={draw.games} onClose={() => setPicking(null)}
     onPick={index => { const [type, extra] = draw.pick(index); command(type, extra); }} />;
-  if (hostLayout && state) return providers(<>{hostScreen(<>{roomBar}{roundHead}<div className="room-grid"><div className="room-main">{mainContent}</div></div>{screenOverlays}</>)}{overlays}{settingsDialog}{inviteDialog}{playersDialog}{pickDialog}</>);
+  if (hostLayout && state) return providers(<>{hostScreen(<>{roomBar}{roundHead}<div className="room-grid"><div className="room-main">{mainContent}</div></div>{stamp}{screenOverlays}</>)}{overlays}{settingsDialog}{inviteDialog}{playersDialog}{pickDialog}</>);
   // An arcade round's result of a one-number game: the arcade's own result page (boards Arc_result, Arc_resultWait).
   if (role === 'player' && state && arcadeResultShown(state, mapDone)) return providers(<><ArcadeResult state={state} disabled={disabled} className={`${connected ? '' : 'offline '}${lookClass}`} style={lookStyle} />{overlays}</>);
   const page = <main ref={roomRoot} className={`room room-${role}${state?.arcade ? ' in-arcade' : ''}${state?.view.status === 'LOBBY' ? ' in-lobby' : ''}${myTeamColor ? ' in-team' : ''}${quietHead || teamPhone || explainPhone || zoomPhone || mgPhone || stepPhone || cardPhone || duelPhone || showPhone ? ' q-phone' : ''}${cardPhone || duelPhone || showPhone ? ' w-plain' : ''}${cardPhone ? ' w-phone' : ''}${stepPhone ? ' t-phone' : ''}${mgPhone ? ` kit-phone${mgAsks ? ' mg-asks' : ''}` : ''}${how ? ' how-phone' : ''}${zoomPhone ? ' z-phone' : ''}${verdictPhone ? ' r-phone' : ''}${screenClasses}${role === 'player' && state && finaleShown(state) && !state.arcade ? ' f-phone' : ''}${scorePhone ? ' s-phone' : ''}${roundPhone ? ' g-phone' : ''}${connected ? '' : ' offline'} ${lookClass}`} style={myTeamColor ? { ...lookStyle, '--my-team': myTeamColor } as React.CSSProperties : lookStyle}>
@@ -1218,6 +1225,7 @@ export function RoomScreen() {
       <div className="room-main">{mainContent}</div>
       {hostAside}
     </div>}
+    {stamp}
     {overlays}
     {/* Paused by the host (page 53, 38): over a phone's round, under its line; a minigame shows its own. */}
     {role === 'player' && stage && state.view.status === 'PAUSED' && !state.break.active && !mgPhone && <div className="phone-paused"><MinigamePaused kept={false} /></div>}

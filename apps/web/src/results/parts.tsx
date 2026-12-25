@@ -7,6 +7,7 @@ import { Avatar } from '../players/avatar.js';
 import { translate } from '../i18n/texts.js';
 import { signed, useResultTexts } from './words.js';
 import { fitText } from './measure.js';
+import { useWalkIn } from './walk.js';
 import type { Entrant } from './model.js';
 import './results.css';
 
@@ -25,7 +26,7 @@ export interface TitleLook { top: number; size: number; left?: boolean }
  */
 export function ResultScreen({ icon, name, title, look, fresh, paused, wait = 0, tint, ranking, children, className = '' }: { icon: IconName; name: string; title: ReactNode; look?: TitleLook | undefined; fresh: boolean; paused: boolean; wait?: number;
   tint: CSSProperties; ranking: ReactNode; children?: ReactNode; className?: string }) {
-  const root = useRef<HTMLDivElement>(null); const reduced = useReducedMotion(); useFit(root, typeof title === 'string' ? title : name);
+  const root = useRef<HTMLDivElement>(null); const reduced = useReducedMotion(); useFit(root, typeof title === 'string' ? title : name); useWalkIn(root, fresh && !reduced);
   return <section ref={root} className={`res${fresh && !reduced ? ' is-moving' : ''}${paused ? ' is-paused' : ''}${className ? ` ${className}` : ''}`} style={{ ...tint, '--wait': `${wait}s` } as CSSProperties} aria-label={translate('play', 'roundResults')}>
     <div className="res-board">
       <p className="res-name"><Icon name={icon} size={28} /><span>{name}</span></p>
@@ -55,10 +56,10 @@ export const pillLetters = (height: number) => Math.round(height * 2 / 3);
 /** A player's face, or a team as a tile in its colour with its players on it (more than four: three and a number). */
 export function Face({ entrant, size, out = false }: { entrant: Pick<Entrant, 'person' | 'team'>; size: number; out?: boolean }) {
   const { person, team } = entrant; const box: CSSProperties = { width: u(size), height: u(size) };
-  if (person) return <span className={`res-face${out ? ' is-out' : ''}`} style={box}><Avatar look={person.look} size={size} /></span>;
+  if (person) return <span className={`res-face${out ? ' is-out' : ''}`} data-face={person.id} style={box}><Avatar look={person.look} size={size} /></span>;
   if (!team) return null;
   const shown = team.members.slice(0, team.members.length > 4 ? 3 : 4); const more = team.members.length - shown.length;
-  return <span className={`res-face res-team${out ? ' is-out' : ''}`} style={{ ...box, background: team.color, fontSize: u(size * .5), '--in': u(shown.length + (more ? 1 : 0) > 1 ? size * .42 : size * .78) } as CSSProperties}>
+  return <span className={`res-face res-team${out ? ' is-out' : ''}`} data-face={team.id} style={{ ...box, background: team.color, fontSize: u(size * .5), '--in': u(shown.length + (more ? 1 : 0) > 1 ? size * .42 : size * .78) } as CSSProperties}>
     {size < 60 || !shown.length ? team.mark : <>{shown.map(member => <Avatar key={member.id} look={member.look} size={size * .42} />)}{more > 0 && <i style={{ fontSize: u(size * .24) }}>+{more}</i>}</>}</span>;
 }
 

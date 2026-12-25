@@ -44,7 +44,7 @@ describe('reveal, results and score corrections', () => {
     expect(judging.standings).toEqual([{ playerId: f.players[0]!.id, amountMilli: '10000' }]);
     await hostCommand(f, 'stage.reveal', { stageRunId: challenge });
     const after = await view(f, 0);
-    expect(after.stage!.reveal).toEqual({ answer: null, awards: [{ playerId: f.players[1]!.id, amountMilli: '30000' }], teamAwards: [] });
+    expect(after.stage!.reveal).toEqual({ at: expect.any(String), answer: null, awards: [{ playerId: f.players[1]!.id, amountMilli: '30000' }], teamAwards: [] });
     expect(new Map(after.standings.map(row => [row.playerId, row.amountMilli]))).toEqual(new Map([[f.players[0]!.id, '10000'], [f.players[1]!.id, '30000']]));
   });
 

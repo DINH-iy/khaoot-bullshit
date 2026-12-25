@@ -7,6 +7,7 @@ import { PlayerLobby } from '../../room/lobby-phone.js';
 import { progressText, QuestionHead } from '../../room/question-stage.js';
 import { AnswerStatus } from '../../room/answer-status.js';
 import { Scoreboard, StageResults } from '../../room/results.js';
+import { BeforeResults } from '../../before-results/screen.js';
 import { RoundResult } from '../../results/round-result.js';
 import { ScoresResult } from '../../results/rounds/scores.js';
 import { TvLobby } from '../../room/tv-lobby.js';
@@ -15,7 +16,7 @@ import { PhoneFrame } from '../../ui/phone-devices.js';
 import { sampleMapRoom, sampleRoom } from './sample-room.js';
 import { GeoPhone } from '../../minigames/where-in-the-world/phone.js';
 
-export type RoomMoment = 'lobby' | 'saved' | 'results' | 'scores';
+export type RoomMoment = 'lobby' | 'saved' | 'before' | 'results' | 'scores';
 
 /**
  * A moment of the game (lobby, answer saved, results, scoreboard) drawn by the room's own screens from a sample room,
@@ -26,7 +27,7 @@ export function LookMoment({ device, moment, title, prompt, options, className, 
 }) {
   const state = sampleRoom({ title, prompt, options, role: device === 'tv' ? 'display' : 'player', moment });
   if (device === 'tv') {
-    const classes = moment === 'lobby' ? ' in-lobby' : moment === 'results' || moment === 'scores' ? ' q-screen res-on' : ' q-screen';
+    const classes = moment === 'lobby' ? ' in-lobby' : moment === 'before' || moment === 'results' || moment === 'scores' ? ' q-screen res-on' : ' q-screen';
     return <figure className="look-tv look-room"><ScreenFrame className={`room room-display${classes} ${className}`} style={style}>
       <RoomGrid><TvMoment state={state} moment={moment} /></RoomGrid></ScreenFrame></figure>;
   }
@@ -60,7 +61,7 @@ function TvMoment({ state, moment }: { state: RoomSnapshot; moment: RoomMoment }
   if (moment === 'scores') return <section className="stage-card kind-scoreboard"><div className="results-slot"><ScoresResult state={state} show="players" heading={translate('scene-steps', 'scores')} id="look" /></div></section>;
   return stage && <section className="stage-card kind-collect" aria-labelledby="stage-heading">
     <h2 id="stage-heading">{stage.prompt}</h2>
-    <div className="results-slot"><RoundResult state={state} stage={stage} /></div></section>;
+    <div className="results-slot">{moment === 'before' ? <BeforeResults state={state} stage={stage} phase="question" offset={0} /> : <RoundResult state={state} stage={stage} />}</div></section>;
 }
 
 function PhoneMoment({ state, moment }: { state: RoomSnapshot; moment: RoomMoment }): ReactNode {
@@ -69,7 +70,8 @@ function PhoneMoment({ state, moment }: { state: RoomSnapshot; moment: RoomMomen
   if (moment === 'lobby') return <section className="lobby lobby-phone" aria-labelledby="lobby-heading"><PlayerLobby state={state} me={me} onChangeLook={nothing} onOpenGames={nothing} /></section>;
   if (moment === 'scores') return <div><Scoreboard state={state} disabled send={nothing} /></div>;
   if (!stage?.input) return null;
-  if (moment === 'saved') {
+  // While the question before the results is on the shared screen, a phone keeps its own saved answer.
+  if (moment === 'saved' || moment === 'before') {
     const own = state.view.ownSubmission?.value;
     return <section className="stage-card kind-collect"><QuestionHead stage={stage} title={state.view.title} remaining={15000} timerRef={timer} /><form className="answer-form" onSubmit={event => event.preventDefault()}>
       <AnswerInput sessionId={state.view.sessionId} input={stage.input} saved locked draft={{ text: own?.kind === 'choice' ? own.choiceKey : '', order: [] }} onChange={nothing} />

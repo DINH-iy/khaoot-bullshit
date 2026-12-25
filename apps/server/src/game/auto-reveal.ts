@@ -11,10 +11,10 @@ export async function revealDueStages(client: PrismaClient, service: { execute(a
     SELECT stage.id, room.id AS "sessionId", room."hostId"
     FROM game_sessions room
     CROSS JOIN LATERAL (
-      SELECT id, status, "revealedAt", "closedAt" FROM stage_runs
+      SELECT id, status, "revealedAt", COALESCE((presentation->'closing'->>'from')::timestamptz, "closedAt") AS "closedAt", presentation->'closing'->'heldMs' AS held FROM stage_runs
       WHERE "sessionId" = room.id ORDER BY number DESC LIMIT 1
     ) stage
-    WHERE room.status = 'RUNNING' AND stage.status = 'CLOSED' AND stage."revealedAt" IS NULL
+    WHERE room.status = 'RUNNING' AND stage.status = 'CLOSED' AND stage."revealedAt" IS NULL AND stage.held IS NULL
       AND jsonb_typeof(room.state->'autoRevealSeconds') = 'number'
       AND stage."closedAt" + make_interval(secs => (room.state->>'autoRevealSeconds')::double precision) <= ${now}
       AND NOT (stage.id::text = ANY(${skipped}::text[]))

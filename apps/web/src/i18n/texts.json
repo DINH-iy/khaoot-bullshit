@@ -4617,6 +4617,504 @@
     "before-answers.withoutName": {
       "en": "{count} rows without a name were left out."
     },
+    "before-results.about": {
+      "en": "Who knows {name}?",
+      "nl": "Wie kent {name}?",
+      "de": "Wer kennt {name}?",
+      "ro": "Cine cunoaște: {name}?"
+    },
+    "before-results.aboutOne": {
+      "en": "Do you know {name}?",
+      "nl": "Ken jij {name}?",
+      "de": "Kennst du {name}?",
+      "ro": "Cunoști bine: {name}?"
+    },
+    "before-results.beat": {
+      "en": "Who kept the beat?",
+      "nl": "Wie hield de maat?",
+      "de": "Wer blieb im Takt?",
+      "ro": "Cine a ținut ritmul?"
+    },
+    "before-results.beatOne": {
+      "en": "Did you keep the beat?",
+      "nl": "Bleef je in de maat?",
+      "de": "Bliebst du im Takt?",
+      "ro": "Ai ținut ritmul?"
+    },
+    "before-results.beatTeams": {
+      "en": "Which team kept the beat?",
+      "nl": "Welk team hield de maat?",
+      "de": "Welches Team blieb im Takt?",
+      "ro": "Ce echipă a ținut ritmul?"
+    },
+    "before-results.best": {
+      "en": "Whose is the best?",
+      "nl": "Van wie is de beste?",
+      "de": "Wessen ist am besten?",
+      "ro": "Al cui e cel mai bun?"
+    },
+    "before-results.border": {
+      "en": "Who drew it best?",
+      "nl": "Wie tekende hem het best?",
+      "de": "Wer hat sie am besten gezeichnet?",
+      "ro": "Cine a desenat-o cel mai bine?"
+    },
+    "before-results.borderOne": {
+      "en": "How well did you draw it?",
+      "nl": "Hoe goed tekende je hem?",
+      "de": "Wie gut hast du sie gezeichnet?",
+      "ro": "Cât de bine ai desenat-o?"
+    },
+    "before-results.bricks": {
+      "en": "Who broke the most?",
+      "nl": "Wie brak de meeste?",
+      "de": "Wer hat die meisten zerstört?",
+      "ro": "Cine a spart cele mai multe?"
+    },
+    "before-results.bricksOne": {
+      "en": "How many did you break?",
+      "nl": "Hoeveel brak je er?",
+      "de": "Wie viele hast du zerstört?",
+      "ro": "Câte ai spart?"
+    },
+    "before-results.bricksTeams": {
+      "en": "Which team broke the most?",
+      "nl": "Welk team brak de meeste?",
+      "de": "Welches Team hat die meisten zerstört?",
+      "ro": "Ce echipă a spart cele mai multe?"
+    },
+    "before-results.bus": {
+      "en": "Who drove without a sip?",
+      "nl": "Wie reed zonder slok?",
+      "de": "Wer fuhr ohne Schluck?",
+      "ro": "Cine a condus fără nicio gură?"
+    },
+    "before-results.busOne": {
+      "en": "Did you drive without a sip?",
+      "nl": "Reed je zonder slok?",
+      "de": "Bist du ohne Schluck gefahren?",
+      "ro": "Ai condus fără nicio gură?"
+    },
+    "before-results.closest": {
+      "en": "Who was closest?",
+      "nl": "Wie zat het dichtst bij?",
+      "de": "Wer war am nächsten dran?",
+      "ro": "Cine a fost cel mai aproape?"
+    },
+    "before-results.closestOne": {
+      "en": "How close were you?",
+      "nl": "Hoe dichtbij zat je?",
+      "de": "Wie nah warst du dran?",
+      "ro": "Cât de aproape ai fost?"
+    },
+    "before-results.closestTeams": {
+      "en": "Which team was closest?",
+      "nl": "Welk team zat het dichtst bij?",
+      "de": "Welches Team war am nächsten dran?",
+      "ro": "Ce echipă a fost cea mai aproape?"
+    },
+    "before-results.coin": {
+      "en": "Heads or tails?",
+      "nl": "Kop of munt?",
+      "de": "Kopf oder Zahl?",
+      "ro": "Cap sau pajură?"
+    },
+    "before-results.compass": {
+      "en": "Who had the right way?",
+      "nl": "Wie wees de goede kant op?",
+      "de": "Wer lag richtig?",
+      "ro": "Cine a arătat bine?"
+    },
+    "before-results.compassOne": {
+      "en": "Did you have the right way?",
+      "nl": "Wees je de goede kant op?",
+      "de": "Lagst du richtig?",
+      "ro": "Ai arătat bine?"
+    },
+    "before-results.count": {
+      "en": "Who knew the most?",
+      "nl": "Wie wist het meest?",
+      "de": "Wer wusste am meisten?",
+      "ro": "Cine a știut cel mai mult?"
+    },
+    "before-results.countOne": {
+      "en": "How much did you know?",
+      "nl": "Hoeveel wist je?",
+      "de": "Wie viel wusstest du?",
+      "ro": "Cât ai știut?"
+    },
+    "before-results.cut": {
+      "en": "Who cut it best?",
+      "nl": "Wie sneed het best?",
+      "de": "Wer hat am besten geschnitten?",
+      "ro": "Cine a tăiat cel mai bine?"
+    },
+    "before-results.cutOne": {
+      "en": "How well did you cut it?",
+      "nl": "Hoe goed sneed je?",
+      "de": "Wie gut hast du geschnitten?",
+      "ro": "Cât de bine ai tăiat?"
+    },
+    "before-results.cutTeams": {
+      "en": "Which team cut it best?",
+      "nl": "Welk team sneed het best?",
+      "de": "Welches Team hat am besten geschnitten?",
+      "ro": "Ce echipă a tăiat cel mai bine?"
+    },
+    "before-results.door": {
+      "en": "Where is the {points}?",
+      "nl": "Waar is de {points}?",
+      "de": "Wo ist die {points}?",
+      "ro": "Unde este {points}?"
+    },
+    "before-results.dots": {
+      "en": "How many were there?",
+      "nl": "Hoeveel waren het er?",
+      "de": "Wie viele waren es?",
+      "ro": "Câte au fost?"
+    },
+    "before-results.drew": {
+      "en": "Who drew it best?",
+      "nl": "Wie tekende het best?",
+      "de": "Wer hat am besten gezeichnet?",
+      "ro": "Cine a desenat cel mai bine?"
+    },
+    "before-results.duel": {
+      "en": "Who won?",
+      "nl": "Wie won er?",
+      "de": "Wer hat gewonnen?",
+      "ro": "Cine a câștigat?"
+    },
+    "before-results.eye": {
+      "en": "Who has the eye?",
+      "nl": "Wie heeft er oog voor?",
+      "de": "Wer hat das Auge dafür?",
+      "ro": "Cine are ochi bun?"
+    },
+    "before-results.eyeOne": {
+      "en": "Do you have the eye?",
+      "nl": "Heb jij er oog voor?",
+      "de": "Hast du das Auge dafür?",
+      "ro": "Ai ochi bun?"
+    },
+    "before-results.eyeTeams": {
+      "en": "Which team has the eye?",
+      "nl": "Welk team heeft er oog voor?",
+      "de": "Welches Team hat das Auge dafür?",
+      "ro": "Ce echipă are ochi bun?"
+    },
+    "before-results.fasterTeams": {
+      "en": "Which team was faster?",
+      "nl": "Welk team was sneller?",
+      "de": "Welches Team war schneller?",
+      "ro": "Ce echipă a fost mai rapidă?"
+    },
+    "before-results.fastestTeams": {
+      "en": "Which team was fastest?",
+      "nl": "Welk team was het snelst?",
+      "de": "Welches Team war am schnellsten?",
+      "ro": "Ce echipă a fost cea mai rapidă?"
+    },
+    "before-results.first": {
+      "en": "Who was there first?",
+      "nl": "Wie was er het eerst?",
+      "de": "Wer war zuerst da?",
+      "ro": "Cine a ajuns primul?"
+    },
+    "before-results.firstOne": {
+      "en": "Did you make it?",
+      "nl": "Heb je het gehaald?",
+      "de": "Hast du es geschafft?",
+      "ro": "Ai reușit?"
+    },
+    "before-results.firstTeams": {
+      "en": "Which team was there first?",
+      "nl": "Welk team was er het eerst?",
+      "de": "Welches Team war zuerst da?",
+      "ro": "Ce echipă a ajuns prima?"
+    },
+    "before-results.flag": {
+      "en": "Whose flag is it?",
+      "nl": "Van wie is de vlag?",
+      "de": "Wessen Flagge ist das?",
+      "ro": "Al cui e steagul?"
+    },
+    "before-results.found": {
+      "en": "Who found it?",
+      "nl": "Wie vond het?",
+      "de": "Wer hat es gefunden?",
+      "ro": "Cine l-a găsit?"
+    },
+    "before-results.foundOne": {
+      "en": "Did you find it?",
+      "nl": "Heb je het gevonden?",
+      "de": "Hast du es gefunden?",
+      "ro": "L-ai găsit?"
+    },
+    "before-results.graph": {
+      "en": "Who saw it coming?",
+      "nl": "Wie zag het aankomen?",
+      "de": "Wer hat es kommen sehen?",
+      "ro": "Cine a prevăzut?"
+    },
+    "before-results.graphOne": {
+      "en": "Did you see it coming?",
+      "nl": "Zag je het aankomen?",
+      "de": "Hast du es kommen sehen?",
+      "ro": "Ai prevăzut?"
+    },
+    "before-results.knew": {
+      "en": "Who knew it?",
+      "nl": "Wie wist het?",
+      "de": "Wer wusste es?",
+      "ro": "Cine a știut?"
+    },
+    "before-results.knewOne": {
+      "en": "Did you know it?",
+      "nl": "Wist je het?",
+      "de": "Wusstest du es?",
+      "ro": "Ai știut?"
+    },
+    "before-results.knewTeams": {
+      "en": "Which team knew it?",
+      "nl": "Welk team wist het?",
+      "de": "Welches Team wusste es?",
+      "ro": "Ce echipă a știut?"
+    },
+    "before-results.likely": {
+      "en": "Who will it be?",
+      "nl": "Wie wordt het?",
+      "de": "Wer wird es sein?",
+      "ro": "Cine va fi?"
+    },
+    "before-results.majority": {
+      "en": "Which way did most go?",
+      "nl": "Waar gingen de meesten heen?",
+      "de": "Wohin gingen die meisten?",
+      "ro": "Încotro au mers cei mai mulți?"
+    },
+    "before-results.majorityOne": {
+      "en": "Which way did you go?",
+      "nl": "Welke kant ging je op?",
+      "de": "Wohin bist du gegangen?",
+      "ro": "Încotro ai mers?"
+    },
+    "before-results.neighbours": {
+      "en": "Who knew them all?",
+      "nl": "Wie kende ze allemaal?",
+      "de": "Wer kannte sie alle?",
+      "ro": "Cine i-a știut pe toți?"
+    },
+    "before-results.neighboursOne": {
+      "en": "Did you know them all?",
+      "nl": "Kende je ze allemaal?",
+      "de": "Kanntest du sie alle?",
+      "ro": "I-ai știut pe toți?"
+    },
+    "before-results.next": {
+      "en": "On to the next!",
+      "nl": "Op naar de volgende!",
+      "de": "Weiter geht’s!",
+      "ro": "Mergem mai departe!"
+    },
+    "before-results.nobody": {
+      "en": "Nobody played this one",
+      "nl": "Niemand deed mee",
+      "de": "Niemand hat mitgemacht",
+      "ro": "Nu a jucat nimeni"
+    },
+    "before-results.paint": {
+      "en": "Who painted the most?",
+      "nl": "Wie kleurde het meest?",
+      "de": "Wer hat am meisten gemalt?",
+      "ro": "Cine a colorat cel mai mult?"
+    },
+    "before-results.paintOne": {
+      "en": "How much did you paint?",
+      "nl": "Hoeveel kleurde je?",
+      "de": "Wie viel hast du gemalt?",
+      "ro": "Cât ai colorat?"
+    },
+    "before-results.poll": {
+      "en": "What wins?",
+      "nl": "Wat wint er?",
+      "de": "Was gewinnt?",
+      "ro": "Ce câștigă?"
+    },
+    "before-results.prize": {
+      "en": "Who gets a prize?",
+      "nl": "Wie krijgt een prijs?",
+      "de": "Wer bekommt einen Preis?",
+      "ro": "Cine primește un premiu?"
+    },
+    "before-results.prizeOne": {
+      "en": "Do you get a prize?",
+      "nl": "Krijg je een prijs?",
+      "de": "Bekommst du einen Preis?",
+      "ro": "Primești un premiu?"
+    },
+    "before-results.prizeTeams": {
+      "en": "Which team gets a prize?",
+      "nl": "Welk team krijgt een prijs?",
+      "de": "Welches Team bekommt einen Preis?",
+      "ro": "Ce echipă primește un premiu?"
+    },
+    "before-results.quickest": {
+      "en": "Who was quickest?",
+      "nl": "Wie was het snelst?",
+      "de": "Wer war am schnellsten?",
+      "ro": "Cine a fost cel mai rapid?"
+    },
+    "before-results.quickestOne": {
+      "en": "How quick were you?",
+      "nl": "Hoe snel was je?",
+      "de": "Wie schnell warst du?",
+      "ro": "Cât de rapid ai fost?"
+    },
+    "before-results.quickestTeams": {
+      "en": "Which team was quickest?",
+      "nl": "Welk team was het snelst?",
+      "de": "Welches Team war am schnellsten?",
+      "ro": "Ce echipă a fost cea mai rapidă?"
+    },
+    "before-results.right": {
+      "en": "Who got it right?",
+      "nl": "Wie had het goed?",
+      "de": "Wer lag richtig?",
+      "ro": "Cine a nimerit?"
+    },
+    "before-results.rightOne": {
+      "en": "Did you get it right?",
+      "nl": "Had je het goed?",
+      "de": "Lagst du richtig?",
+      "ro": "Ai nimerit?"
+    },
+    "before-results.rightTeams": {
+      "en": "Which team got it right?",
+      "nl": "Welk team had het goed?",
+      "de": "Welches Team lag richtig?",
+      "ro": "Ce echipă a nimerit?"
+    },
+    "before-results.roulette": {
+      "en": "Where does it land?",
+      "nl": "Waar valt hij?",
+      "de": "Wo landet sie?",
+      "ro": "Unde se oprește?"
+    },
+    "before-results.roundest": {
+      "en": "Who drew the roundest?",
+      "nl": "Wie tekende de rondste?",
+      "de": "Wer hat den rundesten?",
+      "ro": "Cine l-a desenat cel mai rotund?"
+    },
+    "before-results.roundestOne": {
+      "en": "How round is yours?",
+      "nl": "Hoe rond is die van jou?",
+      "de": "Wie rund ist deiner?",
+      "ro": "Cât de rotund e al tău?"
+    },
+    "before-results.roundestTeams": {
+      "en": "Which team drew the roundest?",
+      "nl": "Welk team tekende de rondste?",
+      "de": "Welches Team hat den rundesten?",
+      "ro": "Ce echipă l-a desenat cel mai rotund?"
+    },
+    "before-results.route": {
+      "en": "Where are we going?",
+      "nl": "Waar gaan we heen?",
+      "de": "Wohin geht es?",
+      "ro": "Unde mergem?"
+    },
+    "before-results.shape": {
+      "en": "Which country is it?",
+      "nl": "Welk land is het?",
+      "de": "Welches Land ist es?",
+      "ro": "Ce țară este?"
+    },
+    "before-results.slow": {
+      "en": "Slow",
+      "nl": "Traag",
+      "de": "Langsam",
+      "ro": "Lent"
+    },
+    "before-results.stampAll": {
+      "en": "Everybody’s in!",
+      "nl": "Iedereen is klaar!",
+      "de": "Alle sind fertig!",
+      "ro": "Toți au răspuns!"
+    },
+    "before-results.stampHost": {
+      "en": "That’s it!",
+      "nl": "Dat was het!",
+      "de": "Das war’s!",
+      "ro": "Gata!"
+    },
+    "before-results.stampTime": {
+      "en": "Time’s up!",
+      "nl": "Tijd is om!",
+      "de": "Zeit ist um!",
+      "ro": "Timpul a expirat!"
+    },
+    "before-results.street": {
+      "en": "Where was this?",
+      "nl": "Waar was dit?",
+      "de": "Wo war das?",
+      "ro": "Unde era asta?"
+    },
+    "before-results.tapped": {
+      "en": "Who tapped fastest?",
+      "nl": "Wie tikte het snelst?",
+      "de": "Wer tippte am schnellsten?",
+      "ro": "Cine a apăsat cel mai repede?"
+    },
+    "before-results.tappedOne": {
+      "en": "How fast did you tap?",
+      "nl": "Hoe snel tikte je?",
+      "de": "Wie schnell hast du getippt?",
+      "ro": "Cât de repede ai apăsat?"
+    },
+    "before-results.together": {
+      "en": "Ready to see it?",
+      "nl": "Klaar om het te zien?",
+      "de": "Bereit, es zu sehen?",
+      "ro": "Gata să vedeți?"
+    },
+    "before-results.tooEarly": {
+      "en": "Too early",
+      "nl": "Te vroeg",
+      "de": "Zu früh",
+      "ro": "Prea devreme"
+    },
+    "before-results.undercover": {
+      "en": "Who was undercover?",
+      "nl": "Wie was undercover?",
+      "de": "Wer war undercover?",
+      "ro": "Cine era sub acoperire?"
+    },
+    "before-results.wins": {
+      "en": "Which one wins?",
+      "nl": "Welke wint er?",
+      "de": "Was gewinnt?",
+      "ro": "Care câștigă?"
+    },
+    "before-results.word": {
+      "en": "Who guessed the word?",
+      "nl": "Wie raadde het woord?",
+      "de": "Wer hat das Wort erraten?",
+      "ro": "Cine a ghicit cuvântul?"
+    },
+    "before-results.wordOne": {
+      "en": "Did you guess the word?",
+      "nl": "Raadde je het woord?",
+      "de": "Hast du das Wort erraten?",
+      "ro": "Ai ghicit cuvântul?"
+    },
+    "before-results.wrote": {
+      "en": "Who wrote it?",
+      "nl": "Wie schreef het?",
+      "de": "Wer hat es geschrieben?",
+      "ro": "Cine a scris asta?"
+    },
     "brick-rally-challenge.checking": {
       "en": "Checking the result…",
       "nl": "Resultaat controleren…",
@@ -17768,6 +18266,12 @@
       "de": "Den Standardtext verwenden",
       "ro": "Folosește textul standard"
     },
+    "editor-look.vBefore": {
+      "en": "Closed",
+      "nl": "Gesloten",
+      "de": "Geschlossen",
+      "ro": "Închis"
+    },
     "editor-look.vJoin": {
       "en": "Joining",
       "nl": "Meedoen",
@@ -17793,10 +18297,10 @@
       "ro": "Rezultate"
     },
     "editor-look.vSaved": {
-      "en": "Answer saved",
-      "nl": "Antwoord opgeslagen",
-      "de": "Antwort gespeichert",
-      "ro": "Răspuns salvat"
+      "en": "Saved",
+      "nl": "Opgeslagen",
+      "de": "Gespeichert",
+      "ro": "Salvat"
     },
     "editor-look.vScene": {
       "en": "This scene",
@@ -27572,6 +28076,12 @@
       "de": "Menu",
       "ro": "Menu"
     },
+    "host-room.goOn": {
+      "en": "Go on",
+      "nl": "Ga verder",
+      "de": "Weiter",
+      "ro": "Continuă"
+    },
     "host-room.hAllIn": {
       "en": "Everyone has answered",
       "nl": "Everyone has answered",
@@ -28106,12 +28616,6 @@
       "de": "Rename or new photo",
       "ro": "Rename or new photo"
     },
-    "host-room.reopen": {
-      "en": "Reopen answers",
-      "nl": "Reopen answers",
-      "de": "Reopen answers",
-      "ro": "Reopen answers"
-    },
     "host-room.reopen30": {
       "en": "Reopen answers for 30 s",
       "nl": "Reopen answers for 30 s",
@@ -28480,6 +28984,12 @@
       "nl": "{count} of {total} voted",
       "de": "{count} of {total} voted",
       "ro": "{count} of {total} voted"
+    },
+    "host-room.wait": {
+      "en": "Wait",
+      "nl": "Wacht",
+      "de": "Warten",
+      "ro": "Așteaptă"
     },
     "host-room.waiting": {
       "en": "Waiting: {names}",
@@ -31099,9 +31609,6 @@
     },
     "minigame-kit.done": {
       "en": "Done! {result}"
-    },
-    "minigame-kit.doneCount": {
-      "en": "{count} of {total} done"
     },
     "minigame-kit.doneNoResult": {
       "en": "Done!"

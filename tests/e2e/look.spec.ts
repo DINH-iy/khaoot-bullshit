@@ -67,7 +67,7 @@ test('the owner styles a game, rewrites its texts and picks animations, and phon
   await page.getByLabel('Find a text').fill('time} left');
   await page.getByLabel('{time} left', { exact: true }).fill('Hurry! {time}');
   await page.getByLabel('Find a text').fill('');
-  await page.getByRole('button', { name: 'Answer saved', exact: true }).click();
+  await page.getByRole('button', { name: 'Saved', exact: true }).click();
   await expect(page.locator('.look-phone')).toContainText('Locked in, good luck!');
 
   // A ready-made animation and one built from blocks.

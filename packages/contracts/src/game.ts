@@ -354,6 +354,8 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   // Shows the closed stage's answer, awards and updated scores to everyone.
   z.object({ ...hostEnvelope, type: z.literal('stage.reveal'), stageRunId: GameIdSchema }).strict(),
   z.object({ ...envelope, type: z.literal('stage.autoReveal'), stageRunId: GameIdSchema }).strict(),
+  // Wait stops the count to an automatic reveal (`hold`), Go on starts it again.
+  z.object({ ...hostEnvelope, type: z.literal('stage.hold'), stageRunId: GameIdSchema, hold: z.boolean() }).strict(),
   // The host goes on from a vote's winner to its result cards (page 41).
   z.object({ ...hostEnvelope, type: z.literal('stage.winnerShown'), stageRunId: GameIdSchema }).strict(),
   // The shared screen could not play a video card for 8 s: the room skips it (sent by the server for the screen, page 41).
@@ -515,7 +517,7 @@ export const UNDO_SECONDS = 6;
 export const UNDO_STEPS = ['close', 'reveal', 'next'] as const;
 export type UndoStep = typeof UNDO_STEPS[number];
 /** Round commands available to the phone holding delegated host controls. */
-export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.skipSteps', 'stage.stepBack', 'stage.celebrate', 'stage.reveal', 'stage.nextResult', 'stage.resultCards', 'stage.winnerShown', 'answers.show', 'answers.card'] as const;
+export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.skipSteps', 'stage.stepBack', 'stage.celebrate', 'stage.reveal', 'stage.hold', 'stage.nextResult', 'stage.resultCards', 'stage.winnerShown', 'answers.show', 'answers.card'] as const;
 /** Whether the phone with the host controls may send this as the host. Draw together's own moves stay the player's; only going on is the host's. */
 export const hostPhoneMay = (command: { type?: string | undefined; action?: unknown }) => (HOST_PHONE_COMMANDS as readonly string[]).includes(command.type ?? '')
   || (command.type === 'together.act' && (command.action === 'next' || command.action === 'answer'));
@@ -852,6 +854,10 @@ export const PublicStageSchema = z.object({
   // The answers wait for a Who wrote this? scene (not a vote): phones say so instead.
   guessAfter: z.literal(true).optional(),
   revealed: z.boolean(), reveal: StageRevealSchema.nullable(),
+  // Closed and not revealed yet: since when (server clock; after a pause or Go on, from where the count goes on), why
+  // (`all`: every answer is in, `time`: the clock ran out, `host`), how long until the result comes by itself (absent:
+  // the host decides), and where the count stands still (`wait`: the host stopped it). `nobody`: not one answer, turn or move came in. `poll`: a choice without a right answer, so nobody asks who knew it. Absent in older views.
+  closing: z.object({ at: z.string().datetime(), by: z.enum(['all', 'time', 'host']), revealMs: z.number().int().min(0).optional(), heldMs: z.number().int().min(0).optional(), wait: z.literal(true).optional(), nobody: z.literal(true).optional(), poll: z.literal(true).optional() }).strict().optional(),
 }).strict();
 /** Statistics for the end-of-game show; the author picks which ones appear and in which order. */
 export const FINALE_STATS = ['winner', 'teamWinner', 'mostCorrect', 'mostWrong', 'fastest', 'slowest', 'mostVotes', 'minigameChamp', 'luckiest', 'mostReactions'] as const;

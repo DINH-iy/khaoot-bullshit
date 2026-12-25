@@ -13,6 +13,7 @@ import { whoWroteReveal, whoWroteView } from './show/who-wrote.js';
 import { aboutPlayerReveal, aboutPlayerView } from './show/about-player.js';
 import { mostLikelyReveal, mostLikelyView } from './show/most-likely.js';
 import { readCardMarks, roomCards, winnerPending } from './result-cards.js';
+import { closingView, hostFlips, isClosing } from './closing.js';
 import { currentJudgments } from './scoring/judgments.js';
 import { isVoteSource, resultCardsMode, judging, minigameRules, parseDefinition, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
 import { duelView } from './duel.js';
@@ -144,6 +145,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const submissions = current ? await tx.submission.findMany({ where: { stageRunId: current.id, slotKey: 'answer' }, select: { id: true, value: true, playerId: true, teamId: true }, orderBy: { receivedAt: 'asc' } }) : [];
       // Who is “in”: a map pin that is only dropped still counts at the end, but is not locked in yet (page 48).
       const inRows = submissions.filter(row => answerIsIn(row.value));
+      const autoReveal = (session.state as { autoRevealSeconds?: number | null } | null)?.autoRevealSeconds;
       const judged = current && stageEntry && judging(stageEntry) ? await currentJudgments(tx, current.id) : [];
       const revealed = Boolean(current?.revealedAt);
       // A revealed minigame: the viewer's best ever in it (the phone's result shows it).
@@ -164,6 +166,9 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       // Territory's step after a team round and its end screen: never a battle's answer before its question is decided.
       const territory = current?.revealedAt ? await territoryView(tx, current, session.state, definition, { playerId: viewer, host: actor.data.role === 'host' }, context) : null;
       const choice = current && entry?.stage.kind === 'route' ? await routeView(tx, current, entry.stage, { host: actor.data.role === 'host', answerKey: viewer && (!context || context.answers === 'everyone' || context.captainOf.get(context.teamOf.get(viewer) ?? '') === viewer) ? answerKeyFor(context, viewer, actorKey(actor.data)) : null, voted: Boolean(own) }, session.status === 'RUNNING') : null;
+      // How many answers make “everybody's in”: the players, the route's voters, or the teams where a team answers once.
+      const playing = eligible?.success ? eligible.data.playerIds : [];
+      const neededCount = choice ? choice.voterCount : context && (context.answers === 'captain' || (entry?.stage.kind === 'minigame' && isStepMinigame(entry.stage.game))) ? new Set(playing.map(id => context.teamOf.get(id)).filter(Boolean)).size : playing.length;
       const playerTotals = new Map(totals.filter(row => row.recipientPlayerId !== null).map(row => [row.recipientPlayerId!, row._sum.amountMilli ?? 0n]));
       const answer = !revealed || stageEntry?.kind !== 'collect' ? null
         : stageEntry.input.kind === 'choice' ? { kind: 'choice', correctChoiceKey: stageEntry.scoring.kind === 'correct-choice' ? stageEntry.scoring.correctChoiceKey : null,
@@ -426,6 +431,12 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           ...(graph && current.revealedAt && sharedScreen && revealEasing !== 'instant' ? { graphPlayback: readGraphPlayback(current.presentation, current.revealedAt) } : {}),
           ...(geoSettings && current.revealedAt && sharedScreen ? { geoReveal: readGeoReveal(current.presentation, current.revealedAt) } : {}),
           ...(territory ? { territory } : {}),
+          // Between the game and its results: why it closed, and whether the result comes by itself (never for a challenge, which waits for its judges, or what the host decides).
+          ...(isClosing(current) && !['info', 'scoreboard', 'answers', 'teams'].includes(entry.stage.kind) ? { closing: closingView(current, neededCount > 0 && inRows.length >= neededCount,
+            typeof autoReveal === 'number' && !['challenge', 'duel'].includes(entry.stage.kind) && !hostFlips(entry.stage) && !isVoteSource(definition, current.nodeKey, current.stageKey) && (entry.stage.kind !== 'route' || choice?.view.decision) ? autoReveal : null,
+            // A turn of a relay or a step of a game is not an answer yet, but somebody did play.
+            { nobody: submissions.length === 0 && !['challenge', 'duel', 'route'].includes(entry.stage.kind) && await tx.submission.count({ where: { stageRunId: current.id } }) === 0,
+              poll: entry.stage.kind === 'collect' && entry.stage.input.kind === 'choice' && entry.stage.scoring.kind !== 'correct-choice' }) } : {}),
           revealed, reveal: revealed ? { answer: shownAnswer, awards: awards.map(row => ({ playerId: row.recipientPlayerId!, amountMilli: (row._sum.amountMilli ?? 0n).toString() })),
             teamAwards: teamAwards.map(row => ({ teamId: row.recipientTeamId!, amountMilli: (row._sum.amountMilli ?? 0n).toString() })),
             ...(current.revealedAt ? { at: current.revealedAt.toISOString() } : {}),

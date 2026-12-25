@@ -9,7 +9,7 @@ import { counted, resultText as t } from '../words.js';
 import { everyone, RoundScreen, seat, type RoundProps } from './shared.js';
 
 /** A number under ten thousand without a gap in it: most are years (“1969”). */
-const formatGuess = (value: number, unit?: string) => Math.abs(value) < 10_000 ? grouped(value, unit).replace(/^(-?\d)\s(?=\d{3})/, '$1') : grouped(value, unit);
+export const formatGuess = (value: number, unit?: string) => Math.abs(value) < 10_000 ? grouped(value, unit).replace(/^(-?\d)\s(?=\d{3})/, '$1') : grouped(value, unit);
 
 type NumberAnswer = Extract<NonNullable<NonNullable<Stage['reveal']>['answer']>, { kind: 'number' }>;
 /** Guess the number: everyone on the line at what they guessed, the closest with the crown; without a right number nobody wins. */

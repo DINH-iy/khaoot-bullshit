@@ -16,6 +16,8 @@
 .res-head { font-family: var(--r-heading-font, inherit); font-weight: 700; line-height: 1.2; letter-spacing: -.015em; white-space: nowrap; }
 .res-lines { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; fill: none; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 
+.res-walker { position: absolute !important; z-index: 6; margin: 0; pointer-events: none; }
+.res.is-measured * { animation: none !important; }
 .res-crown { display: block; flex: none; fill: #f2c230; overflow: visible; }
 .res-pill { display: inline-flex; align-items: center; flex: none; box-sizing: border-box; border-radius: 99px; background: var(--ac); color: var(--ai); font-weight: 800; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .res-loss { flex: none; color: var(--bad); font-weight: 800; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
