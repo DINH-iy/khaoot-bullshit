@@ -395,3 +395,33 @@ test('Play alone starts any minigame in a lobby of one, kept out of the open lob
     } finally { await other.close(); }
   } finally { await context.close(); }
 });
+
+test('a round on a laptop is one column in the middle, and the leader menu opens under its button', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+  try {
+    const page = await context.newPage();
+    await page.goto(`${baseURL}/?arcade`);
+    await page.getByRole('button', { name: 'Play alone' }).click();
+    await page.getByRole('dialog', { name: 'Play alone' }).getByRole('button', { name: /^Reaction/ }).first().click();
+    const ready = page.getByRole('button', { name: 'Ready', exact: true });
+    await expect(ready).toBeVisible({ timeout: 15_000 });
+    const box = (await ready.boundingBox())!;
+    expect(box.width).toBeLessThanOrEqual(560);
+    expect(Math.abs(box.x + box.width / 2 - 800)).toBeLessThan(12);
+    for (const width of [1600, 390, 360, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      const button = page.getByRole('button', { name: 'Leader', exact: true });
+      await button.click();
+      const menu = page.getByRole('dialog', { name: 'Leader tools' });
+      await expect(menu).toBeVisible();
+      if (process.env['ARCADE_SHOTS']) await page.screenshot({ path: `${process.env['ARCADE_SHOTS']}/w${width}.png` });
+      const pill = (await button.boundingBox())!; const panel = (await menu.boundingBox())!;
+      expect(panel.y).toBeGreaterThanOrEqual(pill.y + pill.height);
+      expect(panel.y - pill.y - pill.height).toBeLessThan(24);
+      expect(panel.x).toBeGreaterThanOrEqual(0);
+      expect(panel.x + panel.width).toBeLessThanOrEqual(width);
+      await page.keyboard.press('Escape');
+      await expect(menu).toHaveCount(0);
+    }
+  } finally { await context.close(); }
+});
