@@ -919,7 +919,7 @@
 .canvas-scale { display: flex; align-items: center; gap: 6px; }
 .canvas-scale-field { display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 0 8px; border: 1px solid var(--ui-border); border-radius: 9px; background: var(--ui-panel); font: 600 13px var(--ui-font); font-variant-numeric: tabular-nums; cursor: text; }
 .canvas-scale-field:focus-within { border-color: var(--ui-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 18%, transparent); }
-.editor .canvas-scale-field input { width: 4ch; min-width: 0; height: auto; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; text-align: right; outline: none; }
+.editor .canvas-scale-field input, .editor .scene-editor .scene-props .canvas-scale-field input { width: 4ch; min-width: 0; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; text-align: right; outline: none; }
 .canvas-scale-field > span { color: var(--ui-muted); }
 
 /* Pick teams › Set up while the teams pick nothing themselves: its screen with a note that the room skips it (editor colours). */
