@@ -29,18 +29,18 @@ const turnQuestion = (settings: ArcadeTerritory, turn: number) => {
  * stay for the whole game (made in the first turn), then Territory's step: the best team picks a country, taking turns
  * within the team; someone else's country is a battle. Alone, every player is a team of their own (`alone`: the
  * players' names as the teams' names). Nothing waits for a host: the reveal comes when everyone has answered, and the
- * arcade moves the steps on (rounds.moveOn).
+ * arcade moves the steps on (rounds.moveOn). `explain`: How Territory works before the first turn (not when it is played again).
  */
-export function territoryDefinition(values: Record<string, unknown>, teams: ArcadeTeams | null, alone: string[] | null): GameDefinition {
+export function territoryDefinition(values: Record<string, unknown>, teams: ArcadeTeams | null, alone: string[] | null, explain = true): GameDefinition {
   const settings = ArcadeTerritorySchema.parse({ ...ARCADE_TERRITORY_DEFAULTS, ...values });
   const form = alone ? { split: { kind: 'count' as const, teams: alone.length }, formation: 'host' as const, names: alone } : { split: { kind: 'count' as const, teams: teams?.count ?? 2 }, formation: teams?.formation ?? 'random' };
   const key = (turn: number) => `turn-${turn + 1}`;
   return parseDefinition({
     formatVersion: 2, title: 'Arcade: Territory', startNodeKey: key(0), presentation: { texts: LEADER_TEXTS }, autoRevealSeconds: 0,
-    territory: { map: settings.map, picks: 'turns', ...(settings.battles ? {} : { battles: false }), battleSeconds: settings.seconds },
+    territory: { map: settings.map, picks: 'turns', ...(settings.battles ? {} : { battles: false }), battleSeconds: settings.seconds, ...(explain ? { ready: true as const } : {}) },
     nodes: Array.from({ length: settings.turns }, (_, turn) => ({ key: key(turn), stages: [{
       key: 'play', kind: 'minigame', prompt: 'Territory', game: 'where-in-the-world', durationMs: ARCADE_TERRITORY_QUESTION_SECONDS * 1000,
-      ...(turn === 0 ? { explain: {} } : { ready: false }), settings: turnQuestion(settings, turn),
+      ready: false, settings: turnQuestion(settings, turn),
       play: { kind: 'teams', lineup: turn === 0 ? { kind: 'reform', form, carryover: 'keep' } : { kind: 'game' }, answers: 'everyone', points: 'members' },
       after: { territory: { seconds: settings.seconds } },
     }] })),
@@ -62,11 +62,12 @@ export function arcadeDefinition(game: ArcadeGame, teams: ArcadeTeams | null, ch
       formatVersion: 2, title: `Arcade: ${name}`, startNodeKey: 'play', edges: [],
       nodes: [{ key: 'play', stages: [{
         key: 'play', kind: 'duel', prompt: name, pick: 'random', contest: { kind: 'game', game, ...(chosen && Object.keys(chosen.values).length ? { settings: chosen.values } : {}) },
-        durationMs: 15_000, betMilli: '1000',
+        // How it works before the betting, the first time (not when it is played again).
+        ...(explain ? { ready: true } : {}), durationMs: 15_000, betMilli: '1000',
       }] }],
     });
   }
-  if (game === ARCADE_TERRITORY) return territoryDefinition(chosen?.values ?? {}, teams, null);
+  if (game === ARCADE_TERRITORY) return territoryDefinition(chosen?.values ?? {}, teams, null, explain);
   const info = MINIGAMES[game];
   return parseDefinition({
     formatVersion: 2, title: `Arcade: ${info.name}`, startNodeKey: 'play', presentation: { texts: LEADER_TEXTS },

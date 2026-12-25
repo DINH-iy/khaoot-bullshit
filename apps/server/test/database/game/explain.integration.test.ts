@@ -19,7 +19,7 @@ describe('a scene that explains itself first', () => {
     const f = await fixture(2, quiz({ explain: { text: 'Pick the capital. One try.' } }));
     const stageRunId = (await hostCommand(f, 'session.start')).stageRunId!;
     expect((await run(stageRunId)).deadlineAt).toBeNull();
-    expect((await readSessionView(prisma, as(f, 0), f.sessionId)).stage!.explain).toEqual({ text: 'Pick the capital. One try.', readyIds: [] });
+    expect((await readSessionView(prisma, as(f, 0), f.sessionId)).stage!.explain).toEqual({ text: 'Pick the capital. One try.', readyIds: [], since: expect.any(String) });
     await expect(service.execute(as(f, 0), answer(f.sessionId, stageRunId))).rejects.toMatchObject({ code: 'INVALID_STATE' });
     await expect(hostCommand(f, 'stage.timer', { stageRunId, change: { kind: 'add', ms: 30_000 } })).rejects.toMatchObject({ code: 'INVALID_STATE' });
     await understood(f, 0, stageRunId); await understood(f, 0, stageRunId);
@@ -37,7 +37,7 @@ describe('a scene that explains itself first', () => {
     const f = await fixture(2, one({ key: 'main', kind: 'minigame', prompt: 'Doors', durationMs: 60_000, game: 'lucky-doors', explain: {} }));
     const stageRunId = (await hostCommand(f, 'session.start')).stageRunId!;
     expect(readMinigameRun((await run(stageRunId)).presentation)).toBeNull();
-    expect((await readSessionView(prisma, as(f, 0), f.sessionId)).stage!.explain).toEqual({ text: null, readyIds: [] });
+    expect((await readSessionView(prisma, as(f, 0), f.sessionId)).stage!.explain).toEqual({ text: null, readyIds: [], since: expect.any(String) });
     await hostCommand(f, 'stage.explained', { stageRunId });
     expect(readMinigameRun((await run(stageRunId)).presentation)).not.toBeNull();
   });
@@ -68,7 +68,7 @@ describe('a scene that explains itself first', () => {
     const f = await fixture(2, quiz({ scoring: { kind: 'correct-choice', correctChoiceKey: 'canberra', awardMilli: '10000', places: { kind: 'list', pointsMilli: ['5000'] } },
       explain: { points: true, picture, screenOnly: true } }));
     const stageRunId = (await hostCommand(f, 'session.start')).stageRunId!;
-    expect((await readSessionView(prisma, as(f, 0), f.sessionId)).stage!.explain).toEqual({ text: null, readyIds: [],
+    expect((await readSessionView(prisma, as(f, 0), f.sessionId)).stage!.explain).toEqual({ text: null, readyIds: [], since: expect.any(String),
       points: { kind: 'round', milli: '15000', upTo: true }, picture: { ...picture, url: `/api/media/${picture.id}` }, screenOnly: true });
     await hostCommand(f, 'stage.explained', { stageRunId });
     expect((await readSessionView(prisma, as(f, 0), f.sessionId)).stage!.explain).toBeNull();

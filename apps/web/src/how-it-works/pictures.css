@@ -1,0 +1,122 @@
+/* The movement in the pictures (page 58), as drawn on the canvas: docs/design/redesign/assets/how-to/how-to.css. how-it-works.css sets the colours and the
+   poster’s own timing; a picture that is not on the screen, or in a paused room, stands still. */
+.ht g, .ht circle, .ht path, .ht text { transform-box: view-box }
+.ht .roam{animation:h-roam 5s ease-in-out infinite}
+.ht .fall{animation:h-fall 3.5s cubic-bezier(.3,0,.4,1) var(--d) infinite}
+.ht .shad{animation:h-shad 3.5s var(--d) infinite}
+.ht .tapin{animation:h-tap 3.5s ease-in-out var(--d) infinite}
+.ht .dash{animation:h-dash 1.4s linear infinite}
+.ht .tick{transform-origin:200px 158px;animation:h-turn 2.4s linear infinite}
+.ht .vanish{animation:h-van 3.5s ease-in-out var(--d) infinite}
+.ht .vanishin{animation:h-vin 3.5s ease-in-out var(--d) infinite}
+.ht .press1{transform-origin:200px 172px;animation:h-pr 3.5s var(--d) infinite}
+.ht .drawc{animation:h-draw 3.5s ease-in-out var(--d) infinite}
+.ht .around{transform-origin:200px 150px;animation:h-ar 3.5s ease-in-out var(--d) infinite}
+.ht .around>g{transform-box:view-box}
+.ht .nudge{animation:h-nu 1.4s ease-in-out infinite}
+.ht .bob{animation:h-bob 1.8s ease-in-out infinite}
+.ht .flip{transform-origin:200px 150px;animation:h-flip 3.5s ease-in-out var(--d) infinite}
+.ht .say1{animation:h-s1 3.5s var(--d) infinite}
+.ht .say2{animation:h-s2 3.5s var(--d) infinite}
+.ht .aimc{transform-origin:202px 128px;animation:h-turn 7s linear infinite}
+.ht .ping{transform-box:fill-box;transform-origin:center;animation:i-ping 1.75s ease-out var(--d) infinite}
+.ht .ping2{transform-box:fill-box;transform-origin:center;animation:i-ping .5s ease-out infinite}
+.ht .pulse{transform-box:fill-box;transform-origin:center;animation:i-pul 1.75s ease-in-out var(--d) infinite}
+.ht .bt0,.ht .bt1,.ht .bt2,.ht .bt3{animation:i-bt 2.4s linear infinite both}
+.ht .bt1{animation-delay:.6s}
+.ht .bt2{animation-delay:1.2s}
+.ht .bt3{animation-delay:1.8s}
+.ht .clapl{animation:i-cl .9s ease-in-out infinite}
+.ht .clapr{animation:i-cr .9s ease-in-out infinite}
+.ht .gr0,.ht .gr1,.ht .gr2{transform-box:fill-box;transform-origin:left;animation:i-gr 3.5s cubic-bezier(.3,.2,.4,1) var(--d) infinite both}
+.ht .gr1{animation-duration:3.5s}
+.ht .rapid{transform-box:fill-box;transform-origin:center;animation:i-rp .25s ease-in-out infinite}
+.ht .rapid2{animation:i-rq .25s ease-in-out infinite}
+.ht .run{offset-rotate:0deg;animation:i-run 3.5s cubic-bezier(.4,.1,.5,1) var(--d) infinite}
+.ht .ball{offset-rotate:0deg;animation:i-ball 3.5s linear infinite}
+.ht .pad{animation:i-pad 3.5s ease-in-out infinite}
+.ht .br0,.ht .br1,.ht .br2,.ht .br3,.ht .br4{animation:i-br 3.5s linear var(--d) infinite both}
+.ht .br1{animation-name:i-br1}
+.ht .br2{animation-name:i-br2}
+.ht .br4{animation-name:i-br2}
+.ht .open{transform-origin:154px 150px;animation:i-op 3.5s ease-in-out var(--d) infinite}
+.ht .q0,.ht .q1,.ht .q2{animation:i-q0 3.5s var(--d) infinite both}
+.ht .q1{animation-name:i-q1}
+.ht .q2{animation-name:i-q2}
+.ht .late{animation:i-late 3.5s var(--d) infinite both}
+.ht .slide{animation:i-sl 3.5s ease-in-out infinite}
+.ht .fade1{animation:none}
+.ht .swing{transform-origin:110px 226px;animation:i-sw 3.5s ease-in-out infinite}
+.ht .drawh{animation:i-dh 3.5s ease-in-out var(--d) infinite}
+.ht .flipc{transform-origin:200px 112px;animation:i-fc 1.75s ease-in-out infinite}
+.ht .flipd{transform-origin:242px 142px;animation:i-fd 3.5s ease-in-out var(--d) infinite}
+.ht .spin{animation:h-turn 6s linear infinite}
+.ht .spinr{animation:i-tr 2.6s linear infinite}
+.ht .drain{transform-box:fill-box;transform-origin:bottom;animation:i-dr 3.5s ease-in var(--d) infinite}
+.ht .look{animation:i-look 7s ease-in-out infinite}
+.ht .swing2{transform-origin:110px 226px;animation:i-sw2 3.5s ease-in-out infinite}
+.ht .pop1{transform-box:fill-box;transform-origin:center;animation:i-pop 3.5s cubic-bezier(.2,1.2,.3,1) infinite}
+.ht .wipe{animation:i-wipe 3.5s ease-in-out var(--d) infinite both}
+.ht .sweep{animation:i-sweep 3.5s ease-in-out var(--d) infinite both}
+.ht .slide2{animation:i-sl2 3.5s ease-in-out var(--d) infinite}
+.ht .hop{animation:i-hop 3.5s ease-in-out var(--d) infinite}
+.ht .hit{animation:i-hit 1.75s ease-in-out infinite}
+.ht .shake{animation:i-shk 1.75s ease-in-out infinite}
+.ht .drainx{transform-box:fill-box;transform-origin:left;animation:i-drx 3.5s steps(1) var(--d) infinite}
+.ht .potted{animation:i-pot2 3.5s ease-in var(--d) infinite}
+.ht .cue{animation:i-cue 1.75s ease-in-out infinite}
+@keyframes h-roam{0%,100%{transform:translate(120px,120px)}35%{transform:translate(250px,96px)}70%{transform:translate(210px,176px)}}
+@keyframes h-fall{0%,18%{opacity:0;transform:translateY(-60px)}30%{opacity:1;transform:none}36%{transform:translateY(-9px)}42%,100%{opacity:1;transform:none}}
+@keyframes h-shad{0%,18%{opacity:0}30%,100%{opacity:1}}
+@keyframes h-tap{0%{opacity:0;transform:translate(9px,12px)}10%{opacity:1}20%,28%{opacity:1;transform:none}55%{opacity:1;transform:translate(7px,8px)}100%{opacity:1;transform:translate(7px,8px)}}
+@keyframes h-dash{to{stroke-dashoffset:-32}}
+@keyframes h-turn{to{transform:rotate(360deg)}}
+@keyframes h-van{0%,20%{opacity:1}48%,92%{opacity:.05}100%{opacity:1}}
+@keyframes h-vin{0%,28%{opacity:0}54%,92%{opacity:1}100%{opacity:0}}
+@keyframes h-pr{0%,20%{transform:none}25%{transform:translateY(8px) scale(.96)}34%,100%{transform:none}}
+@keyframes h-draw{0%{stroke-dashoffset:100}75%,100%{stroke-dashoffset:0}}
+@keyframes h-ar{75%,100%{transform:rotate(360deg)}}
+@keyframes h-nu{50%{transform:translate(1px,3px)}}
+@keyframes h-bob{50%{transform:translateY(-8px)}}
+@keyframes h-flip{0%,8%{transform:scaleX(0)}20%,100%{transform:none}}
+@keyframes h-s1{0%,4%{opacity:0;transform:translateY(10px)}12%,100%{opacity:1;transform:none}}
+@keyframes h-s2{0%,38%{opacity:0;transform:translateY(10px)}46%,100%{opacity:1;transform:none}}
+@keyframes i-ping{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+@keyframes i-pul{50%{opacity:.35}}
+@keyframes i-bt{0%,22%{opacity:1}28%,100%{opacity:0}}
+@keyframes i-cl{0%,100%{transform:translateX(-22px)}50%{transform:translateX(8px)}}
+@keyframes i-cr{0%,100%{transform:translateX(22px)}50%{transform:translateX(-8px)}}
+@keyframes i-gr{0%{transform:scaleX(.16)}70%,100%{transform:none}}
+@keyframes i-rp{50%{transform:scale(.94)}}
+@keyframes i-rq{50%{transform:translate(2px,3px)}}
+@keyframes i-run{0%{offset-distance:0%}80%,100%{offset-distance:100%}}
+@keyframes i-ball{to{offset-distance:100%}}
+@keyframes i-pad{0%,100%{transform:translateX(-46px)}50%{transform:translateX(46px)}}
+@keyframes i-br{0%,20%{opacity:1}24%,96%{opacity:0}}
+@keyframes i-br1{0%,42%{opacity:1}46%,96%{opacity:0}}
+@keyframes i-br2{0%,64%{opacity:1}68%,96%{opacity:0}}
+@keyframes i-op{0%,18%{transform:none}38%,90%{transform:scaleX(.18)}100%{transform:none}}
+@keyframes i-q0{0%{opacity:0}8%,100%{opacity:1}}
+@keyframes i-q1{0%,16%{opacity:0}24%,100%{opacity:1}}
+@keyframes i-q2{0%,32%{opacity:0}40%,100%{opacity:1}}
+@keyframes i-late{0%,30%{opacity:0}40%,100%{opacity:1}}
+@keyframes i-sl{0%,100%{transform:translateX(-50px)}50%{transform:translateX(130px)}}
+@keyframes i-sw{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(-74deg)}}
+@keyframes i-dh{0%{transform:translate(-44.7px,20.7px)}20%{transform:translate(-31.3px,26.7px)}50%{transform:translate(-17.3px,8.7px)}75%,100%{transform:none}}
+@keyframes i-fc{0%,40%,100%{transform:none}55%{transform:translateY(-20px) scaleX(.06)}70%{transform:translateY(-20px)}85%{transform:scaleX(.06)}}
+@keyframes i-fd{0%,25%{transform:scaleX(0)}40%,100%{transform:none}}
+@keyframes i-tr{to{transform:rotate(-360deg)}}
+@keyframes i-dr{0%,15%{transform:none}85%,100%{transform:scaleY(.12)}}
+@keyframes i-pop{0%{transform:scale(.6);opacity:0}25%,100%{transform:none;opacity:1}}
+@keyframes i-look{0%,100%{transform:translateX(70px)}50%{transform:translateX(-90px)}}
+@keyframes i-sw2{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(-58deg)}}
+@keyframes i-wipe{0%{clip-path:inset(0 100% 0 0)}75%,100%{clip-path:inset(0 0 0 0)}}
+@keyframes i-sweep{0%{translate:-240px 20px}20%{translate:-190px -20px}40%{translate:-130px 24px}60%{translate:-60px -20px}75%,100%{translate:0 0}}
+@keyframes i-sl2{0%{transform:translateX(-110px)}55%{transform:translateX(70px)}70%,100%{transform:translateX(40px)}}
+@keyframes i-hop{0%,25%{transform:none}50%,90%{transform:translate(60px,-120px)}100%{transform:none}}
+@keyframes i-hit{0%,40%,100%{translate:0 0}55%{translate:34px 0}}
+@keyframes i-shk{0%,52%,100%{translate:0 0}60%{translate:10px 0}68%{translate:-6px 0}76%{translate:5px 0}}
+@keyframes i-drx{0%{transform:none}28%{transform:scaleX(.62)}78%{transform:scaleX(.24)}}
+@keyframes i-pot2{0%,25%{translate:0 0;opacity:1}55%{translate:var(--px,86px) var(--py,-34px);opacity:1}62%,96%{translate:var(--px,86px) var(--py,-34px);opacity:0}}
+@keyframes i-cue{0%,100%{translate:0 0}60%{translate:-22px 0}72%{translate:12px 0}}
+@media (prefers-reduced-motion: reduce) { .ht * { animation-play-state: paused !important } }

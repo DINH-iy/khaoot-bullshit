@@ -351,7 +351,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
             ...(fullHost && judged.length ? { given: judged.map(row => ({ playerId: row.playerId, amountMilli: row.amountMilli.toString() })) } : {}) } : null,
           teams, route: choice ? { ...choice.view, ...(choice.view.method === 'draw' ? { games: routeGames(definition, current.nodeKey, choice.view.options) } : {}) } : null,
           ...(draw ? { minigameDraw: draw } : {}),
-          explain: current.status === 'ACTIVE' && readExplain(current.presentation) && !(draw && !draw.drawn) ? introView(entry.stage, readExplain(current.presentation)!.readyIds, readExplain(current.presentation)!.auto) : null,
+          explain: current.status === 'ACTIVE' && readExplain(current.presentation) && !(draw && !draw.drawn) ? introView(entry.stage, readExplain(current.presentation)!, definition.territory) : null,
           ...(await sceneStepView(tx, current, entry.stage)),
           youtube: entry.stage.youtube,
           mediaLayout: entry.stage.mediaLayout,

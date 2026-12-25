@@ -1,0 +1,134 @@
+/* How it works before a round (canvas page 58): the poster, the three steps and the phone. The style decides the look
+   (owner, 25 Dec 2026): its own background with its movement shows through, with its colours, letters, corners and tiles;
+   a game only has one of the style's answer colours (--how-tint) behind its pictures. Sizes from the boards, in board
+   units on the shared screen (--qu: one pixel of 1440 × 810). */
+:is(.how-screen, .how-phone-body) { --t: var(--r-text); --m: var(--r-muted); --ac: var(--r-accent); --ai: var(--r-accent-ink); --ok: var(--r-ok); --bg1: var(--r-bg1); --s: var(--r-surface);
+  --fh: var(--r-heading-font, inherit); --d: 0s; color: var(--t); font-family: var(--r-font, inherit); }
+/* How much of the game's answer colour lies behind its pictures (less in a light style), and what the cards are made of. The names are headings, in capitals where the style has those. */
+:is(.how-screen, .how-phone-body) { --glow: 52%; --card: color-mix(in srgb, var(--how-tint) 26%, var(--r-surface)); --caption: var(--r-surface); --edge: inset 0 0 0 1px color-mix(in srgb, var(--r-text) 9%, transparent); }
+.room.is-light :is(.how-screen, .how-phone-body) { --glow: 34%; --card: color-mix(in srgb, var(--how-tint) 16%, var(--r-surface)); }
+/* The cards follow the style's tiles: outline has a line in the answer colour and no surface, glass is see-through. */
+.room.tiles-outline :is(.how-screen, .how-phone-body) { --card: color-mix(in srgb, var(--how-tint) 9%, var(--r-bg1)); --caption: transparent; --edge: inset 0 0 0 3px var(--how-tint); }
+.room.tiles-glass :is(.how-screen, .how-phone-body) { --card: color-mix(in srgb, var(--how-tint) 24%, color-mix(in srgb, var(--r-surface) 72%, transparent)); --caption: color-mix(in srgb, var(--r-text) 7%, transparent); --edge: inset 0 0 0 1px color-mix(in srgb, var(--r-text) 22%, transparent); }
+.room.caps :is(.how-screen, .how-phone-body) { --names: uppercase; --spacing: .04em; }
+.how-screen :is(p.how-poster-name, p.how-name, p.how-own-heading) { font-family: var(--fh); font-weight: 700; line-height: 1; letter-spacing: var(--spacing, -.015em); text-transform: var(--names, none); overflow-wrap: normal; word-break: normal; hyphens: manual; }
+.how-screen { position: absolute; inset: 0; z-index: 3; overflow: hidden; text-align: left; }
+.how-screen :is(p, ol, li, b) { margin: 0; padding: 0; }
+.how-picture { display: block; width: 100%; height: 100%; }
+.how-picture > svg { display: block; width: 100%; height: 100%; max-width: none; max-height: none; overflow: visible; }
+
+/* ── The poster ── */
+.how-poster { position: absolute; inset: 0; background: radial-gradient(circle at 74% 42%, color-mix(in srgb, var(--how-tint) var(--glow), transparent), transparent 60%); }
+.how-poster-picture { position: absolute; right: calc(60 * var(--qu)); top: calc(110 * var(--qu)); width: calc(640 * var(--qu)); height: calc(520 * var(--qu)); }
+.how-poster-picture.is-world { right: 0; top: calc(-70 * var(--qu)); width: calc(860 * var(--qu)); height: calc(810 * var(--qu)); mask-image: linear-gradient(to right, transparent, #000 40%); }
+.how-poster-picture.is-map { right: 0; top: calc(-30 * var(--qu)); width: calc(880 * var(--qu)); height: calc(840 * var(--qu));
+  mask-image: linear-gradient(to right, transparent 8%, #000 46%), linear-gradient(to top, transparent 6%, #000 24%); mask-composite: intersect; }
+/* The owner's own cover (Admin › Minigames) in the picture's place. */
+.how-poster-cover { position: absolute; right: calc(60 * var(--qu)); top: calc(170 * var(--qu)); width: calc(640 * var(--qu)); height: calc(400 * var(--qu)); border-radius: min(calc(32 * var(--qu)), calc(var(--r-radius, 24px) * 1.3)); object-fit: cover; }
+.how-poster-words { position: absolute; left: calc(72 * var(--qu)); top: calc(60 * var(--qu)); bottom: calc(150 * var(--qu)); width: calc(610 * var(--qu)); display: flex; flex-direction: column; justify-content: center; gap: calc(30 * var(--qu)); }
+.how-poster-words.is-wide { width: calc(800 * var(--qu)); }
+.how-screen p.how-poster-name { font-size: calc(var(--name) * var(--qf) * var(--fit, 1)); text-wrap: balance; }
+.how-screen p.how-poster-line { font-size: calc(46 * var(--qf) * var(--fit, 1)); font-weight: 500; line-height: 1.15; white-space: nowrap; }
+
+/* ── The steps ── */
+.how-steps-layer.is-waiting { visibility: hidden; }
+.how-screen p.how-name { position: absolute; left: calc(72 * var(--qu)); right: calc(72 * var(--qu)); top: calc(52 * var(--qu)); font-size: calc(60 * var(--qf) * var(--fit, 1)); white-space: nowrap; }
+.how-screen ol.how-steps { position: absolute; left: calc(72 * var(--qu)); right: calc(72 * var(--qu)); top: calc(142 * var(--qu)); height: calc(510 * var(--qu)); display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: calc(28 * var(--qu)); list-style: none; }
+.how-step { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: min(calc(32 * var(--qu)), calc(var(--r-radius, 24px) * 1.3)); overflow: hidden; background: var(--card); }
+:is(.how-step, .how-phone-step)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--edge); pointer-events: none; }
+.how-step-picture { position: relative; flex: 1; min-height: 0; box-sizing: border-box; padding: calc(20 * var(--qu)) calc(14 * var(--qu)) 0; }
+.how-step-caption { position: relative; display: flex; align-items: center; gap: calc(15 * var(--qu)); height: calc(96 * var(--qu)); box-sizing: border-box; padding: 0 calc(22 * var(--qu)); background: var(--caption); }
+.how-step-number { display: grid; place-items: center; flex: none; width: calc(44 * var(--qu)); height: calc(44 * var(--qu)); border-radius: min(50%, var(--r-radius, 24px)); background: var(--ac); color: var(--ai); font-size: calc(25 * var(--qu)); font-weight: 800; }
+.how-step-caption b { flex: 1; min-width: 0; font-size: calc(32 * var(--qf) * var(--fit, 1)); font-weight: 700; line-height: 1; white-space: nowrap; }
+
+/* ── The foot: never moves ── */
+.how-foot { position: absolute; left: calc(72 * var(--qu)); right: calc(72 * var(--qu)); bottom: calc(52 * var(--qu)); height: calc(66 * var(--qu)); display: flex; align-items: center; justify-content: space-between; }
+.how-faces { display: flex; align-items: center; gap: calc(16 * var(--qu)); }
+.how-face { position: relative; width: calc(66 * var(--qu)); height: calc(66 * var(--qu)); }
+.how-face > .avatar { display: block; width: 100% !important; height: 100% !important; opacity: .32; filter: grayscale(1); transition: opacity 200ms ease-out, filter 200ms ease-out; }
+.how-face.is-ready > .avatar { opacity: 1; filter: none; }
+.how-tick { position: absolute; right: calc(-5 * var(--qu)); bottom: calc(-4 * var(--qu)); display: grid; place-items: center; width: calc(26 * var(--qu)); height: calc(26 * var(--qu)); border-radius: 50%; background: var(--ok); color: var(--bg1); }
+.how-tick .app-icon { width: calc(16 * var(--qu)); height: calc(16 * var(--qu)); stroke-width: 3.4; }
+.how-faces.is-many { gap: calc(20 * var(--qu)); }
+.how-faces-row { display: flex; }
+.how-faces-row > .how-face + .how-face { margin-left: calc(-16 * var(--qu)); }
+.how-faces.is-many b { font-size: calc(40 * var(--qf)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.how-faces.is-many b > span { color: var(--m); font-weight: 500; }
+.how-right { display: flex; align-items: center; gap: calc(28 * var(--qu)); }
+.how-time { display: flex; align-items: center; gap: calc(12 * var(--qu)); font-size: calc(42 * var(--qf)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.how-time .app-icon { width: calc(44 * var(--qu)); height: calc(44 * var(--qu)); stroke-width: 2.2; color: var(--ac); }
+.how-points { display: flex; align-items: center; gap: calc(12 * var(--qu)); height: calc(60 * var(--qu)); padding: 0 calc(24 * var(--qu)); border-radius: 99px; background: color-mix(in srgb, var(--t) 12%, transparent); font-size: calc(30 * var(--qf)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.how-points .app-icon { width: calc(30 * var(--qu)); height: calc(30 * var(--qu)); color: var(--ac); }
+.how-line { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: color-mix(in srgb, var(--t) 16%, transparent); }
+.how-screen .how-line { height: calc(8 * var(--qu)); }
+.how-line > span { display: block; height: 100%; background: var(--ac); transform-origin: left; transition: transform 250ms linear; }
+
+/* ── The movement, once: the poster in, its picture growing, then out while the name and the steps come up ── */
+.how-screen.is-moving .how-poster { animation: how-in .4s linear both; }
+.how-screen.is-moving .how-poster-words { animation: how-words-in .5s cubic-bezier(.5, 0, .2, 1) both; }
+.how-screen.is-moving :is(.how-poster-picture, .how-poster-cover) { animation: how-grow 3.6s cubic-bezier(.5, 0, .2, 1) both; }
+.how-screen.is-moving.is-change .how-poster { animation: how-out .5s linear both; }
+.how-screen.is-moving.is-change .how-poster-words { animation: how-words-out .5s cubic-bezier(.5, 0, .2, 1) both; }
+.how-screen.is-moving:not(.is-poster) .how-name { animation: how-name-in .5s .4s cubic-bezier(.2, .8, .2, 1) both; }
+.how-screen.is-moving:not(.is-poster) .how-step { animation: how-step-in .7s .5s cubic-bezier(.2, .8, .2, 1) both; }
+.how-screen.is-moving:not(.is-poster) .how-step:nth-child(2) { animation-delay: .7s; }
+.how-screen.is-moving:not(.is-poster) .how-step:nth-child(3) { animation-delay: .9s; }
+@keyframes how-in { from { opacity: 0; } }
+@keyframes how-out { to { opacity: 0; } }
+@keyframes how-words-in { from { transform: translateY(calc(16 * var(--qu))); } }
+@keyframes how-words-out { to { transform: translateY(calc(-50 * var(--qu))); } }
+@keyframes how-grow { to { transform: scale(1.06); } }
+@keyframes how-name-in { from { opacity: 0; transform: translateY(calc(20 * var(--qu))); } }
+@keyframes how-step-in { from { opacity: 0; transform: translateY(calc(60 * var(--qu))); } }
+/* A picture that is not seen does not run; a paused room stops everything where it is. */
+.how-steps-layer.is-waiting .ht *, .is-paused.how-screen, .is-paused.how-screen *, .how-phone-body.is-paused .ht * { animation-play-state: paused !important; }
+/* Without movement a picture stands still at a moment that shows what it means. */
+@media (prefers-reduced-motion: reduce) { :is(.how-screen, .how-phone-body) { --d: -2s; } .how-face > .avatar, .how-line > span { transition: none; } }
+
+/* ── The phone ── */
+.how-phone-body { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.how-phone-body ol.how-phone-steps { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; min-height: 0; margin: 0; padding: 12px 0; list-style: none; }
+.how-phone-step { position: relative; flex: 0 1 150px; display: flex; align-items: center; gap: 16px; min-height: 0; margin: 0; padding: 0; border-radius: min(24px, var(--r-radius, 24px)); overflow: hidden; background: var(--caption); text-align: left; }
+.how-phone-picture { flex: none; align-self: stretch; position: relative; width: 168px; box-sizing: border-box; padding: 8px 6px; overflow: hidden; background: var(--card); }
+.how-phone-step b { flex: 1; min-width: 0; margin-right: 10px; font-size: calc(20px * var(--r-scale, 1) * var(--fit, 1)); font-weight: 700; line-height: 1.25; white-space: nowrap; }
+.room .how-phone-ready { display: flex; align-items: center; justify-content: center; gap: 12px; flex: none; width: 100%; height: 62px; margin: 0; padding: 0 16px; border: 0; border-radius: min(18px, var(--r-radius, 18px)); background: var(--ac); color: var(--ai);
+  box-shadow: none; font-size: calc(20px * var(--r-scale, 1)); font-weight: 750; transition: transform 90ms cubic-bezier(.2, .8, .2, 1); }
+.room .how-phone-ready > .app-icon { width: 24px; height: 24px; stroke-width: 3; }
+.room .how-phone-ready:active:not(:disabled) { transform: scale(.97); }
+.room .how-phone-ready:focus-visible { outline: 3px solid var(--r-text); outline-offset: 3px; }
+.room .how-phone-ready.is-ready, .room .how-phone-ready.is-ready:disabled { background: color-mix(in srgb, var(--t) 14%, transparent); color: var(--t); font-size: calc(18px * var(--r-scale, 1)); font-weight: 700; opacity: 1; }
+.how-phone-tick { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ok); color: var(--bg1); }
+.how-phone-tick .app-icon { width: 18px; height: 18px; stroke-width: 3.4; }
+.how-phone-faces { display: flex; justify-content: center; gap: 10px; flex: none; height: 34px; margin-top: 16px; }
+.how-phone-faces .is-waiting { opacity: .32; filter: grayscale(1); }
+.how-phone-time { display: inline-flex; align-items: center; gap: 12px; font-size: calc(20px * var(--r-scale, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.how-phone-time .app-icon { width: 21px; height: 21px; color: var(--r-accent); }
+/* A narrow phone: the picture gives way so the words keep their size. */
+@media (max-width: 359px) { .how-phone-picture { width: 132px; } .how-phone-step { gap: 12px; } }
+
+/* ── A maker's own explanation: their words in the game's own style ── */
+.how-own-picture { position: absolute; right: 0; top: 0; width: calc(760 * var(--qu)); height: 100%; object-fit: cover; mask-image: linear-gradient(to right, transparent, #000 34%); }
+/* The heading follows the words: 112 px over a line or two, 72 over a long text. */
+.how-own-words { --own: 54; --heading: clamp(72, calc(112 - (54 - var(--own)) * 2.86), 112); position: absolute; left: calc(72 * var(--qu)); top: calc(64 * var(--qu)); bottom: calc(150 * var(--qu)); width: calc(1240 * var(--qu)); display: flex; flex-direction: column; justify-content: center; gap: calc(32 * var(--qu)); }
+.how-screen.has-picture .how-own-words { width: calc(590 * var(--qu)); }
+.how-screen p.how-own-heading { flex: none; font-size: calc(var(--heading) * var(--qf)); text-wrap: balance; overflow-wrap: anywhere; }
+.how-screen p.how-own-text { flex: none; max-width: none; color: var(--t); font-size: calc(var(--own) * var(--qf)); font-weight: 500; line-height: 1.32; text-align: left; text-wrap: pretty; white-space: pre-line; overflow-wrap: anywhere; }
+.how-own-words.is-cut { justify-content: flex-start; }
+.how-own-words.is-cut p.how-own-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); overflow: hidden; }
+.how-screen p.how-own-more { flex: none; display: flex; align-items: center; gap: calc(12 * var(--qu)); color: var(--ac); font-size: calc(30 * var(--qf)); font-weight: 700; line-height: 1.2; }
+.how-own-more .app-icon { width: calc(30 * var(--qu)); height: calc(30 * var(--qu)); }
+.how-screen.is-own .how-faces:not(.is-many) { gap: calc(var(--face-gap, 16) * var(--qu)); }
+.how-screen.has-picture .how-foot { justify-content: flex-start; gap: calc(20 * var(--qu)); }
+.how-screen.has-picture .how-foot > :first-child { min-width: calc(388 * var(--qu)); }
+
+/* ── In a room: How it works is all there is; the round's own heading stays for screen readers. ── */
+.room.how-on .stage-card > :not(.how-screen, .scene-slide-layer, .scene-slide-text-layer, .slide-images, .st) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.room.how-phone .stage-card > :not(.how-phone-body) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.room.how-phone .stage-card { padding: 0 !important; }
+.how-phone-name { display: block; min-width: 0; }
+.how-phone-name > span { display: block; overflow: hidden; font-family: var(--r-heading-font, inherit); font-size: calc(25px * var(--r-scale, 1) * var(--fit, 1)); line-height: 1.2; white-space: nowrap; }
+.room.how-phone .phone-line-name { flex: 1; min-width: 0; }
+/* The phone never scrolls here: the cards give way. */
+.room.how-phone:not(.phone-screen) { height: calc(100 * var(--dvh, 1dvh)); min-height: 0 !important; }
+.room.how-phone :is(.room-grid, .room-main, .stage-card) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.room.how-phone .how-line { position: fixed; }

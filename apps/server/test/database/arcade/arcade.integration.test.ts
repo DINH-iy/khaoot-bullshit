@@ -145,7 +145,7 @@ describe('arcade lobbies', () => {
     const rooms = await Promise.all([leader, bob, cleo].map(async cookie => { const entered = await call('POST', `/api/arcade/lobbies/${lobbyId}/enter`, {}, cookie); expect(entered.statusCode).toBe(200); return cookieOf(entered); }));
     const leaderSnapshot = (await call('GET', `/api/rooms/${roundId}`, undefined, rooms[0])).json().data;
     expect(leaderSnapshot).toMatchObject({ role: 'player', arcade: { lobbyId, leader: true }, view: { status: 'RUNNING', stage: { kind: 'minigame', explain: { text: null } } } });
-    expect((await call('GET', `/api/rooms/${roundId}`, undefined, rooms[1])).json().data.arcade).toEqual({ lobbyId, leader: false });
+    expect((await call('GET', `/api/rooms/${roundId}`, undefined, rooms[1])).json().data.arcade).toEqual({ lobbyId, leader: false, game: 'majority' });
     expect(leaderSnapshot.players).toHaveLength(3);
     expect(code(await call('POST', '/api/rooms/join', { roomCode: leaderSnapshot.roomCode, displayName: 'Mallory', joinId: randomUUID() }))).toBe('ROOM_NOT_AVAILABLE');
     expect((await call('GET', `/api/rooms/seats/${leaderSnapshot.roomCode}`)).statusCode).toBe(400);
@@ -278,12 +278,15 @@ describe('arcade lobbies', () => {
     expect((await call('POST', `${lobby}/rounds`, round, leader)).statusCode).toBe(200);
     const room = cookieOf(await call('POST', `${lobby}/enter`, {}, leader));
     const snapshot = async () => (await call('GET', `/api/rooms/${roundId}`, undefined, room)).json().data;
+    // How it works first; the pair is drawn once both players are ready.
+    const explained = (await snapshot()).view.stage; expect(explained).toMatchObject({ explain: { auto: true }, duel: { duelistIds: null } });
+    const service = createGameService(prisma);
+    for (const player of (await snapshot()).players as { id: string }[]) await service.execute({ role: 'player', playerId: player.id }, { formatVersion: 1, type: 'stage.understood', commandId: randomUUID(), sessionId: roundId, stageRunId: explained.id });
     const stage = (await snapshot()).view.stage;
     const pair: [string, string] = stage.duel.duelistIds;
     const act = (action: 'close' | 'end') => call('POST', `/api/arcade/rounds/${roundId}/act`, { action, stageRunId: action === 'close' ? stage.id : null }, room);
     expect((await act('close')).statusCode).toBe(200);
 
-    const service = createGameService(prisma);
     for (const [turn, cell] of [0, 1, 2, 4, 3, 5, 7, 6, 8].entries()) {
       await service.execute({ role: 'player', playerId: pair[turn % 2]! }, {
         formatVersion: 1, type: 'duel.move', commandId: randomUUID(), sessionId: roundId, stageRunId: stage.id, move: { game: 'tictactoe', cell },

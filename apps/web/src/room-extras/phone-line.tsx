@@ -77,7 +77,7 @@ export function TeamMark({ team }: { team: { name: string; color: string; celebr
  * matters now (“You answer”, the team's place); `time` the clock; `children` what sits under it (the time bar).
  */
 export function PhoneLine({ mark, name, sub, crown = false, time, ending = false, tools, onAbout, label, children, preview = false }: {
-  mark?: ReactNode; name: string; sub?: string | null | undefined; crown?: boolean | undefined; time?: ReactNode; ending?: boolean; tools?: ReactNode;
+  mark?: ReactNode; name: ReactNode; sub?: string | null | undefined; crown?: boolean | undefined; time?: ReactNode; ending?: boolean; tools?: ReactNode;
   onAbout?: (() => void) | undefined; label?: string; children?: ReactNode;
   /** The editor's phone pictures: the same line, nothing to press. */ preview?: boolean;
 }) {

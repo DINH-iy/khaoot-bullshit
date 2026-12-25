@@ -10,7 +10,7 @@ import { cardsChoosable, resultCardsMode, drawnStage, effectivePlay, endTeamsSta
 import { earned, revealAwards } from './scoring/place-awards.js';
 import { keepPick, sendPicks } from './picks.js';
 import { openTerritory, readTerritory, saveTerritory, territoryCommand, territoryEnd, territoryNext } from './territory/territory.js';
-import { checkBet, decideDuel, duelists, duelPlay, endTimedPool, openDuel, openPoolTryout, openTeamPool, pickDuelists, pickTimedPoolWinner, readDuel, tieDuel } from './duel.js';
+import { checkBet, decideDuel, duelists, duelPlay, endTimedPool, openDuel, openPoolTryout, openTeamPool, pickDuelists, pickTimedPoolWinner, readDuel, tieDuel, waitingDuel, type DuelStage, type DuelState } from './duel.js';
 import { matchOutcome } from '../head-to-head/match.js';
 import { judgeResult, readMinigameRun, startMinigame, type MinigameRun } from '../minigames/shared/rules.js';
 import { CLOCK_SLACK_MS, NO_FAIRNESS } from '../minigames/shared/fairness.js';
@@ -34,7 +34,7 @@ import { aboutPlayerEligible, checkPick, openAboutPlayer } from './show/about-pl
 import { checkLikely, openMostLikely } from './show/most-likely.js';
 import { acceptsUntil, closesAt, graceFor, MAX_REMAINING_MS, remainingMs, timerColumns } from './timing.js';
 import { recordBests, type BestScope } from '../minigames/shared/bests.js';
-import { everyoneReady, explainsFirst, nextStep, READY_MS, readExplain, readStep, readyFirst, stepsOf, withReady, withStep, withoutExplain } from './explain.js';
+import { afterTerritory, everyoneReady, explainedFrom, explainsFirst, explainsTerritory, withTerritory, nextStep, READY_MS, readExplain, readStep, readyFirst, stepsOf, withReady, withStep, withoutExplain } from './explain.js';
 import { answerVerdict } from './scoring/verdicts.js';
 import { stepUndo, undoStep, type StepUndo } from './undo.js';
 import { cardOrder, markCard, readCardMarks } from './result-cards.js';
@@ -134,6 +134,10 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
       eligible = [];
       timed = false;
       duelStartsImmediately = true;
+    } else if (readyFirst(entry.stage)) {
+      // How it works comes before the betting (page 58): everyone may tap Ready; the pair is drawn once it is over (startDuel).
+      if (entry.stage.pick === 'teams') lineupId = (await gameLineupForRound(tx, sessionId, ids))?.id ?? null;
+      presentation = { duel: waitingDuel() };
     } else if (entry.stage.pick === 'teams') {
       const lineup = await gameLineupForRound(tx, sessionId, ids);
       const duel = openTeamPool(entry.stage, ids, lineup?.members ?? []);
@@ -174,7 +178,11 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
   // A minigame opens with its Ready moment: How to play until everyone is ready, at most READY_MS on the stage's own clock.
   // A team round whose teams are still being made gets that clock when the host confirms them.
   let readyMs: number | null = null;
-  if (readyFirst(entry.stage) && !continued) { presentation = { ...presentation, explain: { readyIds: [], auto: true } }; readyMs = timed ? READY_MS : null; timed = false; }
+  if (readyFirst(entry.stage) && !continued && !poolTryout) { presentation = { ...presentation, explain: { readyIds: [], auto: true } }; readyMs = timed ? READY_MS : null; timed = false; }
+  // How Territory works, once per game, before all that: its own Ready moment (once teams are made, when they are being made).
+  if (!continued && explainsTerritory(definition, entry.stage, play.kind === 'teams') && await tx.stageRun.count({ where: { sessionId, presentation: { path: ['territoryIntro'], equals: true } } }) === 0) {
+    presentation = withTerritory(presentation); readyMs = 'forming' in presentation ? null : READY_MS; timed = false;
+  }
   // A minigame draw waits on its cards, nothing started, until the host draws; the timer draws after DRAW_WAIT_MS
   // (once teams are made, when they are being made).
   if (drawPending(presentation)) { readyMs = 'forming' in presentation ? null : DRAW_WAIT_MS; timed = false; }
@@ -185,6 +193,7 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
   // An older scene that starts a round shows its round card first: the round itself (its countdown, minigame start and clock) starts after it.
   const card = roundCardOf(entry.stage) && !duelStartsImmediately && !continued ? ROUND_CARD_MS : 0;
   const startsAt = new Date(now.getTime() + card);
+  if (presentation && !firstStep && !('forming' in presentation) && !drawPending(presentation)) presentation = explainedFrom(presentation, startsAt);
   // A minigame starts (after its countdown) as soon as players can play it.
   if (timed) presentation = { ...presentation, ...countdownPresentation(entry.stage, startsAt, eligible, (await tx.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { state: true } })).state) };
   const poolSeconds = duelStartsImmediately && !teamDuelUnavailable && entry.stage.kind === 'duel' ? poolTryout?.seconds ?? entry.stage.matchSeconds : undefined;
@@ -208,9 +217,32 @@ const startOf = (stage: Extract<StageDefinition, { kind: 'minigame' }>, now: Dat
 /** The explanation or Ready moment is over: the round's timer runs from now and a minigame starts its countdown. */
 async function startExplained(tx: Transaction, stage: StageRun, definitionStage: StageDefinition, roomState: unknown, now: Date) {
   const rest = withoutExplain(stage.presentation);
+  // After How Territory works: the scene's own explanation or Ready moment, if it has one.
+  const own = readExplain(stage.presentation)?.territory ? afterTerritory(definitionStage) : null;
+  if (own) {
+    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: explainedFrom({ ...rest, explain: own }, now) as object, ...timerColumns(own.auto ? READY_MS : null, false, now) } });
+    return;
+  }
+  if (definitionStage.kind === 'duel' && readyFirst(definitionStage)) { await startDuel(tx, stage, definitionStage, rest, now); return; }
   // `roundStartedAt`: when the round itself started, after its steps and explanation (answer times on Who got it right).
   const started = { ...rest, roundStartedAt: now.toISOString(), ...countdownPresentation(definitionStage, now, EligibilitySchema.safeParse(stage.eligibility).data?.playerIds ?? [], roomState) };
   await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: started as object, ...timerColumns(await countdownDuration(tx, definitionStage, stage.lineupId, started, now), false, now) } });
+}
+/**
+ * How it works before a duel is over: the pair is drawn from who is here now, and everyone else bets for the scene's whole
+ * betting time. The host picks the pair instead, untimed until then; two teams go straight to their match, as without it.
+ */
+async function startDuel(tx: Transaction, stage: StageRun, definition: DuelStage, rest: Record<string, unknown>, now: Date) {
+  const ids = await present(tx, stage.sessionId); const save = (duel: DuelState, eligible: string[], data: object) => tx.stageRun.update({ where: { id: stage.id },
+    data: { presentation: { ...rest, roundStartedAt: now.toISOString(), duel } as object, eligibility: { formatVersion: 1, playerIds: eligible }, ...data } });
+  if (definition.pick !== 'teams') {
+    const opened = openDuel(definition, ids);
+    await save(opened.duel, opened.eligible, timerColumns(opened.timed ? definition.durationMs : null, false, now));
+    return;
+  }
+  const members = stage.lineupId ? await tx.teamMember.findMany({ where: { lineupId: stage.lineupId }, select: { teamId: true, playerId: true } }) : [];
+  const duel = openTeamPool(definition, ids, members);
+  await save(duel, [], { status: 'CLOSED', closedAt: now, ...(duel.match ? {} : { revealedAt: now }), ...timerColumns(duel.match && definition.matchSeconds !== undefined ? definition.matchSeconds * 1000 : null, false, now) });
 }
 /**
  * A minigame draw is drawn (the game picked at open, or `index`: the host's pick). Its show stays on screen for DRAW_SHOW_MS;
@@ -224,7 +256,7 @@ async function drawMinigame(tx: Transaction, stage: StageRun, definition: GameDe
   const paused = session.status === 'PAUSED';
   const explaining = readExplain(presentation);
   if (explaining) {
-    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: presentation as object, ...timerColumns(explaining.auto ? DRAW_SHOW_MS + READY_MS : null, paused, now) } });
+    await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: explainedFrom(presentation, new Date(now.getTime() + DRAW_SHOW_MS)) as object, ...timerColumns(explaining.auto ? DRAW_SHOW_MS + READY_MS : null, paused, now) } });
     return;
   }
   const playerIds = EligibilitySchema.safeParse(stage.eligibility).data?.playerIds ?? [];
@@ -551,7 +583,8 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     return { ...empty, stageRunId: stage.id };
   }
   if (command.type === 'duel.pick') {
-    requireGame(entry.stage.kind === 'duel', 'INVALID_STATE');
+    // Not during How it works: the betting (and with it the pair) comes after it.
+    requireGame(entry.stage.kind === 'duel' && !readExplain(stage.presentation)?.auto, 'INVALID_STATE');
     const picked = await pickDuelists(tx, stage, entry.stage, command.playerIds, await present(tx, session.id));
     // Betting starts now, with the scene's betting time.
     await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: { ...(stage.presentation as object), duel: picked.duel as object }, eligibility: { formatVersion: 1, playerIds: picked.eligible }, ...timerColumns(entry.stage.durationMs, false, now) } });
@@ -779,7 +812,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     if ('lineupId' in result) {
       // Confirmed: the round starts now, with its timer, for the players in a team (after its explanation, if it has one).
       const explaining = readExplain(rest);
-      const started = explaining ? rest : { ...rest, ...countdownPresentation(entry.stage, now, [], session.state) };
+      const started = explaining ? explainedFrom(rest, now) : { ...rest, ...countdownPresentation(entry.stage, now, [], session.state) };
       // The Ready moment's clock starts now that the teams are known.
       const timer = drawPending(rest) ? timerColumns(DRAW_WAIT_MS, false, now) : explaining?.auto ? timerColumns(READY_MS, false, now) : explaining ? {} : timerColumns(await countdownDuration(tx, entry.stage, result.lineupId, started, now), false, now);
       await tx.stageRun.update({ where: { id: stage.id }, data: { lineupId: result.lineupId, presentation: started as object, eligibility: { formatVersion: 1, playerIds: result.playerIds }, ...timer } });
@@ -848,7 +881,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
       const following = nextStep(entry.stage, step, 'before');
       const presentation = withStep(stage.presentation, following);
       if (teamSteps && !following) { await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: withoutExplain(presentation) as object } }); return { ...empty, stageRunId: stage.id }; }
-      if (following || (!explaining.bare && !explaining.auto)) { await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: presentation as object } }); return { ...empty, stageRunId: stage.id }; }
+      if (following || (!explaining.bare && !explaining.auto)) { await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: (following ? presentation : explainedFrom(presentation, now)) as object } }); return { ...empty, stageRunId: stage.id }; }
       if (explaining.auto) { await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: presentation as object, ...timerColumns(READY_MS, session.status === 'PAUSED', now) } }); return { ...empty, stageRunId: stage.id }; }
       await startExplained(tx, { ...stage, presentation: presentation as StageRun['presentation'] }, entry.stage, session.state, now);
       return { ...empty, stageRunId: stage.id };

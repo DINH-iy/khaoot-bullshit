@@ -17,6 +17,7 @@ import { CopyButton, SwapIcon, TurnIcon } from '../state-icons.js';
 import { CountUp, useListMotion } from '../motion-hooks.js';
 import { Dropdown, type DropdownOption } from '../dropdown.js';
 import { DropdownFamily } from './dropdown-family.js';
+import { HowItWorksPage } from './how-it-works-page.js';
 import './components-page.css';
 
 const SWATCHES = ['bg', 'panel', 'soft', 'border', 'text', 'muted', 'accent', 'accent-soft', 'warn'];
@@ -47,6 +48,8 @@ export function ComponentsPage() {
   // ?components=dropdowns: page 55's dropdown family at the boards' sizes (for npm run design:compare).
   const params = new URLSearchParams(location.search);
   if (params.get('components') === 'dropdowns') return <DropdownFamily view={params.get('view')} />;
+  // ?components=how: page 58's How it works, per game, style and screen.
+  if (params.get('components') === 'how') return <HowItWorksPage params={params} />;
   return <main className="components-page">
     <header><h1>{t('title')}</h1><p>{t('intro')}</p></header>
     <div className="components-halves">

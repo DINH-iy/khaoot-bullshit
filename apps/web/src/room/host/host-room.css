@@ -380,6 +380,7 @@
 /* Next to who answered (during the question and the reveal): one row of stops. */
 .hr-steps.is-compact { --hr-row-gap: 0px; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0; padding: 4px 8px; border-radius: 12px; }
 .hr-steps.is-compact li { height: 32px; padding: 0 8px; font-size: 13px; }
+.hr-steps.is-compact.is-roomy { padding: 10px 8px; }
 .hr-steps.is-compact li:not(:last-child)::after { left: auto; right: -22px; top: calc(50% - 1px); width: 18px; height: 2px; background: repeating-linear-gradient(to right, var(--hr-dash) 0 4px, transparent 4px 7px); }
 .hr-steps.is-compact li.is-now:not(:last-child)::after { top: calc(50% - 1px); height: 2px; }
 .hr-steps.is-compact li.is-done:not(:last-child)::after { background: var(--r-accent); }

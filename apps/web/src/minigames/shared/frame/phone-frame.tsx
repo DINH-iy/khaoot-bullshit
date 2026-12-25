@@ -1,16 +1,16 @@
-import type { CSSProperties, ReactNode } from 'react';
-import { howToPlayKey, type ArcadeGame, type MinigameKey, type RoomSnapshot } from '@party/contracts';
+import type { ReactNode } from 'react';
+import { type ArcadeGame, type MinigameKey, type RoomSnapshot } from '@party/contracts';
 import { translate, useTexts } from '../../../i18n/texts.js';
 import { useText } from '../../../presentation/look.js';
 import { AnswerStatus } from '../../../room/answer-status.js';
 import { Icon } from '../../../presentation/icons.js';
 import { GameCover } from '../../../presentation/game-cover.js';
 import { gameName } from '../../../presentation/game-names.js';
-import { howToPlay } from '../how-to-play.js';
-import { clock, introFacts, playSeconds, type Moment } from './kit.js';
-import { howSteps } from './how-steps.js';
+import { clock, introFacts, type Moment } from './kit.js';
+import { howShown } from '../../../how-it-works/shown.js';
+import { HowPhone } from '../../../how-it-works/how-phone.js';
+import { longText } from '../../../how-it-works/long-text.js';
 import { Avatar } from '../../../players/avatar.js';
-import { formatPoints } from '../../../room/results.js';
 import { GameMark, PhoneLine } from '../../../room-extras/phone-line.js';
 import { MAP_PRESETS, mapPresetName, type MapPreset } from '../../../editor/controls/map-presets.js';
 import './frame.css';
@@ -45,49 +45,32 @@ export function MinigamePhoneHead({ stage, moment, remaining: clockLeft, tools, 
 }
 
 /**
- * How to play (page 53, 34): three steps with an icon each, the time and the points as two chips, *Ready*, and who is
- * ready as faces. A maker's own explanation (or a game without steps) is shown as written, with the cover and name.
- * Play starts when everyone is ready, or by itself after the Ready moment's seconds.
+ * How it works before a minigame: its three steps with their moving pictures (page 58, how-it-works/how-phone.tsx). A
+ * maker's own explanation is shown as written, with the cover, the name and the round's facts. Play starts when everyone
+ * is ready, or by itself after the Ready moment's seconds.
  */
 export function MinigamePhoneIntro({ state, stage, remaining, disabled, onReady }: { state: RoomSnapshot; stage: Stage; remaining: number | null; disabled: boolean; onReady: () => void }) {
   const t = useText(); const k = useTexts('minigame-kit'); const minigame = stage.minigame!; const game = minigame.game as MinigameKey;
+  const how = howShown(state, stage);
+  if (how) return <HowPhone state={state} stage={stage} how={how} remaining={remaining} longText={longText(t, stage)} disabled={disabled} onReady={onReady} />;
   const ready = stage.explain?.readyIds ?? []; const mine = Boolean(state.selfPlayerId && ready.includes(state.selfPlayerId));
   const total = stage.eligibleCount || state.players.length; const count = ready.length;
   const paused = state.view.status === 'PAUSED';
-  const own = stage.explain?.text ?? (state.view.presentation.texts?.[howToPlayKey(game)] ? howToPlay(t, { ...minigame, game }) : null);
-  const steps = own === null ? howSteps(game, minigame.settings as Record<string, unknown> | undefined) : [];
   const readyFaces = ready.map(id => state.players.find(player => player.id === id)).filter(player => player !== undefined).slice(0, 6);
   const slots = Math.max(0, Math.min(6, total) - readyFaces.length);
-  return <div className={`mg-intro${steps.length ? ' has-steps' : ''}`}>
-    {steps.length ? <div className="mg-intro-body mg-steps-body">
-      <h2 className="visually-hidden">{gameName(game)}</h2>
-      <ol className="mg-steps">{steps.map((step, index) => <li key={index}><span className="mg-step-icon" aria-hidden="true" style={{ '--tint': step.tint } as CSSProperties}><Icon name={step.icon} size={44} /></span><b>{step.text}</b></li>)}</ol>
-      <IntroChips stage={stage} />
-      <p className="visually-hidden">{howToPlay(t, { ...minigame, game })}</p>
-    </div> : <div className="mg-intro-body">
+  return <div className="mg-intro">
+    <div className="mg-intro-body">
       <GameCover game={game} className="mg-intro-cover" />
       <p className="mg-intro-name">{gameName(game)}</p>
-      <p className="mg-intro-how">{own ?? howToPlay(t, { ...minigame, game })}</p>
+      <p className="mg-intro-how">{longText(t, stage)}</p>
       <IntroFacts stage={stage} />
-    </div>}
+    </div>
     <div className="mg-action">
       <button type="button" className={`mg-ready${mine ? ' is-ready' : ''}`} disabled={disabled || mine} aria-pressed={mine} onClick={onReady}><Icon name="check" size={24} />{mine ? k('readyDone').replace(/^✓\s*/, '') : k('ready')}</button>
       <span className="mg-ready-faces" aria-hidden="true">{readyFaces.map(player => <Avatar key={player.id} look={player.look} size={30} />)}{Array.from({ length: slots }, (_, index) => <span key={index} className="mg-ready-slot" />)}</span>
       <p className="mg-action-note visually-hidden" role="status">{paused || remaining === null ? k('readyLinePaused', { count, total }) : k('readyLine', { count, total, seconds: Math.max(0, Math.ceil(remaining / 1000)) })}</p>
     </div>
   </div>;
-}
-
-/** The time and the points, as two big chips under the steps (page 53, 34). */
-function IntroChips({ stage }: { stage: Stage }) {
-  const k = useTexts('minigame-kit'); const seconds = playSeconds(stage);
-  const places = stage.minigame?.placesMilli?.slice(0, 3).map(milli => formatPoints(milli)).join(' · ');
-  const team = introFacts(stage).find(fact => fact.icon === 'users');
-  return <ul className="mg-chips-big">
-    {seconds ? <li><Icon name="clock" size={20} />{k('secondsShort', { count: seconds })}</li> : null}
-    {places ? <li><Icon name="trophy" size={20} /><span className="visually-hidden">{introFacts(stage).find(fact => fact.icon === 'medal')?.text}</span><span aria-hidden="true">{places}</span></li> : null}
-    {team && <li className="is-wide"><Icon name="users" size={20} />{team.text}</li>}
-  </ul>;
 }
 
 export function IntroFacts({ stage }: { stage: Stage }) {

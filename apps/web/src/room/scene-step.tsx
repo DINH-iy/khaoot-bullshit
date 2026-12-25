@@ -44,7 +44,7 @@ function kindIcon(stage: Stage): IconName {
 
 /** Every step of the scene in order, the question and the reveal in between (the host's list and the step dots). */
 // `customBefore`, `customAfter`: the author's own step on that side (owner, 16 Dec 2026).
-export type SceneMoment = 'title' | 'first' | 'customBefore' | 'explain' | 'question' | 'reveal' | 'right' | 'points' | 'scores' | 'leader' | 'customAfter';
+export type SceneMoment = 'title' | 'first' | 'customBefore' | 'explain' | 'question' | 'reveal' | 'right' | 'points' | 'scores' | 'leader' | 'territory' | 'customAfter';
 /** The moment of a step: the scoreboard before is “first”, the author's own step is named by its side. */
 export const momentOf = (side: 'before' | 'after', name: string): SceneMoment =>
   (name === 'custom' ? (side === 'before' ? 'customBefore' : 'customAfter') : side === 'before' && name === 'scores' ? 'first' : name) as SceneMoment;

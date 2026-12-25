@@ -69,7 +69,7 @@ export async function goOnAfterClose(host: Page) {
 /** The connection lives behind a dot in the top bar: opens its menu and returns the status line. */
 /** A minigame opens with its Ready moment (How to play, “I'm ready”): the host starts it for everyone. */
 export async function startMinigame(host: Page | FrameLocator) {
-  await host.getByRole('button', { name: 'Start the round', exact: true }).click({ timeout: 10_000 });
+  await host.getByRole('button', { name: /^(Start now|Start the round)$/ }).click({ timeout: 10_000 });
 }
 export async function connectionStatus(page: Page): Promise<Locator> {
   const dot = page.getByRole('region', { name: 'Connection', exact: true }).getByRole('button', { name: /^Connection:/ });

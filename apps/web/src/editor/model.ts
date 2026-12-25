@@ -294,7 +294,9 @@ function baseStage(type: SceneType, definition: Definition): Stage {
     // The timer is the betting time.
     // The wheel itself is added to the game by addScene; this is the scene that spins it.
     case 'wheel': return { key: 'main', kind: 'info', title: t('tWheel'), prompt: t('nWheel'), durationMs: null };
-    case 'duel': return { key: 'main', kind: 'duel', prompt: t('pDuelHost'), durationMs: 30_000, pick: 'random', places: { kind: 'list', pointsMilli: ['10000'] }, betMilli: '1000' };
+    case 'duel': return { key: 'main', kind: 'duel', prompt: t('pDuelHost'), durationMs: 30_000, pick: 'random', places: { kind: 'list', pointsMilli: ['10000'] }, betMilli: '1000',
+      // How it works before the betting, once it is played as a game (a duel made before this has none).
+      ready: true };
   }
 }
 // A quiz question's kind: its layout, or the True/False answers (always shown as tiles).

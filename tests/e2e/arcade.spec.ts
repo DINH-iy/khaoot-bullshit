@@ -131,9 +131,9 @@ test('the arcade: a guest opens a lobby, friends join by link, the leader locks 
     // Every phone goes into the round by itself.
     await ann.page.getByRole('button', { name: 'Play Left or right' }).click();
     const players: Page[] = [ann.page, bo.page, cy.page];
-    for (const page of players) await expect(page.getByRole('button', { name: 'Got it!' })).toBeVisible({ timeout: 15_000 });
+    for (const page of players) await expect(page.getByRole('button', { name: /^(Got it!|Ready)$/ })).toBeVisible({ timeout: 15_000 });
     await expect(bo.page.getByRole('button', { name: 'Leader', exact: true })).toHaveCount(0);
-    for (const page of players) await page.getByRole('button', { name: 'Got it!' }).click();
+    for (const page of players) await page.getByRole('button', { name: /^(Got it!|Ready)$/ }).click();
     await ann.page.getByRole('button', { name: /^Start \(3 of 3 ready\)$/ }).click();
     // While everyone plays, the leader's tools wait in the ☆ Leader menu of the round bar (the how-to-play head has its own until the round starts).
     await expect(ann.page.getByRole('region', { name: 'How it works' })).toHaveCount(0);
@@ -200,14 +200,17 @@ test('Arcade publishes the full game catalog and plays a pool duel and a TV-only
     await expect(leader.getByRole('button', { name: 'Players 2' })).toBeVisible();
     await leader.getByRole('button', { name: /Change$/ }).click();
     const choices = leader.getByRole('dialog', { name: 'Choose a game' });
-    await expect(choices.getByRole('group', { name: 'Minigames' }).getByRole('button')).toHaveCount(MINIGAME_KEYS.length);
+    // Where in the world? has a group of its own, one button per way to play it.
+    await expect(choices.getByRole('group', { name: 'Minigames' }).getByRole('button')).toHaveCount(MINIGAME_KEYS.length - 1);
     await expect(choices.getByRole('group', { name: 'Head-to-head' }).getByRole('button')).toHaveCount(HEAD_TO_HEAD_KEYS.length);
     await choices.getByRole('button', { name: '8-ball pool', exact: true }).click();
     await leader.getByRole('button', { name: 'Play 8-ball pool' }).click();
+    // How it works comes first, once: both say they are ready.
+    for (const page of [leader, friend]) await page.getByRole('button', { name: 'Ready', exact: true }).click({ timeout: 15_000 });
     await leader.getByRole('button', { name: 'Start duel' }).click();
     await expect(friend.getByRole('img', { name: 'Pool table' })).toBeVisible();
     await friend.getByRole('button', { name: 'Give up', exact: true }).click();
-    await friend.getByRole('button', { name: 'Yes, give up' }).click();
+    await friend.getByRole('dialog', { name: 'Give up?' }).getByRole('button', { name: 'Give up', exact: true }).click();
     await leader.getByRole('button', { name: 'Back to the lobby' }).click();
     // Wait for the lobby: the round page has the phone dock's own Scores button until then.
     await expect(leader.getByRole('region', { name: 'Rounds played' })).toBeVisible();
@@ -216,7 +219,7 @@ test('Arcade publishes the full game catalog and plays a pool duel and a TV-only
 
     await pickGame(leader, 'Count the Dots');
     await leader.getByRole('button', { name: 'Play Count the Dots' }).click();
-    await expect(friend.getByRole('button', { name: 'Got it!' })).toBeVisible();
+    await expect(friend.getByRole('button', { name: /^(Got it!|Ready)$/ })).toBeVisible();
     const displayRoute = `${new URL(friend.url()).origin}/api/arcade/rounds/${new URL(friend.url()).searchParams.get('room')}/display`;
     const denied = await friend.request.post(displayRoute, { headers: { 'x-party-request': '1', origin: baseURL! }, data: {} });
     expect(denied.ok()).toBe(false);
@@ -226,8 +229,8 @@ test('Arcade publishes the full game catalog and plays a pool duel and a TV-only
     const screen = await tvContext.newPage();
     await screen.goto((await leader.getByRole('link', { name: 'Open the screen' }).getAttribute('href'))!);
     await leader.keyboard.press('Escape');
-    await friend.getByRole('button', { name: 'Got it!' }).click();
-    await leader.getByRole('button', { name: 'Got it!' }).click();
+    await friend.getByRole('button', { name: /^(Got it!|Ready)$/ }).click();
+    await leader.getByRole('button', { name: /^(Got it!|Ready)$/ }).click();
     await leader.getByRole('button', { name: 'Start (2 of 2 ready)' }).click();
     const board = screen.getByRole('img', { name: 'Dot pattern' });
     await expect(board).toBeVisible();
@@ -260,7 +263,7 @@ test('the leader picks a graph from the library, and Play again starts the same 
     await expect(bo.getByRole('form', { name: 'Next round' })).toContainText('Random from all collections', { timeout: 10_000 });
 
     await ann.getByRole('button', { name: 'Play Draw the Graph' }).click();
-    for (const page of [ann, bo]) await page.getByRole('button', { name: 'Got it!' }).click({ timeout: 15_000 });
+    for (const page of [ann, bo]) await page.getByRole('button', { name: /^(Got it!|Ready)$/ }).click({ timeout: 15_000 });
     await ann.getByRole('button', { name: /^Start \(2 of 2 ready\)$/ }).click();
     await expect(ann.getByRole('region', { name: 'How it works' })).toHaveCount(0);
     await ann.getByRole('button', { name: 'Leader', exact: true }).click();
@@ -274,7 +277,7 @@ test('the leader picks a graph from the library, and Play again starts the same 
     for (const page of [ann, bo]) {
       await expect.poll(() => new URL(page.url()).searchParams.get('room'), { timeout: 20_000 }).not.toBe(first);
       await expect(page.getByRole('region', { name: /fictional library/ })).toBeVisible({ timeout: 20_000 });
-      await expect(page.getByRole('button', { name: 'Got it!' })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: /^(Got it!|Ready)$/ })).toHaveCount(0);
     }
   } finally { await Promise.all([ann.context().close(), bo.context().close()]); }
 });
@@ -308,7 +311,8 @@ test("the leader sets a game's own settings; the others see them read-only", asy
   } finally { await context.close(); }
   // The round starts (that it plays with these settings is checked against the database in the server tests).
   await page.getByRole('button', { name: /^Play Stop the clock/ }).click();
-  await expect(page.getByText('Minigame · Stop the clock')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ready', exact: true })).toBeVisible();
+  await expect(page.getByText('Stop at 10.50')).toBeVisible();
 });
 
 test('Galgje and Undercover play in an arcade lobby of three phones, run by the leader without a host', async ({ browser, baseURL }) => {
@@ -326,7 +330,7 @@ test('Galgje and Undercover play in an arcade lobby of three phones, run by the 
     // Galgje: everyone guesses on their own phone; the leader ends the round and shows the word.
     await pickGame(ann, 'Hangman');
     await ann.getByRole('button', { name: 'Play Hangman' }).click();
-    for (const page of [ann, bo, cy]) await page.getByRole('button', { name: 'Got it!' }).click({ timeout: 15_000 });
+    for (const page of [ann, bo, cy]) await page.getByRole('button', { name: /^(Got it!|Ready)$/ }).click({ timeout: 15_000 });
     await ann.getByRole('button', { name: /^Start \(3 of 3 ready\)$/ }).click();
     for (const page of [ann, bo, cy]) await page.getByRole('button', { name: 'Letter E', exact: true }).click({ timeout: 15_000 });
     await expect(bo.getByRole('img', { name: /^Gallows: [01] of 7 wrong$/ }).first()).toBeVisible();
@@ -340,7 +344,7 @@ test('Galgje and Undercover play in an arcade lobby of three phones, run by the 
     await expect(ann.getByRole('button', { name: /Change$/ })).toBeVisible({ timeout: 15_000 });
     await pickGame(ann, 'Undercover');
     await ann.getByRole('button', { name: 'Play Undercover' }).click();
-    for (const page of [ann, bo, cy]) await page.getByRole('button', { name: 'Got it!' }).click({ timeout: 15_000 });
+    for (const page of [ann, bo, cy]) await page.getByRole('button', { name: /^(Got it!|Ready)$/ }).click({ timeout: 15_000 });
     await ann.getByRole('button', { name: /^Start \(3 of 3 ready\)$/ }).click();
     for (const page of [ann, bo, cy]) { await page.getByRole('button', { name: 'Show my word' }).click({ timeout: 15_000 }); await expect(page.locator('.uc-word-text strong')).toHaveText(/\S/); }
     for (let tries = 0; tries < 40 && !await ann.getByText(/Vote someone out/).count(); tries++) {

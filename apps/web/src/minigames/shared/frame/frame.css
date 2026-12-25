@@ -15,7 +15,7 @@
 .room.kit-phone .mg-intro-body { padding: 0 8px; }
 /* The room's heading names the game for screen readers; the frame's big names are text, sized here over the rounds' text rules. */
 .room.q-phone .stage-card p.mg-intro-name { max-height: none; font-size: calc(34px * var(--r-scale, 1)); line-height: 1.1; }
-.room.q-screen .stage-card p.mg-screen-intro-name { align-self: auto; max-width: none; max-height: none; margin: 0; font-size: calc(72 * var(--qf)); line-height: 1; text-align: left; }
+
 .room .mg-facts li { background: var(--r-surface); }
 .room.kit-phone .mg-action { padding: 0 0 12px; }
 .room.kit-screen .stage-card { text-align: left; }
@@ -78,25 +78,6 @@
 .game-cover.mg-screen-chip-cover { width: calc(38 * var(--qu)); height: calc(24 * var(--qu)); margin-left: calc(-8 * var(--qu)); border-radius: 999px; }
 .mg-screen-status { margin: 0; color: var(--r-muted); font-size: calc(17 * var(--qf)); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.mg-screen-intro { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: calc(56 * var(--qu)); align-items: center; }
-.mg-screen-intro-game { display: flex; flex-direction: column; align-items: flex-start; gap: calc(22 * var(--qu)); }
-.game-cover.mg-screen-intro-cover { width: calc(224 * var(--qu)); height: calc(140 * var(--qu)); border-radius: calc(24 * var(--qu)); box-shadow: 0 calc(20 * var(--qu)) calc(50 * var(--qu)) rgb(0 0 0 / .35); animation: mg-pop 420ms var(--ease-spring, cubic-bezier(.34, 1.56, .64, 1)) both; }
-.mg-screen-intro-name { margin: 0; font-size: calc(72 * var(--qf)); font-weight: 800; letter-spacing: -.02em; line-height: 1; animation: mg-rise 360ms var(--ease-out, cubic-bezier(.2, .8, .2, 1)) both; }
-.mg-screen-intro-how { max-width: calc(560 * var(--qu)); margin: 0; color: var(--r-muted); font-size: calc(24 * var(--qf)); line-height: 1.45; animation: mg-rise 360ms 120ms var(--ease-out, cubic-bezier(.2, .8, .2, 1)) both; }
-.mg-screen-intro .mg-facts { gap: calc(10 * var(--qu)); animation: mg-rise 360ms 220ms var(--ease-out, cubic-bezier(.2, .8, .2, 1)) both; }
-.mg-screen-intro .mg-facts li { gap: calc(8 * var(--qu)); height: calc(40 * var(--qu)); padding: 0 calc(16 * var(--qu)); font-size: calc(17 * var(--qf)); }
-.mg-screen-phone { display: flex; flex-direction: column; gap: calc(18 * var(--qu)); padding: calc(30 * var(--qu)); border-radius: calc(28 * var(--qu)); background: var(--r-surface); }
-.mg-screen-phone-title { margin: 0; color: var(--r-muted); font-size: calc(18 * var(--qf)); font-weight: 600; }
-.mg-screen-phone-row { display: flex; align-items: center; gap: calc(22 * var(--qu)); }
-.mg-screen-phone-device { flex: none; display: grid; place-items: center; width: calc(110 * var(--qu)); height: calc(190 * var(--qu)); box-sizing: border-box; border-radius: calc(22 * var(--qu));
-  border: calc(3 * var(--qu)) solid color-mix(in srgb, var(--r-text) 30%, transparent); font-size: calc(40 * var(--qu)); }
-.mg-screen-phone-line { margin: 0; font-size: calc(22 * var(--qf)); line-height: 1.45; }
-.mg-screen-ready { display: flex; flex-direction: column; gap: calc(8 * var(--qu)); margin-top: calc(6 * var(--qu)); }
-.mg-screen-ready-line { display: flex; justify-content: space-between; margin: 0; font-size: calc(18 * var(--qf)); font-weight: 600; font-variant-numeric: tabular-nums; }
-.mg-screen-ready-track { display: block; height: calc(10 * var(--qu)); border-radius: 999px; background: color-mix(in srgb, var(--r-text) 10%, transparent); overflow: hidden; }
-.mg-screen-ready-track > span { display: block; height: 100%; border-radius: inherit; background: var(--r-ok); transition: width 300ms var(--ease-out, cubic-bezier(.2, .8, .2, 1)); }
-.mg-screen-ready-hint { margin: 0; color: var(--r-muted); font-size: calc(15 * var(--qf)); }
-
 .mg-count-screen { gap: calc(10 * var(--qu)); margin-top: calc(-60 * var(--qu)); padding: 0; }
 .mg-count-screen .mg-count-label { font-size: calc(26 * var(--qf)); }
 .mg-count-screen .mg-count-number { font-size: calc(280 * var(--qu)); }
@@ -153,8 +134,8 @@
 @keyframes mg-rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes mg-pulse { 50% { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) {
-  :is(.mg-count-number, .mg-intro-cover, .mg-done-mark, .mg-pause-mark svg, .mg-medal, .coin-still, .mg-screen-intro-cover, .mg-screen-intro-name, .mg-screen-intro-how, .mg-screen-intro .mg-facts, .mg-step-face, .mg-rest li) { animation: none; }
-  :is(.mg-timebar > span, .mg-lane-bar, .mg-screen-ready-track > span) { transition: none; }
+  :is(.mg-count-number, .mg-intro-cover, .mg-done-mark, .mg-pause-mark svg, .mg-medal, .coin-still, .mg-step-face, .mg-rest li) { animation: none; }
+  :is(.mg-timebar > span, .mg-lane-bar) { transition: none; }
   .room .mg-ready:active:not(:disabled) { transform: none; }
 }
 
@@ -220,29 +201,12 @@
 .mg-chip-mark.is-right { background: var(--r-ok); }
 .mg-chip-mark .app-icon { stroke-width: 3.2; }
 
-/* How to play in three steps (page 53, 34): tinted icon tiles, two chips, Ready with a check, who is ready as faces. */
-.mg-steps-body { gap: 14px; padding: 0 16px; }
-.mg-steps { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
-.mg-steps li { display: flex; align-items: center; gap: 20px; height: 128px; box-sizing: border-box; margin: 0; padding: 0 22px; border-radius: var(--r-radius);
-  background: color-mix(in srgb, var(--r-text) 7%, transparent); }
-.mg-steps b { font-size: calc(20px * var(--r-scale, 1)); line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
-.mg-step-icon { flex: none; display: grid; place-items: center; width: 82px; height: 82px; border-radius: min(24px, var(--r-radius)); background: color-mix(in srgb, var(--tint) 26%, var(--r-surface)); color: color-mix(in srgb, var(--tint) 65%, var(--r-text)); }
-.mg-chips-big { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
-.mg-chips-big li { display: flex; align-items: center; gap: 10px; height: 52px; margin: 0; padding: 0 18px; border-radius: 99px; background: color-mix(in srgb, var(--r-text) 9%, transparent);
-  font-size: calc(20px * var(--r-scale, 1)); font-weight: 750; font-variant-numeric: tabular-nums; }
-.mg-chips-big li .app-icon { color: var(--r-accent); }
-.mg-chips-big li.is-wide { height: auto; min-height: 44px; padding: 8px 16px; border-radius: 22px; font-size: calc(15px * var(--r-scale, 1)); font-weight: 650; }
-.mg-intro.has-steps .mg-action { gap: 16px; padding: 14px 16px 22px; }
 .room .mg-ready { display: flex; align-items: center; justify-content: center; gap: 11px; }
-.room .mg-intro.has-steps .mg-ready { height: 60px; border-radius: var(--r-radius); font-size: calc(18px * var(--r-scale, 1)); font-weight: 750; }
+
 .room .mg-ready .app-icon { stroke-width: 3; }
 .mg-ready-faces { display: flex; justify-content: center; gap: 6px; height: 30px; }
 .mg-ready-slot { flex: none; box-sizing: border-box; width: 30px; height: 30px; border-radius: 50%; border: 2px dashed color-mix(in srgb, var(--r-text) 26%, transparent); }
-/* Short phones and Bigger text: smaller steps, so Ready stays in view. */
-@media (max-height: 760px) { .mg-steps li { height: 96px; gap: 16px; padding: 0 16px; } .mg-step-icon { width: 64px; height: 64px; } .mg-step-icon .app-icon { width: 34px; height: 34px; } .mg-chips-big { margin-top: 4px; } .mg-chips-big li { height: 44px; font-size: calc(17px * var(--r-scale, 1)); } }
-@media (max-height: 600px) { .mg-steps { gap: 8px; } .mg-steps li { height: 68px; } .mg-step-icon { width: 48px; height: 48px; border-radius: 14px; } .mg-step-icon .app-icon { width: 26px; height: 26px; } .mg-steps b { font-size: calc(17px * var(--r-scale, 1)); } }
-.room.kit-phone .mg-intro.has-steps .mg-steps-body { padding: 0; }
-.room.kit-phone .mg-intro.has-steps .mg-action { padding: 14px 0 0; }
+
 /* Paused on a phone (page 53, 38): a big pause in a circle, Paused, one short line. Over a round, under its line. */
 .mg-pause:not(.mg-pause-screen) { gap: 0; }
 .mg-pause:not(.mg-pause-screen) .mg-pause-mark { width: 190px; height: 190px; margin-bottom: 24px; background: color-mix(in srgb, var(--r-text) 10%, transparent); color: var(--r-text); }

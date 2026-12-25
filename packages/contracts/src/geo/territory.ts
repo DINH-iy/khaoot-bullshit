@@ -127,6 +127,9 @@ export const TerritorySettingsSchema = z.strictObject({
   perCountry: z.number().int().min(0).max(TERRITORY_POINTS.max).optional(),
   off: z.array(BattleQuestionIdSchema).max(3000).optional(),
   own: z.array(OwnBattleQuestionSchema).max(200).optional(),
+  // How Territory works, once per game: before the first round with a Territory step (its poster and steps, then *Ready*).
+  // Left out (games from before it): not shown; Territory switched on in the editor starts with it.
+  ready: z.literal(true).optional(),
 });
 export type TerritorySettings = z.infer<typeof TerritorySettingsSchema>;
 /**

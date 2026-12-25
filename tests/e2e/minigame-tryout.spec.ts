@@ -96,8 +96,8 @@ test('a tryout shows the shared screen (boards Tryout_tap, Tryout_pool): the str
   await panel.getByRole('button', { name: 'Play selected' }).click();
   await expect(panel.getByText('Current round: Tap race')).toBeVisible();
   // The host's step waits in the strip while the frame shows the TV.
-  await panel.getByRole('button', { name: 'Start the round' }).click();
-  await expect(panel.getByRole('button', { name: 'Start the round' })).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Start now' }).click();
+  await expect(panel.getByRole('button', { name: 'Start now' })).toHaveCount(0);
   await expect(screen.getByText('Minigame · Tap race').first()).toBeVisible();
   const pad = phone.locator('.mg-tap-race .mg-pad').first();
   await expect(pad).toBeVisible({ timeout: 15_000 });

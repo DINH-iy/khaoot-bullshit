@@ -53,7 +53,16 @@ describe('arcade rounds', () => {
       const definition = arcadeDefinition(game, null);
       expect(() => assertExecutable(definition)).not.toThrow();
       expect(definition.nodes[0]?.stages[0]).toMatchObject({ kind: 'duel', pick: 'random', contest: { kind: 'game', game } });
+      // How it works before the betting, the first time only.
+      expect(definition.nodes[0]?.stages[0]).toHaveProperty('ready', true);
+      expect(arcadeDefinition(game, null, undefined, false).nodes[0]?.stages[0]).not.toHaveProperty('ready');
     }
+  });
+
+  it('explains Territory once, before its first turn, and not when it is played again', () => {
+    const teams = { count: 2, formation: 'random' as const };
+    expect(territoryDefinition({}, teams, null).territory).toHaveProperty('ready', true);
+    expect(territoryDefinition({}, teams, null, false).territory).not.toHaveProperty('ready');
   });
 
   it('records the winner and the correct spectator votes, with no personal best for a duel', () => {

@@ -271,6 +271,8 @@ function stageOfType(raw: Json, key: string, type: string, prompt: string, durat
       const pick = ['host', 'teams'].includes(text(raw['pick'])) ? text(raw['pick']) : 'random';
       return { key, kind: 'duel', prompt, durationMs: durationMs ?? 30_000, pick, betMilli: milli(raw['betPoints'] ?? 1) ?? '1000', ...points,
         ...(game === 'eight-ball' && raw['matchSeconds'] !== undefined ? { matchSeconds: Number(raw['matchSeconds']) } : {}),
+        // `"ready": true`: How it works before the betting (a duel played as a game).
+        ...(game && raw['ready'] === true ? { ready: true } : {}),
         ...(game ? { contest: { kind: 'game', game, ...(isObject(raw['settings']) ? { settings: raw['settings'] } : {}) } } : {}) };
     }
     // `"clockStart": "host"` (with `seconds`): the clock waits for the host's Start the clock.

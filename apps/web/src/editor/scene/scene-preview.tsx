@@ -277,7 +277,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
   </LookContext.Provider> : null;
   // The intro and the results screens (scene-screens.ts) as the room shows them: its intro board, or its revealed answers.
   const part = node.stages.length > 1 ? { index: index + 1, count: node.stages.length } : undefined;
-  const introMoment = device === 'sharedScreen' && !interactive && screen?.name === 'intro' && Boolean(stage['explain']) && !minigame;
+  const introMoment = device === 'sharedScreen' && !interactive && screen?.name === 'intro' && Boolean(stage['explain']);
   const resultsMoment = device === 'sharedScreen' && !interactive && screen?.name === 'results' && hasResultsPreview(stage);
   const moment = introMoment || resultsMoment;
   const minigameCard = minigame && !interactive ? <>
@@ -477,7 +477,7 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
           {captainsShown && captainsPlacement && (editableCaptains || <SlideChip placement={captainsPlacement}>{captainsHint}</SlideChip>)}
           {questionStage && !moment && sceneScoreChip && device === 'sharedScreen' && (editableChip || <SlideChip placement={chipPlacement}><ScoreChips chip={sceneScoreChip} /></SlideChip>)}
         </SlideTextLayer>
-        {introMoment ? <LookContext.Provider value={look}><StepTextEdit.Provider value={stepText ?? null}><IntroScreenPreview stage={stage} gameTitle={String(definition.title ?? '')} part={part} /></StepTextEdit.Provider></LookContext.Provider>
+        {introMoment ? <LookContext.Provider value={look}><StepTextEdit.Provider value={stepText ?? null}><IntroScreenPreview stage={stage} part={part} /></StepTextEdit.Provider></LookContext.Provider>
           : resultsMoment && hasResultCards(stage) ? <LookContext.Provider value={look}><CardsScreenPreview stage={stage} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider>
           : resultsMoment && minigame ? <LookContext.Provider value={look}><MinigameResultsPreview stage={stage} game={minigame} part={part} /></LookContext.Provider>
           : resultsMoment && hasPointsPreview(stage) ? <LookContext.Provider value={look}><PointsResultsPreview stage={stage} prompt={prompt} gameTitle={String(definition.title ?? '')} part={part} /></LookContext.Provider>

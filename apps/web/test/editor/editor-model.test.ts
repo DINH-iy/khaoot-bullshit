@@ -14,7 +14,7 @@ it('offers 8-ball only as a head-to-head scene and authors a pool duel', () => {
   expect(SCENE_VARIANTS.minigame?.some(variant => variant.key === 'eight-ball')).toBe(false);
   expect(SCENE_VARIANTS.duel?.filter(variant => variant.key === 'eight-ball')).toHaveLength(1);
   expect(addScene(game(), 'duel', 'eight-ball').definition.nodes.at(-1)?.stages[0]).toMatchObject({
-    kind: 'duel', contest: { kind: 'game', game: 'eight-ball' },
+    kind: 'duel', contest: { kind: 'game', game: 'eight-ball' }, ready: true,
   });
 });
 

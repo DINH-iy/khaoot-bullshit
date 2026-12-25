@@ -62,7 +62,9 @@ export function useThemeStyle(theme: ReturnType<typeof resolveTheme>) {
 }
 /** Small text's own font, size, colour and weight, each a class only when the look sets it (scene-composition.css: chips, labels, timers). */
 const smallKind = (small: ReturnType<typeof resolveTheme>['textTypes']['small']) => !small ? '' : `${small.scale ? ' ks-small' : ''}${small.font ? ' kf-small' : ''}${small.color ? ' kc-small' : ''}${small.bold !== undefined ? ' kw-small' : ''}`;
-export const themeClass = (theme: ReturnType<typeof resolveTheme>) => `bg-${theme.background} motion-${theme.backgroundMotion} tiles-${theme.tiles}${theme.uppercaseHeadings ? ' caps' : ''}${theme.gradients ? ' gradients' : ''} marks-${theme.markerShape} marks-${theme.markerPlace}${smallKind(theme.textTypes?.small)}`;
+/** A light style: black reads better on its background than white (How it works tints lighter there). */
+const isLight = ({ background }: ReturnType<typeof resolveTheme>['colors']) => contrast(background, '#000000') > contrast(background, '#ffffff');
+export const themeClass = (theme: ReturnType<typeof resolveTheme>) => `${isLight(theme.colors) ? 'is-light ' : ''}bg-${theme.background} motion-${theme.backgroundMotion} tiles-${theme.tiles}${theme.uppercaseHeadings ? ' caps' : ''}${theme.gradients ? ' gradients' : ''} marks-${theme.markerShape} marks-${theme.markerPlace}${smallKind(theme.textTypes?.small)}`;
 
 /**
  * A standard text (one the author did not change) in a language: the game's texts in every language, and the

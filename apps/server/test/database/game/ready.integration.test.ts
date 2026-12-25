@@ -39,7 +39,7 @@ describe('the Ready moment before a minigame', () => {
     const opened = await w.stage();
     expect(await started(w)).toBe(false);
     expect(opened.deadlineAt!.getTime() - opened.openedAt.getTime()).toBe(READY_MS);
-    expect((await w.view(0)).stage!.explain).toEqual({ text: null, readyIds: [], auto: true });
+    expect((await w.view(0)).stage!.explain).toEqual({ text: null, readyIds: [], auto: true, readyMs: READY_MS });
     await w.ready(0); await w.ready(0);
     expect(await started(w)).toBe(false);
     expect((await w.view(1)).stage!.explain!.readyIds).toEqual([w.f.players[0]!.id]);

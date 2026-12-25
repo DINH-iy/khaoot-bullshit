@@ -26446,9 +26446,9 @@
     },
     "host-room.hExplain": {
       "en": "Players are reading how it works",
-      "nl": "Players are reading how it works",
-      "de": "Players are reading how it works",
-      "ro": "Players are reading how it works"
+      "nl": "Spelers lezen hoe het werkt",
+      "de": "Die Spieler lesen, wie es geht",
+      "ro": "Jucătorii citesc cum funcționează"
     },
     "host-room.hFinished": {
       "en": "The game is over",
@@ -26897,6 +26897,36 @@
     "host-room.randomLookMenu": {
       "en": "New random look"
     },
+    "host-room.readCount": {
+      "en": "{count} of {total}",
+      "nl": "{count} van {total}",
+      "de": "{count} von {total}",
+      "ro": "{count} din {total}"
+    },
+    "host-room.readReading": {
+      "en": "reading",
+      "nl": "leest nog",
+      "de": "liest noch",
+      "ro": "citește"
+    },
+    "host-room.readReady": {
+      "en": "Ready",
+      "nl": "Klaar",
+      "de": "Bereit",
+      "ro": "Gata"
+    },
+    "host-room.readTitle": {
+      "en": "Read it out loud",
+      "nl": "Lees het hardop voor",
+      "de": "Lies es laut vor",
+      "ro": "Citește cu voce tare"
+    },
+    "host-room.readyBar": {
+      "en": "{count} of {total} ready",
+      "nl": "{count} van {total} klaar",
+      "de": "{count} von {total} bereit",
+      "ro": "{count} din {total} gata"
+    },
     "host-room.removeLimit": {
       "en": "Remove the time limit",
       "nl": "Remove the time limit",
@@ -27199,6 +27229,18 @@
       "nl": "Still thinking",
       "de": "Still thinking",
       "ro": "Still thinking"
+    },
+    "host-room.startNow": {
+      "en": "Start now",
+      "nl": "Nu starten",
+      "de": "Jetzt starten",
+      "ro": "Începe acum"
+    },
+    "host-room.stillReading": {
+      "en": "Still reading: {names}",
+      "nl": "Leest nog: {names}",
+      "de": "Liest noch: {names}",
+      "ro": "Încă citesc: {names}"
     },
     "host-room.tabMusic": {
       "en": "Music",
@@ -29763,7 +29805,16 @@
       "ro": "Anulează"
     },
     "minigame-configuration.ready": {
-      "en": "Wait until players are ready"
+      "en": "Wait until players are ready",
+      "nl": "Wacht tot de spelers klaar zijn",
+      "de": "Warten, bis alle bereit sind",
+      "ro": "Așteaptă până sunt gata jucătorii"
+    },
+    "minigame-configuration.readyDuelHint": {
+      "en": "How it works shows before the betting. It ends when everyone is ready, or after 15 s.",
+      "nl": "Zo werkt het staat er vóór het wedden. Het stopt als iedereen klaar is, of na 15 s.",
+      "de": "So geht’s wird vor den Wetten gezeigt. Es endet, wenn alle bereit sind, oder nach 15 s.",
+      "ro": "Cum funcționează apare înainte de pariuri. Se termină când toți sunt gata sau după 15 s."
     },
     "minigame-configuration.readyExplained": {
       "en": "This scene has its own explanation: the host starts it."
@@ -29894,14 +29945,296 @@
     "minigame-kit.dotsShown": {
       "en": "The dots were on the screen for {seconds} s"
     },
+    "minigame-kit.duelBets": {
+      "en": "Two players play, everyone else bets on who wins.",
+      "nl": "Twee spelers spelen, de rest wedt wie er wint.",
+      "de": "Zwei spielen, alle anderen wetten, wer gewinnt.",
+      "ro": "Doi jucători joacă, ceilalți pariază cine câștigă."
+    },
+    "minigame-kit.duelRightBet": {
+      "en": "Points for a right bet: {points}.",
+      "nl": "Punten voor een goede weddenschap: {points}.",
+      "de": "Punkte für eine richtige Wette: {points}.",
+      "ro": "Puncte pentru un pariu corect: {points}."
+    },
+    "minigame-kit.duelSecond": {
+      "en": "For second place: {points}.",
+      "nl": "Voor de tweede plek: {points}.",
+      "de": "Für den zweiten Platz: {points}.",
+      "ro": "Pentru locul doi: {points}."
+    },
+    "minigame-kit.duelTeam": {
+      "en": "Points for the winning team: {points}.",
+      "nl": "Punten voor het winnende team: {points}.",
+      "de": "Punkte für das Siegerteam: {points}.",
+      "ro": "Puncte pentru echipa câștigătoare: {points}."
+    },
+    "minigame-kit.duelWinner": {
+      "en": "Points for the winner: {points}.",
+      "nl": "Punten voor de winnaar: {points}.",
+      "de": "Punkte für den Sieger: {points}.",
+      "ro": "Puncte pentru câștigător: {points}."
+    },
     "minigame-kit.getReady": {
       "en": "Get ready…"
+    },
+    "minigame-kit.howTerritory.battle": {
+      "en": "Is it another team’s country? Then both teams answer questions about it, and the winner gets the country.",
+      "nl": "Is het land van een ander team? Dan beantwoorden beide teams er vragen over, en de winnaar krijgt het land.",
+      "de": "Gehört das Land einem anderen Team? Dann beantworten beide Teams Fragen dazu, und der Sieger bekommt das Land.",
+      "ro": "Țara este a altei echipe? Atunci ambele echipe răspund la întrebări despre ea, iar câștigătoarea primește țara."
+    },
+    "minigame-kit.howTerritory.best": {
+      "en": "After a round, the best team takes a country next to its own land.",
+      "nl": "Na een ronde pakt het beste team een land dat naast hun eigen land ligt.",
+      "de": "Nach einer Runde nimmt das beste Team ein Land neben seinem eigenen.",
+      "ro": "După o rundă, cea mai bună echipă ia o țară de lângă teritoriul ei."
+    },
+    "minigame-kit.howTerritory.end": {
+      "en": "The team with the most countries at the end wins.",
+      "nl": "Het team met aan het eind de meeste landen wint.",
+      "de": "Das Team mit den meisten Ländern am Ende gewinnt.",
+      "ro": "Echipa cu cele mai multe țări la final câștigă."
+    },
+    "minigame-kit.howTerritory.free": {
+      "en": "Only countries that nobody has yet can be taken.",
+      "nl": "Alleen landen die nog van niemand zijn, kun je pakken.",
+      "de": "Nur Länder, die noch niemandem gehören, können genommen werden.",
+      "ro": "Se pot lua doar țările care nu sunt încă ale nimănui."
+    },
+    "minigame-kit.howTerritory.region": {
+      "en": "Points for a whole region: {points}.",
+      "nl": "Punten voor een hele regio: {points}.",
+      "de": "Punkte für eine ganze Region: {points}.",
+      "ro": "Puncte pentru o regiune întreagă: {points}."
+    },
+    "minigame-kit.howTerritory.turns": {
+      "en": "After a round, one team takes a country next to its own land. Every team gets a turn.",
+      "nl": "Na een ronde pakt één team een land dat naast hun eigen land ligt. Elk team komt aan de beurt.",
+      "de": "Nach einer Runde nimmt ein Team ein Land neben seinem eigenen. Jedes Team kommt an die Reihe.",
+      "ro": "După o rundă, o echipă ia o țară de lângă teritoriul ei. Fiecare echipă are rândul ei."
     },
     "minigame-kit.howToPlay": {
       "en": "How to play"
     },
     "minigame-kit.left": {
       "en": "{time} left"
+    },
+    "minigame-kit.line.brick-rally": {
+      "en": "Clear every brick.",
+      "nl": "Breek alle stenen.",
+      "de": "Brich alle Steine.",
+      "ro": "Sparge toate cărămizile."
+    },
+    "minigame-kit.line.bus": {
+      "en": "Guess the card, or drink.",
+      "nl": "Raad de kaart, of drink.",
+      "de": "Errate die Karte oder trink.",
+      "ro": "Ghicește cartea sau bea."
+    },
+    "minigame-kit.line.chess": {
+      "en": "Catch the king.",
+      "nl": "Vang de koning.",
+      "de": "Fang den König.",
+      "ro": "Prinde regele."
+    },
+    "minigame-kit.line.clap-beat": {
+      "en": "Tap on every lit beat.",
+      "nl": "Tik op elke tel die oplicht.",
+      "de": "Tippe bei jedem Licht.",
+      "ro": "Atinge la fiecare lumină."
+    },
+    "minigame-kit.line.count-the-dots": {
+      "en": "How many did you see?",
+      "nl": "Hoeveel zag je er?",
+      "de": "Wie viele hast du gesehen?",
+      "ro": "Câte ai văzut?"
+    },
+    "minigame-kit.line.country-duel": {
+      "en": "Who knows more about it?",
+      "nl": "Wie weet er meer van?",
+      "de": "Wer weiß mehr darüber?",
+      "ro": "Cine știe mai mult?"
+    },
+    "minigame-kit.line.creature-duel": {
+      "en": "Knock the other one out.",
+      "nl": "Schakel de ander uit.",
+      "de": "Schalte die andere Seite aus.",
+      "ro": "Scoate-l din luptă pe celălalt."
+    },
+    "minigame-kit.line.cut-the-line": {
+      "en": "Cut it in the right spot.",
+      "nl": "Knip op de juiste plek.",
+      "de": "Schneide an der richtigen Stelle.",
+      "ro": "Taie în locul potrivit."
+    },
+    "minigame-kit.line.draw-the-graph": {
+      "en": "Finish the line.",
+      "nl": "Maak de lijn af.",
+      "de": "Zeichne die Linie fertig.",
+      "ro": "Termină linia."
+    },
+    "minigame-kit.line.eight-ball": {
+      "en": "Clear your balls, then the 8.",
+      "nl": "Eerst jouw ballen, dan de 8.",
+      "de": "Erst deine Kugeln, dann die 8.",
+      "ro": "Întâi bilele tale, apoi 8."
+    },
+    "minigame-kit.line.hangman": {
+      "en": "Guess the secret word.",
+      "nl": "Raad het geheime woord.",
+      "de": "Errate das geheime Wort.",
+      "ro": "Ghicește cuvântul secret."
+    },
+    "minigame-kit.line.heads-or-tails": {
+      "en": "Pick a side.",
+      "nl": "Kies een kant.",
+      "de": "Wähle eine Seite.",
+      "ro": "Alege o față."
+    },
+    "minigame-kit.line.lucky-doors": {
+      "en": "Pick one. Hope for points.",
+      "nl": "Kies er één. Hoop op punten.",
+      "de": "Wähle eine. Hoffe auf Punkte.",
+      "ro": "Alege una. Speră la puncte."
+    },
+    "minigame-kit.line.majority": {
+      "en": "Pick what most will pick.",
+      "nl": "Kies wat de meesten kiezen.",
+      "de": "Wähle, was die meisten wählen.",
+      "ro": "Alege ce aleg cei mai mulți."
+    },
+    "minigame-kit.line.match-the-angle": {
+      "en": "Turn to the right angle.",
+      "nl": "Draai naar de juiste hoek.",
+      "de": "Dreh auf den richtigen Winkel.",
+      "ro": "Rotește la unghiul corect."
+    },
+    "minigame-kit.line.perfect-circle": {
+      "en": "One finger. One circle.",
+      "nl": "Eén vinger. Eén cirkel.",
+      "de": "Ein Finger. Ein Kreis.",
+      "ro": "Un deget. Un cerc."
+    },
+    "minigame-kit.line.reaction": {
+      "en": "Wait for GO, then tap.",
+      "nl": "Wacht op GO en tik dan.",
+      "de": "Warte auf GO, dann tippe.",
+      "ro": "Așteaptă GO, apoi atinge."
+    },
+    "minigame-kit.line.red-or-black-roulette": {
+      "en": "Bet your points.",
+      "nl": "Zet je punten in.",
+      "de": "Setze deine Punkte.",
+      "ro": "Pariază-ți punctele."
+    },
+    "minigame-kit.line.relay-drawing": {
+      "en": "One drawing, made together.",
+      "nl": "Eén tekening, samen gemaakt.",
+      "de": "Ein Bild, zusammen gemalt.",
+      "ro": "Un desen făcut împreună."
+    },
+    "minigame-kit.line.rps": {
+      "en": "Both pick at once.",
+      "nl": "Kies allebei tegelijk.",
+      "de": "Beide wählen gleichzeitig.",
+      "ro": "Alegeți în același timp."
+    },
+    "minigame-kit.line.speed-run": {
+      "en": "Reach the flag first.",
+      "nl": "Wees als eerste bij de vlag.",
+      "de": "Sei zuerst an der Flagge.",
+      "ro": "Ajunge primul la steag."
+    },
+    "minigame-kit.line.stop-clock": {
+      "en": "Stop at exactly {target}.",
+      "nl": "Stop precies op {target}.",
+      "de": "Stopp genau bei {target}.",
+      "ro": "Oprește exact la {target}."
+    },
+    "minigame-kit.line.tap-race": {
+      "en": "Tap as fast as you can.",
+      "nl": "Tik zo snel als je kunt.",
+      "de": "Tippe, so schnell du kannst.",
+      "ro": "Atinge cât poți de repede."
+    },
+    "minigame-kit.line.territory": {
+      "en": "Win the most land.",
+      "nl": "Win het meeste land.",
+      "de": "Gewinne das meiste Land.",
+      "ro": "Câștigă cel mai mult teren."
+    },
+    "minigame-kit.line.tictactoe": {
+      "en": "Three in a row wins.",
+      "nl": "Drie op een rij wint.",
+      "de": "Drei in einer Reihe gewinnt.",
+      "ro": "Trei în linie câștigă."
+    },
+    "minigame-kit.line.undercover": {
+      "en": "One of you has another word.",
+      "nl": "Iemand heeft een ander woord.",
+      "de": "Jemand hat ein anderes Wort.",
+      "ro": "Cineva are alt cuvânt."
+    },
+    "minigame-kit.line.where-in-the-world": {
+      "en": "Drop your pin. Closest wins.",
+      "nl": "Zet je speld. Dichtstbij wint.",
+      "de": "Setz deine Nadel. Nah gewinnt.",
+      "ro": "Pune acul. Aproape câștigă."
+    },
+    "minigame-kit.line.where-in-the-world.border": {
+      "en": "Two neighbours, no border.",
+      "nl": "Twee buren, geen grens.",
+      "de": "Zwei Nachbarn, keine Grenze.",
+      "ro": "Doi vecini, nicio graniță."
+    },
+    "minigame-kit.line.where-in-the-world.compass": {
+      "en": "Point to the other city.",
+      "nl": "Wijs naar de andere stad.",
+      "de": "Zeig auf die andere Stadt.",
+      "ro": "Arată spre celălalt oraș."
+    },
+    "minigame-kit.line.where-in-the-world.count": {
+      "en": "A pin and a number.",
+      "nl": "Een speld en een getal.",
+      "de": "Eine Nadel und eine Zahl.",
+      "ro": "Un ac și un număr."
+    },
+    "minigame-kit.line.where-in-the-world.flag": {
+      "en": "Tap the right country.",
+      "nl": "Tik op het juiste land.",
+      "de": "Tippe auf das richtige Land.",
+      "ro": "Atinge țara corectă."
+    },
+    "minigame-kit.line.where-in-the-world.hot-cold": {
+      "en": "Find the hidden city.",
+      "nl": "Vind de verborgen stad.",
+      "de": "Finde die versteckte Stadt.",
+      "ro": "Găsește orașul ascuns."
+    },
+    "minigame-kit.line.where-in-the-world.neighbours": {
+      "en": "Tap every country next door.",
+      "nl": "Tik elk buurland aan.",
+      "de": "Tippe auf jedes Nachbarland.",
+      "ro": "Atinge fiecare țară vecină."
+    },
+    "minigame-kit.line.where-in-the-world.paint": {
+      "en": "Colour in the right place.",
+      "nl": "Kleur de juiste plek in.",
+      "de": "Mal die richtige Stelle aus.",
+      "ro": "Colorează locul corect."
+    },
+    "minigame-kit.line.where-in-the-world.shape": {
+      "en": "Which country is this?",
+      "nl": "Welk land is dit?",
+      "de": "Welches Land ist das?",
+      "ro": "Ce țară e aceasta?"
+    },
+    "minigame-kit.line.where-in-the-world.street": {
+      "en": "Look around. Where are you?",
+      "nl": "Kijk rond. Waar ben je?",
+      "de": "Schau dich um. Wo bist du?",
+      "ro": "Privește în jur. Unde ești?"
     },
     "minigame-kit.lockInValue": {
       "en": "Lock in {value}"
@@ -29917,9 +30250,6 @@
     },
     "minigame-kit.minigame": {
       "en": "Minigame · {name}"
-    },
-    "minigame-kit.onYourPhone": {
-      "en": "On your phone"
     },
     "minigame-kit.oneLess": {
       "en": "One less"
@@ -29942,32 +30272,89 @@
     "minigame-kit.pausedScreenNoTime": {
       "en": "The game freezes for everyone."
     },
-    "minigame-kit.phone.aim": {
-      "en": "Drag to aim, then lock it in."
+    "minigame-kit.picture.black": {
+      "en": "Black",
+      "nl": "Zwart",
+      "de": "Schwarz",
+      "ro": "Negru"
     },
-    "minigame-kit.phone.board": {
-      "en": "Tap the board on your phone."
+    "minigame-kit.picture.cold": {
+      "en": "Cold",
+      "nl": "Koud",
+      "de": "Kalt",
+      "ro": "Rece"
     },
-    "minigame-kit.phone.choices": {
-      "en": "A few big buttons. Pick one."
+    "minigame-kit.picture.drink": {
+      "en": "Drink",
+      "nl": "Drank",
+      "de": "Getränk",
+      "ro": "Băut"
     },
-    "minigame-kit.phone.draw": {
-      "en": "Draw with your finger on your phone."
+    "minigame-kit.picture.germany": {
+      "en": "Germany",
+      "nl": "Duitsland",
+      "de": "Deutschland",
+      "ro": "Germania"
     },
-    "minigame-kit.phone.number": {
-      "en": "Pick a number with − and +, then lock it in."
+    "minigame-kit.picture.heads": {
+      "en": "H",
+      "nl": "K",
+      "de": "K",
+      "ro": "C"
     },
-    "minigame-kit.phone.pad": {
-      "en": "One big button. Tap it at the right moment."
+    "minigame-kit.picture.hot": {
+      "en": "Hot",
+      "nl": "Heet",
+      "de": "Heiß",
+      "ro": "Cald"
     },
-    "minigame-kit.phone.stop": {
-      "en": "Something runs. One big button stops it."
+    "minigame-kit.picture.hotNow": {
+      "en": "Hot!",
+      "nl": "Heet!",
+      "de": "Heiß!",
+      "ro": "Arde!"
     },
-    "minigame-kit.phone.tap-race": {
-      "en": "One big button. Tap it as fast as you can for {seconds} seconds."
+    "minigame-kit.picture.poland": {
+      "en": "Poland",
+      "nl": "Polen",
+      "de": "Polen",
+      "ro": "Polonia"
     },
-    "minigame-kit.phone.turns": {
-      "en": "Wait for your turn; the others watch."
+    "minigame-kit.picture.red": {
+      "en": "Red",
+      "nl": "Rood",
+      "de": "Rot",
+      "ro": "Roșu"
+    },
+    "minigame-kit.picture.tails": {
+      "en": "T",
+      "nl": "M",
+      "de": "Z",
+      "ro": "P"
+    },
+    "minigame-kit.picture.tap": {
+      "en": "TAP",
+      "nl": "TIK",
+      "de": "TIPP",
+      "ro": "APASĂ"
+    },
+    "minigame-kit.picture.tea": {
+      "en": "Tea",
+      "nl": "Thee",
+      "de": "Tee",
+      "ro": "Ceai"
+    },
+    "minigame-kit.picture.wait": {
+      "en": "Wait",
+      "nl": "Wacht",
+      "de": "Warte",
+      "ro": "Stai"
+    },
+    "minigame-kit.picture.warm": {
+      "en": "Warm",
+      "nl": "Warm",
+      "de": "Warm",
+      "ro": "Cald"
     },
     "minigame-kit.place": {
       "en": "Place {place}"
@@ -29987,6 +30374,12 @@
     "minigame-kit.reactionSoon": {
       "en": "Too soon = out"
     },
+    "minigame-kit.readOnPhone": {
+      "en": "Read on on your phone",
+      "nl": "Lees verder op je telefoon",
+      "de": "Lies auf deinem Handy weiter",
+      "ro": "Citește mai departe pe telefon"
+    },
     "minigame-kit.ready": {
       "en": "Ready"
     },
@@ -29996,17 +30389,11 @@
     "minigame-kit.readyDone": {
       "en": "✓ Ready! Waiting for the others"
     },
-    "minigame-kit.readyHint": {
-      "en": "Starts when everyone taps Ready, or in {seconds} s"
-    },
     "minigame-kit.readyLine": {
       "en": "{count} of {total} ready · starts by itself in {seconds} s"
     },
     "minigame-kit.readyLinePaused": {
       "en": "{count} of {total} ready"
-    },
-    "minigame-kit.readyTitle": {
-      "en": "Ready"
     },
     "minigame-kit.results": {
       "en": "Results"
@@ -30023,200 +30410,659 @@
     "minigame-kit.seconds": {
       "en": "{count} seconds"
     },
-    "minigame-kit.secondsShort": {
-      "en": "{count} s"
-    },
     "minigame-kit.step.brick-rally.1": {
-      "en": "Move the paddle"
+      "en": "Move the paddle",
+      "nl": "Beweeg de balk",
+      "de": "Beweg den Schläger",
+      "ro": "Mișcă paleta"
     },
     "minigame-kit.step.brick-rally.2": {
-      "en": "Clear every brick"
+      "en": "Clear every brick",
+      "nl": "Breek alle stenen",
+      "de": "Brich alle Steine",
+      "ro": "Sparge tot"
     },
     "minigame-kit.step.brick-rally.3": {
-      "en": "Before time runs out"
+      "en": "Beat the clock",
+      "nl": "Versla de klok",
+      "de": "Schlag die Uhr",
+      "ro": "Învinge ceasul"
     },
     "minigame-kit.step.bus.1": {
-      "en": "Decide with your team"
+      "en": "Choose together",
+      "nl": "Kies samen",
+      "de": "Entscheidet zusammen",
+      "ro": "Alegeți împreună"
     },
     "minigame-kit.step.bus.2": {
-      "en": "Guess each card"
+      "en": "Guess each card",
+      "nl": "Raad elke kaart",
+      "de": "Erratet jede Karte",
+      "ro": "Ghiciți fiecare carte"
     },
     "minigame-kit.step.bus.3": {
-      "en": "Get to the end"
+      "en": "Wrong? Drink",
+      "nl": "Fout? Drinken",
+      "de": "Falsch? Trinken",
+      "ro": "Greșit? Beți"
+    },
+    "minigame-kit.step.chess.1": {
+      "en": "Tap a piece",
+      "nl": "Tik op een stuk",
+      "de": "Tippe eine Figur an",
+      "ro": "Atinge o piesă"
+    },
+    "minigame-kit.step.chess.2": {
+      "en": "Tap where it goes",
+      "nl": "Tik waar het heen gaat",
+      "de": "Tippe aufs Zielfeld",
+      "ro": "Atinge unde merge"
+    },
+    "minigame-kit.step.chess.3": {
+      "en": "Catch the king",
+      "nl": "Vang de koning",
+      "de": "Fang den König",
+      "ro": "Prinde regele"
     },
     "minigame-kit.step.clap-beat.1": {
-      "en": "Watch the beat"
+      "en": "Watch the beat",
+      "nl": "Volg de maat",
+      "de": "Achte auf den Takt",
+      "ro": "Urmărește ritmul"
     },
     "minigame-kit.step.clap-beat.2": {
-      "en": "Tap on each lit beat"
+      "en": "Tap when it’s lit",
+      "nl": "Tik als hij oplicht",
+      "de": "Tippe beim Licht",
+      "ro": "Atinge la lumină"
     },
     "minigame-kit.step.clap-beat.3": {
-      "en": "The mic is optional"
+      "en": "Or just clap",
+      "nl": "Of klap gewoon",
+      "de": "Oder klatsche",
+      "ro": "Sau bate din palme"
     },
     "minigame-kit.step.count-the-dots.1": {
-      "en": "Watch the big screen"
+      "en": "Watch the screen",
+      "nl": "Kijk naar het scherm",
+      "de": "Schau zum Bildschirm",
+      "ro": "Privește ecranul"
     },
     "minigame-kit.step.count-the-dots.2": {
-      "en": "Count the dots"
+      "en": "Count the dots",
+      "nl": "Tel de stippen",
+      "de": "Zähl die Punkte",
+      "ro": "Numără punctele"
     },
     "minigame-kit.step.count-the-dots.3": {
-      "en": "Lock in your count"
+      "en": "Send your count",
+      "nl": "Stuur je aantal",
+      "de": "Sende deine Zahl",
+      "ro": "Trimite numărul"
+    },
+    "minigame-kit.step.count-the-dots.phone": {
+      "en": "Watch closely",
+      "nl": "Kijk goed",
+      "de": "Schau genau hin",
+      "ro": "Privește atent"
+    },
+    "minigame-kit.step.country-duel.1": {
+      "en": "Same question",
+      "nl": "Zelfde vraag",
+      "de": "Gleiche Frage",
+      "ro": "Aceeași întrebare"
+    },
+    "minigame-kit.step.country-duel.2": {
+      "en": "Best answer scores",
+      "nl": "Beste antwoord scoort",
+      "de": "Beste Antwort punktet",
+      "ro": "Cel mai bun răspuns"
+    },
+    "minigame-kit.step.country-duel.3": {
+      "en": "First to {count} wins",
+      "nl": "Eerste met {count} wint",
+      "de": "Zuerst bei {count} siegt",
+      "ro": "Primul la {count} câștigă"
+    },
+    "minigame-kit.step.creature-duel.1": {
+      "en": "Pick a move",
+      "nl": "Kies een zet",
+      "de": "Wähle einen Zug",
+      "ro": "Alege o mișcare"
+    },
+    "minigame-kit.step.creature-duel.2": {
+      "en": "Hit or heal",
+      "nl": "Raak of genees",
+      "de": "Treffen oder heilen",
+      "ro": "Lovește sau vindecă"
+    },
+    "minigame-kit.step.creature-duel.3": {
+      "en": "Last one stands",
+      "nl": "De laatste wint",
+      "de": "Wer steht, gewinnt",
+      "ro": "Ultimul în picioare"
     },
     "minigame-kit.step.cut-the-line.1": {
-      "en": "Drag the marker"
+      "en": "Drag the scissors",
+      "nl": "Sleep de schaar",
+      "de": "Zieh die Schere",
+      "ro": "Trage foarfeca"
     },
     "minigame-kit.step.cut-the-line.2": {
-      "en": "Cut at the target"
+      "en": "Cut at the target",
+      "nl": "Knip bij het doel",
+      "de": "Schneide am Ziel",
+      "ro": "Taie la țintă"
     },
     "minigame-kit.step.cut-the-line.3": {
-      "en": "Closest wins"
+      "en": "Closest wins",
+      "nl": "Dichtstbij wint",
+      "de": "Am nächsten gewinnt",
+      "ro": "Cel mai aproape câștigă"
     },
     "minigame-kit.step.draw-the-graph.1": {
-      "en": "Start at the last dot"
+      "en": "Start at the dot",
+      "nl": "Begin bij de stip",
+      "de": "Beginne am Punkt",
+      "ro": "Începe de la punct"
     },
     "minigame-kit.step.draw-the-graph.2": {
-      "en": "Draw the rest"
+      "en": "Draw the rest",
+      "nl": "Teken de rest",
+      "de": "Zeichne den Rest",
+      "ro": "Desenează restul"
     },
     "minigame-kit.step.draw-the-graph.3": {
-      "en": "Closest wins"
+      "en": "Closest wins",
+      "nl": "Dichtstbij wint",
+      "de": "Am nächsten gewinnt",
+      "ro": "Cel mai aproape câștigă"
+    },
+    "minigame-kit.step.eight-ball.1": {
+      "en": "Aim and shoot",
+      "nl": "Richt en stoot",
+      "de": "Ziele und stoße",
+      "ro": "Țintește și lovește"
+    },
+    "minigame-kit.step.eight-ball.2": {
+      "en": "Clear your balls",
+      "nl": "Speel je ballen weg",
+      "de": "Versenk deine Kugeln",
+      "ro": "Bagă bilele tale"
+    },
+    "minigame-kit.step.eight-ball.3": {
+      "en": "Then sink the 8",
+      "nl": "Dan de 8 erin",
+      "de": "Dann die 8",
+      "ro": "Apoi bila 8"
     },
     "minigame-kit.step.hangman.1": {
-      "en": "Tap letters"
+      "en": "Tap letters",
+      "nl": "Tik letters",
+      "de": "Tippe Buchstaben",
+      "ro": "Atinge litere"
     },
     "minigame-kit.step.hangman.2": {
-      "en": "Wrong ones build the gallows"
+      "en": "Mistakes build it",
+      "nl": "Fouten bouwen hem",
+      "de": "Fehler bauen ihn",
+      "ro": "Greșelile o desenează"
     },
     "minigame-kit.step.hangman.3": {
-      "en": "Fewest mistakes win"
+      "en": "Fewest mistakes",
+      "nl": "Minste fouten",
+      "de": "Wenigste Fehler",
+      "ro": "Cele mai puține greșeli"
     },
     "minigame-kit.step.heads-or-tails.1": {
-      "en": "Pick a side"
+      "en": "Pick a side",
+      "nl": "Kies een kant",
+      "de": "Wähle eine Seite",
+      "ro": "Alege o față"
     },
     "minigame-kit.step.heads-or-tails.2": {
-      "en": "In secret"
+      "en": "Keep it secret",
+      "nl": "Houd het geheim",
+      "de": "Halte es geheim",
+      "ro": "Ține secret"
     },
     "minigame-kit.step.heads-or-tails.3": {
-      "en": "Right guesses score"
+      "en": "Right side scores",
+      "nl": "Juiste kant scoort",
+      "de": "Richtige Seite punktet",
+      "ro": "Fața corectă punctează"
     },
     "minigame-kit.step.lucky-doors.1": {
-      "en": "Pick one door"
+      "en": "Pick one door",
+      "nl": "Kies één deur",
+      "de": "Wähle eine Tür",
+      "ro": "Alege o ușă"
     },
     "minigame-kit.step.lucky-doors.2": {
-      "en": "Each one hides points"
+      "en": "Points hide inside",
+      "nl": "Er zitten punten in",
+      "de": "Dahinter sind Punkte",
+      "ro": "Ascunde puncte"
     },
     "minigame-kit.step.lucky-doors.3": {
-      "en": "Nobody knows which"
+      "en": "It’s all luck",
+      "nl": "Puur geluk",
+      "de": "Reine Glückssache",
+      "ro": "Totul e noroc"
     },
     "minigame-kit.step.majority.1": {
-      "en": "Left or right"
+      "en": "Left or right",
+      "nl": "Links of rechts",
+      "de": "Links oder rechts",
+      "ro": "Stânga sau dreapta"
     },
     "minigame-kit.step.majority.2": {
-      "en": "In secret, no signs"
+      "en": "Keep it secret",
+      "nl": "Houd het geheim",
+      "de": "Halte es geheim",
+      "ro": "Ține secret"
     },
     "minigame-kit.step.majority.3": {
-      "en": "The most win"
+      "en": "The most win",
+      "nl": "De meesten winnen",
+      "de": "Die meisten gewinnen",
+      "ro": "Majoritatea câștigă"
     },
     "minigame-kit.step.match-the-angle.1": {
-      "en": "Turn the ray"
+      "en": "Turn the ray",
+      "nl": "Draai de straal",
+      "de": "Dreh den Strahl",
+      "ro": "Rotește raza"
     },
     "minigame-kit.step.match-the-angle.2": {
-      "en": "Match the angle"
+      "en": "Match the angle",
+      "nl": "Raak de hoek",
+      "de": "Triff den Winkel",
+      "ro": "Potrivește unghiul"
     },
     "minigame-kit.step.match-the-angle.3": {
-      "en": "Lock it in"
+      "en": "Lock it in",
+      "nl": "Zet hem vast",
+      "de": "Bestätige ihn",
+      "ro": "Confirmă"
     },
     "minigame-kit.step.perfect-circle.1": {
-      "en": "Draw one circle"
+      "en": "Draw one circle",
+      "nl": "Teken één cirkel",
+      "de": "Zeichne einen Kreis",
+      "ro": "Desenează un cerc"
     },
     "minigame-kit.step.perfect-circle.2": {
-      "en": "One finger, in one go"
+      "en": "In one go",
+      "nl": "In één keer",
+      "de": "In einem Zug",
+      "ro": "Dintr-o mișcare"
     },
     "minigame-kit.step.perfect-circle.3": {
-      "en": "The roundest wins"
+      "en": "Roundest wins",
+      "nl": "De rondste wint",
+      "de": "Der rundeste gewinnt",
+      "ro": "Cel mai rotund câștigă"
     },
     "minigame-kit.step.reaction.1": {
-      "en": "Wait for GO"
+      "en": "Wait for GO",
+      "nl": "Wacht op GO",
+      "de": "Warte auf GO",
+      "ro": "Așteaptă GO"
     },
     "minigame-kit.step.reaction.2": {
-      "en": "Then tap fast"
+      "en": "Tap fast",
+      "nl": "Tik snel",
+      "de": "Tippe schnell",
+      "ro": "Atinge repede"
     },
     "minigame-kit.step.reaction.3": {
-      "en": "Too early: you’re out"
+      "en": "Too early is out",
+      "nl": "Te vroeg is eruit",
+      "de": "Zu früh ist raus",
+      "ro": "Prea devreme? Afară"
     },
     "minigame-kit.step.red-or-black-roulette.1": {
-      "en": "Place your bets"
+      "en": "Place your bets",
+      "nl": "Plaats je inzet",
+      "de": "Mach deine Einsätze",
+      "ro": "Pune pariurile"
     },
     "minigame-kit.step.red-or-black-roulette.2": {
-      "en": "The ball rolls"
+      "en": "The ball rolls",
+      "nl": "De bal rolt",
+      "de": "Die Kugel rollt",
+      "ro": "Bila se rostogolește"
     },
     "minigame-kit.step.red-or-black-roulette.3": {
-      "en": "Winning bets pay"
+      "en": "Winning bets pay",
+      "nl": "Goede inzet betaalt",
+      "de": "Treffer zahlen aus",
+      "ro": "Pariul bun plătește"
     },
     "minigame-kit.step.relay-drawing.1": {
-      "en": "Your team draws"
+      "en": "Your team draws",
+      "nl": "Je team tekent",
+      "de": "Dein Team zeichnet",
+      "ro": "Echipa ta desenează"
     },
     "minigame-kit.step.relay-drawing.2": {
-      "en": "Take turns adding"
+      "en": "Take turns",
+      "nl": "Om de beurt",
+      "de": "Immer abwechselnd",
+      "ro": "Pe rând"
     },
     "minigame-kit.step.relay-drawing.3": {
-      "en": "Vote for the best"
+      "en": "Vote for the best",
+      "nl": "Stem op de beste",
+      "de": "Wählt das beste Bild",
+      "ro": "Votați cel mai bun"
+    },
+    "minigame-kit.step.rps.1": {
+      "en": "Pick in secret",
+      "nl": "Kies in het geheim",
+      "de": "Wähle geheim",
+      "ro": "Alege în secret"
+    },
+    "minigame-kit.step.rps.2": {
+      "en": "See what wins",
+      "nl": "Kijk wat wint",
+      "de": "Sieh, was gewinnt",
+      "ro": "Vezi ce câștigă"
+    },
+    "minigame-kit.step.rps.3": {
+      "en": "First to {count} wins",
+      "nl": "Eerste met {count} wint",
+      "de": "Zuerst bei {count} siegt",
+      "ro": "Primul la {count} câștigă"
     },
     "minigame-kit.step.speed-run.1": {
-      "en": "Find the way"
+      "en": "Find the way",
+      "nl": "Zoek de weg",
+      "de": "Finde den Weg",
+      "ro": "Găsește drumul"
     },
     "minigame-kit.step.speed-run.2": {
-      "en": "Use the arrows"
+      "en": "Use the arrows",
+      "nl": "Gebruik de pijlen",
+      "de": "Nutze die Pfeile",
+      "ro": "Folosește săgețile"
     },
     "minigame-kit.step.speed-run.3": {
-      "en": "Reach the flag first"
+      "en": "First one wins",
+      "nl": "De eerste wint",
+      "de": "Zuerst da gewinnt",
+      "ro": "Primul câștigă"
     },
     "minigame-kit.step.stop-clock.1": {
-      "en": "The clock runs"
+      "en": "The clock runs",
+      "nl": "De klok loopt",
+      "de": "Die Uhr läuft",
+      "ro": "Ceasul merge"
     },
     "minigame-kit.step.stop-clock.2": {
-      "en": "It disappears"
+      "en": "It disappears",
+      "nl": "Hij verdwijnt",
+      "de": "Sie verschwindet",
+      "ro": "Apoi dispare"
     },
     "minigame-kit.step.stop-clock.3": {
-      "en": "Stop at {target}"
+      "en": "Stop at {target}",
+      "nl": "Stop op {target}",
+      "de": "Stopp bei {target}",
+      "ro": "Oprește la {target}"
     },
     "minigame-kit.step.tap-race.1": {
-      "en": "Tap the button"
+      "en": "Tap the button",
+      "nl": "Tik op de knop",
+      "de": "Tippe auf den Knopf",
+      "ro": "Atinge butonul"
     },
     "minigame-kit.step.tap-race.2": {
-      "en": "As fast as you can"
+      "en": "As fast as you can",
+      "nl": "Zo snel je kunt",
+      "de": "So schnell du kannst",
+      "ro": "Cât poți de repede"
     },
     "minigame-kit.step.tap-race.3": {
-      "en": "Until time runs out"
+      "en": "Most taps win",
+      "nl": "Meeste tikken wint",
+      "de": "Am meisten gewinnt",
+      "ro": "Cel mai rapid câștigă"
+    },
+    "minigame-kit.step.territory.1": {
+      "en": "Win a round",
+      "nl": "Win een ronde",
+      "de": "Gewinne eine Runde",
+      "ro": "Câștigă o rundă"
+    },
+    "minigame-kit.step.territory.2": {
+      "en": "Take a country",
+      "nl": "Pak een land",
+      "de": "Nimm ein Land",
+      "ro": "Ia o țară"
+    },
+    "minigame-kit.step.territory.3": {
+      "en": "Most land wins",
+      "nl": "Meeste land wint",
+      "de": "Meistes Land gewinnt",
+      "ro": "Mai mult teren câștigă"
+    },
+    "minigame-kit.step.tictactoe.1": {
+      "en": "Take turns",
+      "nl": "Om de beurt",
+      "de": "Immer abwechselnd",
+      "ro": "Pe rând"
+    },
+    "minigame-kit.step.tictactoe.2": {
+      "en": "Three in a row",
+      "nl": "Drie op een rij",
+      "de": "Drei in einer Reihe",
+      "ro": "Trei în linie"
+    },
+    "minigame-kit.step.tictactoe.3": {
+      "en": "Block the other",
+      "nl": "Blokkeer de ander",
+      "de": "Gegenseite blocken",
+      "ro": "Blochează adversarul"
     },
     "minigame-kit.step.undercover.1": {
-      "en": "See your secret word"
+      "en": "See your word",
+      "nl": "Bekijk je woord",
+      "de": "Sieh dein Wort",
+      "ro": "Vezi-ți cuvântul"
     },
     "minigame-kit.step.undercover.2": {
-      "en": "Give one clue"
+      "en": "Say one clue",
+      "nl": "Zeg één hint",
+      "de": "Sag einen Hinweis",
+      "ro": "Spune un indiciu"
     },
     "minigame-kit.step.undercover.3": {
-      "en": "Vote out the odd one"
+      "en": "Vote one out",
+      "nl": "Stem iemand eruit",
+      "de": "Wählt jemanden raus",
+      "ro": "Eliminați pe cineva"
     },
     "minigame-kit.step.where-in-the-world.1": {
-      "en": "Find the place"
+      "en": "Find the place",
+      "nl": "Zoek de plek",
+      "de": "Finde den Ort",
+      "ro": "Găsește locul"
     },
     "minigame-kit.step.where-in-the-world.2": {
-      "en": "Drop your pin"
+      "en": "Drop your pin",
+      "nl": "Zet je speld",
+      "de": "Setz deine Nadel",
+      "ro": "Pune acul"
     },
     "minigame-kit.step.where-in-the-world.3": {
-      "en": "Closer scores more"
+      "en": "Closer is more",
+      "nl": "Dichterbij is meer",
+      "de": "Näher ist mehr",
+      "ro": "Mai aproape, mai mult"
     },
-    "minigame-kit.stepBorderDraw": {
-      "en": "Draw the border between them",
-      "nl": "Teken de grens ertussen",
-      "de": "Zeichne die Grenze dazwischen",
-      "ro": "Desenează granița dintre ele"
+    "minigame-kit.step.where-in-the-world.border.1": {
+      "en": "Two neighbours",
+      "nl": "Twee buurlanden",
+      "de": "Zwei Nachbarn",
+      "ro": "Doi vecini"
     },
-    "minigame-kit.stepBorderLook": {
-      "en": "See where two countries meet",
-      "nl": "Kijk waar twee landen elkaar raken",
-      "de": "Schau, wo zwei Länder sich treffen",
-      "ro": "Vezi unde se întâlnesc două țări"
+    "minigame-kit.step.where-in-the-world.border.2": {
+      "en": "Draw the border",
+      "nl": "Teken de grens",
+      "de": "Zeichne die Grenze",
+      "ro": "Desenează granița"
+    },
+    "minigame-kit.step.where-in-the-world.border.3": {
+      "en": "Closest line wins",
+      "nl": "Beste lijn wint",
+      "de": "Beste Linie gewinnt",
+      "ro": "Cea mai bună câștigă"
+    },
+    "minigame-kit.step.where-in-the-world.compass.1": {
+      "en": "Drag the arrow",
+      "nl": "Sleep de pijl",
+      "de": "Zieh den Pfeil",
+      "ro": "Trage săgeata"
+    },
+    "minigame-kit.step.where-in-the-world.compass.2": {
+      "en": "The tip counts",
+      "nl": "De punt telt",
+      "de": "Die Spitze zählt",
+      "ro": "Vârful contează"
+    },
+    "minigame-kit.step.where-in-the-world.compass.3": {
+      "en": "Closer is more",
+      "nl": "Dichterbij is meer",
+      "de": "Näher ist mehr",
+      "ro": "Mai aproape, mai mult"
+    },
+    "minigame-kit.step.where-in-the-world.count.1": {
+      "en": "Drop your pin",
+      "nl": "Zet je speld",
+      "de": "Setz deine Nadel",
+      "ro": "Pune acul"
+    },
+    "minigame-kit.step.where-in-the-world.count.2": {
+      "en": "Guess the number",
+      "nl": "Raad het getal",
+      "de": "Errate die Zahl",
+      "ro": "Ghicește numărul"
+    },
+    "minigame-kit.step.where-in-the-world.count.3": {
+      "en": "Both count",
+      "nl": "Beide tellen",
+      "de": "Beides zählt",
+      "ro": "Ambele contează"
+    },
+    "minigame-kit.step.where-in-the-world.flag.1": {
+      "en": "See the flag",
+      "nl": "Bekijk de vlag",
+      "de": "Sieh die Flagge",
+      "ro": "Vezi steagul"
+    },
+    "minigame-kit.step.where-in-the-world.flag.2": {
+      "en": "Tap the country",
+      "nl": "Tik op het land",
+      "de": "Tippe auf das Land",
+      "ro": "Atinge țara"
+    },
+    "minigame-kit.step.where-in-the-world.flag.3": {
+      "en": "Next door counts",
+      "nl": "Buurland telt ook",
+      "de": "Nachbarland zählt",
+      "ro": "Și vecinii contează"
+    },
+    "minigame-kit.step.where-in-the-world.hot-cold.1": {
+      "en": "Tap the map",
+      "nl": "Tik op de kaart",
+      "de": "Tippe auf die Karte",
+      "ro": "Atinge harta"
+    },
+    "minigame-kit.step.where-in-the-world.hot-cold.2": {
+      "en": "Cold, warm, hot",
+      "nl": "Koud, warm, heet",
+      "de": "Kalt, warm, heiß",
+      "ro": "Rece, cald, fierbinte"
+    },
+    "minigame-kit.step.where-in-the-world.hot-cold.3": {
+      "en": "Fewest taps win",
+      "nl": "Minste tikken wint",
+      "de": "Wenigste Tipps siegen",
+      "ro": "Mai puține e mai bine"
+    },
+    "minigame-kit.step.where-in-the-world.neighbours.1": {
+      "en": "Read the name",
+      "nl": "Lees de naam",
+      "de": "Lies den Namen",
+      "ro": "Citește numele"
+    },
+    "minigame-kit.step.where-in-the-world.neighbours.2": {
+      "en": "Tap all around it",
+      "nl": "Tik alles eromheen",
+      "de": "Tippe rundherum",
+      "ro": "Atinge toți vecinii"
+    },
+    "minigame-kit.step.where-in-the-world.neighbours.3": {
+      "en": "Wrong costs time",
+      "nl": "Fout kost tijd",
+      "de": "Fehler kosten Zeit",
+      "ro": "Greșeala costă timp"
+    },
+    "minigame-kit.step.where-in-the-world.paint.1": {
+      "en": "Read the name",
+      "nl": "Lees de naam",
+      "de": "Lies den Namen",
+      "ro": "Citește numele"
+    },
+    "minigame-kit.step.where-in-the-world.paint.2": {
+      "en": "Paint it all",
+      "nl": "Kleur alles in",
+      "de": "Mal alles aus",
+      "ro": "Colorează tot"
+    },
+    "minigame-kit.step.where-in-the-world.paint.3": {
+      "en": "Stay inside",
+      "nl": "Blijf erbinnen",
+      "de": "Bleib innerhalb",
+      "ro": "Rămâi în interior"
+    },
+    "minigame-kit.step.where-in-the-world.shape.1": {
+      "en": "See the shape",
+      "nl": "Bekijk de vorm",
+      "de": "Sieh die Form",
+      "ro": "Vezi forma"
+    },
+    "minigame-kit.step.where-in-the-world.shape.2": {
+      "en": "Tap the country",
+      "nl": "Tik op het land",
+      "de": "Tippe auf das Land",
+      "ro": "Atinge țara"
+    },
+    "minigame-kit.step.where-in-the-world.shape.3": {
+      "en": "Next door counts",
+      "nl": "Buurland telt ook",
+      "de": "Nachbarland zählt",
+      "ro": "Și vecinii contează"
+    },
+    "minigame-kit.step.where-in-the-world.street.1": {
+      "en": "Look around",
+      "nl": "Kijk rond",
+      "de": "Schau dich um",
+      "ro": "Privește în jur"
+    },
+    "minigame-kit.step.where-in-the-world.street.2": {
+      "en": "Drop your pin",
+      "nl": "Zet je speld",
+      "de": "Setz deine Nadel",
+      "ro": "Pune acul"
+    },
+    "minigame-kit.step.where-in-the-world.street.3": {
+      "en": "Closer is more",
+      "nl": "Dichterbij is meer",
+      "de": "Näher ist mehr",
+      "ro": "Mai aproape, mai mult"
     },
     "minigame-kit.stopAt": {
       "en": "Stop at exactly"
@@ -30376,6 +31222,12 @@
     },
     "minigame-kit.you": {
       "en": "You"
+    },
+    "minigame-kit.youAreReady": {
+      "en": "You’re ready",
+      "nl": "Je bent klaar",
+      "de": "Du bist bereit",
+      "ro": "Ești gata"
     },
     "minigame-number-settings.count": {
       "en": "Dot count",
@@ -40693,7 +41545,10 @@
       "en": "Your own slide"
     },
     "scene-step.stepExplain": {
-      "en": "How it works"
+      "en": "How it works",
+      "nl": "Zo werkt het",
+      "de": "So geht’s",
+      "ro": "Cum funcționează"
     },
     "scene-step.stepFirst": {
       "en": "Scoreboard first"
@@ -40703,6 +41558,12 @@
     },
     "scene-step.stepOf": {
       "en": "Step {number} of {count}"
+    },
+    "scene-step.stepPlay": {
+      "en": "Play",
+      "nl": "Spelen",
+      "de": "Spielen",
+      "ro": "Joacă"
     },
     "scene-step.stepPoints": {
       "en": "Points this round"
@@ -44120,6 +44981,18 @@
       "nl": "kant-en-klaar voor elk land, gecontroleerd bij het maken",
       "de": "fertig für jedes Land, beim Erstellen geprüft",
       "ro": "gata făcute pentru fiecare țară, verificate la creare"
+    },
+    "territory-settings.ready": {
+      "en": "Explain Territory first",
+      "nl": "Leg Territory eerst uit",
+      "de": "Territory zuerst erklären",
+      "ro": "Explică întâi Territory"
+    },
+    "territory-settings.readyLine": {
+      "en": "Once, before the first round with Territory",
+      "nl": "Eén keer, vóór de eerste ronde met Territory",
+      "de": "Einmal, vor der ersten Runde mit Territory",
+      "ro": "O singură dată, înaintea primei runde cu Territory"
     },
     "territory-settings.region": {
       "en": "A whole region is worth extra",

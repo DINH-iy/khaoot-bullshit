@@ -180,6 +180,9 @@ const stageSchema = z.discriminatedUnion('kind', [
   // voting time. Pool can use representatives from two existing teams and skip voting.
   z.object({ ...look, key: GameKeySchema, kind: z.literal('duel'), prompt: ScenePromptSchema, durationMs: StageDurationSchema.nullable(),
     pick: z.enum(['random', 'host', 'teams']), places: PlacesSchema.optional(), betMilli: AwardMilliSchema, matchSeconds: PoolMatchSecondsSchema.optional(),
+    // `ready`: a duel played as a game opens with How it works (the Ready moment, as a minigame) before the betting. Left out
+    // (duels from before it) or false: the betting starts at once. Nothing for a contest the host judges.
+    ready: z.boolean().optional(),
     // How it is won (left out: the host names the winner). `game`: a head-to-head game on the two phones, with its settings.
     contest: z.discriminatedUnion('kind', [
       z.object({ kind: z.literal('host') }).strict(),

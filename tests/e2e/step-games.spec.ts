@@ -31,10 +31,12 @@ test('Bar games: teams drive the bus by voting on each guess, then everyone pick
   // Drive the bus explains itself first: the phones say they are ready, then the host starts the round.
   for (const phone of phones) {
     await expect(phone.getByRole('region', { name: 'How it works' })).toContainText(/red or black/);
-    await phone.getByRole('button', { name: 'Got it!' }).click();
-    await expect(phone.getByText('Waiting for the host to start…')).toBeVisible();
+    await phone.getByRole('button', { name: /^(Got it!|Ready)$/ }).click();
+    await expect(phone.getByRole('button', { name: 'You’re ready' })).toBeVisible();
   }
-  await expect(host.getByRole('region', { name: 'How it works' })).toContainText('2 of 2 ready');
+  // The host reads it out loud and sees who is ready.
+  await expect(host.getByRole('region', { name: 'Read it out loud' })).toContainText(/red or black/);
+  await expect(host.getByText('2 of 2 ready', { exact: true }).first()).toBeVisible();
   await host.getByRole('button', { name: 'Start the round' }).click();
 
   // Drive the bus: each team votes on its guess; a vote of everyone in the team decides at once.

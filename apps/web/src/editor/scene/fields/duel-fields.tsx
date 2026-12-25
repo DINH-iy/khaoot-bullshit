@@ -13,6 +13,7 @@ import { Segmented } from '../../controls/segmented.js';
 import { Icon } from '../../controls/icons.js';
 import './pool-matchup.css';
 import { Dropdown } from '../../../ui/dropdown.js';
+import { SwitchRow } from '../../../ui/switch-row.js';
 import { MAP_KEYS } from '../../../territory/territory-words.js';
 
 const points = (milli: unknown) => typeof milli === 'string' ? String(Number(milli) / 1000) : '';
@@ -83,6 +84,9 @@ export function DuelFields({ part, stage, onChange, addTeams }: { part: 'setting
         <span>{pool('teamsReady')}</span>
       </p>)}
     </div>;
+  // The Ready moment (page 58), as a minigame's: how the game works, before the betting. On only when the scene says so.
+  const readySwitch = game && <SwitchRow label={translate('minigame-configuration', 'ready')} hint={translate('minigame-configuration', 'readyDuelHint')} on={stage['ready'] === true}
+    onChange={on => { const next = { ...stage }; if (on) next['ready'] = true; else delete next['ready']; onChange(next, 'ready'); }} />;
   if (part === 'table') return <>
     <PoolFeltFields value={felt.data ?? DEFAULT_POOL_FELT} onChange={next =>
       set({ contest: { kind: 'game', game: 'eight-ball', settings: { ...settings, felt: next } } }, 'pool-felt')} />
@@ -109,6 +113,7 @@ export function DuelFields({ part, stage, onChange, addTeams }: { part: 'setting
           onChange(next, 'matchSeconds');
         }} />
     </label>
+    {readySwitch}
   </>;
   return <div className="duel-fields">
     {matchup}
@@ -128,5 +133,6 @@ export function DuelFields({ part, stage, onChange, addTeams }: { part: 'setting
         <Segmented label={cd('seconds')} inline value={String(own.seconds)} choices={['10', '20', '30', '45', '60'].map(count => ({ value: count, label: cd('secondsN', { count }) }))} onChange={count => put({ seconds: Number(count) }, 'duel-seconds')} />
       </>;
     })()}
+    {readySwitch}
   </div>;
 }

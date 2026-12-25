@@ -132,6 +132,16 @@ describe('importing a game from text', () => {
     expect((definition as { nodes: { stages: Record<string, unknown>[] }[] }).nodes[0]!.stages[0]).toMatchObject({ kind: 'duel', contest: { kind: 'game', game: 'country-duel', settings: { map: 'europe', firstTo: 2, seconds: 15 } } });
   });
 
+  it('explains a duel or Territory first only when the text says so, so older texts play as before', () => {
+    const made = (ready: Record<string, unknown>) => { const { issues, definition } = check(JSON.stringify({ title: 'Duel night', territory: { map: 'europe', ...ready }, scenes: [
+      { id: 'a', type: 'duel', question: 'Who?', game: 'rps', ...ready }, { id: 'b', type: 'duel', question: 'Who sings best?', ...ready }] }));
+      expect(issues).toEqual([]); const game = definition as { territory: Record<string, unknown>; nodes: { stages: Record<string, unknown>[] }[] };
+      return [game.territory['ready'], ...game.nodes.map(node => node.stages[0]!['ready'])]; };
+    expect(made({})).toEqual([undefined, undefined, undefined]);
+    // A duel the host judges has no game to explain.
+    expect(made({ ready: true })).toEqual([true, true, undefined]);
+  });
+
   it('gives writing, upload and drawing rounds host points with maxPoints (and places); without them they stay votable', () => {
     const { issues, definition } = check(JSON.stringify({ title: 'Art night', scenes: [
       { id: 'art', type: 'drawing', question: 'Draw a cat', maxPoints: 10, places: [10, 5] },

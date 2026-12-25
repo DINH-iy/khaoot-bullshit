@@ -89,6 +89,9 @@ export function openTeamPool(stage: DuelStage, present: string[], members: reado
     match: matchFor(stage), teamIds: [first, second] };
 }
 
+/** While How it works is on, nobody has been drawn yet: the pair (or the two teams' players) comes from who is there once it is over. */
+export const waitingDuel = (): DuelState => ({ a: null, b: null, winnerId: null, match: null });
+
 /** The host picks (or changes) the pair: only before anyone has bet and before a winner, and only players in the room. */
 export async function pickDuelists(tx: Transaction, stage: StageRun, definition: DuelStage, playerIds: [string, string], present: string[]): Promise<{ duel: DuelState; eligible: string[] }> {
   const duel = readDuel(stage.presentation); requireGame(definition.pick !== 'teams' && duel && !duel.winnerId && !duel.tie && stage.status === 'ACTIVE', 'INVALID_STATE');
@@ -163,6 +166,7 @@ export function duelPlay(stage: StageRun, playerId: string, action: { move: Head
   return { duel: { ...duel, match }, winnerId: outcome?.kind === 'win' ? pair?.[outcome.seat] ?? null : null };
 }
 
+const firstToOf = (settings: Record<string, unknown> | undefined) => { const firstTo = settings?.['firstTo']; return typeof firstTo === 'number' && Number.isInteger(firstTo) && firstTo > 0 ? { firstTo } : {}; };
 /** What screens see: the pair, the bets on each (live), the points at stake, the contest (with the board as this viewer sees it) and the winner. */
 export async function duelView(tx: Transaction, stage: StageRun, definition: DuelStage, viewer: string | null) {
   const duel = readDuel(stage.presentation); const pair = duelists(duel); const rules = duelRules(definition);
@@ -170,7 +174,7 @@ export async function duelView(tx: Transaction, stage: StageRun, definition: Due
   const count = (playerId: string) => bets.filter(bet => { const value = SubmissionValueSchema.safeParse(bet.value); return value.success && value.data.kind === 'bet' && value.data.playerId === playerId; }).length;
   const practice = duel?.practicePlayerId;
   const seat = practice && practice === viewer && duel.match ? practiceSeat(duel.match) : pair && viewer ? pair.indexOf(viewer) : null;
-  const contest = rules.contest.kind === 'game' ? { kind: 'game' as const, game: rules.contest.game, view: duel?.match ? matchView(duel.match, seat === 0 || seat === 1 ? seat : null) : null } : { kind: 'host' as const };
+  const contest = rules.contest.kind === 'game' ? { kind: 'game' as const, game: rules.contest.game, view: duel?.match ? matchView(duel.match, seat === 0 || seat === 1 ? seat : null) : null, ...firstToOf(rules.contest.settings) } : { kind: 'host' as const };
   const pool = rules.contest.kind === 'game' && rules.contest.game === 'eight-ball';
   return { duelistIds: pair, pick: rules.pick, ...(practice ? { practicePlayerId: practice } : {}), ...(poolTie(duel) ? { poolTie: true as const } : {}), ...(duel?.teamIds ? { teamIds: duel.teamIds } : {}),
     bets: pair && rules.pick !== 'teams' ? pair.map(playerId => ({ playerId, count: count(playerId) })) : [],

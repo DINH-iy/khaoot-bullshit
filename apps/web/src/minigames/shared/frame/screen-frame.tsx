@@ -2,20 +2,16 @@ import { podiumOrder, podiumSteps } from '../../../presentation/podium.js';
 import type { CSSProperties, ReactNode } from 'react';
 import { LOOK_COLORS, defaultLook, type MinigameKey, type RoomSnapshot } from '@party/contracts';
 import { translate, useTexts } from '../../../i18n/texts.js';
-import { useText } from '../../../presentation/look.js';
-import { Icon } from '../../../presentation/icons.js';
 import { GameCover } from '../../../presentation/game-cover.js';
 import { gameName } from '../../../presentation/game-names.js';
 import { Avatar } from '../../../players/avatar.js';
 import { formatPoints } from '../../../room/results.js';
 import { withRound } from '../../../room/question-stage.js';
-import { howToPlay } from '../how-to-play.js';
-import { IntroFacts } from './phone-frame.js';
-import { clock, patternIcon, phoneLine, playSeconds, type Moment } from './kit.js';
+import { clock, type Moment } from './kit.js';
 import './frame.css';
 
-// The shared screen's side of the game kit (boards MgTvIntro, MgTvCount, MgTvPlay, MgTvPlay40, MgTvResult, MgTvPaused):
-// a header chip with the cover and the status right, then the stage. Board sizes (1440 × 810), scaled to the screen.
+// The shared screen's side of the game kit (boards MgTvCount, MgTvPlay, MgTvPlay40, MgTvResult, MgTvPaused):
+// a header chip with the cover and the status right, then the stage (How it works is how-it-works/how-screen.tsx). Board sizes (1440 × 810), scaled to the screen.
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Answer = Extract<NonNullable<Stage['reveal']>['answer'], { kind: 'minigame' }>;
@@ -32,30 +28,6 @@ export function MinigameScreenHead({ state, stage, moment, remaining: clockLeft 
   return <div className="mg-screen-head" role="group" aria-label={translate('room', 'thisRound')}>
     <p className="mg-screen-chip"><GameCover game={game} className="mg-screen-chip-cover" /><span>{withRound(stage, k('minigame', { name: gameName(game) }))}</span></p>
     {right && <p className="mg-screen-status">{right}</p>}
-  </div>;
-}
-
-/** How to play on the big screen, with what to do on the phone and who is ready. */
-export function MinigameScreenIntro({ state, stage, remaining }: { state: RoomSnapshot; stage: Stage; remaining: number | null }) {
-  const t = useText(); const k = useTexts('minigame-kit'); const minigame = stage.minigame!; const game = minigame.game as MinigameKey;
-  const total = stage.eligibleCount || state.players.length; const count = stage.explain?.readyIds.length ?? 0;
-  return <div className="mg-screen-intro">
-    <div className="mg-screen-intro-game">
-      <GameCover game={game} className="mg-screen-intro-cover" />
-      <p className="mg-screen-intro-name">{gameName(game)}</p>
-      <p className="mg-screen-intro-how">{stage.explain?.text ?? howToPlay(t, { ...minigame, game })}</p>
-      <IntroFacts stage={stage} />
-    </div>
-    <div className="mg-screen-phone">
-      <p className="mg-screen-phone-title">{k('onYourPhone')}</p>
-      <div className="mg-screen-phone-row"><span className="mg-screen-phone-device" aria-hidden="true"><Icon name={patternIcon(game)} /></span>
-        <p className="mg-screen-phone-line">{phoneLine(game, playSeconds(stage))}</p></div>
-      <div className="mg-screen-ready">
-        <p className="mg-screen-ready-line"><span>{k('readyTitle')}</span><span>{k('readyCount', { count, total })}</span></p>
-        <span className="mg-screen-ready-track" aria-hidden="true"><span style={{ width: `${total ? Math.round(count / total * 100) : 0}%` }} /></span>
-        <p className="mg-screen-ready-hint">{k('readyHint', { seconds: remaining === null ? 15 : Math.max(0, Math.ceil(remaining / 1000)) })}</p>
-      </div>
-    </div>
   </div>;
 }
 

@@ -30,7 +30,7 @@ try {
   await lead.waitForTimeout(3000);
   await lead.getByRole('button', { name: 'Play Tap race' }).click();
   const all = [lead, ...others];
-  for (const page of all) await page.getByRole('button', { name: 'Got it!' }).click({ timeout: 20_000 });
+  for (const page of all) await page.getByRole('button', { name: /^(Got it!|Ready)$/ }).click({ timeout: 20_000 });
   await lead.getByRole('button', { name: /^Start \(/ }).click();
   await lead.waitForTimeout(4500);
   // Everyone taps a different number of times (about a third of the board's 92, 100, 81…); Tom taps nothing.

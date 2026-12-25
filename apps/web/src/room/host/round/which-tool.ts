@@ -1,9 +1,10 @@
 import type { RoomSnapshot } from '@party/contracts';
 import { nextAnswer } from '../../show-answers.js';
+import { readingNow } from './reading.js';
 import { cardAnswer, stepCard } from '../../result-cards.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
-export type RoundToolKind = 'judge' | 'criteria' | 'cards' | 'answers' | 'checks' | 'duel' | 'place' | 'places' | 'territory';
+export type RoundToolKind = 'read' | 'judge' | 'criteria' | 'cards' | 'answers' | 'checks' | 'duel' | 'place' | 'places' | 'territory';
 /** The round's own tool (page 40): which one, a key that changes with the round, and whether it waits on the host now (the tab's dot). */
 export interface RoundTool { kind: RoundToolKind; key: string; needsHost: boolean }
 
@@ -26,6 +27,8 @@ function allJudged(state: RoomSnapshot, stage: Stage): boolean {
 export function roundTool(state: RoomSnapshot, stage: Stage | null | undefined): RoundTool | null {
   if (!stage || state.tryout || !(state.view.status === 'RUNNING' || state.view.status === 'PAUSED')) return null;
   const tool = (kind: RoundToolKind, needsHost: boolean): RoundTool => ({ kind, key: `${stage.id}:${kind}`, needsHost });
+  // How it works (page 58) comes before every other tool: the text to read out loud, and who is ready.
+  if (readingNow(stage)) return tool('read', false);
   // Territory's step (page 48, board 13): who moves, a battle's answers, another question or the host's own decision.
   const territory = stage.territory;
   if (territory && territory.phase !== 'end' && stage.step?.name === 'territory') return { kind: 'territory', key: `${stage.id}:territory:${territory.round}`, needsHost: Boolean(territory.battle && !territory.battle.winner && territory.phase === 'result') };

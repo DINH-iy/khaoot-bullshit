@@ -20,20 +20,13 @@ const PATTERN: Record<MinigameKey, ControlPattern> = {
   // Where in the world?: aim (drop and drag the pin), then Lock in.
   'where-in-the-world': 'aim',
 };
-const PATTERN_ICON: Record<ControlPattern, IconName> = { pad: 'pointer', choices: 'split', aim: 'move', number: 'plus', draw: 'pencil', board: 'grid-3x3', stop: 'timer', turns: 'users' };
 export const controlPattern = (game: MinigameKey) => PATTERN[game];
-export const patternIcon = (game: MinigameKey) => PATTERN_ICON[PATTERN[game]];
 
 /** The playing time this round shows on its intro: a tap race's own seconds, else the scene's timer. */
 export function playSeconds(stage: Stage): number | null {
   const game = stage.minigame?.game as MinigameKey | undefined;
   if (game === 'tap-race') return (stage.minigame!.settings as MinigameSettings<'tap-race'>).seconds ?? 10;
   return stage.timerMs ? Math.round(stage.timerMs / 1000) : null;
-}
-
-/** What “On your phone” says on the shared screen's intro. */
-export function phoneLine(game: MinigameKey, seconds: number | null): string {
-  return game === 'tap-race' ? k('phone.tap-race', { seconds: seconds ?? 10 }) : k(`phone.${PATTERN[game]}`);
 }
 
 /** How a round is won, for the intro's chip; null for games without a winner by result (doors, coin, roulette…). */
@@ -73,7 +66,8 @@ export function drawShowing(stage: Stage, now: number): boolean {
 export function minigameMoment(state: RoomSnapshot, stage: Stage, now: number): Moment {
   if (stage.revealed) return 'result';
   if (drawShowing(stage, now)) return 'draw';
-  if (state.view.status === 'PAUSED') return 'paused';
+  // Paused during How it works: the shared screen keeps it, standing still (page 58); a phone says it is paused.
+  if (state.view.status === 'PAUSED') return stage.explain?.auto && state.role !== 'player' ? 'intro' : 'paused';
   if (stage.explain?.auto) return 'intro';
   if (stage.status === 'CLOSED') return 'done';
   const startsAt = stage.minigame?.startsAt ? Date.parse(stage.minigame.startsAt) : null;

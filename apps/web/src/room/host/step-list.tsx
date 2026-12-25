@@ -1,32 +1,41 @@
 import type { RoomSnapshot } from '@party/contracts';
 import { useTexts, type TextKeyOf } from '../../i18n/texts.js';
+import { gameName } from '../../presentation/game-names.js';
 import { Icon } from '../../presentation/icons.js';
 import { momentOf, sceneMoments, type SceneMoment } from '../scene-step.js';
 import { p as playText, teamStepOf } from '../team-parts.js';
+import { readingNow } from './round/reading.js';
 import { teamsSetUp } from './primary-step.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 
-const NAME: Record<SceneMoment, TextKeyOf<'scene-step'>> = { title: 'stepTitle', first: 'stepFirst', explain: 'stepExplain', question: 'stepQuestion', reveal: 'stepReveal',
+const NAME: Record<Exclude<SceneMoment, 'territory'>, TextKeyOf<'scene-step'>> = { title: 'stepTitle', first: 'stepFirst', explain: 'stepExplain', question: 'stepQuestion', reveal: 'stepReveal',
   right: 'stepRight', points: 'stepPoints', scores: 'stepScores', leader: 'stepLeader', customBefore: 'stepCustom', customAfter: 'stepCustom' };
 const BEFORE: SceneMoment[] = ['title', 'first', 'customBefore', 'explain'];
 
 /** The name of a moment of a scene (Title card, Question, Leader…). */
-export function momentName(t: (key: TextKeyOf<'scene-step'>) => string, moment: SceneMoment) { return t(NAME[moment]); }
+export function momentName(t: (key: TextKeyOf<'scene-step'>) => string, moment: SceneMoment) { return moment === 'territory' ? gameName('territory') : t(NAME[moment]); }
+
+/** The scene's moments, with How it works on screen while a game's Ready moment runs (the maker did not make that one a step). */
+function withReading(stage: Stage) {
+  const at = sceneMoments(stage); if (!at || !stage.explain?.auto || !readingNow(stage)) return at;
+  const known = at.moments.indexOf('explain'); const nowAt = known >= 0 ? known : at.moments.indexOf('question');
+  return { moments: known >= 0 ? at.moments : at.moments.toSpliced(nowAt, 0, 'explain' as const), now: 'explain' as const, nowAt };
+}
 
 /**
  * The host's view of a scene with steps (board ST_parts, host; page 37, note 1): every step of the scene in order, with
  * what is done, what is on screen and what is still to come. Shown while a step or How it works is on screen.
  */
-export function HostStepList({ stage, compact = false }: { stage: Stage; compact?: boolean }) {
+export function HostStepList({ stage, compact = false, roomy = false }: { stage: Stage; compact?: boolean; /** The taller line while the players read (board IntroHost). */ roomy?: boolean }) {
   const t = useTexts('scene-step');
   if (stage.kind === 'teams' && stage.teams) return <TeamStepList stage={stage} teams={stage.teams} compact={compact} />;
-  const at = sceneMoments(stage); if (!at) return null;
-  const now = at.nowAt;
-  return <ol className={`hr-steps${compact ? ' is-compact' : ''}`} aria-label={t('stepsLabel')}>
+  const at = withReading(stage); if (!at) return null;
+  const now = at.nowAt; const plays = stage.kind === 'minigame' || stage.kind === 'duel';
+  return <ol className={`hr-steps${compact ? ' is-compact' : ''}${roomy ? ' is-roomy' : ''}`} aria-label={t('stepsLabel')}>
     {at.moments.map((moment, index) => <li key={`${moment}:${index}`} className={index === now ? 'is-now' : index < now ? 'is-done' : ''} aria-current={index === now ? 'step' : undefined}>
       <span className="hr-step-dot">{index < now ? <Icon name="check" size={12} /> : index === now ? <Icon name="map-pin" size={12} /> : null}</span>
-      <span className="hr-step-name">{momentName(t, moment)}</span>
+      <span className="hr-step-name">{moment === 'question' && plays ? t('stepPlay') : momentName(t, moment)}</span>
       <span className="hr-step-tag">{index === now ? t('onScreen') : moment === 'question' || moment === 'reveal' ? '' : t(BEFORE.includes(moment) ? 'tagBefore' : 'tagAfter')}</span>
     </li>)}
   </ol>;

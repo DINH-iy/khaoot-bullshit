@@ -33,11 +33,11 @@ try {
       await pick('Tap race');
       await bar.getByRole('button', { name: /Play selected/ }).click();
       await page.waitForTimeout(1500);
-      // The round waits for the host's Start the round, in the strip.
-      await bar.getByRole('button', { name: 'Start the round' }).click({ timeout: 3000 }).catch(() => {});
+      // The round waits for the host's Start now, in the strip.
+      await bar.getByRole('button', { name: 'Start now' }).click({ timeout: 3000 }).catch(() => {});
       await page.waitForTimeout(4500);
       // Each phone taps its "Got it!" when the game explains itself first.
-      for (const frame of page.frames()) await frame.getByRole('button', { name: 'Got it!' }).click({ timeout: 1500 }).catch(() => {});
+      for (const frame of page.frames()) await frame.getByRole('button', { name: /^(Got it!|Ready)$/ }).click({ timeout: 1500 }).catch(() => {});
       // Every phone taps for a while, so the race shows on the screen.
       const pads = page.frames().map(frame => frame.locator('.mg-tap-race .mg-pad').first());
       for (let round = 0; round < 25; round++) await Promise.all(pads.map(pad => pad.click({ timeout: 300 }).catch(() => {})));

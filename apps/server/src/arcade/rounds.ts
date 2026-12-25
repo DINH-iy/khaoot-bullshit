@@ -162,7 +162,7 @@ export function createRounds(client: PrismaClient, config: Config, service: Retu
       const alone = game === ARCADE_TERRITORY && !teams ? aloneNames(ready.map(player => player.displayName)) : null;
       // Draw the Graph plays a chart of the graph library: the one picked, or a random one (another than `avoidGraph`).
       const chart = game === 'draw-the-graph' ? await chooseGraph(client, parsed.data.graph, again?.avoidGraph) : undefined;
-      const gameVersionId = await versionFor(host.id, game === ARCADE_TERRITORY ? territoryDefinition(chosen.values, teams, alone)
+      const gameVersionId = await versionFor(host.id, game === ARCADE_TERRITORY ? territoryDefinition(chosen.values, teams, alone, !again)
         : arcadeDefinition(game, teams, chart && { ...(chart.graph ? { graph: chart.graph } : {}), question: chart.entry.question }, !again, chosen));
       await service.execute({ role: 'host', creatorId: host.id }, { formatVersion: 1, type: 'session.create', sessionId: roundId, commandId: roundId, expectedRevision: 0, mode: 'REHEARSAL', gameVersionId });
       await client.$transaction(async tx => {

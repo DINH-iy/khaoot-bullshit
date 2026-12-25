@@ -42,7 +42,7 @@ export function TerritorySettingsPart({ definition, onChange }: { definition: De
   };
   const toggle = (on: boolean) => {
     const next = withSteps(definition, on);
-    if (on) onChange({ ...next, territory: { map: 'europe' } }, 'territory');
+    if (on) onChange({ ...next, territory: { map: 'europe', ready: true } }, 'territory');
     else { const copy = { ...next }; delete copy['territory']; onChange(copy, 'territory'); }
   };
   const segmented = (label: string, line: string | null, value: string, options: [string, string][], change: (value: string) => void, id: string) =>
@@ -61,6 +61,8 @@ export function TerritorySettingsPart({ definition, onChange }: { definition: De
           <p className="terr-set-note">{t('stepNote')}</p>
         </div>
       </div>
+      <div className="terr-set-row"><span className="terr-set-words" id="terr-set-ready"><span>{t('ready')}</span><small>{t('readyLine')}</small></span>
+        <button type="button" role="switch" className="ui-switch ui-press" aria-checked={settings.ready === true} aria-labelledby="terr-set-ready" onClick={() => set({ ready: settings.ready ? undefined : true })} /></div>
       {segmented(t('who'), t('whoLine'), settings.who ?? 'best', [['best', t('whoBest')], ['turns', t('whoTurns')]], who => set({ who: who === 'best' ? undefined : who }), 'terr-set-who')}
       {segmented(t('picks'), null, settings.picks ?? 'captain', [['captain', t('picksCaptain')], ['vote', t('picksVote')], ['turns', t('picksTurns')]], picks => set({ picks: picks === 'captain' ? undefined : picks }), 'terr-set-picks')}
       <div className="terr-set-row"><span className="terr-set-words" id="terr-set-battles"><span>{t('battles')}</span><small>{t('battlesLine')}</small></span>

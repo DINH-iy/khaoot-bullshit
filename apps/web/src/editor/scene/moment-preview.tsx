@@ -1,6 +1,8 @@
-import { defaultLook, isMinigameKey, MINIGAMES, pointsAtStake, sceneMediaUrl, type AnswerOption, type MinigameKey, type RoomSnapshot } from '@party/contracts';
+import { defaultLook, isMinigameKey, MINIGAMES, parseMinigameSettings, pointsAtStake, sceneMediaUrl, type AnswerOption, type MinigameKey, type RoomSnapshot } from '@party/contracts';
 import { useContext } from 'react';
-import { ExplainPanel } from '../../room/explain-panel.js';
+import { ExplainScreen } from '../../how-it-works/explain-screen.js';
+import { OwnScreen } from '../../how-it-works/own-screen.js';
+import { howShown } from '../../how-it-works/shown.js';
 import { StepTextEdit } from '../../room/scene-step.js';
 import { RevealTiles } from '../../room/reveal-stage.js';
 import { StageResults } from '../../room/results.js';
@@ -9,7 +11,6 @@ import { showName, type ShowEntry } from '../../room/showcase/entries.js';
 import { MinigameScreenHead } from '../../minigames/shared/frame/screen-frame.js';
 import { Icon } from '../../presentation/icons.js';
 import { questionLabel } from '../../room/question-stage.js';
-import { Avatar } from '../../players/avatar.js';
 import { translate } from '../../i18n/texts.js';
 import { useText } from '../../presentation/look.js';
 
@@ -22,29 +23,28 @@ const SAMPLE = (['playerOne', 'playerTwo', 'playerThree'] as const).map((name, i
   return { id, displayName: translate('editor-fields', name), look: defaultLook(id), connected: true };
 });
 const sampleState = { role: 'display', players: SAMPLE, selfPlayerId: null, displayConnected: true, screenConnected: true } as unknown as RoomSnapshot;
+const introState = { ...sampleState, view: { status: 'RUNNING', presentation: { texts: {} } } } as unknown as RoomSnapshot;
 const partOf = (part: { index: number; count: number } | undefined) => part ? { part } : {};
 
 /**
- * The intro screen on the canvas (owner, 15 Dec 2026: “the explanation itself, not the question”): the room's own intro
- * board (room/explain-panel.tsx, board STv_explain) with the scene's text, points and picture, and sample players ready.
+ * How it works on the canvas (owner, 15 Dec 2026: “the explanation itself, not the question”): the room's own screen
+ * (how-it-works/, page 58) with the scene's text, points and picture, and sample players ready; a game without words of
+ * the author's own shows its poster and steps.
  */
-export function IntroScreenPreview({ stage, gameTitle, part }: { stage: Record<string, unknown>; gameTitle: string; part?: { index: number; count: number } | undefined }) {
+export function IntroScreenPreview({ stage, part }: { stage: Record<string, unknown>; part?: { index: number; count: number } | undefined }) {
   const t = useText(); const editText = useContext(StepTextEdit);
   const explain = (stage['explain'] ?? {}) as Explain;
   const points = explain.points ? pointsAtStake(stage) : null;
   const ready = [SAMPLE[0]!.id];
   const roomStage = { id: 'preview-intro', kind: stage['kind'], prompt: String(stage['prompt'] ?? ''), input: stage['input'] ?? null, media: null,
     timerMs: typeof stage['durationMs'] === 'number' ? stage['durationMs'] : null, ...partOf(part),
-    explain: { text: explain.text ?? null, readyIds: ready, ...(points ? { points } : {}), ...(explain.screenOnly ? { screenOnly: true } : {}),
+    ...(typeof stage['game'] === 'string' && isMinigameKey(stage['game']) ? { minigame: { game: stage['game'], settings: parseMinigameSettings(stage['game'], stage['settings']) ?? {} } } : {}),
+    explain: { text: explain.text ?? null, readyIds: ready, ...(explain.heading ? { heading: explain.heading } : {}), ...(points ? { points } : {}), ...(explain.screenOnly ? { screenOnly: true } : {}),
       ...(explain.picture ? { picture: { ...explain.picture, url: sceneMediaUrl(explain.picture.id) } } : {}) } } as unknown as RoomStage;
-  return <>
-    <div className="canvas-question-head q-screen-head q-team-head" aria-hidden="true"><p className="q-screen-chip">{questionLabel(roomStage, gameTitle)}</p>
-      {!explain.screenOnly && <div className="q-screen-answered"><span className="q-screen-faces">{SAMPLE.filter(player => ready.includes(player.id)).map(player => <Avatar key={player.id} look={player.look} size={34} />)}</span>
-        <p className="progress-line">{t('explain.ready', { count: ready.length, total: SAMPLE.length })}</p></div>}</div>
-    {/* The heading is the author's own when they gave one (typed here on the canvas while How it works is chosen). */}
-    <div className="canvas-moment"><h2 className="canvas-moment-heading" aria-hidden={editText ? undefined : true}>{editText ? editText('heading', explain.heading ?? t('explain.title')) : explain.heading ?? t('explain.title')}</h2>
-      <div className="canvas-moment-body" aria-hidden="true" inert><ExplainPanel state={sampleState} stage={roomStage} disabled send={() => {}} board /></div></div>
-  </>;
+  if (howShown(introState, roomStage)) return <div className="canvas-minigame-ready" inert><ExplainScreen state={introState} stage={roomStage} remaining={null} offset={0} /></div>;
+  // The heading is the author's own when they gave one (typed here on the canvas while How it works is chosen).
+  const heading = explain.heading ?? t('explain.title');
+  return <OwnScreen state={introState} stage={roomStage} remaining={null} heading={editText ? editText('heading', heading) : heading} text={explain.text ?? ''} />;
 }
 
 /** Whether the canvas can draw this scene's results as the room does: a round with answers to choose from, a round of drawings or uploads, or a minigame. */

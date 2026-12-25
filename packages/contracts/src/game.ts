@@ -666,7 +666,9 @@ export const PublicDuelSchema = z.object({
   // How the duel is won: the host names the winner, or a head-to-head game on the duelists' phones (its board as this viewer sees it).
   contest: z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('host') }).strict(),
-    z.object({ kind: z.literal('game'), game: HeadToHeadKeySchema, view: HeadToHeadViewSchema.nullable() }).strict(),
+    z.object({ kind: z.literal('game'), game: HeadToHeadKeySchema, view: HeadToHeadViewSchema.nullable(),
+      // The wins a match goes to, where the scene sets it: How it works says it before there is a board.
+      firstTo: z.number().int().min(1).optional() }).strict(),
   ]),
 }).strict();
 export const SceneTranslationsSchema = z.partialRecord(z.enum(GAME_LANGUAGES), z.object({
@@ -751,6 +753,12 @@ export const PublicStageSchema = z.object({
   // deadline (15 s, paused with the room), and the host may start it sooner.
   // `wait`: the round starts by itself once everyone has tapped Got it! (the scene's *Wait for everyone's Got it!*).
   explain: z.object({ text: z.string().max(1000).nullable(), readyIds: z.array(GameIdSchema), auto: z.literal(true).optional(), wait: z.literal(true).optional(),
+    // Where the big screen's poster is (page 58): how long the Ready moment lasts in all, or, when the host starts the round,
+    // since when the explanation is on. A screen that joins late then goes straight to the steps.
+    readyMs: z.number().int().positive().optional(), since: z.iso.datetime().optional(),
+    // It is about Territory, not this scene's own game: once per game, before the first round with a Territory step.
+    // With what the game's settings make of it, for the text the host reads out loud (`region`: points for a whole region).
+    territory: z.object({ who: z.enum(['best', 'turns']), battles: z.boolean(), region: z.number().int().min(0) }).strict().optional(),
     points: StakePointsSchema.optional(), picture: PublicSceneMediaSchema.optional(), screenOnly: z.boolean().optional(),
     // The author's own heading in place of How it works, and text boxes and pictures over the shared screen's intro (StepOwnSchema).
     heading: z.string().max(60).optional(), textBoxes: SceneTextBoxesSchema.optional(), slideImages: SlideImagesSchema.optional() }).strict().nullable(),

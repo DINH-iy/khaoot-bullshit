@@ -3,7 +3,7 @@ import type { MinigameKey, RoomSnapshot } from '@party/contracts';
 import { useServerNow } from '../clock.js';
 import { drawShowing, minigameMoment, type Moment } from './kit.js';
 import { MinigameCount, MinigamePaused, MinigamePhoneIntro } from './phone-frame.js';
-import { MinigameScreenIntro } from './screen-frame.js';
+import { ExplainScreen } from '../../../how-it-works/explain-screen.js';
 
 // The game kit's frame in a room: which minigame stages it draws, the moment they are in, and the moments that look
 // the same for every game (How to play with Ready, 3-2-1, Paused). Play, Done and the result stay with each game.
@@ -45,7 +45,7 @@ export function useMinigameMoment(state: RoomSnapshot | null | undefined, stage:
 export function MinigameMoment({ state, stage, moment, offset, remaining, screen, disabled, onReady }: {
   state: RoomSnapshot; stage: Stage; moment: Moment; offset: number; remaining: number | null; screen: boolean; disabled: boolean; onReady: () => void;
 }) {
-  if (moment === 'intro') return screen ? <MinigameScreenIntro state={state} stage={stage} remaining={remaining} />
+  if (moment === 'intro') return screen ? <ExplainScreen state={state} stage={stage} remaining={remaining} offset={offset} />
     : state.role === 'player' ? <MinigamePhoneIntro state={state} stage={stage} remaining={remaining} disabled={disabled} onReady={onReady} /> : null;
   if (moment === 'countdown') return <Count stage={stage} offset={offset} screen={screen} />;
   if (moment === 'paused' && (screen || state.role === 'player')) return <MinigamePaused screen={screen} remaining={remaining} />;

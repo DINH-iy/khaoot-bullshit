@@ -73,7 +73,7 @@ test('Arcade players get the same custom Brick Rally map and verified times', as
     await friend.getByRole('button', { name: 'Join the lobby' }).click();
     await expect(page.getByRole('button', { name: 'Players 2' })).toBeVisible();
     await page.getByRole('button', { name: 'Play Brick Rally', exact: true }).click();
-    await Promise.all([page, friend].map(phone => phone.getByRole('button', { name: 'Got it!' }).click()));
+    await Promise.all([page, friend].map(phone => phone.getByRole('button', { name: /^(Got it!|Ready)$/ }).click()));
     await page.getByRole('button', { name: 'Start (2 of 2 ready)' }).click();
     await Promise.all([page, friend].map(phone => expect(phone.locator('.mg-done-moment')).toContainText('0.58 s')));
     await page.getByRole('button', { name: 'Show the results' }).click();
