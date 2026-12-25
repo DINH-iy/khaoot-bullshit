@@ -1,0 +1,622 @@
+{
+ "poster-reaction": {
+  "title": "Reaction duel · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-reaction": {
+  "title": "Reaction duel · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-clap-beat": {
+  "title": "Clap the beat · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-clap-beat": {
+  "title": "Clap the beat · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-tap-race": {
+  "title": "Tap race · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-tap-race": {
+  "title": "Tap race · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-speed-run": {
+  "title": "Speed run · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-speed-run": {
+  "title": "Speed run · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-brick-rally": {
+  "title": "Brick Rally · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-brick-rally": {
+  "title": "Brick Rally · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-stop-clock": {
+  "title": "Stop the clock · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-stop-clock": {
+  "title": "Stop the clock · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-lucky-doors": {
+  "title": "Lucky doors · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-lucky-doors": {
+  "title": "Lucky doors · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-perfect-circle": {
+  "title": "Perfect circle · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-perfect-circle": {
+  "title": "Perfect circle · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-cut-the-line": {
+  "title": "Cut the Line · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-cut-the-line": {
+  "title": "Cut the Line · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-match-the-angle": {
+  "title": "Match the Angle · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-match-the-angle": {
+  "title": "Match the Angle · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-count-the-dots": {
+  "title": "Count the Dots · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-count-the-dots": {
+  "title": "Count the Dots · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-draw-the-graph": {
+  "title": "Draw the Graph · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-draw-the-graph": {
+  "title": "Draw the Graph · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-heads-or-tails": {
+  "title": "Heads or Tails · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-heads-or-tails": {
+  "title": "Heads or Tails · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-red-or-black-roulette": {
+  "title": "Roulette · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-red-or-black-roulette": {
+  "title": "Roulette · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-relay-drawing": {
+  "title": "Pass the pencil · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-relay-drawing": {
+  "title": "Pass the pencil · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-bus": {
+  "title": "Drive the bus · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-bus": {
+  "title": "Drive the bus · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-majority": {
+  "title": "Left or right · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-majority": {
+  "title": "Left or right · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-hangman": {
+  "title": "Hangman · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-hangman": {
+  "title": "Hangman · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-undercover": {
+  "title": "Undercover · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-undercover": {
+  "title": "Undercover · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-where-in-the-world": {
+  "title": "Where in the world? · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-where-in-the-world": {
+  "title": "Where in the world? · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-where-in-the-world-street": {
+  "title": "Street view · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-where-in-the-world-street": {
+  "title": "Street view · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-where-in-the-world-flag": {
+  "title": "Whose flag? · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-where-in-the-world-flag": {
+  "title": "Whose flag? · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-where-in-the-world-shape": {
+  "title": "Whose shape? · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-where-in-the-world-shape": {
+  "title": "Whose shape? · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-where-in-the-world-compass": {
+  "title": "Which way? · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-where-in-the-world-compass": {
+  "title": "Which way? · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-where-in-the-world-neighbours": {
+  "title": "Neighbours · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-where-in-the-world-neighbours": {
+  "title": "Neighbours · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-where-in-the-world-hot-cold": {
+  "title": "Hot and cold · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-where-in-the-world-hot-cold": {
+  "title": "Hot and cold · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-where-in-the-world-paint": {
+  "title": "Paint it · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-where-in-the-world-paint": {
+  "title": "Paint it · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-where-in-the-world-border": {
+  "title": "Draw the border · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-where-in-the-world-border": {
+  "title": "Draw the border · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-where-in-the-world-count": {
+  "title": "Where and how many · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-where-in-the-world-count": {
+  "title": "Where and how many · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-territory": {
+  "title": "Territory · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-territory": {
+  "title": "Territory · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-rps": {
+  "title": "Rock paper scissors · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-rps": {
+  "title": "Rock paper scissors · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-tictactoe": {
+  "title": "Tic-tac-toe · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-tictactoe": {
+  "title": "Tic-tac-toe · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-chess": {
+  "title": "Chess · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-chess": {
+  "title": "Chess · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-creature-duel": {
+  "title": "Creature duel · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-creature-duel": {
+  "title": "Creature duel · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-eight-ball": {
+  "title": "8-ball pool · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-eight-ball": {
+  "title": "8-ball pool · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-country-duel": {
+  "title": "Country duel · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-country-duel": {
+  "title": "Country duel · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "poster-draw-together": {
+  "title": "Draw together · poster",
+  "w": 1440,
+  "h": 810
+ },
+ "steps-draw-together": {
+  "title": "Draw together · steps",
+  "w": 1440,
+  "h": 810
+ },
+ "style-studio-poster": {
+  "title": "Studio · poster",
+  "w": 694,
+  "h": 390
+ },
+ "style-studio-steps": {
+  "title": "Studio · steps",
+  "w": 694,
+  "h": 390
+ },
+ "style-party-poster": {
+  "title": "Party · poster",
+  "w": 694,
+  "h": 390
+ },
+ "style-party-steps": {
+  "title": "Party · steps",
+  "w": 694,
+  "h": 390
+ },
+ "style-clean-poster": {
+  "title": "Clean · poster",
+  "w": 694,
+  "h": 390
+ },
+ "style-clean-steps": {
+  "title": "Clean · steps",
+  "w": 694,
+  "h": 390
+ },
+ "style-gala-poster": {
+  "title": "Gala · poster",
+  "w": 694,
+  "h": 390
+ },
+ "style-gala-steps": {
+  "title": "Gala · steps",
+  "w": 694,
+  "h": 390
+ },
+ "style-pub-quiz-poster": {
+  "title": "Pub quiz · poster",
+  "w": 694,
+  "h": 390
+ },
+ "style-pub-quiz-steps": {
+  "title": "Pub quiz · steps",
+  "w": 694,
+  "h": 390
+ },
+ "style-bright-playful-poster": {
+  "title": "Bright & playful · poster",
+  "w": 694,
+  "h": 390
+ },
+ "style-bright-playful-steps": {
+  "title": "Bright & playful · steps",
+  "w": 694,
+  "h": 390
+ },
+ "style-neon-night-poster": {
+  "title": "Neon night · poster",
+  "w": 694,
+  "h": 390
+ },
+ "style-neon-night-steps": {
+  "title": "Neon night · steps",
+  "w": 694,
+  "h": 390
+ },
+ "style-retro-arcade-poster": {
+  "title": "Retro arcade · poster",
+  "w": 694,
+  "h": 390
+ },
+ "style-retro-arcade-steps": {
+  "title": "Retro arcade · steps",
+  "w": 694,
+  "h": 390
+ },
+ "style-ascii-terminal-poster": {
+  "title": "ASCII Terminal · poster",
+  "w": 694,
+  "h": 390
+ },
+ "style-ascii-terminal-steps": {
+  "title": "ASCII Terminal · steps",
+  "w": 694,
+  "h": 390
+ },
+ "style-space-poster": {
+  "title": "Space · poster",
+  "w": 694,
+  "h": 390
+ },
+ "style-space-steps": {
+  "title": "Space · steps",
+  "w": 694,
+  "h": 390
+ },
+ "style-mars-poster": {
+  "title": "Mars · poster",
+  "w": 694,
+  "h": 390
+ },
+ "style-mars-steps": {
+  "title": "Mars · steps",
+  "w": 694,
+  "h": 390
+ },
+ "style-saturn-poster": {
+  "title": "Saturn · poster",
+  "w": 694,
+  "h": 390
+ },
+ "style-saturn-steps": {
+  "title": "Saturn · steps",
+  "w": 694,
+  "h": 390
+ },
+ "style-neptune-poster": {
+  "title": "Neptune · poster",
+  "w": 694,
+  "h": 390
+ },
+ "style-neptune-steps": {
+  "title": "Neptune · steps",
+  "w": 694,
+  "h": 390
+ },
+ "style-ocean-poster": {
+  "title": "Ocean · poster",
+  "w": 694,
+  "h": 390
+ },
+ "style-ocean-steps": {
+  "title": "Ocean · steps",
+  "w": 694,
+  "h": 390
+ },
+ "style-christmas-poster": {
+  "title": "Christmas · poster",
+  "w": 694,
+  "h": 390
+ },
+ "style-christmas-steps": {
+  "title": "Christmas · steps",
+  "w": 694,
+  "h": 390
+ },
+ "style-birthday-poster": {
+  "title": "Birthday · poster",
+  "w": 694,
+  "h": 390
+ },
+ "style-birthday-steps": {
+  "title": "Birthday · steps",
+  "w": 694,
+  "h": 390
+ },
+ "style-mbo-utrecht-poster": {
+  "title": "MBO Utrecht · poster",
+  "w": 694,
+  "h": 390
+ },
+ "style-mbo-utrecht-steps": {
+  "title": "MBO Utrecht · steps",
+  "w": 694,
+  "h": 390
+ },
+ "style-your-own-style-poster": {
+  "title": "Your own style · poster",
+  "w": 694,
+  "h": 390
+ },
+ "style-your-own-style-steps": {
+  "title": "Your own style · steps",
+  "w": 694,
+  "h": 390
+ },
+ "own-one-or-two-lines": {
+  "title": "One or two lines",
+  "w": 938,
+  "h": 528
+ },
+ "own-with-your-own-picture": {
+  "title": "With your own picture",
+  "w": 938,
+  "h": 528
+ },
+ "own-a-long-one": {
+  "title": "A long one",
+  "w": 938,
+  "h": 528
+ },
+ "more-40-players": {
+  "title": "40 players",
+  "w": 694,
+  "h": 390
+ },
+ "more-bright-playful": {
+  "title": "Bright & playful",
+  "w": 694,
+  "h": 390
+ },
+ "more-neon-night": {
+  "title": "Neon night",
+  "w": 694,
+  "h": 390
+ },
+ "more-pub-quiz-your-own-words": {
+  "title": "Pub quiz, your own words",
+  "w": 694,
+  "h": 390
+ },
+ "phone-studio": {
+  "title": "Studio",
+  "w": 390,
+  "h": 844
+ },
+ "phone-after-you-tap-ready": {
+  "title": "After you tap Ready",
+  "w": 390,
+  "h": 844
+ },
+ "phone-bright-playful": {
+  "title": "Bright & playful",
+  "w": 390,
+  "h": 844
+ },
+ "phone-neon-night": {
+  "title": "Neon night",
+  "w": 390,
+  "h": 844
+ },
+ "phone-pub-quiz": {
+  "title": "Pub quiz",
+  "w": 390,
+  "h": 844
+ },
+ "phone-clean": {
+  "title": "Clean",
+  "w": 390,
+  "h": 844
+ },
+ "host-the-host-screen": {
+  "title": "The host screen",
+  "w": 1440,
+  "h": 900
+ }
+}

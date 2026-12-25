@@ -1,0 +1,167 @@
+{
+ "01-phone-try-it": {
+  "title": "Phone · Try it",
+  "w": 390,
+  "h": 844
+ },
+ "02-phone-this-game-needs-nothing": {
+  "title": "Phone · This game needs nothing",
+  "w": 390,
+  "h": 844
+ },
+ "03-phone-just-started": {
+  "title": "Phone · Just started",
+  "w": 390,
+  "h": 844
+ },
+ "04-phone-halfway": {
+  "title": "Phone · Halfway",
+  "w": 390,
+  "h": 844
+ },
+ "05-phone-ready": {
+  "title": "Phone · Ready",
+  "w": 390,
+  "h": 844
+ },
+ "06-phone-slow-after-20-seconds": {
+  "title": "Phone · Slow, after 20 seconds",
+  "w": 390,
+  "h": 844
+ },
+ "07-phone-it-didnt-work": {
+  "title": "Phone · It didn’t work",
+  "w": 390,
+  "h": 844
+ },
+ "08-else-connection-lost": {
+  "title": "Else · Connection lost",
+  "w": 390,
+  "h": 844
+ },
+ "09-else-back-again": {
+  "title": "Else · Back again",
+  "w": 390,
+  "h": 844
+ },
+ "10-else-joined-after-start": {
+  "title": "Else · Joined after Start",
+  "w": 390,
+  "h": 844
+ },
+ "11-else-the-map-round-comes-too-soon": {
+  "title": "Else · The map round comes too soon",
+  "w": 390,
+  "h": 844
+ },
+ "12-else-tap-the-bars-simpler-map": {
+  "title": "Else · Tap the bars: simpler map",
+  "w": 390,
+  "h": 844
+ },
+ "13-style-pub-quiz": {
+  "title": "Style · Pub quiz",
+  "w": 390,
+  "h": 844
+ },
+ "14-style-pub-quiz-ready": {
+  "title": "Style · Pub quiz, ready",
+  "w": 390,
+  "h": 844
+ },
+ "15-style-bright-playful": {
+  "title": "Style · Bright & playful",
+  "w": 390,
+  "h": 844
+ },
+ "16-style-bright-playful-ready": {
+  "title": "Style · Bright & playful, ready",
+  "w": 390,
+  "h": 844
+ },
+ "17-style-clean": {
+  "title": "Style · Clean",
+  "w": 390,
+  "h": 844
+ },
+ "18-style-neon-night": {
+  "title": "Style · Neon night",
+  "w": 390,
+  "h": 844
+ },
+ "19-host-this-game-needs-nothing": {
+  "title": "Host · This game needs nothing",
+  "w": 1440,
+  "h": 900
+ },
+ "20-host-almost-everyone-and-a-long-name": {
+  "title": "Host · Almost everyone, and a long name",
+  "w": 1440,
+  "h": 900
+ },
+ "21-host-click-the-line": {
+  "title": "Host · Click the line",
+  "w": 1440,
+  "h": 900
+ },
+ "22-host-everyone-is-ready": {
+  "title": "Host · Everyone is ready",
+  "w": 1440,
+  "h": 900
+ },
+ "23-host-all-kinds-together": {
+  "title": "Host · All kinds together",
+  "w": 1440,
+  "h": 900
+ },
+ "24-host-40-players": {
+  "title": "Host · 40 players",
+  "w": 1440,
+  "h": 900
+ },
+ "25-host-you-pressed-start-anyway": {
+  "title": "Host · You pressed Start anyway",
+  "w": 1440,
+  "h": 900
+ },
+ "26-hostphone-needs-nothing": {
+  "title": "Hostphone · Needs nothing",
+  "w": 390,
+  "h": 844
+ },
+ "27-hostphone-getting-ready": {
+  "title": "Hostphone · Getting ready",
+  "w": 390,
+  "h": 844
+ },
+ "28-hostphone-tap-it": {
+  "title": "Hostphone · Tap it",
+  "w": 390,
+  "h": 844
+ },
+ "29-hostphone-everyone-is-ready": {
+  "title": "Hostphone · Everyone is ready",
+  "w": 390,
+  "h": 844
+ },
+ "30-hostphone-you-pressed-start-anyway": {
+  "title": "Hostphone · You pressed Start anyway",
+  "w": 390,
+  "h": 844
+ },
+ "31-screen-needs-nothing-or-it-is-slow-or-it-didnt-work": {
+  "title": "Screen · Needs nothing, or it is slow, or it didn’t work",
+  "w": 1440,
+  "h": 810
+ },
+ "32-screen-getting-ready": {
+  "title": "Screen · Getting ready",
+  "w": 1440,
+  "h": 810
+ },
+ "33-screen-ready": {
+  "title": "Screen · Ready",
+  "w": 1440,
+  "h": 810
+ }
+}

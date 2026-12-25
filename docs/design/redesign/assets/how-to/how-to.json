@@ -1,0 +1,446 @@
+[
+ {
+  "key": "reaction",
+  "name": "Reaction duel",
+  "line": "Wait for GO, then tap.",
+  "steps": [
+   "Wait for GO",
+   "Tap fast",
+   "Too early is out"
+  ],
+  "poster": 2,
+  "answerColour": 6
+ },
+ {
+  "key": "clap-beat",
+  "name": "Clap the beat",
+  "line": "Tap on every lit beat.",
+  "steps": [
+   "Watch the beat",
+   "Tap when it’s lit",
+   "Or just clap"
+  ],
+  "poster": 1,
+  "answerColour": 1
+ },
+ {
+  "key": "tap-race",
+  "name": "Tap race",
+  "line": "Tap as fast as you can.",
+  "steps": [
+   "Tap the button",
+   "As fast as you can",
+   "Most taps win"
+  ],
+  "poster": 2,
+  "answerColour": 5
+ },
+ {
+  "key": "speed-run",
+  "name": "Speed run",
+  "line": "Reach the flag first.",
+  "steps": [
+   "Find the way",
+   "Use the arrows",
+   "First one wins"
+  ],
+  "poster": 3,
+  "answerColour": 4
+ },
+ {
+  "key": "brick-rally",
+  "name": "Brick Rally",
+  "line": "Clear every brick.",
+  "steps": [
+   "Move the paddle",
+   "Clear every brick",
+   "Beat the clock"
+  ],
+  "poster": 2,
+  "answerColour": 1
+ },
+ {
+  "key": "stop-clock",
+  "name": "Stop the clock",
+  "line": "Stop at exactly 10.00.",
+  "steps": [
+   "The clock runs",
+   "It disappears",
+   "Stop at 10.00"
+  ],
+  "poster": 2,
+  "answerColour": 2
+ },
+ {
+  "key": "lucky-doors",
+  "name": "Lucky doors",
+  "line": "Pick one. Hope for points.",
+  "steps": [
+   "Pick one door",
+   "Points hide inside",
+   "It’s all luck"
+  ],
+  "poster": 2,
+  "answerColour": 6
+ },
+ {
+  "key": "perfect-circle",
+  "name": "Perfect circle",
+  "line": "One finger. One circle.",
+  "steps": [
+   "Draw one circle",
+   "In one go",
+   "Roundest wins"
+  ],
+  "poster": 1,
+  "answerColour": 4
+ },
+ {
+  "key": "cut-the-line",
+  "name": "Cut the Line",
+  "line": "Cut it in the right spot.",
+  "steps": [
+   "Drag the scissors",
+   "Cut at the target",
+   "Closest wins"
+  ],
+  "poster": 2,
+  "answerColour": 1
+ },
+ {
+  "key": "match-the-angle",
+  "name": "Match the Angle",
+  "line": "Turn to the right angle.",
+  "steps": [
+   "Turn the ray",
+   "Match the angle",
+   "Lock it in"
+  ],
+  "poster": 2,
+  "answerColour": 5
+ },
+ {
+  "key": "count-the-dots",
+  "name": "Count the Dots",
+  "line": "How many did you see?",
+  "steps": [
+   "Watch the screen",
+   "Count the dots",
+   "Send your count"
+  ],
+  "poster": 1,
+  "answerColour": 2
+ },
+ {
+  "key": "draw-the-graph",
+  "name": "Draw the Graph",
+  "line": "Finish the line.",
+  "steps": [
+   "Start at the dot",
+   "Draw the rest",
+   "Closest wins"
+  ],
+  "poster": 2,
+  "answerColour": 4
+ },
+ {
+  "key": "heads-or-tails",
+  "name": "Heads or Tails",
+  "line": "Pick a side.",
+  "steps": [
+   "Pick a side",
+   "Keep it secret",
+   "Right side scores"
+  ],
+  "poster": 1,
+  "answerColour": 3
+ },
+ {
+  "key": "red-or-black-roulette",
+  "name": "Roulette",
+  "line": "Bet your points.",
+  "steps": [
+   "Place your bets",
+   "The ball rolls",
+   "Winning bets pay"
+  ],
+  "poster": 2,
+  "answerColour": 1
+ },
+ {
+  "key": "relay-drawing",
+  "name": "Pass the pencil",
+  "line": "One drawing, made together.",
+  "steps": [
+   "Your team draws",
+   "Take turns",
+   "Vote for the best"
+  ],
+  "poster": 2,
+  "answerColour": 5
+ },
+ {
+  "key": "bus",
+  "name": "Drive the bus",
+  "line": "Guess the card, or drink.",
+  "steps": [
+   "Choose together",
+   "Guess each card",
+   "Wrong? Drink"
+  ],
+  "poster": 2,
+  "answerColour": 6
+ },
+ {
+  "key": "majority",
+  "name": "Left or right",
+  "line": "Pick what most will pick.",
+  "steps": [
+   "Left or right",
+   "Keep it secret",
+   "The most win"
+  ],
+  "poster": 1,
+  "answerColour": 2
+ },
+ {
+  "key": "hangman",
+  "name": "Hangman",
+  "line": "Guess the secret word.",
+  "steps": [
+   "Tap letters",
+   "Mistakes build it",
+   "Fewest mistakes"
+  ],
+  "poster": 2,
+  "answerColour": 5
+ },
+ {
+  "key": "undercover",
+  "name": "Undercover",
+  "line": "One of you has another word.",
+  "steps": [
+   "See your word",
+   "Say one clue",
+   "Vote one out"
+  ],
+  "poster": 2,
+  "answerColour": 5
+ },
+ {
+  "key": "where-in-the-world",
+  "name": "Where in the world?",
+  "line": "Drop your pin. Closest wins.",
+  "steps": [
+   "Find the place",
+   "Drop your pin",
+   "Closer is more"
+  ],
+  "poster": 2,
+  "answerColour": 2
+ },
+ {
+  "key": "where-in-the-world.street",
+  "name": "Street view",
+  "line": "Look around. Where are you?",
+  "steps": [
+   "Look around",
+   "Drop your pin",
+   "Closer is more"
+  ],
+  "poster": 1,
+  "answerColour": 2
+ },
+ {
+  "key": "where-in-the-world.flag",
+  "name": "Whose flag?",
+  "line": "Tap the right country.",
+  "steps": [
+   "See the flag",
+   "Tap the country",
+   "Next door counts"
+  ],
+  "poster": 1,
+  "answerColour": 3
+ },
+ {
+  "key": "where-in-the-world.shape",
+  "name": "Whose shape?",
+  "line": "Which country is this?",
+  "steps": [
+   "See the shape",
+   "Tap the country",
+   "Next door counts"
+  ],
+  "poster": 1,
+  "answerColour": 1
+ },
+ {
+  "key": "where-in-the-world.compass",
+  "name": "Which way?",
+  "line": "Point to the other city.",
+  "steps": [
+   "Drag the arrow",
+   "The tip counts",
+   "Closer is more"
+  ],
+  "poster": 2,
+  "answerColour": 4
+ },
+ {
+  "key": "where-in-the-world.neighbours",
+  "name": "Neighbours",
+  "line": "Tap every country next door.",
+  "steps": [
+   "Read the name",
+   "Tap all around it",
+   "Wrong costs time"
+  ],
+  "poster": 2,
+  "answerColour": 4
+ },
+ {
+  "key": "where-in-the-world.hot-cold",
+  "name": "Hot and cold",
+  "line": "Find the hidden city.",
+  "steps": [
+   "Tap the map",
+   "Cold, warm, hot",
+   "Fewest taps win"
+  ],
+  "poster": 2,
+  "answerColour": 6
+ },
+ {
+  "key": "where-in-the-world.paint",
+  "name": "Paint it",
+  "line": "Colour in the right place.",
+  "steps": [
+   "Read the name",
+   "Paint it all",
+   "Stay inside"
+  ],
+  "poster": 2,
+  "answerColour": 5
+ },
+ {
+  "key": "where-in-the-world.border",
+  "name": "Draw the border",
+  "line": "Two neighbours, no border.",
+  "steps": [
+   "Two neighbours",
+   "Draw the border",
+   "Closest line wins"
+  ],
+  "poster": 2,
+  "answerColour": 6
+ },
+ {
+  "key": "where-in-the-world.count",
+  "name": "Where and how many",
+  "line": "A pin and a number.",
+  "steps": [
+   "Drop your pin",
+   "Guess the number",
+   "Both count"
+  ],
+  "poster": 2,
+  "answerColour": 2
+ },
+ {
+  "key": "territory",
+  "name": "Territory",
+  "line": "Win the most land.",
+  "steps": [
+   "Win a round",
+   "Take a country",
+   "Most land wins"
+  ],
+  "poster": 2,
+  "answerColour": 1
+ },
+ {
+  "key": "rps",
+  "name": "Rock paper scissors",
+  "line": "Both pick at once.",
+  "steps": [
+   "Pick in secret",
+   "See what wins",
+   "First to 2 wins"
+  ],
+  "poster": 2,
+  "answerColour": 1
+ },
+ {
+  "key": "tictactoe",
+  "name": "Tic-tac-toe",
+  "line": "Three in a row wins.",
+  "steps": [
+   "Take turns",
+   "Three in a row",
+   "Block the other"
+  ],
+  "poster": 2,
+  "answerColour": 2
+ },
+ {
+  "key": "chess",
+  "name": "Chess",
+  "line": "Catch the king.",
+  "steps": [
+   "Tap a piece",
+   "Tap where it goes",
+   "Catch the king"
+  ],
+  "poster": 1,
+  "answerColour": 3
+ },
+ {
+  "key": "creature-duel",
+  "name": "Creature duel",
+  "line": "Knock the other one out.",
+  "steps": [
+   "Pick a move",
+   "Hit or heal",
+   "Last one stands"
+  ],
+  "poster": 2,
+  "answerColour": 4
+ },
+ {
+  "key": "eight-ball",
+  "name": "8-ball pool",
+  "line": "Clear your balls, then the 8.",
+  "steps": [
+   "Aim and shoot",
+   "Clear your balls",
+   "Then sink the 8"
+  ],
+  "poster": 2,
+  "answerColour": 4
+ },
+ {
+  "key": "country-duel",
+  "name": "Country duel",
+  "line": "Who knows more about it?",
+  "steps": [
+   "Same question",
+   "Best answer scores",
+   "First to 3 wins"
+  ],
+  "poster": 1,
+  "answerColour": 3
+ },
+ {
+  "key": "draw-together",
+  "name": "Draw together",
+  "line": "Drawn by all of you.",
+  "steps": [
+   "Draw your part",
+   "It becomes one",
+   "The others guess"
+  ],
+  "poster": 2,
+  "answerColour": 5
+ }
+]
