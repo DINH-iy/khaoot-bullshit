@@ -1,14 +1,10 @@
 import type { DrawTogetherView, MinigameSettings, RoomSnapshot } from '@party/contracts';
-import type { ReactNode } from 'react';
-import { HopFace, Label, TeamTile, type Waiting } from '../before-results/parts.js';
+import { HopFace, TeamTile, type Waiting } from '../before-results/parts.js';
 import { asGameLanguage } from '../i18n/game-language.js';
 import { currentLanguage } from '../i18n/language.js';
 import { translate } from '../i18n/texts.js';
 import { drawerOf } from '../minigames/draw-together/phone.js';
-import { HowPicture } from '../how-it-works/picture.js';
-import type { HowKey } from '../minigames/shared/frame/how-steps.js';
 import type { IconName } from '../presentation/icons.js';
-import { geoMapView } from '../minigames/where-in-the-world/map-view.js';
 import { geoQuestion, streetOf } from '../minigames/where-in-the-world/people.js';
 import { countryName } from '../minigames/where-in-the-world/play-frame.js';
 import { countQuestion } from '../minigames/where-in-the-world/count.js';
@@ -17,8 +13,7 @@ import { at, f, u } from '../results/parts.js';
 import { Card } from '../before-results/parts.js';
 import { playText as t } from './words.js';
 
-// A map game while everybody plays (canvas page 64): the question over it, and the real map, flag, shape or street in one
-// big card. The map is the round's own live one; only what stands around it is this screen's.
+// The words of a map game while everybody plays (canvas page 64); its map fills the screen behind them (map-layer.tsx).
 
 const language = () => asGameLanguage(currentLanguage()) ?? 'en';
 type Settings = Partial<MinigameSettings<'where-in-the-world'>>;
@@ -36,23 +31,6 @@ export function mapQuestion(stage: Stage, state: RoomSnapshot): string {
   }
 }
 const CARD = [64, 218, 1312, 530] as const;
-/** What the round asks about, over the map or in place of it. */
-function Asked({ stage }: { stage: Stage }) {
-  const { geoFlag, geoShape, geoCountry, geoBorder, geoClue, settings } = stage.minigame!; const { play } = (settings ?? {}) as Settings; const lang = language();
-  if (play === 'flag' && geoFlag) return <span className="play-asked"><span className="play-pole"><i /><img src={geoFlag} alt="" /></span></span>;
-  if (play === 'shape' && geoShape) return <span className="play-asked"><svg className="play-shape" viewBox="0 0 1000 1000" aria-hidden="true"><path d={geoShape} /></svg></span>;
-  if (play === 'neighbours' && geoCountry) return <span className="play-asked is-over">{geoFlag && <img className="play-flag" src={geoFlag} alt="" />}<b className="play-pill-name"><Label text={countryName(geoCountry, lang)} width={600} height={90} size={60} /></b></span>;
-  if (play === 'border' && geoBorder) return <span className="play-asked is-over is-pair">{geoBorder.map(code => <b key={code} className="play-pill-name is-dark"><Label text={countryName(code, lang)} width={480} height={80} size={54} /></b>)}</span>;
-  if (play === 'paint' && geoClue) return <span className="play-asked is-over is-low"><b className="play-pill-name"><Label text={geoClue.names?.[lang] ?? geoClue.name} width={700} height={70} size={44} /></b></span>;
-  return null;
-}
-/** A place asked by its name has nothing to show: the game's own drawing of How it works. */
-const onlyWords = (stage: Stage) => { const { play = 'pin', map } = (stage.minigame!.settings ?? {}) as Settings; return play === 'pin' && !streetOf(stage).street && stage.media?.kind !== 'image' && geoMapView(map).screen !== 'map'; };
-export function MapPlay({ stage, live, of, picture }: { stage: Stage; live: ReactNode; of: HowKey; picture: 1 | 2 | 3 }) {
-  const { play } = (stage.minigame!.settings ?? {}) as Settings;
-  return <Card box={CARD} className="is-won play-live">{onlyWords(stage) ? <span className="ht play-asked"><span style={{ width: u(707), height: u(530) }}><HowPicture of={of} picture={picture} /></span></span> : play === 'flag' || play === 'shape' ? null : live}<Asked stage={stage} /></Card>;
-}
-
 /** Draw together: a sheet per team with whose part is where; not a line of what they draw. */
 export function TogetherPlay({ view, people }: { view: DrawTogetherView; people: readonly Waiting[] }) {
   const across = view.teams.length > 4 ? 4 : view.teams.length; const down = Math.ceil(view.teams.length / Math.max(1, across)); const width = 1312 / across; const height = 530 / down; const size = Math.min(380, width - 60, height - (view.teams.length > 1 ? 110 : 60)); const lone = view.teams.length === 1;

@@ -13,7 +13,8 @@ import type { Stage } from '../results/model.js';
 import { captainRound, hidesChip, progressText, ScoreChips, withRound } from '../room/question-stage.js';
 import { FEW, gamePlay, type PlayProps } from './games.js';
 import { PlayClock, PlayersTop, topEnd, topWidth } from './head.js';
-import { mapIcon, MapPlay, mapQuestion, TogetherPlay } from './maps.js';
+import { isMapRound, MapLayer } from './map-layer.js';
+import { mapIcon, mapQuestion, TogetherPlay } from './maps.js';
 import { Ask } from './parts.js';
 import { besideOf, roundKind, RoundPicture } from './rounds.js';
 import { namesDone, playingPeople } from './status.js';
@@ -30,13 +31,13 @@ interface Shown { icon: IconName; name: string; tint: number; words: string; clo
 const NO_CLOCK: readonly MinigameKey[] = ['reaction', 'stop-clock'];
 const CENTRE = [64, 84, 1312, 101] as const;
 
-function useShown({ state, stage, offset, goAt = null, taps = [], live }: Props, people: Waiting[]): Shown | null {
+function useShown({ state, stage, offset, goAt = null, taps = [] }: Props, people: Waiting[]): Shown | null {
   const own = stage.prompt.trim(); const { minigame } = stage;
   if (minigame) {
-    const game = minigame.game as MinigameKey; const { tint, name, key, poster } = howItWorks(game, minigame.settings as Record<string, unknown>, false); const icon = GAME_COVERS[game].icon; const map = game === 'where-in-the-world'; const clock = !NO_CLOCK.includes(game);
+    const game = minigame.game as MinigameKey; const { tint, name } = howItWorks(game, minigame.settings as Record<string, unknown>, false); const icon = GAME_COVERS[game].icon; const map = game === 'where-in-the-world'; const clock = !NO_CLOCK.includes(game);
     const title = map ? name : gameName(game); const asks = own && own.toLocaleLowerCase() !== title.toLocaleLowerCase() ? own : '';
     if (map || (game === 'draw-together' && minigame.together)) { const words = map ? mapQuestion(stage, state) : t('drawPart'); const line = map && words === own ? title : asks || title;
-      return { icon: map ? mapIcon(stage) : icon, tint, clock, top: true, name: withRound(stage, line), words, body: <><Ask text={words} box={[64, 104, 1312, 96]} size={60} />{map ? <MapPlay key={key} stage={stage} live={live} of={key} picture={poster} /> : <TogetherPlay view={minigame.together!} people={people} />}</> }; }
+      return { icon: map ? mapIcon(stage) : icon, tint, clock, top: true, name: withRound(stage, line), words, body: <><Ask text={words} box={[64, map ? 100 : 104, 1312, 96]} size={60} />{!map && <TogetherPlay view={minigame.together!} people={people} />}</> }; }
     const play = gamePlay({ state, stage, people, offset, goAt, taps }, asks); if (!play) return null; const usesOwn = play.title === asks; const stand = play.people; const many = Boolean(stand && !people[0]?.entrant.team && people.length > FEW); const aside = game === 'red-or-black-roulette'; const size = many && !aside ? 70 : play.size ?? 84;
     const team = Boolean(people[0]?.entrant.team); const solo = people.length === 1 && !team; const box = solo && stand && !aside ? { ...stand, face: 150 } : stand;
     return { icon, tint, clock, top: false, many: many && !aside, name: withRound(stage, usesOwn ? title : asks || title), words: play.title ?? '',
@@ -58,8 +59,9 @@ export function PlayScreen(props: Props) {
   // Who has bet is not said by name here: only how many, like Who wrote this?.
   const counted = !namesDone(stage) ? { done: stage.submittedCount, total: stage.eligibleCount } : null; const hidden = hidesChip(stage, 'teams') && Boolean(people[0]?.entrant.team); const top = shown.top && !hidden;
   const bettors = stage.duel?.duelistIds ? people.filter(who => !stage.duel!.duelistIds!.includes(who.entrant.key)) : people;
-  const chip = stage.kind !== 'challenge' && stage.scoreChip && !stage.chipPlacement; const beside = besideOf(stage);
-  return <section ref={root} className={`res be play is-${stage.kind}${paused ? ' is-paused' : ''}${shown.many ? ' is-many' : ''}${beside === 'none' ? '' : ` has-${beside}`}`} style={{ '--how-tint': `var(--a${shown.tint})` } as CSSProperties} aria-label={shown.words || shown.name}>
+  const chip = stage.kind !== 'challenge' && stage.scoreChip && !stage.chipPlacement; const beside = besideOf(stage); const map = isMapRound(stage);
+  return <section ref={root} className={`res be play is-${stage.kind}${paused ? ' is-paused' : ''}${shown.many ? ' is-many' : ''}${beside === 'none' ? '' : ` has-${beside}`}${map ? ' has-map' : ''}`} style={{ '--how-tint': `var(--a${shown.tint})` } as CSSProperties} aria-label={shown.words || shown.name}>
+    {map && <MapLayer stage={stage} live={props.live} remaining={remaining} held={paused} />}
     <div className="res-board">
       {shown.name && <p className="res-name" style={{ maxWidth: u(right - (top ? topWidth(bettors, counted) : 0) - 64 - 24) }}><Icon name={shown.icon} size={28} /><span>{shown.name}</span></p>}
       <div className="play-all">

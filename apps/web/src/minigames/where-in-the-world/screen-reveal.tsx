@@ -4,17 +4,18 @@ import { compassWord, geoBearing, GEO_REVEAL_END_S, GEO_STEP_START_S, geoCircle,
 import { useTexts } from '../../i18n/texts.js';
 import { Avatar } from '../../players/avatar.js';
 import { Icon } from '../../presentation/icons.js';
-import { GameMap, type MapApi, type MapCamera } from '../../maps/game-map.js';
+import { GameMap, type MapApi, type MapCamera, type Padding } from '../../maps/game-map.js';
 import { geoKm, geoPoints, playerPin } from './people.js';
 import { useHostTurn, type TurnLink } from './host-turn.js';
 import { mapTitle, MapTitle, RankPoints } from './reveal-title.js';
+import { lastView } from '../../while-playing/map-camera.js';
 import { useScreenBleed } from './screen-bleed.js';
 import { useLanguage } from '../../i18n/language.js';
 import { asGameLanguage } from '../../i18n/game-language.js';
 import { COMPASS_KEYS } from './compass.js';
 import { countQuestion, formatCount } from './count.js';
 import { NumberLine } from './number-line.js';
-import { cameraBetween, eastOf, lateStartMs, revealFrame, stepEnd, turnStart } from './reveal-timeline.js';
+import { cameraBetween, ease, eastOf, lateStartMs, revealFrame, stepEnd, turnStart } from './reveal-timeline.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Answer = Extract<NonNullable<Stage['reveal']>['answer'], { kind: 'minigame' }>;
@@ -25,6 +26,9 @@ interface TeamRow { id: string; name: string; color: string; tenths: number | nu
 const RANK_ROWS = 9;
 
 const STEPS = [1, 2, 3] as const;
+/** How long the map takes from where it was during the question to the reveal's own place. */
+const SETTLE_S = 1.6;
+const between = (from: Padding, to: Padding, k: number): Padding => { const at = (side: keyof Padding) => Math.round(from[side] + (to[side] - from[side]) * k); return { top: at('top'), right: at('right'), bottom: at('bottom'), left: at('left') }; };
 const WHOLE_FLAT = { lat: 15, lon: 10 };
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -134,7 +138,11 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
   // Board GG: the globe about 0.37–0.39 of the screen high; the flat map the whole world across the screen.
   const flat = settings.view === 'flat';
   const world = flat ? Math.log2(Math.max(1, box.width) / 512) : Math.log2(Math.max(1, 0.395 * Math.max(1, box.height) * 2 * Math.PI / 512));
-  const viewPadding = flat ? { top: 0, right: 0, bottom: 0, left: 0 } : { top: Math.round(box.height * 0.086), right: Math.round(box.width * 0.194), bottom: 0, left: 0 };
+  const ownPadding = flat ? { top: 0, right: 0, bottom: 0, left: 0 } : { top: Math.round(box.height * 0.086), right: Math.round(box.width * 0.194), bottom: 0, left: 0 };
+  // It begins where the map of the question was (page 60: nothing jumps) and settles into the reveal's own place.
+  const [before] = useState(() => { const seen = lastView(stage.id); return seen && seen.flat === (settings.view === 'flat') ? seen : null; });
+  const settled = !before || reveal.since !== cameIn || reveal.step !== 1 ? 1 : ease((time - GEO_STEP_START_S[1]) / SETTLE_S);
+  const viewPadding = settled < 1 ? between(before!.padding, ownPadding, settled) : ownPadding;
   // Where step 1 starts: also the map's first camera, so a screen that is still drawing shows the right globe at once.
   // (The flat map does not turn: steps 1 and 2 show the whole world, board GG “flat map · 2”.)
   const start = target ? { center: flat ? WHOLE_FLAT : eastOf(turnStart(target.at, pinned.map(row => row.pin)), -20), zoom: world } : null;
@@ -147,7 +155,7 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
     const ring = isArea ? [] : geoCircle(target.at, 1100, 8).map(([lon, lat]) => ({ lat: lat!, lon: lon! }));
     const close: MapCamera = api.current.cameraFor([target.at, ...corners, ...ring, ...near],
       // (the map's own view padding is added to these, so it is taken off again)
-      { top: Math.max(0, Math.round(box.height * 0.3) - viewPadding.top), right: Math.max(0, Math.min(380, Math.round(box.width * 0.3)) - viewPadding.right),
+      { top: Math.max(0, Math.round(box.height * 0.3) - ownPadding.top), right: Math.max(0, Math.min(380, Math.round(box.width * 0.3)) - ownPadding.right),
         bottom: Math.round(box.height * 0.14), left: Math.round(box.width * 0.06) }, isArea ? 11 : 8)
       ?? { center: target.at, zoom: world + 2 };
     const over = turnStart(target.at, pinned.map(row => row.pin));
@@ -156,10 +164,11 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
   }, [ready, box.width, box.height, target, isArea, pinned.map(row => row.id).join()]);
   useEffect(() => {
     if (!api.current || !cameras || hand.held()) return;
-    if (fogged) { api.current.jumpTo(cameras.answer); return; }
-    api.current.jumpTo(view.fly > 0 ? cameraBetween(cameras.answer, cameras.close, view.fly)
+    const go = (camera: MapCamera) => api.current!.jumpTo(settled < 1 ? cameraBetween(before!, camera, settled) : camera);
+    if (fogged) { go(cameras.answer); return; }
+    go(view.fly > 0 ? cameraBetween(cameras.answer, cameras.close, view.fly)
       : view.turn > 0 ? cameraBetween(cameras.past, cameras.answer, view.turn) : cameraBetween(cameras.from, cameras.past, view.drift));
-  }, [cameras, view.fly, view.turn, view.drift, fogged, reveal.since]);
+  }, [cameras, view.fly, view.turn, view.drift, fogged, reveal.since, settled]);
 
   if (!target) return null;
   const distance = (row: Row) => row.tenths === null ? g('noPin') : row.inside ? g('inside') : g(isArea ? 'kmOutside' : 'kmOff', { distance: geoKm(row.tenths) });
@@ -177,7 +186,7 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
     : listed.length > RANK_ROWS ? g('playersCount', { count: listed.length }) : null;
   return <section ref={card} className="results-card mg-results-board geo-reveal" aria-label={g('screenMapLabel')} {...hand.take}>
     <GameMap view={settings.view ?? 'globe'} label={g('screenMapLabel')} interactive={hand.interactive} names={false} pinSize={[28, 40]} style={bleed} viewPadding={viewPadding}
-      initial={start ?? { center: target.at, zoom: world }} cluster={bestIds ? false : { open: pinned[0]?.id ?? null }} onReady={map => { api.current = map; setReady(true); setLate(before => before ?? lateStartMs(cameIn, Date.now() + offset)); }}
+      initial={(settled < 1 ? before : null) ?? start ?? { center: target.at, zoom: world }} cluster={bestIds ? false : { open: pinned[0]?.id ?? null }} onReady={map => { api.current = map; setReady(true); setLate(before => before ?? lateStartMs(cameIn, Date.now() + offset)); }}
       fog={fogged ? { clears: [], km: 0, from: { at: target.at, km: fogKm } } : null}
       pins={pinned.map((row, index) => ({ id: row.id, at: row.pin, color: row.color, label: row.label, drop: view.drops[index] ?? 1, ...(bestIds ? { scale: bestIds.has(row.id) ? 1.3 : 0.62 } : {}) }))}
       flag={!isArea && (view.answer > 0 || fogged) ? { at: target.at, scale: fogged ? 1 : view.answer } : null}

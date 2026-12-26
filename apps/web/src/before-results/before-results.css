@@ -44,12 +44,6 @@
 .be-picture :is(img, video, svg) { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; border-radius: 0; }
 .be-picture .drawing-view { background: #fff; }
 .be-map { overflow: hidden; }
-.be-shape { width: calc(500 * var(--qu)); height: calc(470 * var(--qu)); }
-.be-shape path { fill: var(--g); stroke: var(--t); stroke-width: 6; }
-.be-flag-picture { display: block; max-width: calc(620 * var(--qu)); max-height: calc(410 * var(--qu)); border-radius: calc(12 * var(--qu)); box-shadow: 0 0 0 calc(3 * var(--qu)) color-mix(in srgb, var(--t) 26%, transparent); }
-.be-flag-picture.is-small { max-height: calc(290 * var(--qu)); }
-.be-flag-picture.is-pair { max-height: calc(130 * var(--qu)); }
-.be-between { width: calc(420 * var(--qu)); border-top: calc(7 * var(--qu)) dashed var(--ac); margin-bottom: calc(6 * var(--qu)); }
 .be-hidden { position: absolute; left: 50%; bottom: calc(-60 * var(--qu)); display: flex; transform: translateX(-50%); }
 .be-needle { transform-box: view-box; transform-origin: 400px 330px; }
 .be-fill { position: absolute; left: 0; right: 0; bottom: 0; height: calc(12 * var(--qu)); background: var(--ac); transform-origin: 0 50%; animation: be-fill linear both; }

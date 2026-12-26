@@ -53217,6 +53217,12 @@
       "de": "Kopf oder Zahl?",
       "ro": "Cap sau pajură?"
     },
+    "while-playing.cold": {
+      "en": "Cold",
+      "nl": "Koud",
+      "de": "Kalt",
+      "ro": "Rece"
+    },
     "while-playing.countDone": {
       "en": "{count} of {total}",
       "nl": "{count} van {total}",
@@ -53294,6 +53300,12 @@
       "nl": "Raad het woord",
       "de": "Errate das Wort",
       "ro": "Ghicește cuvântul"
+    },
+    "while-playing.hot": {
+      "en": "Hot",
+      "nl": "Warm",
+      "de": "Heiß",
+      "ro": "Fierbinte"
     },
     "while-playing.hotCold": {
       "en": "Find the secret place",

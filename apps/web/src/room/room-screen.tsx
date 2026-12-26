@@ -916,7 +916,7 @@ export function RoomScreen() {
       {playing && <div className="results-slot"><PlayScreen key={stage.id} state={state} stage={playing} offset={room.clockOffset} remaining={remaining} timerRef={timerRef} captains={Boolean(captainsLine)} live={miniStage || null}
         goAt={stage.minigame?.goAt ?? (room.go?.stageRunId === stage.id ? room.go.goAt : null)} taps={room.progress?.stageRunId === stage.id ? room.progress.counts : []} tools={host ? <PlayHostTools state={state} stage={stage} disabled={disabled} send={command} /> : null} /></div>}
       {waits && <div className="results-slot"><WaitingScreen what={waits} state={state} stage={stage} /></div>}
-      {question63 && beforeStage && <div className="results-slot"><BeforeResults key={beforeStage.closing!.at} state={state} stage={beforeStage} phase={beforePhase!} offset={room.clockOffset} /></div>}
+      {question63 && beforeStage && <div className="results-slot"><BeforeResults key={beforeStage.closing!.at} state={state} stage={beforeStage} phase={beforePhase!} offset={room.clockOffset} live={miniStage || null} /></div>}
       {roundResult && <div className="results-slot"><RoundResult state={state} stage={roundResult} /></div>}
       {stage.kind === 'whowrote' && !explaining && !roundResult && !question63 && !playing && <div className="answers-slot-show">{screenLike ? <WhoWroteBoard state={state} stage={stage} timer={<StageTimer stage={stage} remaining={remaining} />} />
         : role === 'player' ? <WhoWrotePhone key={stage.id} state={state} stage={stage} disabled={disabled || timeUp} send={command}

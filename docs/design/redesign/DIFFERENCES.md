@@ -1233,7 +1233,18 @@ Compared on 25 Dec 2026 with `npm run design:compare` on `?components=ready` (sc
 | Who wrote this? | A tick on who is done | Only the count | The writer cannot answer, so the one without a tick would be the writer. |
 | About a player | The player is at the top too | Not at the top | They do not answer; they are big beside the question. |
 | Undercover | — | A tick on who had their turn; in the vote everybody large, with a tick who voted | No board for the vote. |
-| Map games | Drawn maps, a map in every colour | The round's own live map, flag, shape or street in the card; where there is only a name, the drawing of *How it works* | The spec asks for the real content. |
+| Map games, colours (boards 64-real-maps) | A blue sea, brown land, a blue glow and dark borders | The colours of the game's style, or of Look > Map: in Paper dark a grey-blue sea, grey land and a glow in the accent | A built-in style may not change its look; the spec leaves the colours as they are. |
+| Where in the world?, the globe | — | Turns slowly, always from the same spot; it stands still with reduced motion, on the simple map, and on a screen that cannot draw it smoothly | It may not start at or stop on the answer. The time and the players come first on a slow screen. |
+| Country count | Zoomed to the country, in colour, with its name | The turning globe, without a mark | Players also drop a pin on that country: the board shows the answer. |
+| Paint the map | Zoomed to the area | The whole world, flat | Finding the area is the game, and the server keeps its place secret until the result. |
+| Neighbours | The borders of every country | Only the country itself has an outline | The borders would show how many neighbours there are; the phones do not have them either. |
+| Which way? | The city left of the middle, the arrow in one direction | The city always in the middle, the arrow keeps turning | Where the city stands, or an arrow at rest, would look like a hint. |
+| Hot and cold | — | The last taps of the others are no longer on the shared screen | The spec: only the scale. |
+| Draw the border, a country as large as Russia | Both countries whole | The part around the smaller one | The other would be a speck. |
+| Photo | Fills the screen | A very tall or wide photo is shown whole, over itself out of focus | What is cut off could be the clue. |
+| Flag | 600 × 400 | As large as fits there, in the flag's own proportions | Flags are not all 3 : 2. |
+| Territory | — | Also the letter of each team and, in gold, the countries it may take | As on the rest of Territory's screens: colour is never the only sign. |
+| The question before the result, map games | A card with a drawing | The same map over the whole screen, everybody at the right of it | Point 5 of the spec: nothing jumps. The result of Where in the world? starts from there too; the results of the other map games are flat, so a globe becomes a flat map there. |
 | Names of map games, the compass question | *Flags*, *Compass*, *Which way is Rome from Paris?* | *Whose flag?*, *Which way?*, *From Paris, which way is Rome, and how far?* | The names used everywhere in the app; the distance counts as well. |
 | Draw together | *Draw your part of the house* | *Draw your part* | The idea is secret. |
 | Territory | — | Only while a team picks its country; the question for a country and the end as before | The board has only that moment. |

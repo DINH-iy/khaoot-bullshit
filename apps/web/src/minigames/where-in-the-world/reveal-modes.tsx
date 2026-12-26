@@ -9,6 +9,7 @@ import { GameMap, type MapApi, type MapCamera, type MapMark, type MapPin, type M
 import { loadMapShapes, useBorder } from '../../maps/load-shapes.js';
 import { geoKm, geoPoints, playerPin } from './people.js';
 import { useHostTurn, type TurnLink } from './host-turn.js';
+import { lastView } from '../../while-playing/map-camera.js';
 import { useScreenBleed } from './screen-bleed.js';
 import { drawnLine, pairMarks, realBorder, useDrawing } from './border-parts.js';
 import { PLAY_COLORS } from './play-colors.js';
@@ -86,7 +87,7 @@ export function GeoPlayReveal({ state, stage, answer, offset, link }: { state: R
   }
 
   // The camera: the answer and what was tapped around it, left of the ranked list.
-  const { card, bleed, box } = useScreenBleed();
+  const { card, bleed, box } = useScreenBleed(); const [before] = useState(() => { const seen = lastView(stage.id); return seen?.flat ? seen : null; });
   const api = useRef<MapApi | null>(null); const [ready, setReady] = useState(false);
   const hand = useHostTurn({ host: state.role === 'host', stageRunId: stage.id, since: stage.reveal?.at ?? '', link, api, ready, height: box.height });
   const focus = useMemo<GeoPoint[]>(() => {
@@ -143,7 +144,7 @@ export function GeoPlayReveal({ state, stage, answer, offset, link }: { state: R
   const shown = rows.length > RANK_ROWS ? rows.slice(0, RANK_ROWS - 1) : rows; const more = rows.length - shown.length;
   const flag = (play === 'flag' || play === 'neighbours') && stage.minigame?.geoFlag;
   return <section ref={card} className="results-card mg-results-board geo-reveal geo-play-reveal" aria-label={g('screenMapLabel')} {...hand.take}>
-    <GameMap view="flat" label={g('screenMapLabel')} interactive={hand.interactive} names={false} pinSize={[28, 34]} style={bleed} initial={{ center: { lat: 20, lon: target?.at.lon ?? 10 }, zoom: 1.4 }}
+    <GameMap view="flat" label={g('screenMapLabel')} interactive={hand.interactive} names={false} pinSize={[28, 34]} style={bleed} initial={before ?? { center: { lat: 20, lon: target?.at.lon ?? 10 }, zoom: 1.4 }}
       onReady={map => { api.current = map; setReady(true); }} cluster={{}} marks={marks}
       lines={play === 'border' ? [...rows.flatMap(row => drawnLine(row.id, row.geo?.line, row.color, { width: 4, opacity: rows.length > 12 ? 0.45 : 0.85 })), ...realBorder(pair, 7, drawing)] : []} pins={pins} tags={tags}
       flag={play === 'hot-cold' && target ? { at: target.at, scale: 1 } : null}

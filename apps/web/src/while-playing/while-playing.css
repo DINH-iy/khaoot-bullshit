@@ -14,7 +14,7 @@
 .play-ask.is-left { justify-items: start; }
 .room .play.play .play-ask > h2 { margin: 0; max-width: 100%; max-height: none; font-family: var(--fh); font-size: calc(var(--size) * var(--rf) * var(--fit, 1)); font-weight: 700; line-height: 1.08; letter-spacing: -.015em; text-align: center; text-wrap: balance; overflow-wrap: break-word; }
 .room .play.play .play-ask.is-left > h2 { text-align: left; }
-.room.caps .play.play :is(.play-ask > h2, .play-pill-name) { text-transform: uppercase; letter-spacing: .04em; }
+.room.caps .play.play .play-ask > h2 { text-transform: uppercase; letter-spacing: .04em; }
 .play.is-many .play-middle { position: absolute; inset: 0; transform: scale(.64); transform-origin: calc(720 * var(--qu)) calc(240 * var(--qu)); }
 .play-round { flex: none; }
 .play .be-cut > * { color: var(--ac); rotate: 90deg; }
@@ -50,23 +50,40 @@
 .play-whole :is(img, video, svg) { object-fit: contain; }
 .play-numbered { display: grid; place-items: center; flex: none; border-radius: 50%; background: var(--s); }
 
-/* ── The maps: the round's own live map in the card, without its own words ── */
-.play-live { overflow: hidden; }
-.play-live :is(.geo-play-screen, .geo-screen-clue, .geo-screen-street, .geo-play-screen-map, .geo-screen-map) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; display: block; }
-.play-live :is(.geo-screen-side, .geo-play-screen-text, .geo-ranks, .geo-play-status, .geo-street-status) { display: none; }
-.play-live .geo-screen-picture { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border-radius: 0; object-fit: contain; }
-.play-asked { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(24 * var(--qu)); pointer-events: none; }
-.play-asked.is-low { justify-content: flex-end; padding-bottom: calc(24 * var(--qu)); box-sizing: border-box; }
-.play-asked.is-pair { flex-direction: row; align-items: flex-start; justify-content: center; padding-top: calc(24 * var(--qu)); box-sizing: border-box; }
-.play-pole { display: flex; align-items: flex-start; height: calc(450 * var(--qu)); }
-.play-pole > i { align-self: stretch; width: calc(20 * var(--qu)); border-radius: 99px; background: var(--t); }
-.play-pole > img, .play-flag { display: block; box-sizing: border-box; max-width: calc(620 * var(--qu)); height: calc(300 * var(--qu)); border: calc(9 * var(--qu)) solid var(--t); border-radius: calc(22 * var(--qu)); }
-.play-pole > img { margin-top: calc(40 * var(--qu)); }
-.play-flag { height: calc(220 * var(--qu)); }
-.play-shape { width: calc(490 * var(--qu)); height: calc(490 * var(--qu)); }
+/* ── The maps: the round's real map, globe, photo or street over the whole screen, everything else on top (map-layer.tsx) ── */
+.play-map-layer { position: absolute; inset: 0; overflow: hidden; transition: opacity .2s; }
+.play-sea { background: var(--m-sea1, var(--bg1)); }
+.play-map-layer > :is(.play-map, .play-street, .play-photo, .play-sea), .play-map > .geo-map { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; border: 0; border-radius: 0; }
+.play-photo { object-fit: cover; }
+.play-photo.is-whole { object-fit: contain; }
+.play-photo.is-behind { filter: blur(calc(28 * var(--qu))) brightness(.6); transform: scale(1.12); }
+.play-fade { position: absolute; left: 0; right: 0; top: 0; height: calc(50% - 105 * var(--qu)); background: linear-gradient(var(--bg1) 34%, transparent); pointer-events: none; }
+:is(.is-street, .is-photo) > .play-fade { height: calc(50% - 145 * var(--qu)); }
+.play-fade.play-fade.is-side { left: auto; bottom: 0; width: calc(50% - 60 * var(--qu)); height: auto; background: linear-gradient(to left, var(--bg1) 55%, transparent); }
+.has-map > .res-board { pointer-events: none; }
+.has-map .play-foot > * { pointer-events: auto; }
+.play-flag { position: absolute; left: calc(50% - 656 * var(--qu)); top: calc(50% - 145 * var(--qu)); display: grid; place-items: center; width: calc(600 * var(--qu)); height: calc(400 * var(--qu)); }
+.play-flag > img { display: block; border-radius: calc(18 * var(--qu)); box-shadow: 0 calc(24 * var(--qu)) calc(60 * var(--qu)) rgb(0 0 0 / .45); }
+.play-shape { position: absolute; left: calc(50% - 450 * var(--qu)); top: calc(50% - 190 * var(--qu)); width: calc(900 * var(--qu)); height: calc(560 * var(--qu)); overflow: visible; filter: drop-shadow(0 calc(18 * var(--qu)) calc(40 * var(--qu)) rgb(0 0 0 / .4)); }
 .play-shape path { fill: var(--ac); }
-.play-pill-name { display: block; padding: calc(10 * var(--qu)) calc(34 * var(--qu)); border-radius: 99px; background: var(--t); color: var(--bg1); font-family: var(--fh); font-weight: 800; }
-.play-pill-name.is-dark { background: var(--bg1); color: var(--t); }
+.is-asking .play-shape { left: calc(50% - 640 * var(--qu)); width: calc(740 * var(--qu)); }
+.play-name { position: absolute; width: max-content; box-sizing: border-box; padding: calc(10 * var(--qu)) calc(28 * var(--qu)); border-radius: calc(40 * var(--qu)); background: var(--bg1); color: var(--t); box-shadow: 0 calc(10 * var(--qu)) calc(30 * var(--qu)) rgb(0 0 0 / .35); font-family: var(--fh); font-weight: 700; white-space: nowrap; transform: translate(-50%, -50%); pointer-events: none; }
+.room.caps .play-name { text-transform: uppercase; letter-spacing: .04em; }
+.play-dial { position: absolute; width: 0; height: 0; pointer-events: none; }
+.play-dial > svg { position: absolute; left: calc(-170 * var(--qu)); top: calc(-170 * var(--qu)); width: calc(340 * var(--qu)); height: calc(340 * var(--qu)); fill: none; }
+.play-dial circle { fill: color-mix(in srgb, var(--bg1) 55%, transparent); stroke: color-mix(in srgb, var(--t) 70%, transparent); stroke-width: 6; stroke-dasharray: 3 16; stroke-linecap: round; }
+.play-dial circle.is-here { fill: var(--t); stroke: none; }
+.play-dial path { stroke: var(--ac); stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; transform-origin: 0 0; }
+.play-dial .play-name { left: 0; top: calc(210 * var(--qu)); }
+.play-heat { position: absolute; left: calc(50% - 300 * var(--qu)); top: calc(50% + 311 * var(--qu)); box-sizing: border-box; display: flex; align-items: center; gap: calc(18 * var(--qu)); width: calc(600 * var(--qu)); height: calc(54 * var(--qu)); padding: 0 calc(26 * var(--qu)); border-radius: calc(27 * var(--qu)); background: var(--bg1); color: var(--t); font-size: calc(26 * var(--rf)); font-weight: 700; }
+.play-heat > i { flex: 1; height: calc(20 * var(--qu)); border-radius: 99px; background: linear-gradient(90deg, #4c9be8, #f2c230, #f0503a); }
+.play-brush { position: absolute; left: calc(50% + 335 * var(--qu)); top: calc(50% + 80 * var(--qu)); display: grid; place-items: center; width: calc(150 * var(--qu)); height: calc(150 * var(--qu)); border-radius: 50%; background: var(--ac); color: var(--ai); }
+/* The round's own street, without the round's own words. */
+.play-street :is(.geo-screen-clue, .geo-screen-street) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; display: block; }
+.play-street :is(.geo-screen-side, .geo-street-status) { display: none; }
+.play-street .geo-screen-picture { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border-radius: 0; object-fit: contain; }
+.play-street .geo-compass { top: calc(50% - 195 * var(--qu)); }
+.play-map-layer .geo-credit { position: absolute; z-index: 1; left: calc(12 * var(--qu)); bottom: calc(12 * var(--qu)); margin: 0; }
 .play-paper { position: relative; display: block; flex: none; border-radius: calc(30 * var(--qu)); background: #fff; }
 .play-paper > i { position: absolute; border: 0 dashed rgb(0 0 0 / .3); }
 .play-paper > i.is-down { top: 0; bottom: 0; border-left-width: calc(5 * var(--qu)); }
@@ -75,13 +92,13 @@
 
 /* ── The host pauses: one moment, over a faint and still screen ── */
 .play-all { transition: opacity .2s; }
-.play.is-paused .play-all { opacity: .1; }
-.play.is-paused .play-all, .play.is-paused .play-all * { animation-play-state: paused !important; }
+.play.is-paused :is(.play-all, .play-map-layer) { opacity: .1; }
+.play.is-paused :is(.play-all, .play-all *, .play-map-layer *), .be.is-paused .play-map-layer * { animation-play-state: paused !important; }
 
 /* ── The stamp of page 63 lands on it: everybody and the name stay, the rest is faint ── */
 .room.is-stamped.play-on .room-grid { opacity: 1; }
 .room.is-stamped.play-on .room-grid .res-name { visibility: visible; }
-.room.is-stamped.play-on :is(.play-all > :not(.play-under), .composition-media > div) { opacity: .3; }
+.room.is-stamped.play-on :is(.play-all > :not(.play-under), .play-map-layer, .composition-media > div) { opacity: .3; }
 
 /* ── In the room: what still plays (a song, a video) or was placed by hand stays; the rest is this screen ── */
 .room.play-on .stage-card > .scene-positioned-chip { position: absolute; width: auto; height: auto; overflow: visible; clip-path: none; }
@@ -113,6 +130,9 @@
   .play .play-bars > i { animation: play-bar 1s ease-in-out var(--w, 0s) infinite; }
   .play .play-knob > span { animation: play-knob 5.5s ease-in-out infinite; }
   .play .play-typed > i { animation: play-caret 1s steps(1) infinite; }
+  .play-flag > img { animation: play-sway 5.6s ease-in-out infinite; }
+  .play-dial path { animation: play-turn 14s linear infinite; }
+  .play-brush { animation: play-slide 2.8s ease-in-out infinite; }
 }
 @keyframes play-ring { from { transform: scale(.8); opacity: .7; } to { transform: scale(1.35); opacity: 0; } }
 @keyframes play-last { 0% { transform: scale(1); } 25% { transform: scale(1.1); } }
@@ -122,11 +142,12 @@
 @keyframes play-cut { 0% { translate: calc(-110 * var(--qu)) 0; } 55% { translate: calc(70 * var(--qu)) 0; } 70%, 100% { translate: calc(40 * var(--qu)) 0; } }
 @keyframes play-bar { 0%, 100% { transform: scaleY(.3); } 50% { transform: none; } }
 @keyframes play-knob { 0%, 100% { transform: translateX(calc(var(--reach) * .18)); } 50% { transform: translateX(calc(var(--reach) * .82)); } }
+@keyframes play-sway { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg); } }
+@keyframes play-turn { to { transform: rotate(360deg); } }
 @keyframes play-caret { 50% { opacity: 0; } }
 
 /* ── Territory: a team picks its country ── */
 .terr-card.is-picking { position: static; overflow: visible; background: none; color: inherit; }
-.play-live .terr-map { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* ── A duel: its own live board between the two ── */
 .h2hs.is-now { position: fixed; display: block; padding: 0; background: var(--r-bg1); }

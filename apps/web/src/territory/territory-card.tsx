@@ -11,6 +11,9 @@ import { TERRITORY_GOLD, TerritoryMap, teamById, teamLetter } from './territory-
 import { formatAmount, fromSlider, inLanguage, nameOf, ownerLine, regionName, sliderRange, stepHeading, toSlider, valueText, type BattleValue } from './territory-words.js';
 import './territory.css';
 
+/** The map fills the screen while a team picks: its countries stay under the question. */
+const PICK_PADDING = { top: 230, right: 60, bottom: 50, left: 60 };
+
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra?: Record<string, unknown>) => void;
 type Team = TerritoryView['teams'][number];
@@ -49,7 +52,7 @@ function TerritoryScreen({ state, stage, view, remaining }: CardProps) {
   const pill = view.phase === 'end' ? t('pillEnd') : battle && !battle.winner ? (others.length ? t('pillGuess', { teams: others.map(team => team.name).join(', ') }) : t('pillRules'))
     : view.phase === 'pick' ? t('pillGold') : view.bonus?.length ? t('pillBonus', { team: teamById(view, view.bonus[0]!.teamId)?.name ?? '', region: regionName(view.bonus[0]!.region, t), points: view.regionBonus ?? 0 }) : t('pillRules');
   // While a team picks its country: the frame every round has while people play (page 64).
-  if (view.phase === 'pick' && view.mover) return <section className="stage-card terr-card is-screen is-picking" aria-labelledby="terr-heading"><TerritoryPick state={state} stage={stage} team={teamById(view, view.mover)?.name ?? ''} remaining={remaining} map={<TerritoryMap view={view} screen gold={gold} focus={focus} pins={pins} />} /></section>;
+  if (view.phase === 'pick' && view.mover) return <section className="stage-card terr-card is-screen is-picking" aria-labelledby="terr-heading"><TerritoryPick state={state} stage={stage} team={teamById(view, view.mover)?.name ?? ''} remaining={remaining} map={<TerritoryMap view={view} screen gold={gold} focus={focus} pins={pins} padding={PICK_PADDING} />} /></section>;
   return <section className="stage-card terr-card is-screen" aria-labelledby="terr-heading">
     <TerritoryMap view={view} screen gold={gold} focus={focus} pins={pins} />
     <div className="terr-head">

@@ -12,7 +12,9 @@ import { at, u, type TitleLook } from '../results/parts.js';
 import { ROUNDS, seat, type RoundKind } from '../results/rounds/shared.js';
 import { useWalkOut } from '../results/walk.js';
 import { GAME_PICTURES } from './games.js';
-import { MapPicture } from './maps.js';
+import { MapLayer } from '../while-playing/map-layer.js';
+import { mapIcon } from '../while-playing/maps.js';
+import { MapPeople, TogetherPicture } from './maps.js';
 import { elapsedOf, type Phase } from './moment.js';
 import { People, Pic, type Waiting } from './parts.js';
 import { AboutPicture, aboutWho, BallotPicture, ChallengePicture, DuelPicture, LikelyPicture, MadePicture, NumberPicture, OrderPicture, PollPicture, QuizPicture, WrotePicture, type RoundPictureProps } from './rounds.js';
@@ -61,14 +63,14 @@ export function waitingPeople(state: RoomSnapshot, stage: Stage): Waiting[] {
   return state.players.map(player => ({ entrant: seat(state, stage, { playerId: player.id }), out: answered ? !answered.includes(player.id) : false }));
 }
 
-interface Props { state: RoomSnapshot; stage: Stage; phase: Phase; offset: number; /** The stamp lands on the page-64 screen, which already has the name and everybody. */ over?: boolean }
+interface Props { state: RoomSnapshot; stage: Stage; phase: Phase; offset: number; /** The stamp lands on the page-64 screen, which already has the name and everybody. */ over?: boolean; /** The round's own street, for a map round. */ live?: ReactNode }
 function useScreen({ state, stage }: Pick<Props, 'state' | 'stage'>): { icon: IconName; name: string; tint: number; question: string; picture: ReactNode; people: Waiting[]; look: TitleLook } | null {
   const screen = beforeScreen(stage); if (!screen) return null; const people = waitingPeople(state, stage); const teams = people[0]?.entrant.team ? people.length : 0; const look = { top: 84, size: 84 }; const own = stage.prompt.trim();
   if (screen.kind === 'game') {
     const { game } = screen; const how = howItWorks(game, stage.minigame?.settings as Record<string, unknown>, false); const map = game === 'where-in-the-world' || game === 'draw-together';
     const best = game === 'lucky-doors' ? Math.max(0, ...((stage.minigame?.settings as { doorsMilli?: string[] }).doorsMilli ?? []).map(Number)) : 0; const question = GAME_QUESTIONS[(how.key in GAME_QUESTIONS ? how.key : game) as MinigameKey];
     const Picture = map ? null : GAME_PICTURES[game as keyof typeof GAME_PICTURES]; const closed = !teams && people.length > 12 && (MINIGAMES[game].better !== 'none' || game === 'brick-rally');
-    return { icon: GAME_COVERS[game].icon, name: withRound(stage, own || (map ? how.name : gameName(game))), tint: how.tint, people, look: map ? { top: 84, size: 80 } : closed ? { top: 72, size: 84 } : look, question: questionFor(question, people.length, teams, { points: formatPoints(String(best)) }), picture: Picture ? <Picture stage={stage} people={people} /> : <MapPicture stage={stage} people={people} of={how.key} picture={how.poster} /> };
+    return { icon: game === 'where-in-the-world' ? mapIcon(stage) : GAME_COVERS[game].icon, name: withRound(stage, own || (map ? how.name : gameName(game))), tint: how.tint, people, look: map ? { top: 84, size: 80 } : closed ? { top: 72, size: 84 } : look, question: questionFor(question, people.length, teams, { points: formatPoints(String(best)) }), picture: Picture ? <Picture stage={stage} people={people} /> : game === 'draw-together' ? <TogetherPicture people={people} of={how.key} picture={how.poster} /> : <MapPeople people={people} /> };
   }
   const { round, question, picture: Picture } = ROUND_SCREENS[screen.round]; const { icon, tint } = ROUNDS[round]; const card = stage.aboutPlayer;
   return { icon: screen.round === 'pictures' && stage.input?.kind === 'drawing' ? 'pencil' : icon, tint, people, look, name: withRound(stage, card?.question || own || stage.mostLikely?.statement || state.view.title), question: questionFor(question, people.length, teams, { name: card ? aboutWho(state, stage).name : '' }), picture: <Picture state={state} stage={stage} people={people} /> };
@@ -81,10 +83,11 @@ function RevealLine({ stage, offset }: { stage: Stage; offset: number }) {
 }
 
 /** Between a game and its results: the stamp over the game, the question, or that nobody played. */
-export function BeforeResults({ state, stage, phase, offset, over = false }: Props) {
+export function BeforeResults({ state, stage, phase, offset, over = false, live }: Props) {
   const screen = useScreen({ state, stage }); const root = useRef<HTMLElement>(null); const paused = state.view.status === 'PAUSED'; const words = !screen ? '' : phase === 'stamp' ? stampWords(stage.closing!, stage.minigame?.game === 'tap-race') : phase === 'nobody' ? t('nobody') : screen.question; useFit(root, words); useWalkOut(root);
-  if (!screen) return null; const look = phase === 'nobody' ? { top: 96, size: 92 } : screen.look;
-  return <section ref={root} className={`res be is-${phase}${paused ? ' is-paused' : ''}`} style={{ '--how-tint': `var(--a${screen.tint})` } as CSSProperties} aria-label={words}>
+  if (!screen) return null; const look = phase === 'nobody' ? { top: 96, size: 92 } : screen.look; const map = !over && phase !== 'nobody' && stage.minigame?.game === 'where-in-the-world';
+  return <section ref={root} className={`res be is-${phase}${paused ? ' is-paused' : ''}${map ? ' has-map' : ''}`} style={{ '--how-tint': `var(--a${screen.tint})` } as CSSProperties} aria-label={words}>
+    {map && <MapLayer stage={stage} live={live} remaining={0} held={paused} asking />}
     <div className="res-board">
       {!over && <p className="res-name"><Icon name={screen.icon} size={28} /><span>{screen.name}</span></p>}
       {phase === 'stamp' ? <>
