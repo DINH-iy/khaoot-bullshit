@@ -10131,6 +10131,12 @@
       "de": "{count} wheels",
       "ro": "{count} wheels"
     },
+    "editor-bar.tabBoard": {
+      "en": "Board",
+      "nl": "Bord",
+      "de": "Tafel",
+      "ro": "Tablă"
+    },
     "editor-bar.tabChips": {
       "en": "Chips"
     },
@@ -14126,6 +14132,12 @@
       "nl": "antwoordopties of invoer",
       "de": "Antwortoptionen oder Eingabe",
       "ro": "opțiuni sau câmpuri de răspuns"
+    },
+    "editor-history-fields.board": {
+      "en": "quiz board",
+      "nl": "quizbord",
+      "de": "Quiztafel",
+      "ro": "tabla de quiz"
     },
     "editor-history-fields.clip": {
       "en": "song trim and fades",
@@ -19268,11 +19280,23 @@
     "editor-model.beforeGame": {
       "en": "answers from before the game"
     },
+    "editor-model.boardLine": {
+      "en": "{done} of {all}",
+      "nl": "{done} van {all}",
+      "de": "{done} von {all}",
+      "ro": "{done} din {all}"
+    },
     "editor-model.captainsVote": {
       "en": "Captains vote",
       "nl": "Aanvoerders stemmen",
       "de": "Kapitäne stimmen ab",
       "ro": "Căpitanii votează"
+    },
+    "editor-model.categoryN": {
+      "en": "Category {number}",
+      "nl": "Categorie {number}",
+      "de": "Kategorie {number}",
+      "ro": "Categoria {number}"
     },
     "editor-model.choicesN": {
       "en": "{count} options"
@@ -19417,6 +19441,12 @@
       "nl": "Eén goed antwoord; tegels, een lijst of waar/niet waar",
       "de": "Eine richtige Antwort; Kacheln, eine Liste oder wahr/falsch",
       "ro": "Un singur răspuns corect; plăci, o listă sau adevărat/fals"
+    },
+    "editor-model.hQuizBoard": {
+      "en": "Categories, points and buzzers",
+      "nl": "Categorieën, punten en buzzers",
+      "de": "Kategorien, Punkte und Buzzer",
+      "ro": "Categorii, puncte și butoane"
     },
     "editor-model.hRound": {
       "en": "Starts a new round and introduces it on every screen. The round lasts until the next Round scene."
@@ -19964,6 +19994,12 @@
       "de": "Quizfrage",
       "ro": "Întrebare de quiz"
     },
+    "editor-model.tQuizBoard": {
+      "en": "Quiz board",
+      "nl": "Quizbord",
+      "de": "Quiztafel",
+      "ro": "Tablă de quiz"
+    },
     "editor-model.tRound": {
       "en": "Round"
     },
@@ -20486,6 +20522,12 @@
       "de": "{count} games",
       "ro": "{count} games"
     },
+    "editor-scene-picker.fHostDecides": {
+      "en": "The host decides",
+      "nl": "De host beslist",
+      "de": "Der Host entscheidet",
+      "ro": "Gazda decide"
+    },
     "editor-scene-picker.fHostScores": {
       "en": "Host scores",
       "nl": "Host scores",
@@ -20662,6 +20704,12 @@
       "nl": "Everyone answers on their phone. Correct answers score, faster answers can score more.",
       "de": "Everyone answers on their phone. Correct answers score, faster answers can score more.",
       "ro": "Everyone answers on their phone. Correct answers score, faster answers can score more."
+    },
+    "editor-scene-picker.longQuizBoard": {
+      "en": "Pick a square, buzz first and win the points. Say the answer out loud; the host decides if it is right.",
+      "nl": "Kies een vakje, druk als eerste op de buzzer en win de punten. Zeg het antwoord hardop; de host beslist of het goed is.",
+      "de": "Feld wählen, zuerst buzzern und die Punkte holen. Sag die Antwort laut; der Host entscheidet, ob sie stimmt.",
+      "ro": "Alege o căsuță, apasă primul și câștigă punctele. Spune răspunsul cu voce tare; gazda decide dacă e corect."
     },
     "editor-scene-picker.longRound": {
       "en": "Starts a new round: the round's number and name in a big intro on every screen, then the round's scenes. Rounds are counted in the order they are played."
@@ -38219,6 +38267,504 @@
       "de": "You guessed {value}",
       "ro": "You guessed {value}"
     },
+    "quiz-board-editor.addCategory": {
+      "en": "Add a category",
+      "nl": "Categorie toevoegen",
+      "de": "Kategorie hinzufügen",
+      "ro": "Adaugă o categorie"
+    },
+    "quiz-board-editor.addRow": {
+      "en": "Add a row",
+      "nl": "Rij toevoegen",
+      "de": "Zeile hinzufügen",
+      "ro": "Adaugă un rând"
+    },
+    "quiz-board-editor.ai1": {
+      "en": "Write questions for a quiz board at a party: {categories} categories with {rows} questions each.",
+      "nl": "Schrijf vragen voor een quizbord op een feest: {categories} categorieën met elk {rows} vragen.",
+      "de": "Schreibe Fragen für eine Quiztafel auf einer Party: {categories} Kategorien mit je {rows} Fragen.",
+      "ro": "Scrie întrebări pentru o tablă de quiz la o petrecere: {categories} categorii cu câte {rows} întrebări."
+    },
+    "quiz-board-editor.aiCategories": {
+      "en": "Categories: {names}.",
+      "nl": "Categorieën: {names}.",
+      "de": "Kategorien: {names}.",
+      "ro": "Categorii: {names}."
+    },
+    "quiz-board-editor.aiExample": {
+      "en": "Food\n100 Which fruit is in guacamole? = Avocado\n200 What is sushi rolled in? = Nori\n\nAnimals\n100 What is a baby kangaroo called? = Joey\n200 How many legs does a spider have? = Eight",
+      "nl": "Eten\n100 Welke vrucht zit in guacamole? = Avocado\n200 Waarin wordt sushi gerold? = Nori\n\nDieren\n100 Hoe heet een jonge hond? = Pup\n200 Hoeveel poten heeft een spin? = Acht",
+      "de": "Essen\n100 Welche Frucht ist in Guacamole? = Avocado\n200 Worin wird Sushi gerollt? = Nori\n\nTiere\n100 Wie heißt ein junger Hund? = Welpe\n200 Wie viele Beine hat eine Spinne? = Acht",
+      "ro": "Mâncare\n100 Ce fruct este în guacamole? = Avocado\n200 În ce se rulează sushi? = Nori\n\nAnimale\n100 Cum se numește puiul de câine? = Cățel\n200 Câte picioare are un păianjen? = Opt"
+    },
+    "quiz-board-editor.aiForm": {
+      "en": "Use exactly this form. A category stands on its own line, then the points, the question, an equals sign and the answer. Give only the list, without any other text.",
+      "nl": "Gebruik precies deze vorm. Een categorie staat op een eigen regel, daarna de punten, de vraag, een is-teken en het antwoord. Geef alleen de lijst, zonder andere tekst.",
+      "de": "Verwende genau diese Form. Eine Kategorie steht in einer eigenen Zeile, dann die Punkte, die Frage, ein Gleichheitszeichen und die Antwort. Gib nur die Liste, ohne anderen Text.",
+      "ro": "Folosește exact această formă. Categoria stă pe propriul rând, apoi punctele, întrebarea, semnul egal și răspunsul. Dă doar lista, fără alt text."
+    },
+    "quiz-board-editor.aiPoints": {
+      "en": "Every category has one question for each of these points: {points}. More points means a harder question.",
+      "nl": "Elke categorie heeft één vraag voor elk van deze punten: {points}. Meer punten betekent een moeilijkere vraag.",
+      "de": "Jede Kategorie hat eine Frage für jede dieser Punktzahlen: {points}. Mehr Punkte bedeuten eine schwerere Frage.",
+      "ro": "Fiecare categorie are câte o întrebare pentru fiecare dintre aceste punctaje: {points}. Mai multe puncte înseamnă o întrebare mai grea."
+    },
+    "quiz-board-editor.aiRules": {
+      "en": "Keep the questions short, with one right answer that is easy to say out loud.",
+      "nl": "Houd de vragen kort, met één goed antwoord dat makkelijk hardop te zeggen is.",
+      "de": "Halte die Fragen kurz, mit einer richtigen Antwort, die man leicht laut sagen kann.",
+      "ro": "Păstrează întrebările scurte, cu un singur răspuns corect, ușor de spus cu voce tare."
+    },
+    "quiz-board-editor.aiSubject": {
+      "en": "Subject: (write your subject here).",
+      "nl": "Onderwerp: (schrijf hier je onderwerp).",
+      "de": "Thema: (hier dein Thema eintragen).",
+      "ro": "Subiect: (scrie aici subiectul tău)."
+    },
+    "quiz-board-editor.answer": {
+      "en": "Answer",
+      "nl": "Antwoord",
+      "de": "Antwort",
+      "ro": "Răspuns"
+    },
+    "quiz-board-editor.answerTime": {
+      "en": "Time to answer",
+      "nl": "Tijd om te antwoorden",
+      "de": "Zeit zum Antworten",
+      "ro": "Timp de răspuns"
+    },
+    "quiz-board-editor.answerTimeHint": {
+      "en": "For who was first to buzz. The host decides, also when the time is up.",
+      "nl": "Voor wie het eerst drukte. De host beslist, ook als de tijd om is.",
+      "de": "Für die Person, die zuerst gedrückt hat. Der Host entscheidet, auch wenn die Zeit um ist.",
+      "ro": "Pentru cine a apăsat primul. Gazda decide, chiar și când timpul a expirat."
+    },
+    "quiz-board-editor.board": {
+      "en": "Board",
+      "nl": "Bord",
+      "de": "Tafel",
+      "ro": "Tablă"
+    },
+    "quiz-board-editor.broken": {
+      "en": "This quiz board cannot be read.",
+      "nl": "Dit quizbord is niet te lezen.",
+      "de": "Diese Quiztafel kann nicht gelesen werden.",
+      "ro": "Această tablă de quiz nu poate fi citită."
+    },
+    "quiz-board-editor.categories": {
+      "en": "Categories",
+      "nl": "Categorieën",
+      "de": "Kategorien",
+      "ro": "Categorii"
+    },
+    "quiz-board-editor.categoryName": {
+      "en": "Name of category {number}",
+      "nl": "Naam van categorie {number}",
+      "de": "Name der Kategorie {number}",
+      "ro": "Numele categoriei {number}"
+    },
+    "quiz-board-editor.categoryOf": {
+      "en": "{number} of {count}",
+      "nl": "{number} van {count}",
+      "de": "{number} von {count}",
+      "ro": "{number} din {count}"
+    },
+    "quiz-board-editor.changeName": {
+      "en": "Change the name",
+      "nl": "Naam wijzigen",
+      "de": "Namen ändern",
+      "ro": "Schimbă numele"
+    },
+    "quiz-board-editor.close": {
+      "en": "Close",
+      "nl": "Sluiten",
+      "de": "Schließen",
+      "ro": "Închide"
+    },
+    "quiz-board-editor.copied": {
+      "en": "Copied",
+      "nl": "Gekopieerd",
+      "de": "Kopiert",
+      "ro": "Copiat"
+    },
+    "quiz-board-editor.copyFailed": {
+      "en": "Copying did not work",
+      "nl": "Kopiëren lukte niet",
+      "de": "Kopieren hat nicht geklappt",
+      "ro": "Copierea nu a reușit"
+    },
+    "quiz-board-editor.copyPrompt": {
+      "en": "Copy a prompt for an AI",
+      "nl": "Kopieer een prompt voor een AI",
+      "de": "Prompt für eine KI kopieren",
+      "ro": "Copiază un prompt pentru un AI"
+    },
+    "quiz-board-editor.done": {
+      "en": "Done",
+      "nl": "Klaar",
+      "de": "Fertig",
+      "ro": "Gata"
+    },
+    "quiz-board-editor.double": {
+      "en": "This square is in the text twice; the first one counts.",
+      "nl": "Dit vakje staat twee keer in de tekst; de eerste telt.",
+      "de": "Dieses Feld steht zweimal im Text; das erste zählt.",
+      "ro": "Această căsuță apare de două ori în text; prima contează."
+    },
+    "quiz-board-editor.empty": {
+      "en": "empty",
+      "nl": "leeg",
+      "de": "leer",
+      "ro": "goală"
+    },
+    "quiz-board-editor.emptySquare": {
+      "en": "Empty this square",
+      "nl": "Vakje leegmaken",
+      "de": "Feld leeren",
+      "ro": "Golește căsuța"
+    },
+    "quiz-board-editor.fillBoard": {
+      "en": "Fill in the whole board",
+      "nl": "Het hele bord invullen",
+      "de": "Die ganze Tafel ausfüllen",
+      "ro": "Completează toată tabla"
+    },
+    "quiz-board-editor.found": {
+      "en": "What was found",
+      "nl": "Wat er gevonden is",
+      "de": "Was gefunden wurde",
+      "ro": "Ce s-a găsit"
+    },
+    "quiz-board-editor.foundN": {
+      "en": "{count} questions found",
+      "nl": "{count} vragen gevonden",
+      "de": "{count} Fragen gefunden",
+      "ro": "{count} întrebări găsite"
+    },
+    "quiz-board-editor.lineN": {
+      "en": "Line {number}:",
+      "nl": "Regel {number}:",
+      "de": "Zeile {number}:",
+      "ro": "Rândul {number}:"
+    },
+    "quiz-board-editor.most": {
+      "en": "{count} at most",
+      "nl": "Hoogstens {count}",
+      "de": "Höchstens {count}",
+      "ro": "Cel mult {count}"
+    },
+    "quiz-board-editor.mostCategories": {
+      "en": "A board has at most {count} categories",
+      "nl": "Een bord heeft hoogstens {count} categorieën",
+      "de": "Eine Tafel hat höchstens {count} Kategorien",
+      "ro": "O tablă are cel mult {count} categorii"
+    },
+    "quiz-board-editor.mostRows": {
+      "en": "A board has at most {count} rows",
+      "nl": "Een bord heeft hoogstens {count} rijen",
+      "de": "Eine Tafel hat höchstens {count} Zeilen",
+      "ro": "O tablă are cel mult {count} rânduri"
+    },
+    "quiz-board-editor.nameOnScreen": {
+      "en": "Name on the screen",
+      "nl": "Naam op het scherm",
+      "de": "Name auf dem Bildschirm",
+      "ro": "Numele de pe ecran"
+    },
+    "quiz-board-editor.nameSmall": {
+      "en": "“{name}” is long, so its letters get small on the screen.",
+      "nl": "‘{name}’ is lang, dus de letters worden klein op het scherm.",
+      "de": "„{name}“ ist lang, die Buchstaben werden auf dem Bildschirm klein.",
+      "ro": "„{name}” este lung, așa că literele devin mici pe ecran."
+    },
+    "quiz-board-editor.next": {
+      "en": "Next square",
+      "nl": "Volgend vakje",
+      "de": "Nächstes Feld",
+      "ro": "Căsuța următoare"
+    },
+    "quiz-board-editor.nextCategory": {
+      "en": "Next category",
+      "nl": "Volgende categorie",
+      "de": "Nächste Kategorie",
+      "ro": "Categoria următoare"
+    },
+    "quiz-board-editor.noAnswer": {
+      "en": "No answer yet. The game works, but the host sees nothing to check with.",
+      "nl": "Nog geen antwoord. Het spel werkt, maar de host heeft niets om mee te vergelijken.",
+      "de": "Noch keine Antwort. Das Spiel geht, aber der Host hat nichts zum Vergleichen.",
+      "ro": "Încă nu are răspuns. Jocul merge, dar gazda nu are cu ce compara."
+    },
+    "quiz-board-editor.noAnswerYet": {
+      "en": "No answer yet",
+      "nl": "Nog geen antwoord",
+      "de": "Noch keine Antwort",
+      "ro": "Încă fără răspuns"
+    },
+    "quiz-board-editor.noClock": {
+      "en": "No clock",
+      "nl": "Geen klok",
+      "de": "Keine Uhr",
+      "ro": "Fără ceas"
+    },
+    "quiz-board-editor.noQuestion": {
+      "en": "Without a question this square does not show in the game.",
+      "nl": "Zonder vraag is dit vakje niet te zien in het spel.",
+      "de": "Ohne Frage ist dieses Feld im Spiel nicht zu sehen.",
+      "ro": "Fără întrebare, căsuța nu apare în joc."
+    },
+    "quiz-board-editor.noRoom": {
+      "en": "No room left: a board has at most {categories} categories and {rows} rows.",
+      "nl": "Geen plek meer: een bord heeft hoogstens {categories} categorieën en {rows} rijen.",
+      "de": "Kein Platz mehr: Eine Tafel hat höchstens {categories} Kategorien und {rows} Zeilen.",
+      "ro": "Nu mai este loc: o tablă are cel mult {categories} categorii și {rows} rânduri."
+    },
+    "quiz-board-editor.notesNoAnswer": {
+      "en": "{count} questions have no answer yet",
+      "nl": "{count} vragen hebben nog geen antwoord",
+      "de": "{count} Fragen haben noch keine Antwort",
+      "ro": "{count} întrebări nu au încă răspuns"
+    },
+    "quiz-board-editor.notesNoAnswerOne": {
+      "en": "1 question has no answer yet",
+      "nl": "1 vraag heeft nog geen antwoord",
+      "de": "1 Frage hat noch keine Antwort",
+      "ro": "1 întrebare nu are încă răspuns"
+    },
+    "quiz-board-editor.notesNoQuestion": {
+      "en": "{count} squares have an answer but no question",
+      "nl": "{count} vakjes hebben een antwoord maar geen vraag",
+      "de": "{count} Felder haben eine Antwort, aber keine Frage",
+      "ro": "{count} căsuțe au răspuns, dar nu au întrebare"
+    },
+    "quiz-board-editor.notesNoQuestionOne": {
+      "en": "1 square has an answer but no question",
+      "nl": "1 vakje heeft een antwoord maar geen vraag",
+      "de": "1 Feld hat eine Antwort, aber keine Frage",
+      "ro": "1 căsuță are răspuns, dar nu are întrebare"
+    },
+    "quiz-board-editor.onlyYou": {
+      "en": "Only the host sees the answer",
+      "nl": "Alleen de host ziet het antwoord",
+      "de": "Nur der Host sieht die Antwort",
+      "ro": "Doar gazda vede răspunsul"
+    },
+    "quiz-board-editor.orClick": {
+      "en": "or click a square on the screen",
+      "nl": "of klik op een vakje op het scherm",
+      "de": "oder klicke auf ein Feld auf dem Bildschirm",
+      "ro": "sau apasă pe o căsuță de pe ecran"
+    },
+    "quiz-board-editor.paste": {
+      "en": "Paste questions",
+      "nl": "Vragen plakken",
+      "de": "Fragen einfügen",
+      "ro": "Lipește întrebări"
+    },
+    "quiz-board-editor.pasteForm": {
+      "en": "A category on its own line, then: points, question = answer.",
+      "nl": "Een categorie op een eigen regel, daarna: punten, vraag = antwoord.",
+      "de": "Eine Kategorie in einer eigenen Zeile, dann: Punkte, Frage = Antwort.",
+      "ro": "O categorie pe propriul rând, apoi: puncte, întrebare = răspuns."
+    },
+    "quiz-board-editor.pasteHere": {
+      "en": "Your questions",
+      "nl": "Jouw vragen",
+      "de": "Deine Fragen",
+      "ro": "Întrebările tale"
+    },
+    "quiz-board-editor.points": {
+      "en": "Points",
+      "nl": "Punten",
+      "de": "Punkte",
+      "ro": "Puncte"
+    },
+    "quiz-board-editor.previous": {
+      "en": "Previous square",
+      "nl": "Vorig vakje",
+      "de": "Vorheriges Feld",
+      "ro": "Căsuța anterioară"
+    },
+    "quiz-board-editor.previousCategory": {
+      "en": "Previous category",
+      "nl": "Vorige categorie",
+      "de": "Vorherige Kategorie",
+      "ro": "Categoria anterioară"
+    },
+    "quiz-board-editor.putN": {
+      "en": "{count} questions are on the board",
+      "nl": "{count} vragen staan op het bord",
+      "de": "{count} Fragen stehen auf der Tafel",
+      "ro": "{count} întrebări sunt pe tablă"
+    },
+    "quiz-board-editor.putOnBoard": {
+      "en": "Put on the board",
+      "nl": "Op het bord zetten",
+      "de": "Auf die Tafel setzen",
+      "ro": "Pune pe tablă"
+    },
+    "quiz-board-editor.question": {
+      "en": "Question",
+      "nl": "Vraag",
+      "de": "Frage",
+      "ro": "Întrebare"
+    },
+    "quiz-board-editor.remove": {
+      "en": "Remove",
+      "nl": "Verwijderen",
+      "de": "Entfernen",
+      "ro": "Șterge"
+    },
+    "quiz-board-editor.removeAsk": {
+      "en": "Remove “{name}”?",
+      "nl": "‘{name}’ verwijderen?",
+      "de": "„{name}“ entfernen?",
+      "ro": "Ștergi „{name}”?"
+    },
+    "quiz-board-editor.removeCategory": {
+      "en": "Remove {name}",
+      "nl": "{name} verwijderen",
+      "de": "{name} entfernen",
+      "ro": "Șterge {name}"
+    },
+    "quiz-board-editor.removeRow": {
+      "en": "Remove row {number}",
+      "nl": "Rij {number} verwijderen",
+      "de": "Zeile {number} entfernen",
+      "ro": "Șterge rândul {number}"
+    },
+    "quiz-board-editor.removeText": {
+      "en": "The {count} filled squares in it go too. You can undo this in the editor.",
+      "nl": "De {count} ingevulde vakjes gaan ook weg. Je kunt dit in de editor ongedaan maken.",
+      "de": "Die {count} ausgefüllten Felder darin gehen mit. Im Editor kannst du das rückgängig machen.",
+      "ro": "Se șterg și cele {count} căsuțe completate. Poți anula asta în editor."
+    },
+    "quiz-board-editor.removeTextOne": {
+      "en": "The filled square in it goes too. You can undo this in the editor.",
+      "nl": "Het ingevulde vakje gaat ook weg. Je kunt dit in de editor ongedaan maken.",
+      "de": "Das ausgefüllte Feld darin geht mit. Im Editor kannst du das rückgängig machen.",
+      "ro": "Se șterge și căsuța completată. Poți anula asta în editor."
+    },
+    "quiz-board-editor.replace": {
+      "en": "Replace “{question}”",
+      "nl": "‘{question}’ vervangen",
+      "de": "„{question}“ ersetzen",
+      "ro": "Înlocuiește „{question}”"
+    },
+    "quiz-board-editor.replaceAll": {
+      "en": "Replace all {count} questions that are there already",
+      "nl": "Alle {count} vragen die er al staan vervangen",
+      "de": "Alle {count} vorhandenen Fragen ersetzen",
+      "ro": "Înlocuiește toate cele {count} întrebări existente"
+    },
+    "quiz-board-editor.right": {
+      "en": "Right",
+      "nl": "Goed",
+      "de": "Richtig",
+      "ro": "Corect"
+    },
+    "quiz-board-editor.rowN": {
+      "en": "Row {number}",
+      "nl": "Rij {number}",
+      "de": "Zeile {number}",
+      "ro": "Rândul {number}"
+    },
+    "quiz-board-editor.rowRight": {
+      "en": "Row {number}, points for right",
+      "nl": "Rij {number}, punten voor goed",
+      "de": "Zeile {number}, Punkte für richtig",
+      "ro": "Rândul {number}, puncte pentru corect"
+    },
+    "quiz-board-editor.rowWrong": {
+      "en": "Row {number}, points lost for wrong",
+      "nl": "Rij {number}, punten eraf bij fout",
+      "de": "Zeile {number}, Punktabzug für falsch",
+      "ro": "Rândul {number}, puncte pierdute pentru greșit"
+    },
+    "quiz-board-editor.sampleNames": {
+      "en": "Food, Animals, Flags, Songs, Movies",
+      "nl": "Eten, Dieren, Vlaggen, Liedjes, Films",
+      "de": "Essen, Tiere, Flaggen, Lieder, Filme",
+      "ro": "Mâncare, Animale, Steaguri, Cântece, Filme"
+    },
+    "quiz-board-editor.seconds": {
+      "en": "{count} s",
+      "nl": "{count} s",
+      "de": "{count} s",
+      "ro": "{count} s"
+    },
+    "quiz-board-editor.seeBoard": {
+      "en": "See the whole board",
+      "nl": "Het hele bord bekijken",
+      "de": "Die ganze Tafel ansehen",
+      "ro": "Vezi toată tabla"
+    },
+    "quiz-board-editor.swapHint": {
+      "en": "Drag it onto another square to swap them, or press Alt and an arrow key.",
+      "nl": "Sleep het op een ander vakje om ze te ruilen, of druk op Alt en een pijltjestoets.",
+      "de": "Ziehe es auf ein anderes Feld, um sie zu tauschen, oder drücke Alt und eine Pfeiltaste.",
+      "ro": "Trage-o pe altă căsuță ca să le schimbi între ele sau apasă Alt și o săgeată."
+    },
+    "quiz-board-editor.swapped": {
+      "en": "{a} and {b} are swapped",
+      "nl": "{a} en {b} zijn geruild",
+      "de": "{a} und {b} sind getauscht",
+      "ro": "{a} și {b} au fost schimbate între ele"
+    },
+    "quiz-board-editor.theyPlay": {
+      "en": "They play",
+      "nl": "Ze spelen",
+      "de": "Sie spielen",
+      "ro": "Se joacă"
+    },
+    "quiz-board-editor.tryEmpty": {
+      "en": "Fill in at least one square first",
+      "nl": "Vul eerst minstens één vakje in",
+      "de": "Fülle zuerst mindestens ein Feld aus",
+      "ro": "Completează mai întâi cel puțin o căsuță"
+    },
+    "quiz-board-editor.tryIt": {
+      "en": "Try it",
+      "nl": "Uitproberen",
+      "de": "Ausprobieren",
+      "ro": "Încearcă"
+    },
+    "quiz-board-editor.typeQuestion": {
+      "en": "Type the question",
+      "nl": "Typ de vraag",
+      "de": "Frage eintippen",
+      "ro": "Scrie întrebarea"
+    },
+    "quiz-board-editor.why_noCategory": {
+      "en": "no category above it",
+      "nl": "er staat geen categorie boven",
+      "de": "darüber steht keine Kategorie",
+      "ro": "nu are categorie deasupra"
+    },
+    "quiz-board-editor.why_noQuestion": {
+      "en": "no question on it",
+      "nl": "er staat geen vraag op",
+      "de": "darauf steht keine Frage",
+      "ro": "nu are întrebare"
+    },
+    "quiz-board-editor.why_tooLong": {
+      "en": "too long",
+      "nl": "te lang",
+      "de": "zu lang",
+      "ro": "prea lung"
+    },
+    "quiz-board-editor.why_tooManyPoints": {
+      "en": "too many points",
+      "nl": "te veel punten",
+      "de": "zu viele Punkte",
+      "ro": "prea multe puncte"
+    },
+    "quiz-board-editor.wrong": {
+      "en": "Wrong",
+      "nl": "Fout",
+      "de": "Falsch",
+      "ro": "Greșit"
+    },
     "quiz-board.back": {
       "en": "Back to the board",
       "nl": "Terug naar het bord",
@@ -45837,6 +46383,12 @@
     "scene-steps.allIn": {
       "en": "Every step is in · steps always play in this order"
     },
+    "scene-steps.answer": {
+      "en": "Answer",
+      "nl": "Antwoord",
+      "de": "Antwort",
+      "ro": "Răspuns"
+    },
     "scene-steps.barAfter": {
       "en": "After the reveal"
     },
@@ -45848,6 +46400,12 @@
     },
     "scene-steps.bigTextHint": {
       "en": "From the scene type · type to change"
+    },
+    "scene-steps.board": {
+      "en": "Board",
+      "nl": "Bord",
+      "de": "Tafel",
+      "ro": "Tablă"
     },
     "scene-steps.cancel": {
       "en": "Cancel"

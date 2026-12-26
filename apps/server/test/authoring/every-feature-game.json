@@ -50,6 +50,7 @@
     { "id": "draw-relay", "type": "minigame", "question": "Relay drawing!", "game": "relay-drawing", "seconds": 90, "after": { "territory": { "seconds": 25 } }, "next": "pool" },
     { "id": "draw-together", "type": "minigame", "question": "Draw together!", "game": "draw-together", "settings": { "sees": "edge", "moving": true, "scenes": 2, "drawSeconds": 60, "guessSeconds": 40, "choices": 2, "decides": "host", "linesUp": true, "points": { "gotIt": 12 }, "ideas": ["A penguin misses the bus", "Grandma wins the lottery"], "wordLanguage": "nl" }, "next": "pool" },
     { "id": "pool", "type": "duel", "question": "8-ball pool", "game": "eight-ball", "pick": "random", "points": 10, "betPoints": 2, "seconds": 20, "matchSeconds": 120, "ready": true, "settings": { "ballBehavior": { "preset": "arcade" }, "start": { "side": "random", "percent": 30 }, "felt": "blue" } },
+    { "id": "board", "type": "quiz-board", "title": "Quiz board", "answerSeconds": 8, "wrongPoints": [0, 100], "board": "Food\n100 Which fruit is in guacamole? = Avocado\n200 What is sushi rolled in? = Nori\n\nAnimals\n100 What is a baby kangaroo called? = Joey\n200 How many legs does a spider have? = Eight" },
     { "id": "results", "type": "scoreboard", "title": "Final scores", "show": "players" }
   ]
 }

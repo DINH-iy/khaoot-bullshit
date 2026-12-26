@@ -30,7 +30,7 @@ function kindOf(stage: Stage): string {
   const input = record(stage['input']);
   if (stage.kind === 'collect') return ({ choice: 'Quiz', order: 'Put in order', text: 'Writing', media: 'Upload', drawing: 'Drawing' } as Record<string, string>)[String(input['kind'])] ?? 'Round';
   if (stage.kind === 'scoreboard' && stage['round'] === true) return 'Points this round';
-  return ({ info: 'Info', scoreboard: 'Scoreboard', challenge: 'Challenge', vote: 'Vote', route: 'Party choice', minigame: 'Minigame', duel: 'Duel', teams: 'Pick teams', answers: 'Show answers', whowrote: 'Who wrote this?', aboutplayer: 'Quiz about a player', mostlikely: 'Most likely to…' } as Record<string, string>)[stage.kind] ?? stage.kind;
+  return ({ info: 'Info', scoreboard: 'Scoreboard', challenge: 'Challenge', vote: 'Vote', route: 'Party choice', minigame: 'Minigame', duel: 'Duel', teams: 'Pick teams', answers: 'Show answers', whowrote: 'Who wrote this?', aboutplayer: 'Quiz about a player', mostlikely: 'Most likely to…', quizboard: 'Quiz board' } as Record<string, string>)[stage.kind] ?? stage.kind;
 }
 const plural = (kind: string) => (kind === 'Quiz' ? 'questions' : 'parts');
 
@@ -53,6 +53,14 @@ function stageLines(stage: Stage, number: string): string[] {
   if (input['kind'] === 'number') {
     const unit = typeof input['unit'] === 'string' ? ` ${input['unit']}` : '';
     out.push(`${indent}${scoring['kind'] === 'closest-number' ? `right number: ${String(scoring['answer'])}${unit} · ` : ''}from ${String(input['min'])} to ${String(input['max'])}${unit}`);
+  }
+  if (stage.kind === 'quizboard') {
+    const board = record(stage['board']); const rows = list(board['rows']);
+    for (const category of list(board['categories'])) {
+      const squares = Array.isArray(category['squares']) ? category['squares'].map(record) : [];
+      const filled = rows.flatMap((row, index) => squares[index]?.['question'] ? [`${String(row['right'])} ${oneLine(String(squares[index]!['question']))}${squares[index]!['answer'] ? ` = ${oneLine(String(squares[index]!['answer']))}` : ''}`] : []);
+      out.push(`${indent}${oneLine(String(category['name']))}`, ...filled.map(line => `${indent}  ${line}`));
+    }
   }
   if (stage.kind === 'info' && stage.prompt) out.push(`    text: ${oneLine(stage.prompt)}`);
   if (stage.kind === 'route') {

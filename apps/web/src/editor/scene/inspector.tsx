@@ -42,6 +42,8 @@ import { MediaField } from './fields/media-field.js';
 import { musicSummary, SceneMusicFields } from './fields/music-fields.js';
 import { DEFAULT_TEAM_NAMES, defaultTeamColor, isMinigameKey, MINIGAME_KEYS, TEAM_MINIGAMES, type MinigameKey } from '@party/contracts';
 import { gameName } from '../../presentation/game-names.js';
+import { playMode, type PlayMode } from './fields/play-mode.js';
+import { QuizBoardFields } from '../quiz-board/board-fields.js';
 import { isRoundScene, drawGameOf, isDrawScene, stageLabel, withDrawGame, isWheelScene, isEndTeamsScene, followingScenes, followsTeams, playsInTeams, cardText, connect, connectProblem, deleteScene, disconnect, isRoute, isVotable, optionsOf, quizKind, setRouteOptions, uniqueKey, updateStage, withQuizKind, WRITING_STARTERS, type Definition, type Node, type Option, type Stage } from '../model.js';
 
 type Change = (next: Definition, group?: string) => void;
@@ -109,7 +111,7 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
   const withPlaces = <T extends Record<string, unknown>>(base: T, places: Places | undefined): T => { const copy: Record<string, unknown> = { ...base }; if (places) copy['places'] = places; else delete copy['places']; return copy as T; };
   const fastest = (legendFor: string) => <PlacesFields legend={t('extraFastest', { what: legendFor })} hint={t('extraFastestHint')} value={scoring?.places} onChange={places => edit(current => ({ ...current, scoring: withPlaces(scoring ?? {}, places) }), 'places')} />;
   const poolStage = stage.kind === 'duel' && (stage['contest'] as { kind?: string; game?: string } | undefined)?.game === 'eight-ball';
-  const timed = !poolStage && !(stage.kind === 'duel' && stage['pick'] === 'teams') && !(stage.kind === 'route' && (stage['decide'] as { method?: string }).method === 'host') && stage.kind !== 'scoreboard' && stage.kind !== 'answers' && stage.kind !== 'teams' && !isWheelScene(stage);
+  const timed = stage.kind !== 'quizboard' && !poolStage && !(stage.kind === 'duel' && stage['pick'] === 'teams') && !(stage.kind === 'route' && (stage['decide'] as { method?: string }).method === 'host') && stage.kind !== 'scoreboard' && stage.kind !== 'answers' && stage.kind !== 'teams' && !isWheelScene(stage);
   const graphRound = stage.kind === 'minigame' && stage['game'] === 'draw-the-graph';
   const openRound = stage.kind === 'collect' && (input?.kind === 'text' || input?.kind === 'media' || input?.kind === 'drawing');
   // A Vote scene that votes on this round: it then gives no points of its own.
@@ -117,7 +119,8 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
   const votedOn = definition.nodes.some(other => other.stages.some(part => (part.kind === 'vote' && (part['source'] as { nodeKey?: string; stageKey?: string } | undefined)?.nodeKey === node.key && (part['source'] as { stageKey?: string }).stageKey === stage.key)
     || ((part.kind === 'whowrote' || part.kind === 'aboutplayer') && ((part['sources'] as { nodeKey?: string; stageKey?: string }[] | undefined) ?? []).some(source => source.nodeKey === node.key && source.stageKey === stage.key))));
   const hasPoints = openRound || (stage.kind === 'collect' && (input?.kind === 'choice' || input?.kind === 'order' || input?.kind === 'number')) || stage.kind === 'challenge' || stage.kind === 'vote' || stage.kind === 'whowrote' || stage.kind === 'aboutplayer' || stage.kind === 'mostlikely' || (stage.kind === 'duel' && !poolStage) || (stage.kind === 'minigame' && stage['game'] !== 'lucky-doors');
-  const hasPlay = ['collect', 'challenge', 'vote', 'minigame'].includes(stage.kind);
+  const board = stage.kind === 'quizboard';
+  const hasPlay = board || ['collect', 'challenge', 'vote', 'minigame'].includes(stage.kind);
   const voting = stage['voteMode'] === 'multi' || stage['voteMode'] === 'ranked' ? stage['voteMode'] : 'single';
   const incoming = definition.edges.filter(edge => edge.to === node.key);
   const hasTeamSetup = node.stages.slice(0, index).some(part => part.kind === 'teams') ||
@@ -139,19 +142,19 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
         onChange={value => edit(current => { const next: Stage = { ...current }; if (value === 'host') next['clockStart'] = 'host'; else delete next['clockStart']; return next; }, 'clock-start')} />
       {stage['clockStart'] === 'host' && <p className="hint">{t('clockHostHint')}</p>}</>}</>;
   const whoPlays = hasPlay && !graphRound && !(stage.kind === 'minigame' && isSharedPrediction(String(stage['game'])));
-  const hasMedia = (inlineMedia || !readOnly) && !roundGraphic;
+  const hasMedia = (inlineMedia || !readOnly) && !roundGraphic && !board;
   // A Round scene (owner, 13 Dec 2026): Round (its name, what it shows, its texts), Design (round graphic or own design; not “Look”, the editor's Look view) and Moving on.
   const tabs = (roundScene ? [
     ['content', b('tabRound'), b('tipRound')], ['look', b('tabDesign'), b('tipRoundLook')], ['moving', panel('movingOn'), b('tipMoving')],
     ...(hasMedia ? [['media', b('tabMedia'), b('tipMedia')]] : []),
     ['music', b('tabMusic'), b('tipMusic')], ['notes', b('tabNotes'), b('tipNotes')],
   ] : [
-    ['content', b(quiz ? 'tabQuestion' : stage.kind === 'minigame' ? 'tabGame' : stage.kind === 'teams' ? 'tabTeams' : 'tabContent'), b(stage.kind === 'teams' ? 'tipTeams' : stage.kind === 'minigame' ? 'tipGame' : 'tipContent')],
+    ['content', b(quiz ? 'tabQuestion' : stage.kind === 'minigame' ? 'tabGame' : stage.kind === 'teams' ? 'tabTeams' : board ? 'tabBoard' : 'tabContent'), b(stage.kind === 'teams' ? 'tipTeams' : stage.kind === 'minigame' ? 'tipGame' : 'tipContent')],
     ...(hasMedia ? [['media', b('tabMedia'), b('tipMedia')]] : []),
     ...(routeVotes ? [['deciding', b('tabDeciding'), b('tipDeciding')]] : []),
     ...(hasPoints ? [['points', b('tabPoints'), b('tipPoints')]] : []),
     ...(sceneChips(stage).length ? [['chips', b('tabChips'), b('tipChips')]] : []),
-    ...(whoPlays && playsInTeams(definition, node.key, stage) ? [['team', b('tabTeam'), b('tipTeam')]] : []),
+    ...(whoPlays && !board && playsInTeams(definition, node.key, stage) ? [['team', b('tabTeam'), b('tipTeam')]] : []),
     ...(whoPlays || (timerApart && timed && !routeVotes) ? [['play', b('tabPlay'), b('tipPlay')]] : []),
     ['music', b('tabMusic'), b('tipMusic')], ['notes', b('tabNotes'), b('tipNotes')],
   ]) as [PanelTab, string, string][];
@@ -203,7 +206,9 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
     <div className={`panel-tab-body tab-${tab}`} role="tabpanel" id={`${group}-panel`} aria-labelledby={`${group}-tab-${tab}`}>
     {tab === 'look' && roundScene && <><RoundFields part="look" stage={stage} edit={edit} readOnly={Boolean(readOnly)} />{roundGraphic ? graphicOnPhones : phonesShow}</>}
     {tab === 'moving' && roundScene && movingOn}
-    {tab === 'content' && <>
+    {tab === 'content' && board && <><QuizBoardFields definition={definition} node={node} index={index} readOnly={Boolean(readOnly)} onChange={onChange}
+      playFields={<PlayFields definition={definition} node={node} index={index} onChange={onChange} />} />{extra}</>}
+    {tab === 'content' && !board && <>
       {stage.kind === 'duel' && !poolStage && <DuelFields part="card" stage={stage} onChange={(next, field) => edit(() => next, field)} />}
       {stage.kind === 'minigame' && !Array.isArray(stage['draw']) && <><MinigameCard key={`${node.key}:${stage.key}`} definition={definition} nodeKey={node.key} index={index} onChange={onChange} /><h3 className="panel-group-head">{b('onScreens')}</h3>
         <MinigameTitle stage={stage} readOnly={readOnly} onChange={prompt => edit(current => ({ ...current, prompt }), 'prompt')} /></>}
@@ -523,25 +528,20 @@ function TeamNameFields({ form, onChange }: { form: Form; onChange: (form: Form)
 // What happens to the team scores when teams are made again.
 const carryover = () => [{ value: 'fresh', label: t('cFresh') }, { value: 'keep', label: t('cKeep') }, { value: 'members', label: t('cMembers') }, { value: 'redistribute', label: t('cRedistribute') }, { value: 'manual', label: t('cManual') }];
 /** Solo or teams for one part; empty means it follows the game's setting. */
+const PLAY_LABEL = { 'game-default': 'whoGame', follow: 'whoFollow', solo: 'whoSolo', game: 'whoTeams', round: 'whoSpecial' } as const;
 function PlayFields({ definition, node, index, onChange }: { definition: Definition; node: Node; index: number; onChange: Change }) {
   const stage = node.stages[index]!; const play = stage['play'] as { kind: string; lineup?: { kind: string; form?: Form; carryover?: string }; answers?: string; points?: string } | undefined;
   // Without a game-wide default (games made with Pick teams scenes), no setting means everyone for themselves.
-  const gameDefault = Boolean(definition['play']); const b = useTexts('editor-bar');
-  // After a Pick teams scene whose later scenes follow its teams: no setting means those teams (until End teams).
-  const following = !gameDefault && followingScenes(definition).has(node.key);
-  const mode = !play ? (gameDefault ? 'game-default' : following ? 'follow' : 'solo') : play.kind === 'solo' ? 'solo' : play.lineup?.kind ?? 'game';
+  const b = useTexts('editor-bar');
+  const { mode, modes, choose } = playMode(definition, node, index);
   // A solo game has no teams to play in: that choice appears once the game has a Pick teams scene.
   const teamScenes = definition.nodes.some(other => other.stages.some(part => part.kind === 'teams'));
   const set = (next: unknown) => onChange(updateStage(definition, node.key, index, current => { const copy: Stage = { ...current }; if (next === undefined) delete copy['play']; else copy['play'] = next; return copy; }));
-  const teamsWith = (lineup: unknown) => ({ kind: 'teams', lineup, answers: play?.answers ?? 'everyone', points: play?.points ?? 'both' });
   const defaultForm: Form = { split: { kind: 'count', teams: 2 }, formation: 'random' };
   return <fieldset className="plain-fields"><legend className="visually-hidden">{t('whoPlaysThis')}</legend>
     <Segmented label={t('whoPlays')} value={mode} choices={[
-      ...(gameDefault ? [{ value: 'game-default', label: b('whoGame') }] : []), ...(following ? [{ value: 'follow', label: b('whoFollow') }] : []), { value: 'solo', label: b('whoSolo') },
-      ...(teamScenes || mode === 'game' ? [{ value: 'game', label: b('whoTeams') }] : []),
-      { value: 'round', label: b('whoSpecial') }, ...(mode === 'reform' ? [{ value: 'reform', label: t('reform') }] : [])]}
-      onChange={value => set(value === 'game-default' || value === 'follow' ? undefined : value === 'solo' ? (gameDefault || following ? { kind: 'solo' } : undefined) : value === 'game' ? teamsWith({ kind: 'game' })
-        : value === 'round' ? teamsWith({ kind: 'round', form: play?.lineup?.form ?? defaultForm }) : teamsWith({ kind: 'reform', form: play?.lineup?.form ?? defaultForm, carryover: 'fresh' }))} />
+      ...modes.map(value => ({ value, label: value === 'reform' ? t('reform') : b(PLAY_LABEL[value]) }))]}
+      onChange={value => onChange(choose(value as PlayMode))} />
     <p className="hint">{mode === 'follow' ? b('whoFollowHint') : mode === 'solo' ? b('whoSoloHint') : mode === 'game' ? b('whoTeamsHint') : mode === 'round' ? b('whoSpecialHint') : mode === 'game-default' ? b('whoGameHint') : ''}</p>
     {mode === 'game' && !teamScenes && <p className="hint warn">{t('noTeamScene')}</p>}
     {play?.kind === 'teams' && <>

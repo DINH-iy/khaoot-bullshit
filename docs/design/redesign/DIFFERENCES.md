@@ -1400,3 +1400,19 @@ Compared on 26 Dec 2026 with the views of this part, side by side, and played th
 | No shared screen connected | — | The answer is covered; the host holds the eye to read it | Players may look along on that screen. |
 | The result | — | The result every challenge has, with the points won or lost | The boards do not draw one. |
 | 8 and more players, 40 letters in a category | — | Faces with points and *+3 more*; the name gets smaller, then *…* | Everything has to fit on one screen. |
+
+## 70 Quiz board, part 3: the editor (step 11.10)
+
+Compared on 27 Dec 2026 with the editor views, side by side, and used in a real browser.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Top bar, scene list, scene picker, the row under the canvas, tabs | Drawn a little differently | As they are for every scene | The spec: around the scene, the app is right. |
+| Canvas, an empty square | Its amount, as any other | Its amount faded, with a dashed edge and a plus | It does not show in the game, so the maker sees which are left. |
+| Panel and window | Text, Picture, Sound, Video; First to buzz or Everybody answers; Power-ups; Last question | Not there | Parts 4 and 5 build them; nothing is shown that does not work. |
+| Panel | — | *Name on the screen*, and notes such as *2 questions have no answer yet* | The name is the scene's own text; the spec asks for the note. |
+| Panel, *Only you see the answer* | *Only you* | *Only the host sees the answer* | Who makes the game is not always the host. |
+| Big window, rows and categories | Only a plus | Also a bin: in a category's head while its name is changed, and behind each row | Otherwise a row could not be removed. A filled one asks first. |
+| Big window, typing | In the squares | In the window next to the square, which opens ready to type; the square shows it at once | The answer needs a place too, and one way of typing is enough. |
+| Paste questions | Every line found, with a tick | Also a box to tick for a question that is there already, lines it could not read, and the form in one line | The spec: it replaces only what the maker agrees to. |
+| A phone | — | One category at a time, a square's fields from below | The spec asks for it; the boards do not draw it. |

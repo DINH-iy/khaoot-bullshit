@@ -85,7 +85,7 @@ export function MinigameSetUp({ definition, nodeKey, index, start, onApply, onCl
 }
 
 /** The row of buttons, and the one setting that is open right above its button (a sheet from below on a narrow window). */
-function Settings({ buttons, closeOpen }: { buttons: SetUpButton[]; closeOpen: { current: (() => void) | null } }) {
+export function Settings({ buttons, closeOpen }: { buttons: SetUpButton[]; closeOpen: { current: (() => void) | null } }) {
   const t = useTexts('minigame-set-up'); const id = useId(); const [open, setOpen] = useState<string | null>(null); const row = useRef<HTMLDivElement>(null); const popup = useRef<HTMLDivElement>(null); const inside = useRef(false);
   const [spot, setSpot] = useState<CSSProperties>(); const shown = buttons.find(button => button.key === open);
   const close = (back = true) => { if (back) row.current?.querySelector<HTMLElement>(`[data-setting="${open}"]`)?.focus(); setOpen(null); };

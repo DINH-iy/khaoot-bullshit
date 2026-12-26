@@ -1,3 +1,4 @@
+import { QuizBoardPicture } from '../quiz-board/picture.js';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { isMinigameKey, type ArcadeGame, type PrefabContent } from '@party/contracts';
 import { Icon, type IconName } from './icons.js';
@@ -107,7 +108,7 @@ export function ScenePicker({ label, where, onPick, onCancel, onPrefab, quickKey
   const group = shown ? SCENE_GROUPS.find(entry => entry.types.includes(shown.type)) : undefined;
   // What the preview draws and says per type (board FlowDesktopAdd): answer tiles, bars or the type's icon; a longer line; a few facts.
   const games = (SCENE_VARIANTS['minigame'] ?? []).length;
-  const examples: Record<SceneType, { kind: 'tiles' | 'bars' | 'big'; long: string; facts: string[] }> = {
+  const examples: Record<SceneType, { kind: 'tiles' | 'bars' | 'big' | 'board'; long: string; facts: string[] }> = {
     quiz: { kind: 'tiles', long: t('longQuiz'), facts: [t('phones'), t('fScored'), t('fSeconds', { count: 20 })] }, order: { kind: 'bars', long: t('longOrder'), facts: [t('phones'), t('fScored')] },
     number: { kind: 'big', long: t('longNumber'), facts: [t('phones'), t('fScored'), t('fSeconds', { count: 20 })] },
     writing: { kind: 'big', long: t('longWriting'), facts: [t('phones'), t('fPairsVote')] }, upload: { kind: 'big', long: t('longUpload'), facts: [t('phones'), t('fMedia')] },
@@ -116,7 +117,7 @@ export function ScenePicker({ label, where, onPick, onCancel, onPrefab, quickKey
     draw: { kind: 'big', long: t('longDraw'), facts: [t('fRandom'), t('fSharedRoute')] }, 'draw-routes': { kind: 'big', long: t('longDrawRoutes'), facts: [t('fRandom'), t('fBranches')] },
     duel: { kind: 'big', long: t('longDuel'), facts: [t('fTwoPlayers'), t('fBets')] }, wheel: { kind: 'big', long: t('longWheel'), facts: [t('fHostSpins')] },
     intro: { kind: 'big', long: t('longIntro'), facts: [t('fEveryScreen')] }, info: { kind: 'big', long: t('longInfo'), facts: [t('fEveryScreen')] }, round: { kind: 'big', long: t('longRound'), facts: [t('fEveryScreen')] },
-    scoreboard: { kind: 'bars', long: t('longScoreboard'), facts: [t('fEveryScreen')] }, points: { kind: 'bars', long: t('longPoints'), facts: [t('fEveryScreen')] }, whowrote: { kind: 'big', long: t('longWhoWrote'), facts: [t('phones'), t('fScored')] }, aboutplayer: { kind: 'tiles', long: t('longAboutPlayer'), facts: [t('phones'), t('fScored')] }, mostlikely: { kind: 'big', long: t('longMostLikely'), facts: [t('phones'), t('fVote')] }, answers: { kind: 'big', long: t('longAnswers'), facts: [t('fEveryScreen'), t('fHostSteps')] }, route: { kind: 'bars', long: t('longRoute'), facts: [t('fBranches'), t('fVote')] },
+    scoreboard: { kind: 'bars', long: t('longScoreboard'), facts: [t('fEveryScreen')] }, points: { kind: 'bars', long: t('longPoints'), facts: [t('fEveryScreen')] }, whowrote: { kind: 'big', long: t('longWhoWrote'), facts: [t('phones'), t('fScored')] }, aboutplayer: { kind: 'tiles', long: t('longAboutPlayer'), facts: [t('phones'), t('fScored')] }, quizboard: { kind: 'board', long: t('longQuizBoard'), facts: [t('phones'), t('fHostDecides'), t('fScored')] }, mostlikely: { kind: 'big', long: t('longMostLikely'), facts: [t('phones'), t('fVote')] }, answers: { kind: 'big', long: t('longAnswers'), facts: [t('fEveryScreen'), t('fHostSteps')] }, route: { kind: 'bars', long: t('longRoute'), facts: [t('fBranches'), t('fVote')] },
     teams: { kind: 'big', long: t('longTeams'), facts: [t('fTeams')] }, 'end-teams': { kind: 'big', long: t('longEndTeams'), facts: [t('fEveryScreen')] } };
   const example = shown ? examples[shown.type] : undefined;
   return <div className="scene-picker ui-pop-in" role="dialog" aria-label={heading} onPointerDown={event => event.stopPropagation()} onKeyDown={onKey}>
@@ -157,10 +158,10 @@ export function ScenePicker({ label, where, onPick, onCancel, onPrefab, quickKey
       </div>
       <div className="picker-preview" aria-live="polite">
         {shown ? <>
-          <div className="picker-stage" aria-hidden="true">{game ? <GameCover game={game} /> : <><strong>{example?.kind === 'tiles' ? t('exampleQuestion') : shown.name}</strong>
+          <div className="picker-stage" aria-hidden="true">{game ? <GameCover game={game} /> : example?.kind === 'board' ? <QuizBoardPicture /> : <><strong>{example?.kind === 'tiles' ? t('exampleQuestion') : shown.name}</strong>
             {example?.kind === 'tiles' ? <span className="picker-tiles"><i /><i /><i /><i /></span> : example?.kind === 'bars' ? <span className="picker-bars"><i /><i /><i /></span>
               : <span className="picker-big"><Icon name={shown.icon} size={28} /></span>}</>}
-            <span className="picker-stage-where">{t('sharedScreen')}</span></div>
+            {example?.kind !== 'board' && <span className="picker-stage-where">{t('sharedScreen')}</span>}</div>
           <div className="picker-about"><strong>{shown.name}</strong><p>{shown.variant || !example ? shown.hint : example.long}</p></div>
           <p className="picker-chips">{shown.variant || !example ? <><span>{t('phones')}</span>{group && <span>{group.name}</span>}</> : example.facts.map(fact => <span key={fact}>{fact}</span>)}</p>
           <span className="picker-grow" />

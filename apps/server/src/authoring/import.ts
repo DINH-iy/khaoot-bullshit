@@ -1,6 +1,7 @@
 import { ROUND_GRAPHICS, RoundPartsSchema, type RoundGraphic, AWARD_SECONDS, FinaleLookSchema, BreakPictureSchema, BRICK_MAX_SECONDS, CARRYOVERS, BUILTIN_SOUNDS, MAX_OWN_REACTIONS, MAX_SOUNDS, HEX_COLOR, IdleCloseMinutesSchema, GET_READY_MAX, MAX_ANSWER_SOURCES, MAX_CRITERIA, SHOWN_ANSWER_NAMES, pointsAtStake } from '@party/contracts';
 import { DEFAULT_TEAM_NAMES, DIFFICULTIES, difficultiesOf, parseMinigameSettings, withDifficulty, HEAD_TO_HEAD_GAMES, HEAD_TO_HEAD_KEYS, isMinigameKey, MAX_OPEN_INVITES, MINIGAME_KEYS, MINIGAME_SCORING_KINDS, MINIGAME_TIEBREAKS, MINIGAMES, TEAM_MINIGAMES, TEAM_ONLY_MINIGAMES, type MinigameKey, SceneMediaSchema, SceneMusicSchema, GameMusicSchema, RevealSoundSchema, EventCueSettingsSchema } from '@party/contracts';
 import { togetherFrom } from './draw-together.js';
+import { quizBoardFrom } from './quiz-board.js';
 // Text import. Accepts the exact game format, or a simpler one written for
 // people and AI assistants (documented in apps/web/src/hosting/ai-guide.ts):
 // seconds instead of milliseconds, points as plain numbers, answers as plain
@@ -51,7 +52,7 @@ const findKey = (list: { key: string; label: string }[], wanted: unknown) => {
 
 const TYPES: Record<string, string> = { cutscene: 'info', info: 'info', text: 'info', quiz: 'quiz', question: 'quiz', choice: 'quiz', poll: 'poll', writing: 'writing', write: 'writing', joke: 'writing', caption: 'writing',
   upload: 'upload', picture: 'upload', photo: 'upload', video: 'upload', order: 'order', ordering: 'order', number: 'number', 'guess-the-number': 'number', guess: 'number', estimate: 'number', challenge: 'challenge', vote: 'vote', voting: 'vote',
-  route: 'route', choose: 'route', 'party-choice': 'route', branch: 'route', scoreboard: 'scoreboard', results: 'scoreboard', standings: 'scoreboard', 'points-this-round': 'points-this-round', answers: 'answers', 'show-answers': 'answers', 'who-wrote-this': 'whowrote', 'who-wrote': 'whowrote', whowrote: 'whowrote', 'who-wrote-it': 'whowrote', 'quiz-about-players': 'aboutplayer', 'quiz-about-a-player': 'aboutplayer', 'about-players': 'aboutplayer', 'how-well-do-you-know': 'aboutplayer', aboutplayer: 'aboutplayer', 'most-likely-to': 'mostlikely', 'most-likely': 'mostlikely', 'who-is-most-likely': 'mostlikely', mostlikely: 'mostlikely', 'round-points': 'points-this-round', minigame: 'minigame', duel: 'duel', versus: 'duel', 'head-to-head': 'duel', drawing: 'drawing', draw: 'drawing', sketch: 'drawing',
+  route: 'route', choose: 'route', 'party-choice': 'route', branch: 'route', scoreboard: 'scoreboard', results: 'scoreboard', standings: 'scoreboard', 'points-this-round': 'points-this-round', answers: 'answers', 'show-answers': 'answers', 'who-wrote-this': 'whowrote', 'who-wrote': 'whowrote', whowrote: 'whowrote', 'who-wrote-it': 'whowrote', 'quiz-about-players': 'aboutplayer', 'quiz-about-a-player': 'aboutplayer', 'about-players': 'aboutplayer', 'how-well-do-you-know': 'aboutplayer', aboutplayer: 'aboutplayer', 'most-likely-to': 'mostlikely', 'most-likely': 'mostlikely', 'who-is-most-likely': 'mostlikely', mostlikely: 'mostlikely', 'quiz-board': 'quizboard', quizboard: 'quizboard', 'question-board': 'quizboard', 'round-points': 'points-this-round', minigame: 'minigame', duel: 'duel', versus: 'duel', 'head-to-head': 'duel', drawing: 'drawing', draw: 'drawing', sketch: 'drawing',
   teams: 'teams', 'pick-teams': 'teams', 'make-teams': 'teams', 'end-teams': 'end-teams', 'stop-teams': 'end-teams', round: 'round', 'new-round': 'round', 'round-intro': 'round', 'minigame-draw': 'minigame-draw', 'random-minigame': 'minigame-draw', 'minigame-lottery': 'minigame-draw' };
 
 /**
@@ -333,6 +334,8 @@ function stageOfType(raw: Json, key: string, type: string, prompt: string, durat
         ...(raw['beforeGame'] === true ? { beforeGame: true } : {}), choices: Number.isFinite(choices) ? Math.min(6, Math.max(2, choices)) : 4,
         awardMilli: milli(raw['points'] ?? 5) ?? '5000', knownMilli: milli(raw['knownPoints'] ?? 2) ?? '2000' };
     }
+    // Quiz board: `"board"` as text or `"categories"`, `"wrongPoints"`, `"answerSeconds"` (quiz-board.ts).
+    case 'quizboard': return { key, kind: 'quizboard', prompt: sceneText(raw['title'] ?? raw['prompt'], 'Quiz board'), durationMs: null, board: quizBoardFrom(raw), ...play };
     // Most likely to…: `"statements"` (a list; or one per line), `"from"`: writing scenes where players write statements;
     // `"shuffle": true`; `"seconds"` per statement (20), `"points"` for each vote with the room (3).
     case 'mostlikely': {

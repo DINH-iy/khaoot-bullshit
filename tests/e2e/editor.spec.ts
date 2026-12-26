@@ -152,7 +152,7 @@ test('the Flow editor moves, connects, adds and edits scenes, snapping everythin
   await expect(tabs.getByRole('tab')).toHaveText(['Rounds', 'Games', 'Between rounds', 'Your prefabs']);
   await tabs.getByRole('tab', { name: 'Rounds', exact: true }).click();
   // Every round type (SCENE_GROUPS' rounds: quiz to most likely to, page 35's new ones included).
-  await expect(page.getByRole('menu', { name: 'Add a scene' }).getByRole('menuitem')).toHaveCount(11);
+  await expect(page.getByRole('menu', { name: 'Add a scene' }).getByRole('menuitem')).toHaveCount(12);
   await page.keyboard.press('ArrowRight');
   await expect(tabs.getByRole('tab', { name: 'Games' })).toHaveAttribute('aria-selected', 'true');
   await expect(tabs.getByRole('tab', { name: 'Games' })).toBeFocused();

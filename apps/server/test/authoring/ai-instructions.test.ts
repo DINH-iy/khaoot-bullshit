@@ -19,7 +19,11 @@ const optionsOf = (field: unknown): string[] => {
 
 describe('the instructions for an AI know every feature', () => {
   it('every scene type', () => {
-    expect(missing(quoted(['cutscene', 'quiz', 'poll', 'order', 'number', 'writing', 'upload', 'vote', 'challenge', 'duel', 'party-choice', 'scoreboard', 'drawing', 'minigame', 'minigame-draw', 'pick-teams']))).toEqual([]);
+    expect(missing(quoted(['cutscene', 'quiz', 'poll', 'order', 'number', 'writing', 'upload', 'vote', 'challenge', 'duel', 'party-choice', 'scoreboard', 'drawing', 'minigame', 'minigame-draw', 'pick-teams', 'quiz-board']))).toEqual([]);
+  });
+  it('the quiz board: its text form, points for wrong and the time to answer', () => {
+    expect(missing(['quiz-board', 'board', 'categories', 'questions', 'wrongPoints', 'answerSeconds'])).toEqual([]);
+    expect(instructions).toContain('100 question = answer');
   });
   it('Guess the number and its fields', () => {
     expect(missing(['number', 'answer', 'min', 'max', 'step', 'unit'])).toEqual([]);

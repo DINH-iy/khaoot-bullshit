@@ -80,3 +80,4 @@ export type Identity = z.infer<typeof IdentitySchema>;
 export * from './slide-images.js';
 export * from './leader.js';
 export * from './quiz-board.js';
+export * from './quiz-board-text.js';

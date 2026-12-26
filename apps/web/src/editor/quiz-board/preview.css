@@ -1,0 +1,17 @@
+/* A quiz board in the editor (canvas page 70): the room's own screen, with a button on every square. */
+.preview .qbe-screen { --qu: calc(100cqw / 1440); --qf: calc(var(--qu) * var(--r-scale, 1)); position: relative; }
+.preview .qbe-screen :is(.qb-square, .qb-grow-number) { animation: none; }
+.qbe-layer { position: absolute; inset: 0; z-index: 3; }
+.room .qbe-layer .qbe-square { display: grid; place-items: center; box-sizing: border-box; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: var(--card, 12px); background: none; color: var(--t); box-shadow: none; cursor: pointer; }
+.room .qbe-layer .qbe-square:hover { box-shadow: inset 0 0 0 calc(4 * var(--qu)) var(--ac); }
+.room .qbe-layer .qbe-square:focus-visible { outline: calc(4 * var(--qu)) solid var(--ac); outline-offset: calc(2 * var(--qu)); }
+.room .qbe-layer .qbe-square.is-empty { place-items: center end; padding-right: calc(14 * var(--qu)); border: calc(3 * var(--qu)) dashed color-mix(in srgb, var(--t) 34%, transparent); background: color-mix(in srgb, var(--r-bg1) 55%, transparent); }
+.qbe-type { display: grid; align-content: center; box-sizing: border-box; padding: 0 calc(60 * var(--qu)); border-radius: var(--card, 12px); cursor: text; }
+.qbe-type:hover { box-shadow: inset 0 0 0 calc(4 * var(--qu)) color-mix(in srgb, var(--a-text) 45%, transparent); }
+.qbe-type.is-on { background: var(--c); box-shadow: inset 0 0 0 calc(5 * var(--qu)) var(--a-text); }
+.room .qbe-type textarea { display: block; box-sizing: border-box; width: 100%; min-height: 1em; max-height: calc(520 * var(--qu)); margin: 0; padding: 0; border: 0; border-radius: 0; outline: 0; background: none; box-shadow: none; color: transparent; font-weight: 700; text-align: center; resize: none; field-sizing: content; }
+.room .qbe-type.is-on textarea { color: var(--a-text); }
+.scene-editor .scene-canvas .tv-screen.qbe-screen, .preview .tv-screen.qbe-screen { height: auto; min-height: 0; padding: 0; overflow: hidden; aspect-ratio: 16 / 9; }
+.picker-stage .qbe-picture { position: absolute; inset: 0; height: auto; min-height: 0; padding: 0; overflow: hidden; border-radius: inherit; }
+.picker-stage .qbe-picture :is(.qb-square, .qbe-square) { animation: none; }
+.picker-stage:has(.qbe-picture) { aspect-ratio: 16 / 9; height: auto; }

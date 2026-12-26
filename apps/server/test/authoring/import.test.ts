@@ -143,7 +143,8 @@ describe('importing a game from text', () => {
     // Territory (page 46, boards 11–12): the game's map and battle time, and its step after the team round.
     expect(definition).toMatchObject({ territory: { map: 'europe', battleSeconds: 25, picks: 'turns' } });
     expect(stage('draw-relay')).toMatchObject({ after: { territory: { seconds: 25 } } });
-    expect(maxPathStages(inspectDefinition(definition).definition!)).toBe(26);
+    expect(stage('board')).toMatchObject({ kind: 'quizboard', board: { answerSeconds: 8, rows: [{ right: 100, wrong: 0 }, { right: 200, wrong: 100 }], categories: [{ name: 'Food' }, { name: 'Animals', squares: [{ question: 'What is a baby kangaroo called?', answer: 'Joey' }, { answer: 'Eight' }] }] } });
+    expect(maxPathStages(inspectDefinition(definition).definition!)).toBe(27);
   });
 
   it('takes a country duel with its map, first-to and seconds (page 49, board 23)', () => {
@@ -380,6 +381,16 @@ describe('importing a game from text', () => {
     expect(stages[1]).toEqual({ key: 'main', kind: 'mostlikely', prompt: 'Who is most likely to…', durationMs: 15000, statements: ['forget their keys', 'win the lottery'],
       sources: [{ nodeKey: 'dares', stageKey: 'main' }], shuffle: true, awardMilli: '2000' });
     expect(stages[2]).toMatchObject({ kind: 'mostlikely', prompt: 'Most likely', durationMs: 20000, statements: ['sing in the shower', 'eat cake'], sources: [], awardMilli: '3000' });
+  });
+  it('takes a quiz board as text or as categories, with the points for wrong and the time to answer', () => {
+    const { issues, definition } = check(JSON.stringify({ title: 'Boards', scenes: [
+      { id: 'one', type: 'quiz-board', title: 'The big board', board: 'Food\n100 Which fruit is in guacamole? = Avocado\n200 What is sushi rolled in? = Nori\nAnimals\n200 How many legs does a spider have? = Eight', wrongPoints: [0, 100], answerSeconds: 8 },
+      { id: 'two', type: 'quiz-board', categories: [{ name: 'Food', questions: [{ question: 'Which nut is in marzipan?', answer: 'Almond' }, { points: 500, question: 'Which spice costs the most?' }] }, 'nonsense'], wrongPoints: 0 }] }));
+    expect(issues).toEqual([]); const stages = (definition.nodes as { stages: object[] }[]).map(node => node.stages[0]);
+    expect(stages[0]).toEqual({ key: 'main', kind: 'quizboard', prompt: 'The big board', durationMs: null, board: { answerSeconds: 8, rows: [{ right: 100, wrong: 0 }, { right: 200, wrong: 100 }], categories: [
+      { name: 'Food', squares: [{ question: 'Which fruit is in guacamole?', answer: 'Avocado' }, { question: 'What is sushi rolled in?', answer: 'Nori' }] }, { name: 'Animals', squares: [null, { question: 'How many legs does a spider have?', answer: 'Eight' }] }] } });
+    expect(stages[1]).toMatchObject({ prompt: 'Quiz board', board: { rows: [{ right: 100, wrong: 0 }, { right: 500, wrong: 0 }], categories: [{ name: 'Food', squares: [{ answer: 'Almond' }, { question: 'Which spice costs the most?' }] }] } });
+    expect(check(JSON.stringify({ title: 'Empty', scenes: [{ type: 'quiz-board', board: 'Food' }] })).issues.map(issue => issue.message)).toEqual(['This quiz board has no questions yet. Fill in at least one square.']);
   });
   it('takes a quiz about a player with its writing round, answers from before the game, options, timer and points', () => {
     const { issues, definition } = check(JSON.stringify({ title: 'About', scenes: [

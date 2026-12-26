@@ -7,6 +7,9 @@ import { addConnectedScene, addDrawGames, DRAW_START, insertOnEdge, optionsOf, w
 const blank = (): Definition => ({ formatVersion: 2, title: 'Variants', startNodeKey: 'welcome',
   nodes: [{ key: 'welcome', stages: [{ key: 'intro', kind: 'info', title: 'Hi', prompt: 'Welcome!', durationMs: null }] }], edges: [] });
 
+/** What a new scene leaves to its author, by its kind. */
+const TO_DO: Record<string, string> = { route: 'A route option is not connected to a scene yet.', quizboard: 'This quiz board has no questions yet. Fill in at least one square.' };
+
 describe('every kind in the add menu', () => {
   const choices = SCENE_TYPES.flatMap(type => (SCENE_VARIANTS[type.type] ?? [{ key: undefined }]).map(variant => ({ type: type.type, variant: variant.key })));
   it.each(choices)('adds a scene the server accepts: $type $variant', ({ type, variant }) => {
@@ -18,8 +21,8 @@ describe('every kind in the add menu', () => {
     // A routed draw comes with a scene per game, as the canvas adds it.
     if (type === 'draw-routes') added.definition = addDrawGames(added.definition, added.key).definition;
     const issues = inspectDefinition(added.definition).issues.filter(issue => issue.nodeKey === added.key);
-    // A new party choice's routes still need somewhere to go: the only thing allowed to be left to do.
-    expect(issues.map(issue => issue.message).filter(message => !(type === 'route' && message === 'A route option is not connected to a scene yet.'))).toEqual([]);
+    // Left to do on purpose: a new party choice's routes still need somewhere to go, and a new quiz board is empty.
+    expect(issues.map(issue => issue.message).filter(message => message !== TO_DO[type])).toEqual([]);
   });
 });
 
@@ -60,7 +63,7 @@ describe('adding a scene on an arrow', () => {
     for (const { from } of leads) expect(inserted.definition.edges.some(entry => entry.from === from && entry.to === edge.to)).toBe(true);
     if (type === 'draw-routes') expect(inserted.definition.edges.filter(entry => entry.from === inserted.key).map(entry => entry.to)).toEqual(inserted.games);
     const issues = inspectDefinition(inserted.definition).issues.map(issue => issue.message);
-    expect(issues.filter(message => !(type === 'route' && message === 'A route option is not connected to a scene yet.'))).toEqual([]);
+    expect(issues.filter(message => message !== TO_DO[type])).toEqual([]);
   });
   it('gives a wheel scene a wheel of its own, spun on that scene', () => {
     const added = addConnectedScene(blank(), 'wheel', 'welcome', undefined);

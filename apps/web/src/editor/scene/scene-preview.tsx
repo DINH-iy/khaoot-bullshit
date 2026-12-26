@@ -66,6 +66,7 @@ import { LookText } from '../../presentation/look-text.js';
 import { CanvasText } from './fields/text-boxes.js';
 import { hasSlideTimer, placeSceneCaptains, placeSceneChip, placeSceneTimer, sceneCaptainsPlacement, sceneChipPlacement, sceneTimerPlacement, sceneTimerStyle, placePrimaryText, primaryTextPlacement, placeSlideTextBox, updateBoxLayout, sceneTextBoxes, sceneTextStyle, updateBoxText, updateTextFormat, type HeadChip, type PrimaryTextTarget, type SceneContentTarget, type SceneTextTarget } from './text-edits.js';
 import { CanvasToolbar } from './fields/canvas-toolbar.js';
+import { QuizBoardPreview } from '../quiz-board/preview.js';
 import { useScreenUnits } from './screen-units.js';
 
 // `both`: the shared screen and the phone side by side (Look & feel's “This scene”).
@@ -96,7 +97,15 @@ function keepShownSize(stage: Stage, target: SceneTextTarget, scale: number | un
   return updateTextFormat(stage, target, { scale: Math.max(MIN_SCENE_TEXT_SCALE, Math.min(MAX_SCENE_TEXT_SCALE, Math.round((scale ?? 100) * fit))) });
 }
 
-export function ScenePreview({ definition, node, index, device, canvas, interactive, compactIntro, phonePicker = true, autoStart = false, togetherMoment = 'draw', screen, under, stepText, backdrop, teamPhase = 'final' }: PreviewProps & {
+/** Any scene as the room draws it. A quiz board has a preview of its own, except under a step the canvas edits. */
+export function ScenePreview(props: Parameters<typeof PlainScenePreview>[0]) {
+  const stage = props.node.stages[props.index];
+  if (stage?.kind === 'quizboard' && stage['customStep'] !== true && !props.under && !props.screen)
+    return <QuizBoardPreview definition={props.definition} node={props.node} index={props.index} device={props.device} editable={Boolean(props.canvas)} phonePicker={props.phonePicker ?? true} />;
+  return <PlainScenePreview {...props} />;
+}
+
+function PlainScenePreview({ definition, node, index, device, canvas, interactive, compactIntro, phonePicker = true, autoStart = false, togetherMoment = 'draw', screen, under, stepText, backdrop, teamPhase = 'final' }: PreviewProps & {
   /** A step before or after the scene, drawn as the room does under the canvas that edits its own boxes. */ under?: ReactNode;
   /** A step's graphic: the one its side's look puts behind it in the room. */ backdrop?: RoundGraphic | 'beams' | undefined;
   /** Pick teams: which of its three steps is shown (the scene bar's Make teams › Set up › Final teams). */ teamPhase?: TeamPhase;

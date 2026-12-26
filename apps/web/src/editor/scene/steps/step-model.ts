@@ -3,11 +3,11 @@ import type { IconName } from '../../../presentation/icons.js';
 import type { Stage } from '../../model.js';
 
 /** The scenes with steps before and after: the scenes people play (the server's PLAYED_KINDS) and Pick teams (owner, 16 Dec 2026). */
-export const PLAYED_KINDS = ['collect', 'challenge', 'vote', 'minigame', 'whowrote', 'aboutplayer', 'mostlikely', 'duel', 'teams'];
+export const PLAYED_KINDS = ['collect', 'challenge', 'vote', 'minigame', 'whowrote', 'aboutplayer', 'mostlikely', 'duel', 'teams', 'quizboard'];
 /** Pick teams gives no points: after it only the scoreboard, the leader and the author's own slides. */
 const TEAMS_AFTER: string[] = ['scores', 'leader', 'custom'];
 /** The scenes that can explain themselves first (the server's EXPLAINING_KINDS): How it works is one of their steps. */
-export const EXPLAINING_KINDS = ['collect', 'challenge', 'vote', 'minigame', 'whowrote', 'aboutplayer', 'mostlikely'];
+export const EXPLAINING_KINDS = ['collect', 'challenge', 'vote', 'minigame', 'whowrote', 'aboutplayer', 'mostlikely', 'quizboard'];
 
 /** `slide`: which of the side's own slides (owner, 16 Dec 2026: as many as the author wants), counted from 0. */
 export type StepKey = ({ side: 'before'; name: BeforeStep | 'explain' } | { side: 'after'; name: AfterStep }) & { slide?: number };

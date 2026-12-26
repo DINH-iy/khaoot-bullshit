@@ -136,7 +136,7 @@ export function StepStrip({ stage, sceneName, sceneLine, sceneIcon, selected, se
           onClick={() => { select(undefined); setRevealing?.(true); }}><Icon name="eye" size={12} />{t('reveal')}</button></>}
       </span>
     </div>
-    <span className="stepbar-note">{phases ? t('teamsNote') : t('sceneNote', { n: before.length + 1 })}</span>
+    <span className="stepbar-note">{phases?.[0]?.key === 'make' ? t('teamsNote') : t('sceneNote', { n: before.length + 1 })}</span>
   </div>;
   const shown = opened ? opened === 'before' ? before : after : [];
   return <div className="step-strip stepbar" role="group" aria-label={t('stripLabel')}>
@@ -147,7 +147,7 @@ export function StepStrip({ stage, sceneName, sceneLine, sceneIcon, selected, se
       <span className="stepbar-link is-after" aria-hidden="true" />
       {full('after')}{compact('after')}
     </div>
-    {!before.length && !after.length && <p className="stepbar-foot"><Icon name="info" size={13} />{t(phases ? 'nothingYetTeams' : 'nothingYet')}</p>}
+    {!before.length && !after.length && <p className="stepbar-foot"><Icon name="info" size={13} />{t(phases?.[0]?.key === 'make' ? 'nothingYetTeams' : 'nothingYet')}</p>}
     {opened && shown.length > 0 && <SideList side={opened} t={t} label={sideLabel(opened)} count={shown.length} onClose={() => setOpened(undefined)}>
       {shown.map(step => { const on = sameStep(step, selected);
         return <div key={stepId(step)} className="step-side-row" data-on={on || undefined}>

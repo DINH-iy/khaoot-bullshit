@@ -54,9 +54,9 @@ Lucky doors, Drive the bus and Left or right run on one engine (`apps/server/src
 - **Saving**: each applied move is a submission `step-<n>` of the side (the database keeps one per side and step), each vote `vote-<n>` of its player; when a side is done its result is its `answer`, so ranking, points by place, the reveal, the finale and auto-close (one answer per side) work as for every minigame. A plain answer to a step game is refused.
 - **Views**: every side's progress for every screen; a team's vote split only for its own members and the host (others see who has voted).
 
-## Quiz board (step 11.10, parts 1 and 2: the rules and the room's screens)
+## Quiz board (step 11.10, parts 1 to 3: the rules, the room's screens and the editor)
 
-A `quizboard` stage holds a `board` (`packages/contracts/src/quiz-board.ts`): up to 8 categories by 8 rows, each row with points for right and for wrong (left out: the same), squares with a question and an answer, and the seconds to answer. Empty squares are allowed; a board without any question is refused. There is no editor or text import for it yet.
+A `quizboard` stage holds a `board` (`packages/contracts/src/quiz-board.ts`): up to 8 categories by 8 rows, each row with points for right and for wrong (left out: the same), squares with a question and an answer, and the seconds to answer. Empty squares are allowed; a board without any question is refused. `packages/contracts/src/quiz-board-text.ts` reads and writes a board as text (a category on its own line, then `100 question = answer`) for both *Paste questions* and the text import. Everything the editor does to a board is in `apps/web/src/editor/quiz-board/board-edits.ts`.
 
 - **State.** `apps/server/src/game/quiz-board/rules.ts` holds the rules without a database; `quiz-board.ts` applies them to the run. The state is in the run's `presentation.quizBoard` and never contains a question or an answer. A seat is a player, or in a team round the team.
 - **Order.** The room's lock decides who was first; a phone's clock never counts. A tap while the buzzers are locked keeps that phone locked for half a second after they open.

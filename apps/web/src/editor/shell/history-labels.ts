@@ -25,7 +25,7 @@ const sceneFields: FieldGroup[] = [
   ['textLayout', ['textBoxes', 'textBoxPhoneColumns', 'phoneShows', 'promptStyle', 'promptPlacement', 'titleStyle', 'titlePlacement']],
   ['media', ['media', 'mediaLayout', 'youtube']], ['slides', ['slideImages']], ['notes', ['hostNotes']], ['intro', ['explain', 'newRound']],
   ['look', ['presentation']], ['translation', ['translations']], ['participants', ['play', 'teamMode', 'pick']],
-  ['minigame', ['game', 'draw', 'contest', 'decide', 'voteSeconds']], ['result', ['resultCards', 'show', 'layout', 'names']],
+  ['board', ['board']], ['minigame', ['game', 'draw', 'contest', 'decide', 'voteSeconds']], ['result', ['resultCards', 'show', 'layout', 'names']],
   ['wheel', ['spin', 'wheelClear']], ['route', ['route', 'source', 'sources', 'beforeGame', 'answersFile', 'statements', 'shuffle']],
 ];
 const gameFields: FieldGroup[] = [

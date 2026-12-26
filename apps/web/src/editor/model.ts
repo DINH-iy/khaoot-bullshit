@@ -1,6 +1,7 @@
 import { MAP_GAME, MAP_PRESETS, mapPresetHint, mapPresetKey, mapPresetName, mapPresetOf, mapPresetSettings } from './controls/map-presets.js';
 import type { IconName } from '../presentation/icon-paths.js';
-import { choiceLayout, HEAD_TO_HEAD_KEYS, isHeadToHeadKey, isMinigameKey, MINIGAME_KEYS, MINIGAMES, TEAM_MINIGAMES, TEAM_ONLY_MINIGAMES, type SceneTextStyle, type EditorLayout, type MinigameKey, type PrefabContent } from '@party/contracts';
+import { filled, newBoard } from './quiz-board/board-edits.js';
+import { choiceLayout, QuizBoardSchema, HEAD_TO_HEAD_KEYS, isHeadToHeadKey, isMinigameKey, MINIGAME_KEYS, MINIGAMES, TEAM_MINIGAMES, TEAM_ONLY_MINIGAMES, type SceneTextStyle, type EditorLayout, type MinigameKey, type PrefabContent } from '@party/contracts';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
 import { LANGUAGES, type Language } from '../i18n/language.js';
 import { isDefaultGraphQuestion } from '../minigames/draw-the-graph/graph-question.js';
@@ -67,13 +68,14 @@ export function withBends(positions: Positions, edge: string, points: Point[]): 
   return next;
 }
 // ---------- scene types ----------
-export type SceneType = 'intro' | 'info' | 'round' | 'quiz' | 'writing' | 'upload' | 'drawing' | 'order' | 'number' | 'challenge' | 'vote' | 'route' | 'teams' | 'end-teams' | 'scoreboard' | 'points' | 'answers' | 'whowrote' | 'aboutplayer' | 'mostlikely' | 'minigame' | 'duel' | 'wheel' | 'draw' | 'draw-routes';
+export type SceneType = 'intro' | 'info' | 'round' | 'quiz' | 'writing' | 'upload' | 'drawing' | 'order' | 'number' | 'challenge' | 'vote' | 'route' | 'teams' | 'end-teams' | 'scoreboard' | 'points' | 'answers' | 'whowrote' | 'aboutplayer' | 'mostlikely' | 'quizboard' | 'minigame' | 'duel' | 'wheel' | 'draw' | 'draw-routes';
 // `name` and `hint` are read in the current language each time.
 export const SCENE_TYPES: { type: SceneType; name: string; icon: IconName; hint: string }[] = [
   { type: 'intro', icon: 'pennant' as const, get name() { return t('tIntro'); }, get hint() { return t('hIntro'); } },
   { type: 'info', icon: 'film' as const, get name() { return t('tInfo'); }, get hint() { return t('hInfo'); } },
   { type: 'round', icon: 'flag' as const, get name() { return t('tRound'); }, get hint() { return t('hRound'); } },
   { type: 'quiz', icon: 'quiz' as const, get name() { return t('tQuiz'); }, get hint() { return t('hQuiz'); } },
+  { type: 'quizboard', icon: 'layout-grid' as const, get name() { return t('tQuizBoard'); }, get hint() { return t('hQuizBoard'); } },
   { type: 'writing', icon: 'pen' as const, get name() { return t('tWriting'); }, get hint() { return t('hWriting'); } },
   { type: 'upload', icon: 'photo' as const, get name() { return t('tUpload'); }, get hint() { return t('hUpload'); } },
   { type: 'drawing', icon: 'brush' as const, get name() { return t('tDrawing'); }, get hint() { return t('hDrawing'); } },
@@ -98,7 +100,7 @@ export const SCENE_TYPES: { type: SceneType; name: string; icon: IconName; hint:
 ];
 /** The add menu's tabs: every scene type is in exactly one group. */
 export const SCENE_GROUPS: { key: string; name: string; types: SceneType[] }[] = [
-  { key: 'rounds', get name() { return t('gRounds'); }, types: ['quiz', 'writing', 'upload', 'drawing', 'order', 'number', 'challenge', 'vote', 'whowrote', 'aboutplayer', 'mostlikely'] },
+  { key: 'rounds', get name() { return t('gRounds'); }, types: ['quiz', 'quizboard', 'writing', 'upload', 'drawing', 'order', 'number', 'challenge', 'vote', 'whowrote', 'aboutplayer', 'mostlikely'] },
   { key: 'games', get name() { return t('gGames'); }, types: ['minigame', 'draw', 'draw-routes', 'duel', 'wheel'] },
   { key: 'between', get name() { return t('gBetween'); }, types: ['intro', 'round', 'info', 'scoreboard', 'points', 'answers', 'route', 'teams', 'end-teams'] },
 ];
@@ -112,7 +114,7 @@ export const isEndTeamsScene = (stage: Stage | undefined) => stage?.kind === 'in
 /** A Pick teams scene whose later scenes play in its teams (until an End teams scene). */
 export const followsTeams = (stage: Stage | undefined) => stage?.kind === 'teams' && stage['follow'] === true;
 /** Scene kinds that can be played in teams (show-only scenes, party choices and duels cannot). */
-export const canPlayInTeams = (stage: Stage | undefined) => Boolean(stage && ['collect', 'challenge', 'vote', 'minigame'].includes(stage.kind));
+export const canPlayInTeams = (stage: Stage | undefined) => Boolean(stage && ['collect', 'challenge', 'vote', 'minigame', 'quizboard'].includes(stage.kind));
 /**
  * The scenes that play in a Pick teams scene's teams when they have no *Who plays* of their own: those after a Pick teams
  * scene with `follow` on some path, without an End teams scene in between (the room decides by what was played).
@@ -236,6 +238,8 @@ function baseStage(type: SceneType, definition: Definition): Stage {
     case 'quiz': return { key: 'main', kind: 'collect', prompt: t('nQuiz'), durationMs: 20_000,
       input: { kind: 'choice', layout: 'tiles', options: [{ key: 'a', label: t('answerA') }, { key: 'b', label: t('answerB') }] },
       scoring: { kind: 'correct-choice', correctChoiceKey: 'a', awardMilli: '10000' } };
+    // Quiz board (page 70): five by five, 100 to 500, all empty; its name is the scene's title.
+    case 'quizboard': return { key: 'main', kind: 'quizboard', prompt: t('tQuizBoard'), durationMs: null, board: newBoard(number => t('categoryN', { number })) };
     case 'writing': return { key: 'main', kind: 'collect', prompt: t('nWriting'), durationMs: 60_000, input: { kind: 'text', maxLength: 240 }, scoring: { kind: 'none' } };
     case 'drawing': return { key: 'main', kind: 'collect', prompt: t('nDrawing'), durationMs: 60_000, input: { kind: 'drawing', maxStrokes: 400 }, scoring: { kind: 'none' } };
     case 'upload': return { key: 'main', kind: 'collect', prompt: t('nUpload'), durationMs: 90_000, input: { kind: 'media', accept: ['image', 'gif'] }, scoring: { kind: 'none' } };
@@ -327,7 +331,7 @@ export function uniqueKey(prefix: string, taken: Iterable<string>): string {
 }
 
 // ---------- card text ----------
-const KIND_LABEL: Record<string, TextKeyOf<'editor-model'>> = { draw: 'kDraw', info: 'kInfo', route: 'kRoute', challenge: 'kChallenge', vote: 'kVote', scoreboard: 'kScoreboard', minigame: 'kMinigame', duel: 'kDuel', teams: 'kTeams', answers: 'tAnswers', whowrote: 'tWhoWrote', aboutplayer: 'tAboutPlayer', mostlikely: 'tMostLikely' };
+const KIND_LABEL: Record<string, TextKeyOf<'editor-model'>> = { draw: 'kDraw', info: 'kInfo', route: 'kRoute', challenge: 'kChallenge', vote: 'kVote', scoreboard: 'kScoreboard', minigame: 'kMinigame', duel: 'kDuel', teams: 'kTeams', answers: 'tAnswers', whowrote: 'tWhoWrote', aboutplayer: 'tAboutPlayer', mostlikely: 'tMostLikely', quizboard: 'tQuizBoard' };
 export function stageLabel(stage: Stage): string {
   if (isDrawScene(stage)) return t('tDrawRoutes');
   if (isSharedDraw(stage)) return t('kDraw');
@@ -354,6 +358,7 @@ function stageLine(stage: Stage): string {
     return [count, t(form?.formation === 'players' ? 'playersChoose' : form?.formation === 'host' ? 'hostDecidesLower' : 'atRandom')].join(' · ');
   }
   if (stage.kind === 'scoreboard') return t(stage['round'] === true ? 'tPoints' : 'scoreboard');
+  if (stage.kind === 'quizboard') { const board = QuizBoardSchema.safeParse(stage['board']).data; return board ? t('boardLine', filled(board)) : ''; }
   if (stage.kind === 'mostlikely') { const count = ((stage['statements'] as unknown[] | undefined) ?? []).length; const rounds = ((stage['sources'] as unknown[] | undefined) ?? []).length;
     return [count ? t('statementsN', { count }) : null, rounds ? (rounds === 1 ? t('answersFromOne') : t('answersFrom', { count: rounds })) : null, timer].filter(Boolean).join(' · '); }
   if (stage.kind === 'whowrote' || stage.kind === 'aboutplayer') { const count = ((stage['sources'] as unknown[] | undefined) ?? []).length;
