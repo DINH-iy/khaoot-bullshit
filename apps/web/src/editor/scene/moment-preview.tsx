@@ -18,8 +18,8 @@ const SAMPLE = (['playerOne', 'playerTwo', 'playerThree'] as const).map((name, i
   const id = `5c0a1e00-0000-4000-8000-00000000000${index + 1}`;
   return { id, displayName: translate('editor-fields', name), look: defaultLook(id), connected: true };
 });
-const sampleState = { role: 'display', players: SAMPLE, selfPlayerId: null, displayConnected: true, screenConnected: true } as unknown as RoomSnapshot;
-const introState = { ...sampleState, view: { status: 'RUNNING', presentation: { texts: {} } } } as unknown as RoomSnapshot;
+const sampleState = { role: 'display', players: SAMPLE, selfPlayerId: null, displayConnected: true, screenConnected: true, settings: {},
+  view: { sessionId: 'preview', status: 'RUNNING', stage: null, standings: [], teamStandings: [], presentation: { texts: {} } } } as unknown as RoomSnapshot;
 const partOf = (part: { index: number; count: number } | undefined) => part ? { part } : {};
 
 /**
@@ -37,10 +37,10 @@ export function IntroScreenPreview({ stage, part }: { stage: Record<string, unkn
     ...(typeof stage['game'] === 'string' && isMinigameKey(stage['game']) ? { minigame: { game: stage['game'], settings: parseMinigameSettings(stage['game'], stage['settings']) ?? {} } } : {}),
     explain: { text: explain.text ?? null, readyIds: ready, ...(explain.heading ? { heading: explain.heading } : {}), ...(points ? { points } : {}), ...(explain.screenOnly ? { screenOnly: true } : {}),
       ...(explain.picture ? { picture: { ...explain.picture, url: sceneMediaUrl(explain.picture.id) } } : {}) } } as unknown as RoomStage;
-  if (howShown(introState, roomStage)) return <div className="canvas-minigame-ready" inert><ExplainScreen state={introState} stage={roomStage} remaining={null} offset={0} /></div>;
+  if (howShown(sampleState, roomStage)) return <div className="canvas-minigame-ready" inert><ExplainScreen state={sampleState} stage={roomStage} remaining={null} offset={0} /></div>;
   // The heading is the author's own when they gave one (typed here on the canvas while How it works is chosen).
   const heading = explain.heading ?? t('explain.title');
-  return <OwnScreen state={introState} stage={roomStage} remaining={null} heading={editText ? editText('heading', heading) : heading} text={explain.text ?? ''} />;
+  return <OwnScreen state={sampleState} stage={roomStage} remaining={null} heading={editText ? editText('heading', heading) : heading} text={explain.text ?? ''} />;
 }
 
 /** Whether the canvas can draw this scene's results as the room does: a round with answers to choose from, a round of drawings or uploads, or a minigame. */
@@ -74,7 +74,8 @@ export function CardsScreenPreview({ stage, gameTitle, part }: { stage: Record<s
   const drawing = (stage['input'] as { kind?: string } | undefined)?.kind === 'drawing';
   const roomStage = { id: 'preview-cards', kind: stage['kind'], prompt: String(stage['prompt'] ?? ''), input: { kind: drawing ? 'drawing' : 'media' }, media: null,
     eligibleCount: SAMPLE.length, submittedCount: SAMPLE.length, revealed: true, ...partOf(part),
-    ...(stage['resultCards'] !== undefined ? { resultCards: { mode: stage['resultCards'], index: 0, revealedAt: new Date(0).toISOString() } } : {}) } as unknown as RoomStage;
+    // It stands on the first card, also when the room moves on by a timer.
+    resultCards: { mode: 'manual', index: 0, revealedAt: new Date(0).toISOString() } } as unknown as RoomStage;
   const title = showName(roomStage, gameTitle);
   const content = samplePicture(drawing);
   const gained = ['+3', '+2', '+1'];

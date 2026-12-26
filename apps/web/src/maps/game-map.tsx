@@ -87,7 +87,8 @@ export function GameMap(props: MapProps) {
   useEffect(() => stopHold, []);
 
   const renderer = shapes && colours ? { ...props, onReady, shapes, colours, language, onGlobe, onFallback, onCredit: setCredit, ...(props.onTap ? { onTap } : {}) } : null;
-  return <div ref={frame} {...holding} className={`geo-map${light ? ' is-light' : ''}${colours?.glowOn ? ' has-glow' : ''}${colours?.stars ? ' has-stars' : ''}${props.fog ? ' has-fog' : ''}${props.className ? ` ${props.className}` : ''}`}
+  // `data-coming`: the map is not there yet; the room's sounds wait for it (room-extras/when-shown.ts).
+  return <div ref={frame} {...holding} data-coming={!api && !failed || undefined} className={`geo-map${light ? ' is-light' : ''}${colours?.glowOn ? ' has-glow' : ''}${colours?.stars ? ' has-stars' : ''}${props.fog ? ' has-fog' : ''}${props.className ? ` ${props.className}` : ''}`}
     style={{ ...props.style, '--geo-pin-far': `${pinSize[0]}px`, '--geo-pin-near': `${pinSize[1]}px`, ...(colours ? { '--geo-sea1': colours.sea1, '--geo-sea2': colours.sea2, '--geo-glow': colours.glow, '--geo-gold': colours.hit, '--geo-gold-ink': colours.hitInk } : {}) } as CSSProperties}>
     <span className="geo-stars" aria-hidden="true" />
     <span className="geo-globe-glow" aria-hidden="true" />

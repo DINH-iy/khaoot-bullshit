@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EventCueSettingsSchema, type RoomSnapshot } from '@party/contracts';
-import { afterRevealSound, holdKey, holdSeconds, MAX_HOLD_SECONDS, revealCue, revealHoldAt, type RevealTrack, scoreboardKey, scoresCue, UNKNOWN_HOLD_SECONDS, finaleCue } from '../../src/room-extras/score-hold.js';
+import { afterRevealSound, cueSeconds, holdKey, holdSeconds, revealCue, revealHoldAt, type RevealTrack, rollStarted, scoreboardKey, scoresCue, UNKNOWN_SECONDS, finaleCue } from '../../src/room-extras/score-hold.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 const stage = (fields: Partial<Stage>) => ({ id: 'run-1', kind: 'collect', status: 'ACTIVE', ...fields }) as Stage;
@@ -16,13 +16,11 @@ describe('a sound before the scoreboard', () => {
     expect(EventCueSettingsSchema.parse({ open: 'drumroll', reveal: 'off' })).toEqual({ open: 'drumroll', reveal: 'off' });
     expect(EventCueSettingsSchema.parse({ scores: 'drumroll' })).toEqual({ scores: 'drumroll' });
   });
-  it('lets the rows in when the sound has built up: a drumroll on its crash, a trimmed sound after its length', () => {
-    expect(holdSeconds('drumroll')).toBe(1.55);
-    expect(holdSeconds({ kind: 'media', id: '5a1f0c1e-0000-4000-8000-000000000001', label: 'Roll', length: 2.5 })).toBe(2.5);
-    expect(holdSeconds({ kind: 'media', id: '5a1f0c1e-0000-4000-8000-000000000001', label: 'Long', length: 12 })).toBe(MAX_HOLD_SECONDS);
-    // A whole file or one from a folder: every screen waits the same, as none knows its length.
-    expect(holdSeconds({ kind: 'media', id: '5a1f0c1e-0000-4000-8000-000000000001', label: 'Whole' })).toBe(UNKNOWN_HOLD_SECONDS);
-    expect(holdSeconds({ kind: 'folder', folder: 'Drumrolls' })).toBe(UNKNOWN_HOLD_SECONDS);
+  it('lets the rows in on the crash of a drumroll', () => { expect(holdSeconds('drumroll')).toBe(1.55); });
+  it('lets nothing wait for any other sound, also one of the maker’s own: it plays with the scores, not before them', () => {
+    const media = { kind: 'media', id: '5a1f0c1e-0000-4000-8000-000000000001', label: 'Own' } as const;
+    expect(cueSeconds({ ...media, length: 12 })).toBe(12); expect(cueSeconds(media)).toBe(UNKNOWN_SECONDS);
+    for (const choice of ['applause', 'fanfare', 'tada', 'airhorn', 'percussion', media, { ...media, length: 2.5 }, { kind: 'folder', folder: 'Drumrolls' }] as const) { expect(holdSeconds(choice)).toBe(0); expect(cueSeconds(choice)).toBeGreaterThan(0); }
   });
   it('comes with a Scoreboard scene and the Scoreboard step after a reveal, not with other scenes or steps', () => {
     expect(scoreboardKey(stage({ kind: 'scoreboard' }))).toBe('scene:run-1');
@@ -40,7 +38,7 @@ describe('a sound before the scoreboard', () => {
   });
 });
 
-// The owner (15 Dec 2026): a sound of the author's own before the end screen, which waits for it (the Winner sound plays as it shows).
+// The owner (15 and 26 Dec 2026): a drumroll before the end screen, which waits for it; an own sound plays once the end screen shows.
 describe('a sound before the end screen', () => {
   const ended = (game: object | undefined, scene?: object) => ({ ...room(game, scene), view: { ...room(game, scene).view, status: 'FINISHED', stage: null } }) as unknown as RoomSnapshot;
   it('holds the end screen once the game has finished, and nothing else at that point', () => {
@@ -51,7 +49,8 @@ describe('a sound before the end screen', () => {
     expect(holdSeconds(finaleCue(ended(undefined)))).toBe(0);
     expect(holdSeconds(finaleCue(ended({ winner: 'fanfare' })))).toBe(0);
     const roll = { kind: 'media', id: '5a1f0c1e-0000-4000-8000-000000000001', label: 'Roll', length: 2.5 } as const;
-    expect(holdSeconds(finaleCue(ended({ finale: roll })))).toBe(2.5);
+    expect(holdSeconds(finaleCue(ended({ finale: roll })))).toBe(0);
+    expect(holdSeconds(finaleCue(ended({ finale: 'drumroll' })))).toBe(1.55);
     expect(finaleCue(ended({ finale: roll }, { finale: 'drumroll' }))).toBe('drumroll');
     expect(finaleCue(ended({ finale: roll }, { finale: 'default' }))).toEqual(roll);
   });
@@ -71,12 +70,21 @@ describe('a sound before the reveal', () => {
     expect(revealCue({ settings: { revealSound: 'percussion' }, view: { music: null } } as unknown as RoomSnapshot)).toBe('percussion');
     expect(revealCue({ settings: {}, view: { music: null } } as unknown as RoomSnapshot)).toBe('default');
   });
-  it('keeps showing the round as it was until the drumroll has built up, then the reveal', () => {
+  it('keeps showing the round as it was until the drumroll, which starts once that screen can be seen, is done', () => {
     const seen = track(); const before = at(false); const after = at(true);
     expect(revealHoldAt(seen, before, 0)).toMatchObject({ shown: before, held: false });
-    expect(revealHoldAt(seen, after, 100)).toMatchObject({ shown: before, held: true, wait: 1550 });
-    expect(revealHoldAt(seen, after, 1000)).toMatchObject({ shown: before, held: true });
-    expect(revealHoldAt(seen, after, 1700)).toMatchObject({ shown: after, held: false });
+    expect(revealHoldAt(seen, after, 100)).toMatchObject({ shown: before, held: true });
+    // The screen took three seconds to come: the roll starts only then, and plays in full.
+    expect(revealHoldAt(seen, after, 3000)).toMatchObject({ shown: before, held: true });
+    expect(rollStarted(seen, 3100)).toBe(1550);
+    expect(revealHoldAt(seen, after, 4600)).toMatchObject({ shown: before, held: true });
+    expect(revealHoldAt(seen, after, 4700)).toMatchObject({ shown: after, held: false });
+  });
+  it('shows the answer at once with any other sound, also one of the maker’s own', () => {
+    for (const reveal of ['applause', 'fanfare', 'percussion', { kind: 'media', id: '5a1f0c1e-0000-4000-8000-000000000001', label: 'Clapping' }, { kind: 'folder', folder: 'Claps' }]) {
+      const settings = { eventCues: { reveal } }; const seen = track(); revealHoldAt(seen, at(false, { settings }), 0);
+      expect(revealHoldAt(seen, at(true, { settings }), 10).held).toBe(false);
+    }
   });
   it('shows a reveal at once when the screen opened on it, the sound is silent, or sounds are off', () => {
     expect(revealHoldAt(track(), at(true), 0).held).toBe(false);

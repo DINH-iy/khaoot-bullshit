@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { CELEBRATION_EMOJI, TEAM_SOUND_ACCEPT, TEAM_SOUND_MAX_BYTES, type RoomSnapshot, type TeamCelebration } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
 import { BottomSheet } from '../room-extras/bottom-sheet.js';
-import { playSound } from '../room-extras/sounds.js';
+import { cuePlaying, playSound } from '../room-extras/sounds.js';
+import { whenShown } from '../room-extras/when-shown.js';
 import './celebration.css';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -102,13 +103,15 @@ function gameWinner(state: RoomSnapshot): Winner | null {
 /** A round the host judges after its reveal (a picture, drawing or writing round with points): it celebrates when the host says so. */
 export const judgedAfterReveal = (stage: Stage | null | undefined) => Boolean(stage?.kind === 'collect' && stage.challenge);
 
+/** The celebration's turn: no moment sound at three looks in a row, so the winner's sound right after another one goes first too. */
+const QUIET_LOOKS = 3; const LOOK_MS = 100;
 /**
  * The winning team's celebration: on the screen that plays the room's sound (the shared screen, or the host's without one)
  * with its sound, and on the winning team's own phones without sound. Once per round and once at the end.
  */
 export function TeamCelebrationShow({ state, playsSound, held = false }: { state: RoomSnapshot; playsSound: boolean;
   /** The drumroll before the end screen (or a scoreboard) is still playing: the winner waits for it, so it is not given away. */ held?: boolean }) {
-  const c = useTexts('celebration'); const shown = useRef(new Set<string>()); const [showing, setShowing] = useState<Winner | null>(null);
+  const c = useTexts('celebration'); const shown = useRef(new Set<string>()); const [showing, setShowing] = useState<Winner | null>(null); const [sounding, setSounding] = useState<string | null>(null);
   // A round judged after its reveal waits for the host's *Show the winner* (stage.celebrate, owner 16 Dec 2026): its team
   // points come in while the host is still giving them, and the room must not move on under the celebration.
   const stage = state.view.stage; const round = roundWinner(stage);
@@ -116,12 +119,23 @@ export function TeamCelebrationShow({ state, playsSound, held = false }: { state
   const forMe = state.role !== 'player' ? playsSound : Boolean(winner && state.selfPlayerId && winner.memberIds.includes(state.selfPlayerId));
   useEffect(() => {
     if (!winner?.celebration || !forMe || shown.current.has(winner.key)) return;
-    shown.current.add(winner.key); setShowing(winner);
     const upload = winner.celebration.upload;
     const sound = upload ? { kind: 'url' as const, url: ownSoundUrl(state.view.sessionId, upload) } : winner.celebration.sound === null ? undefined : state.view.party?.sounds[winner.celebration.sound];
-    if (playsSound && sound) playSound(sound);
+    const key = winner.key; const start = () => {
+      shown.current.add(key); setShowing(winner); setSounding(playsSound && sound ? key : null);
+      if (playsSound && sound) playSound(sound, undefined, 0, () => setSounding(current => current === key ? null : current));
+    };
+    // With its sound: once the result under it stands and the moment's own sound (the reveal's, the winner's) is over.
+    if (!playsSound) { start(); return; }
+    let timer: ReturnType<typeof setTimeout> | undefined; let quiet = 0;
+    const turn = () => { quiet = cuePlaying() ? 0 : quiet + 1; if (quiet >= QUIET_LOOKS) start(); else timer = setTimeout(turn, LOOK_MS); };
+    const cancel = whenShown(turn);
+    return () => { cancel(); clearTimeout(timer); };
   }, [winner?.key, forMe]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (!showing) return; const timer = setTimeout(() => setShowing(null), 4500); return () => clearTimeout(timer); }, [showing]);
+  // It stays for 4.5 seconds, and for as long as its sound plays.
+  const [stayed, setStayed] = useState<Winner | null>(null);
+  useEffect(() => { if (!showing) return; const timer = setTimeout(() => setStayed(showing), 4500); return () => clearTimeout(timer); }, [showing]);
+  useEffect(() => { if (showing && stayed === showing && sounding !== showing.key) setShowing(null); }, [showing, stayed, sounding]);
   if (!showing?.celebration) return null;
   const { emoji, text } = showing.celebration;
   // The whole screen for a moment (boards RTv_celebrate, RPhone_celebrate): confetti in the answer colours, the team's emoji, who won, their cheer.

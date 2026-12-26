@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { PublicMusic } from '@party/contracts';
 import { updateAudioClip } from './audio-clip.js';
+import { whenShown } from '../room-extras/when-shown.js';
 
 type SoundTracks = NonNullable<PublicMusic['scene']['sounds']>;
 
@@ -39,10 +40,10 @@ function SoundClip({ url, at, clip, level, clock, paused }: {
   useEffect(() => {
     const element = audio.current;
     if (!element || paused || done.current) { element?.pause(); return; }
-    const begin = () => {
+    const begin = (due: number) => {
       if (done.current) return;
-      // A screen that joins late starts the clip where it would be now, not from its start.
-      const late = clock.current() - at;
+      // A screen that joins late starts the clip where it would be now, not from its start (the wait for the scene's screen is not late).
+      const late = due - at;
       if (late > 0 && Number.isFinite(element.duration)) {
         const from = (clip?.start ?? 0) + late;
         if (from >= (clip?.end ?? element.duration)) { done.current = true; return; }
@@ -52,12 +53,13 @@ function SoundClip({ url, at, clip, level, clock, paused }: {
       void element.play().catch(() => undefined);
     };
     const wait = Math.max(0, (at - clock.current()) * 1000);
-    const timer = setTimeout(begin, wait);
+    let cancel: (() => void) | undefined;
+    const timer = setTimeout(() => { const due = clock.current(); cancel = whenShown(() => begin(due)); }, wait);
     const tick = clip ? setInterval(() => {
       if (element.paused) return;
       if (updateAudioClip(element, clip, levelRef.current, false)) done.current = true;
     }, 25) : undefined;
-    return () => { clearTimeout(timer); clearInterval(tick); element.pause(); };
+    return () => { clearTimeout(timer); cancel?.(); clearInterval(tick); element.pause(); };
   }, [paused]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (audio.current && !clip) audio.current.volume = levelRef.current; }, [level, clip]);
   return <audio ref={audio} src={url} preload="auto" aria-hidden="true" onEnded={() => { done.current = true; }} />;

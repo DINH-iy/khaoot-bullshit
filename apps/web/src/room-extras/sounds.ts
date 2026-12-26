@@ -40,14 +40,20 @@ const SYNTH: Record<BuiltinSound, (audio: BaseAudioContext, start: number) => vo
 let playing: HTMLAudioElement | null = null;
 /** A sound file at an address: a team's own sound, uploaded in the room. */
 export type UrlSound = { kind: 'url'; url: string };
-/** Plays a sound here (a built-in one as soon as this browser allows sound). */
-export function playSound(sound: Sound | UrlSound, seconds = SOUND_MAX_SECONDS, start = 0): boolean {
+/** How long each built-in sound can be heard, its tail included. */
+const HEARD_SECONDS: Record<BuiltinSound, number> = { fanfare: 2.1, tada: 1.1, ding: 1.2, airhorn: 1.5, drumroll: 2.75, boing: 0.75, 'sad-trombone': 2.55, applause: 2.5 };
+/** How long a file may take to start before what comes after its sound goes on without it. */
+const START_WAIT_SECONDS = 4;
+/** Plays a sound here (a built-in one as soon as this browser allows sound); `ended` runs once when it is over, or could not play. */
+export function playSound(sound: Sound | UrlSound, seconds = SOUND_MAX_SECONDS, start = 0, ended?: () => void): boolean {
   if (sound.kind === 'media' || sound.kind === 'url') {
     playing?.pause();
     const element = new Audio(sound.kind === 'url' ? sound.url : `/api/media/${sound.id}`); playing = element;
     if (start > 0) element.currentTime = start;
     let stop: ReturnType<typeof setTimeout> | undefined;
-    const clear = () => clearTimeout(stop);
+    let over = false; const finish = () => { if (over) return; over = true; clearTimeout(lost); ended?.(); };
+    const lost = setTimeout(finish, (seconds + START_WAIT_SECONDS) * 1000);
+    const clear = () => { clearTimeout(stop); finish(); };
     element.addEventListener('playing', () => { stop = setTimeout(() => element.pause(), seconds * 1000); }, { once: true });
     element.addEventListener('ended', clear, { once: true });
     element.addEventListener('pause', clear, { once: true });
@@ -56,6 +62,7 @@ export function playSound(sound: Sound | UrlSound, seconds = SOUND_MAX_SECONDS, 
   }
   const synth = SYNTH[sound.name];
   whenSoundReady(audio => synth(audio, audio.currentTime + 0.02));
+  if (ended) setTimeout(ended, HEARD_SECONDS[sound.name] * 1000);
   return true;
 }
 
@@ -81,28 +88,33 @@ export function playCue(cue: EventCue) {
 
 /** Sound lists the room sends with its music: a folder cue plays one of its songs at random. */
 export type CueFolders = Record<string, { id: string; url: string }[]> | undefined;
+/** The moments' sounds that can still be heard here: what follows them (a team's celebration) waits its turn. */
+let cuesPlaying = 0;
+export const cuePlaying = () => cuesPlaying > 0;
 /**
  * One moment's cue (`open` when a scene starts plays nothing by default). An upload plays at most
  * EVENT_CUE_MAX_SECONDS (the countdown's own sound at most its last COUNTDOWN_SOUND_SECONDS); a folder plays one of its
- * sounds at random.
+ * sounds at random. `ended` runs once when it is over.
  */
-export function playEventCue(cue: EventCue | 'open' | 'scores' | 'finale', choice: EventCueSettings[keyof EventCueSettings], folders?: CueFolders) {
+export function playEventCue(cue: EventCue | 'open' | 'scores' | 'finale', choice: EventCueSettings[keyof EventCueSettings], folders?: CueFolders, ended?: () => void) {
+  cuesPlaying++; const over = () => { cuesPlaying--; ended?.(); };
+  const short = (name?: EventCue) => { if (name) playCue(name); setTimeout(over, name === 'winner' ? HEARD_SECONDS.fanfare * 1000 : name ? 300 : 0); };
   const most = cue === 'tick' ? COUNTDOWN_SOUND_SECONDS : EVENT_CUE_MAX_SECONDS;
   if (typeof choice === 'object') {
     if (choice.kind === 'folder') {
       const list = folders?.[choice.folder] ?? []; const pick = list[Math.floor(Math.random() * list.length)];
-      if (pick) playSound({ kind: 'url', url: pick.url }, most);
+      if (pick) playSound({ kind: 'url', url: pick.url }, most, 0, over); else short();
       return;
     }
-    playSound(choice, Math.min(choice.length ?? most, most), choice.start);
+    playSound(choice, Math.min(choice.length ?? most, most), choice.start, over);
     return;
   }
   switch (choice) {
-    case 'off': return;
-    case 'percussion': return playCue('percussion');
+    case 'off': return short();
+    case 'percussion': return short('percussion');
     case undefined:
-    case 'default': if (cue !== 'open' && cue !== 'scores' && cue !== 'finale') playCue(cue); return;
-    default: playSound({ kind: 'builtin', name: choice });
+    case 'default': return short(cue !== 'open' && cue !== 'scores' && cue !== 'finale' ? cue : undefined);
+    default: playSound({ kind: 'builtin', name: choice }, undefined, 0, over);
   }
 }
 

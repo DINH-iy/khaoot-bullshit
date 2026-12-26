@@ -37,7 +37,7 @@ export type ReactionStore = ReturnType<typeof createReactionStore>;
 
 /** Bottom right of the shared screen: reactions float up and fade, like a stream chat. */
 export function useReactions(store?: ReactionStore) {
-  const items = useSyncExternalStore(store?.subscribe ?? noSubscription, store?.items ?? noReactions);
+  const items = useSyncExternalStore(store?.subscribe ?? noSubscription, store?.items ?? noReactions, noReactions);
   useEffect(() => {
     if (!store || !items.length) return;
     const timer = setInterval(() => store.expire(Date.now()), 500);
