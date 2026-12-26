@@ -56,6 +56,15 @@ describe('the media library', () => {
     expect(sniffLibrary(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>'))).toBeNull();
   });
 
+  it('shows the flag of any country to who may make games, as a picture that can run nothing', async () => {
+    expect((await json('GET', '/api/host/geo/flags/DEU', undefined, '')).statusCode).toBe(401);
+    const flag = await json('GET', '/api/host/geo/flags/DEU');
+    expect(flag.statusCode).toBe(200);
+    expect(flag.headers).toMatchObject({ 'content-type': expect.stringContaining('image/svg+xml'), 'x-content-type-options': 'nosniff', 'content-security-policy': expect.stringContaining('sandbox') });
+    expect((await json('GET', '/api/host/geo/flags/XXX')).statusCode).toBe(404);
+    expect((await json('GET', '/api/host/geo/flags/..%2F..%2Fpackage')).statusCode).toBe(404);
+  });
+
   it('takes uploads from the owner only (or editors), refuses other files, and lists them', async () => {
     expect((await upload(png, 'x.png', '')).statusCode).toBe(401);
     const refused = await upload(Buffer.from('<html><script>alert(1)</script></html>'), 'song.mp3');

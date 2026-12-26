@@ -27,8 +27,8 @@ import { ChipsFields, sceneChips } from './fields/chips-fields.js';
 import { CriteriaChoice, CriteriaFields } from './fields/criteria-fields.js';
 import { AnswersFields, MostLikelyFields, WhoWroteFields } from './fields/answers-fields.js';
 import { MinigameFields } from './fields/minigame-fields.js';
-import { addStoredGraphs } from '../graph-library/stored-graphs.js';
-import { MinigameConfiguration } from './minigame-configuration.js';
+import { MinigameCard, NewMinigameSetUp } from '../minigame/card.js';
+import { MinigameDrawConfiguration } from './minigame-configuration.js';
 import { PoolConfiguration } from './pool-configuration.js';
 import { DrawingFields } from './fields/drawing-fields.js';
 import { DuelFields } from './fields/duel-fields.js';
@@ -205,7 +205,7 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
     {tab === 'moving' && roundScene && movingOn}
     {tab === 'content' && <>
       {stage.kind === 'duel' && !poolStage && <DuelFields part="card" stage={stage} onChange={(next, field) => edit(() => next, field)} />}
-      {stage.kind === 'minigame' && !Array.isArray(stage['draw']) && <><MinigameFields part="card" definition={definition} node={node} index={index} onChange={onChange} /><h3 className="panel-group-head">{b('onScreens')}</h3>
+      {stage.kind === 'minigame' && !Array.isArray(stage['draw']) && <><MinigameCard key={`${node.key}:${stage.key}`} definition={definition} nodeKey={node.key} index={index} onChange={onChange} /><h3 className="panel-group-head">{b('onScreens')}</h3>
         <MinigameTitle stage={stage} readOnly={readOnly} onChange={prompt => edit(current => ({ ...current, prompt }), 'prompt')} /></>}
       {stage.kind === 'info' && textTarget !== 'titleStyle' && <label className="info-title">{t('title')}<input value={String(stage.title ?? '')} maxLength={120} disabled={readOnly}
         onChange={event => edit(current => ({ ...current, title: event.target.value }), 'title')} /></label>}
@@ -274,8 +274,8 @@ export function StageFields({ definition, node, index, onChange, addTeams, media
       {(stage.kind === 'whowrote' || stage.kind === 'aboutplayer') && <WhoWroteFields definition={definition} nodeKey={node.key} stage={stage} edit={edit} />}
       {stage.kind === 'scoreboard' && stage['round'] !== true && <Segmented label={t('show')} value={String(stage['show'] ?? 'players')} choices={scoreboardShows()} onChange={show => edit(current => ({ ...current, show }), 'show')} />}
       {stage.kind === 'minigame' && !Array.isArray(stage['draw']) && <section className="panel-group game-rules" aria-label={b('rules')}><h3 className="panel-group-head">{b('rules')}</h3>
-        <MinigameFields part="settings" hideGame definition={definition} node={node} index={index} onChange={onChange} /></section>}
-      {stage.kind === 'minigame' && <MinigameConfiguration key={stage.key} definition={definition} node={node} index={index} onApply={(next, graphs) => onChange(addStoredGraphs(updateStage(definition, node.key, index, () => next), graphs), `${node.key}:${index}:minigame-configuration`)} />}
+        <MinigameFields part="settings" definition={definition} node={node} index={index} onChange={onChange} /></section>}
+      {stage.kind === 'minigame' && Array.isArray(stage['draw']) && <MinigameDrawConfiguration key={stage.key} definition={definition} node={node} index={index} onApply={next => onChange(updateStage(definition, node.key, index, () => next), `${node.key}:${index}:minigame-configuration`)} />}
       {poolStage ? <PoolConfiguration key={`${node.key}:${stage.key}`} stage={stage} onChange={(next, field) => edit(() => next, field)}
         addTeams={hasTeamSetup ? undefined : addTeams} />
         : stage.kind === 'duel' && <DuelFields part="settings" stage={stage} onChange={(next, field) => edit(() => next, field)} />}
@@ -727,6 +727,7 @@ export function Inspector({ definition, node, problems, onChange, onDelete, onCl
       <div className="panel-names"><p id="inspector-heading" className="panel-name">{name}</p>
         <p>{text.banner && text.title ? `${text.title} · ` : ''}{text.line}</p></div>
     </div>
+    {!readOnly && first.kind === 'minigame' && <NewMinigameSetUp key={`set-up:${node.key}`} definition={definition} nodeKey={node.key} index={0} onChange={onChange} />}
     {replacing && !readOnly && <ReplaceSceneDialog key={node.key} definition={definition} node={node} onChange={onChange} onClose={() => setReplacing(false)} />}
     {saving && prefab && <SavePrefab key={node.key} content={prefab.content} defaultName={prefab.defaultName} scenes={[{ name, icon: sceneIcon(text.kind, text.input) }]} onClose={() => setSaving(false)} />}
     <div className="panel-body">

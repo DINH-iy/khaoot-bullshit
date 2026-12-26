@@ -166,7 +166,8 @@ export const WRITING_STARTERS = [
   { key: 'caption', get name() { return t('vCaption'); }, get prompt() { return t('pCaption'); } },
   { key: 'excuse', get name() { return t('vExcuse'); }, get prompt() { return t('pExcuse'); } },
 ];
-const minigamePrompt = (game: MinigameKey) => game === 'draw-the-graph' ? translate('draw-the-graph', 'sampleQuestion') : `${gameName(game)}!`;
+/** The standard text of a minigame scene, in the editor's language or the one asked for. */
+export const minigamePrompt = (game: MinigameKey, language?: Language) => game === 'draw-the-graph' ? translate('draw-the-graph', 'sampleQuestion', undefined, language) : `${translate('editor-catalog', game, undefined, language)}!`;
 /**
  * Who plays a new team game scene (Drive the bus, Pass the pencil), or undefined to leave Who plays empty. In a game with
  * Pick teams scenes it plays in the game's teams: Drive the bus by following them when a Pick teams scene's later scenes

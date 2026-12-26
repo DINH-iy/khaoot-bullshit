@@ -36,7 +36,7 @@ function nameLines(answer: GeoAnswer, language: string, fallback: string) {
   return cut > 0 ? [name.slice(0, cut), name.slice(cut + 2)] : [name || fallback, ''];
 }
 
-/** The scene's places in short, on the Game tab and in Configure minigame (board 02 and 06): a small map, how many, from where, Choose places. */
+/** The scene's places in short, on the Game tab and in the set-up window (board 02 and 06): a small map, how many, from where, Choose places. */
 export function GeoPlacesCard({ settings, onSettings }: { settings: Settings; onSettings: (next: Settings, field: string) => void }) {
   const g = useTexts('where-in-the-world');
   const [open, setOpen] = useState(false);
@@ -367,7 +367,7 @@ function withFound(round: GeoRound, found: GeoFound, lookup: 'street' | 'surpris
   return lookup === 'street' && found.street ? { ...rest, ...picture, street: { ...found.street, credit: found.credit } } : { ...rest, ...picture, credit: found.credit };
 }
 /** The place's picture in the editor: its still in the library, or a Google street's first picture (from our server). */
-const stillOf = (round: GeoRound): string | null => round.picture ? `/api/media/${round.picture.id}`
+export const stillOf = (round: GeoRound): string | null => round.picture ? `/api/media/${round.picture.id}`
   : round.street && 'google' in round.street ? `/api/host/geo/street-still?pano=${encodeURIComponent(round.street.google)}&heading=${round.street.heading}` : null;
 
 /**

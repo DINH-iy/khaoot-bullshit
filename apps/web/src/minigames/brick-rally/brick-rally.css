@@ -130,7 +130,7 @@
 .brick-map-count { margin: 0; font-size: .8125rem; color: var(--e-muted, var(--r-muted)); font-variant-numeric: tabular-nums; }
 .brick-map-editor > footer { padding: 12px 20px; }
 .brick-map-editor footer .brick-map-actions button { min-height: 36px; height: 36px; padding: 0 14px; border-radius: 9px; font-weight: 600; }
-.brick-map-editor footer .brick-map-actions button:not(.brick-map-apply) { border: 0; background: none; }
+.brick-map-editor footer .brick-map-actions button:not(.brick-map-apply) { border: 0; background: none; color: inherit; }
 @media (max-width: 640px) { .brick-map-editor .brick-map-content { grid-template-columns: 1fr; } }
 /* Inside the editor its touch-size rule for buttons made each tile 44 px high and the map four times too tall. */
 .editor .brick-map-editor .brick-grid button.brick-tile, .room .brick-map-editor .brick-grid button.brick-tile { min-height: 0; min-width: 0; }

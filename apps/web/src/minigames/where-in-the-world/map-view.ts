@@ -1,6 +1,6 @@
 import { GEO_FOG_GONE_BEFORE_MS, GEO_FOG_KM, type GeoMap } from '@party/contracts';
 
-/** What players see of a round's map, with every standard filled in (page 46, Configure minigame › Map). */
+/** What players see of a round's map, with every standard filled in (page 46, the set-up window › Map). */
 export function geoMapView(map: GeoMap | undefined) {
   return {
     see: map?.see ?? 'full', fogKm: map?.fogKm ?? GEO_FOG_KM.standard, fogLifts: map?.fogLifts === true, tapCost: map?.tapCost === true,

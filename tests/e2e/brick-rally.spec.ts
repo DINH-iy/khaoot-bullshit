@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { BRICK_COLUMNS, BRICK_ROWS } from '@party/contracts';
-import { chooseOption, openPhoneMenu, openRoomFor } from './helpers.js';
+import { chooseOption, openPhoneMenu, openSetting, openSetUp, openRoomFor } from './helpers.js';
 
 test('Brick Rally solo plays and remembers a custom map on a narrow phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 700 });
@@ -99,13 +99,13 @@ test('a hosted Brick Rally scene saves its own painted map', async ({ page, base
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
   await page.emulateMedia({ reducedMotion: 'no-preference', colorScheme: 'dark' });
   await page.setViewportSize({ width: 1280, height: 850 });
-  await expect(page.getByRole('button', { name: 'Configure minigame', exact: true })).toBeVisible();
-  // Sample every visible frame, including the configuration dialog's opening animation.
+  await expect(page.getByRole('button', { name: 'Set up', exact: true })).toBeVisible();
+  // Sample every visible frame, including the set-up window's opening animation.
   const phoneSizes = await page.evaluate(() => new Promise<{ width: number; height: number; x: number; y: number }[]>(resolve => {
     const samples: { width: number; height: number; x: number; y: number }[] = [];
     const started = performance.now();
     const sample = () => {
-      const phone = document.querySelector<HTMLElement>('.minigame-configuration[open] .phone-device');
+      const phone = document.querySelector<HTMLElement>('.setup-window[open] .phone-device');
       if (phone?.offsetWidth) {
         const { x, y } = phone.getBoundingClientRect();
         samples.push({ width: phone.clientWidth, height: phone.clientHeight, x, y });
@@ -113,29 +113,25 @@ test('a hosted Brick Rally scene saves its own painted map', async ({ page, base
       if (performance.now() - started < 350) requestAnimationFrame(sample);
       else resolve(samples);
     };
-    Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find(button => button.textContent === 'Configure minigame')!.click();
+    Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find(button => button.textContent === 'Set up')!.click();
     sample();
   }));
   expect(phoneSizes.length).toBeGreaterThan(1);
   expect(phoneSizes.every(size => size.width === phoneSizes[0]!.width && size.height === phoneSizes[0]!.height && size.x === phoneSizes[0]!.x && size.y === phoneSizes[0]!.y)).toBe(true);
   expect(phoneSizes[0]!.width / phoneSizes[0]!.height).toBeCloseTo(390 / 844, 2);
-  const dialog = page.getByRole('dialog', { name: 'Configure minigame' });
+  const dialog = page.locator('.setup-window');
   const captures = process.env['BRICK_EDITOR_SCREENSHOTS'];
   await expect(dialog.getByRole('combobox', { name: 'Phone model' })).toBeVisible();
   await expect(dialog.locator('.phone-device')).toBeInViewport({ ratio: 1 });
-  await expect(dialog.getByRole('button', { name: 'Start practice' })).toBeInViewport();
   if (captures) await page.screenshot({ path: join(captures, 'brick-rally-phone-preview.png'), animations: 'disabled' });
   const phone = dialog.locator('.phone-device');
-  await chooseOption(dialog.getByRole('combobox', { name: 'Lives' }), '3');
+  await (await openSetting(dialog, 'Lives')).getByRole('button', { name: '3', exact: true }).click();
   const openedAt = await phone.boundingBox();
+  await openSetting(dialog, 'Bricks');
   await dialog.getByRole('button', { name: 'oudje', exact: true }).click();
   await expect(dialog.getByRole('button', { name: 'oudje', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(dialog.getByRole('button', { name: 'Start practice' })).toBeInViewport();
   expect(await phone.boundingBox()).toEqual(openedAt);
   if (captures) await page.screenshot({ path: join(captures, 'brick-rally-oudje.png'), animations: 'disabled' });
-  await dialog.getByRole('button', { name: 'Start practice' }).click();
-  await expect(dialog.getByLabel(/Brick Rally board/)).toBeVisible();
-  expect(await phone.boundingBox()).toEqual(openedAt);
   await dialog.getByRole('button', { name: 'Circuit', exact: true }).click();
   await dialog.getByRole('button', { name: 'Edit map' }).click();
   const mapEditor = page.getByRole('dialog', { name: 'Edit map' });
@@ -161,7 +157,7 @@ test('a hosted Brick Rally scene saves its own painted map', async ({ page, base
   await expect(mapEditor.getByRole('button', { name: 'Row 1, column 2: Split ball' })).toBeFocused();
   await mapEditor.getByRole('button', { name: 'Apply map' }).click();
   await expect(dialog.locator('.phone-device')).toHaveJSProperty('clientWidth', phoneSizes[0]!.width);
-  await dialog.getByRole('button', { name: 'Apply changes' }).click();
+  await dialog.getByRole('button', { name: 'Done', exact: true }).click();
   await expect.poll(async () => {
     const saved = (await (await page.request.get(`${api}/${gameId}`, { headers })).json()).data;
     return saved.definition.nodes[0].stages[0].settings;

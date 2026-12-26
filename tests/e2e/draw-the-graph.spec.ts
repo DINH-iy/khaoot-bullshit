@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { GRAPH_SAMPLES } from '@party/contracts';
-import { chooseOption, closeHostFold, closeRoundsByHand, openHostFold, dashedCode, startMinigame } from './helpers.js';
+import { chooseOption, closeHostFold, closeRoundsByHand, openHostFold, openSetting, openSetUp, dashedCode, startMinigame } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -22,18 +22,17 @@ test('players finish the same graph in their own colors and the host reveals all
   };
   expect((await host.request.put(`${games}/${gameId}/draft`, { headers, data: { expectedRevision: draft.revision, definition } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);
-  await host.getByRole('button', { name: 'Configure minigame', exact: true }).click();
-  const configuration = host.getByRole('dialog', { name: 'Draw the Graph', exact: true });
-  await expect(configuration.getByLabel('Reveal easing')).toHaveAttribute('value', 'ease-in');
+  let configuration = await openSetUp(host);
+  await expect((await openSetting(configuration, 'Line appears')).getByLabel('Reveal easing')).toHaveAttribute('value', 'ease-in');
   await chooseOption(configuration.getByLabel('Reveal easing'), 'ease-out');
+  await openSetting(configuration, 'Graph');
   await expect(configuration.getByRole('checkbox', { name: 'Use my own graph' })).toBeChecked();
   await configuration.getByText('Edit data and axis labels', { exact: true }).click();
   await expect(configuration.getByLabel('Hidden values')).toHaveValue('50, 50');
-  await configuration.getByRole('button', { name: 'Apply changes' }).click();
-  const importData = host.getByRole('button', { name: 'Import graph data', exact: true });
-  await importData.press('Space');
+  await configuration.getByRole('button', { name: 'Done', exact: true }).click();
+  configuration = await openSetUp(host);
+  await (await openSetting(configuration, 'Graph')).getByRole('button', { name: 'Import graph data' }).press('Space');
   await expect(configuration.getByRole('heading', { name: 'Choose a data source' })).toBeFocused();
-  await expect(configuration.getByRole('button', { name: 'Start practice' })).toBeHidden();
   await configuration.getByRole('button', { name: 'Paste data', exact: true }).click();
   const pastedData = configuration.getByLabel('Paste CSV or spreadsheet cells');
   const previewPasted = configuration.getByRole('button', { name: 'Preview pasted data' });
@@ -64,36 +63,32 @@ test('players finish the same graph in their own colors and the host reveals all
   await host.getByRole('button', { name: 'Preview chart from URL' }).click();
   await chooseOption(host.getByRole('combobox', { name: 'Value column' }), { label: 'Belgium' });
   await host.getByRole('button', { name: 'Use this data' }).click();
+  await openSetting(configuration, 'Graph');
   await expect(host.getByRole('link', { name: 'Open original data source' })).toHaveAttribute('href', sourceUrl);
+  // On a narrow window both screens stand above the buttons, with the Phone model picker.
   await host.setViewportSize({ width: 320, height: 568 });
-  const previewTab = configuration.getByRole('button', { name: 'Preview', exact: true });
-  const settingsTab = configuration.getByRole('button', { name: 'Settings', exact: true });
-  await expect(previewTab).toBeVisible();
-  expect((await previewTab.boundingBox())?.y).toBe((await settingsTab.boundingBox())?.y);
-  await previewTab.click();
-  await expect(configuration.getByRole('combobox', { name: 'Phone model' })).toBeInViewport({ ratio: 1 });
-  await expect(configuration.locator('.phone-device')).toBeInViewport({ ratio: 1 });
-  // The button is inside a scaled viewport, so Chromium rounds its intersection by a fraction of a pixel.
-  await expect(configuration.getByRole('button', { name: 'Start practice' })).toBeInViewport({ ratio: .999 });
+  await host.keyboard.press('Escape');
+  await expect(configuration.getByRole('combobox', { name: 'Phone model' })).toBeVisible();
+  await expect(configuration.locator('.phone-device')).toBeVisible();
   await host.setViewportSize(desktop);
-  await configuration.getByRole('button', { name: 'Text & timing' }).click();
-  const question = configuration.getByRole('textbox', { name: 'Question', exact: true });
+  const question = (await openSetting(configuration, 'Text')).getByRole('textbox');
   await expect(question).toHaveValue('Life expectancy — how did it change for Belgium?');
   await question.fill('How many views did the video get each year?');
-  await configuration.getByRole('button', { name: 'Import graph data' }).click();
+  await (await openSetting(configuration, 'Graph')).getByRole('button', { name: 'Import graph data' }).click();
   await configuration.getByRole('button', { name: 'CSV file' }).click();
   await configuration.getByLabel('Upload CSV').setInputFiles({ name: 'views.csv', mimeType: 'text/csv',
     buffer: Buffer.from('Year,Views\n2010,100\n2011,250\n2012,750\n2013,750\n2014,750') });
   const cut = host.getByRole('slider', { name: 'Last visible period', exact: false });
   await expect(cut).toHaveAttribute('aria-valuetext', '2012');
   // The scene panel behind the dialog has dials of its own (the rules): take the one of the import.
-  await host.getByRole('region', { name: 'Import graph data' }).getByRole('button', { name: 'Previous value' }).click();
+  await configuration.getByRole('button', { name: 'Previous value' }).click();
   await expect(cut).toHaveAttribute('aria-valuetext', '2011');
   await cut.press('ArrowRight');
   await host.getByRole('button', { name: 'Use this data' }).click();
+  await openSetting(configuration, 'Graph');
   await configuration.getByText('Edit data and axis labels', { exact: true }).click();
   await configuration.getByLabel('Data source (shown at reveal)').fill('Example views dataset');
-  await configuration.getByRole('button', { name: 'Apply changes' }).click();
+  await configuration.getByRole('button', { name: 'Done', exact: true }).click();
   const readDraft = async () => (await (await host.request.get(`${games}/${gameId}`, { headers })).json()).data;
   await expect.poll(async () => (await readDraft()).definition.nodes[0].stages[0].settings).toMatchObject({
     revealEasing: 'ease-out', graph: { scale: { min: 0, max: 800 }, splitLabel: '2012', source: 'Example views dataset' },
@@ -339,15 +334,7 @@ test('the graph library lists other drafts and edits an imported graph in its or
   expect(afterDelete.nodes[0].stages[0].settings).toEqual({ revealEasing: 'ease-out' });
 
   await page.goto(`${baseURL}/?edit=${source.gameId}&view=scene`);
-  const importButton = page.getByRole('button', { name: 'Import graph data', exact: true });
-  const configure = page.getByRole('button', { name: 'Configure minigame', exact: true });
-  await expect(importButton).toBeVisible();
-  await page.setViewportSize({ width: 390, height: 844 });
-  const first = (await importButton.boundingBox())!;
-  const second = (await configure.boundingBox())!;
-  // Wherever the two buttons sit in the panel, they keep 8 px between them (in either direction).
-  expect(Math.max(second.x - first.x - first.width, first.x - second.x - second.width,
-    second.y - first.y - first.height, first.y - second.y - second.height)).toBeGreaterThanOrEqual(8);
+  await expect((await openSetting(await openSetUp(page), 'Graph')).getByRole('button', { name: 'Import graph data' })).toBeVisible();
 });
 
 test('a population link imports both countries and the cutoff and device previews stay usable', async ({ page, baseURL }) => {
@@ -493,39 +480,17 @@ test('a population link imports both countries and the cutoff and device preview
   await expect.poll(async () => (await readDraft()).graphLibrary.length).toBe(1);
   await library.getByRole('button', { name: 'Close' }).click();
 
-  await page.getByRole('button', { name: 'Configure minigame' }).click();
-  const config = page.getByRole('dialog', { name: 'Draw the Graph' });
-  { const saved = config.getByRole('combobox', { name: 'Choose a saved graph' }); await saved.click(); await saved.page().locator(`[id=${JSON.stringify(await saved.getAttribute('aria-controls'))}] [role=option]`).first().click(); }
-  await expect(config.getByRole('button', { name: 'A draw', exact: true })).toHaveCount(0);
-  const phone = config.locator('.phone-screen');
+  const config = await openSetUp(page);
+  const graphs = await openSetting(config, 'Graph');
+  { const saved = graphs.getByRole('combobox', { name: 'Choose a saved graph' }); await saved.click(); await saved.page().locator(`[id=${JSON.stringify(await saved.getAttribute('aria-controls'))}] [role=option]`).first().click(); }
+  await expect(graphs.getByRole('slider', { name: 'Last point shown to players' })).toBeVisible();
   await expect(config.getByRole('combobox', { name: 'Phone model' })).toContainText('iPhone SE');
-  const fields = config.getByRole('region', { name: 'Settings' });
-  await expect(config.getByRole('button', { name: 'Start practice' })).toBeInViewport({ ratio: .999 });
-  expect((await phone.boundingBox())!.x).toBeGreaterThan((await fields.boundingBox())!.x + (await fields.boundingBox())!.width);
-  expect(await phone.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
-  if (screenshots) await page.screenshot({ path: `${screenshots}/phone-preview.png` });
-  await config.getByRole('button', { name: 'Shared screen' }).click();
-  const shared = config.locator('.configuration-preview .tv');
-  await expect(config.getByRole('button', { name: 'Start practice' })).toBeInViewport({ ratio: 1 });
-  const settingsBox = (await fields.boundingBox())!;
-  const sharedBox = (await shared.boundingBox())!;
-  expect(sharedBox.y + sharedBox.height).toBeLessThan(settingsBox.y);
-  expect(await fields.evaluate(element => element.scrollHeight <= element.clientHeight + 1)).toBe(true);
-  expect(sharedBox.width).toBeGreaterThan((await config.boundingBox())!.width * .8);
-  if (screenshots) await page.screenshot({ path: `${screenshots}/shared-screen-preview.png` });
-
-  await page.setViewportSize({ width: 1024, height: 600 });
-  const cutoffSlider = fields.getByRole('slider', { name: 'Last point shown to players' });
-  const cutoffChart = fields.getByRole('img', { name: 'Graph with the answer' });
-  const startPractice = config.getByRole('button', { name: 'Start practice' });
-  await expect(cutoffSlider).toBeInViewport({ ratio: 1 });
-  await expect(cutoffChart).toBeInViewport({ ratio: 1 });
-  await expect(startPractice).toBeInViewport({ ratio: 1 });
-  expect((await cutoffSlider.boundingBox())!.y).toBeLessThan((await fields.getByRole('combobox', { name: 'Choose a saved graph' }).boundingBox())!.y);
-  if (screenshots) await page.screenshot({ path: `${screenshots}/compact-shared-screen.png` });
-  await page.setViewportSize({ width: 900, height: 540 });
-  await expect(cutoffSlider).toBeInViewport({ ratio: 1 });
-  await expect(cutoffChart).toBeInViewport({ ratio: 1 });
-  await startPractice.click();
-  await expect(shared.locator('.graph-controller')).toBeVisible();
+  // Both real screens, next to each other, with this scene's graph; smaller on a smaller window, never cut off.
+  for (const viewport of [{ width: 1440, height: 1000 }, { width: 1024, height: 600 }, { width: 900, height: 540 }]) {
+    await page.setViewportSize(viewport);
+    const [tv, phone] = await Promise.all([config.locator('.setup-tv .hr-screen').boundingBox(), config.locator('.phone-device').boundingBox()]);
+    expect(phone!.x).toBeGreaterThan(tv!.x + tv!.width); expect(phone!.x + phone!.width).toBeLessThanOrEqual(viewport.width);
+    await expect(config.getByRole('button', { name: 'Done', exact: true })).toBeInViewport({ ratio: 1 });
+  }
+  if (screenshots) await page.screenshot({ path: `${screenshots}/set-up-window.png` });
 });

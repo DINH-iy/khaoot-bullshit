@@ -1,0 +1,20 @@
+/* The two real screens of the set-up window (canvas page 67): as large as fits, the shared screen 900 wide next to a phone of 270. */
+@property --setup-h { syntax: '<length>'; inherits: true; initial-value: 300px; }
+.setup-screens { position: relative; display: grid; flex: 1; place-items: center; min-height: 0; margin-top: 12px; container-type: size; border-radius: 18px; background: var(--ui-bg); }
+.setup-screens-pair { --setup-h: min(584px, calc(100cqh - 52px), calc((100cqw - 80px) / 2.09)); display: flex; align-items: center; justify-content: center; gap: calc(var(--setup-h) * .0856); }
+.setup-screens-pair figure { margin: 0; }
+.setup-tv { flex: none; width: calc(var(--setup-h) * 1.541); }
+.setup-tv .hr-screen { width: 100%; border-radius: 16px; box-shadow: 0 0 0 1px var(--ui-border); }
+.setup-screens .hr-screen-size { display: none; }
+.setup-phone { flex: none; width: max-content; }
+.setup-window .setup-phone .phone { width: calc(var(--phone-shown) + 2 * var(--phone-bezel)); --phone-max-h: calc(var(--setup-h) - 14px); }
+.setup-window .setup-phone figcaption { display: none; }
+.setup-screens-model { position: absolute; z-index: 2; left: 14px; top: 12px; }
+.setup-screens-model > * { width: auto; }
+.setup-screens.is-empty { color: var(--ui-muted); font: 500 16px/1.4 var(--ui-font); }
+@media (max-width: 720px) {
+  .setup-screens { flex: none; container-type: inline-size; margin-top: 0; background: none; }
+  .setup-screens-pair { --setup-h: 300px; flex-direction: column; gap: 10px; }
+  .setup-tv { width: calc(100cqw); }
+  .setup-screens-model { position: static; margin: 2px 0 10px; }
+}

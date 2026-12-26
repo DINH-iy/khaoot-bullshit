@@ -16,6 +16,7 @@ import { withMp3, youtubeAudioSource } from './audio-tools.js';
 import { libraryUsage, lockMediaLibrary } from './usage.js';
 import { photoLocation, photoPlace, withoutMetadata } from '../geo/photo.js';
 import { placeSummary } from '../geo/packs.js';
+import { sendFlag } from '../minigames/where-in-the-world/flags.js';
 import { downloadStill, findCommons, findMapillary } from '../geo/street.js';
 import { readGoogleStreetKey, readMapillaryToken } from '../site/mapillary-key.js';
 import { findGoogleStreet, googleStill } from '../geo/google-street.js';
@@ -229,6 +230,11 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
       if (!still) return reply.code(502).send();
       return reply.header('content-type', still.type).header('cache-control', 'private, max-age=600').header('x-content-type-options', 'nosniff').send(still.bytes);
     } catch (error) { return owner.fail(reply, error); }
+  });
+  // The flag of a country in the minigame's set-up window: the author chose it, so nothing is given away.
+  app.get('/api/host/geo/flags/:code', async (request, reply) => {
+    try { await owner.requirePermission(request, 'games.make'); return sendFlag(reply, (request.params as { code?: string }).code); }
+    catch (error) { return owner.fail(reply, error); }
   });
   app.post('/api/host/geo/find', async (request, reply) => {
     let counted = false;

@@ -85,7 +85,9 @@ test('Group 4 authoring offers prompt starters, an Intro, a Space preset, and un
   await page.getByRole('button', { name: 'Add after this' }).click();
   await page.getByRole('tab', { name: 'Games' }).click();
   await page.getByRole('menuitem', { name: /^Minigame(?! draw)/ }).click();
-  await page.getByRole('menuitem', { name: /^Stop the clock/ }).click();
+  await page.getByRole('dialog', { name: 'Which minigame?' }).getByRole('button', { name: 'Stop the clock' }).click();
+  // It is set up at once.
+  await page.getByRole('dialog', { name: 'Stop the clock' }).getByRole('button', { name: 'Done', exact: true }).click();
   const previewArea = page.getByRole('region', { name: 'Preview' });
   await expect(previewArea.getByRole('figure', { name: 'Shared screen' })).toContainText('A clock starts counting');
   await previewArea.getByRole('button', { name: 'Phone', exact: true }).click();
@@ -293,27 +295,27 @@ async function openCopy(page: Page, baseURL: string, name: string, desktop = tru
   await expect(page.locator('.scene-card')).toHaveCount(5);
 }
 
-test('the categorized minigame picker fits a short screen', async ({ page, baseURL }) => {
+test('the wall of minigames fits a short screen and a phone', async ({ page, baseURL }) => {
   test.skip(test.info().project.name !== 'desktop-chrome', 'Exercises a short desktop viewport.');
   await page.setViewportSize({ width: 1100, height: 580 });
-  await openCopy(page, baseURL!, 'Short-screen palette', false);
+  await openCopy(page, baseURL!, 'Short-screen wall', false);
   await page.getByRole('button', { name: 'Add scene', exact: true }).click();
   await page.getByRole('tab', { name: 'Games', exact: true }).click();
   await page.getByRole('menuitem', { name: /^Minigame(?! draw)/ }).click();
-  const categories = page.getByRole('tablist', { name: 'Minigame categories' });
-  await expect(categories.getByRole('tab')).toHaveText(['All', 'Speed', 'Precision', 'Drawing', 'Luck & choices', 'Words', 'Drinking', 'Maps']);
-  await categories.getByRole('tab', { name: 'Speed', exact: true }).press('ArrowRight');
-  await expect(categories.getByRole('tab', { name: 'Precision', exact: true })).toBeFocused();
-  await expect(page.getByRole('menuitem', { name: /^Count the Dots/ })).toBeVisible();
-  // On a small screen the picker is a sheet that fits the screen.
-  const palette = page.locator('.scene-picker');
-  await page.setViewportSize({ width: 580, height: 490 });
-  await expect.poll(async () => {
-    const bounds = (await palette.boundingBox())!;
-    return bounds.y >= 0 && bounds.y + bounds.height <= 490;
-  }).toBe(true);
-  await categories.getByRole('tab', { name: 'Drinking', exact: true }).click();
-  await page.getByRole('menuitem', { name: /^Drive the bus/ }).click();
+  const wall = page.getByRole('dialog', { name: 'Which minigame?' });
+  await expect(wall.getByRole('group', { name: 'Kinds of minigames' }).getByRole('button')).toHaveText(['All', 'Speed', 'Precision', 'Drawing', 'Luck & choices', 'Words', 'Drinking', 'Maps']);
+  expect((await new AxeBuilder({ page }).include('.setup-window').analyze()).violations).toEqual([]);
+  // Escape goes back to the picker; the wall opens again.
+  await page.keyboard.press('Escape'); await expect(wall).toBeHidden();
+  await page.getByRole('menuitem', { name: /^Minigame(?! draw)/ }).click();
+  for (const viewport of [{ width: 580, height: 490 }, { width: 320, height: 568 }]) {
+    await page.setViewportSize(viewport);
+    const bounds = (await wall.boundingBox())!;
+    expect(bounds.y).toBeGreaterThanOrEqual(0); expect(bounds.y + bounds.height).toBeLessThanOrEqual(viewport.height);
+    expect(await wall.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+  }
+  await wall.getByRole('button', { name: 'Drinking', exact: true }).click();
+  await wall.getByRole('button', { name: 'Drive the bus' }).click();
   await expect(page.locator('.scene-card')).toHaveCount(6);
 });
 
@@ -377,11 +379,10 @@ test('the scene panel has the tabs of its scene type', async ({ page, baseURL })
   await mine.getByRole('button', { name: 'Create and open' }).click();
   await page.waitForURL(/[?&]edit=/);
   const inspector = page.getByRole('complementary');
-  const add = async (tab: string, item: RegExp, kind?: RegExp) => {
+  const add = async (tab: string, item: RegExp) => {
     await page.getByRole('button', { name: 'Add scene', exact: true }).click();
     await page.getByRole('tab', { name: tab, exact: true }).click();
     await page.getByRole('menuitem', { name: item }).click();
-    if (kind) await page.getByRole('menuitem', { name: kind }).click();
   };
   const open = async () => { await inspector.getByRole('button', { name: 'Edit this scene →' }).click(); await expect(page.getByRole('tab', { name: 'Scene editor' })).toHaveAttribute('aria-selected', 'true'); };
   const back = () => page.getByRole('tab', { name: 'Flow editor' }).click();
@@ -404,7 +405,9 @@ test('the scene panel has the tabs of its scene type', async ({ page, baseURL })
   await tabNames().toEqual(['Content', 'Media', 'Music', 'Notes']);
   await expect(inspector.getByRole('tab', { name: 'Content' })).toHaveAttribute('aria-selected', 'true');
   // A minigame: its first tab is the game.
-  await back(); await add('Games', /^Minigame(?! draw)/, /^Tap race/); await open();
+  await back(); await add('Games', /^Minigame(?! draw)/);
+  await page.getByRole('dialog', { name: 'Which minigame?' }).getByRole('button', { name: 'Tap race' }).click();
+  await page.getByRole('dialog', { name: 'Tap race' }).getByRole('button', { name: 'Done', exact: true }).click(); await open();
   await tabNames().toEqual(['Game', 'Media', 'Points', 'Players & time', 'Music', 'Notes']);
 });
 
@@ -1056,7 +1059,6 @@ test('a game written by an AI is imported from text, opens in the editor, and ca
   expect(instructions).toContain('First, ask before you write.');
   expect(instructions).toContain('reply with ONLY one JSON object');
   expect(instructions).not.toContain('ai-instructions');
-  expect(instructions).toContain('Configure minigame');
   const example = JSON.parse(/```json\s*([\s\S]*?)```/.exec(instructions)![1]!);
   expect(example.scenes).toEqual(expect.arrayContaining([
     expect.objectContaining({ game: 'count-the-dots', settings: expect.objectContaining({ revealEasing: 'ease-in' }) }),

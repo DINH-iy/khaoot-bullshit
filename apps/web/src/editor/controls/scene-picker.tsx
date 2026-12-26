@@ -4,8 +4,9 @@ import { Icon, type IconName } from './icons.js';
 import { GameCover } from '../../presentation/game-cover.js';
 import { GAME_COVERS } from '../../presentation/game-covers.js';
 import { useTexts } from '../../i18n/texts.js';
-import { MINIGAME_GROUPS } from './minigame-groups.js';
 import { MAP_PRESET_ICONS } from './map-presets.js';
+import { MinigameWallDialog } from '../minigame/wall.js';
+import { newMinigame } from '../minigame/new-scene.js';
 import { PrefabMenu, type SceneChoice } from './scene-palette.js';
 import { SCENE_GROUPS, SCENE_TYPES, SCENE_VARIANTS, type SceneType } from '../model.js';
 import './scene-picker.css';
@@ -23,8 +24,8 @@ let lastCategory = SCENE_GROUPS[0]!.key;
 /**
  * The Add scene picker on the map (boards FlowDesktopAdd, FlowDesktopGames): search on top; categories on the left
  * (Recently used, Rounds, Games, Between rounds, Your prefabs); the scenes of the category in the middle; what the
- * highlighted one is on the right, with its Add button. A type with kinds (each minigame, how a duel is won) opens
- * a second level in the same place. Clicking a scene adds it; ↑ ↓ choose, ← → change category, ↵ adds. With
+ * highlighted one is on the right, with its Add button. How a duel is won is a second level
+ * in the same place; Minigame opens the wall of pictures (editor/minigame/wall.tsx). Clicking a scene adds it; ↑ ↓ choose, ← → change category, ↵ adds. With
  * `quickKeys` (opened with the A key) a Q, V or M typed straight away adds a quiz, a vote, or opens the minigames.
  */
 const QUICK: Record<string, SceneType> = { q: 'quiz', v: 'vote', m: 'minigame' };
@@ -40,9 +41,8 @@ export function ScenePicker({ label, where, onPick, onCancel, onPrefab, quickKey
   const variantItems = (type: SceneType): Item[] => (SCENE_VARIANTS[type] ?? []).map(variant => ({ key: `${type}:${variant.key}`, type, variant: variant.key, name: variant.name, hint: variant.hint, tint: 'green',
     icon: MAP_PRESET_ICONS[variant.key] ?? (variant.key in GAME_COVERS ? GAME_COVERS[variant.key as ArcadeGame].icon : SCENE_TYPES.find(entry => entry.type === type)!.icon) }));
   const current = level ? SCENE_TYPES.find(entry => entry.type === level)! : null;
-  // The left column: the categories of scenes, or (inside Minigame) the sorts of games.
-  const categories = useMemo(() => level ? (level === 'minigame' ? [{ key: 'all', name: c('all'), icon: 'game' as IconName, count: variantItems(level).length },
-      ...MINIGAME_GROUPS.map((group, index) => ({ key: group.key, name: group.name, icon: (['bolt', 'target', 'brush', 'dice', 'word', 'cup', 'globe'] as IconName[])[index] ?? 'game', count: group.games.length }))] : [])
+  // The left column: the categories of scenes.
+  const categories = useMemo(() => level ? []
     : [...(recent.length ? [{ key: 'recent', name: t('recent'), icon: 'clock' as IconName, count: recent.length }] : []),
       ...SCENE_GROUPS.map(group => ({ key: group.key, name: group.name, icon: ({ rounds: 'quiz', games: 'game', between: 'film' } as Record<string, IconName>)[group.key] ?? 'prefab', count: group.types.length })),
       ...(onPrefab ? [{ key: 'prefabs', name: t('yourPrefabs'), icon: 'prefab' as IconName, count: null }] : [])],
@@ -64,7 +64,7 @@ export function ScenePicker({ label, where, onPick, onCancel, onPrefab, quickKey
       const everything = [...SCENE_TYPES.map(entry => typeItem(entry.type)), ...variantItems('minigame'), ...variantItems('duel')];
       return everything.filter(item => words.every(word => `${item.name} ${item.hint}`.toLowerCase().includes(word)));
     }
-    if (level) { const all = variantItems(level); const group = MINIGAME_GROUPS.find(entry => entry.key === active); return group ? all.filter(item => group.games.some(game => game === item.variant)) : all; }
+    if (level) return variantItems(level);
     if (active === 'recent') return recent.flatMap(key => { const [type, variant] = key.split(':') as [SceneType, string | undefined]; if (!SCENE_TYPES.some(entry => entry.type === type)) return [];
       return variant ? variantItems(type).filter(item => item.variant === variant) : [typeItem(type)]; });
     if (active === 'prefabs') return [];
@@ -74,7 +74,11 @@ export function ScenePicker({ label, where, onPick, onCancel, onPrefab, quickKey
   const index = Math.min(at, Math.max(0, items.length - 1)); const shown = items[index];
   // Typing starts at once where there is a keyboard; on a touch screen the keys stay away until the field is tapped.
   useEffect(() => { if (matchMedia('(hover: hover)').matches) search.current?.focus(); }, []);
+  const [wall, setWall] = useState(false);
+  const addMinigame = (key: string) => { remember(`minigame:${key}`); newMinigame(key); onPick({ type: 'minigame', variant: key }); };
   const pick = (item: Item) => {
+    // A minigame is chosen on the wall of pictures (canvas page 67).
+    if (item.type === 'minigame') { if (item.variant) addMinigame(item.variant); else setWall(true); return; }
     if (item.opens && !item.variant) { setLevel(item.type); setSort('all'); setQuery(''); setAt(0); return; }
     remember(item.key); onPick(item.variant ? { type: item.type, variant: item.variant } : { type: item.type });
   };
@@ -164,6 +168,7 @@ export function ScenePicker({ label, where, onPick, onCancel, onPrefab, quickKey
         </> : <p className="picker-empty">{active === 'prefabs' ? t('prefabsHint') : ''}</p>}
       </div>
     </div>
+    {wall && <MinigameWallDialog onPick={key => { setWall(false); addMinigame(key); }} onClose={() => setWall(false)} />}
     <div className="picker-foot" aria-hidden="true">
       <span><Icon name="arrow-up" size={12} /><Icon name="arrow-down" size={12} /> {t('toChoose')}</span><span><Icon name="arrow-left-right" size={12} /> {t('toCategory')}</span><span>↵ {t('toAdd')}</span>
       <span className="picker-also">{t('also')}</span>

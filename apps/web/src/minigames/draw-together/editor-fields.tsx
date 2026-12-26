@@ -12,23 +12,25 @@ import { say } from './words.js';
 type Change = (next: DrawTogetherSettings, field: string) => void;
 type Props = { settings: DrawTogetherSettings; onChange: Change };
 
-/** Draw together's settings in Configure minigame (page 54, boards 26 and 27) and in the scene's own panel. */
-export function TogetherFields({ settings, onChange }: Props) {
+/** Draw together's settings in the set-up window (page 54, boards 26 and 27) and in the scene's own panel. */
+export type TogetherPart = 'paper' | 'sees' | 'moving' | 'scenes' | 'choices' | 'drawing';
+/** `only`: the part behind one button of the set-up window (canvas page 67). */
+export function TogetherFields({ settings, only, onChange }: Props & { only?: TogetherPart }) {
   const set = (next: Partial<DrawTogetherSettings>, field: string) => onChange({ ...settings, ...next }, `together-${field}`); const paper = settings.way === 'paper'; const hidden = paper && settings.sees !== 'everything';
-  const sec = translate('editor-fields', 'sec');
+  const sec = translate('editor-fields', 'sec'); const on = (part: TogetherPart) => !only || only === part;
   return <div className="dte">
-    <div role="group" aria-label={say('set.way')}><p className="field-title" aria-hidden="true">{say('set.way')}</p><div className="dte-ways">
+    {on('paper') && <div role="group" aria-label={say('set.way')}><p className="field-title" aria-hidden="true">{say('set.way')}</p><div className="dte-ways">
       <button type="button" aria-pressed={paper} onClick={() => set({ way: 'paper' }, 'way')}><span className="is-paper" aria-hidden="true"><i /><i /><i /><i /></span>{say('set.paper')}</button>
-      <button type="button" aria-pressed={!paper} onClick={() => set({ way: 'each', linesUp: false }, 'way')}><span className="is-each" aria-hidden="true"><i /><i /><i /></span>{say('set.each')}</button></div></div>
-    {paper && <Segmented label={say('set.sees')} value={settings.sees} onChange={sees => set({ sees, ...(sees === 'everything' ? { linesUp: false } : {}) }, 'sees')}
+      <button type="button" aria-pressed={!paper} onClick={() => set({ way: 'each', linesUp: false }, 'way')}><span className="is-each" aria-hidden="true"><i /><i /><i /></span>{say('set.each')}</button></div></div>}
+    {on('sees') && paper && <Segmented label={say('set.sees')} value={settings.sees} onChange={sees => set({ sees, ...(sees === 'everything' ? { linesUp: false } : {}) }, 'sees')}
       choices={[{ value: 'everything', label: say('set.everything') }, { value: 'edge', label: say('set.edge') }, { value: 'nothing', label: say('set.nothing') }]} />}
-    <SwitchRow label={say('set.moving')} hint={say('set.movingHint')} on={settings.moving} onChange={moving => set({ moving }, 'moving')} />
-    {paper && <StepperRow label={say('set.scenes')} value={settings.scenes} min={1} max={5} onChange={scenes => set({ scenes: Math.round(scenes) }, 'scenes')} />}
-    <StepperRow label={say(paper && settings.scenes > 1 ? 'set.perScene' : 'set.toDraw')} unit={sec} value={settings.drawSeconds} min={15} max={300} step={15} onChange={value => set({ drawSeconds: Math.round(value) }, 'draw')} />
-    <StepperRow label={say('set.choices')} value={settings.choices} min={2} max={5} onChange={choices => set({ choices: Math.round(choices) }, 'choices')} />
-    <StepperRow label={say('set.toGuess')} unit={sec} value={settings.guessSeconds} min={20} max={180} step={5} onChange={value => set({ guessSeconds: Math.round(value) }, 'guess')} />
-    <Segmented label={say('set.decides')} value={settings.decides} onChange={decides => set({ decides }, 'decides')} choices={[{ value: 'host', label: say('set.host') }, { value: 'drawers', label: say('set.drawers') }]} />
-    <SwitchRow label={say('set.linesUp')} hint={say('set.linesUpHint')} on={hidden && settings.linesUp} disabled={!hidden} onChange={linesUp => set({ linesUp }, 'lines-up')} />
+    {on('moving') && <SwitchRow label={say('set.moving')} hint={say('set.movingHint')} on={settings.moving} onChange={moving => set({ moving }, 'moving')} />}
+    {on('scenes') && paper && <StepperRow label={say('set.scenes')} value={settings.scenes} min={1} max={5} onChange={scenes => set({ scenes: Math.round(scenes) }, 'scenes')} />}
+    {on('drawing') && <StepperRow label={say(paper && settings.scenes > 1 ? 'set.perScene' : 'set.toDraw')} unit={sec} value={settings.drawSeconds} min={15} max={300} step={15} onChange={value => set({ drawSeconds: Math.round(value) }, 'draw')} />}
+    {on('choices') && <StepperRow label={say('set.choices')} value={settings.choices} min={2} max={5} onChange={choices => set({ choices: Math.round(choices) }, 'choices')} />}
+    {on('drawing') && <><StepperRow label={say('set.toGuess')} unit={sec} value={settings.guessSeconds} min={20} max={180} step={5} onChange={value => set({ guessSeconds: Math.round(value) }, 'guess')} />
+    <Segmented label={say('set.decides')} value={settings.decides} onChange={decides => set({ decides }, 'decides')} choices={[{ value: 'host', label: say('set.host') }, { value: 'drawers', label: say('set.drawers') }]} /></>}
+    {on('sees') && <SwitchRow label={say('set.linesUp')} hint={say('set.linesUpHint')} on={hidden && settings.linesUp} disabled={!hidden} onChange={linesUp => set({ linesUp }, 'lines-up')} />}
   </div>;
 }
 

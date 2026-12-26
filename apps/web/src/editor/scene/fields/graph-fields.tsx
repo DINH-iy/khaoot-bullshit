@@ -1,5 +1,5 @@
 import { GRAPH_MAX_READINGS, GraphDataSchema, graphReadingAt, SAMPLE_GRAPH, type GraphData } from '@party/contracts';
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTexts } from '../../../i18n/texts.js';
 
 import { Icon } from '../../controls/icons.js';
@@ -11,17 +11,17 @@ const AXIS_LABELS = [
   ['startLabel', 'firstLabel'], ['splitLabel', 'splitLabel'], ['endLabel', 'lastLabel'], ['yLabel', 'units'],
 ] as const;
 
-export function GraphFields({ graph, onChange, required = false, readOnly = false, compactControls }: {
-  graph: GraphData | undefined; onChange: (graph?: GraphData) => void; required?: boolean; readOnly?: boolean; compactControls?: ReactNode;
+export function GraphFields({ graph, onChange, required = false, readOnly = false }: {
+  graph: GraphData | undefined; onChange: (graph?: GraphData) => void; required?: boolean; readOnly?: boolean;
 }) {
   const t = useTexts('draw-the-graph');
   const editor = useTexts('graph-authoring');
-  const custom = !required && <label key="custom" className="check"><input type="checkbox" checked={Boolean(graph)} onChange={event => onChange(
+  const custom = !required && <label className="check"><input type="checkbox" checked={Boolean(graph)} onChange={event => onChange(
     event.target.checked ? { ...SAMPLE_GRAPH, hidden: [58, 60, 64, 70, 68, 76, 80, 87] } : undefined,
   )} />{t('custom')}</label>;
-  const cutoff = graph && <GraphCutoffFields key="cutoff" graph={graph} compact={Boolean(compactControls)} onChange={readOnly ? undefined : onChange} />;
+  const cutoff = graph && <GraphCutoffFields graph={graph} onChange={readOnly ? undefined : onChange} />;
   return <div className="minigame-fields graph-fields">
-    {compactControls ? [cutoff, <div className="graph-compact-controls" key="controls">{compactControls}{custom}</div>] : [custom, cutoff]}
+    {custom}{cutoff}
     {graph && <>
       <details className="graph-advanced">
         <summary>{editor('editReadings')}</summary>
@@ -53,9 +53,8 @@ export function GraphFields({ graph, onChange, required = false, readOnly = fals
   </div>;
 }
 
-function GraphCutoffFields({ graph, onChange, compact }: { graph: GraphData; onChange: ((graph: GraphData) => void) | undefined; compact: boolean }) {
+function GraphCutoffFields({ graph, onChange }: { graph: GraphData; onChange: ((graph: GraphData) => void) | undefined }) {
   const t = useTexts('graph-authoring');
-  const graphText = useTexts('draw-the-graph');
   const id = useId();
   const original = useRef(graph);
   const lastApplied = useRef(graph);
@@ -91,12 +90,11 @@ function GraphCutoffFields({ graph, onChange, compact }: { graph: GraphData; onC
     {onChange && <div className="graph-edit-slider">
       <label htmlFor={id}>{t('cutoff')}</label>
       <DialSlider id={id} labels={labels} value={selected} onChange={move} />
-      {compact && <p className="hint">{graphText('cutoffHelp')}</p>}
     </div>}
     <figure className="graph-import-chart">
       <GraphCutoffChart graph={graph} label={t('chart')} onMove={onChange && (fraction =>
         move(Math.max(0, Math.min(maximum - minimum, Math.round(fraction * steps) - minimum))))} />
-      {onChange && !compact && <figcaption className="hint">{t('dragHelp')}</figcaption>}
+      {onChange && <figcaption className="hint">{t('dragHelp')}</figcaption>}
     </figure>
   </div>;
 }

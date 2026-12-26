@@ -74,34 +74,6 @@
 .configuration-columns[data-device="sharedScreen"] :is(.configuration-fields, .configuration-preview) { overflow: visible; }
 .configuration-columns[data-device="sharedScreen"] .configuration-preview { max-height: none; }
 .configuration-columns[data-device="sharedScreen"] .configuration-preview .tv { width: 100%; }
-.configuration-compact-graph {
-  --practice-chart-width: clamp(11rem, calc(76dvh - 13rem), 32rem);
-  gap: 8px;
-}
-.configuration-compact-graph .configuration-preview { padding: 0; background: transparent; }
-.configuration-compact-graph .configuration-fields { padding-block-start: 0; }
-.configuration-compact-graph .graph-edit-cutoff {
-  padding: 8px 12px;
-  border: 1px solid var(--e-border);
-  border-radius: 12px;
-  background: var(--e-bg);
-}
-@media (min-width: 681px) {
-  .minigame-configuration[data-importing] .configuration-window { min-height: min(42rem, calc(100dvh - 26px)); }
-}
-.configuration-compact-graph .tv-screen:has(.scene-practice) {
-  min-block-size: 0;
-  padding: 12px;
-  gap: 8px;
-}
-.configuration-compact-graph .tv-prompt { font-size: clamp(1rem, 2dvh, 1.4rem); }
-.configuration-compact-graph .practice-draw-the-graph > button { justify-self: center; }
-.configuration-compact-graph .practice-draw-the-graph .graph-chart {
-  max-width: var(--practice-chart-width);
-}
-.graph-compact-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
-.graph-compact-controls .configuration-graph-source { flex: 1 1 14rem; }
-.graph-compact-controls .small-button { min-height: 44px; margin: 0; }
 .configuration-window .configuration-preview-tab { display: none; }
 .configuration-fields label:is(.choice, .check) { display: flex; align-items: center; min-height: 44px; gap: 8px; }
 .configuration-fields label:is(.choice, .check) input[type=checkbox] { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--e-accent); }
@@ -116,34 +88,6 @@
 }
 .configuration-actions button { min-height: 44px; }
 .editor .configuration-window .configuration-apply { background: var(--e-accent); border-color: var(--e-accent); color: var(--ui-on-accent); font-weight: 750; }
-@media (min-width: 761px) {
-  .configuration-compact-graph .graph-edit-cutoff {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    align-items: start;
-  }
-  .configuration-compact-graph .graph-edit-cutoff .graph-import-chart {
-    width: min(100%, 21rem);
-    justify-self: center;
-  }
-}
-@media (min-width: 761px) and (max-height: 800px) {
-  .configuration-window:has(.configuration-compact-graph:not([hidden])) > :is(header, .configuration-actions) {
-    padding-block: 8px;
-  }
-  .configuration-window:has(.configuration-compact-graph:not([hidden])) > .configuration-toolbar { padding-top: 6px; }
-  .configuration-compact-graph .tv-screen:has(.scene-practice) { padding-block: 8px; }
-  .configuration-compact-graph .graph-edit-cutoff .graph-import-chart {
-    width: min(100%, clamp(10rem, calc(90dvh - 18.75rem), 21rem));
-  }
-  .configuration-compact-graph .practice-draw-the-graph:has(.configuration-game-intro) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 8px 16px;
-  }
-  .configuration-compact-graph .configuration-game-intro { width: min(100%, var(--practice-chart-width)); }
-}
 @media (max-width: 760px) {
   .configuration-window { grid-template-rows: auto auto minmax(0, 1fr) auto; }
   .configuration-window > header { padding: 12px; }
@@ -173,38 +117,12 @@
   font-weight: 750;
 }
 .configuration-columns[hidden], .configuration-actions[hidden], .configuration-toolbar[hidden] { display: none; }
-.configuration-import-action { min-height: 44px; margin: 0; }
 .configuration-window .configuration-nav button { white-space: normal; }
-@media (max-width: 420px) {
-  .minigame-configuration[data-game="draw-the-graph"] .configuration-window > header,
-  .minigame-configuration[data-game="draw-the-graph"] .configuration-actions { padding-block: 6px; }
-  .minigame-configuration[data-game="draw-the-graph"] .configuration-preview { gap: 8px; padding: 8px; }
-}
 @media (max-width: 420px), (orientation: landscape) and (max-height: 480px) {
   .minigame-configuration .configuration-preview .phone { --phone-max-h: max(100px, calc(100cqh - 96px)); }
 }
 
 /* Fit the prompt and chart within the framed phone at every editor window height. */
-.minigame-configuration[data-game="draw-the-graph"] .configuration-preview .compact-game-preview {
-  grid-template-columns: minmax(0, 1fr);
-  align-content: safe center;
-  justify-items: stretch;
-  overflow-x: hidden;
-}
-.minigame-configuration[data-game="draw-the-graph"] .compact-game-preview .phone-prompt {
-  font-size: clamp(.84rem, 7cqw, 1rem);
-  line-height: 1.25;
-  text-wrap: pretty;
-  overflow-wrap: break-word;
-}
-.minigame-configuration[data-game="draw-the-graph"] .compact-game-preview .scene-practice {
-  min-width: 0;
-}
-.minigame-configuration[data-game="draw-the-graph"] .compact-game-preview .scene-practice button {
-  max-width: 100%;
-  font-size: clamp(.8rem, 7cqw, 1rem);
-  white-space: normal;
-}
 
 .scene-preview-window .tv:has(.practice-draw-the-graph) > figcaption { display: none; }
 .scene-preview-window .tv-screen:has(.practice-draw-the-graph) {

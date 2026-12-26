@@ -1,0 +1,56 @@
+/* The editor's plain fields inside a setting's little window (canvas page 67), the same wherever the window was opened from, but not the dialogs opened from one: those keep their own look. */
+@scope (.editor .setup-popup) to (dialog) {
+  :scope:scope:scope { font: 500 14px/1.35 var(--ui-font); }
+  :scope:scope:scope :is(.minigame-fields, .geo-editor, .geo-map-fields, .ed-choice, .graph-fields, .step-decide-fields) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  :scope:scope:scope .ed-choice { gap: 9px; width: auto; }
+  :scope:scope:scope :is(p, .hint) { margin: 0; }
+  :scope:scope:scope .hint { color: var(--ui-muted); font: 400 13px/1.45 var(--ui-font); } :scope:scope:scope .hint.warn { color: var(--ui-danger); }
+  :scope:scope:scope :is(.field-title, legend) { float: none; width: auto; margin: 0; padding: 0; color: var(--ui-text); font: 600 14px/1.3 var(--ui-font); letter-spacing: 0; text-transform: none; }
+  :scope:scope:scope label:not(.ed-inline, .check, .choice, .geo-editor-search-box) { display: grid; gap: 8px; margin: 0; color: var(--ui-text); font: 600 14px/1.3 var(--ui-font); }
+  :scope:scope:scope :is(label.check, label.choice) { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; padding: 0; font: 600 14px/1.3 var(--ui-font); }
+  :scope:scope:scope .ui-control-label { font: 600 14px/1.3 var(--ui-font); }
+  :scope:scope:scope .ui-control-row { min-height: 44px; gap: 24px; }
+  :scope:scope:scope .ui-stepper { min-height: 44px; }
+  :scope:scope:scope .field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  :scope:scope:scope :is(input[type=number], input[type=text], input:not([type]), textarea):not(.ui-stepper input, .geo-editor-search-box input,  .setup-door input, .place-box input) { box-sizing: border-box; width: 100%; min-height: 44px; margin: 0; padding: 10px 12px; border: 1px solid var(--ui-border); border-radius: 11px; background: var(--ui-bg); color: var(--ui-text); font: 500 15px/1.35 var(--ui-font); }
+  :scope:scope:scope :is(input, textarea):focus-visible { border-color: var(--ui-accent); }
+  :scope:scope:scope label.ed-inline { display: flex; align-items: center; justify-content: space-between; gap: 24px; font: 600 14px/1.3 var(--ui-font); }
+  :scope:scope:scope label.ed-inline .ed-unit { flex: none; width: auto; gap: 8px; color: var(--ui-muted); } :scope:scope:scope label.ed-inline.ed-inline input[type=number]:not(.setup-door input, .place-box input) { flex: none; width: 96px; }
+  :scope:scope:scope .small-button { min-height: 44px; margin: 0; padding: 0 14px; border: 0; border-radius: 11px; background: var(--ui-soft); color: var(--ui-text); font: 600 14px/1.2 var(--ui-font); }
+
+  :scope:scope:scope button:not([class]) { min-height: 44px; margin: 0; padding: 0 14px; border: 0; border-radius: 11px; background: var(--ui-soft); color: var(--ui-text); font: 600 14px/1.2 var(--ui-font); }
+  :scope:scope:scope button:not([class])[aria-pressed="true"] { background: var(--ui-accent-soft); box-shadow: inset 0 0 0 2px var(--ui-accent); }
+
+  /* A few short choices next to each other, as one bar. */
+  :scope:scope:scope .segmented:not(.stacked) { display: flex; flex-wrap: wrap; gap: 0; padding: 4px; border: 0; border-radius: 13px; background: var(--ui-bg); }
+  :scope:scope:scope .segmented:not(.stacked) > button { flex: 1 1 auto; min-width: 0; min-height: 40px; margin: 0; padding: 0 16px; border: 0; border-radius: 10px; background: none; color: var(--ui-muted); font: 600 14px/1.2 var(--ui-font); box-shadow: none; }
+  :scope:scope:scope .segmented:not(.stacked) > button[aria-pressed="true"] { background: var(--ui-soft); color: var(--ui-text); box-shadow: inset 0 0 0 1px var(--ui-border-strong); }
+  :scope:scope:scope .segmented.stacked { display: grid; gap: 4px; } :scope:scope:scope .seg-row { display: flex; align-items: center; gap: 4px; }
+  :scope:scope:scope .segmented.stacked .seg-row > button[aria-pressed] { flex: 1; min-height: 44px; font: 600 14px/1.3 var(--ui-font); }
+
+  /* Choices with an icon: pictures with their name under them, as on the board. */
+  :scope:scope:scope .choice-tiles { display: flex; flex-wrap: wrap; gap: 12px; }
+  :scope:scope:scope .choice-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; box-sizing: border-box; width: 96px; min-height: 92px; margin: 0; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--ui-muted); font: 600 13px/1.2 var(--ui-font); text-align: center; box-shadow: none; }
+  :scope:scope:scope .choice-tile svg { box-sizing: border-box; width: 96px; height: 66px; padding: 20px 35px; border-radius: 12px; background: #0f6f6c; color: #f6f0e4; }
+  :scope:scope:scope .choice-tile[aria-pressed="true"] { color: var(--ui-text); } :scope:scope:scope .choice-tile[aria-pressed="true"] svg { box-shadow: 0 0 0 3px var(--ui-accent); }
+  :scope:scope:scope .choice-tile:not(:has(svg)) { width: auto; min-width: 96px; min-height: 44px; padding: 0 14px; justify-content: center; background: var(--ui-soft); } :scope:scope:scope .choice-tile:not(:has(svg))[aria-pressed="true"] { background: var(--ui-accent-soft); box-shadow: inset 0 0 0 2px var(--ui-accent); }
+
+  :scope:scope:scope :is(.places-fields, .plain-fields) { display: grid; gap: 14px; min-width: 0; margin: 0; padding: 0; border: 0; background: none; }
+  :scope:scope:scope .places-fields > legend { margin-bottom: 14px; }
+  :scope:scope:scope .place-boxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; }
+  :scope:scope:scope .place-box { position: relative; min-width: 0; }
+  :scope:scope:scope .place-box label { display: flex; flex-direction: column; gap: 2px; box-sizing: border-box; height: 60px; padding: 8px 12px; border: 1px solid var(--ui-border); border-radius: 11px; background: var(--ui-bg); color: var(--ui-muted); font: 500 12px/1.3 var(--ui-font); cursor: text; }
+  :scope:scope:scope .place-box label:focus-within { border-color: var(--ui-accent); }
+  :scope:scope:scope .place-box input { width: 100%; height: 26px; min-height: 0; margin: 0; padding: 0; border: 0; outline: 0; background: none; box-shadow: none; color: var(--ui-text); font: 700 17px/1.2 var(--ui-font); font-variant-numeric: tabular-nums; appearance: textfield; }
+  :scope:scope:scope .place-box input::-webkit-inner-spin-button { appearance: none; }
+  :scope:scope:scope .place-remove { position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: 28px; height: 28px; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--ui-danger); font-size: 16px; line-height: 1; opacity: 1; }
+  :scope:scope:scope button.place-add { min-height: 0; height: 60px; margin: 0; padding: 0; border: 2px dashed var(--ui-border-strong); border-radius: 11px; background: none; color: var(--ui-muted); font-size: 20px; }
+  :scope:scope:scope .places-card { background: var(--ui-bg); } :scope:scope:scope .places-card > button { min-height: 44px; border: 0; background: var(--ui-soft); }
+  :scope:scope:scope .geo-editor-search-box input { box-sizing: border-box; width: 100%; min-height: 44px; margin: 0; padding: 10px 12px 10px 38px; border: 1px solid var(--ui-border); border-radius: 11px; background: var(--ui-bg); color: var(--ui-text); font: 500 15px/1.35 var(--ui-font); }
+  :scope:scope:scope .places-search label { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; background: var(--ui-bg); }
+  :scope:scope:scope .places-search input { flex: 1; min-width: 0; min-height: 0; height: 100%; margin: 0; padding: 0; border: 0; outline: 0; background: none; color: var(--ui-text); font: 400 15px/1.2 var(--ui-font); }
+  /* In the little window itself, which grows with it: over the rest it would be cut off. */
+  :scope:scope:scope .places-search ul { position: static; margin-top: 6px; }
+  :scope:scope:scope .places-search ul button { display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 44px; margin: 0; padding: 7px 9px; border: 0; background: none; color: var(--ui-text); font: 600 14px/1.3 var(--ui-font); text-align: left; }
+  :scope:scope:scope .geo-map-kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

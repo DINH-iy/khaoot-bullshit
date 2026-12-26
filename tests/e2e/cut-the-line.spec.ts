@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { closeRoundsByHand, startMinigame } from './helpers.js';
+import { closeRoundsByHand, openSetting, openSetUp, startMinigame } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -20,13 +20,12 @@ test('Cut the Line takes a cut in tenths of a percent on a phone and reveals its
   };
   expect((await host.request.put(`${games}/${gameId}/draft`, { headers, data: { expectedRevision: draft.revision, definition } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);
-  await host.getByRole('button', { name: 'Configure minigame', exact: true }).click();
-  // The rules are also in the scene panel behind the dialog: work in the dialog.
-  const configuration = host.getByRole('dialog', { name: 'Configure minigame', exact: true });
+  const window = await openSetUp(host); const configuration = await openSetting(window, 'Cut at');
   const targets = configuration.getByRole('group', { name: 'Target percentage' });
   await targets.getByRole('button', { name: 'Exact' }).click();
   await configuration.getByRole('spinbutton', { name: 'Target percentage' }).fill('24');
-  await configuration.getByRole('button', { name: 'Apply changes' }).click();
+  await expect(window.getByRole('button', { name: 'Cut at 24%' })).toBeVisible();
+  await window.getByRole('button', { name: 'Done', exact: true }).click();
   await host.getByRole('button', { name: 'Try this scene' }).click();
   const practice = host.getByRole('dialog', { name: 'Preview' });
   const desktop = host.viewportSize()!;

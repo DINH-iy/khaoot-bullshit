@@ -21,7 +21,9 @@ const asKind = (answer: GeoAnswer, kind: GeoAnswerKind): GeoAnswer =>
  * what the answer is. `compact`: the Game tab's Rules (board 02: Clue and Answer side by side); else Configure
  * minigame › Settings (board 06: the clue as tiles, the answer kinds in a row). Points are on the Points tab.
  */
-export function GeoEditorFields({ settings, compact = false, onSettings }: {
+export type GeoEditorPart = 'places' | 'clue' | 'answer' | 'street-who' | 'street-walk';
+export function GeoEditorFields({ settings, compact = false, only, onSettings }: {
+  /** The parts behind one button of the set-up window (canvas page 67). */ only?: readonly GeoEditorPart[];
   settings: Settings; compact?: boolean; onSettings: (next: Settings, field: string) => void;
 }) {
   const g = useTexts('where-in-the-world');
@@ -43,27 +45,28 @@ export function GeoEditorFields({ settings, compact = false, onSettings }: {
   // A kind without an outline for some place: those places stay spots.
   const noOutline = kind !== 'spot' && rounds.some(round => round.answer.kind === 'spot');
 
+  const on = (part: GeoEditorPart) => !only || only.includes(part);
   return <div className="geo-editor">
-    <GeoPlacesCard settings={settings} onSettings={onSettings} />
-    <GeoPlayRules settings={settings} onSettings={onSettings} />
+    {on('places') && <GeoPlacesCard settings={settings} onSettings={onSettings} />}
+    {!only && <GeoPlayRules settings={settings} onSettings={onSettings} />}
     {compact ? <div className="field-pair geo-editor-pair">
       <label>{g('clue')}<Dropdown value={clue} onChange={value => setClue(value as Clue)} options={clueChoices} /></label>
       <label>{g('answer')}<Dropdown value={kind} onChange={value => setKind(value as GeoAnswerKind)} options={kindChoices} /></label>
     </div> : <>
-      <Segmented tiles label={g('theClue')} value={clue} onChange={setClue} choices={clueChoices} />
-      <Segmented label={g('edAnswerIs')} value={kind} onChange={setKind} choices={kindChoices} />
+      {on('clue') && <Segmented tiles label={g('theClue')} value={clue} onChange={setClue} choices={clueChoices} />}
+      {on('answer') && <Segmented {...(only ? { tiles: true } : {})} label={g('edAnswerIs')} value={kind} onChange={setKind} choices={kindChoices} />}
     </>}
-    {noOutline && <p className="hint">{g('edPickArea')}</p>}
-    {clue === 'text' && <p className="hint">{g('clueRiddleHint')}</p>}
-    {missing && <p className="hint warn">{g('streetMissing')}</p>}
+    {on('answer') && noOutline && <p className="hint">{g('edPickArea')}</p>}
+    {on('clue') && clue === 'text' && <p className="hint">{g('clueRiddleHint')}</p>}
+    {(on('clue') || on('street-who')) && missing && <p className="hint warn">{g('streetMissing')}</p>}
     {clue === 'street' && !compact && <>
-      <Segmented label={g('streetWho')} value={street.who ?? 'everyone'} onChange={value => { const { who: _who, ...rest } = street; setStreet(value === 'everyone' ? rest : { ...rest, who: 'host' }); }}
-        choices={[{ value: 'everyone', label: g('streetWhoAll') }, { value: 'host', label: g('streetWhoHost') }]} />
-      <SwitchRow label={g('streetWalk')} hint={g('streetWalkHint')} on={street.walk !== false}
-        onChange={on => { const { walk: _walk, ...rest } = street; setStreet(on ? rest : { ...rest, walk: false }); }} />
+      {on('street-who') && <Segmented label={g('streetWho')} value={street.who ?? 'everyone'} onChange={value => { const { who: _who, ...rest } = street; setStreet(value === 'everyone' ? rest : { ...rest, who: 'host' }); }}
+        choices={[{ value: 'everyone', label: g('streetWhoAll') }, { value: 'host', label: g('streetWhoHost') }]} />}
+      {on('street-walk') && <SwitchRow label={g('streetWalk')} hint={g('streetWalkHint')} on={street.walk !== false}
+        onChange={on => { const { walk: _walk, ...rest } = street; setStreet(on ? rest : { ...rest, walk: false }); }} />}
     </>}
     {compact && <FogSwitch settings={settings} onSettings={onSettings} />}
-    {!compact && <>
+    {!compact && on('answer') && <>
       {kind !== 'spot' && <SwitchRow label={g('edInside')} hint={g('edInsideHint')} on={settings.inside !== false}
         onChange={on => { const next = { ...settings }; if (on) delete next.inside; else next.inside = false; onSettings(next, 'inside'); }} />}
       {kind !== 'spot' && <SwitchRow label={g('edShowArea')} on={settings.showArea === true}

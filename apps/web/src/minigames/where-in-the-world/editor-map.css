@@ -1,4 +1,4 @@
-/* Configure minigame › Map (page 46, board 07): four cards for what players see, the fog's radius, the switches. */
+/* The set-up window › Map (page 46, board 07): four cards for what players see, the fog's radius, the switches. */
 .geo-map-fields { display: flex; flex-direction: column; gap: 16px; }
 .geo-map-legend { margin: 0 0 -7px; font: 500 .8125rem var(--ui-font); color: var(--ui-muted); }
 .geo-map-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

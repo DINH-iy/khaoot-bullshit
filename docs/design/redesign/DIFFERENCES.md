@@ -1291,3 +1291,35 @@ Compared on 25 Dec 2026 with `npm run design:compare` on `?components=ready` (sc
 | Old screen with an embedded video or a live 3D map | — | That part can be empty while it leaves | A browser cannot copy it. |
 | Close-up | Closes on the leader | On somebody at random when scores are secret or shared | Who leads stays secret. |
 | Stripes and Shapes | The same colours in the same order | The order moves on each time | Asked for: another colour each time (26 Dec 2026). |
+
+## 67 Choose and set up a minigame (step 11.8 B)
+
+Compared on 26 Dec 2026 with `npm run design:compare` on `?components=set-up` (all 35 views).
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Phone model | Not on the board | The *Phone model* picker, top left of the screens | AGENTS.md: every phone preview has it. |
+| The phone | A new look | The look players see now | Page 68 (part C) changes the phone; the window shows the real phone, so it follows by itself. |
+| Letters | Inter | The app's own font | As on every screen. |
+| Pictures on the wall | Drawn for the board | The moving pictures of *How it works* | The spec: the same pictures. |
+| *They see*, *Looking around*: the choices | Small pictures | Icons, or a row of words | The choices of the settings as they are. |
+| Names and questions | *Flags*, *Compass*, *Paint the map*, *Country count*, “Draw your part of the house” | *Whose flag?*, *Which way?*, *Paint it*, *Where and how many*, *Draw your part* | The names used everywhere in the app; the idea is secret. |
+| Maps on both screens | A blue sea, brown land; the asked country, the area or the place in colour | The style's own colours, and nothing marked | As in 64: a style keeps its look, and a board that shows more than the server gives away is wrong. |
+| Every new map game | 5 cities, Lisbon, Colombia | What the game starts with | The boards show a game somebody already filled in. |
+| Street view | A drawn street | The still picture of the chosen street; without one the map, and *Places* is red with *Choose streets* | The live street costs a paid request each time. A new Street view has no street yet. |
+| Settings that are in no button of the table | — | At the bottom of the button they belong to, behind *Time*, *Points* or *More* | The spec keeps every setting. Folded, the little window stays as small as on the board. |
+| Which way?, *Distance* | A button, on or off | No button | That setting does not exist; the distance always counts. |
+| Which way?, *From* | “Paris” in the search field | The city above an empty search field | The field searches; it is empty until you type. |
+| Points | A podium, and *1st, 2nd, 3rd* or *Everybody the same* | The podium above the points settings of the Points tab | The spec: one part used twice. The tab has more choices than the board. |
+| Match the Angle, *Who gets points* | Three tiles | The three choices of the Points tab in a row, with their settings | The same part. |
+| Left or right, *Points* | One number | The points settings of every minigame | A team round uses the other places too. |
+| Draw the Graph, *Graph* | Bitcoin, Temperature, Ice cream | *Import graph data*, and *Use my own graph* with its table | There are no ready-made graphs in the app; the standard one is the example. |
+| Draw the border, *Borders* | *Drawn live* or *I choose* | The Places card, which opens *Choose places* | That window holds the same choice, and more. |
+| Speed run, *Course* | Three tiles | A switch for a new maze every round and the card of the course | The settings as they are; a maze and an own course can both be kept. |
+| Cut the Line and Count the Dots | *Surprise* or *My own*, with a slider | *Random*, *Exact* and *Random range*, with number fields | The three choices that exist. |
+| Brick Rally, *Lives* | Eight hearts | Ten hearts and *Unlimited* | The limits of the setting; unlimited is the standard. |
+| Undercover, Drive the bus, Pass the pencil, Neighbours | A second setting in the same little window | Only the setting of that button; the other has its own button beside it | The table gives each its own button; the same setting twice is confusing. |
+| Hangman, *Words* | *Ready-made* or *My own* | The field for own words; empty is ready-made | That is how the setting works. |
+| Draw together, *Text* | No button | The question is at the bottom of *Ideas* | The table has no *Text* there, and the setting stays. |
+| A scene that is just added | — | The set-up opens by itself; *Cancel* keeps the scene as it was added | Choosing goes straight to setting up. The scene itself is undone with Undo. |
+| A *Minigame draw*, and the arcade | — | A draw keeps its own window *Configure minigame*; the arcade keeps its own way to choose | The spec is about one minigame in a scene. |

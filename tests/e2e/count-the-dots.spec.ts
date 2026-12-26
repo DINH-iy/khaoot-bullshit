@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { chooseOption, closeHostFold, closeRoundsByHand, openHostFold, dashedCode, startMinigame } from './helpers.js';
+import { chooseOption, closeHostFold, closeRoundsByHand, openHostFold, openSetting, openSetUp, dashedCode, startMinigame } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -21,76 +21,55 @@ test('Count the Dots shows one pattern on both displays and accepts a guess whil
   };
   expect((await host.request.put(`${games}/${gameId}/draft`, { headers, data: { expectedRevision: draft.revision, definition } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);
-  const configure = host.getByRole('button', { name: 'Configure minigame', exact: true });
-  const configuration = host.getByRole('dialog', { name: 'Configure minigame', exact: true });
-  await expect(host.getByLabel('Dot viewing time')).toHaveCount(0);
-  await configure.click();
-  await expect(configuration.getByLabel('Reveal easing')).toHaveAttribute('value', 'ease-in');
-  await configuration.getByRole('button', { name: 'Change minigame…' }).click();
-  const picker = configuration.getByRole('dialog', { name: 'Choose the minigame' });
-  const pickerViewport = host.viewportSize()!;
-  await host.setViewportSize({ width: 1024, height: 600 });
-  await picker.getByRole('button', { name: 'Precision', exact: true }).click();
-  const selected = picker.getByRole('button', { name: /^Count the Dots Chosen/ });
-  await expect(selected).toHaveAttribute('aria-pressed', 'true');
-  expect(await selected.locator('small').evaluate(description => {
-    const foreground = getComputedStyle(description).color;
-    return foreground === getComputedStyle(description.closest('button')!).color;
-  })).toBe(true);
-
-  await picker.getByRole('button', { name: 'All', exact: true }).click();
-  for (const viewport of [{ width: 320, height: 568 }, { width: 667, height: 375 }]) {
-    await host.setViewportSize(viewport);
-    const header = picker.locator('.choice-header');
-    const firstCard = picker.locator('.choice-card').first();
-    const footer = picker.locator('.choice-footer');
-    await expect(firstCard).toBeInViewport({ ratio: 1 });
-    await expect(picker.getByRole('button', { name: 'Cancel' })).toBeInViewport({ ratio: 1 });
-    const [top, card, bottom] = await Promise.all([header.boundingBox(), firstCard.boundingBox(), footer.boundingBox()]);
-    expect(card!.y).toBeGreaterThanOrEqual(top!.y + top!.height);
-    expect(bottom!.y).toBeGreaterThanOrEqual(card!.y + card!.height);
-    const page = await footer.getByRole('status').textContent();
-    await footer.getByRole('button', { name: 'Next' }).click();
-    await expect(footer.getByRole('status')).not.toHaveText(page!);
-    await footer.getByRole('button', { name: 'Previous' }).click();
-    await expect(footer.getByRole('status')).toHaveText(page!);
-  }
-  await host.setViewportSize(pickerViewport);
-  await picker.getByRole('button', { name: 'Speed', exact: true }).click();
-  await picker.getByRole('button', { name: /^Speed run/ }).click();
-  await configuration.getByRole('button', { name: 'Customize course' }).click();
+  const configure = host.getByRole('button', { name: 'Set up', exact: true });
+  let configuration = await openSetUp(host);
+  await expect((await openSetting(configuration, 'You see them')).getByLabel('Reveal easing')).toHaveAttribute('value', 'ease-in');
+  await host.keyboard.press('Escape');
+  await expect(configuration.getByRole('button', { name: 'You see them 6 s' })).toBeFocused();
+  // Another game: the wall, with this game chosen; closing it comes back.
+  await configuration.getByRole('button', { name: 'Another game' }).first().click();
+  const wall = host.getByRole('dialog', { name: 'Which minigame?' });
+  await expect(wall.getByRole('button', { name: 'Count the Dots' })).toHaveAttribute('aria-pressed', 'true');
+  await wall.getByRole('button', { name: 'Close' }).click();
+  await expect(host.getByRole('dialog', { name: 'Count the Dots' })).toBeVisible();
+  await configuration.getByRole('button', { name: 'Another game' }).first().click();
+  await wall.getByRole('searchbox', { name: 'Search' }).fill('speed run');
+  await wall.getByRole('button', { name: 'Speed run' }).click();
+  await (await openSetting(configuration, 'Course')).getByRole('button', { name: 'Customize course' }).click();
   const tile = configuration.locator('.phone-screen .speed-run-board > span').nth(4);
   await expect(tile).toHaveClass(/wall/);
-  // The course opens in a dialog of its own over the configuration.
+  // The course opens in a dialog of its own over the set-up window.
   const course = host.getByRole('dialog', { name: 'Obstacle course' });
   await course.getByRole('button', { name: 'Row 1, column 5' }).click();
   await course.getByRole('button', { name: 'Apply course' }).click();
   await expect(tile).not.toHaveClass(/wall/);
   const desktop = host.viewportSize()!;
+  // On a phone: the shared screen above the phone, two buttons a row, and a setting in a sheet from below.
   await host.setViewportSize({ width: 360, height: 640 });
-  await configuration.getByRole('button', { name: 'Preview', exact: true }).click();
-  await expect(tile).toBeVisible();
-  await expect(configuration.getByRole('button', { name: 'Apply changes' })).toBeInViewport({ ratio: 1 });
-  await configuration.getByRole('button', { name: 'Cancel', exact: true }).click();
-  await expect(configure).toBeFocused();
+  await expect(configuration.getByRole('button', { name: 'Done', exact: true }).first()).toBeInViewport({ ratio: 1 });
   await host.setViewportSize(desktop);
-  await configure.click();
-  await chooseOption(configuration.getByLabel('Reveal easing'), 'ease-in-out');
-  // The rules are also in the scene panel behind the dialog: look in the dialog.
-  await expect(configuration.getByLabel('Dot viewing time')).toHaveValue('6');
-  await configuration.getByRole('button', { name: 'Text & timing' }).click();
-  await expect(configuration.getByLabel('Guessing time')).toHaveValue('12');
-  await configuration.getByRole('button', { name: 'Settings', exact: true }).click();
-  const dotCountOptions = configuration.getByRole('group', { name: 'Dot count' });
+  // Escape closes the setting that is open, not the window. Cancel throws everything away.
+  await host.keyboard.press('Escape');
+  await expect(configuration.getByRole('dialog', { name: 'Course' })).toHaveCount(0);
+  await configuration.getByRole('button', { name: 'Cancel', exact: true }).last().click();
+  await expect(configure).toBeFocused();
+  configuration = await openSetUp(host);
+  await expect(configuration.getByRole('heading', { name: 'Count the Dots' })).toBeVisible();
+  const view = await openSetting(configuration, 'You see them');
+  await chooseOption(view.getByLabel('Reveal easing'), 'ease-in-out');
+  await expect(view.getByRole('textbox', { name: 'Dot viewing time' })).toHaveValue('6');
+  await expect((await openSetting(configuration, 'Time')).getByRole('textbox', { name: 'Guessing time' })).toHaveValue('12');
+  const dots = await openSetting(configuration, 'Dots');
+  const dotCountOptions = dots.getByRole('group', { name: 'Dot count' });
   await dotCountOptions.getByRole('button', { name: 'Random range' }).click();
-  const minimum = configuration.getByRole('spinbutton', { name: 'Minimum' });
+  const minimum = dots.getByRole('spinbutton', { name: 'Minimum' });
   // The standard random range (owner, 14 Dec 2026: 20–120 so the dots stay loose).
   await expect(minimum).toHaveValue('20');
-  await expect(configuration.getByRole('spinbutton', { name: 'Maximum' })).toHaveValue('120');
+  await expect(dots.getByRole('spinbutton', { name: 'Maximum' })).toHaveValue('120');
   await minimum.fill('1');
   await expect(minimum).toHaveValue('1');
   await dotCountOptions.getByRole('button', { name: 'Exact' }).click();
-  const dotCount = configuration.getByRole('spinbutton', { name: 'Dot count' });
+  const dotCount = dots.getByRole('spinbutton', { name: 'Dot count' });
   await expect(dotCount).toHaveAttribute('max', '500');
   await dotCount.fill('1');
   await expect(dotCount).toHaveValue('1');
@@ -99,8 +78,8 @@ test('Count the Dots shows one pattern on both displays and accepts a guess whil
   await dotCount.fill('501');
   await expect(dotCount).toHaveValue('500');
   await dotCount.fill('100');
-  await configuration.getByRole('checkbox', { name: 'Allow slight overlap' }).check();
-  await configuration.getByRole('button', { name: 'Apply changes' }).click();
+  await (await openSetting(configuration, 'On top of each other')).getByRole('switch', { name: 'Allow slight overlap' }).click();
+  await configuration.getByRole('button', { name: 'Done', exact: true }).click();
   const readDraft = async () => (await (await host.request.get(`${games}/${gameId}`, { headers })).json()).data;
   await expect.poll(async () => (await readDraft()).definition.nodes[0].stages[0].settings).toMatchObject({
     viewSeconds: 6, count: { mode: 'exact', value: 100 }, allowOverlap: true, revealEasing: 'ease-in-out',

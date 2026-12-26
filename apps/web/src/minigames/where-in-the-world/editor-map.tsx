@@ -48,7 +48,7 @@ export function FogSwitch({ settings, onSettings }: { settings: Settings; onSett
 }
 
 /**
- * Configure minigame › Map (page 46, board 07, with page 43's extras the owner chose on 22 Dec): what players see of
+ * The set-up window › Map (page 46, board 07, with page 43's extras the owner chose on 22 Dec): what players see of
  * the map, how far a tap clears the fog (and whether it lifts by itself or taps cost points), how the map starts and
  * whether players may switch it, the names on it, and what the shared screen shows while guessing.
  */

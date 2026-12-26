@@ -40,7 +40,8 @@ function reaches(file: string, target: string): boolean {
   memo.set(file, result); return result;
 }
 
-const editorFile = (path: string) => path.startsWith('editor/') || /^minigames\/[^/]+\/(editor-[^/]+|place-picks\.tsx|flags\.ts)$/.test(path);
+// (ui/gallery: the pages for checking the design, loaded only when opened.)
+const editorFile = (path: string) => path.startsWith('editor/') || path.startsWith('ui/gallery/') || /^minigames\/[^/]+\/(editor-[^/]+|place-picks\.tsx|flags\.ts)$/.test(path);
 
 describe('the flag picture of the Places window', () => {
   it('is only reached from editor files', () => {

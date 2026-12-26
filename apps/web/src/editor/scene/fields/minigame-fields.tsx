@@ -1,11 +1,8 @@
-import type { GeoSettings } from '@party/contracts';
-import { MAP_GAME, MAP_PRESETS, mapPresetFor, mapPresetHint, mapPresetKey, mapPresetName, mapPresetOf, mapPresetSettings } from '../../controls/map-presets.js';
-import { GameSymbol } from '../../../presentation/game-symbol.js';
 import { StepperRow } from '../../../ui/stepper-row.js';
 import { SwitchRow } from '../../../ui/switch-row.js';
 import { BrickMapFields } from '../../../minigames/brick-rally/map-fields.js';
 import { BrickLivesField } from '../../../minigames/brick-rally/rule-fields.js';
-import { HangmanWordSchema, normalizeHangmanWord, UndercoverPairSchema, DEFAULT_REVEAL_EASING, RevealEasingSchema, DOT_COUNT_MAX, DOT_RANDOM_MIN, DOT_RANDOM_MAX, DOT_VIEW_MAX_SECONDS, DOT_VIEW_MIN_SECONDS, isMinigameKey, isSharedPrediction, isStepMinigame, MINIGAME_KEYS, MINIGAMES, minigameScoring, minigameTiebreak, parseMinigameSettings, placePoints, PlacesSchema, ROULETTE_BET_FLOOR, type MinigameKey, type MinigameSettings, type Places } from '@party/contracts';
+import { HangmanWordSchema, normalizeHangmanWord, UndercoverPairSchema, DEFAULT_REVEAL_EASING, RevealEasingSchema, DOT_COUNT_MAX, DOT_RANDOM_MIN, DOT_RANDOM_MAX, DOT_VIEW_MAX_SECONDS, DOT_VIEW_MIN_SECONDS, isMinigameKey, isSharedPrediction, isStepMinigame, MINIGAMES, minigameScoring, minigameTiebreak, parseMinigameSettings, placePoints, PlacesSchema, ROULETTE_BET_FLOOR, type MinigameKey, type MinigameSettings, type Places } from '@party/contracts';
 import { NumberChoiceFields } from './number-choice-fields.js';
 import { storedGraphs } from '../../graph-library/stored-graphs.js';
 import { SavedGraphSelect } from './saved-graph-select.js';
@@ -14,20 +11,17 @@ import { GraphFields } from './graph-fields.js';
 import { SpeedRunCourseFields } from './speed-run-course.js';
 import { PlacesFields } from './places-fields.js';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { MINIGAME_GROUPS } from '../../controls/minigame-groups.js';
-import { ChoiceDialog } from '../../controls/choice-dialog.js';
-import { updateStage, withMinigame, type Definition, type Node, type Stage } from '../../model.js';
+import { updateStage, type Definition, type Node, type Stage } from '../../model.js';
 import { Segmented } from '../../controls/segmented.js';
 import { TogetherFields, TogetherPoints } from '../../../minigames/draw-together/editor-fields.js';
 import { translate, useTexts, type TextKeyOf } from '../../../i18n/texts.js';
 import { Dropdown } from '../../../ui/dropdown.js';
-import { gameDescription, gameName } from '../../../presentation/game-names.js';
 const t = (key: TextKeyOf<'editor-fields'>, values?: Record<string, string | number>) => translate('editor-fields', key, values);
 import { InfoTip } from '../../controls/info-tip.js';
 import { MinigameDrawFields } from './minigame-draw-fields.js';
 import { GeoEditorFields } from '../../../minigames/where-in-the-world/editor-fields.js';
 import { GeoPointsFields } from '../../../minigames/where-in-the-world/editor-points.js';
-import { editorPlaces, geoCardLine } from '../../../minigames/where-in-the-world/place-view.js';
+import { editorPlaces } from '../../../minigames/where-in-the-world/place-view.js';
 
 const rainbow = () => t('rainbow');
 type Change = (next: Definition, group?: string) => void;
@@ -38,8 +32,7 @@ const ms = (text: string, min: number, max: number) => Math.round(Math.min(max, 
 
 /**
  * A minigame's settings (`part="settings"`) or its points (`part="points"`). Which
- * minigame is chosen when the scene is added; it is only asked here for a scene
- * whose minigame is still to be chosen (for example one imported from text).
+ * minigame it is, is chosen on the wall (editor/minigame/).
  */
 /** How the counting speeds up, drawn as its curve (page 55, “with a sample”). */
 const curve = (path: string): CSSProperties => ({ background: `#272219 center / 26px 16px no-repeat url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'><path d='${path}' fill='none' stroke='#ff9f84' stroke-width='1.8' stroke-linecap='round'/></svg>`)}")` });
@@ -48,17 +41,16 @@ const EASING_SAMPLES: Record<typeof RevealEasingSchema.options[number], CSSPrope
   linear: curve('M2 14 L24 2'), instant: curve('M2 14 L2 2 L24 2'),
 };
 
-export function MinigameFields({ part, definition, node, index, onChange, inDraw = false, compactGraph, graphSource, hideGame = false }: {
-  hideGame?: boolean;
-  part: 'settings' | 'points' | 'card'; definition: Definition; node: Node; index: number; onChange: Change; inDraw?: boolean; compactGraph?: boolean; graphSource?: ReactNode;
+export function MinigameFields({ part, definition, node, index, onChange, inDraw = false }: {
+  part: 'settings' | 'points'; definition: Definition; node: Node; index: number; onChange: Change; inDraw?: boolean;
 }) {
-  const a = useTexts('animation-relay'); const b = useTexts('editor-bar'); const panel = useTexts('scene-panel'); const difficulty = useTexts('difficulty');
+  const a = useTexts('animation-relay'); const panel = useTexts('scene-panel'); const difficulty = useTexts('difficulty');
   const numberText = useTexts('minigame-number-settings');
   const stage = node.stages[index]!; const game = String(stage['game'] ?? '');
   const edit = (change: (current: Stage) => Stage, field: string) => onChange(updateStage(definition, node.key, index, change), `${node.key}:${index}:${field}`);
-  const known = isMinigameKey(game); const [picking, setPicking] = useState(false);
+  const known = isMinigameKey(game);
   // Played in teams: the round's own teams, or the game's (from a Pick teams scene).
-  const inTeams = (stage['play'] as { kind?: string } | undefined)?.kind === 'teams' || ((definition['play'] as { kind?: string } | undefined)?.kind === 'teams' && (stage['play'] as { kind?: string } | undefined)?.kind !== 'solo');
+  const inTeams = minigameInTeams(definition, stage);
   const settings = known ? parseMinigameSettings(game, stage['settings']) : null;
   const setSettings = (next: MinigameSettings, field: string) => edit(current => ({ ...current, settings: next }), field);
   // Points by place: `places` (a list or a split total); older scenes keep `placementMilli` until changed here.
@@ -109,42 +101,12 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
       </>;
     }} />;
   if (!inDraw && Array.isArray(stage['draw'])) return <div className="minigame-fields">{drawChoice}</div>;
-  const gameButton = !inDraw && <button type="button" className="small-button" onClick={() => setPicking(true)}>{t(known ? 'changeMinigame' : 'chooseMinigame')}</button>;
-  const compact = compactGraph && game === 'draw-the-graph' && Boolean(settings);
-  // The ten map games are one game with presets (map-presets.ts): the chosen one is read from the scene's settings.
-  const chosen = known ? (game === MAP_GAME ? mapPresetFor(stage['settings'] as Partial<GeoSettings> | undefined) : game) : undefined;
-  const chosenPreset = chosen ? mapPresetOf(chosen) : null;
-  const chosenName = chosenPreset ? mapPresetName(chosenPreset) : known && game === MAP_GAME ? translate('where-in-the-world', 'presetPin') : known ? gameName(game) : '';
-  const chosenHint = chosenPreset ? mapPresetHint(chosenPreset) : known ? gameDescription(game) : '';
-  const picker = picking && <ChoiceDialog title={t('chooseTitle')} intro={t('chooseIntro')} value={chosen}
-      choices={MINIGAME_KEYS.flatMap(key => [{ value: key, label: key === MAP_GAME ? translate('where-in-the-world', 'presetPin') : gameName(key), description: gameDescription(key), icon: 'gamepad-2' as const },
-        ...(key === MAP_GAME ? MAP_PRESETS.map(preset => ({ value: mapPresetKey(preset), label: mapPresetName(preset), description: mapPresetHint(preset), icon: 'gamepad-2' as const })) : [])])}
-      groups={MINIGAME_GROUPS.map(group => ({ key: group.key, name: group.name, values: group.games }))}
-      onPick={next => { setPicking(false); if (next === chosen) return; const preset = mapPresetOf(next);
-        if (preset) edit(current => ({ ...withMinigame(current, MAP_GAME, definition), settings: mapPresetSettings(preset) }), 'game');
-        else if (next === MAP_GAME && game === MAP_GAME) edit(current => { const copy = { ...current }; delete copy['settings']; return copy; }, 'game');
-        else edit(current => withMinigame(current, next as MinigameKey, definition), 'game'); }} onClose={() => setPicking(false)} />;
-  // The game card on top of the Game tab (board Minigame): what it is, how long, and Change game… (Try alone went: the scene bar's Try does it).
-  if (part === 'card') return <div className="game-card">
-    {known ? <><div className="game-card-head"><span className="game-card-symbol" aria-hidden="true"><GameSymbol game={game} /></span>
-      <span className="game-card-names"><strong>{chosenName}</strong><small>{[MINIGAME_GROUPS.find(group => group.games.includes(game))?.name, ...geoCardLine(game, settings, stage['durationMs'], b), ...(game === 'where-in-the-world' ? [] : [b('aboutSeconds', { seconds: MINIGAMES[game].defaultSeconds })])].filter(Boolean).join(' · ')}</small></span></div>
-      <p>{chosenHint}</p></> : <p>{t('chooseIntro')}</p>}
-    <div className="game-card-actions"><button type="button" className="ui-press" aria-haspopup="dialog" onClick={() => setPicking(true)}>{b(known ? 'changeGame' : 'chooseGame')}</button></div>
-    {picker}
-  </div>;
   return <div className="minigame-fields">
-    {!compact && !hideGame && (known && !inDraw ? <div className="configuration-game"><strong>{gameName(game)}</strong>{gameButton}</div> : gameButton)}
-    {/* A new minigame starts from its own defaults and a fitting timer; a team minigame gets round-only teams of two, which the host can change. */}
-    {picker}
     {known && !settings && <p className="hint warn" role="alert">{t('misfit')} <button type="button" className="small-button" onClick={() => edit(current => { const copy = { ...current }; delete copy['settings']; return copy; }, 'reset')}>{t('standardSettings')}</button></p>}
     {known && settings && <DifficultyField game={game} settings={settings} onSettings={setSettings} />}
     {game === 'draw-the-graph' && settings && <GraphFields key={`${node.key}:${index}`} graph={(stage['settings'] as MinigameSettings<'draw-the-graph'> | undefined)?.graph}
-      compactControls={compact ? <>{graphSource}{gameButton}</> : undefined} onChange={graph => edit(current => ({ ...current, settings: { ...(current['settings'] as MinigameSettings<'draw-the-graph'> | undefined), graph } }), 'graph-data')} />}
-    {(game === 'count-the-dots' || game === 'draw-the-graph') && settings && <label>{t('revealEasing')}
-      <Dropdown value={(settings as MinigameSettings<'count-the-dots' | 'draw-the-graph'>).revealEasing ?? DEFAULT_REVEAL_EASING}
-        onChange={value => setSettings({ ...settings, revealEasing: RevealEasingSchema.parse(value) }, 'reveal-easing')}
-        options={RevealEasingSchema.options.map(value => ({ value, label: t(value), sample: EASING_SAMPLES[value] }))} />
-    </label>}
+      onChange={graph => edit(current => ({ ...current, settings: { ...(current['settings'] as MinigameSettings<'draw-the-graph'> | undefined), graph } }), 'graph-data')} />}
+    {(game === 'count-the-dots' || game === 'draw-the-graph') && settings && <RevealEasingField settings={settings as MinigameSettings<'count-the-dots' | 'draw-the-graph'>} onChange={setSettings} />}
     {game === 'cut-the-line' && settings && <NumberChoiceFields label={numberText('target')}
       value={(settings as MinigameSettings<'cut-the-line'>).target} min={0} max={100} initial={37} range={[25, 75]}
       onChange={target => setSettings(target ? { target } : {}, 'cut-target')} />}
@@ -224,19 +186,35 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
         {t('rainbowRule')}</label><span id="bus-rainbow-hint" hidden>{rainbow()}</span><InfoTip label={t('aboutRainbow')}>{rainbow()}</InfoTip></div>
       <p className="hint">{t('busHint')}</p>
     </div>; })()}
-    {game === 'where-in-the-world' && settings && <GeoEditorFields settings={settings as MinigameSettings<'where-in-the-world'>} compact={Boolean(hideGame)}
+    {game === 'where-in-the-world' && settings && <GeoEditorFields settings={settings as MinigameSettings<'where-in-the-world'>} compact={!inDraw}
       onSettings={(next, field) => setSettings(next, field)} />}
     {game === 'majority' && <p className="hint">{t('majorityHint')}</p>}
     {game === 'undercover' && settings && <UndercoverFields settings={settings as MinigameSettings<'undercover'>} onChange={(next, field) => setSettings(next, field)} />}
     {game === 'hangman' && settings && <HangmanFields settings={settings as MinigameSettings<'hangman'>} onChange={(next, field) => setSettings(next, field)} />}
     {/* A step game in a team round: how the team decides each move, and the time for a team vote. */}
-    {known && isStepMinigame(game) && inTeams && <div className="step-decide-fields">
-      <Segmented label={t('teamDecides')} stacked value={String(stage['decide'] ?? 'anyone')} onChange={decide => edit(current => { const copy: Stage = { ...current }; if (decide === 'anyone') delete copy['decide']; else copy['decide'] = decide; return copy; }, 'decide')}
-        choices={[{ value: 'anyone', label: t('anyoneTaps'), hint: t('anyoneHint') }, { value: 'vote', label: t('teamVotes'), hint: t('teamVotesHint') },
-          { value: 'captain', label: t('captainDecides'), hint: t('captainHint') }]} />
-      {stage['decide'] === 'vote' && <label className="ed-inline">{t('perVote')}<span className="ed-unit"><input type="number" min={5} max={120} value={Number(stage['voteSeconds'] ?? 20)}
-        onChange={event => edit(current => ({ ...current, voteSeconds: Math.round(Math.min(120, Math.max(5, Number(event.target.value) || 20))) }), 'vote-seconds')} />{t('sec')}</span></label>}
-    </div>}
+    {known && isStepMinigame(game) && inTeams && <TeamDecideFields stage={stage} edit={edit} />}
+  </div>;
+}
+
+/** Whether this minigame is played in teams: the round's own teams, or the game's (from a Pick teams scene). */
+export const minigameInTeams = (definition: Definition, stage: Stage) => (stage['play'] as { kind?: string } | undefined)?.kind === 'teams' || ((definition['play'] as { kind?: string } | undefined)?.kind === 'teams' && (stage['play'] as { kind?: string } | undefined)?.kind !== 'solo');
+
+/** How the number or the line appears on the reveal. */
+export function RevealEasingField({ settings, onChange }: { settings: MinigameSettings<'count-the-dots' | 'draw-the-graph'>; onChange: (next: MinigameSettings, field: string) => void }) {
+  return <label>{t('revealEasing')}
+    <Dropdown value={settings.revealEasing ?? DEFAULT_REVEAL_EASING} onChange={value => onChange({ ...settings, revealEasing: RevealEasingSchema.parse(value) } as MinigameSettings, 'reveal-easing')}
+      options={RevealEasingSchema.options.map(value => ({ value, label: t(value), sample: EASING_SAMPLES[value] }))} />
+  </label>;
+}
+
+/** A step game in a team round: how the team decides each move, and the time for a team vote. */
+export function TeamDecideFields({ stage, edit }: { stage: Stage; edit: (change: (current: Stage) => Stage, field: string) => void }) {
+  return <div className="step-decide-fields">
+    <Segmented label={t('teamDecides')} stacked value={String(stage['decide'] ?? 'anyone')} onChange={decide => edit(current => { const copy: Stage = { ...current }; if (decide === 'anyone') delete copy['decide']; else copy['decide'] = decide; return copy; }, 'decide')}
+      choices={[{ value: 'anyone', label: t('anyoneTaps'), hint: t('anyoneHint') }, { value: 'vote', label: t('teamVotes'), hint: t('teamVotesHint') },
+        { value: 'captain', label: t('captainDecides'), hint: t('captainHint') }]} />
+    {stage['decide'] === 'vote' && <label className="ed-inline">{t('perVote')}<span className="ed-unit"><input type="number" min={5} max={120} value={Number(stage['voteSeconds'] ?? 20)}
+      onChange={event => edit(current => ({ ...current, voteSeconds: Math.round(Math.min(120, Math.max(5, Number(event.target.value) || 20))) }), 'vote-seconds')} />{t('sec')}</span></label>}
   </div>;
 }
 
@@ -288,7 +266,7 @@ function ClosenessFields({ game, stage, placement, edit, places }: { game: Minig
 }
 
 /** Galgje: wrong letters allowed, the author's own words (one per line), or the built-in list's language. */
-function HangmanFields({ settings, onChange }: { settings: MinigameSettings<'hangman'>; onChange: (next: MinigameSettings<'hangman'>, field: string) => void }) {
+export function HangmanFields({ settings, only, onChange }: { settings: MinigameSettings<'hangman'>; /** One part of it, for its button in the set-up window. */ only?: 'words' | 'language'; onChange: (next: MinigameSettings<'hangman'>, field: string) => void }) {
   const difficulty = useTexts('difficulty');
   const stored = (settings.words ?? []).join('\n');
   const [text, setText] = useState(stored);
@@ -300,20 +278,20 @@ function HangmanFields({ settings, onChange }: { settings: MinigameSettings<'han
     onChange(next, 'words');
   };
   return <div className="hangman-fields">
-    <label className="ed-inline">{t('livesLabel')}<input type="number" min={3} max={12} value={settings.lives}
-      onChange={event => onChange({ ...settings, lives: Math.round(Math.min(12, Math.max(3, Number(event.target.value) || 7))) }, 'lives')} /></label>
-    <label>{t('ownWords')}<textarea rows={4} value={text} aria-describedby="hangman-words-hint" onChange={event => setWords(event.target.value)} /></label>
-    <p className="hint" id="hangman-words-hint">{t('ownWordsHint')}</p>
-    {!settings.words?.length && <Segmented label={t('wordLanguage')} value={settings.wordLanguage ?? 'en'} onChange={wordLanguage => onChange({ ...settings, wordLanguage: wordLanguage as MinigameSettings<'hangman'>['wordLanguage'] }, 'word-language')}
+    {!only && <label className="ed-inline">{t('livesLabel')}<input type="number" min={3} max={12} value={settings.lives}
+      onChange={event => onChange({ ...settings, lives: Math.round(Math.min(12, Math.max(3, Number(event.target.value) || 7))) }, 'lives')} /></label>}
+    {only !== 'language' && <><label>{t('ownWords')}<textarea rows={4} value={text} aria-describedby="hangman-words-hint" onChange={event => setWords(event.target.value)} /></label>
+    <p className="hint" id="hangman-words-hint">{t('ownWordsHint')}</p></>}
+    {only !== 'words' && !settings.words?.length && <Segmented label={t('wordLanguage')} value={settings.wordLanguage ?? 'en'} onChange={wordLanguage => onChange({ ...settings, wordLanguage: wordLanguage as MinigameSettings<'hangman'>['wordLanguage'] }, 'word-language')}
       choices={[{ value: 'en', label: t('langEn') }, { value: 'nl', label: t('langNl') }, { value: 'de', label: t('langDe') }, { value: 'ro', label: t('langRo') }]} />}
-    {!settings.words?.length && <SwitchRow label={difficulty('hardWords')} hint={difficulty('hardWordsHint')} on={settings.hardWords === true}
+    {only !== 'language' && !settings.words?.length && <SwitchRow label={difficulty('hardWords')} hint={difficulty('hardWordsHint')} on={settings.hardWords === true}
       onChange={on => { const next = { ...settings }; if (on) next.hardWords = true; else delete next.hardWords; onChange(next, 'hard-words'); }} />}
-    <p className="hint">{t('hangmanHint')}</p>
+    {!only && <p className="hint">{t('hangmanHint')}</p>}
   </div>;
 }
 
 /** Undercover / Mr. White: how many undercover players, Mr. White, the clue and vote times, and the word pairs. */
-function UndercoverFields({ settings, onChange }: { settings: MinigameSettings<'undercover'>; onChange: (next: MinigameSettings<'undercover'>, field: string) => void }) {
+export function UndercoverFields({ settings, only, onChange }: { settings: MinigameSettings<'undercover'>; /** One part of it, for its button in the set-up window. */ only?: 'words'; onChange: (next: MinigameSettings<'undercover'>, field: string) => void }) {
   const stored = (settings.pairs ?? []).map(pair => pair.join(', ')).join('\n');
   const [text, setText] = useState(stored);
   const parse = (raw: string) => raw.split('\n').map(line => UndercoverPairSchema.safeParse(line.split(',').map(part => part.trim()))).flatMap(pair => pair.success ? [pair.data] : []).slice(0, 100);
@@ -325,17 +303,17 @@ function UndercoverFields({ settings, onChange }: { settings: MinigameSettings<'
   };
   const seconds = (value: string, min: number, max: number, fallback: number) => Math.round(Math.min(max, Math.max(min, Number(value) || fallback)));
   return <div className="undercover-fields">
-    <Segmented label={t('ucUndercovers')} value={String(settings.undercovers)} onChange={value => onChange({ ...settings, undercovers: Number(value) }, 'undercovers')}
+    {!only && <><Segmented label={t('ucUndercovers')} value={String(settings.undercovers)} onChange={value => onChange({ ...settings, undercovers: Number(value) }, 'undercovers')}
       choices={[{ value: '1', label: '1' }, { value: '2', label: '2' }, { value: '3', label: '3' }]} />
     <label className="choice"><input type="checkbox" checked={settings.mrWhite} onChange={event => onChange({ ...settings, mrWhite: event.target.checked }, 'mr-white')} />{t('ucWhite')}</label>
     <div className="field-pair">
       <label>{t('ucTurn')}<span className="ed-unit"><input type="number" min={10} max={120} value={settings.turnSeconds} onChange={event => onChange({ ...settings, turnSeconds: seconds(event.target.value, 10, 120, 30) }, 'turn')} />{t('sec')}</span></label>
       <label>{t('ucVote')}<span className="ed-unit"><input type="number" min={15} max={180} value={settings.voteSeconds} onChange={event => onChange({ ...settings, voteSeconds: seconds(event.target.value, 15, 180, 45) }, 'vote')} />{t('sec')}</span></label>
-    </div>
+    </div></>}
     <label>{t('ucPairs')}<textarea rows={4} value={text} aria-describedby="undercover-pairs-hint" onChange={event => setPairs(event.target.value)} /></label>
     <p className="hint" id="undercover-pairs-hint">{t('ucPairsHint')}</p>
     {!settings.pairs?.length && <Segmented label={t('wordLanguage')} value={settings.wordLanguage ?? 'en'} onChange={wordLanguage => onChange({ ...settings, wordLanguage: wordLanguage as MinigameSettings<'undercover'>['wordLanguage'] }, 'word-language')}
       choices={[{ value: 'en', label: t('langEn') }, { value: 'nl', label: t('langNl') }, { value: 'de', label: t('langDe') }, { value: 'ro', label: t('langRo') }]} />}
-    <p className="hint">{t('ucHint')}</p>
+    {!only && <p className="hint">{t('ucHint')}</p>}
   </div>;
 }

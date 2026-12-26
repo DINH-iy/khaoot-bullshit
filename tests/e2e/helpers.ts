@@ -1,5 +1,17 @@
 import { expect, type FrameLocator, type Locator, type Page } from '@playwright/test';
 
+/** Opens the set-up window of the minigame scene that is open in the editor (canvas page 67). */
+export async function openSetUp(page: Page): Promise<Locator> {
+  await page.getByRole('button', { name: 'Set up', exact: true }).click();
+  const window = page.locator('.setup-window[open]'); await expect(window).toBeVisible(); return window;
+}
+/** Opens one setting in the set-up window and returns its little window. */
+export async function openSetting(window: Locator, name: string): Promise<Locator> {
+  const button = window.getByRole('group', { name: 'Settings', exact: true }).getByRole('button', { name: new RegExp(`^${name} `) });
+  if (await button.getAttribute('aria-expanded') !== 'true') await button.click();
+  return window.getByRole('dialog', { name, exact: true });
+}
+
 /** The phone keeps everything else behind one Menu button: opens it (if it is not open yet) and returns the menu sheet (canvas page 51). */
 export async function openPhoneMenu(page: Page): Promise<Locator> {
   // The menu sheet (board 51/02): you on top, the Scores and Chat cards, the rows, This phone and Leave.

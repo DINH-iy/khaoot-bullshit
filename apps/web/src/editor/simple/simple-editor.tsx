@@ -13,7 +13,7 @@ import { sceneOrder } from '../scene/scene-view.js';
 import { ScenePreview } from '../scene/scene-preview.js';
 import type { SceneContentTarget } from '../scene/text-edits.js';
 import { MediaLibraryDialog } from '../scene/fields/media-field.js';
-import { MinigameFields } from '../scene/fields/minigame-fields.js';
+import { MinigameCard } from '../minigame/card.js';
 import { setAnswerLabel } from '../scene/answer-edits.js';
 import { Mark } from '../../presentation/mark-icons.js';
 import { buildLook } from '../../presentation/look.js';
@@ -139,7 +139,7 @@ function PartFields({ definition, node, onChange, onPick, problems }: { definiti
   const setItems = (items: { key: string; label: string }[]) => edit(current => ({ ...current, input: { ...input, items }, scoring: { ...(current['scoring'] as object), kind: 'correct-order', correctOrder: items.map(item => item.key) } }), 'items');
   return <>
     {problems.length > 0 && <ul className="simple-problems" role="alert">{problems.map((message, index) => <li key={index}>{message}</li>)}</ul>}
-    {stage.kind === 'minigame' && <MinigameFields part="card" definition={definition} node={node} index={0} onChange={(next, group) => onChange(next, group ?? 'game')} />}
+    {stage.kind === 'minigame' && <MinigameCard key={node.key} definition={definition} nodeKey={node.key} index={0} onChange={(next, group) => onChange(next, group ?? 'game')} />}
     {stage.kind === 'info' && <label className="simple-field">{t('title')}<input value={String(stage.title ?? '')} maxLength={120} onChange={event => edit(current => ({ ...current, title: event.target.value }), 'title')} /></label>}
     <label className="simple-field">{t(quiz ? 'question' : stage.kind === 'info' ? 'text' : stage.kind === 'scoreboard' ? 'heading' : stage.kind === 'minigame' ? 'title' : 'instruction')}
       <textarea rows={2} value={stage.prompt ?? ''} maxLength={2000} onChange={event => edit(current => ({ ...current, prompt: event.target.value }), 'prompt')} /></label>

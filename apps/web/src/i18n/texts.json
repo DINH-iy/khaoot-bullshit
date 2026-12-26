@@ -7437,12 +7437,6 @@
       "de": "Eigenes Diagramm verwenden",
       "ro": "Folosește propriul grafic"
     },
-    "draw-the-graph.cutoffHelp": {
-      "en": "Players draw the dashed section.",
-      "nl": "Spelers tekenen het gestreepte deel.",
-      "de": "Spieler zeichnen den gestrichelten Abschnitt.",
-      "ro": "Jucătorii desenează porțiunea punctată."
-    },
     "draw-the-graph.downloadFailed": {
       "en": "Could not download the chart. Check the link and try again, or upload a CSV instead.",
       "nl": "Kon de grafiek niet downloaden. Controleer de link en probeer opnieuw, of upload een CSV.",
@@ -7496,12 +7490,6 @@
       "nl": "Grafiekgegevens importeren",
       "de": "Diagrammdaten importieren",
       "ro": "Importă date pentru grafic"
-    },
-    "draw-the-graph.importShort": {
-      "en": "Import data",
-      "nl": "Importeren",
-      "de": "Importieren",
-      "ro": "Importă date"
     },
     "draw-the-graph.importedQuestion": {
       "en": "{title} — how did it change for {entity}?",
@@ -11538,12 +11526,6 @@
       "de": "Ändern, wohin sie führt (Ablauf-Editor)",
       "ro": "Schimbă unde duce (Editorul de flux)"
     },
-    "editor-fields.changeMinigame": {
-      "en": "Change minigame…",
-      "nl": "Andere minigame…",
-      "de": "Minispiel ändern…",
-      "ro": "Schimbă minijocul…"
-    },
     "editor-fields.changePicture": {
       "en": "Change",
       "nl": "Wijzigen",
@@ -11567,12 +11549,6 @@
       "nl": "Kies de minigame…",
       "de": "Das Minispiel wählen…",
       "ro": "Alege minijocul…"
-    },
-    "editor-fields.chooseTitle": {
-      "en": "Choose the minigame",
-      "nl": "Kies de minigame",
-      "de": "Das Minispiel wählen",
-      "ro": "Alege minijocul"
     },
     "editor-fields.circleTime": {
       "en": "Time to draw the circle (seconds)",
@@ -14822,12 +14798,6 @@
       "nl": "GIF’s",
       "de": "GIFs",
       "ro": "GIF-uri"
-    },
-    "editor-inspector.graphQuestion": {
-      "en": "Question",
-      "nl": "Vraag",
-      "de": "Frage",
-      "ro": "Întrebare"
     },
     "editor-inspector.hostDecides": {
       "en": "The host decides",
@@ -33109,6 +33079,978 @@
       "nl": "Teamstemmen",
       "de": "Teamstimmen",
       "ro": "Voturile echipei"
+    },
+    "minigame-set-up.allSizes": {
+      "en": "All sizes",
+      "nl": "Alle maten",
+      "de": "Alle Größen",
+      "ro": "Toate mărimile"
+    },
+    "minigame-set-up.another": {
+      "en": "Another game",
+      "nl": "Ander spel",
+      "de": "Anderes Spiel",
+      "ro": "Alt joc"
+    },
+    "minigame-set-up.asListed": {
+      "en": "As listed",
+      "nl": "Zoals ingesteld",
+      "de": "Wie angegeben",
+      "ro": "Ca în listă"
+    },
+    "minigame-set-up.ask.bikes": {
+      "en": "Free bikes",
+      "nl": "Vrije fietsen",
+      "de": "Freie Räder",
+      "ro": "Biciclete libere"
+    },
+    "minigame-set-up.ask.km2": {
+      "en": "Size",
+      "nl": "Oppervlakte",
+      "de": "Fläche",
+      "ro": "Suprafață"
+    },
+    "minigame-set-up.ask.metres": {
+      "en": "Height",
+      "nl": "Hoogte",
+      "de": "Höhe",
+      "ro": "Înălțime"
+    },
+    "minigame-set-up.ask.osm": {
+      "en": "Things on the map",
+      "nl": "Dingen op de kaart",
+      "de": "Dinge auf der Karte",
+      "ro": "Lucruri de pe hartă"
+    },
+    "minigame-set-up.ask.own": {
+      "en": "My own",
+      "nl": "Zelf bedacht",
+      "de": "Eigene",
+      "ro": "A mea"
+    },
+    "minigame-set-up.ask.people": {
+      "en": "People",
+      "nl": "Inwoners",
+      "de": "Einwohner",
+      "ro": "Locuitori"
+    },
+    "minigame-set-up.ask.seats": {
+      "en": "Seats",
+      "nl": "Zitplaatsen",
+      "de": "Sitzplätze",
+      "ro": "Locuri"
+    },
+    "minigame-set-up.ask.temperature": {
+      "en": "Weather",
+      "nl": "Weer",
+      "de": "Wetter",
+      "ro": "Vreme"
+    },
+    "minigame-set-up.ask.time": {
+      "en": "Time there",
+      "nl": "Tijd daar",
+      "de": "Zeit dort",
+      "ro": "Ora de acolo"
+    },
+    "minigame-set-up.b.also": {
+      "en": "Also ask",
+      "nl": "Vraag ook",
+      "de": "Auch fragen",
+      "ro": "Întreabă și"
+    },
+    "minigame-set-up.b.animation": {
+      "en": "Make it move",
+      "nl": "Laat het bewegen",
+      "de": "In Bewegung",
+      "ro": "Animează"
+    },
+    "minigame-set-up.b.areas": {
+      "en": "Areas",
+      "nl": "Gebieden",
+      "de": "Gebiete",
+      "ro": "Zone"
+    },
+    "minigame-set-up.b.around": {
+      "en": "Looking around",
+      "nl": "Rondkijken",
+      "de": "Umsehen",
+      "ro": "Privit în jur"
+    },
+    "minigame-set-up.b.arrows": {
+      "en": "Arrows",
+      "nl": "Pijlen",
+      "de": "Pfeile",
+      "ro": "Săgeți"
+    },
+    "minigame-set-up.b.ask": {
+      "en": "They guess",
+      "nl": "Ze raden",
+      "de": "Sie raten",
+      "ro": "Ghicesc"
+    },
+    "minigame-set-up.b.beat": {
+      "en": "Beat",
+      "nl": "Ritme",
+      "de": "Takt",
+      "ro": "Ritm"
+    },
+    "minigame-set-up.b.borders": {
+      "en": "Borders",
+      "nl": "Grenzen",
+      "de": "Grenzen",
+      "ro": "Granițe"
+    },
+    "minigame-set-up.b.bricks": {
+      "en": "Bricks",
+      "nl": "Blokken",
+      "de": "Steine",
+      "ro": "Cărămizi"
+    },
+    "minigame-set-up.b.brushes": {
+      "en": "Brushes",
+      "nl": "Kwasten",
+      "de": "Pinsel",
+      "ro": "Pensule"
+    },
+    "minigame-set-up.b.cards": {
+      "en": "Cards",
+      "nl": "Kaarten",
+      "de": "Karten",
+      "ro": "Cărți"
+    },
+    "minigame-set-up.b.circle": {
+      "en": "Drawing time",
+      "nl": "Tekentijd",
+      "de": "Zeichenzeit",
+      "ro": "Timp de desen"
+    },
+    "minigame-set-up.b.clue": {
+      "en": "They see",
+      "nl": "Ze zien",
+      "de": "Sie sehen",
+      "ro": "Văd"
+    },
+    "minigame-set-up.b.coin": {
+      "en": "The coin",
+      "nl": "De munt",
+      "de": "Die Münze",
+      "ro": "Moneda"
+    },
+    "minigame-set-up.b.countries": {
+      "en": "Countries",
+      "nl": "Landen",
+      "de": "Länder",
+      "ro": "Țări"
+    },
+    "minigame-set-up.b.course": {
+      "en": "Course",
+      "nl": "Parcours",
+      "de": "Strecke",
+      "ro": "Traseu"
+    },
+    "minigame-set-up.b.cut": {
+      "en": "Cut at",
+      "nl": "Knip op",
+      "de": "Schnitt bei",
+      "ro": "Taie la"
+    },
+    "minigame-set-up.b.distance": {
+      "en": "Shows the distance",
+      "nl": "Toont de afstand",
+      "de": "Zeigt die Entfernung",
+      "ro": "Arată distanța"
+    },
+    "minigame-set-up.b.doors": {
+      "en": "Doors",
+      "nl": "Deuren",
+      "de": "Türen",
+      "ro": "Uși"
+    },
+    "minigame-set-up.b.dots": {
+      "en": "Dots",
+      "nl": "Stippen",
+      "de": "Punkte im Bild",
+      "ro": "Buline"
+    },
+    "minigame-set-up.b.drawing": {
+      "en": "Drawing",
+      "nl": "Tekenen",
+      "de": "Zeichnen",
+      "ro": "Desen"
+    },
+    "minigame-set-up.b.each": {
+      "en": "Each right one",
+      "nl": "Elk goed land",
+      "de": "Jedes richtige",
+      "ro": "Fiecare corectă"
+    },
+    "minigame-set-up.b.easing": {
+      "en": "Line appears",
+      "nl": "Lijn verschijnt",
+      "de": "Linie erscheint",
+      "ro": "Linia apare"
+    },
+    "minigame-set-up.b.from": {
+      "en": "From",
+      "nl": "Vanaf",
+      "de": "Von",
+      "ro": "De la"
+    },
+    "minigame-set-up.b.graph": {
+      "en": "Graph",
+      "nl": "Grafiek",
+      "de": "Diagramm",
+      "ro": "Grafic"
+    },
+    "minigame-set-up.b.hard": {
+      "en": "How hard",
+      "nl": "Hoe moeilijk",
+      "de": "Wie schwer",
+      "ro": "Cât de greu"
+    },
+    "minigame-set-up.b.ideas": {
+      "en": "Ideas",
+      "nl": "Ideeën",
+      "de": "Ideen",
+      "ro": "Idei"
+    },
+    "minigame-set-up.b.language": {
+      "en": "Language",
+      "nl": "Taal",
+      "de": "Sprache",
+      "ro": "Limbă"
+    },
+    "minigame-set-up.b.lives": {
+      "en": "Lives",
+      "nl": "Levens",
+      "de": "Leben",
+      "ro": "Vieți"
+    },
+    "minigame-set-up.b.look": {
+      "en": "They look for",
+      "nl": "Ze zoeken",
+      "de": "Sie suchen",
+      "ro": "Caută"
+    },
+    "minigame-set-up.b.map": {
+      "en": "Map",
+      "nl": "Kaart",
+      "de": "Karte",
+      "ro": "Hartă"
+    },
+    "minigame-set-up.b.mistakes": {
+      "en": "Mistakes",
+      "nl": "Fouten",
+      "de": "Fehler",
+      "ro": "Greșeli"
+    },
+    "minigame-set-up.b.mix": {
+      "en": "Mix them",
+      "nl": "Door elkaar",
+      "de": "Mischen",
+      "ro": "Amestecă"
+    },
+    "minigame-set-up.b.moves": {
+      "en": "Moves",
+      "nl": "Beweegt",
+      "de": "Bewegt sich",
+      "ro": "Se mișcă"
+    },
+    "minigame-set-up.b.near": {
+      "en": "Close counts",
+      "nl": "Dichtbij telt",
+      "de": "Nah zählt",
+      "ro": "Aproape contează"
+    },
+    "minigame-set-up.b.outside": {
+      "en": "Outside the line",
+      "nl": "Buiten de lijn",
+      "de": "Außerhalb der Linie",
+      "ro": "În afara liniei"
+    },
+    "minigame-set-up.b.overlap": {
+      "en": "On top of each other",
+      "nl": "Over elkaar",
+      "de": "Übereinander",
+      "ro": "Una peste alta"
+    },
+    "minigame-set-up.b.paper": {
+      "en": "Paper",
+      "nl": "Papier",
+      "de": "Papier",
+      "ro": "Foaia"
+    },
+    "minigame-set-up.b.places": {
+      "en": "Places",
+      "nl": "Plekken",
+      "de": "Orte",
+      "ro": "Locuri"
+    },
+    "minigame-set-up.b.points": {
+      "en": "Points",
+      "nl": "Punten",
+      "de": "Punkte",
+      "ro": "Puncte"
+    },
+    "minigame-set-up.b.race": {
+      "en": "Race",
+      "nl": "Race",
+      "de": "Rennen",
+      "ro": "Cursă"
+    },
+    "minigame-set-up.b.rainbow": {
+      "en": "Rainbow",
+      "nl": "Regenboog",
+      "de": "Regenbogen",
+      "ro": "Curcubeu"
+    },
+    "minigame-set-up.b.scenes": {
+      "en": "Scenes",
+      "nl": "Scènes",
+      "de": "Szenen",
+      "ro": "Scene"
+    },
+    "minigame-set-up.b.sees": {
+      "en": "You see",
+      "nl": "Je ziet",
+      "de": "Du siehst",
+      "ro": "Vezi"
+    },
+    "minigame-set-up.b.sips": {
+      "en": "Sips",
+      "nl": "Slokken",
+      "de": "Schlucke",
+      "ro": "Înghițituri"
+    },
+    "minigame-set-up.b.steps": {
+      "en": "Steps",
+      "nl": "Stappen",
+      "de": "Schritte",
+      "ro": "Trepte"
+    },
+    "minigame-set-up.b.target": {
+      "en": "Stop at",
+      "nl": "Stop op",
+      "de": "Stopp bei",
+      "ro": "Oprește la"
+    },
+    "minigame-set-up.b.teams": {
+      "en": "In teams",
+      "nl": "In teams",
+      "de": "In Teams",
+      "ro": "În echipe"
+    },
+    "minigame-set-up.b.text": {
+      "en": "Text",
+      "nl": "Tekst",
+      "de": "Text",
+      "ro": "Text"
+    },
+    "minigame-set-up.b.time": {
+      "en": "Time",
+      "nl": "Tijd",
+      "de": "Zeit",
+      "ro": "Timp"
+    },
+    "minigame-set-up.b.to": {
+      "en": "To",
+      "nl": "Naar",
+      "de": "Nach",
+      "ro": "Spre"
+    },
+    "minigame-set-up.b.turn": {
+      "en": "Each turn",
+      "nl": "Elke beurt",
+      "de": "Jeder Zug",
+      "ro": "Fiecare rând"
+    },
+    "minigame-set-up.b.turned": {
+      "en": "Turned around",
+      "nl": "Gedraaid",
+      "de": "Gedreht",
+      "ro": "Rotită"
+    },
+    "minigame-set-up.b.undercovers": {
+      "en": "Undercover",
+      "nl": "Undercover",
+      "de": "Undercover",
+      "ro": "Undercover"
+    },
+    "minigame-set-up.b.view": {
+      "en": "You see them",
+      "nl": "Je ziet ze",
+      "de": "Du siehst sie",
+      "ro": "Le vezi"
+    },
+    "minigame-set-up.b.visible": {
+      "en": "Clock is gone after",
+      "nl": "Klok is weg na",
+      "de": "Uhr ist weg nach",
+      "ro": "Ceasul dispare după"
+    },
+    "minigame-set-up.b.voting": {
+      "en": "Voting",
+      "nl": "Stemmen",
+      "de": "Abstimmen",
+      "ro": "Votare"
+    },
+    "minigame-set-up.b.wait": {
+      "en": "GO comes after",
+      "nl": "GO komt na",
+      "de": "GO kommt nach",
+      "ro": "GO vine după"
+    },
+    "minigame-set-up.b.walk": {
+      "en": "Walking",
+      "nl": "Lopen",
+      "de": "Gehen",
+      "ro": "Mers"
+    },
+    "minigame-set-up.b.white": {
+      "en": "Mr. White",
+      "nl": "Mr. White",
+      "de": "Mr. White",
+      "ro": "Mr. White"
+    },
+    "minigame-set-up.b.who": {
+      "en": "Who gets points",
+      "nl": "Wie krijgt punten",
+      "de": "Wer bekommt Punkte",
+      "ro": "Cine primește puncte"
+    },
+    "minigame-set-up.b.within": {
+      "en": "Found within",
+      "nl": "Gevonden binnen",
+      "de": "Gefunden innerhalb",
+      "ro": "Găsit la"
+    },
+    "minigame-set-up.b.words": {
+      "en": "Words",
+      "nl": "Woorden",
+      "de": "Wörter",
+      "ro": "Cuvinte"
+    },
+    "minigame-set-up.b.wrong": {
+      "en": "Wrong tap",
+      "nl": "Foute tik",
+      "de": "Falsch getippt",
+      "ro": "Atingere greșită"
+    },
+    "minigame-set-up.back": {
+      "en": "Back",
+      "nl": "Terug",
+      "de": "Zurück",
+      "ro": "Înapoi"
+    },
+    "minigame-set-up.behindDoors": {
+      "en": "What is behind the doors",
+      "nl": "Wat zit er achter de deuren",
+      "de": "Was ist hinter den Türen",
+      "ro": "Ce este în spatele ușilor"
+    },
+    "minigame-set-up.bricksN": {
+      "en": "{count} bricks",
+      "nl": "{count} blokken",
+      "de": "{count} Steine",
+      "ro": "{count} cărămizi"
+    },
+    "minigame-set-up.builtIn": {
+      "en": "Built-in",
+      "nl": "Ingebouwd",
+      "de": "Eingebaut",
+      "ro": "Inclus"
+    },
+    "minigame-set-up.cancel": {
+      "en": "Cancel",
+      "nl": "Annuleren",
+      "de": "Abbrechen",
+      "ro": "Anulează"
+    },
+    "minigame-set-up.closeEnough": {
+      "en": "Close enough",
+      "nl": "Dichtbij genoeg",
+      "de": "Nah genug",
+      "ro": "Destul de aproape"
+    },
+    "minigame-set-up.closerIsMore": {
+      "en": "Closer is more",
+      "nl": "Dichterbij is meer",
+      "de": "Näher ist mehr",
+      "ro": "Mai aproape, mai mult"
+    },
+    "minigame-set-up.costs": {
+      "en": "costs {times}×",
+      "nl": "kost {times}×",
+      "de": "kostet {times}×",
+      "ro": "costă {times}×"
+    },
+    "minigame-set-up.countdown": {
+      "en": "Countdown before it starts",
+      "nl": "Aftellen voor het begint",
+      "de": "Countdown vor dem Start",
+      "ro": "Numărătoare inversă înainte de start"
+    },
+    "minigame-set-up.done": {
+      "en": "Done",
+      "nl": "Klaar",
+      "de": "Fertig",
+      "ro": "Gata"
+    },
+    "minigame-set-up.drawnLive": {
+      "en": "{count} drawn live",
+      "nl": "{count} live getrokken",
+      "de": "{count} live gezogen",
+      "ro": "{count} trase pe loc"
+    },
+    "minigame-set-up.everyTime": {
+      "en": "Every time",
+      "nl": "Elke keer",
+      "de": "Jedes Mal",
+      "ro": "De fiecare dată"
+    },
+    "minigame-set-up.everybody": {
+      "en": "Everybody",
+      "nl": "Iedereen",
+      "de": "Alle",
+      "ro": "Toți"
+    },
+    "minigame-set-up.example": {
+      "en": "Example",
+      "nl": "Voorbeeld",
+      "de": "Beispiel",
+      "ro": "Exemplu"
+    },
+    "minigame-set-up.fineSteps": {
+      "en": "Exact",
+      "nl": "Precies",
+      "de": "Genau",
+      "ro": "Exact"
+    },
+    "minigame-set-up.fineStepsHint": {
+      "en": "The weather and the time are chosen exactly, not in steps.",
+      "nl": "Het weer en de tijd kies je precies, niet in stappen.",
+      "de": "Wetter und Uhrzeit wählt man genau, nicht in Stufen.",
+      "ro": "Vremea și ora se aleg exact, nu în trepte."
+    },
+    "minigame-set-up.fromPoints": {
+      "en": "From {count} points",
+      "nl": "Vanaf {count} punten",
+      "de": "Ab {count} Punkten",
+      "ro": "De la {count} puncte"
+    },
+    "minigame-set-up.fromTo": {
+      "en": "{from} to {to} s",
+      "nl": "{from} tot {to} s",
+      "de": "{from} bis {to} s",
+      "ro": "{from}–{to} s"
+    },
+    "minigame-set-up.furtherIsLess": {
+      "en": "Further is less",
+      "nl": "Verder is minder",
+      "de": "Weiter ist weniger",
+      "ro": "Mai departe, mai puțin"
+    },
+    "minigame-set-up.howLongDraw": {
+      "en": "How long do they draw?",
+      "nl": "Hoelang tekenen ze?",
+      "de": "Wie lange zeichnen sie?",
+      "ro": "Cât timp desenează?"
+    },
+    "minigame-set-up.howLongTap": {
+      "en": "How long do they tap?",
+      "nl": "Hoelang tikken ze?",
+      "de": "Wie lange tippen sie?",
+      "ro": "Cât timp ating?"
+    },
+    "minigame-set-up.howLongWait": {
+      "en": "How long do they wait?",
+      "nl": "Hoelang wachten ze?",
+      "de": "Wie lange warten sie?",
+      "ro": "Cât așteaptă?"
+    },
+    "minigame-set-up.howManyLives": {
+      "en": "How many lives?",
+      "nl": "Hoeveel levens?",
+      "de": "Wie viele Leben?",
+      "ro": "Câte vieți?"
+    },
+    "minigame-set-up.ideasN": {
+      "en": "{count} ready",
+      "nl": "{count} klaar",
+      "de": "{count} bereit",
+      "ro": "{count} gata"
+    },
+    "minigame-set-up.ifRight": {
+      "en": "{points} if you’re right",
+      "nl": "{points} als het klopt",
+      "de": "{points}, wenn es stimmt",
+      "ro": "{points} dacă ai ghicit"
+    },
+    "minigame-set-up.itself": {
+      "en": "By itself",
+      "nl": "Vanzelf",
+      "de": "Von selbst",
+      "ro": "Singură"
+    },
+    "minigame-set-up.misfit": {
+      "en": "These settings do not fit this minigame.",
+      "nl": "Deze instellingen passen niet bij dit minispel.",
+      "de": "Diese Einstellungen passen nicht zu diesem Minispiel.",
+      "ro": "Aceste setări nu se potrivesc cu acest minijoc."
+    },
+    "minigame-set-up.mixDoors": {
+      "en": "Mix them every time",
+      "nl": "Elke keer door elkaar",
+      "de": "Jedes Mal mischen",
+      "ro": "Amestecă-le de fiecare dată"
+    },
+    "minigame-set-up.mixHint": {
+      "en": "What is behind each door changes every round.",
+      "nl": "Wat achter elke deur zit, verandert elke ronde.",
+      "de": "Was hinter jeder Tür ist, ändert sich jede Runde.",
+      "ro": "Ce este în spatele fiecărei uși se schimbă la fiecare rundă."
+    },
+    "minigame-set-up.mixOffHint": {
+      "en": "Door 1 always has the first points, and so on.",
+      "nl": "Deur 1 heeft altijd de eerste punten, enzovoort.",
+      "de": "Tür 1 hat immer die ersten Punkte und so weiter.",
+      "ro": "Ușa 1 are mereu primele puncte și tot așa."
+    },
+    "minigame-set-up.mixed": {
+      "en": "Mixed up",
+      "nl": "Door elkaar",
+      "de": "Vertauscht",
+      "ro": "Amestecate"
+    },
+    "minigame-set-up.more": {
+      "en": "More",
+      "nl": "Meer",
+      "de": "Mehr",
+      "ro": "Mai mult"
+    },
+    "minigame-set-up.needCountries": {
+      "en": "Choose countries",
+      "nl": "Kies landen",
+      "de": "Wähle Länder",
+      "ro": "Alege țări"
+    },
+    "minigame-set-up.needIdeas": {
+      "en": "At least {count} ideas",
+      "nl": "Minstens {count} ideeën",
+      "de": "Mindestens {count} Ideen",
+      "ro": "Cel puțin {count} idei"
+    },
+    "minigame-set-up.needNumbers": {
+      "en": "Fill in the numbers",
+      "nl": "Vul de getallen in",
+      "de": "Trage die Zahlen ein",
+      "ro": "Completează numerele"
+    },
+    "minigame-set-up.needStart": {
+      "en": "Choose a place",
+      "nl": "Kies een plek",
+      "de": "Wähle einen Ort",
+      "ro": "Alege un loc"
+    },
+    "minigame-set-up.needStreets": {
+      "en": "Choose streets",
+      "nl": "Kies straten",
+      "de": "Wähle Straßen",
+      "ro": "Alege străzi"
+    },
+    "minigame-set-up.newMaze": {
+      "en": "Another maze",
+      "nl": "Ander doolhof",
+      "de": "Anderes Labyrinth",
+      "ro": "Alt labirint"
+    },
+    "minigame-set-up.no": {
+      "en": "No",
+      "nl": "Nee",
+      "de": "Nein",
+      "ro": "Nu"
+    },
+    "minigame-set-up.noLimit": {
+      "en": "No limit",
+      "nl": "Onbeperkt",
+      "de": "Unbegrenzt",
+      "ro": "Fără limită"
+    },
+    "minigame-set-up.noScreens": {
+      "en": "These settings do not work yet.",
+      "nl": "Deze instellingen werken nog niet.",
+      "de": "Diese Einstellungen funktionieren noch nicht.",
+      "ro": "Aceste setări nu merg încă."
+    },
+    "minigame-set-up.normal": {
+      "en": "Normal",
+      "nl": "Normaal",
+      "de": "Normal",
+      "ro": "Normale"
+    },
+    "minigame-set-up.nothing": {
+      "en": "Nothing",
+      "nl": "Niets",
+      "de": "Nichts",
+      "ro": "Nimic"
+    },
+    "minigame-set-up.off": {
+      "en": "Off",
+      "nl": "Uit",
+      "de": "Aus",
+      "ro": "Oprit"
+    },
+    "minigame-set-up.on": {
+      "en": "On",
+      "nl": "Aan",
+      "de": "An",
+      "ro": "Pornit"
+    },
+    "minigame-set-up.oneBus": {
+      "en": "One bus",
+      "nl": "Eén bus",
+      "de": "Ein Bus",
+      "ro": "Un singur autobuz"
+    },
+    "minigame-set-up.onePaper": {
+      "en": "One together",
+      "nl": "Samen één",
+      "de": "Ein gemeinsames",
+      "ro": "Una împreună"
+    },
+    "minigame-set-up.oneScene": {
+      "en": "With a paper each there is one scene.",
+      "nl": "Met ieder een eigen papier is er één scène.",
+      "de": "Mit einem eigenen Blatt gibt es eine Szene.",
+      "ro": "Cu foi separate există o singură scenă."
+    },
+    "minigame-set-up.oneSize": {
+      "en": "One size",
+      "nl": "Eén maat",
+      "de": "Eine Größe",
+      "ro": "O mărime"
+    },
+    "minigame-set-up.onlyYou": {
+      "en": "Only you",
+      "nl": "Alleen jij",
+      "de": "Nur du",
+      "ro": "Doar tu"
+    },
+    "minigame-set-up.open": {
+      "en": "Set up",
+      "nl": "Instellen",
+      "de": "Einrichten",
+      "ro": "Configurează"
+    },
+    "minigame-set-up.own": {
+      "en": "My own",
+      "nl": "Zelf gemaakt",
+      "de": "Eigene",
+      "ro": "Ale mele"
+    },
+    "minigame-set-up.ownCards": {
+      "en": "Own cards",
+      "nl": "Eigen kaarten",
+      "de": "Eigene Karten",
+      "ro": "Cărți proprii"
+    },
+    "minigame-set-up.ownLanguage": {
+      "en": "Your own words are used in every language.",
+      "nl": "Je eigen woorden worden in elke taal gebruikt.",
+      "de": "Deine eigenen Wörter gelten in jeder Sprache.",
+      "ro": "Cuvintele tale sunt folosite în orice limbă."
+    },
+    "minigame-set-up.ownN": {
+      "en": "{count} of my own",
+      "nl": "{count} van mezelf",
+      "de": "{count} eigene",
+      "ro": "{count} ale mele"
+    },
+    "minigame-set-up.ownPaper": {
+      "en": "Each their own",
+      "nl": "Ieder een eigen",
+      "de": "Jeder ein eigenes",
+      "ro": "Fiecare a lui"
+    },
+    "minigame-set-up.ownWords": {
+      "en": "Your own words",
+      "nl": "Je eigen woorden",
+      "de": "Deine eigenen Wörter",
+      "ro": "Cuvintele tale"
+    },
+    "minigame-set-up.placeOne": {
+      "en": "1 chosen",
+      "nl": "1 gekozen",
+      "de": "1 gewählt",
+      "ro": "1 ales"
+    },
+    "minigame-set-up.placesN": {
+      "en": "{count} chosen",
+      "nl": "{count} gekozen",
+      "de": "{count} gewählt",
+      "ro": "{count} alese"
+    },
+    "minigame-set-up.playerOne": {
+      "en": "1 player",
+      "nl": "1 speler",
+      "de": "1 Spieler",
+      "ro": "1 jucător"
+    },
+    "minigame-set-up.playersN": {
+      "en": "{count} players",
+      "nl": "{count} spelers",
+      "de": "{count} Spieler",
+      "ro": "{count} jucători"
+    },
+    "minigame-set-up.pointsN": {
+      "en": "{count} points",
+      "nl": "{count} punten",
+      "de": "{count} Punkte",
+      "ro": "{count} puncte"
+    },
+    "minigame-set-up.question": {
+      "en": "The question",
+      "nl": "De vraag",
+      "de": "Die Frage",
+      "ro": "Întrebarea"
+    },
+    "minigame-set-up.range": {
+      "en": "{from} to {to}",
+      "nl": "{from} tot {to}",
+      "de": "{from} bis {to}",
+      "ro": "{from}–{to}"
+    },
+    "minigame-set-up.ready": {
+      "en": "Wait until everybody is ready",
+      "nl": "Wacht tot iedereen klaar is",
+      "de": "Warten, bis alle bereit sind",
+      "ro": "Așteaptă până sunt gata toți"
+    },
+    "minigame-set-up.readyMade": {
+      "en": "Ready-made",
+      "nl": "Kant-en-klaar",
+      "de": "Fertige",
+      "ro": "Gata făcute"
+    },
+    "minigame-set-up.realOdds": {
+      "en": "Real odds",
+      "nl": "Echte kansen",
+      "de": "Echte Quoten",
+      "ro": "Cote reale"
+    },
+    "minigame-set-up.screens": {
+      "en": "{game} on the shared screen and on a phone",
+      "nl": "{game} op het gedeelde scherm en op een telefoon",
+      "de": "{game} auf dem gemeinsamen Bildschirm und auf einem Handy",
+      "ro": "{game} pe ecranul comun și pe un telefon"
+    },
+    "minigame-set-up.seconds": {
+      "en": "{count} s",
+      "nl": "{count} s",
+      "de": "{count} s",
+      "ro": "{count} s"
+    },
+    "minigame-set-up.settings": {
+      "en": "Settings",
+      "nl": "Instellingen",
+      "de": "Einstellungen",
+      "ro": "Setări"
+    },
+    "minigame-set-up.standard": {
+      "en": "Standard",
+      "nl": "Standaard",
+      "de": "Standard",
+      "ro": "Standard"
+    },
+    "minigame-set-up.standardSettings": {
+      "en": "Use the standard settings",
+      "nl": "Gebruik de standaardinstellingen",
+      "de": "Standardeinstellungen verwenden",
+      "ro": "Folosește setările standard"
+    },
+    "minigame-set-up.surprise": {
+      "en": "Surprise",
+      "nl": "Verrassing",
+      "de": "Überraschung",
+      "ro": "Surpriză"
+    },
+    "minigame-set-up.textHint": {
+      "en": "Leave it empty for the standard text, in every language",
+      "nl": "Laat het leeg voor de standaardtekst, in elke taal",
+      "de": "Leer lassen für den Standardtext in jeder Sprache",
+      "ro": "Lasă gol pentru textul standard, în orice limbă"
+    },
+    "minigame-set-up.theClosest": {
+      "en": "The closest",
+      "nl": "De dichtstbijzijnde",
+      "de": "Die Nächsten",
+      "ro": "Cei mai apropiați"
+    },
+    "minigame-set-up.timeToPlay": {
+      "en": "Time to play",
+      "nl": "Speeltijd",
+      "de": "Spielzeit",
+      "ro": "Timp de joc"
+    },
+    "minigame-set-up.tryIt": {
+      "en": "Try it",
+      "nl": "Uitproberen",
+      "de": "Ausprobieren",
+      "ro": "Încearcă"
+    },
+    "minigame-set-up.waiting": {
+      "en": "{seconds} s waiting",
+      "nl": "{seconds} s wachten",
+      "de": "{seconds} s warten",
+      "ro": "{seconds} s de așteptat"
+    },
+    "minigame-set-up.yes": {
+      "en": "Yes",
+      "nl": "Ja",
+      "de": "Ja",
+      "ro": "Da"
+    },
+    "minigame-set-up.youFlip": {
+      "en": "You flip it",
+      "nl": "Jij gooit",
+      "de": "Du wirfst",
+      "ro": "O arunci tu"
+    },
+    "minigame-wall.all": {
+      "en": "All",
+      "nl": "Alles",
+      "de": "Alle",
+      "ro": "Toate"
+    },
+    "minigame-wall.close": {
+      "en": "Close",
+      "nl": "Sluiten",
+      "de": "Schließen",
+      "ro": "Închide"
+    },
+    "minigame-wall.none": {
+      "en": "Nothing found for “{query}”.",
+      "nl": "Niets gevonden voor “{query}”.",
+      "de": "Nichts gefunden für „{query}“.",
+      "ro": "Nimic găsit pentru „{query}”."
+    },
+    "minigame-wall.search": {
+      "en": "Search",
+      "nl": "Zoeken",
+      "de": "Suchen",
+      "ro": "Caută"
+    },
+    "minigame-wall.sorts": {
+      "en": "Kinds of minigames",
+      "nl": "Soorten minispellen",
+      "de": "Arten von Minispielen",
+      "ro": "Feluri de minijocuri"
+    },
+    "minigame-wall.title": {
+      "en": "Which minigame?",
+      "nl": "Welk minispel?",
+      "de": "Welches Minispiel?",
+      "ro": "Ce minijoc?"
     },
     "mixer.addPoint": {
       "en": "Add a point at the playhead"

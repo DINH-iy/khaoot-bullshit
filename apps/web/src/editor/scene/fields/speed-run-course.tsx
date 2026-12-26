@@ -31,7 +31,7 @@ export function SpeedRunCourseFields({ course, onChange }: { course?: string[] |
 function CourseDialog({ start, custom, onCancel, onApply }: { start: string[]; custom: boolean; onCancel: () => void; onApply: (course?: string[]) => void }) {
   const t = useTexts('speed-run-course-editor'); const id = useId();
   const [editing, setEditing] = useState(start);
-  // A native modal dialog: it also stacks over the Configure minigame dialog, which is one too.
+  // A native modal dialog: it also stacks over the set-up window, which is one too.
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { const element = dialog.current; element?.showModal(); return () => element?.close(); }, []);
   const available = raceCourseHasRoute(editing);
