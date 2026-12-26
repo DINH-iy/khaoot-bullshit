@@ -1,11 +1,21 @@
 import { GEO_FOG_GONE_BEFORE_MS, GEO_FOG_KM, type GeoMap } from '@party/contracts';
+import type { MapHelp } from '../../maps/types.js';
 
 /** What players see of a round's map, with every standard filled in (page 46, the set-up window › Map). */
 export function geoMapView(map: GeoMap | undefined) {
   return {
-    see: map?.see ?? 'full', fogKm: map?.fogKm ?? GEO_FOG_KM.standard, fogLifts: map?.fogLifts === true, tapCost: map?.tapCost === true,
+    see: map?.see ?? 'full', fogKm: map?.fogKm ?? GEO_FOG_KM.standard, fogLifts: map?.fogLifts === true, tapCost: map?.tapCost === true, fogLines: map?.fogLines !== false,
     names: map?.names === true, canSwitch: map?.canSwitch !== false, screen: map?.screen ?? 'clue',
   } as const;
+}
+
+/**
+ * The lines to help over the fog, and the same names on the blind map's grid (page 69). Not on Which way?'s *No map, only a compass*:
+ * there the names would say how far north the start is. `scale`: phones also show how far so many km is.
+ */
+export function mapHelp(look: ReturnType<typeof geoMapView>, { scale, compassOnly = false }: { scale: boolean; compassOnly?: boolean | undefined }): MapHelp | null {
+  if (look.see === 'fog') return look.fogLines ? { over: 'fog', scale } : null;
+  return look.see === 'blind' && !compassOnly ? { over: 'blind', scale } : null;
 }
 
 /**

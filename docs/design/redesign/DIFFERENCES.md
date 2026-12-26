@@ -1364,3 +1364,21 @@ Compared on 26 Dec 2026 with `npm run design:compare` on `?components=phone-play
 | Try this scene (the editor) | — | The same phone as in a room, with *Restart* under the game | It still had a small phone of its own. |
 | A title of your own on a low phone | — | Small above the game; Roulette's squares get 33 to 38 high | So nothing scrolls. |
 | Neon night | Filled colours | An outline in each colour | The style's own tiles. |
+
+## 69 Lines to help in the fog of war (step 11.9)
+
+Compared on 26 Dec 2026 with the nine views, side by side.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| The fog | Light brown | The style's own fog colour | The real app is right. The clouds and lines are readable on each. |
+| The globe | Smaller, its glow in brown | The size and glow every map round has | As in 64 and 68. |
+| Lines off | A globe of fog | The whole screen under fog, no globe | Off is how it was, and that is what the app had. |
+| Phone | Menu, clock, + and - | Also *Fog of war*, globe or flat, the whole globe | They exist; nothing is lost. |
+| Blind | Dashed lines and a dot | The grid it has, with the names and the scale | The spec: the same names on the grid it already has. |
+| Which way? with *No map, only a compass* | — | No names | They would say how far north the start is. |
+| 60° S | No name | Its name where it fits | The rule is the same for every line. |
+| Paper, light: the scale's words | Inter | The app's own font | As on every screen. |
+| The fog lifts by itself | — | The lines go with the last of the fog | There is nothing left to help with. |
+| A phone on its side | — | The names and the scale stand beside the question | It lies at the left there. |
+| The switch | Only a name | Also a line that says what it shows | As the other switches there. |

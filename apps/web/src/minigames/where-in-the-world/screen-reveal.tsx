@@ -187,7 +187,7 @@ export function GeoScreenReveal({ state, stage, answer, offset, onAction, disabl
   return <section ref={card} className="results-card mg-results-board geo-reveal" aria-label={g('screenMapLabel')} {...hand.take}>
     <GameMap view={settings.view ?? 'globe'} label={g('screenMapLabel')} interactive={hand.interactive} names={false} pinSize={[28, 40]} style={bleed} viewPadding={viewPadding}
       initial={(settled < 1 ? before : null) ?? start ?? { center: target.at, zoom: world }} cluster={bestIds ? false : { open: pinned[0]?.id ?? null }} onReady={map => { api.current = map; setReady(true); setLate(before => before ?? lateStartMs(cameIn, Date.now() + offset)); }}
-      fog={fogged ? { clears: [], km: 0, from: { at: target.at, km: fogKm } } : null}
+      fog={fogged ? { clears: [], km: 0, from: { at: target.at, km: fogKm }, onGlobe: settings.map?.fogLines !== false } : null}
       pins={pinned.map((row, index) => ({ id: row.id, at: row.pin, color: row.color, label: row.label, drop: view.drops[index] ?? 1, ...(bestIds ? { scale: bestIds.has(row.id) ? 1.3 : 0.62 } : {}) }))}
       flag={!isArea && (view.answer > 0 || fogged) ? { at: target.at, scale: fogged ? 1 : view.answer } : null}
       area={isArea && view.answer > 0 && target.kind !== 'spot' ? target.outline : null}

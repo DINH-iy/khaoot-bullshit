@@ -19,7 +19,7 @@ const STANDARD: Required<Pick<GeoMap, 'names' | 'canSwitch'>> = { names: false, 
 function withMap(settings: Settings, change: Partial<GeoMap>): Settings {
   const next: Record<string, unknown> = { ...settings.map, ...change };
   for (const [key, value] of Object.entries(next)) {
-    if (value === undefined || (key === 'see' && value === geoTapStandard(settings.play)) || (key === 'fogKm' && value === GEO_FOG_KM.standard) || (key === 'screen' && value === 'clue')
+    if (value === undefined || (key === 'see' && value === geoTapStandard(settings.play)) || (key === 'fogKm' && value === GEO_FOG_KM.standard) || (key === 'screen' && value === 'clue') || (key === 'fogLines' && value === true)
       || ((key === 'fogLifts' || key === 'tapCost') && value === false) || (key in STANDARD && value === STANDARD[key as keyof typeof STANDARD])) delete next[key];
   }
   const { map: _map, ...rest } = settings;
@@ -71,6 +71,7 @@ export function GeoMapFields({ settings, onSettings }: { settings: Settings; onS
     {tap && <p className="geo-map-note"><Icon name="map" size={15} />{g('mapNoBordersHint')}</p>}
     {look.see === 'fog' && <>
       <FogRadius settings={settings} onSettings={onSettings} />
+      <SwitchRow label={g('mapFogLines')} hint={g('mapFogLinesHint')} on={look.fogLines} onChange={on => set({ fogLines: on }, 'fog-lines')} />
       <SwitchRow label={g('mapFogLifts')} hint={g('mapFogLiftsHint')} on={look.fogLifts} onChange={on => set({ fogLifts: on }, 'fog-lifts')} />
       <SwitchRow label={g('mapTapCost')} hint={g('mapTapCostHint')} on={look.tapCost} onChange={on => set({ tapCost: on }, 'tap-cost')} />
     </>}

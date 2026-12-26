@@ -103,6 +103,16 @@
 /* Fog of war (fog.tsx): over the map and its pins, under the screen's own parts; the phone's own pin stays above it. */
 .geo-fog { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
 .geo-map.has-fog .geo-pin-anchor:has(.is-own) { z-index: 1; }
+/* Lines to help (help-layer.tsx, page 69): over the fog, under the screen's own parts and the phone's own pin. One em is the board's 17 px. */
+.geo-help { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; color: var(--r-text, #F4F4F6); font-size: calc(17px * var(--r-scale, 1)); font-weight: 700; }
+.geo-help.is-screen { font-size: calc(26 * var(--qf, 1px)); }
+.geo-help > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.geo-help-name { position: absolute; left: 0; top: 0; display: grid; place-items: center; height: 2em; padding: 0 .76em; border-radius: 1em; visibility: hidden; background: var(--r-bg1, #0E0E13); color: var(--r-muted, #9C9CAE); line-height: 1; white-space: nowrap; box-shadow: 0 3px 10px rgb(0 0 0 / .3); }
+.geo-help-name.is-equator { color: var(--r-text, #F4F4F6); box-shadow: 0 3px 10px rgb(0 0 0 / .3), inset 0 0 0 2px var(--r-text, #F4F4F6); }
+.geo-help-scale { position: absolute; min-width: 5.4em; padding: 10px 12px; box-sizing: border-box; border-radius: min(14px, var(--r-radius, 14px)); background: color-mix(in srgb, var(--r-bg1, #0E0E13) 92%, transparent); }
+.geo-help-scale[hidden] { display: none; }
+.geo-help-scale > i { display: block; width: var(--bar, 57px); height: 9px; box-sizing: border-box; border: solid currentColor; border-width: 0 3px 3px; }
+.geo-help-scale > b { display: block; margin-top: 5px; font-size: .88em; font-weight: 600; line-height: 1.2; white-space: nowrap; }
 /* The flight paths (gl-paths.ts): over the map, under its pins. */
 .geo-paths { position: absolute; left: 0; top: 0; pointer-events: none; }
 .geo-paint { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }

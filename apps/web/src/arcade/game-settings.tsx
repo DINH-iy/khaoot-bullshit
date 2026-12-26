@@ -224,7 +224,9 @@ export function ArcadeGameSettingsFields({ game, chosen, disabled, onChange }: {
         const see = map.see ?? 'full';
         add(<Choice key="map" label={t('mapTheMap')} value={see} disabled={disabled}
           options={[{ value: 'full', text: t('mapFull') }, { value: 'coast', text: t('mapCoast') }, { value: 'fog', text: t('mapFog') }, { value: 'blind', text: t('mapBlind') }]}
-          onChange={value => setMap({ see: value === 'full' ? undefined : value, ...(value === 'fog' ? {} : { fogKm: undefined }) })} />);
+          onChange={value => setMap({ see: value === 'full' ? undefined : value, ...(value === 'fog' ? {} : { fogKm: undefined, fogLines: undefined }) })} />);
+        if (see === 'fog') add(<Choice key="fog-lines" label={geo('mapFogLines')} value={map.fogLines === false ? 'off' : 'on'} disabled={disabled} options={onOff(t('fogLinesOn'), t('fogLinesOff'))}
+          onChange={value => setMap({ fogLines: value === 'on' ? undefined : false })} />);
         if (see === 'fog') add(<Stepper key="fog" label={t('mapTapClears')} value={map.fogKm ?? GEO_FOG_KM.standard} min={GEO_FOG_KM.min} max={GEO_FOG_KM.max} step={100} unit="km" disabled={disabled}
           format={value => value.toLocaleString('en')} onChange={fogKm => setMap({ fogKm: fogKm === GEO_FOG_KM.standard ? undefined : fogKm })} />);
       }

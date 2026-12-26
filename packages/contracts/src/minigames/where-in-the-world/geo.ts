@@ -63,13 +63,13 @@ export const GEO_FOG_GONE_BEFORE_MS = 5000;
  * `see`: the full map (standard), only coastlines (no borders, no country names), fog of war (dark until a tap clears
  * around it) or blind (only the grid; the equator and 0° brighter, and north). `fogKm`: one tap clears this far.
  * `fogLifts`: the fog thins by itself from the edges in, gone 5 s before the end. `tapCost`: every tap after the third
- * costs 20 points. `names`: true shows the place names (standard: none, they give answers away). `canSwitch`: false takes away the globe / flat switch.
+ * costs 20 points. `fogLines`: false takes away the lines to help over the fog (the equator, 30 and 60 degrees, the poles, a scale). `names`: true shows the place names (standard: none, they give answers away). `canSwitch`: false takes away the globe / flat switch.
  * `screen`: what the shared screen shows while guessing: the clue only (standard) or the same map.
  */
 export const GeoMapSchema = z.strictObject({
   see: z.enum(GEO_MAP_KINDS).optional(),
   fogKm: z.number().int().min(GEO_FOG_KM.min).max(GEO_FOG_KM.max).optional(),
-  fogLifts: z.boolean().optional(), tapCost: z.boolean().optional(),
+  fogLifts: z.boolean().optional(), tapCost: z.boolean().optional(), fogLines: z.boolean().optional(),
   names: z.boolean().optional(), canSwitch: z.boolean().optional(),
   screen: z.enum(['clue', 'map']).optional(),
 });

@@ -2898,6 +2898,18 @@
     "arcade-settings.fixed": {
       "en": "Fixed"
     },
+    "arcade-settings.fogLinesOff": {
+      "en": "Lines to help off",
+      "nl": "Hulplijnen uit",
+      "de": "Hilfslinien aus",
+      "ro": "Linii ajutătoare oprite"
+    },
+    "arcade-settings.fogLinesOn": {
+      "en": "Lines to help on",
+      "nl": "Hulplijnen aan",
+      "de": "Hilfslinien an",
+      "ro": "Linii ajutătoare pornite"
+    },
     "arcade-settings.goEarliest": {
       "en": "GO at the earliest"
     },
@@ -31184,11 +31196,23 @@
     "majority.picked": {
       "en": "{picked} of {total} have picked"
     },
+    "maps.equator": {
+      "en": "Equator",
+      "nl": "Evenaar",
+      "de": "Äquator",
+      "ro": "Ecuator"
+    },
     "maps.failed": {
       "en": "The map could not load.",
       "nl": "De kaart kon niet laden.",
       "de": "Die Karte konnte nicht geladen werden.",
       "ro": "Harta nu s-a putut încărca."
+    },
+    "maps.north": {
+      "en": "{degrees}° N",
+      "nl": "{degrees}° N",
+      "de": "{degrees}° N",
+      "ro": "{degrees}° N"
     },
     "maps.simpleText": {
       "en": "Your pin works just the same.",
@@ -31201,6 +31225,12 @@
       "nl": "Voorlopig een eenvoudige kaart",
       "de": "Vorerst eine einfache Karte",
       "ro": "Deocamdată o hartă simplă"
+    },
+    "maps.south": {
+      "en": "{degrees}° S",
+      "nl": "{degrees}° Z",
+      "de": "{degrees}° S",
+      "ro": "{degrees}° S"
     },
     "media-control.controls": {
       "en": "On the shared screen",
@@ -51776,6 +51806,18 @@
       "nl": "Langzaam, vanaf de randen. Weg 5 s voor het einde.",
       "de": "Langsam, von den Rändern her. 5 s vor dem Ende weg.",
       "ro": "Încet, de la margini spre interior. Dispare cu 5 s înainte de final."
+    },
+    "where-in-the-world.mapFogLines": {
+      "en": "Lines to help",
+      "nl": "Hulplijnen",
+      "de": "Hilfslinien",
+      "ro": "Linii ajutătoare"
+    },
+    "where-in-the-world.mapFogLinesHint": {
+      "en": "The equator, 30 and 60 degrees, the poles and a scale.",
+      "nl": "De evenaar, 30 en 60 graden, de polen en een schaal.",
+      "de": "Der Äquator, 30 und 60 Grad, die Pole und ein Maßstab.",
+      "ro": "Ecuatorul, 30 și 60 de grade, polii și o scară."
     },
     "where-in-the-world.mapFogSmall": {
       "en": "100 km · a small country",

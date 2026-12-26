@@ -991,6 +991,8 @@ export interface TextKeys {
     | "firstTo"
     | "firstToN"
     | "fixed"
+    | "fogLinesOff"
+    | "fogLinesOn"
     | "goEarliest"
     | "goLatest"
     | "heavy"
@@ -6246,9 +6248,12 @@ export interface TextKeys {
     | "ask"
     | "picked";
   "maps":
+    | "equator"
     | "failed"
+    | "north"
     | "simpleText"
-    | "simpleTitle";
+    | "simpleTitle"
+    | "south";
   "media-control":
     | "controls"
     | "pause"
@@ -10427,6 +10432,8 @@ export interface TextKeys {
     | "mapFogLarge"
     | "mapFogLifts"
     | "mapFogLiftsHint"
+    | "mapFogLines"
+    | "mapFogLinesHint"
     | "mapFogSmall"
     | "mapFull"
     | "mapKm"

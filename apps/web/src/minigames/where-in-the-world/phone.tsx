@@ -12,7 +12,7 @@ import { clueLine, geoPlaceLine, geoQuestion, playerPin, streetOf } from './peop
 import { Compass, Street, useStreetFallback } from './street-view.js';
 import { countryAt } from './place-lookup.js';
 import { ENDING_MS, useRemaining } from '../../room/stage-timer.js';
-import { fogLift, geoMapView, mapNames } from './map-view.js';
+import { fogLift, geoMapView, mapHelp, mapNames } from './map-view.js';
 import type { MinigameLive } from '../shared/minigame-stage.js';
 import { NumberSheet, startCount } from './number-step.js';
 import { countQuestion } from './count.js';
@@ -112,7 +112,8 @@ export function GeoPhone({ state, stage, offset = 0, disabled, canPlay, onResult
   const tip = pin ?? (open && !locked ? arrow : null);
   const hint = locked || asking ? null : team ? g('holdToPoint') : look.see === 'fog' ? g('hintFog') : look.see === 'blind' ? g('hintBlind') : pin ? g('hintFine') : view === 'flat' ? g('hintDrag') : zoomedOut ? g('hintSpin') : g('hintTap');
   const mode = look.see === 'full' ? null : { coast: { icon: 'waves', text: g('seeCoast') }, fog: { icon: 'cloud', text: g('seeFog') }, blind: { icon: 'eye-off', text: g('seeBlind') } }[look.see];
-  const fog = look.see === 'fog' ? { clears, km: look.fogKm, lift: look.fogLifts ? fogLift(stage.minigame?.startsAt, stage.deadlineAt, remaining) : 0 } : null;
+  const fog = look.see === 'fog' ? { clears, km: look.fogKm, lift: look.fogLifts ? fogLift(stage.minigame?.startsAt, stage.deadlineAt, remaining) : 0, onGlobe: look.fogLines } : null;
+  const help = mapHelp(look, { scale: true, compassOnly: settings.play === 'compass' && settings.rules?.compassOnly });
   const waiting = Math.max(0, stage.eligibleCount - stage.submittedCount);
   const teamLine = team ? g('teamPins', { team: team.name, count: mates.length + (pin ? 1 : 0), total: team.memberIds.length }) : undefined;
   const joinName = state.players.find(player => player.id === state.selfPlayerId)?.displayName ?? '';
@@ -130,7 +131,7 @@ export function GeoPhone({ state, stage, offset = 0, disabled, canPlay, onResult
   const walk = settings.street?.walk !== false;
 
   return <div ref={box} className={`geo-phone geo-play${found.street ? ' has-street' : ''}`}>
-    {world !== null && <GameMap view={view} label={g('mapLabel')} pinSize={[44, 44]} area={area} see={look.see} names={names} fog={fog}
+    {world !== null && <GameMap view={view} label={g('mapLabel')} pinSize={[44, 44]} area={area} see={look.see} names={names} fog={fog} help={help}
       initial={start ? { center: start.at, zoom: 3 } : { center: WORLD_AT, zoom: world }} interactive={!locked}
       {...(start ? { flag: { at: start.at, scale: 0.7 }, rings: { center: start.at, opacity: 0.55, km: [500, 1000, 2000], color: '#ffffff' },
         tags: [{ id: 'start', at: start.at, text: startName, opacity: 1 }],

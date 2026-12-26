@@ -53,7 +53,15 @@ export interface MapApi {
  * `km` across in real distance, so the same at every zoom). `lift` 0–1: the fog thinning from the edges in (gone at 1).
  * `from`: the reveal's clearing from the answer outward, `km` growing.
  */
-export interface MapFog { clears: GeoPoint[]; km: number; lift?: number; from?: { at: GeoPoint; km: number } | null }
+export interface MapFog { clears: GeoPoint[]; km: number; lift?: number; from?: { at: GeoPoint; km: number } | null;
+  /** With lines to help (page 69): the fog lies on the globe and not around it, with clouds that turn along, so you see what turns. */
+  onGlobe?: boolean }
+
+/**
+ * Lines to help (page 69), never while a result shows. `fog`: the equator, 30 and 60 degrees and the poles over the fog, with their
+ * names. `blind`: the names on the grid that is there. `scale`: how far so many km is.
+ */
+export interface MapHelp { over: 'fog' | 'blind'; scale: boolean }
 
 /**
  * How far the detail (OpenStreetMap) has come: `idle` until the map is close enough to want it, `loading`, `shown`,
@@ -70,6 +78,7 @@ export interface MapProps {
   /** false: no names on the map (coastlines and blind never have them); `countries`: only the countries', no towns. */
   names?: boolean | 'countries';
   fog?: MapFog | null;
+  help?: MapHelp | null;
   /** The editor's light map (app colours). */
   light?: boolean;
   pins?: MapPin[];

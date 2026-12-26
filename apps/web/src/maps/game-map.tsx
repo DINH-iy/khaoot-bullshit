@@ -8,6 +8,7 @@ import { mapColours, type MapColours } from '../presentation/map-colours.js';
 import { GlMap } from './gl-map.js';
 import { SimpleMap } from './simple-map.js';
 import { FogLayer } from './fog.js';
+import { HelpLayer } from './help-layer.js';
 import { PaintLayer } from './paint.js';
 import { loadMapShapes } from './load-shapes.js';
 import { loadMapConfig, loadMapLibrary } from './load-map.js';
@@ -62,8 +63,9 @@ export function GameMap(props: MapProps) {
     setColours(previous => previous && JSON.stringify(previous) === JSON.stringify(next) ? previous : next);
   });
   // Where the globe is: the sea gradient, the glow and the stars sit behind it (variables, so a moving map costs no render).
+  const globeNow = useRef<{ x: number; y: number; r: number } | null>(null);
   const onGlobe = useCallback((globe: { x: number; y: number; r: number } | null) => {
-    const element = frame.current; if (!element) return;
+    globeNow.current = globe; const element = frame.current; if (!element) return;
     element.classList.toggle('has-globe', Boolean(globe));
     if (globe) { element.style.setProperty('--geo-globe-x', `${globe.x}px`); element.style.setProperty('--geo-globe-y', `${globe.y}px`); element.style.setProperty('--geo-globe-r', `${globe.r}px`); }
   }, []);
@@ -95,7 +97,8 @@ export function GameMap(props: MapProps) {
     <span className="geo-globe-sea" aria-hidden="true" />
     {renderer && kind && (kind === 'gl' ? <GlMap key="gl" {...renderer} /> : <SimpleMap key="simple" {...renderer} />)}
     {renderer && props.paint && <PaintLayer api={api} paint={props.paint} />}
-    {renderer && props.fog && <FogLayer api={api} fog={props.fog} colour={colours!.fog} />}
+    {renderer && props.fog && <FogLayer api={api} fog={props.fog} colour={colours!.fog} light={colours!.light} globe={props.fog.onGlobe ? globeNow : null} />}
+    {renderer && props.help && api && <HelpLayer api={api} help={props.help} flat={kind === 'simple' || props.view === 'flat'} lift={props.fog?.lift ?? 0} />}
     {(!renderer || !kind) && !failed && <span className="geo-map-loading" aria-hidden="true" />}
     {failed && <p className="geo-map-failed" role="status"><Icon name="globe" />{t('failed')}</p>}
     {props.children}

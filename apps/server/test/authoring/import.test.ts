@@ -135,7 +135,7 @@ describe('importing a game from text', () => {
       settings: { answer: { kind: 'spot', at: { lat: -45.0312, lon: 168.6626 }, name: 'Queenstown, New Zealand' }, view: 'globe', showCountry: true },
       scoring: { kind: 'halve', distance: 1500, pointsMilli: '1000000' } });
     // Several places drawn live in every room, the name as the clue, a faster reveal, and halving's extras.
-    expect(stage('cities')).toMatchObject({ kind: 'minigame', game: 'where-in-the-world', settings: { draw: { pack: 'world-cities', level: 'medium', count: 5, live: true }, clue: 'name', split: true, map: { see: 'fog', fogKm: 900, tapCost: true }, reveal: { speed: 'fast' } },
+    expect(stage('cities')).toMatchObject({ kind: 'minigame', game: 'where-in-the-world', settings: { draw: { pack: 'world-cities', level: 'medium', count: 5, live: true }, clue: 'name', split: true, map: { see: 'fog', fogKm: 900, tapCost: true, fogLines: false }, reveal: { speed: 'fast' } },
       scoring: { kind: 'halve', distance: 1500, pointsMilli: '1000000', full: 25 } });
     // The other map games (page 44): Whose flag? from the Countries pack, and the pin with a number after it.
     expect(stage('flags')).toMatchObject({ kind: 'minigame', game: 'where-in-the-world', settings: { play: 'flag', draw: { pack: 'countries', count: 5, live: true }, rules: { near: 700 } } });

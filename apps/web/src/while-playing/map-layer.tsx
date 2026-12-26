@@ -8,7 +8,7 @@ import { GameMap, type MapApi, type MapCamera, type MapMark } from '../maps/game
 import { useBorder } from '../maps/load-shapes.js';
 import { reducedMotion, type Padding } from '../maps/types.js';
 import { askedMap } from '../minigames/where-in-the-world/border-parts.js';
-import { fogLift, geoMapView, mapNames } from '../minigames/where-in-the-world/map-view.js';
+import { fogLift, geoMapView, mapHelp, mapNames } from '../minigames/where-in-the-world/map-view.js';
 import { streetOf } from '../minigames/where-in-the-world/people.js';
 import type { MinigameLive } from '../minigames/shared/minigame-stage.js';
 import { Avatar } from '../players/avatar.js';
@@ -110,7 +110,8 @@ function LiveMap({ stage, remaining, held, players, probes }: { stage: Stage; re
   return <div ref={root} className="play-map">
     {view && <GameMap view={globe ? 'globe' : 'flat'} label={g('mapLabel')} interactive={false} initial={view.camera} viewPadding={view.padding} cluster={false} marks={marks} onReady={setApi}
       {...(codes ? askedColours(pair) : { names: mapNames(settings.map, minigame) })} {...(geoNoBorders(play, settings.map) ? { see: 'coast' as const } : play === 'pin' || play === 'compass' ? { see: look.see } : {})}
-      fog={play === 'pin' && look.see === 'fog' ? { clears: [], km: look.fogKm, lift: look.fogLifts ? fogLift(minigame.startsAt, stage.deadlineAt, remaining) : 0 } : null} />}
+      fog={play === 'pin' && look.see === 'fog' ? { clears: [], km: look.fogKm, lift: look.fogLifts ? fogLift(minigame.startsAt, stage.deadlineAt, remaining) : 0, onGlobe: look.fogLines } : null}
+      help={play === 'pin' || (play === 'compass' && look.see === 'blind') ? mapHelp(look, { scale: false, compassOnly: play === 'compass' && settings.rules?.compassOnly }) : null} />}
     {api && play === 'hot-cold' && probes?.stageRunId === stage.id && <Taps api={api} players={players} taps={probes.taps} />}
     {api && size && <Spots api={api} size={size} at={play === 'compass' && start ? [start.at] : names.flatMap(entry => labelOf(entry) ?? [])}>{(index, place) => play === 'compass'
       ? <span className="play-dial" style={{ left: place.x, top: place.y }}><svg viewBox="-170 -170 340 340" aria-hidden="true"><circle r="150" /><path d="M0 -26V-128M-26 -102L0 -132L26 -102" /><circle className="is-here" r="18" /></svg><b className="play-name"><Label text={start!.names?.[language] ?? start!.name} width={540} height={46} size={34} /></b></span>
