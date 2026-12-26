@@ -85,11 +85,6 @@
 .drawing-pad.tile-tools .compact-colors .drawing-row { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 .room .drawing-pad.tile-tools .drawing-row .drawing-swatch { width: auto; }
 .room .drawing-pad.tile-tools .drawing-row .drawing-swatch[aria-expanded=true] { outline: 3px solid var(--r-accent, #6d3fd6); outline-offset: -1px; }
-.mg-turn-title { display: flex; align-items: center; gap: 10px; margin: 0; }
-.mg-turn-title strong { flex: 1; font-size: calc(19px * var(--r-scale, 1)); }
-.mg-turn-title .turn-seconds { padding: 0; background: none; color: #f59e0b; font-weight: 800; font-variant-numeric: tabular-nums; }
-.room .mg-turn-title .drawing-submit { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: 0; padding: 0 12px; border: 0; border-radius: 12px; background: var(--r-accent); color: var(--r-accent-ink); font-weight: 800; box-shadow: none; }
-.mg-turn-sub { margin: 4px 0 0; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); text-align: start; }
 .drawing-pad.tile-tools .drawing-widths button[role=radio] span { max-width: 22px; max-height: 22px; background: currentColor; box-shadow: none; }
 
 /* The colours behind one swatch (owner, 15 Dec 2026: the drawing as large as possible): a round swatch first in the tool

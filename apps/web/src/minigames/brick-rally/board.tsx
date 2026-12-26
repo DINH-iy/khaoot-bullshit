@@ -5,46 +5,56 @@ import {
 } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { contextFactor, sharpContext } from '../../presentation/sharp-canvas.js';
+import { Icon } from '../../presentation/icons.js';
 import './brick-rally.css';
 
-function paintField(context: CanvasRenderingContext2D, run: BrickRun) {
-  context.fillStyle = '#0d111b';
+/** The field's colours: the game's own, or on a phone in a round the style's (page 68). */
+interface FieldLook { back: string; inside: string; edge: string | null; rows: readonly string[]; tough: string | null; onTough: string; paddle: string; ball: string }
+const OWN_LOOK: FieldLook = { back: '#0d111b', inside: '#151d2b', edge: '#354258', rows: ['#83b4b0', '#68aaa3', '#4a938d', '#4c8999', '#646d9a', '#806786'], tough: '#d49b85', onTough: '#412734', paddle: '#ff826c', ball: '#fff7e9' };
+function styleLook(canvas: HTMLCanvasElement): FieldLook {
+  if (!canvas.closest('.room.kit-phone')) return OWN_LOOK;
+  const style = getComputedStyle(canvas); const value = (name: string) => style.getPropertyValue(name).trim();
+  return { back: value('--r-surface'), inside: value('--r-surface'), edge: null, rows: ['--a1', '--a2', '--a3', '--a4', '--a5', '--a6'].map(value), tough: null, onTough: value('--a-text'), paddle: value('--r-accent'), ball: value('--r-text') };
+}
+
+function paintField(context: CanvasRenderingContext2D, run: BrickRun, look = OWN_LOOK) {
+  context.fillStyle = look.back;
   context.fillRect(0, 0, BRICK_WIDTH, BRICK_HEIGHT);
-  context.fillStyle = '#151d2b';
+  context.fillStyle = look.inside;
   context.fillRect(8, 9, BRICK_WIDTH - 16, BRICK_HEIGHT - 18);
-  context.strokeStyle = '#354258';
-  context.strokeRect(8.5, 9.5, BRICK_WIDTH - 17, BRICK_HEIGHT - 19);
-  const colors = ['#83b4b0', '#68aaa3', '#4a938d', '#4c8999', '#646d9a', '#806786'];
+  if (look.edge) { context.strokeStyle = look.edge; context.strokeRect(8.5, 9.5, BRICK_WIDTH - 17, BRICK_HEIGHT - 19); }
+  const colors = look.rows;
   run.tiles.forEach((health, index) => {
     if (!health) return;
     const { x, y, width, height } = brickRect(run, index);
     const row = Math.floor(index / run.columns);
     const gradient = Math.min(colors.length - 1, Math.floor(row * colors.length / run.rows));
     const power = run.powerTiles[index];
-    context.fillStyle = power === BRICK_SPLIT_TILE ? '#c1a2ff' : power === BRICK_WIDE_TILE ? '#ffcf66' : health > 2 ? '#f5ac77' : health === 2 ? '#d49b85' : colors[gradient]!;
+    context.fillStyle = power === BRICK_SPLIT_TILE ? '#c1a2ff' : power === BRICK_WIDE_TILE ? '#ffcf66' : health > 2 && look.tough ? '#f5ac77' : health === 2 && look.tough ? look.tough : colors[gradient]!;
     context.fillRect(x, y, width, height);
     if (power === BRICK_SPLIT_TILE || power === BRICK_WIDE_TILE) {
       context.fillStyle = '#20203a';
       context.fillRect(x + width / 2 - 2, y + height / 2 - .5, 4, 1);
       if (power === BRICK_SPLIT_TILE) context.fillRect(x + width / 2 - .5, y + height / 2 - 2, 1, 4);
     } else if (health > 2) {
-      context.fillStyle = '#412734';
+      context.fillStyle = look.onTough;
       context.font = 'bold 7px system-ui';
       context.textAlign = 'center';
       context.textBaseline = 'middle';
       context.fillText(String(health), x + width / 2, y + height / 2 + .5);
     } else if (health === 2) {
-      context.fillStyle = '#563947';
+      context.fillStyle = look.tough ? '#563947' : look.onTough;
       context.fillRect(x + 2, y + 2, width - 4, 1);
     }
   });
 }
 
-function paintPaddle(context: CanvasRenderingContext2D, run: BrickRun) {
+function paintPaddle(context: CanvasRenderingContext2D, run: BrickRun, look = OWN_LOOK) {
   const width = brickPaddleWidth(run);
-  context.fillStyle = width > BRICK_PADDLE_WIDTH ? '#ffcf66' : '#ff826c';
-  context.fillRect(run.paddle - width / 2, BRICK_PADDLE_Y, width, 6);
-  context.fillStyle = '#fff7e9';
+  context.fillStyle = width > BRICK_PADDLE_WIDTH ? '#ffcf66' : look.paddle;
+  if (look.edge) context.fillRect(run.paddle - width / 2, BRICK_PADDLE_Y, width, 6);
+  else { context.beginPath(); context.roundRect(run.paddle - width / 2, BRICK_PADDLE_Y, width, 6, 3); context.fill(); }
+  context.fillStyle = look.ball;
   for (const ball of run.balls) {
     context.beginPath();
     context.arc(ball.x, ball.y, BRICK_BALL_RADIUS - 1, 0, Math.PI * 2);
@@ -103,15 +113,16 @@ export function BrickRallyBoard({ map, lives, timeLimitMs, disabled = false, onC
     field.height = Math.round(BRICK_HEIGHT * factor);
     const fieldContext = field.getContext('2d');
     if (!fieldContext) return;
+    const look = styleLook(canvas.current!);
     fieldContext.scale(factor, factor);
     let renderedHits = -1;
     const paint = () => {
       if (renderedHits !== run.hits) {
-        paintField(fieldContext, run);
+        paintField(fieldContext, run, look);
         renderedHits = run.hits;
       }
       context.drawImage(field, 0, 0, BRICK_WIDTH, BRICK_HEIGHT);
-      paintPaddle(context, run);
+      paintPaddle(context, run, look);
     };
     const trace: string[] = [];
     const start = performance.now() - Math.max(0, initialRaceStart.current === undefined ? 0 : Date.now() - initialRaceStart.current);
@@ -158,14 +169,15 @@ export function BrickRallyBoard({ map, lives, timeLimitMs, disabled = false, onC
     const bounds = canvas.current?.getBoundingClientRect();
     if (bounds && !disabled) target.current = (clientX - bounds.left) / bounds.width * BRICK_WIDTH;
   };
-  return <div className="brick-rally">
-    {/* Board Mg_brick: lives as hearts on the left, the bricks left on the right; in a room the frame's head shows the time. */}
+  const over = livesLeft === 0 || expired;
+  return <div className="mg-field brick-rally">
+    {/* Page 68: lives as hearts on the left, the bricks left on the right; in a room the frame's head shows the time. */}
     <div className="brick-hud">
       {livesLeft !== undefined && lives !== undefined ? <span className="brick-hearts" role="img" aria-label={t('livesLeft', { count: livesLeft })}>
-        {Array.from({ length: lives }, (_, index) => <span key={index} aria-hidden="true">{index < livesLeft ? '❤️' : '🤍'}</span>)}</span> : <span />}
+        {Array.from({ length: lives }, (_, index) => <Icon key={index} name="heart" size={30} className={index < livesLeft ? undefined : 'is-lost'} />)}</span> : <span />}
       <span className="brick-left">{t('remaining', { count: remaining })}</span>
       {raceStart === undefined && <span>{t('timeLeft', { seconds: Math.ceil(Math.max(0, maxTicks - elapsedTicks) / BRICK_HZ) })}</span>}</div>
-    <canvas className="brick-board" ref={canvas} width={BRICK_WIDTH} height={BRICK_HEIGHT} tabIndex={0} aria-label={t('board')}
+    <div className="brick-place"><canvas className="brick-board" ref={canvas} width={BRICK_WIDTH} height={BRICK_HEIGHT} tabIndex={0} aria-label={t('board')}
       onPointerDown={event => {
         if (disabled || event.button !== 0 || pointer.current !== null) return;
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -178,10 +190,10 @@ export function BrickRallyBoard({ map, lives, timeLimitMs, disabled = false, onC
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
         event.preventDefault(); keys.current.add(event.key);
       }}
-      onKeyUp={event => keys.current.delete(event.key)} onBlur={() => keys.current.clear()} />
+      onKeyUp={event => keys.current.delete(event.key)} onBlur={() => keys.current.clear()} /></div>
     {result ? <div className="brick-status">
       <span role="status">{t('cleared', { time: (result.value / 1000).toFixed(2) })}</span>
       {onClear && <button type="button" disabled={disabled} onClick={() => onClear(result)}>{t('submit')}</button>}
-    </div> : <p className="brick-help" role={expired || livesLeft === 0 ? 'status' : undefined}>{t(livesLeft === 0 ? 'outOfLives' : expired ? 'expired' : 'controls')}</p>}
+    </div> : <p className={over ? 'brick-help' : 'brick-help is-how'} role={over ? 'status' : undefined}>{t(livesLeft === 0 ? 'outOfLives' : expired ? 'expired' : 'controls')}</p>}
   </div>;
 }

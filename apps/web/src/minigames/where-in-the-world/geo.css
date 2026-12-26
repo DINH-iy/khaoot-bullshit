@@ -170,7 +170,7 @@
   background: color-mix(in srgb, var(--r-bg1, #0E0E13) 88%, transparent); color: var(--r-muted, #a1a1ab); font: 600 .75rem/1 var(--r-font, inherit); white-space: nowrap; }
 .geo-mode.is-alone { top: calc(88px + var(--geo-clue-extra, 0px)); }
 .geo-mode .app-icon { width: 14px; height: 14px; }
-.geo-compass { position: absolute; z-index: 2; right: 72px; bottom: calc(112px + var(--geo-safe, 0px)); display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%;
+span.geo-compass { position: absolute; z-index: 2; right: 72px; bottom: calc(112px + var(--geo-safe, 0px)); display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%;
   background: color-mix(in srgb, var(--r-bg1, #0E0E13) 88%, transparent); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
 .geo-compass svg { width: 34px; height: 34px; }
 .geo-compass b { position: absolute; top: 3px; font: 800 .625rem/1 var(--r-font, inherit); color: #ef4444; }
@@ -222,11 +222,6 @@
 .geo-phone { position: relative; }
 .geo-phone.has-street .geo-hint, .geo-phone.has-street .geo-switch { top: calc(136px + var(--geo-clue-extra, 0px)); }
 .geo-phone.has-street .geo-mode, .geo-phone.has-street .geo-hint.is-long { top: calc(182px + var(--geo-clue-extra, 0px)); }
-.geo-street-tabs { position: absolute; z-index: 3; left: 12px; right: 12px; top: calc(84px + var(--geo-clue-extra, 0px)); display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: color-mix(in srgb, var(--r-bg1, #0E0E13) 92%, transparent); }
-.room .geo-street-tabs button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 10px;
-  background: transparent; color: var(--r-text); font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; box-shadow: none; }
-.room .geo-street-tabs button[aria-selected="true"] { background: color-mix(in srgb, var(--r-accent) 70%, #fff 30%); color: var(--r-accent-ink, #17171b); }
-.geo-street-tabs .app-icon { width: 16px; height: 16px; }
 .geo-street-layer { position: absolute; z-index: 2; inset: 0; background: #0b0b10; }
 .geo-street { position: absolute; inset: 0; }
 .geo-street.is-following { pointer-events: none; }
@@ -239,16 +234,12 @@
 .geo-street-turn.is-left { left: 12px; }
 .geo-street-turn.is-right { right: 12px; }
 .geo-street-turn .app-icon { width: 24px; height: 24px; }
-.geo-compass { position: absolute; z-index: 3; left: 50%; top: calc(136px + var(--geo-clue-extra, 0px)); display: flex; gap: 12px; margin: 0; padding: 5px 12px; border-radius: 999px; transform: translateX(-50%);
+p.geo-compass { position: absolute; z-index: 3; left: 50%; top: calc(136px + var(--geo-clue-extra, 0px)); display: flex; gap: 12px; margin: 0; padding: 5px 12px; border-radius: 999px; transform: translateX(-50%);
   background: color-mix(in srgb, #1d2230 82%, transparent); color: rgb(255 255 255 / .55); font-size: 12px; font-weight: 700; letter-spacing: .02em; pointer-events: none; }
 .geo-compass .is-now { color: #fff; }
 .geo-phone .geo-credit { position: absolute; z-index: 3; left: 12px; bottom: calc(156px + var(--geo-safe, 0px)); margin: 0; padding: 4px 8px; border-radius: 6px; background: rgb(23 23 27 / .82); color: #fff; font-size: 11px; font-weight: 600; }
 .geo-street-hint { position: absolute; z-index: 3; left: 12px; bottom: calc(100px + var(--geo-safe, 0px)); display: flex; align-items: center; gap: 8px; height: 40px; margin: 0; padding: 0 14px; border-radius: 12px;
   background: rgb(23 23 27 / .88); color: #fff; font-size: calc(13px * var(--r-scale, 1)); font-weight: 700; }
-.geo-street-hint i { width: 10px; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--r-accent) 70%, #fff 30%); }
-.room .geo-street-go { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: calc(24px + var(--geo-safe, 0px)); display: flex; align-items: center; justify-content: center; gap: 10px; height: 60px; margin: 0; border: 0; border-radius: 16px;
-  background: rgb(23 23 27 / .92); color: #fff; font-size: calc(17px * var(--r-scale, 1)); font-weight: 800; }
-.geo-street-go .app-icon { width: 20px; height: 20px; }
 .room .geo-street-thumb { position: absolute; z-index: 3; right: 12px; bottom: calc(112px + var(--geo-safe, 0px)); width: 146px; height: 96px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 22px rgb(0 0 0 / .45); }
 .geo-street-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .geo-phone.has-street .geo-zoom { bottom: calc(220px + var(--geo-safe, 0px)); }
@@ -273,11 +264,9 @@
 
 /* ── The other map games on the phone (page 44, boards 02, 04, 06, 08, 10, 12, 31) ─────────────────────────────── */
 .geo-clue-flag img { object-fit: cover; }
-.geo-clue-shape, .geo-clue-icon { display: grid; place-items: center; flex: none; width: 56px; height: 40px; border-radius: 8px; background: var(--r-surface); }
+.geo-clue-shape { display: grid; place-items: center; flex: none; width: 56px; height: 40px; border-radius: 8px; background: var(--r-surface); }
 .geo-clue-shape svg { width: 34px; height: 34px; }
 .geo-clue-shape path { fill: #fff; }
-.geo-clue-icon .app-icon { width: 22px; height: 22px; color: var(--r-accent); }
-.geo-country-swatch { flex: none; width: 14px; height: 14px; border-radius: 4px; }
 /* A quiet action: Neighbours' I'm done, Hot & cold's “tap the map” (nothing to press yet). */
 .room .geo-lock.geo-lock-quiet { background: color-mix(in srgb, var(--r-text) 10%, var(--r-bg1, #0E0E13)); color: var(--r-text); }
 .room p.geo-lock.geo-lock-quiet { color: color-mix(in srgb, var(--r-text) 85%, transparent); pointer-events: none; }
@@ -286,11 +275,6 @@
   background: color-mix(in srgb, #4ADE80 16%, var(--r-bg1, #0E0E13)); color: #4ADE80; }
 .geo-picks li.is-wrong { background: color-mix(in srgb, #F87171 16%, var(--r-bg1, #0E0E13)); color: #F87171; }
 .geo-picks .app-icon { width: 14px; height: 14px; stroke-width: 2.6; }
-.geo-hot-list { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: calc(96px + var(--geo-safe, 0px)); display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 12px 14px; border-radius: 16px; list-style: none;
-  background: color-mix(in srgb, var(--r-bg1, #0E0E13) 92%, transparent); }
-.geo-hot-list li { display: flex; align-items: center; gap: 10px; height: 28px; font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; }
-.geo-hot-list b { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; color: #0E0E13; font-size: 12px; }
-.geo-hot-list em { margin-left: auto; color: var(--r-muted); font-style: normal; font-weight: 500; }
 /* Paint it: the painting takes the fingers (one paints, two move the map); the tools sit above Lock in. */
 .geo-paint-input { position: absolute; inset: 0; z-index: 1; touch-action: none; cursor: crosshair; }
 .geo-tools { position: absolute; z-index: 2; left: 50%; bottom: calc(96px + var(--geo-safe, 0px)); display: flex; gap: 8px; transform: translateX(-50%); }
@@ -316,7 +300,6 @@
 .geo-number { display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 20px; background: color-mix(in srgb, var(--r-surface) 96%, transparent); box-shadow: 0 -10px 40px rgb(0 0 0 / .4); }
 .geo-number-kicker { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
 .geo-number-kicker b { padding: 3px 8px; border-radius: 6px; background: color-mix(in srgb, var(--r-accent) 24%, transparent); color: var(--r-accent); font-weight: 700; }
-.geo-number-question { font-size: calc(22px * var(--r-scale, 1)); font-weight: 800; line-height: 1.2; }
 .geo-number-big { color: var(--r-accent); font-size: calc(38px * var(--r-scale, 1)); font-weight: 800; line-height: 1.1; }
 .geo-number-track { position: relative; margin-top: 8px; }
 .geo-number-track input { width: 100%; height: 30px; margin: 0; appearance: none; background: transparent; }
@@ -326,7 +309,6 @@
 .geo-number-track input::-moz-range-thumb { width: 26px; height: 26px; border: 3px solid #fff; border-radius: 50%; background: var(--r-accent); }
 .geo-number-ticks { position: relative; height: 16px; margin: 0 16px; color: var(--r-muted); font-size: 11px; }
 .geo-number-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
-.geo-number-hint { margin: 6px 0 0; color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); }
 
 /* ── The other map games on the shared screen (page 44, boards 01, 04, 05, 11): the map behind, the question top left. */
 .geo-play-screen { position: relative; width: 100%; min-height: calc(600 * var(--qu, 1px)); flex: 1 1 auto; }

@@ -44,6 +44,7 @@ function mapPart(settings: GeoSettings): { minigame: Patch; stage: Patch } {
   if (play === 'flag' || play === 'neighbours') minigame['geoFlag'] = flag(code);
   if (play === 'neighbours') minigame['geoCountry'] = code;
   if (play === 'border') { minigame['geoFlag'] = flag(code); minigame['geoBorder'] = [code, place.round?.with ?? (code === 'DEU' ? 'POL' : countryInfo(code)?.neighbours[0] ?? 'POL')]; }
+  if (play === 'compass') minigame['geoArrow'] = 215;
   if (settings.count) minigame['geoCount'] = { question: place.round?.number && 'question' in place.round.number ? String(place.round.number.question ?? '') : '', scale: geoScaleOf(settings.count.ask), step: settings.count.step ?? 10 };
   const count = settings.draw?.live ? settings.draw.count : geoRounds(settings).length; if (count > 1) minigame['geoPlace'] = { index: 0, count };
   if (settings.showArea && place.round && place.round.answer.kind !== 'spot') minigame['geoArea'] = place.round.answer;

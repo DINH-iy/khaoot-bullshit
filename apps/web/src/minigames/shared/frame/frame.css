@@ -137,22 +137,6 @@
   .room.kit-phone .mg-kit-facts dd { font-size: calc(15px * var(--r-scale, 1)); }
 }
 
-/* ── A game's Play moment on a phone (canvas page 23) ─────────────────────────────────────────────────────────────
-   What to aim for on top, the game in the middle, a note, and one big action pinned at the bottom. The round fills the
-   phone down to the dock, so the action sits low as on the boards. */
-.room.kit-phone .stage-card div:has(.mg-field) { flex: 1 1 auto; display: flex; flex-direction: column; align-items: stretch; min-height: 0; }
-.room .mg-field { flex: 1 1 auto; display: flex; flex-direction: column; align-items: stretch; gap: 14px; min-height: 0; padding-bottom: 8px; text-align: center; }
-.mg-field-target { display: grid; gap: 2px; margin: 0; }
-.mg-field-label { margin: 0; color: var(--r-muted); font-size: calc(16px * var(--r-scale, 1)); }
-.mg-field-value { margin: 0; font-size: calc(58px * var(--r-scale, 1)); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.mg-field-value.is-small { font-size: calc(40px * var(--r-scale, 1)); }
-.room .mg-field-area { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: 0; }
-.mg-field-note { margin: 0; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); line-height: 1.4; }
-.room .mg-field-action { width: 100%; min-height: 58px; margin: 0; border: 0; border-radius: 18px; background: var(--r-accent); color: var(--r-accent-ink); font-size: calc(20px * var(--r-scale, 1)); font-weight: 800; box-shadow: none; }
-.room .mg-field-action:disabled { opacity: .5; }
-/* A play screen's heading (boards Mg_doors, Mg_majority): a big title and a muted line under it. */
-.mg-field-title { margin: 0; font-size: calc(28px * var(--r-scale, 1)); font-weight: 800; line-height: 1.15; }
-.mg-field-sub { margin: 4px 0 0; color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); }
 /* A team vote after this phone voted (board Mg_doorsTeam): the count and time, how a vote is decided. */
 .step-vote-panel { display: grid; gap: 4px; margin-top: 10px; padding: 12px 16px; border-radius: 16px; background: var(--r-card, rgb(255 255 255 / .06)); text-align: start; }
 .step-vote-panel p { display: flex; justify-content: space-between; gap: 10px; margin: 0; }

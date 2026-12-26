@@ -31,7 +31,7 @@ const none = () => undefined;
 const LIVE = { connected: true, strokes: createLiveStrokes(), sendStroke: none, go: null, progress: null, sendTaps: none } as unknown as MinigameLive;
 
 /** The outline Country shapes asks about, as the server draws it. */
-function useSampleShape(settings: GeoSettings | null): string | undefined {
+export function useSampleShape(settings: GeoSettings | null): string | undefined {
   const [shape, setShape] = useState<string>(); const code = settings?.play === 'shape' ? samplePlace(settings).code || 'DEU' : null; const turn = settings?.rules?.turn === true;
   useEffect(() => {
     if (!code) return; let on = true;
@@ -46,6 +46,22 @@ function useLoop(every: number | null): number {
   const [round, setRound] = useState(0);
   useEffect(() => { if (every === null) return; const timer = setInterval(() => setRound(count => count + 1), Math.max(2000, every)); return () => clearInterval(timer); }, [every]);
   return round;
+}
+
+/** The live line of the sample room, as a phone or a screen gets it. */
+const liveStage = (role: 'display' | 'player', state: RoomSnapshot, stage: RoomStage, left: number | null) => <MinigameStage framed state={state} stage={stage} offset={0} disabled={false} canPlay={role === 'player'} onResult={none}
+  live={{ ...LIVE, progress: stage.minigame?.game === 'tap-race' ? { stageRunId: stage.id, counts: sampleTaps(state) } : null }} onPart={none} onMove={none} onUndercover={none} onTogether={none} remaining={left} />;
+
+/** What a phone shows in the middle of a round: the line at the top and the game (its own class and style are around it). */
+export function PhoneInPlay({ settings, phone }: { settings: MinigameSettings; phone: { state: RoomSnapshot; stage: RoomStage; left: number | null } | null }) {
+  if (!phone) return <TogetherPreview settings={settings as MinigameSettings<'draw-together'>} moment="draw" screen={false} />;
+  const team = phone.stage.teams?.teams.find(entry => entry.memberIds.includes(phone.state.selfPlayerId ?? ''));
+  return <PhoneControlsContext.Provider value={previewControls(true)}>
+    <MinigamePhoneHead stage={phone.stage} moment="play" remaining={phone.left} team={team ? { mark: <TeamMark team={team} />, sub: team.name, crown: false, color: team.color } : undefined} preview />
+    <Stagelike stage={phone.stage}>
+      {phone.stage.media && <SceneComposition media={<div><StageMedia media={phone.stage.media} role="player" displayConnected label={phone.stage.prompt} paused={false} control={null} report={none} answering /></div>}><h2>{phone.stage.prompt}</h2></SceneComposition>}
+      <div className="answers-slot"><div>{liveStage('player', phone.state, phone.stage, phone.left)}</div></div>
+    </Stagelike></PhoneControlsContext.Provider>;
 }
 
 function Stagelike({ stage, children }: { stage: RoomStage; children: ReactNode }) {
@@ -68,9 +84,6 @@ export const SetUpScreens = memo(function SetUpScreens({ definition, nodeKey, in
   const key = JSON.stringify([game, scene['settings'], scene['play'], scene['decide'], Boolean(shape), loop]);
   if (!settings || (!together && (!rooms.screen || !rooms.phone))) return <div className="setup-screens is-empty"><p role="status">{t('noScreens')}</p></div>;
   const screen = together ? { state: together.state, stage: together.stage, left: (settings as MinigameSettings<'draw-together'>).drawSeconds * 600 } : rooms.screen!; const { phone } = rooms;
-  const live = (role: 'display' | 'player', state: RoomSnapshot, stage: RoomStage, left: number | null) => <MinigameStage framed state={state} stage={stage} offset={0} disabled={false} canPlay={role === 'player'} onResult={none} live={{ ...LIVE, progress: game === 'tap-race' ? { stageRunId: stage.id, counts: sampleTaps(state) } : null }}
-    onPart={none} onMove={none} onUndercover={none} onTogether={none} remaining={left} />;
-  const team = phone?.stage.teams?.teams.find(entry => entry.memberIds.includes(phone.state.selfPlayerId ?? ''));
   return <div className="setup-screens">
     <div className="setup-screens-model"><PhoneDevicePicker label={fields('phoneModel')} /></div>
     <div className="setup-screens-pair" role="group" aria-label={t('screens', { game: gameName(game) })}>
@@ -79,17 +92,11 @@ export const SetUpScreens = memo(function SetUpScreens({ definition, nodeKey, in
           <ScreenFrame className={`room room-display q-screen res-on play-on beside-${besideOf(screen.stage)} ${classes}`} style={style}>
             <Stagelike key={key} stage={screen.stage}>
               <SceneComposition media={screen.stage.media ? <div><StageMedia media={screen.stage.media} role="display" displayConnected label={screen.stage.prompt} paused={false} control={null} report={none} answering /></div> : null}><h2>{screen.stage.prompt}</h2></SceneComposition>
-              <div className="answers-slot"><div className="results-slot"><PlayScreen state={screen.state} stage={screen.stage} offset={0} remaining={screen.left} live={together ? null : live('display', screen.state, screen.stage, screen.left)} taps={sampleTaps(screen.state)} /></div></div>
+              <div className="answers-slot"><div className="results-slot"><PlayScreen state={screen.state} stage={screen.stage} offset={0} remaining={screen.left} live={together ? null : liveStage('display', screen.state, screen.stage, screen.left)} taps={sampleTaps(screen.state)} /></div></div>
             </Stagelike></ScreenFrame></figure>
         <div className="setup-phone preview" inert><PhoneFrame caption={fields('phone')} pickerLabel={fields('phoneModel')} picker={false}>
           <div className={`phone-screen room room-player q-phone kit-phone ${classes}`} style={style}>
-            {together || !phone ? <TogetherPreview key={key} settings={settings as MinigameSettings<'draw-together'>} moment="draw" screen={false} />
-              : <PhoneControlsContext.Provider key={key} value={previewControls(true)}>
-                <MinigamePhoneHead stage={phone.stage} moment="play" remaining={phone.left} team={team ? { mark: <TeamMark team={team} />, sub: team.name, crown: false, color: team.color } : undefined} preview />
-                <Stagelike stage={phone.stage}>
-                  {phone.stage.media && <SceneComposition media={<div><StageMedia media={phone.stage.media} role="player" displayConnected label={phone.stage.prompt} paused={false} control={null} report={none} answering /></div>}><h2>{phone.stage.prompt}</h2></SceneComposition>}
-                  <div className="answers-slot"><div>{live('player', phone.state, phone.stage, phone.left)}</div></div>
-                </Stagelike></PhoneControlsContext.Provider>}
+            <PhoneInPlay key={key} settings={settings} phone={together ? null : phone} />
           </div></PhoneFrame></div>
       </LookContext.Provider></div>
   </div>;

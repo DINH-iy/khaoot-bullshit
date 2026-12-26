@@ -1,15 +1,17 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import './geo.css';
+import './geo-play.css';
 import { COUNTRIES, geoNoBorders, MinigameValueSchema, type CountryShape, type GeoPlayValue, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { AnswerStatus } from '../../room/answer-status.js';
-import { Icon, type IconName } from '../../presentation/icons.js';
-import { GameMap, WORLD_ZOOM } from '../../maps/game-map.js';
+import { Icon } from '../../presentation/icons.js';
+import { GameMap } from '../../maps/game-map.js';
 import { loadMapShapes } from '../../maps/load-shapes.js';
 import type { Result } from '../shared/countdown.js';
 import type { MinigameLive } from '../shared/minigame-stage.js';
 import { geoPlaceLine, playerPin } from './people.js';
 import { useClueRoom } from './clue-room.js';
+import { phoneGlobeZoom } from '../../while-playing/map-camera.js';
 
 // The parts every phone of the other map games shares: what the server has, the map with the clue on top and the action
 // at the bottom, and the locked-in row.
@@ -34,22 +36,33 @@ export function useShapes(): CountryShape[] | null {
 export const countryName = (code: string, language: string) => { const info = COUNTRIES.find(country => country.code === code); return info ? info.names[language as 'en'] ?? info.names.en : code; };
 export const answerable = (code: string) => COUNTRIES.find(country => country.code === code)?.answer === true;
 
-/** The phone's frame: the map edge to edge, the clue on top (its picture, question and line), the action at the bottom. */
-export function PlayFrame({ stage, picture, question, line, hint, children, action, map }: { stage: Stage; picture: ReactNode; question: ReactNode; line?: string | null | undefined; hint?: string | null | undefined; children?: ReactNode; action: ReactNode; map: Omit<React.ComponentProps<typeof GameMap>, 'view' | 'label' | 'children'> }) {
-  const g = useTexts('where-in-the-world'); const place = geoPlaceLine(stage); const room = useClueRoom();
+/** Where the whole world is shown from, on every phone and for every place. */
+export const WORLD_AT = { lat: 22, lon: 10 };
+/** The place of the map on the phone and the zoom that shows the whole globe from edge to edge; null until it is measured (before the first picture). */
+export function useWorldZoom() {
+  const box = useRef<HTMLDivElement>(null); const [zoom, setZoom] = useState<number | null>(null);
+  useLayoutEffect(() => { if (box.current) setZoom(phoneGlobeZoom({ width: box.current.clientWidth || 390, height: box.current.clientHeight || 700 }, WORLD_AT.lat)); }, []);
+  return [box, zoom] as const;
+}
+/** The question's size (the board's pixels): a long one smaller, never cut off. */
+export const questionSize = (text: string) => ({ '--size': text.length <= 24 ? 36 : text.length <= 44 ? 32 : text.length <= 90 ? 25 : 20 }) as CSSProperties;
+
+/** The phone's frame (canvas page 68): the map edge to edge, the question and its picture on it, the action at the bottom. `line` says something about this moment; `how` only for screen readers. */
+export function PlayFrame({ stage, picture, question, under, line, how, hint, children, action, map }: { stage: Stage; picture?: ReactNode; question: string; /** Belongs to the question (Draw the border's two countries). */ under?: ReactNode; line?: string | null | undefined; how?: string | null | undefined; hint?: string | null | undefined; children?: ReactNode; action: ReactNode; map: Omit<React.ComponentProps<typeof GameMap>, 'view' | 'label' | 'children'> }) {
+  const g = useTexts('where-in-the-world'); const place = geoPlaceLine(stage); const room = useClueRoom(); const [box, zoom] = useWorldZoom();
   // No borders (an extra challenge): only the coastlines while playing.
   const settings = stage.minigame?.settings as Partial<MinigameSettings<'where-in-the-world'>> | undefined;
-  return <div className="geo-phone">
-    <GameMap view="globe" label={g('mapLabel')} pinSize={[34, 38]} initial={{ center: { lat: 22, lon: 10 }, zoom: WORLD_ZOOM.phone }} {...map}
+  return <div ref={box} className="geo-phone geo-play">
+    {zoom !== null && <GameMap view="globe" label={g('mapLabel')} pinSize={[34, 38]} initial={{ center: WORLD_AT, zoom }} {...map}
       {...(geoNoBorders(settings?.play, settings?.map) ? { see: 'coast' as const } : {})}>
       <div ref={room} className="geo-clue">
         {picture}
-        <span className="geo-clue-text"><strong>{question}</strong>{(line || place) && <span>{[place, line].filter(Boolean).join(' · ')}</span>}</span>
+        <span className="geo-clue-text"><strong style={questionSize(question)}>{question}</strong>{under}{(line || place) && <span>{[place, line].filter(Boolean).join(' · ')}</span>}{how && <span className="visually-hidden">{how}</span>}</span>
       </div>
       {hint && <p className="geo-hint is-long" role="status"><Icon name="hand" />{hint}</p>}
       {children}
       <div className="geo-action">{action}</div>
-    </GameMap>
+    </GameMap>}
   </div>;
 }
 
@@ -63,7 +76,6 @@ export function ClueFlag({ src }: { src: string }) {
   </>;
 }
 export const ClueShape = ({ path }: { path: string }) => <span className="geo-clue-picture geo-clue-shape" aria-hidden="true"><svg viewBox="0 0 1000 1000"><path d={path} /></svg></span>;
-export const ClueIcon = ({ icon }: { icon: IconName }) => <span className="geo-clue-picture geo-clue-icon" aria-hidden="true"><Icon name={icon} /></span>;
 
 /** Locked in (step 10.9): a way back while the round runs, over page 53's answer row (who has locked in, the title and what is waited for read out). */
 export function LockedSheet({ state, stage, title, text, change, onChange }: { state: RoomSnapshot; stage: Stage; title: string; text: string; change?: string | undefined; onChange?: (() => void) | undefined }) {

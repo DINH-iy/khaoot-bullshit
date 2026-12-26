@@ -138,7 +138,7 @@ test('Roulette works on the TV and in Games, with per-game icons and free pack p
     await expect(phone.getByText('Stake 0 of 100')).toBeVisible();
     await phone.getByRole('radio', { name: '10', exact: true }).check();
     await phone.getByRole('group', { name: 'Roulette table' }).getByRole('button', { name: /^Black, / }).tap();
-    await phone.getByRole('button', { name: 'Lock in bets' }).tap();
+    await phone.getByRole('button', { name: /^Lock in/ }).tap();
     await expect(phone.locator('.mg-done-moment')).toContainText('Black 10');
     await expect(display.locator('.res')).toHaveCount(0);
     await host.getByRole('button', { name: 'Close answers' }).click();

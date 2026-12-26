@@ -197,11 +197,13 @@ function StepPractice({ game, settings, starts, expired }: { game: MinigameKey; 
   };
 
   return <div className={`step-phone step-${game}`}>
-    {renderer.board?.(side, maze ? { ...settings, course: maze } : settings, true)}
+    {(!options || expired || !renderer.controlsShowBoard) && renderer.board?.(side, maze ? { ...settings, course: maze } : settings, true)}
     {options && !expired ? <div className="step-question">
-      <p className="step-ask">{renderer.question(view, step, settings)}</p>
-      {renderer.stake && <div className="step-stake">{renderer.stake(step, settings, view)}</div>}
-      <StepChoices renderer={renderer} options={options} view={view} settings={settings} disabled={false} onChoose={choose} />
+      {/* The game's own controls, as on a phone in a room (doors, cards, arrows, letters). */}
+      {renderer.controls ? renderer.controls({ options: [...options], view, own: side.own, sides: [side], step, team: null, note: null, votes: null, settings, disabled: false, onChoose: choose, seed: String(starts), startsAt: starts, offset: 0 })
+        : <><p className="step-ask">{renderer.question(view, step, settings)}</p>
+          {renderer.stake && <div className="step-stake">{renderer.stake(step, settings, view)}</div>}
+          <StepChoices renderer={renderer} options={options} view={view} settings={settings} disabled={false} onChoose={choose} /></>}
       {renderer.extra?.({ view: side.own ?? view, settings, disabled: false, onChoose: choose })}
     </div> : <p role="status" className="practice-result">{game === 'hangman' && word ? `${word.toUpperCase()} · ` : ''}{options ? text('timer.up') : game === 'lucky-doors'
       ? t('points', { points: formatPoints(doors[Number(played[0])]!) }) : minigameResult(game, value, settings)}</p>}

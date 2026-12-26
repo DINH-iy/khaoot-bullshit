@@ -191,6 +191,15 @@ export const COMPASS_WORDS = ['north', 'northeast', 'east', 'southeast', 'south'
 export type CompassWord = typeof COMPASS_WORDS[number];
 /** A direction in words: the nearest of the eight compass points. */
 export const compassWord = (bearing: number): CompassWord => COMPASS_WORDS[Math.round(((bearing % 360) + 360) % 360 / 45) % 8]!;
+/** The point so many km from A in a direction (degrees clockwise from north). */
+export function geoAlong(a: GeoPoint, bearing: number, km: number): GeoPoint {
+  const d = km / 6371; const lat = radians(a.lat); const turn = radians(bearing);
+  const to = Math.asin(Math.sin(lat) * Math.cos(d) + Math.cos(lat) * Math.sin(d) * Math.cos(turn));
+  const lon = radians(a.lon) + Math.atan2(Math.sin(turn) * Math.sin(d) * Math.cos(lat), Math.cos(d) - Math.sin(lat) * Math.sin(to));
+  return { lat: to * 180 / Math.PI, lon: ((lon * 180 / Math.PI + 540) % 360 + 360) % 360 - 180 };
+}
+/** How far the arrow's first direction stays from the right one. */
+export const COMPASS_ARROW_AWAY = 60;
 /** The standard “halve every” for Which way? (page 44: points halve every 500 km from the real city). */
 export const COMPASS_HALVE_KM = 500;
 

@@ -6,17 +6,17 @@ import type { StepControlProps, StepRenderer } from '../shared/steps/step-game.j
 import './speed-run.css';
 
 const ARROWS: Record<RaceDirection, IconName> = { up: 'arrow-up', left: 'arrow-left', down: 'arrow-down', right: 'arrow-right' };
-/** The pad's places: one on top, three below (board Mg_speed). */
+/** The pad's places: one on top, three below (page 68). */
 const SLOTS: readonly RaceDirection[] = ['up', 'left', 'down', 'right'];
 
 export function SpeedRunBoard({ cell = SPEED_RUN_START, course = SPEED_RUN_COURSE }: { cell?: number; course?: readonly string[] }) {
   const t = useTexts('speed-run');
   return <div className="speed-run-board" role="img" style={{ gridTemplateColumns: `repeat(${COURSE_WIDTH}, minmax(0, 1fr))` }}
     aria-label={`${t('course')}. ${t('position', { row: Math.floor(cell / COURSE_WIDTH) + 1, column: cell % COURSE_WIDTH + 1 })}`}>
-    {/* Flat tiles (board Mg_speed): the floor, walls, the flag, and the runner as a lit square. */}
+    {/* Flat tiles (page 68): the floor, walls, the green flag, and the runner as a round piece in the accent. */}
     {course.join('').split('').map((tile, index) => <span key={index} aria-hidden="true"
       className={`race-cell${tile === '#' ? ' wall' : ''}${index === cell ? ' runner' : ''}${tile === 'F' ? ' finish' : ''}`}>
-      {tile === 'F' && index !== cell ? <span className="race-flag">🏁</span> : null}
+      {tile === 'F' && index !== cell ? <Icon name="flag" size={24} className="race-flag" /> : null}
     </span>)}
   </div>;
 }
@@ -41,19 +41,20 @@ function useRunTime(startsAt: number, offset: number) {
   return `${Math.floor(tenths / 600)}:${String(Math.floor(tenths / 10) % 60).padStart(2, '0')}.${tenths % 10}`;
 }
 
-/** The arrow pad (boards Mg_speed, Mg_speedScrambled): moves into a wall are greyed; scrambled arrows are amber and say so. */
+/** The arrow pad (page 68): moves into a wall are greyed; scrambled arrows stand in other places and say so. */
 function SpeedRunPad({ options, settings, disabled, onChoose, seed, startsAt, offset, team, note }: StepControlProps) {
   const t = useTexts('speed-run');
   const scrambled = (settings as MinigameSettings<'speed-run'>).scrambled === true;
   const order = scrambled ? scrambledArrows(seed) : SLOTS;
   const time = useRunTime(startsAt, offset);
   return <div className={`speed-pad-area${scrambled ? ' is-scrambled' : ''}`}>
-    <p className="speed-status" role="timer">{t('reachFlag', { time })}{scrambled && <span className="speed-scrambled"> · <Icon name="shuffle" size={14} /> {t('scrambled')}</span>}</p>
-    {/* Board Mg_speedTeam: a team shares one runner. */}
+    <p className="visually-hidden" role="timer">{t('reachFlag', { time })}</p>
+    {scrambled && <p className="mg-field-note speed-scrambled"><Icon name="shuffle" size={18} /> {t('scrambled')}</p>}
+    {/* A team shares one runner. */}
     {team && <p className="speed-team"><Icon name="users" size={20} /><span><strong>{t('shareRunner', { team })}</strong><small>{note ?? t('anyoneMoves')}</small></span></p>}
     <div className="speed-pad" role="group" aria-label={t('pad')}>
-      {order.map((direction, index) => <button key={direction} type="button" className={`speed-arrow slot-${index}`} disabled={disabled || !options.includes(direction)}
-        aria-label={translate('speed-run', direction)} onClick={() => onChoose(direction)}><Icon name={ARROWS[direction]} size={24} /></button>)}
+      {order.map((direction, index) => <button key={direction} type="button" className={`play-second speed-arrow slot-${index}`} disabled={disabled || !options.includes(direction)}
+        aria-label={translate('speed-run', direction)} onClick={() => onChoose(direction)}><Icon name={ARROWS[direction]} size={58} /></button>)}
     </div>
   </div>;
 }

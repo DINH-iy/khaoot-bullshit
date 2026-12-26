@@ -18,6 +18,7 @@ import { Avatar } from '../../../players/avatar.js';
 import { GameMark, PhoneLine } from '../../../room-extras/phone-line.js';
 import { MAP_PRESETS, mapPresetName, type MapPreset } from '../../../editor/controls/map-presets.js';
 import './frame.css';
+import './phone-play.css';
 
 // The phone side of the game kit (boards MgPhoneIntro, MgPhoneCount, MgPhoneWait, MgPhonePaused): one quiet head with
 // the game's cover and name, a time bar while playing, and the same moments for every minigame.
@@ -39,12 +40,12 @@ export function MinigamePhoneHead({ stage, moment, remaining: clockLeft, tools, 
   const remaining = game === 'stop-clock' ? null : step ? step.left : clockLeft; const length = step ? step.total : stage.timerMs;
   const running = moment === 'play' && remaining !== null;
   const share = running && length ? Math.max(0, Math.min(1, remaining / length)) : null;
-  const ending = running && remaining <= 3000;
+  const ending = running && remaining <= 5000;
   // A map game played another way is named by that way (page 50: Whose flag?), as the editor's picker names it.
   const play = game === 'where-in-the-world' ? (stage.minigame!.settings as { play?: string } | undefined)?.play : undefined;
   const name = shownAs ? gameName(shownAs) : play && (MAP_PRESETS as readonly string[]).includes(play) ? mapPresetName(play as MapPreset) : gameName(game);
   return <PhoneLine name={name} mark={team?.mark ?? <GameMark game={shownAs ?? game} />} sub={(moment === 'play' ? step?.sub : undefined) ?? team?.sub} crown={step ? false : team?.crown} tools={tools} preview={preview} ending={ending}
-    time={running ? <span role="timer" aria-label={translate('room-extras', 'timeLeft')}>{clock(remaining)}</span> : null}>
+    time={running ? <span className="phone-clock" role="timer" aria-label={translate('room-extras', 'timeLeft')}>{clock(remaining)}</span> : null}>
     {step && team?.color && <span className="dt-topbar" style={{ background: team.color }} aria-hidden="true" />}
     {share !== null && <span className={`mg-timebar${ending ? ' is-ending' : ''}`} role="progressbar" aria-label={k('timeLeft')}
       aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share * 100)}><TimeFill share={share} left={remaining ?? 0} running={stage.pausedRemainingMs == null} /></span>}

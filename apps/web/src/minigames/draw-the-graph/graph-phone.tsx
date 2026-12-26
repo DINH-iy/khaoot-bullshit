@@ -5,14 +5,15 @@ import { graphPeriod, graphValue } from './graph-reading.js';
 import { useTexts } from '../../i18n/texts.js';
 import type { Result } from '../shared/countdown.js';
 import { GraphChart, graphDrawArea } from './graph-chart.js';
+import { PhoneTitle } from '../shared/frame/phone-title.js';
 
 const clip = (height: number) => Math.max(0, Math.min(GRAPH_LEVEL, height));
 
 export function GraphPhone({ graph, disabled, onResult }: { graph: GraphRoundView; disabled: boolean; onResult: (result: Result) => void }) {
-  const t = useTexts('draw-the-graph');
+  const t = useTexts('draw-the-graph'); const k = useTexts('minigame-kit');
   const helpId = useId();
   const language = useLanguage();
-  const { left, start, top, right, bottom } = graphDrawArea(graph.chart, true);
+  const { left, start, top, right, bottom } = graphDrawArea(graph.chart, 'tall');
   const [line, setLine] = useState<number[]>([]);
   const [height, setHeight] = useState<number>();
   const [showCursor, setShowCursor] = useState(false);
@@ -51,9 +52,10 @@ export function GraphPhone({ graph, disabled, onResult }: { graph: GraphRoundVie
     }
     setLine([...current.points]);
   };
-  // Board Mg_graph: the chart in the middle, what the line reads (or how to draw) under it, *Redraw* and *Lock in my line* at the bottom.
+  // Page 68: the chart as large as it goes, what the line reads under it while a finger is on it, *Again* and *Lock in* at the bottom.
   return <div className="mg-field graph-phone">
-    <div className="mg-field-area">
+    <PhoneTitle text={t('finishLine')} />
+    <div className="mg-field-area is-measured">
     <span id={helpId} className="visually-hidden">{t('draw')} {t('keyboard')}</span>
     <div className="graph-controller" role="group" aria-label={t('chart')} aria-describedby={helpId} tabIndex={disabled ? -1 : 0}
       onBlur={() => setShowCursor(false)} onKeyDown={event => {
@@ -70,7 +72,7 @@ export function GraphPhone({ graph, disabled, onResult }: { graph: GraphRoundVie
           setHeight(clip(level + (event.key === 'ArrowUp' ? 25 : -25)));
         }
       }}>
-      <GraphChart chart={graph.chart} portrait traces={line.length ? [{ id: 'own', line, hue }] : []}
+      <GraphChart chart={graph.chart} portrait="tall" traces={line.length ? [{ id: 'own', line, hue }] : []}
         {...(activePoint ? { cursor: { ...activePoint, hue } } : {})}>
         <rect className="graph-draw-area" x={left} y={top} width={right - left} height={bottom - top} fill="transparent" aria-hidden="true"
           onPointerDown={event => {
@@ -88,11 +90,11 @@ export function GraphPhone({ graph, disabled, onResult }: { graph: GraphRoundVie
     </div>
     </div>
     <p className="graph-reading" aria-live={showCursor ? 'polite' : undefined}>
-      {activePoint ? <><strong>{period}</strong><span>{reading}</span></> : t('draw')}
+      {activePoint ? <><strong>{period}</strong><span>{reading}</span></> : null}
     </p>
-    <div className="actions">
-      <button type="button" className="graph-redraw" disabled={disabled || !line.length} onClick={clear}>{t('redraw')}</button>
-      <button type="button" className="mg-field-action" disabled={disabled || line.length !== GRAPH_SAMPLES} onClick={() => onResult({ value: 0, graphLine: line })}>{t('lockMine')}</button>
+    <div className="play-buttons">
+      <button type="button" className="play-second" disabled={disabled || !line.length} onClick={clear}>{t('redraw')}</button>
+      <button type="button" className="mg-field-action" disabled={disabled || line.length !== GRAPH_SAMPLES} onClick={() => onResult({ value: 0, graphLine: line })}>{k('lockIn')}</button>
     </div>
   </div>;
 }

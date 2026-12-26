@@ -6336,9 +6336,6 @@
       "de": "Gratis",
       "ro": "Gratis"
     },
-    "coin.oneFlip": {
-      "en": "One flip on the big screen for everyone"
-    },
     "coin.picked": {
       "en": "You picked {side}. You can change it until the flip."
     },
@@ -7473,6 +7470,12 @@
       "de": "Alle Linien zeigen",
       "ro": "Arată toate liniile"
     },
+    "draw-the-graph.finishLine": {
+      "en": "Finish the line",
+      "nl": "Maak de lijn af",
+      "de": "Zeichne die Linie fertig",
+      "ro": "Termină linia"
+    },
     "draw-the-graph.firstLabel": {
       "en": "Left axis label",
       "nl": "Aslabel links",
@@ -7532,9 +7535,6 @@
       "nl": "Grafiek laden…",
       "de": "Diagramm wird geladen…",
       "ro": "Se încarcă graficul…"
-    },
-    "draw-the-graph.lockMine": {
-      "en": "Lock in my line"
     },
     "draw-the-graph.noSeries": {
       "en": "This chart has no year-by-year line for the selected countries. Pick a line chart or countries with data, or upload a CSV instead.",
@@ -7597,7 +7597,10 @@
       "ro": "Previzualizează graficul de la adresă"
     },
     "draw-the-graph.redraw": {
-      "en": "Redraw"
+      "en": "Again",
+      "nl": "Opnieuw",
+      "de": "Nochmal",
+      "ro": "Din nou"
     },
     "draw-the-graph.replay": {
       "en": "Replay lines",
@@ -26738,14 +26741,17 @@
       "de": "Raten",
       "ro": "Ghicește"
     },
-    "hangman.guessWholeWord": {
-      "en": "Guess the whole word"
-    },
     "hangman.hanged": {
       "en": "Hanged",
       "nl": "Opgehangen",
       "de": "Gehängt",
       "ro": "Spânzurat"
+    },
+    "hangman.knowWord": {
+      "en": "I know the word",
+      "nl": "Ik weet het woord",
+      "de": "Ich weiß das Wort",
+      "ro": "Știu cuvântul"
     },
     "hangman.letter": {
       "en": "Letter {letter}",
@@ -31166,20 +31172,17 @@
       "de": "Dein Aussehen",
       "ro": "Aspectul tău"
     },
-    "lucky-doors.behind": {
-      "en": "Behind them: {values} points"
-    },
     "lucky-doors.pick": {
       "en": "Pick a door"
     },
-    "majority.noTalking": {
-      "en": "No talking, no signs"
+    "majority.ask": {
+      "en": "What do most people pick?",
+      "nl": "Wat kiezen de meesten?",
+      "de": "Was wählen die meisten?",
+      "ro": "Ce alege majoritatea?"
     },
     "majority.picked": {
       "en": "{picked} of {total} have picked"
-    },
-    "majority.rule": {
-      "en": "Pick what most people pick. A tie: nobody wins."
     },
     "maps.failed": {
       "en": "The map could not load.",
@@ -31562,9 +31565,6 @@
     "minigame-kit.bestEver": {
       "en": "Your best ever"
     },
-    "minigame-kit.clockFades": {
-      "en": "the clock disappears…"
-    },
     "minigame-kit.clockGone": {
       "en": "the clock is gone: trust your timing"
     },
@@ -31574,9 +31574,6 @@
     "minigame-kit.cutAt": {
       "en": "Cut the bar at"
     },
-    "minigame-kit.cutNote": {
-      "en": "No marks on the bar. Drag the scissors, then lock it in."
-    },
     "minigame-kit.done": {
       "en": "Done! {result}"
     },
@@ -31585,9 +31582,6 @@
     },
     "minigame-kit.dotsHowMany": {
       "en": "How many did you see?"
-    },
-    "minigame-kit.dotsShown": {
-      "en": "The dots were on the screen for {seconds} s"
     },
     "minigame-kit.duelBets": {
       "en": "Two players play, everyone else bets on who wins.",
@@ -31886,14 +31880,14 @@
       "de": "Schau dich um. Wo bist du?",
       "ro": "Privește în jur. Unde ești?"
     },
+    "minigame-kit.lockIn": {
+      "en": "Lock in",
+      "nl": "Vastzetten",
+      "de": "Festlegen",
+      "ro": "Blochează"
+    },
     "minigame-kit.lockInValue": {
       "en": "Lock in {value}"
-    },
-    "minigame-kit.lockMyAngle": {
-      "en": "Lock in my angle"
-    },
-    "minigame-kit.lockMyCut": {
-      "en": "Lock in my cut"
     },
     "minigame-kit.lookAtScreen": {
       "en": "Look at the screen for everyone’s places"
@@ -32020,15 +32014,6 @@
     },
     "minigame-kit.players": {
       "en": "{count} players"
-    },
-    "minigame-kit.reactionGo": {
-      "en": "GO! = tap"
-    },
-    "minigame-kit.reactionRule": {
-      "en": "Tap when it turns green. Too soon and you’re out."
-    },
-    "minigame-kit.reactionSoon": {
-      "en": "Too soon = out"
     },
     "minigame-kit.readOnPhone": {
       "en": "Read on on your phone",
@@ -32355,7 +32340,7 @@
       "en": "Lock it in",
       "nl": "Zet hem vast",
       "de": "Bestätige ihn",
-      "ro": "Confirmă"
+      "ro": "Blochează"
     },
     "minigame-kit.step.perfect-circle.1": {
       "en": "Draw one circle",
@@ -32735,14 +32720,14 @@
       "de": "Näher ist mehr",
       "ro": "Mai aproape, mai mult"
     },
-    "minigame-kit.stopAt": {
-      "en": "Stop at exactly"
+    "minigame-kit.stopAtTime": {
+      "en": "Stop at {time} seconds",
+      "nl": "Stop op {time} seconden",
+      "de": "Stoppe bei {time} Sekunden",
+      "ro": "Oprește la {time} secunde"
     },
     "minigame-kit.tapAhead": {
       "en": "{gap} ahead of {name}"
-    },
-    "minigame-kit.tapAnywhere": {
-      "en": "anywhere in this area"
     },
     "minigame-kit.tapBehind": {
       "en": "{gap} behind {name}"
@@ -42641,9 +42626,6 @@
     "roulette.ownHintPoints": {
       "en": "Any amount up to your {amount} points."
     },
-    "roulette.payLine": {
-      "en": "Number 35:1 · dozen 2:1 · rest 1:1"
-    },
     "roulette.place": {
       "en": "Pick a chip, then tap where to bet.",
       "nl": "Kies een fiche en tik waar je inzet.",
@@ -50418,12 +50400,6 @@
     "undercover.clueRoundOf": {
       "en": "Round {round} of clues"
     },
-    "undercover.clued": {
-      "en": "I gave my clue",
-      "nl": "Ik heb mijn hint gegeven",
-      "de": "Ich habe meinen Hinweis gegeben",
-      "ro": "Mi-am spus indiciul"
-    },
     "undercover.cluesOf": {
       "en": "{name}’s clue"
     },
@@ -50537,6 +50513,18 @@
       "nl": "Nieuwe stemming",
       "de": "Stichwahl",
       "ro": "Vot din nou"
+    },
+    "undercover.saidIt": {
+      "en": "I said it",
+      "nl": "Ik heb het gezegd",
+      "de": "Ich habe es gesagt",
+      "ro": "L-am spus"
+    },
+    "undercover.sayWord": {
+      "en": "Say one word about it",
+      "nl": "Zeg er één woord over",
+      "de": "Sag ein Wort dazu",
+      "ro": "Spune un cuvânt despre el"
     },
     "undercover.screenHow": {
       "en": "Everyone has a secret word. Some of you have a different one. Listen closely."
@@ -50658,17 +50646,17 @@
       "de": "Du hast für {name} gestimmt. Tippe auf jemand anderen, um zu wechseln.",
       "ro": "Ai votat cu {name}. Atinge pe altcineva ca să schimbi."
     },
-    "undercover.yourTurn": {
-      "en": "Your turn: say one clue about your word.",
-      "nl": "Jouw beurt: zeg één hint over je woord.",
-      "de": "Du bist dran: sag einen Hinweis zu deinem Wort.",
-      "ro": "E rândul tău: spune un indiciu despre cuvântul tău."
-    },
     "undercover.yourWord": {
       "en": "Your secret word",
       "nl": "Je geheime woord",
       "de": "Dein geheimes Wort",
       "ro": "Cuvântul tău secret"
+    },
+    "where-in-the-world.aimFirst": {
+      "en": "Aim the arrow first",
+      "nl": "Richt eerst de pijl",
+      "de": "Richte zuerst den Pfeil",
+      "ro": "Îndreaptă întâi săgeata"
     },
     "where-in-the-world.answer": {
       "en": "Answer",
@@ -53097,6 +53085,12 @@
       "de": "Zeichne die Grenze dazwischen",
       "ro": "Desenează granița dintre ele"
     },
+    "where-in-the-world.playBorderTitle": {
+      "en": "Draw the border",
+      "nl": "Teken de grens",
+      "de": "Zeichne die Grenze",
+      "ro": "Desenează granița"
+    },
     "where-in-the-world.playChange": {
       "en": "Change",
       "nl": "Wijzigen",
@@ -53110,10 +53104,10 @@
       "ro": "Trage din {from}: vârful e răspunsul tău"
     },
     "where-in-the-world.playCompassQ": {
-      "en": "{to} from {from}",
-      "nl": "{to} vanaf {from}",
-      "de": "{to} von {from} aus",
-      "ro": "{to} față de {from}"
+      "en": "Which way is {to} from {from}?",
+      "nl": "Welke kant op ligt {to} vanaf {from}?",
+      "de": "In welcher Richtung liegt {to} von {from} aus?",
+      "ro": "În ce direcție e {to} față de {from}?"
     },
     "where-in-the-world.playCountryLine": {
       "en": "Tap a country, tap again to change",
@@ -53138,6 +53132,18 @@
       "nl": "Welk land heeft deze vlag?",
       "de": "Welches Land hat diese Flagge?",
       "ro": "Ce țară are acest steag?"
+    },
+    "where-in-the-world.playFoundDone": {
+      "en": "{count} found, done",
+      "nl": "{count} gevonden, klaar",
+      "de": "{count} gefunden, fertig",
+      "ro": "{count} găsite, gata"
+    },
+    "where-in-the-world.playHotElse": {
+      "en": "Tap somewhere else",
+      "nl": "Tik ergens anders",
+      "de": "Tippe woanders hin",
+      "ro": "Atinge în altă parte"
     },
     "where-in-the-world.playHotFound": {
       "en": "Found it in {count} taps!",
@@ -53895,12 +53901,6 @@
       "de": "Umschauen",
       "ro": "Privește în jur"
     },
-    "where-in-the-world.streetMap": {
-      "en": "Map",
-      "nl": "Kaart",
-      "de": "Karte",
-      "ro": "Hartă"
-    },
     "where-in-the-world.streetMissing": {
       "en": "Some places have no street yet: Choose places finds one near each place.",
       "nl": "Sommige plekken hebben nog geen straat: Plekken kiezen zoekt er een bij elke plek.",
@@ -53930,12 +53930,6 @@
       "nl": "Deze keer een foto",
       "de": "Diesmal ein Foto",
       "ro": "De data asta, o fotografie"
-    },
-    "where-in-the-world.streetTabs": {
-      "en": "Look around or the map",
-      "nl": "Rondkijken of de kaart",
-      "de": "Umschauen oder die Karte",
-      "ro": "Privește în jur sau harta"
     },
     "where-in-the-world.streetToMap": {
       "en": "Go to the map",

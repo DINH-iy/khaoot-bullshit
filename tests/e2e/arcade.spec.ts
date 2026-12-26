@@ -346,9 +346,9 @@ test('Galgje and Undercover play in an arcade lobby of three phones, run by the 
     await ann.getByRole('button', { name: 'Play Undercover' }).click();
     for (const page of [ann, bo, cy]) await page.getByRole('button', { name: /^(Got it!|Ready)$/ }).click({ timeout: 15_000 });
     await ann.getByRole('button', { name: /^Start \(3 of 3 ready\)$/ }).click();
-    for (const page of [ann, bo, cy]) { await page.getByRole('button', { name: 'Show my word' }).click({ timeout: 15_000 }); await expect(page.locator('.uc-word-text strong')).toHaveText(/\S/); }
+    for (const page of [ann, bo, cy]) { await page.getByRole('button', { name: 'Show my word' }).click({ timeout: 15_000 }); await expect(page.locator('.uc-word-text')).toHaveText(/\S/); }
     for (let tries = 0; tries < 40 && !await ann.getByText(/Vote someone out/).count(); tries++) {
-      for (const page of [ann, bo, cy]) { const button = page.getByRole('button', { name: 'I gave my clue' }); if (await button.count()) { await button.click(); await expect(button).toHaveCount(0); break; } }
+      for (const page of [ann, bo, cy]) { const button = page.getByRole('button', { name: 'I said it' }); if (await button.count()) { await button.click(); await expect(button).toHaveCount(0); break; } }
       await ann.waitForTimeout(250);
     }
     await ann.getByRole('button', { name: /^Bo/ }).click();
@@ -379,7 +379,7 @@ test('Play alone starts any minigame in a lobby of one, kept out of the open lob
     // Play alone: every minigame; those that need teams or more players cannot be picked.
     await page.getByRole('button', { name: 'Play alone' }).click();
     const sheet = page.getByRole('dialog', { name: 'Play alone' });
-    await expect(sheet.getByText('Minigames · 19')).toBeVisible();
+    await expect(sheet.getByText('Minigames · 20')).toBeVisible();
     await expect(sheet.getByRole('button', { name: /^Pass the pencil/ })).toBeDisabled();
     await expect(sheet.getByRole('button', { name: /^Undercover/ })).toBeDisabled();
     await expect(sheet.getByRole('button', { name: /^Drive the bus/ })).toBeEnabled();

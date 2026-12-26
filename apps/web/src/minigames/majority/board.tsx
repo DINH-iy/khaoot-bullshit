@@ -4,22 +4,20 @@ import './majority.css';
 import { translate, type TextKeyOf } from '../../i18n/texts.js';
 import type { StepControlProps, StepRenderer, StepScreenProps } from '../shared/steps/step-game.js';
 import { SideFace } from '../shared/steps/side-face.js';
+import { PhoneTitle, TileWord } from '../shared/frame/phone-title.js';
 
 const c = (key: TextKeyOf<'controls'>, values?: Record<string, string | number>) => translate('controls', key, values);
 
-/** Left or right (board Mg_majority): hush, how many picked, and two big coloured tiles. */
+/** Left or right (page 68): the question, how many picked, and two tall tiles in the shared screen's colours. */
 function SidePicker({ options, sides, disabled, onChoose, note }: StepControlProps) {
   const picked = sides.filter(side => !side.options).length;
   return <div className="mg-field majority-field">
-    <div className="mg-field-area">
-      <span className="majority-hush" aria-hidden="true">🤫</span>
-      <div><p className="mg-field-title">{translate('majority', 'noTalking')}</p><p className="mg-field-sub" role="status">{translate('majority', 'picked', { picked, total: sides.length })}</p></div>
+    <div className="play-ask-block"><PhoneTitle size={46} text={translate('majority', 'ask')} />
+      <p className="mg-field-note" role="status">{translate('majority', 'picked', { picked, total: sides.length })}</p>{note && <p className="mg-field-note">{note}</p>}</div>
+    <div className="play-pair">
+      {(['left', 'right'] as const).map(option => <button key={option} type="button" className={`play-tile majority-pick is-${option}`} disabled={disabled || !options.includes(option)} onClick={() => onChoose(option)}>
+        <Icon name={option === 'left' ? 'arrow-left' : 'arrow-right'} size={110} /><TileWord text={c(option)} /></button>)}
     </div>
-    <div className="majority-picks">
-      {(['left', 'right'] as const).map(option => <button key={option} type="button" className={`majority-pick is-${option}`} disabled={disabled || !options.includes(option)} onClick={() => onChoose(option)}>
-        <Icon name={option === 'left' ? 'arrow-left' : 'arrow-right'} size={40} />{c(option)}</button>)}
-    </div>
-    <p className="mg-field-note">{note ?? translate('majority', 'rule')}</p>
   </div>;
 }
 

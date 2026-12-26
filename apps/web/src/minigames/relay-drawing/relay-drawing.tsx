@@ -8,7 +8,7 @@ import { PagedResultList } from '../../ui/paged-result-list.js';
 import { AnswerStatus } from '../../room/answer-status.js';
 import { useText } from '../../presentation/look.js';
 import { DrawingPad } from '../../drawing/drawing-pad.js';
-import { Icon } from '../../presentation/icons.js';
+import { PhoneTitle } from '../shared/frame/phone-title.js';
 import { DrawingView, uploadDrawing, useDrawings } from '../../drawing/drawing-view.js';
 import { DrawingAnimation, useAnimationWords } from './animation-relay.js';
 import { Countdown } from '../shared/countdown.js';
@@ -78,16 +78,16 @@ export function RelayDrawing({ state, stage, offset, canPlay, disabled, onVote, 
   return <div className="mg-relay">
     {relay.animation && <p className="mg-sub"><strong>{a('draw', { word: words[relay.animation.prompt]! })}</strong></p>}
     {myTurn ? <MyTurn key={turn} sessionId={sessionId} stageRunId={stage.id} team={mine} nextName={turn !== null && turn + 1 < relay.turns ? nameOf(state, drawerOf(mine, turn + 1)) : null} animation={Boolean(settings.animation)} turn={turn!} turnLeft={turnLeft} disabled={disabled} onPart={onPart} sendStroke={live.sendStroke} />
-      : <><p className="mg-sub">{turn !== null ? t('minigame.theirTurn', { name: nameOf(state, drawerOf(mine, turn)) }) : ''}{next !== undefined ? ` · ${c('nextTurn', { seconds: Math.ceil((start + next * turnMs - now) / 1000) })}` : ''}</p>
+      : <div className="mg-field relay-watch"><p className="mg-sub">{turn !== null ? t('minigame.theirTurn', { name: nameOf(state, drawerOf(mine, turn)) }) : ''}{next !== undefined ? ` · ${c('nextTurn', { seconds: Math.ceil((start + next * turnMs - now) / 1000) })}` : ''}</p>
         {settings.animation
           ? <DrawingAnimation sessionId={sessionId} assetIds={mine.parts.map(part => part.assetId)} label={c('teamDrawing')} />
-          : <TeamPicture sessionId={sessionId} stageRunId={stage.id} strokes={live.strokes} team={mine} label={c('teamDrawing')} />}</>}
+          : <TeamPicture sessionId={sessionId} stageRunId={stage.id} strokes={live.strokes} team={mine} label={c('teamDrawing')} />}</div>}
   </div>;
 }
 
 /** This player's turn: draw on top of the team's picture; the strokes are sent when the turn ends (or earlier, when done). */
 function MyTurn({ sessionId, stageRunId, team, nextName, animation, turn, turnLeft, disabled, onPart, sendStroke }: { sessionId: string; stageRunId: string; team: Team; nextName: string | null; animation: boolean; turn: number; turnLeft: number; disabled: boolean; onPart: (turn: number, assetId: string) => void; sendStroke: MinigameLive['sendStroke'] }) {
-  const t = useText(); const c = useTexts('controls'); const d = useTexts('drawing'); const [drawing, setDrawing] = useState(emptyDrawing()); const sent = useRef(false); const [error, setError] = useState('');
+  const t = useText(); const c = useTexts('controls'); const [drawing, setDrawing] = useState(emptyDrawing()); const sent = useRef(false); const [error, setError] = useState('');
   const parts = useDrawings(sessionId, team.parts.map(part => part.assetId));
   const latest = useRef(drawing); latest.current = drawing;
   // Others see the strokes as they are drawn: a growing stroke at most every 100 ms, every finished stroke, and undo.
@@ -105,15 +105,13 @@ function MyTurn({ sessionId, stageRunId, team, nextName, animation, turn, turnLe
   // At the end of the turn the strokes go, whatever is drawn (an empty turn is allowed).
   useEffect(() => { if (turnLeft <= 300) send(); });
   const seconds = Math.ceil(turnLeft / 1000);
-  // Board Mg_relay: "Your turn!" with the turn's time on the right, who draws next under it, the paper, then the tools as tiles.
-  return <div className="mg-turn">
-    <div className="mg-turn-head">
-      <p className="mg-turn-title"><strong>{t('minigame.yourTurn')}</strong><span className="turn-seconds" role="timer">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>
-        <button type="button" className="drawing-submit" aria-label={t('drawing.submit')} disabled={disabled || sent.current} onClick={send}><Icon name="send" size={16} /><span>{d('send')}</span></button></p>
-      <p className="mg-turn-sub">{nextName ? c('relayNext', { team: team.name, name: nextName }) : c('relayLast', { team: team.name })}</p>
-    </div>
-    <DrawingPad value={drawing} onChange={change} onStrokeProgress={progress} under={animation ? [] : parts} disabled={disabled || sent.current} label={c('teamDrawingTurn')} tiles compactColors />
+  // Page 68: "Your turn!", the turn's own time and who draws next, the paper, the colours and tools, and Done at the bottom.
+  return <div className="mg-field mg-turn">
+    <div className="mg-turn-head"><PhoneTitle size={34} text={t('minigame.yourTurn')} />
+      <p className="mg-field-note"><strong className="turn-seconds" role="timer">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</strong> · {nextName ? c('relayNext', { team: team.name, name: nextName }) : c('relayLast', { team: team.name })}</p></div>
+    <div className="draw-place"><DrawingPad value={drawing} onChange={change} onStrokeProgress={progress} under={animation ? [] : parts} disabled={disabled || sent.current} label={c('teamDrawingTurn')} tiles compactColors fill /></div>
     {error && <p role="alert" className="error">{error}</p>}
+    <button type="button" className="mg-field-action" aria-label={t('drawing.submit')} disabled={disabled || sent.current} onClick={send}>{translate('draw-together', 'done')}</button>
   </div>;
 }
 

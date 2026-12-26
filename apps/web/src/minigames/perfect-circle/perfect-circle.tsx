@@ -5,6 +5,7 @@ import { Countdown, type ControllerProps } from '../shared/countdown.js';
 import { useText } from '../../presentation/look.js';
 import { useTexts } from '../../i18n/texts.js';
 import { useServerNow } from '../shared/clock.js';
+import { PhoneTitle } from '../shared/frame/phone-title.js';
 import './perfect-circle.css';
 
 /** Keeps at most `max` points of a stroke, evenly spread (the server scores the shape, not every pixel). */
@@ -18,16 +19,16 @@ export function PerfectCircle({ settings, startsAt, offset, disabled, onResult }
   // How round the stroke is so far (the same measure the server scores), shown under the pad.
   const [round, setRound] = useState<number | null>(null);
   const now = useServerNow(offset, true); const end = Date.parse(startsAt) + settings.seconds * 1000; const over = now >= end;
-  // Board Mg_circle: the task as a heading, the pad in the middle, the roundness so far under it (the frame's head shows the time).
+  // Page 68: the task as the title, the paper as large as it goes, and once there is a line how round it is so far.
   return <Countdown startsAt={startsAt} offset={offset}>
     <div className="mg-field circle-field">
-      <p className="mg-field-title circle-title">{t('minigame.drawCircle')}</p>
-      <div className="mg-field-area">
-        <DrawingPad value={drawing} onChange={setDrawing} tools={false} oneStroke disabled={disabled || over} label={c('circle')} bringIntoView
+      <PhoneTitle size={38} text={t('minigame.drawCircle')} />
+      <div className="draw-place">
+        <DrawingPad value={drawing} onChange={setDrawing} tools={false} fill oneStroke disabled={disabled || over} label={c('circle')} bringIntoView
           onStrokeProgress={stroke => setRound(circleScore(stroke.p))}
           onStrokeEnd={stroke => { setRound(circleScore(stroke.p)); if (sent.current) return; sent.current = true; onResult({ value: 0, stroke: thin(stroke.p, 400) }); }} />
       </div>
-      <p className="circle-round" aria-live="off">{k('roundness')} <strong>{round === null ? '–' : `${Math.round(round / 10)}%`}</strong></p>
+      <p className="circle-round" aria-live="off">{round !== null && <>{k('roundness')} <strong>{Math.round(round / 10)}%</strong></>}</p>
     </div>
   </Countdown>;
 }

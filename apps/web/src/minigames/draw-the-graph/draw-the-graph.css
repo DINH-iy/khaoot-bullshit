@@ -14,10 +14,6 @@
 .graph-label text { font-size: 10px; font-weight: 700; }
 .graph-controller { touch-action: none; }
 .graph-draw-area { cursor: crosshair; }
-.graph-phone { display: grid; gap: .5rem; width: 100%; }
-.graph-phone > p { margin: 0; font-size: .9375em; }
-.graph-phone .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
-.graph-phone .actions > button { padding-inline: .5rem; overflow-wrap: anywhere; }
 .room .round-graph .graph-chart { width: 100%; }
 .room-player .room-grid:has(.round-graph) { padding-inline: clamp(4px, calc(1.25 * var(--vw, 1vw)), 12px); }
 .room-player .stage-card.round-graph {
@@ -48,9 +44,20 @@
 
 .graph-replay-controls { display: flex; flex-wrap: wrap; gap: .4rem; }
 .room .graph-replay-controls button { min-height: 40px; padding: .35rem .7rem; font-size: .85em; }
-/* Board Mg_graph: the chart fills the middle, the reading under it, Redraw and Lock in my line pinned at the bottom. */
-.room .mg-field.graph-phone { display: flex; gap: 10px; }
-.graph-phone .mg-field-area > .graph-controller { width: 100%; }
-.room .graph-phone .graph-reading { min-block-size: 2.4em; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); }
-.room .graph-phone .actions { grid-template-columns: 2fr 5fr; gap: 10px; }
-.room .graph-phone .graph-redraw { min-height: 58px; margin: 0; border: 0; border-radius: 18px; background: var(--r-surface, rgb(255 255 255 / .06)); color: inherit; font-size: calc(17px * var(--r-scale, 1)); font-weight: 800; box-shadow: none; }
+/* Drawing on the phone (page 68): the chart as large as it goes, in the style's own colours, thick lines. */
+.room .graph-phone .mg-field-area { min-height: 180px; }
+.graph-phone .mg-field-area > .graph-controller { display: grid; width: 100cqw; height: 100cqh; }
+.graph-phone .graph-controller:focus-visible { outline: 3px solid var(--r-accent); outline-offset: 3px; border-radius: var(--play-round, 18px); }
+.graph-phone .graph-chart { display: grid; width: 100%; min-height: 0; border: 0; border-radius: var(--play-round, 18px); background: var(--r-surface); color: var(--r-text); }
+.graph-phone .graph-chart svg { width: 100%; height: 100%; min-height: 0; }
+.graph-phone .graph-chart text { fill: var(--r-muted); font-size: 13px; font-weight: 600; }
+.graph-phone .graph-future { fill: color-mix(in srgb, var(--r-text) 9%, transparent); }
+.graph-phone .graph-grid { stroke: color-mix(in srgb, var(--r-text) 18%, transparent); stroke-width: 1.5; }
+.graph-phone .graph-boundary { stroke: color-mix(in srgb, var(--r-text) 45%, transparent); }
+.graph-phone :is(.graph-past, .graph-guess) { stroke-width: 7; opacity: 1; } .graph-phone .graph-past { stroke: var(--r-text); } .graph-phone .graph-guess { stroke: var(--r-accent); }
+.graph-phone .graph-anchor { r: 10px; fill: var(--r-text); stroke: none; }
+.graph-phone .graph-cursor circle { r: 13px; fill: var(--r-accent); stroke: none; }
+.room .graph-phone .graph-reading { flex: none; margin: 0; min-block-size: 1.4em; color: var(--r-text); font-size: calc(18 * var(--ph, 1px)); }
+.room-player.kit-phone .room-grid:has(.graph-phone) { padding: 0 16px calc(20px + env(safe-area-inset-bottom, 0px)); gap: 0; }
+.room-player.kit-phone .stage-card.round-graph:has(.graph-phone) { max-width: none; padding: 0 !important; }
+.room .mg-field.graph-phone { max-width: 640px; margin-inline: auto; }

@@ -77,19 +77,18 @@
 @keyframes roulette-ball-seated { 0%, 69.9% { opacity: 0; } 70%, 100% { opacity: 1; } }
 @keyframes roulette-result-in { from { opacity: 0; } to { opacity: 1; } }
 
-/* The betting table (board Mg_roulette), the same in every roulette: the balance and payouts, round chips, the 0 down the
-   left of six rows of numbers, the outside bets as green tiles, and the stake with undo and Lock in at the bottom. */
-.roulette-table { --roulette-cell: clamp(30px, calc(5.6 * var(--dvh, 1dvh)), 44px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: min(100%, 26rem); margin-inline: auto; min-width: 0; }
-.roulette-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin: 0; color: var(--r-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+/* The betting table (page 68), the same in every roulette: the balance and the stake, round chips, six rows of numbers, red,
+   the 0 and black under them, the other bets, and undo with the one button at the bottom. */
+.roulette-table { --roulette-red: #b3243b; --roulette-black: #23202b; --roulette-green: #1f7a4f; --roulette-cell: clamp(30px, calc(5.6 * var(--dvh, 1dvh)), 52px); --cell-gap: 5px; display: flex; flex-direction: column; gap: 10px; width: min(100%, 26rem); margin-inline: auto; min-width: 0; }
+.roulette-head { flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin: 0; color: var(--r-muted); font-size: max(14px, calc(16 * var(--ph, 1px))); font-variant-numeric: tabular-nums; }
 .roulette-head strong { color: var(--r-text, inherit); font-weight: 800; }
-.roulette-chips { display: flex; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
-.roulette-chips label {
-  position: relative; flex: 1; display: grid; place-items: center; aspect-ratio: 1; max-width: 46px; min-width: 0; margin-inline: auto; border-radius: 50%;
-  border: 2px dashed var(--r-line, #fff5); font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; cursor: pointer;
-}
-.roulette-chips label.chosen { border-style: solid; border-color: var(--r-accent, #a78bfa); background: color-mix(in srgb, var(--r-accent, #a78bfa) 22%, transparent); }
+.roulette-chips { flex: none; display: flex; margin: 0 -6px; padding: 0; border: 0; min-width: 0; }
+.roulette-chips label { position: relative; flex: 1; display: grid; place-items: center; min-width: 0; min-height: 44px; padding: 0 2px; cursor: pointer; }
+.roulette-chips label > span { display: grid; place-items: center; box-sizing: border-box; width: 100%; max-width: 58px; aspect-ratio: 1; border-radius: 50%; border: 4px dashed color-mix(in srgb, var(--r-text) 34%, transparent); background: var(--r-surface);
+  font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.roulette-chips label.chosen > span { border-color: color-mix(in srgb, var(--r-accent-ink) 45%, var(--r-accent)); background: var(--r-accent, #a78bfa); color: var(--r-accent-ink); }
 .roulette-chips input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.roulette-chips label:has(input:focus-visible) { outline: 3px solid var(--r-accent, #a78bfa); outline-offset: 2px; }
+.roulette-chips label:has(input:focus-visible) > span { outline: 3px solid var(--r-accent, #a78bfa); outline-offset: 2px; }
 /* The own chip's amount (board Mg_rouletteCustom). */
 .roulette-own { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; padding: 8px 8px 8px 14px;
   border: 2px solid var(--r-accent, #a78bfa); border-radius: 16px; background: color-mix(in srgb, var(--r-accent, #a78bfa) 12%, transparent); }
@@ -97,42 +96,39 @@
 .room .roulette-own input { min-width: 0; min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 10px; background: rgb(0 0 0 / .35); color: inherit; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .room .roulette-own button { min-height: 44px; margin: 0; padding: 0 16px; }
 .roulette-own-hint { margin-top: -4px; color: var(--r-muted); font-size: 12px; text-align: start; }
-.roulette-hint { margin: 0; text-align: center; color: var(--r-muted); font-size: 14px; }
-/* The 0 a tall green column beside the six rows; the outside bets span the whole width under them. */
-.roulette-board { display: grid; grid-template-columns: minmax(24px, .6fr) repeat(6, minmax(0, 1fr)); gap: 6px; }
-.roulette-board > .zero { grid-column: 1; grid-row: 1 / span 6; }
-.roulette-outside { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-@media (max-height: 620px) { .roulette-outside { gap: 3px; } }
+.roulette-board { flex: 1 1 auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(30px, var(--roulette-cell))) repeat(3, auto); align-content: center; gap: var(--cell-gap); min-height: 0; }
+.roulette-colours, .roulette-outside { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cell-gap); }
+.roulette-outside.of-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); } .roulette-outside.of-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .roulette-table .roulette-square {
-  position: relative; display: grid; place-items: center; min-height: var(--roulette-cell); min-width: 0; margin: 0; padding: 2px;
-  color: #fff; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; border: 1px solid #fff3; border-radius: 8px; box-shadow: none;
+  position: relative; display: grid; place-items: center; min-height: 0; min-width: 0; margin: 0; padding: 2px;
+  color: #fff; font-size: calc(21 * var(--pu, .85px)); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; border: 0; border-radius: min(10px, var(--r-radius, 10px)); box-shadow: none;
 }
-.roulette-table .roulette-square.outside-bet { font-size: clamp(.62rem, calc(3 * var(--vw, 1vw)), .78rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.roulette-table .roulette-square.is-wide { min-height: var(--roulette-cell); }
+.roulette-table .roulette-square.outside-bet { min-height: max(34px, var(--roulette-cell) * .85); background: var(--r-surface); color: var(--r-text); font-size: max(12px, calc(14 * var(--pu, .85px))); white-space: nowrap; overflow: visible; }
 .roulette-table .roulette-square.red { background: var(--roulette-red); }
-.roulette-table .roulette-square.black { background: var(--roulette-black); }
+.roulette-table .roulette-square.black { background: var(--roulette-black); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
 .roulette-table .roulette-square.green { background: var(--roulette-green); }
-.roulette-table .roulette-square.outside { background: var(--roulette-felt); }
-.roulette-table .roulette-square[aria-pressed=true] { border-color: var(--r-accent, #a78bfa); box-shadow: inset 0 0 0 2px var(--r-accent, #a78bfa); }
+.roulette-table .roulette-square[aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--r-accent, #a78bfa); }
 .roulette-table .roulette-square:disabled { opacity: .55; }
-/* A stack of chips on a square: a gold chip on its corner. */
+/* A stack of chips on a square: a chip in the accent in its middle. */
 .roulette-chip {
-  position: absolute; top: -7px; right: -5px; z-index: 1; min-width: 22px; height: 22px; padding: 0 4px; box-sizing: border-box; display: grid; place-items: center;
-  border-radius: 999px; border: 2px dashed #a1781c; background: #fcd34d; color: #292115; font-size: 10px; font-weight: 800; line-height: 1; pointer-events: none;
+  position: absolute; left: 50%; top: 50%; z-index: 1; transform: translate(-50%, -50%); min-width: 32px; height: 32px; padding: 0 5px; box-sizing: border-box; display: grid; place-items: center;
+  border-radius: 999px; border: 3px solid var(--r-text); background: var(--r-accent, #a78bfa); color: var(--r-accent-ink); font-size: 13px; font-weight: 800; line-height: 1; pointer-events: none;
 }
-.roulette-board > .zero .roulette-chip { top: -7px; right: auto; left: 50%; transform: translateX(-50%); }
-.roulette-controls { display: flex; align-items: center; gap: 10px; margin-top: 4px; text-align: start; }
-.roulette-stake { flex: 1 1 auto; min-width: 0; font-size: 16px; font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.room .roulette-table .roulette-undo { display: grid; place-items: center; width: 52px; min-width: 52px; min-height: 52px; margin: 0; padding: 0; border-radius: 14px; }
-.room .roulette-table .roulette-controls .primary { flex: none; min-height: 52px; margin: 0; padding: 0 18px; white-space: nowrap; }
-/* Short phones: the whole table, its chips and Lock in still fit beside the room's bars. */
-@media (max-height: 720px) {
-  .roulette-table { --roulette-cell: clamp(27px, calc(4.5 * var(--dvh, 1dvh)), 34px); gap: 6px; }
-  .roulette-hint { display: none; }
-}
-@media (max-height: 620px) {
-  .roulette-table { --roulette-cell: 24px; gap: 4px; }
-  .roulette-board { gap: 3px; }
-  .room .roulette-table .roulette-controls button { min-height: 38px; }
+.roulette-square.is-wide .roulette-chip, .roulette-square.outside-bet .roulette-chip { left: auto; right: 4px; top: -8px; transform: none; min-width: 26px; height: 26px; font-size: 12px; }
+.roulette-controls { flex: none; display: flex; align-items: stretch; gap: 10px; margin-top: 4px; }
+.room .roulette-table .roulette-controls > button { min-height: max(48px, calc(64 * var(--pu, .85px))); margin: 0; }
+.room .roulette-table .roulette-undo { flex: 0 0 68px; width: 68px; padding: 0; } .room .roulette-table .roulette-controls > .mg-field-action { flex: 1 1 0; width: auto; }
+.room.kit-phone .stage-card div:has(.roulette-table) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.room.kit-phone .roulette-table { width: 100%; flex: 1 1 auto; padding-top: calc(10 * var(--pu)); }
+.room.kit-phone .stage-card :is(.roulette-controls) { flex: none; }
+.room.kit-phone .roulette-board { --roulette-cell: calc(52 * var(--pu)); }
+/* Short phones: the whole table, its chips and the button still fit. */
+@media (max-height: 640px) { .roulette-table { --cell-gap: 3px; gap: 5px; } .roulette-table .roulette-square.outside-bet { min-height: 30px; } .room.kit-phone .roulette-table { padding-top: 4px; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  .room.room-player.kit-phone:not(.phone-screen) .roulette-table { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto auto 1fr; gap: 10px 20px; }
+  .room.room-player.kit-phone:not(.phone-screen) .roulette-table > * { grid-column: 1; } .room.room-player.kit-phone:not(.phone-screen) .roulette-controls { align-self: end; }
+  .room.room-player.kit-phone:not(.phone-screen) .roulette-board { grid-column: 2; grid-row: 1 / span 6; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(36px, 1fr)) repeat(3, auto); }
 }
 .roulette-side { display: flex; flex-direction: column; gap: 10px; width: min(100%, 360px); text-align: start; }
 .roulette-side section { margin-top: 6px; }
@@ -146,3 +142,6 @@
    the name, the stake and the points (the wide results card's layout would squash in the narrow panel). */
 .room .round-results .roulette-side section > h3 { margin: 6px 0 0; color: var(--r-muted); font-size: calc(14 * var(--qf, 1px)); font-weight: 600; }
 .room .round-results .roulette-side section { align-self: stretch; width: 100%; max-width: none; }
+@media (max-height: 700px) and (orientation: portrait) { .room.kit-phone.mg-asks .roulette-board { --roulette-cell: calc(46 * var(--pu)); } .room.kit-phone.mg-asks .roulette-table { padding-top: 0; gap: 4px; } }
+/* 320 wide: seven chips of 44 px take a little of the phone's own side margin. */
+@media (max-width: 339px) { .room.kit-phone .roulette-table { width: auto; margin-inline: -6px; } .room.kit-phone .roulette-chips { margin-inline: 0; } }

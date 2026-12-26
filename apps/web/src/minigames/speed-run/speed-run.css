@@ -1,33 +1,37 @@
-/* Speed run (boards Mg_speed, Mg_speedScrambled, Mg_speedTeam): flat tiles in a dark tray, the time, and an arrow pad. */
+/* Speed run (page 68): the course on top, big arrows under it. */
 .speed-run-board {
-  display: grid; gap: 4px; width: 100%; max-width: 26rem; box-sizing: border-box; margin-inline: auto; padding: 8px; border-radius: 16px;
-  background: color-mix(in srgb, var(--r-surface, #22252b) 75%, #000);
+  display: grid; gap: 4px; width: 100%; max-width: max(26rem, calc(358 * var(--pu, 1px))); box-sizing: border-box; margin-inline: auto; padding: 8px; border-radius: min(16px, var(--r-radius, 16px));
+  background: var(--r-surface);
 }
-.speed-run-board .race-cell { display: grid; place-items: center; aspect-ratio: 1; border-radius: 5px; background: color-mix(in srgb, var(--r-surface, #22252b) 85%, var(--r-text, #fff) 4%); }
-.speed-run-board .race-cell.wall { background: color-mix(in srgb, var(--r-text, #fff) 62%, var(--r-surface, #22252b)); }
-.speed-run-board .race-cell.runner { background: color-mix(in srgb, var(--r-accent, #baa4ff) 85%, #fff); box-shadow: 0 0 12px color-mix(in srgb, var(--r-accent, #baa4ff) 55%, transparent); }
-.speed-run-board .race-flag { font-size: clamp(.8rem, 4.5cqi, 1.2rem); line-height: 1; }
+.speed-run-board .race-cell { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: min(6px, var(--r-radius, 6px)); background: color-mix(in srgb, var(--r-text) 6%, transparent); }
+.speed-run-board .race-cell.wall { background: color-mix(in srgb, var(--r-text) 72%, var(--r-bg1)); }
+.speed-run-board .race-cell.runner::before { content: ""; width: 78%; aspect-ratio: 1; border-radius: 50%; background: var(--r-accent); }
+.speed-run-board .race-flag { width: 72%; height: 72%; color: var(--r-ok); fill: currentColor; stroke-width: 2.6; }
 
-.speed-pad-area { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; min-height: 0; }
-.speed-status { margin: 0; color: var(--r-muted); font-size: 14px; font-variant-numeric: tabular-nums; text-align: center; }
-.speed-scrambled { color: #f5b82e; font-weight: 700; }
-.speed-scrambled .app-icon { vertical-align: -2px; }
-.speed-pad { display: grid; grid-template-columns: repeat(3, 76px); grid-template-rows: repeat(2, 68px); gap: 8px; margin-block: auto 24px; }
-.speed-arrow { display: grid; place-items: center; width: 76px; height: 68px; min-height: 0; padding: 0; border: 0; border-radius: 16px; background: var(--r-surface, #2a2b31); color: var(--r-text); box-shadow: none; }
+.speed-pad-area { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(14 * var(--pu, 1px)); min-height: 0; }
+.speed-scrambled { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--r-text); }
+.speed-pad { display: grid; grid-template-columns: repeat(3, calc(108 * var(--pu, 76px / 108))); grid-template-rows: repeat(2, calc(108 * var(--pu, 76px / 108))); gap: calc(12 * var(--pu, 1px)); }
+.room .play-second.speed-arrow { display: grid; place-items: center; min-height: 0; padding: 0; }
+.speed-arrow .app-icon { width: calc(58 * var(--pu, 40px / 58)); height: calc(58 * var(--pu, 40px / 58)); stroke-width: 2.6; }
 .speed-arrow.slot-0 { grid-column: 2; grid-row: 1; }
 .speed-arrow.slot-1 { grid-column: 1; grid-row: 2; }
 .speed-arrow.slot-2 { grid-column: 2; grid-row: 2; }
 .speed-arrow.slot-3 { grid-column: 3; grid-row: 2; }
-.speed-arrow:disabled { opacity: .35; }
-.speed-arrow:not(:disabled):active { transform: scale(.94); }
-.is-scrambled .speed-arrow { background: color-mix(in srgb, #f5b82e 24%, var(--r-surface, #2a2b31)); }
+.room .speed-arrow:disabled { opacity: .3; }
+.room .play-second.speed-arrow:not(:disabled):active { background: var(--r-accent); color: var(--r-accent-ink); }
 
 .mg-speed-run .step-sides { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
 .step-speed-run { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
 .step-speed-run .step-question { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
 /* In the game kit's frame the round fills the phone down to the dock, so the pad sits low as on the board. */
 .room.kit-phone .stage-card div:has(.speed-pad-area) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
-/* A team's shared runner (board Mg_speedTeam). */
-.speed-team { display: flex; align-items: center; gap: 12px; margin: 0; padding: 10px 16px; border-radius: 14px; background: color-mix(in srgb, #0e7490 35%, transparent); text-align: start; }
-.speed-team span { display: grid; gap: 2px; } .speed-team strong { font-size: calc(15px * var(--r-scale, 1)); } .speed-team small { color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); }
-.speed-team { align-self: stretch; }
+/* A team's shared runner. */
+.speed-team { align-self: stretch; display: flex; align-items: center; gap: 12px; margin: 0; padding: 10px 16px; border-radius: min(14px, var(--r-radius, 14px)); background: var(--r-surface); text-align: start; }
+.speed-team span { display: grid; gap: 2px; } .speed-team strong { font-size: calc(17px * var(--r-scale, 1)); } .speed-team small { color: var(--r-muted); font-size: calc(14px * var(--r-scale, 1)); }
+/* On its side: the course beside the arrows. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .room.room-player.kit-phone:not(.phone-screen) .step-speed-run { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: center; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .room.room-player.kit-phone:not(.phone-screen) .speed-run-board { width: min(100%, (calc(100 * var(--dvh, 1dvh)) - 92px) * var(--course, 1.4)); }
+}

@@ -23,7 +23,6 @@
 .hangman-reveal p { margin: 0; color: var(--r-muted); font-weight: 700; }
 
 /* Guessing the whole word: a quiet button under the letters, opening a field with its Guess button. */
-.hangman-word-open { justify-self: center; min-height: 40px; }
 .hangman-word-guess { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: end; }
 .hangman-word-guess label { display: grid; gap: 4px; font-weight: 700; font-size: .9rem; }
 .hangman-word-guess input { min-height: 44px; text-transform: uppercase; font-weight: 800; letter-spacing: .08em; }
@@ -31,20 +30,32 @@
 .hangman-word-guess small { grid-column: 1 / -1; color: var(--r-muted); }
 .hangman-missed.words { letter-spacing: .04em; }
 
-/* Playing on the phone (board Mg_hangman): the gallows beside the count, the word big and centred, the keyboard at the bottom. */
-.hangman-board.mine { display: grid; gap: 28px; justify-items: stretch; margin-bottom: 0; }
-.hangman-head { display: flex; align-items: center; gap: 28px; text-align: start; }
-.hangman-board.mine .hangman-count { color: var(--r-text, inherit); font-size: calc(16px * var(--r-scale, 1)); }
-.hangman-board.mine .hangman-missed { text-decoration: none; letter-spacing: 0; font-weight: 500; font-size: calc(14px * var(--r-scale, 1)); }
-.hangman-board.mine .hangman-word { justify-content: center; gap: 8px; }
-.hangman-board.mine .hangman-tile { flex: 0 1 46px; height: 52px; font-size: calc(36px * var(--r-scale, 1)); border-bottom-width: 3px; }
-.hangman-board.mine .hangman-gallows:not(.small) circle:not(.todo), .hangman-board.mine .hangman-gallows:not(.small) path:nth-child(n+7):not(.todo) { color: #f87171; stroke: #f87171; }
-.hangman-keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.room .hangman-key { min-height: 48px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: var(--r-surface-2, rgb(255 255 255 / .08)); color: inherit; font-size: 17px; font-weight: 800; box-shadow: none; }
-.room .hangman-key:disabled { opacity: 1; color: var(--r-muted); }
-.room .hangman-key.is-found { background: color-mix(in srgb, #22c55e 22%, transparent); }
-.room .hangman-key.is-wrong { background: color-mix(in srgb, #ef4444 22%, transparent); }
-.room .step-hangman .hangman-word-open { width: 100%; min-height: 48px; margin-top: 10px; border: 0; border-radius: 14px; background: var(--r-surface-2, rgb(255 255 255 / .08)); font-weight: 700; }
+/* Playing on the phone (page 68): the gallows as large as there is room, the word, the keys and the whole word at the bottom. */
+.room.kit-phone .stage-card div:has(.hangman-keys) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.room.kit-phone .stage-card .step-hangman > .step-question:has(.hangman-keys) { flex: none; gap: calc(12 * var(--pu, 1px)); }
+.room.kit-phone .stage-card .hangman-keys { flex: none; display: grid; }
+.hangman-board.mine { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(12 * var(--pu, 1px)); min-height: 0; margin: 0; padding-block: calc(12 * var(--pu, 1px)); }
+.hangman-board.mine .hangman-side { flex: none; }
+.hangman-board.mine .hangman-gallows { flex: 1 1 0; width: 100%; height: auto; min-height: 72px; max-height: calc(250 * var(--pu, 1px)); stroke-width: 3.4; color: var(--r-text); }
+.hangman-board.mine .hangman-gallows :is(circle, path:nth-child(n+7)):not(.todo) { stroke: var(--r-accent); }
+.hangman-side { display: grid; gap: 4px; justify-items: center; text-align: center; }
+.hangman-board.mine .hangman-count { color: var(--r-muted); font-size: max(15px, calc(18 * var(--ph, 1px))); }
+.hangman-board.mine .hangman-missed { font-size: max(14px, calc(16 * var(--ph, 1px))); text-decoration: line-through; }
+.hangman-board.mine .hangman-word { justify-content: center; gap: calc(9 * var(--pu, 1px)); width: 100%; margin-bottom: calc(8 * var(--pu, 1px)); }
+.hangman-board.mine .hangman-tile { flex: 0 1 calc(46 * var(--pu, 1px)); min-width: 0; height: 1.45em; border-bottom: calc(6 * var(--pu, 1px)) solid var(--r-accent); font-size: calc(42 * var(--pu, 1px)); font-weight: 800; opacity: 1; }
+.hangman-board.mine .hangman-word:has(> :nth-child(9)) .hangman-tile { font-size: calc(32 * var(--pu, 1px)); } .hangman-board.mine .hangman-word:has(> :nth-child(13)) { gap: 4px; } .hangman-board.mine .hangman-word:has(> :nth-child(13)) .hangman-tile { font-size: calc(23 * var(--pu, 1px)); }
+.hangman-keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: calc(6 * var(--pu, 1px)); }
+/* On a narrow phone the keys use the edges too, and what lies between two keys belongs to them. */
+@media (max-width: 374px) { .room.kit-phone .hangman-keys { margin-inline: -14px; padding-inline: 2px; gap: 4px; } .hangman-key { position: relative; } .hangman-key::after { content: ''; position: absolute; inset: -2px; } }
+.room .hangman-key { min-width: 0; min-height: max(44px, calc(58 * var(--pu, 1px))); margin: 0; padding: 0; border: 0; border-radius: min(11px, var(--r-radius, 11px)); background: var(--r-surface); color: var(--r-text); font-size: calc(25 * var(--pu, 1px)); font-weight: 700; box-shadow: none; }
+.room .hangman-key:active:not(:disabled) { background: var(--r-accent); color: var(--r-accent-ink); }
+.room .hangman-key:disabled { opacity: .5; }
+.room .hangman-key.is-found { opacity: 1; background: color-mix(in srgb, var(--r-ok) 45%, var(--r-bg1)); }
+.room .hangman-key.is-wrong { opacity: .4; text-decoration: line-through; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .room.room-player.kit-phone:not(.phone-screen) .stage-card .step-hangman:has(.hangman-keys) { display: flex; flex-direction: row; align-items: stretch; gap: 20px; } .room.room-player.kit-phone:not(.phone-screen) .hangman-board.mine { flex: 2 1 0; min-width: 0; }
+  .room.room-player.kit-phone:not(.phone-screen) .stage-card .step-hangman > .step-question:has(.hangman-keys) { flex: 3 1 0; min-width: 0; justify-content: center; } .room.room-player.kit-phone:not(.phone-screen) .hangman-keys { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+}
 /* Board MgTv_hangman: the word's length, then a card per side in three columns, the cards filling the stage. */
 .hangman-screen { display: flex; flex-direction: column; gap: calc(20 * var(--qu, 1px)); width: 100%; flex: 1; min-height: 0; }
 .hangman-screen-note { margin: 0; text-align: center; font-size: calc(22 * var(--qf, 1px)); color: var(--r-muted); }
@@ -61,3 +72,6 @@
 .hangman-card-state { flex: none; font-size: calc(15 * var(--qf, 1px)); font-weight: 800; color: var(--r-muted); }
 .hangman-card-state.is-solved { color: var(--r-ok); }
 .hangman-card-state.is-out { color: var(--r-bad, #e8505b); }
+@media (orientation: landscape) and (max-height: 520px) {
+  .room.room-player.kit-phone:not(.phone-screen) .hangman-keys .hangman-key { min-height: 44px; }
+}

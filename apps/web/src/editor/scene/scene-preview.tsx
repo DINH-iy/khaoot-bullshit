@@ -584,7 +584,10 @@ export function ScenePreview({ definition, node, index, device, canvas, interact
         {teamPhase === 'final' ? <PhoneTeams teams={teamNames.map((name, position) => ({ name, color: defaultTeamColor(name, position) }))} sceneTitle={prompt} own={teamRules.screen} />
           : <PhoneForming teams={teamNames.map((name, position) => ({ name, color: defaultTeamColor(name, position) }))} phase={teamPhase} rules={teamRules} sceneTitle={prompt} />}
         {setUpSkipped}
-      </div> : <div className={`phone-screen room room-player ${classes}${compactPhone ? ' compact-game-preview' : ''}`} style={style}>
+      </div> : compactPhone ? <div className={`phone-screen room room-player q-phone kit-phone ${classes} compact-game-preview`} style={style}>
+        {/* Try it: the game as large as on a phone in a room, with Restart under it. */}
+        <div className="room-grid"><div className="room-main"><section className="stage-card kind-minigame"><div className="answers-slot">{practice}</div></section></div></div>
+      </div> : <div className={`phone-screen room room-player ${classes}`} style={style}>
         <SceneComposition layout={layout} media={phoneShows ? undefined : contentMedia('player')}>
           {stage.kind === 'info' && phoneShows !== 'nothing' && <p {...sceneTextProps(visibleTitleStyle, 'heading')}><SceneTextContent text={phoneLabel} format={visibleTitleStyle} /></p>}
           {!(stage.kind === 'info' ? phoneShows : phoneShows === 'nothing') && ((promptStyle || usesSlideTypography(stage.kind)) ? <p {...sceneTextProps(visiblePromptStyle)}><SceneTextContent text={stage.kind === 'info' ? prompt : phoneLabel}

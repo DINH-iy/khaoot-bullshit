@@ -1,0 +1,71 @@
+/* The map on the phone while playing (canvas page 68): to the edges of the phone, the question on it over a fade in the
+   style's background, the controls on the map and one big button. The result keeps geo.css's cards. */
+.room .geo-phone.geo-play { --geo-foot: calc(24px + max(48px, 68 * var(--pu, 1px)) + 14px + var(--geo-safe, 0px)); --geo-panel: color-mix(in srgb, var(--r-bg1) 92%, transparent); margin-top: 0; }
+.geo-play .geo-clue { z-index: 3; left: 0; right: 0; top: 0; flex-direction: column; gap: calc(12 * var(--pu, 1px)); padding: calc(20 * var(--pu, 1px)) 16px 0; border-radius: 0; background: none; box-shadow: none; text-align: center; pointer-events: none; }
+.geo-play .geo-clue::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -56px; background: linear-gradient(var(--r-bg1) 45%, transparent); }
+.geo-play .geo-clue > button { pointer-events: auto; }
+.geo-play .geo-clue-text { flex: none; align-items: center; gap: 6px; width: 100%; }
+.geo-play .geo-clue-text strong { max-width: 100%; font-family: var(--r-heading-font, inherit); font-size: calc(var(--size, 36) * var(--ph, 1px)); font-weight: 700; line-height: 1.08; letter-spacing: -.015em; text-wrap: balance; }
+.room.caps .geo-play .geo-clue-text strong { text-transform: uppercase; letter-spacing: .04em; }
+.geo-play .geo-clue-text > span:not(.visually-hidden) { color: color-mix(in srgb, var(--r-text) 82%, transparent); font-size: max(14px, calc(16 * var(--ph, 1px))); font-weight: 600; }
+.geo-play .geo-clue-text > .geo-border-names.geo-border-names { justify-content: center; color: var(--r-text); font-size: calc(23 * var(--ph, 1px)); font-weight: 700; }
+.geo-play .geo-border-names > span { color: inherit; font-size: inherit; }
+/* The flag, the outline or the photo, under the question. */
+.room .geo-play .geo-clue-picture { order: 1; flex-shrink: 0; width: calc(180 * var(--pu, 1px)); height: calc(120 * var(--pu, 1px)); border-radius: min(12px, var(--r-radius, 12px)); box-shadow: 0 10px 30px rgb(0 0 0 / .4); }
+.room .geo-play .geo-clue-shape { width: calc(140 * var(--pu, 1px)); height: calc(130 * var(--pu, 1px)); border-radius: min(16px, var(--r-radius, 16px)); background: var(--geo-panel); box-shadow: none; }
+.geo-play .geo-clue-shape svg { width: 86%; height: 86%; } .geo-play .geo-clue-shape path { fill: var(--r-accent); }
+/* What says something about the map: pills on it. */
+.geo-play :is(.geo-switch, .geo-mode, .geo-hint, .geo-country, .geo-pointing) { background: var(--geo-panel); }
+.room .geo-play .geo-switch-option { width: 46px; height: 44px; border-radius: 12px; } .geo-play .geo-switch { border-radius: 15px; } .geo-play .geo-mode { height: 36px; font-size: 14px; } .geo-play .geo-mode:not(.is-alone):not(.is-first) { top: calc(144px + var(--geo-clue-extra, 0px)); }
+.geo-play .geo-zoom { bottom: var(--geo-foot); gap: 8px; border-radius: 0; overflow: visible; background: none; }
+.room .geo-play .geo-zoom button { width: 52px; height: 52px; border: 0; border-radius: min(15px, var(--r-radius, 15px)); background: var(--geo-panel); } .geo-play .geo-zoom .app-icon { width: 24px; height: 24px; stroke-width: 2.4; }
+.geo-play .geo-country, .geo-play .geo-pointing { bottom: var(--geo-foot); height: 48px; font-size: calc(17px * var(--r-scale, 1)); } .geo-play span.geo-compass { bottom: var(--geo-foot); right: 76px; }
+/* The one button at the bottom. */
+.geo-play .geo-action { left: 16px; right: 16px; }
+.room .geo-play .geo-lock { min-height: max(48px, calc(68 * var(--pu, 1px))); height: auto; padding: 6px 14px; border-radius: var(--play-round, 18px); font-size: calc(24 * var(--ph, 1px)); font-weight: 700; line-height: 1.15; }
+.room .geo-play .geo-lock:disabled { background: color-mix(in srgb, var(--r-accent) 34%, var(--r-surface)); color: color-mix(in srgb, var(--r-text) 78%, transparent); }
+.room .geo-play :is(.geo-lock.geo-lock-quiet, p.geo-lock.geo-lock-quiet) { background: var(--r-surface); color: var(--r-text); }
+.room .geo-play .play-buttons > .geo-lock { flex: 1 1 0; width: auto; } .room .geo-play .play-buttons > .play-second { flex: 0 0 calc(88 * var(--pu, 1px)); }
+/* Which way?: how far the arrow reaches, big, and which way it points. */
+.geo-play .geo-readout { bottom: calc(var(--geo-foot) - 4px); flex-direction: column; gap: 0; height: auto; padding: 6px 20px; background: none; pointer-events: none; text-shadow: 0 0 14px var(--r-bg1), 0 0 4px var(--r-bg1); }
+.geo-play .geo-readout b { font-family: var(--r-heading-font, inherit); font-size: calc(46 * var(--ph, 1px)); font-weight: 700; line-height: 1.05; } .geo-play .geo-readout span { padding: 0; border: 0; color: var(--r-text); font-size: calc(18 * var(--ph, 1px)); } .geo-play .geo-readout .app-icon { color: var(--r-accent); width: 20px; height: 20px; }
+/* Neighbours: the countries tapped. */
+.geo-play .geo-picks { left: 16px; right: 16px; bottom: var(--geo-foot); justify-content: center; } .geo-play .geo-picks li { height: 34px; font-size: 15px; }
+.room.is-light .geo-play .geo-picks li { color: #14532d; background: #bbf7d0; } .room.is-light .geo-play .geo-picks li.is-wrong { color: #7f1d1d; background: #fecaca; }
+/* Hot and cold: what the last tap said. */
+.geo-hot-word { position: absolute; z-index: 2; left: 50%; bottom: calc(var(--geo-foot) + 14px); display: grid; justify-items: center; min-width: calc(200 * var(--pu, 1px)); margin: 0; padding: 8px calc(30 * var(--pu, 1px)) 10px; border-radius: 999px; transform: translateX(-50%); color: #1c1626; line-height: 1.1; pointer-events: none; }
+.geo-hot-word strong { font-family: var(--r-heading-font, inherit); font-size: calc(38 * var(--ph, 1px)); font-weight: 700; white-space: nowrap; } .geo-hot-word span { font-size: calc(17 * var(--ph, 1px)); font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) { .geo-hot-word { animation: geo-hot-in 220ms cubic-bezier(.2, .8, .2, 1); } }
+@keyframes geo-hot-in { from { opacity: 0; transform: translateX(-50%) scale(.9); } }
+/* Paint it and Draw the border: the brushes in a row, moving the map above them. */
+.geo-play .geo-tools { width: 100%; bottom: var(--geo-foot); gap: 10px calc(14 * var(--pu, 1px)); }
+.room .geo-play .geo-tools button { width: max(46px, calc(58 * var(--pu, 1px))); height: max(46px, calc(58 * var(--pu, 1px))); border-radius: min(16px, var(--r-radius, 16px)); background: var(--geo-panel); } .room .geo-play .geo-tools button[aria-pressed=true] { background: var(--r-accent); }
+.geo-play .geo-tools .app-icon { width: 26px; height: 26px; } .geo-play .geo-brush-dot { width: 28px; height: 28px; } .geo-play .geo-brush-dot.is-small { width: 14px; height: 14px; }
+.room .geo-play .geo-tools button.geo-move { flex: 0 0 auto; width: auto; height: 48px; margin: 0 calc(50% - 90px); padding: 0 16px; } .geo-play .geo-move .app-icon { width: 20px; height: 20px; } .geo-play .geo-tools:not(:has(> :nth-child(2))) .geo-move { margin: 0; }
+/* The number of Where and how many. */
+.geo-play .geo-number { gap: 10px; padding: calc(18 * var(--pu, 1px)) calc(24 * var(--pu, 1px)); border-radius: var(--play-round, 18px); background: var(--geo-panel); box-shadow: none; text-align: center; }
+.geo-play .geo-number-big { color: var(--r-text); font-family: var(--r-heading-font, inherit); font-size: calc(56 * var(--ph, 1px)); font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.geo-play .geo-number-kicker { justify-content: center; }
+.geo-play .geo-number-track input { height: 50px; } .geo-play .geo-number-track input::-webkit-slider-runnable-track { height: 16px; border-radius: 8px; } .geo-play .geo-number-track input::-moz-range-track { height: 16px; border-radius: 8px; }
+.geo-play .geo-number-track input::-webkit-slider-thumb { width: 50px; height: 50px; margin-top: -17px; border: 0; } .geo-play .geo-number-track input::-moz-range-thumb { width: 50px; height: 50px; border: 0; }
+.geo-play .geo-number-ticks { margin: 0 25px; font-size: 13px; }
+/* Street view: the street behind everything, *Go to the map* at the bottom; on the map a way back to the street. */
+.geo-play .geo-street-hint { left: 50%; bottom: var(--geo-foot); height: 48px; transform: translateX(-50%); font-size: calc(18 * var(--ph, 1px)); white-space: nowrap; pointer-events: none; } .geo-play .geo-street-hint .app-icon { width: 22px; height: 22px; }
+.geo-play .geo-credit { bottom: calc(var(--geo-foot) + 56px); }
+.geo-play p.geo-compass { top: calc(92px + var(--geo-clue-extra, 0px)); font-size: 14px; }
+.geo-phone.geo-play.has-street :is(.geo-hint, .geo-switch) { top: calc(84px + var(--geo-clue-extra, 0px)); } .geo-phone.geo-play.has-street .geo-mode { top: calc(144px + var(--geo-clue-extra, 0px)); } .geo-phone.geo-play.has-street .geo-mode.is-first { top: calc(88px + var(--geo-clue-extra, 0px)); }
+.room .geo-play .geo-street-thumb { right: auto; left: 16px; bottom: var(--geo-foot); } .room .geo-play .geo-street-thumb.is-words { display: flex; align-items: center; justify-content: center; gap: 8px; width: auto; height: 52px; padding: 0 16px; background: var(--geo-panel); color: var(--r-text); font-size: 16px; font-weight: 700; box-shadow: none; }
+.geo-phone.geo-play.has-street .geo-zoom { bottom: var(--geo-foot); } .geo-phone.geo-play.has-street .geo-country { bottom: calc(var(--geo-foot) + 108px); }
+/* A phone on its side: the words and the button on the left, the map behind everything. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .room:not(.phone-screen) .geo-phone.geo-play { min-height: 230px; --geo-clue-extra: 0px; }
+  .room:not(.phone-screen) .geo-play .geo-clue { right: auto; bottom: 0; width: 38%; padding: 10px 16px; justify-content: flex-start; } .room:not(.phone-screen) .geo-play .geo-clue::before { inset: 0 -40px 0 0; background: linear-gradient(90deg, var(--r-bg1) 45%, transparent); }
+  .room:not(.phone-screen) .geo-play > .geo-map { --geo-clue-extra: -74px !important; }
+  .room:not(.phone-screen) .geo-play .geo-action { right: auto; width: calc(38% - 16px); bottom: calc(12px + var(--geo-safe, 0px)); }
+  .room:not(.phone-screen) .geo-play .geo-action:has(.geo-number-sheet, .geo-locked) { width: 50%; }
+  .room:not(.phone-screen) .geo-play .geo-zoom { bottom: 16px; }
+  .room:not(.phone-screen) .geo-play :is(.geo-tools, .geo-hot-word, .geo-readout, .geo-street-hint) { left: 66%; bottom: 14px; max-width: 56%; } .room:not(.phone-screen) .geo-play :is(.geo-picks, .geo-country, .geo-pointing, .geo-street-thumb) { left: 42% !important; right: 76px; bottom: 14px; }
+  .room:not(.phone-screen) .geo-play .geo-notice { left: 42%; } .room:not(.phone-screen) .geo-play .geo-clue { gap: 8px; } .room:not(.phone-screen) .geo-play .geo-clue-text strong { font-size: calc(var(--size, 36) * .74px); }
+  .room:not(.phone-screen) .geo-play .geo-clue-picture { width: 108px; height: 72px; } .room:not(.phone-screen) .geo-play .geo-clue-shape { width: 92px; height: 84px; }
+}
+.room .geo-play .geo-number-track input { border: 0; padding: 0; background: none; box-shadow: none; }

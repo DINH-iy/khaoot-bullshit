@@ -35,11 +35,11 @@ test('Cut the Line takes a cut in tenths of a percent on a phone and reveals its
   const practiceMarker = practice.getByRole('slider', { name: 'Cut position' });
   await expect(practiceMarker).toHaveValue('500'); // tenths of a percent
   // The button is inside a scaled phone, so Chromium rounds its intersection by a fraction of a pixel.
-  await expect(practice.getByRole('button', { name: 'Lock in my cut' })).toBeInViewport({ ratio: .999 });
+  await expect(practice.getByRole('button', { name: 'Lock in', exact: true })).toBeInViewport({ ratio: .999 });
   await expect(practice.getByRole('button', { name: 'Restart' })).toBeInViewport({ ratio: .999 });
   expect(await practice.evaluate(element => element.scrollHeight <= element.clientHeight)).toBe(true);
   await expect(practice.locator('.mg-field-target')).toHaveText('Cut the bar at24%');
-  await practice.getByRole('button', { name: 'Lock in my cut' }).click();
+  await practice.getByRole('button', { name: 'Lock in', exact: true }).click();
   await expect(practice.locator('.cut-result')).toContainText('26 percentage points off');
   await expect(practice.locator('.cut-result dd')).toHaveText(['24%', '50%']);
   await expect(practice.getByRole('button', { name: 'Restart' })).toBeInViewport({ ratio: .999 });
@@ -75,7 +75,7 @@ test('Cut the Line takes a cut in tenths of a percent on a phone and reveals its
     const cut = tapped + 1;
     const difference = Math.abs(cut - 240);
     const percent = (tenths: number) => (tenths / 10).toLocaleString('en', { maximumFractionDigits: 1 });
-    await phone.getByRole('button', { name: 'Lock in my cut' }).tap();
+    await phone.getByRole('button', { name: 'Lock in', exact: true }).tap();
     // Locked in: the phone shows the target and its own cut; how far off waits for the reveal.
     await expect(phone.locator('.cut-result dd')).toHaveText(['24%', `${percent(cut)}%`]);
     await expect(phone.locator('.mg-done-moment')).toContainText('Done!');

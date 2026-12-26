@@ -21,7 +21,7 @@ export const countPoints = (drawing: Drawing) => drawing.strokes.reduce((sum, st
  * a single stroke (Perfect circle). The eraser paints in the paper's white, so it also
  * rubs out what is `under` (every drawing is shown on white).
  */
-export function DrawingPad({ value, onChange, under = [], blind = false, maxStrokes = 400, tools = true, oneStroke = false, disabled = false, label, onStrokeEnd, onStrokeProgress, bringIntoView = false, slider = false, tiles = false, compactColors = false }: {
+export function DrawingPad({ value, onChange, under = [], blind = false, maxStrokes = 400, tools = true, oneStroke = false, disabled = false, label, onStrokeEnd, onStrokeProgress, bringIntoView = false, slider = false, tiles = false, compactColors = false, fill = false }: {
   value: Drawing; onChange: (drawing: Drawing) => void; under?: readonly Drawing[]; blind?: boolean; maxStrokes?: number; tools?: boolean; oneStroke?: boolean; disabled?: boolean; label: string;
   onStrokeEnd?: (stroke: Stroke, drawing: Drawing) => void;
   /** The stroke being drawn, as it grows (number `strokeId` in the drawing): for showing it live elsewhere. */
@@ -34,6 +34,8 @@ export function DrawingPad({ value, onChange, under = [], blind = false, maxStro
   tiles?: boolean;
   /** The colours behind one swatch in the tool row (owner, 15 Dec 2026: the drawing takes priority over the tools). */
   compactColors?: boolean;
+  /** The paper is the largest square in the room its place on the phone leaves (page 68), without measuring; the colours lie open where there is room. */
+  fill?: boolean;
 }) {
   const t = useText(); const d = useTexts('drawing'); const surface = useRef<SVGSVGElement>(null); const hintId = useId();
   const pad = useRef<HTMLDivElement>(null); const toolbox = useRef<HTMLDivElement>(null);
@@ -93,10 +95,7 @@ export function DrawingPad({ value, onChange, under = [], blind = false, maxStro
   const cannotEdit = disabled || !value.strokes.length;
   const undo = () => onChange({ ...value, strokes: value.strokes.slice(0, -1) });
   const clear = () => onChange({ ...value, strokes: [] });
-  return <div ref={pad} className={`drawing-pad${tiles ? ' tile-tools' : ''}${slider ? ' slider-tools' : ''}${blind ? ' blind' : ''}${disabled ? ' disabled' : ''}${erasing ? ' erasing' : ''}`}>
-    {/* Impossible to miss: in a blind round your own lines stay hidden until you send the drawing. */}
-    {blind && <p className="blind-banner"><span aria-hidden="true"><Icon name="eye-off" size={22} /></span><strong>{t('drawing.blindTitle')}</strong><small>{t('drawing.blindHint')}</small></p>}
-    <svg ref={surface} className="drawing-surface" style={fitted ? { width: fitted } : undefined} viewBox={`0 0 ${DRAWING_SIZE} ${DRAWING_SIZE}`} role="application" aria-roledescription={d('area')} aria-label={label}
+  const paper = <svg ref={surface} className="drawing-surface" style={fitted && !fill ? { width: fitted } : undefined} viewBox={`0 0 ${DRAWING_SIZE} ${DRAWING_SIZE}`} role="application" aria-roledescription={d('area')} aria-label={label}
       aria-describedby={hintId} tabIndex={disabled ? -1 : 0} onKeyDown={key} onBlur={() => setPen(previous => ({ ...previous, active: false }))}
       onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>
       <rect width={DRAWING_SIZE} height={DRAWING_SIZE} fill="#ffffff" />
@@ -104,11 +103,15 @@ export function DrawingPad({ value, onChange, under = [], blind = false, maxStro
       {!blind && <Strokes strokes={value.strokes} />}
       {!blind && current && <Strokes strokes={[current]} />}
       {pen.active && <g className="drawing-pen" aria-hidden="true"><circle cx={pen.x} cy={pen.y} r={current ? 14 : 18} fill={current ? DRAWING_COLORS[ink] : 'none'} stroke="#6d3fd6" strokeWidth={4} /></g>}
-    </svg>
+    </svg>;
+  return <div ref={pad} className={`drawing-pad${fill ? ' fills' : ''}${tiles ? ' tile-tools' : ''}${slider ? ' slider-tools' : ''}${blind ? ' blind' : ''}${disabled ? ' disabled' : ''}${erasing ? ' erasing' : ''}`}>
+    {/* Impossible to miss: in a blind round your own lines stay hidden until you send the drawing. */}
+    {blind && <p className="blind-banner"><span aria-hidden="true"><Icon name="eye-off" size={22} /></span><strong>{t('drawing.blindTitle')}</strong><small>{t('drawing.blindHint')}</small></p>}
+    {fill ? <div className="drawing-sheet">{paper}</div> : paper}
     <p id={hintId} className="drawing-keys">{d('keyboard')}</p>
     {blind && <p className="drawing-note">{t('drawing.blind')} · {value.strokes.length + (current ? 1 : 0)}</p>}
     {tools && <div ref={toolbox} className={`drawing-tools${compactColors ? ' compact-colors' : ''}`}>
-      {(!compactColors || palette) && <div className="drawing-colors" role="radiogroup" aria-label={t('drawing.colour')}>{DRAWING_COLORS.map((swatch, index) => <button key={swatch} type="button" role="radio" aria-checked={!erasing && color === index} aria-label={d(COLOR_NAMES[index]!)}
+      {(!compactColors || palette || fill) && <div className={`drawing-colors${palette ? ' is-open' : ''}`} role="radiogroup" aria-label={t('drawing.colour')}>{DRAWING_COLORS.map((swatch, index) => <button key={swatch} type="button" role="radio" aria-checked={!erasing && color === index} aria-label={d(COLOR_NAMES[index]!)}
         style={{ background: swatch }} onClick={() => { setColor(index); setErasing(false); setPalette(false); }} />)}</div>}
       {/* Sizes, the eraser (it rubs out at the chosen size), undo and start over. On a short screen they share one row
           as icons (names stay as tooltips and for screen readers), so the drawing keeps its room. */}

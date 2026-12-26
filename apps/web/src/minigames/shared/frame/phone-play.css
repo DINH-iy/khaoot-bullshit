@@ -1,0 +1,109 @@
+/* The phone while playing (canvas page 68). The thing you tap, drag or draw on takes all the space, one big button at the
+   bottom says what happens. Colours, letters and corners come from the style (--r-*). Sizes are the board's own pixels
+   (390 wide) times --pu, which follows the phone: from a small one to a tablet. --ph also follows the text size. */
+.room.kit-phone { --pu: clamp(.7px, min(calc(100 * var(--vw, 1vw)) / 390, calc(100 * var(--dvh, 1dvh)) / 800), 1.6px); --ph: calc(var(--pu) * min(var(--r-scale, 1), 1.3)); --play-round: min(calc(26 * var(--pu)), calc(var(--r-radius, 18px) * 1.5)); }
+/* A phone in a preview or on the test bench: its own size counts, not the window's. */
+.phone .room.kit-phone { --pu: clamp(.7px, min(calc(var(--phone-w) * 1px) / 390, calc(var(--phone-h) * 1px) / 800), 1.6px); }
+
+/* The round fills the phone from the line at the top to the bottom. */
+.room.kit-phone .stage-card div:has(.mg-field) { flex: 1 1 auto; display: flex; flex-direction: column; align-items: stretch; min-height: 0; }
+.room .mg-field { flex: 1 1 auto; display: flex; flex-direction: column; align-items: stretch; gap: calc(16 * var(--pu, 1px)); width: 100%; min-height: 0; padding-top: calc(16 * var(--pu, 1px)); text-align: center; }
+.room .mg-field-area { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(16 * var(--pu, 1px)); min-height: 0; }
+
+/* Words: a title, a big number with its small word above it, a line that says something about this moment. */
+.play-title-box { flex: none; width: 100%; min-width: 0; }
+.room .play-title { margin: 0; font-family: var(--r-heading-font, inherit); font-size: calc(var(--size, 40) * var(--ph, 1px) * var(--fit, 1)); font-weight: 700; line-height: 1.08; letter-spacing: -.015em; text-align: center; text-wrap: balance; }
+.room.caps .play-title, .room.caps .play-word { text-transform: uppercase; letter-spacing: .04em; }
+.play-word { font-family: var(--r-heading-font, inherit); font-weight: 700; line-height: 1.04; letter-spacing: -.015em; }
+.mg-field-target { display: grid; margin: 0; }
+.mg-field-label { margin: 0; color: var(--r-muted); font-size: calc(24 * var(--ph, 1px)); line-height: 1.25; }
+.room .mg-field-value { margin: 0; font-family: var(--r-heading-font, inherit); font-size: calc(116 * var(--ph, 1px)); font-weight: 700; line-height: 1.04; letter-spacing: -.015em; font-variant-numeric: tabular-nums; }
+.mg-field-note { margin: 0; color: var(--r-muted); font-size: max(14px, calc(16 * var(--ph, 1px))); font-weight: 600; line-height: 1.35; }
+
+/* The one button at the bottom, and a quieter one beside or above it. */
+.room :is(.mg-field-action, .play-second) { flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: max(48px, calc(68 * var(--pu, 1px))); margin: 0; padding: 6px 14px; border: 0; border-radius: var(--play-round, 18px);
+  background: var(--r-accent); color: var(--r-accent-ink); font-size: calc(24 * var(--ph, 1px)); font-weight: 700; line-height: 1.15; box-shadow: none; }
+.room .play-second { background: var(--r-surface); color: var(--r-text); }
+.room .mg-field-action:disabled { opacity: 1; background: color-mix(in srgb, var(--r-accent) 34%, var(--r-surface)); color: color-mix(in srgb, var(--r-text) 72%, transparent); }
+.room .play-second:disabled { opacity: .5; }
+.room :is(.mg-field-action, .play-second, .play-pad, .play-tile):active:not(:disabled) { transform: scale(.98); }
+.room .play-buttons { flex: none; display: flex; gap: calc(14 * var(--pu, 1px)); }
+.room .play-buttons > .play-second { flex: 0 1 calc(120 * var(--pu, 1px)); width: auto; } .room .play-buttons > .mg-field-action { flex: 1 1 0; width: auto; }
+
+/* The pad: one surface you hit as fast as you can (Reaction duel, Clap the beat, Tap race). */
+.room.kit-phone .mg-pad.play-pad { flex: 1 1 auto; display: grid; place-items: center; place-content: center; gap: calc(20 * var(--pu)); width: 100%; min-height: calc(120 * var(--pu)); margin: 0; padding: 16px; border: 0; border-radius: var(--play-round);
+  background: var(--r-accent); color: var(--r-accent-ink); box-shadow: none; }
+
+/* A big coloured choice (a door, left or right): its colour is one of the style's answer colours, and the style's tiles
+   say how it is filled (as on the shared screen). */
+.room .play-tile { --tile: var(--a2); display: grid; place-items: center; place-content: center; min-width: 0; min-height: 44px; margin: 0; padding: 8px; border: 0; border-radius: var(--play-round, 18px); background: var(--tile); color: var(--a-text); box-shadow: none; }
+.room.tiles-outline .play-tile { background: color-mix(in srgb, var(--tile) 10%, var(--r-bg1)); color: var(--r-text); box-shadow: inset 0 0 0 3px var(--tile); }
+.room.tiles-glass .play-tile { background: color-mix(in srgb, var(--tile) 82%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, white 25%, transparent); }
+.room .play-tile:disabled { opacity: .5; }
+.room .play-tile.is-chosen, .room .play-tile.is-chosen:disabled { opacity: 1; box-shadow: 0 0 0 calc(6 * var(--pu, 1px)) var(--r-accent); }
+
+/* A low phone keeps the maker's own title small, so the game still fits under it. */
+@media (max-height: 700px) and (orientation: portrait) { .room.kit-phone.q-phone.mg-asks .stage-card #stage-heading { margin: 6px 0 0; font-size: calc(16px * var(--r-scale, 1)); } }
+
+/* The clock grows in the last five seconds. */
+.room.kit-phone .phone-line-time.is-ending > .phone-clock { display: inline-block; font-size: 1.5em; line-height: 1; animation: phone-clock-grow 260ms var(--ease-out, ease-out) both; transform-origin: right center; }
+@keyframes phone-clock-grow { from { transform: scale(.67); } }
+
+/* On its side: the words and the button on the left, the game on the right. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .room-player.kit-phone:not(.phone-screen) { --pu: clamp(.7px, calc(100 * var(--dvh, 1dvh)) / 440, 1.1px); }
+  .room.room-player.kit-phone:not(.phone-screen) .mg-field:has(> .mg-field-area) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: minmax(0, 1fr) auto; gap: 10px 20px; }
+  .room.room-player.kit-phone:not(.phone-screen) .mg-field:has(> .mg-field-area) > * { grid-column: 1; }
+  .room.room-player.kit-phone:not(.phone-screen) .mg-field:has(> .mg-field-area) > :is(.play-title-box, .mg-field-target) { align-self: center; }
+  .room.room-player.kit-phone:not(.phone-screen) .mg-field:has(> .mg-field-area) > .mg-field-area { grid-column: 2; grid-row: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room :is(.mg-field-action, .play-second, .play-pad, .play-tile):active:not(:disabled) { transform: none; }
+  .room.kit-phone .phone-line-time.is-ending > .phone-clock { animation: none; }
+}
+
+/* Two tall choices beside each other under their question (Left or right, Heads or tails). */
+.play-ask-block { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(12 * var(--pu, 1px)); min-height: 0; }
+.play-pair { flex: 4 1 calc(200 * var(--pu, 1px)); max-height: calc(460 * var(--pu, 1px)); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(14 * var(--pu, 1px)); min-height: calc(200 * var(--pu, 1px)); }
+@media (orientation: landscape) and (max-height: 520px) {
+  .room.room-player.kit-phone:not(.phone-screen) .mg-field:has(> .play-pair) { flex-direction: row; gap: 20px; } .room.room-player.kit-phone:not(.phone-screen) .play-pair { flex: 3; } .room.room-player.kit-phone:not(.phone-screen) .play-ask-block { flex: 2; }
+}
+
+/* A box whose content is sized by it needs a zero basis: with an automatic one the browser reads its height as nothing. */
+.room .mg-field-area.is-measured { flex: 1 1 0; container-type: size; }
+
+/* The paper: the largest square in the room there is, the tools under it (beside it on a phone on its side). */
+.room .drawing-pad.fills { flex: 1 1 auto; display: flex; flex-direction: column; gap: calc(12 * var(--pu, 1px)); width: 100%; min-height: 0; margin: 0; }
+.room .drawing-pad.fills > .drawing-sheet { flex: 1 1 0; display: grid; place-items: center; min-height: 160px; container-type: size; }
+.drawing-pad.fills .drawing-surface { width: min(100cqw, 100cqh); border-radius: var(--play-round, 18px); box-shadow: none; }
+.drawing-pad.fills > .drawing-tools { flex: none; width: 100%; }
+/* The colours lie open; a low phone keeps them behind the swatch, so the paper stays large. */
+.room .drawing-pad.fills .drawing-colors { position: static; gap: 0; padding: 0; background: none; box-shadow: none; }
+.room .drawing-pad.fills .drawing-colors button { display: block; height: 44px; aspect-ratio: auto; border: 3px solid transparent; border-radius: 50%; background-clip: padding-box; outline-offset: -4px; }
+.room .drawing-pad.fills .drawing-colors button { width: 44px; max-width: 100%; justify-self: center; }
+.room .drawing-pad.fills .drawing-colors button[aria-checked=true] { outline: 3px solid var(--r-accent); outline-offset: -1px; }
+.room .drawing-pad.fills .drawing-row button { min-height: 48px; border-radius: min(14px, var(--r-radius, 14px)); background: var(--r-surface); }
+@media (min-height: 741px) { .drawing-pad.fills .drawing-swatch { display: none !important; } .drawing-pad.fills.tile-tools .compact-colors .drawing-row { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+@media (max-height: 740px) {
+  .drawing-pad.fills .drawing-colors:not(.is-open) { display: none; }
+  .room .drawing-pad.fills .drawing-colors.is-open { position: absolute; padding: 10px; background: color-mix(in srgb, var(--r-text) 12%, var(--r-bg2, #1d1b2e)); box-shadow: 0 12px 32px rgb(0 0 0 / .4); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .room.room-player.kit-phone:not(.phone-screen) .mg-field:has(> .draw-place) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: minmax(0, 1fr) auto; gap: 10px 20px; }
+  .room.room-player.kit-phone:not(.phone-screen) .mg-field:has(> .draw-place) > * { grid-column: 1; align-self: center; }
+  .room.room-player.kit-phone:not(.phone-screen) .mg-field:has(> .draw-place) > .draw-place { grid-column: 2; grid-row: 1 / -1; align-self: stretch; justify-self: stretch; width: 100%; }
+  .room.room-player.kit-phone:not(.phone-screen) .drawing-pad.fills.tile-tools { flex-direction: row; }
+  .room.room-player.kit-phone:not(.phone-screen) .drawing-pad.fills.tile-tools > .drawing-tools { flex: 0 0 104px; }
+  .room.room-player.kit-phone:not(.phone-screen) .drawing-pad.fills.tile-tools .drawing-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; align-content: center; height: 100%; }
+  .room.room-player.kit-phone:not(.phone-screen) .drawing-pad.fills.tile-tools :is(.drawing-widths, .drawing-actions) { display: contents; }
+  .room.room-player.kit-phone:not(.phone-screen) .drawing-pad.fills .drawing-colors.is-open { left: auto; right: calc(100% + 8px); bottom: 0; width: 380px; }
+}
+/* The paper's place in a round. */
+.room .draw-place { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .room.room-player.kit-phone:not(.phone-screen) .drawing-pad.fills > .drawing-sheet { flex: 1 1 0; align-self: stretch; height: calc(calc(100 * var(--dvh, 1dvh)) - 102px); }
+}
+
+/* A word on a tile is never broken: a long one is smaller (--letters is its length). */
+.room .play-tile:has(> .is-fitted) { container-type: inline-size; }
+.room .play-tile > .play-word.is-fitted { font-size: min(var(--word, calc(44 * var(--ph, 1px))), 150cqw / var(--letters, 5)); overflow-wrap: normal; }

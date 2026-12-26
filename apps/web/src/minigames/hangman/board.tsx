@@ -33,15 +33,13 @@ function Board({ side, mine }: { side: StepSideView; mine: boolean }) {
   const gallows = <Gallows parts={hanged ? HANGMAN_PARTS : hangmanParts(wrong, lives)} label={h('gallows', { wrong, lives })} small={!mine} />;
   if (own?.success) {
     const missed = own.data.guessed.filter(letter => !own.data.pattern.includes(letter));
-    // Board Mg_hangman: the gallows with the count and wrong letters beside it, the word big under them.
+    // Page 68: the gallows big in the middle, how many are wrong, and the word under it; wrong letters show on the keys.
     return <div className="hangman-board mine">
-      <div className="hangman-head">
-        {gallows}
-        <div className="hangman-side">
+      {gallows}
+      <div className="hangman-side">
           <p className="hangman-count">{solved ? <strong className="hangman-ok">✓ {h('solved')}</strong> : hanged ? <strong className="hangman-out">{h('hanged')}</strong> : <strong>{h('wrongOf', { wrong, lives })}</strong>}</p>
-          {missed.length > 0 && <p className="hangman-missed">{h('wrongSoFar', { letters: missed.join(', ').toUpperCase() })}</p>}
+          {missed.length > 0 && <p className="visually-hidden">{h('wrongSoFar', { letters: missed.join(', ').toUpperCase() })}</p>}
           {own.data.words?.length ? <p className="hangman-missed words" aria-label={`${h('wrongWords')}: ${own.data.words.join(', ').toUpperCase()}`}><span aria-hidden="true">{own.data.words.join(' · ').toUpperCase()}</span></p> : null}
-        </div>
       </div>
       <WordTiles pattern={own.data.pattern} label={h('word', { pattern: own.data.pattern.replace(/_/g, '…').toUpperCase() })} />
     </div>;
@@ -55,7 +53,7 @@ function WordGuess({ own, disabled, onChoose }: { own: unknown; disabled: boolea
   const [open, setOpen] = useState(false); const [text, setText] = useState('');
   const tried = HangmanOwnViewSchema.safeParse(own).data?.words ?? [];
   const word = HangmanWordSchema.safeParse(text); const valid = word.success && !tried.includes(word.data);
-  if (!open) return <button type="button" className="ghost hangman-word-open" disabled={disabled} onClick={() => setOpen(true)}>{h('guessWholeWord')}</button>;
+  if (!open) return <button type="button" className="play-second hangman-word-open" disabled={disabled} onClick={() => setOpen(true)}>{h('knowWord')}</button>;
   return <form className="hangman-word-guess" onSubmit={event => { event.preventDefault(); if (valid) { onChoose(hangmanWordMove(word.data)); setText(''); setOpen(false); } }}>
     <label>{h('wordField')}<input value={text} maxLength={40} autoComplete="off" autoCapitalize="none" spellCheck={false} autoFocus onChange={event => setText(event.target.value)} /></label>
     <button type="submit" className="primary" disabled={disabled || !valid}>{h('guess')}</button>
@@ -63,16 +61,13 @@ function WordGuess({ own, disabled, onChoose }: { own: unknown; disabled: boolea
   </form>;
 }
 
-/** The letter keyboard (board Mg_hangman): letters found turn green, wrong ones red, both stay greyed. */
+/** The letter keyboard (page 68): letters found turn green, wrong ones fade with a line through them. */
 function Keyboard({ options, own, disabled, onChoose }: StepControlProps) {
   const mine = HangmanOwnViewSchema.safeParse(own).data;
-  return <div className="mg-field hangman-field">
-    <div className="mg-field-area" />
-    <div className="hangman-keys" role="group" aria-label={h('ask')}>
+  return <div className="hangman-keys" role="group" aria-label={h('ask')}>
       {HANGMAN_ALPHABET.map(letter => { const used = mine?.guessed.includes(letter) ?? false; const state = !used ? '' : mine?.pattern.includes(letter) ? ' is-found' : ' is-wrong';
         return <button key={letter} type="button" className={`hangman-key${state}`} disabled={disabled || used || !options.includes(letter)}
           aria-label={h('letter', { letter: letter.toUpperCase() })} onClick={() => onChoose(letter)}>{letter.toUpperCase()}</button>; })}
-    </div>
   </div>;
 }
 

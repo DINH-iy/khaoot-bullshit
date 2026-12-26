@@ -1,10 +1,10 @@
-/* Stop the clock (board Mg_clock): the target, the clock in a round face (it fades away), and a red STOP. */
-.mg-stop-clock .mg-field-area { gap: 28px; }
-.clock-face { display: grid; place-content: center; gap: 6px; width: 230px; aspect-ratio: 1; border-radius: 50%; background: var(--r-surface); transition: opacity 400ms ease; }
-.clock-time { margin: 0; font-size: calc(64px * var(--r-scale, 1)); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-.clock-note { margin: 0; max-width: 170px; color: var(--r-muted); font-size: 13px; }
+/* Stop the clock (page 68): the target as the title, the clock in a ring of marks (its time fades away), and a big STOP. */
+.clock-face { position: relative; display: grid; place-items: center; width: min(100%, calc(300 * var(--pu, 1px))); aspect-ratio: 1; max-height: 100%; }
+.clock-face > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--r-text); stroke-linecap: round; }
+.clock-time { margin: 0; font-size: calc(80 * var(--ph, 1px)); font-variant-numeric: tabular-nums; transition: opacity 400ms ease; }
 .clock-face.is-gone .clock-time { opacity: .35; }
-.room .mg-field-action.stop { min-height: 76px; border-radius: 22px; background: #e11d48; color: #fff; font-size: calc(30px * var(--r-scale, 1)); font-weight: 900; letter-spacing: .02em; text-transform: uppercase; }
+.room .mg-field-action.stop { flex: 0 1 calc(210 * var(--pu, 1px)); min-height: 72px; background: var(--r-bad); color: var(--r-bg1); font-size: calc(92 * var(--ph, 1px)); text-transform: uppercase; }
+@media (prefers-reduced-motion: reduce) { .clock-time { transition: none; } }
 
 /* Done (page 53, 11): your time big, the target under it. */
 .clock-done { display: flex; flex-direction: column; align-items: center; gap: 24px; }

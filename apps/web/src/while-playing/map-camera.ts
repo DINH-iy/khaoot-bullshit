@@ -30,10 +30,16 @@ export function globeView(place: GlobePlace, size: Size): { camera: MapCamera; p
   const side = (at: number, whole: number) => at * 2 >= whole ? [Math.round(at * 2 - whole), 0] as const : [0, Math.round(whole - at * 2)] as const;
   const [left, right] = side(x, size.width); const [top, bottom] = side(y, size.height);
   // Seen from one and a half screens above it (MapLibre's camera) a ball looks smaller than it is, so it is made larger.
-  const seen = place.radius * scale; const eye = size.height * 1.5; const real = seen * (seen / eye + Math.hypot(seen / eye, 1));
-  // The globe is as large as the flat world at its middle's latitude would be, so further north it grows.
-  return { camera: { center: { ...place.start }, zoom: Math.log2(real * 2 * Math.PI * Math.cos(place.start.lat * Math.PI / 180) / TILE) }, padding: { top, right, bottom, left } };
+  return { camera: { center: { ...place.start }, zoom: globeZoom(place.radius * scale, size.height, place.start.lat) }, padding: { top, right, bottom, left } };
 }
+/** The zoom at which the globe is seen with this radius on a map this high. */
+export function globeZoom(seen: number, height: number, lat: number): number {
+  const eye = height * 1.5; const real = seen * (seen / eye + Math.hypot(seen / eye, 1));
+  // The globe is as large as the flat world at its middle's latitude would be, so further north it grows.
+  return Math.log2(real * 2 * Math.PI * Math.cos(lat * Math.PI / 180) / TILE);
+}
+/** The whole globe on a phone (canvas page 68): from edge to edge. The same for every place, so it says nothing. */
+export const phoneGlobeZoom = ({ width, height }: Size, lat: number) => globeZoom(Math.min(width * .52, height * .42), height, lat);
 
 /** The slow turn of the globe: about four minutes for once around, eastward. */
 export const TURN_DEGREES_PER_S = 1.5;

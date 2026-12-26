@@ -28,7 +28,10 @@ async function line(page: Page, from: [number, number], to: [number, number]) {
 async function fits(page: Page) {
   // On a phone the colours can wait behind one swatch: then the swatch is what must fit.
   const colours = await page.locator('.drawing-swatch').isVisible() ? '.drawing-swatch' : '.drawing-colors';
-  for (const part of ['.drawing-surface', colours, '.drawing-widths', '.drawing-actions']) await expect(page.locator(part)).toBeInViewport({ ratio: 1 });
+  for (const part of ['.drawing-surface', colours]) await expect(page.locator(part)).toBeInViewport({ ratio: 1 });
+  // The sizes, the eraser, undo and start over: every button itself (in Pass the pencil they share one grid).
+  const buttons = page.locator(':is(.drawing-widths, .drawing-actions) button'); expect(await buttons.count()).toBe(7);
+  for (const button of await buttons.all()) await expect(button).toBeInViewport({ ratio: 1 });
   // …and on the screen (no bar at the bottom during the game, page 50).
   const bottom = page.viewportSize()!.height;
   const tools = (await page.locator('.drawing-tools').boundingBox())!;

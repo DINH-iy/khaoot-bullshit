@@ -1323,3 +1323,44 @@ Compared on 26 Dec 2026 with `npm run design:compare` on `?components=set-up` (a
 | Draw together, *Text* | No button | The question is at the bottom of *Ideas* | The table has no *Text* there, and the setting stays. |
 | A scene that is just added | — | The set-up opens by itself; *Cancel* keeps the scene as it was added | Choosing goes straight to setting up. The scene itself is undone with Undo. |
 | A *Minigame draw*, and the arcade | — | A draw keeps its own window *Configure minigame*; the arcade keeps its own way to choose | The spec is about one minigame in a scene. |
+
+## 68 The phone while playing (step 11.8 C)
+
+Compared on 26 Dec 2026 with `npm run design:compare` on `?components=phone-playing` (all 30 views).
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| The line at the top | The name and a round clock | The line of page 50, as it was; its time grows in the last 5 seconds | The spec keeps that line. |
+| Letters | Inter | The app's own font | As on every screen. |
+| Neighbours | Germany in colour and zoomed in | The whole globe, nothing marked; gold when every neighbour is found | Finding the country is part of the game (owner, 26 Dec 2026). |
+| Paint it | Zoomed in on the area | The whole globe | The same. |
+| Where and how many | The country in colour and zoomed in | The whole globe; the number comes after the pin | The same. |
+| Which way? | The arrow almost the right way | A direction by chance, at least 60 degrees from the right one, the same on every phone. It is no answer until it is moved | The same. The server draws it: a phone does not know the right way. |
+| Flags, Country shapes | Zoomed in; the country coloured | The whole globe, nothing marked | A board that shows more than the server gives away is wrong. |
+| Draw the border | Two countries in two colours | The two as one shape in one colour, without the line between them; it opens close to the border, as before | The line is the answer. |
+| Maps | A blue sea, brown land | The style's own colours | As in 64. |
+| Maps | Plus and minus | Also the whole globe, globe or flat, *Move the map*, the direction in words, the names tapped | These exist; nothing is lost. |
+| Hot and cold | *Warm* | The word and how far, when the scene tells it | As it was. |
+| Country shapes | *Lock in* | The country's name, as with flags | One way in both games; *Lock in* where the map has no names. |
+| Draw the border | *Again* | An undo arrow | It takes back one line; a new line starts over by itself. |
+| Street view | *To the map* | *Go to the map*, the compass, and a way back from the map | The two tabs are gone: the big button and the small picture do the same. |
+| Lucky doors, Left or right, Heads or Tails | *Door 2* at the bottom | A tap sends it at once | The controls do not change. |
+| Lucky doors | Two rows of two | Up to three doors beside each other, more in rows of two | The maker sets the number. |
+| Clap the beat | — | *Use microphone* under the pad | It stays. |
+| Tap race | Only the count | Your place and the gap under it; the others' bars only for screen readers | It says something about this moment. |
+| Speed run | A maze of lines | The real course in tiles, and *Up* and the others fade when you cannot go there | The course is what is played. |
+| Brick Rally | Twenty bricks, a tall field | The scene's own bricks in the field's own shape; no hearts with unlimited lives | The game is worked out on that shape. |
+| Match the Angle | Half a circle | A whole circle with 0° marked | Every angle can be asked. |
+| Perfect circle, Pass the pencil | A tall paper | A square one, as large as it goes | Every drawing is square. |
+| Pass the pencil | Six colours and undo | All sixteen colours, the sizes, the eraser, undo and clear; on a low phone the colours open from a button | Nothing is lost. |
+| Draw together | One part of the paper, six colours | The paper and row of page 54, with *Done* over the whole width | The colours, sizes, pictures and magnifier stay. |
+| Count the Dots | — | The dots above the question on a phone without a shared screen | As it was. |
+| Roulette | Five chips, the numbers, red, 0 and black | Also *Free*, your own chip, dozens, columns, halves, odd and even, undo, your points and the stake | Nothing is lost. The side game has the same table. |
+| Drive the bus | One card | Every card so far, the four steps, what a wrong guess costs | It says something about this moment. |
+| Hangman | — | How many are wrong | The same. |
+| Undercover | The word is open | Hidden until you tap it | Somebody may look along. |
+| Left or right | — | How many have picked | It says something about this moment. |
+| Small phones (320 wide) | — | Roulette's squares are 46 × 37 and Hangman's letters 41 wide | The whole table and alphabet have to fit; between two letters the nearest one counts. |
+| Try this scene (the editor) | — | The same phone as in a room, with *Restart* under the game | It still had a small phone of its own. |
+| A title of your own on a low phone | — | Small above the game; Roulette's squares get 33 to 38 high | So nothing scrolls. |
+| Neon night | Filled colours | An outline in each colour | The style's own tiles. |

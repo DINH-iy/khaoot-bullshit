@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { BeforeResults } from '../../src/before-results/screen.js';
 import type { Stage } from '../../src/results/model.js';
 import { sample } from '../../src/results/samples/minigames.js';
-import { flatAt, flatBox, globeView, GLOBES, lastView, mainland, rememberView, secondsTurned, shapeBox, turned, TURN_DEGREES_PER_S } from '../../src/while-playing/map-camera.js';
+import { flatAt, flatBox, globeView, GLOBES, lastView, mainland, phoneGlobeZoom, rememberView, secondsTurned, shapeBox, turned, TURN_DEGREES_PER_S } from '../../src/while-playing/map-camera.js';
 import { PlayScreen } from '../../src/while-playing/screen.js';
 
 const SIZE = { width: 1440, height: 810 };
@@ -35,6 +35,12 @@ describe('a map round on the shared screen', () => {
 });
 
 describe('where the map looks', () => {
+  it('shows the whole globe on every phone, from edge to edge but never higher than the map', () => {
+    // The globe's radius as MapLibre draws it at that zoom, seen from one and a half screens away.
+    const seen = (size: { width: number; height: number }) => { const real = 512 * 2 ** phoneGlobeZoom(size, 22) / (2 * Math.PI * Math.cos(22 * Math.PI / 180)); const eye = size.height * 1.5; return eye * real / Math.sqrt((eye + real) ** 2 - real ** 2); };
+    expect(seen({ width: 390, height: 778 })).toBeCloseTo(390 * .52, 0);
+    expect(seen({ width: 740, height: 294 })).toBeCloseTo(294 * .42, 0);
+  });
   it('puts the globe where the board has it, on any screen', () => {
     for (const size of [SIZE, { width: 1920, height: 1080 }, { width: 1024, height: 768 }]) for (const place of Object.values(GLOBES)) {
       const { padding, camera } = globeView(place, size); const scale = Math.min(size.width / 1440, size.height / 810);

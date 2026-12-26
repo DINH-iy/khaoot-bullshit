@@ -1,16 +1,10 @@
 /* Undercover / Mr. White: the own word card, the round line, and the table of players. */
 .uc-table { display: grid; gap: 10px; }
-.uc-word { display: grid; justify-items: center; gap: 8px; padding: 12px; border-radius: 14px; background: var(--r-card-strong); border: 1px solid var(--r-line); text-align: center; }
-.uc-word-text { display: grid; gap: 4px; margin: 0; }
-.uc-word-text strong { font-size: 1.7rem; font-weight: 900; }
-.uc-word-text small { color: var(--r-muted); }
-.room .uc-reveal { width: 100%; min-height: 56px; border: 2px dashed var(--r-line); background: transparent; color: var(--r-text); font-weight: 800; }
 .uc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .uc-time { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--r-muted); }
 .uc-ask, .uc-note, .uc-last { margin: 0; }
 .uc-last { padding: 8px 12px; border-radius: 12px; background: var(--r-card-strong); font-weight: 700; }
 .uc-winner { margin: 0; font-size: 1.4rem; font-weight: 900; color: var(--r-ok); }
-.room .uc-main { width: 100%; }
 .room .uc-next { justify-self: start; }
 .uc-players { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .uc-player { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 4px 10px 4px 4px; border-radius: 999px; background: var(--r-card-strong); border: 2px solid transparent; color: var(--r-text); font-weight: 700; text-align: left; }
@@ -28,11 +22,7 @@
 .uc-roles li { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 2px; border-radius: 999px; background: var(--r-card-strong); }
 .uc-players li.runoff .uc-player { border-color: var(--r-accent); border-style: dashed; }
 
-/* Board Mg_undercover: the word on a violet card, one row per player with what they are doing, a note at the foot. */
-.uc-word { padding: 18px 16px; border: 0; border-radius: 20px; background: linear-gradient(160deg, #3b2f8f, #251d5c); color: #fff; }
-.uc-word-label { margin: 0; color: rgb(255 255 255 / .75); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
-.uc-word-text strong { font-size: calc(44px * var(--r-scale, 1)); }
-.room .uc-word .uc-reveal { border-color: rgb(255 255 255 / .35); color: #fff; }
+/* The host's page: one row per player with what they are doing, a note at the foot. */
 .uc-players { grid-template-columns: minmax(0, 1fr); }
 .uc-player { border-radius: 14px; }
 .uc-players li.speaking .uc-player { border-color: #f59e0b; background: color-mix(in srgb, #f59e0b 18%, var(--r-card-strong)); }
@@ -41,6 +31,35 @@
 .uc-status.now { color: #f59e0b; }
 .uc-players li.gone .uc-role { color: var(--r-bad); }
 .uc-foot { margin: auto 0 0; padding-top: 10px; color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); text-align: center; }
+/* The phone (page 68): your word on a big coloured card (a tap shows and hides it), what to do, everybody's face. */
+.uc-word { flex: 2 1 calc(120 * var(--pu, 1px)); display: grid; max-height: calc(250 * var(--pu, 1px)); min-height: calc(110 * var(--pu, 1px)); }
+.room .play-tile.uc-reveal { --tile: var(--a5); gap: calc(8 * var(--pu, 1px)); width: 100%; }
+.uc-word-label { font-size: calc(21 * var(--ph, 1px)); opacity: .85; }
+.uc-word-text { max-width: 100%; font-size: calc(76 * var(--ph, 1px)); overflow-wrap: anywhere; } .uc-word-text.is-long { font-size: calc(44 * var(--ph, 1px)); }
+.uc-word-show { font-size: calc(32 * var(--ph, 1px)); }
+.uc-reveal small { max-width: 34ch; font-size: max(14px, calc(16 * var(--ph, 1px))); line-height: 1.35; }
+.uc-word-hide { display: inline-flex; align-items: center; gap: 6px; font-size: max(14px, calc(16 * var(--ph, 1px))); font-weight: 600; }
+.room.kit-phone .uc-table:not(.mg-field) { display: grid; gap: 20px; padding-top: 16px; } .room.kit-phone .uc-table:not(.mg-field) .uc-word { min-height: 200px; }
+.room.kit-phone .uc-table .uc-head { flex: none; justify-content: center; gap: 14px; color: var(--r-muted); font-size: max(14px, calc(17 * var(--ph, 1px))); }
+.room.kit-phone .uc-table :is(.uc-ask, .uc-note, .uc-last) { flex: none; font-size: max(14px, calc(17 * var(--ph, 1px))); }
+.room.kit-phone .uc-next { align-self: center; flex: none; min-height: 48px; }
+.room.kit-phone .uc-players { flex: 1 1 auto; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: center; gap: calc(10 * var(--pu, 1px)) 4px; min-height: 0; }
+.room.kit-phone .uc-players li { min-width: 0; margin: 0; }
+.room.kit-phone .uc-player { position: relative; flex-direction: column; gap: calc(6 * var(--pu, 1px)); min-height: 0; padding: 6px 2px; border: 0; border-radius: min(18px, var(--r-radius, 18px)); background: none; text-align: center; opacity: .5; }
+.room.kit-phone .uc-players li.speaking .uc-player { background: none; opacity: 1; }
+.room.kit-phone .phase-vote .uc-player, .room.kit-phone .phase-done .uc-player { opacity: 1; }
+.room.kit-phone button.uc-player { background: var(--r-surface); } .room.kit-phone button.uc-player[aria-pressed=true] { background: color-mix(in srgb, var(--r-accent) 22%, var(--r-surface)); box-shadow: inset 0 0 0 3px var(--r-accent); }
+.room.kit-phone .uc-players li.runoff .uc-player { outline: 2px dashed var(--r-accent); outline-offset: -2px; }
+.room.kit-phone .uc-players li.gone .uc-player { opacity: .4; }
+.room.kit-phone .uc-player > .avatar { width: calc(72 * var(--pu, 1px)) !important; height: calc(72 * var(--pu, 1px)) !important; } .room.kit-phone .uc-players.is-many .uc-player > .avatar { width: calc(46 * var(--pu, 1px)) !important; height: calc(46 * var(--pu, 1px)) !important; }
+.room.kit-phone .uc-name { flex: none; max-width: 100%; font-size: max(14px, calc(17 * var(--ph, 1px))); }
+.room.kit-phone .uc-status, .room.kit-phone .uc-role { max-width: 100%; margin: 0; padding: 0; background: none; font-size: 13px; line-height: 1.2; white-space: normal; } .room.kit-phone .uc-status.now { color: var(--r-accent); }
+.room.kit-phone .uc-badge:not(.speaking) { position: absolute; right: 8px; top: 4px; color: var(--r-ok); font-weight: 800; }
+.room.kit-phone .uc-guess { flex: 1; align-content: center; } .room.kit-phone .uc-guess input { width: 100%; min-height: 56px; font-size: 20px; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .room.room-player.kit-phone:not(.phone-screen) .uc-table.mg-field { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-content: center; gap: 8px 20px; }
+  .room.room-player.kit-phone:not(.phone-screen) .uc-table.mg-field > * { grid-column: 2; } .room.room-player.kit-phone:not(.phone-screen) .uc-table.mg-field > .uc-word { grid-column: 1; grid-row: 1 / span 8; }
+}
 /* Board MgTv_undercover: the circle of players, the speaker ringed, the time in the middle, the round's card beside it. */
 .uc-screen { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) calc(380 * var(--qu, 1px)); gap: calc(40 * var(--qu, 1px)); align-items: center; }
 .uc-ring { position: relative; height: 100%; min-height: calc(300 * var(--qu, 1px)); }
@@ -56,3 +75,8 @@
 .uc-screen-how { margin: 0; font-size: calc(16 * var(--qf, 1px)); line-height: 1.5; color: var(--r-muted); }
 .uc-screen-chips { display: flex; flex-wrap: wrap; gap: calc(8 * var(--qu, 1px)); margin: 0; }
 .uc-screen-chips span { display: flex; align-items: center; height: calc(30 * var(--qu, 1px)); padding: 0 calc(12 * var(--qu, 1px)); border-radius: 999px; background: var(--r-bg, #0e0e13); font-size: calc(14 * var(--qf, 1px)); font-weight: 600; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .room.room-player.kit-phone:not(.phone-screen) .uc-table > .uc-word { height: 0; min-height: 100%; max-height: none; } .room.room-player.kit-phone:not(.phone-screen) .uc-player > .avatar { width: 44px !important; height: 44px !important; } .room.room-player.kit-phone:not(.phone-screen) .uc-players { grid-template-columns: repeat(6, minmax(0, 1fr)); } .room.room-player.kit-phone:not(.phone-screen) .uc-table .uc-head { display: none; }
+}
+/* A small phone: a lower word and smaller faces, so everything stays on it. */
+@media (max-height: 700px) and (orientation: portrait) { .uc-word { flex-basis: 96px; min-height: 0; } .room.kit-phone .uc-player > .avatar { width: 46px !important; height: 46px !important; } .room.kit-phone .uc-table.mg-field { gap: 8px; padding-top: 8px; } }

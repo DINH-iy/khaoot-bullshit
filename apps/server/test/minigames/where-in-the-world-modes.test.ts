@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { GeoOutline, GeoSettings, MinigameScoring } from '@party/contracts';
+import { COMPASS_ARROW_AWAY, geoBearing, type GeoOutline, type GeoSettings, type MinigameScoring } from '@party/contracts';
 import { judgePlay, playPoints, ranksByPoints, roundCountry } from '../../src/minigames/where-in-the-world/modes.js';
 import { playView } from '../../src/minigames/where-in-the-world/play-view.js';
 import { GameError } from '../../src/game/errors.js';
@@ -107,6 +107,14 @@ describe('what a screen gets while playing: never the answer', () => {
     const view = playView(base({ play: 'flag', secret: { code: 'DEU' } }), run);
     expect(view).toEqual({ geoFlag: `/api/geo/flags/${run}` });
     expect(JSON.stringify(view)).not.toContain('DEU');
+  });
+  it('starts the arrow of Which way? in a direction by chance, never near the right one', () => {
+    const start = { at: { lat: 52.37, lon: 4.9 }, name: 'Amsterdam' }; const at = { lat: 41.9, lon: 12.5 };
+    const settings = base({ play: 'compass', start, answer: { kind: 'spot', at, name: 'Rome' } }); const right = geoBearing(start.at, at);
+    const arrows = Array.from({ length: 200 }, (_, index) => (playView(settings, `run-${index}`) as { geoArrow: number }).geoArrow);
+    for (const arrow of arrows) expect(Math.abs(((arrow - right + 540) % 360) - 180)).toBeGreaterThanOrEqual(COMPASS_ARROW_AWAY);
+    expect(new Set(arrows).size).toBeGreaterThan(80);
+    expect(playView(settings, 'run-7')).toEqual(playView(settings, 'run-7'));
   });
   it('sends the shape as a picture without coordinates', () => {
     const view = playView(base({ play: 'shape', secret: { code: 'DEU' } }), run) as { geoShape?: string };

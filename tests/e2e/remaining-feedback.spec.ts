@@ -76,7 +76,7 @@ test('Clap the beat scores synthetic microphone input and taps, then releases th
     await expect(host.locator('html')).toHaveAttribute('data-test-minigame-animation', 'blur');
     await phone.getByRole('button', { name: 'Use microphone', exact: true }).click();
     await expect(phone.locator('html')).toHaveAttribute('data-test-mic', 'live');
-    const now = phone.locator('.clap-pad').getByText('Clap or tap now!', { exact: true });
+    const now = phone.getByText('Clap or tap now!', { exact: true });
     await expect(now).toBeVisible();
     await phone.evaluate(() => window.dispatchEvent(new Event('test-clap')));
     await expect(phone.getByText('1 of 6 beats')).toBeVisible();
@@ -84,7 +84,7 @@ test('Clap the beat scores synthetic microphone input and taps, then releases th
     await expect(now).toBeVisible();
     await phone.getByRole('button', { name: 'Tap beat', exact: true }).click();
     await expect(phone.getByText('2 of 6 beats')).toBeVisible();
-    await expect(phone.getByText('2 / 6', { exact: true })).toBeVisible();
+    await expect(phone.getByText('Done! 2 / 6', { exact: true })).toBeVisible();
     await expect(phone.locator('html')).toHaveAttribute('data-test-mic', 'stopped');
     await host.getByRole('button', { name: 'Close answers' }).click();
     await host.getByRole('button', { name: 'Reveal results' }).click();

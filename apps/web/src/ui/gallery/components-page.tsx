@@ -21,6 +21,7 @@ import { HowItWorksPage } from './how-it-works-page.js';
 import { GettingReadyPage } from './getting-ready-page.js';
 import { TogetherPage } from './together-page.js';
 import { SetUpPage } from './set-up-page.js';
+import { PhonePlayingPage } from './phone-playing-page.js';
 import { NextScenePage } from './next-scene-page.js';
 import './components-page.css';
 
@@ -60,6 +61,8 @@ export function ComponentsPage() {
   if (params.get('components') === 'together') return <TogetherPage params={params} />;
   // ?components=set-up: page 67's wall of minigames and their set-up window.
   if (params.get('components') === 'set-up') return <SetUpPage params={params} />;
+  // ?components=phone-playing: page 68's phone in the middle of every minigame and map game.
+  if (params.get('components') === 'phone-playing') return <PhonePlayingPage params={params} />;
   // ?components=next-scene: page 66's animations to the next scene, the host's line and the choices.
   if (params.get('components') === 'next-scene') return <NextScenePage params={params} />;
   return <main className="components-page">

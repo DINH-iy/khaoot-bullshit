@@ -216,3 +216,16 @@
 @keyframes dt-grow { from { width: 0; } }
 @keyframes dt-flash { 50% { fill: #ffe9a8; } }
 @keyframes dt-snap { from { transform: translate(var(--dx), var(--dy)); } }
+
+/* Drawing (page 68): what to draw as the title, the paper, the pencil row, and Done over the whole width where there is room. */
+.room.kit-phone .is-drawing .dt-idea { justify-content: center; min-height: 0; padding: 0 4px; background: none; text-align: center; } .room.kit-phone .is-drawing .dt-idea .app-icon { display: none; }
+.room.kit-phone .is-drawing .dt-idea b { flex: 0 1 auto; font-family: var(--r-heading-font, inherit); font-size: calc(32 * var(--ph)); font-weight: 700; line-height: 1.1; letter-spacing: -.015em; text-wrap: balance; }
+.room.kit-phone .is-drawing :is(.dt-square-in, .dt-surface) { border-radius: var(--play-round); }
+.room.kit-phone .is-drawing .dt-bar > .dt-button { border-radius: var(--play-round); font-size: calc(22 * var(--ph)); font-weight: 700; }
+@media (min-height: 741px) { .room.kit-phone .is-drawing .dt-bar { flex-wrap: wrap; margin-top: auto; } .room.kit-phone .is-drawing .dt-bar > button:not(.dt-button) { flex: 1 1 58px; } .room.kit-phone .is-drawing .dt-bar > .dt-button { flex: 1 0 100%; height: calc(68 * var(--pu)); } }
+@media (orientation: landscape) and (max-height: 520px) {
+  .room.room-player.kit-phone:not(.phone-screen) .is-drawing .dt-pad { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 10px 20px; } .room.room-player.kit-phone:not(.phone-screen) .is-drawing .dt-square { grid-row: 1 / -1; width: calc(calc(100 * var(--dvh, 1dvh)) - 128px); height: calc(calc(100 * var(--dvh, 1dvh)) - 128px); min-height: 200px; } .room.room-player.kit-phone:not(.phone-screen) .is-drawing .dt-bar { align-self: end; flex-wrap: wrap; }
+  .room.room-player.kit-phone:not(.phone-screen) .is-drawing .dt-bar > .dt-button { flex: 1 0 100%; }
+}
+@media (max-width: 359px) { .room.kit-phone .is-drawing :is(.dt-frame, .dt-frame-add, .dt-round), .room.kit-phone .is-drawing .dt-frame svg { width: 44px; height: 44px; } }
+.room.kit-phone.caps .is-drawing .dt-idea b { text-transform: uppercase; letter-spacing: .04em; }

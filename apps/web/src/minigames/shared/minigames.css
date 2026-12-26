@@ -12,8 +12,6 @@
 .room .mg-pad.wait { background: var(--r-bad); color: #1a0505; }
 .room .mg-pad.go { background: var(--r-ok); color: #04170e; }
 .room .mg-pad:active { transform: scale(.98); }
-.mg-cut-line, .mg-match-angle { display: grid; gap: 1rem; place-items: center; width: min(100%, 28rem); }
-.mg-cut-line button, .mg-match-angle button { min-height: 44px; min-width: min(100%, 11rem); }
 .mg-results { display: grid; gap: 8px; container-type: inline-size; }
 .room .kind-minigame .round-results { padding: 0; border: 0; background: none; --results-gap: 8px; }
 @media (prefers-reduced-motion: reduce) { .room .mg-pad:active { transform: none; } }
@@ -58,7 +56,6 @@
 .mg-waiting .text-icon, .mg-waiting svg { flex: none; color: var(--r-ok); }
 .mg-waiting strong { font-size: clamp(1.5rem, calc(6 * var(--vw, 1vw)), 2rem); color: var(--r-accent); line-height: 1.15; font-variant-numeric: tabular-nums; }
 .mg-results h3 { margin-block: 0 8px; font-size: 1rem; }
-.mg-perfect-circle .drawing-pad { width: min(100%, clamp(10rem, 50svh, 34rem)); }
 .clap-beat > p { margin: 0; text-align: center; }
 
 
@@ -71,12 +68,6 @@
 @media (max-height: 600px) {
   .room-player:has(.kind-minigame) .room-bar { padding-block: 5px; }
   .room-player:has(.kind-minigame) .round-info { padding-block: 4px; }
-  .room-player .kind-minigame .graph-phone .graph-chart { max-width: min(100%, max(10rem, calc((100svh - 25.5rem) * 1.25))); }
-  .room-player .kind-minigame .graph-phone .graph-reading { min-block-size: 2em; line-height: 1.25; }
-  .room-player .kind-minigame .mg-match-angle .mg-angle-dial { width: min(100%, 13rem, 37svh); }
-  .room-player .kind-minigame .mg-perfect-circle .drawing-pad { width: min(100%, max(9rem, calc(100svh - 21rem))); }
-  .room-player .kind-minigame .speed-run-board { width: min(100%, 54svh); }
-  .room-player .kind-minigame .mg-pad:not(.reaction-pad) { min-height: clamp(48px, 23svh, 8rem); }
 }
 
 /* The team badge and the timer can share a row on the narrowest phones. */

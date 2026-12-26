@@ -7,14 +7,17 @@
   transform: translate(-50%, -50%); background: var(--r-text);
 }
 .mg-dot-form { width: 100%; text-align: center; }
-/* Board Mg_dots: the guess big between − and +, steps under it. */
-.dot-stepper { display: grid; grid-template-columns: 64px minmax(0, 150px) 64px; align-items: center; justify-content: center; gap: 22px; }
-.room .mg-dot-form .dot-stepper input[type=text], .room .mg-dot-form .dot-stepper input[type=text]:focus { width: 100%; min-height: 72px; padding: 0; border: 0; background: transparent; box-shadow: none; text-align: center; color: inherit;
-  font-size: calc(68px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
+/* Page 68: the guess as big as it goes, four steps under it. */
+.dot-phone { width: 100%; }
+.room .mg-dot-form .mg-field-area input[type=text], .room .mg-dot-form .mg-field-area input[type=text]:focus { width: 100%; min-height: 1.1em; padding: 0; border: 0; background: transparent; box-shadow: none; text-align: center; color: inherit;
+  font-family: var(--r-heading-font, inherit); font-size: calc(160 * var(--ph, 1px)); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.room .mg-dot-form .mg-field-area input[type=text]:focus-visible { outline: 3px solid var(--r-accent); outline-offset: -3px; border-radius: var(--play-round, 18px); }
 .mg-dot-form input::placeholder { color: var(--r-muted); opacity: .65; }
-.room .mg-dot-form .dot-step-big { width: 64px; height: 64px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 18px; background: var(--r-surface, rgb(255 255 255 / .06)); color: inherit; font-size: 28px; box-shadow: none; }
-.dot-steps { display: flex; justify-content: center; gap: 8px; }
-.room .mg-dot-form .dot-steps button { min-width: 46px; min-height: 40px; margin: 0; padding: 0 10px; border: 0; border-radius: 10px; background: var(--r-surface, rgb(255 255 255 / .06)); color: inherit; font-size: 15px; font-weight: 800; box-shadow: none; }
+.dot-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(8 * var(--pu, 1px)); width: 100%; margin-block: calc(24 * var(--pu, 1px)); }
+.room .mg-dot-form .dot-steps button { min-width: 0; min-height: max(48px, calc(84 * var(--pu, 1px))); margin: 0; padding: 0; border: 0; border-radius: var(--play-round, 18px); background: var(--r-surface); color: var(--r-text); font-size: calc(27 * var(--ph, 1px)); font-weight: 700; box-shadow: none; }
+.room .mg-dot-form .dot-steps button:active:not(:disabled) { background: var(--r-accent); color: var(--r-accent-ink); }
+/* A phone that also shows the dots (no shared screen): a smaller number under them. */
+.mg-dot-phone + .mg-dot-form .mg-field-area input[type=text], .room .mg-dot-phone + .mg-dot-form .mg-field-area input[type=text]:focus { font-size: calc(84 * var(--ph, 1px)); } .room .mg-dot-phone + .mg-dot-form .dot-steps { margin-block: 0; }
 .mg-dot-reveal { display: grid; gap: 8px; }
 /* A phone without a screen: the board and the guess below it share the height. */
 .mg-dot-phone { --dot-surround: 24rem; width: 100%; margin-block-end: 12px; }
@@ -56,3 +59,7 @@
   box-shadow: 0 0 0 calc(24 * var(--qu, 1px)) var(--r-surface, rgb(255 255 255 / .06)); }
 .room.kit-screen .dot-screen-board .mg-dot-board > span:not(.dot-screen-left) { width: calc(var(--dot-h) * var(--dot-s, 1) * (100cqh - 48 * var(--qu, 1px))); }
 .room.kit-screen .dot-screen-board .mg-dot-board > .dot-screen-left { right: calc(-4 * var(--qu, 1px)); top: calc(-6 * var(--qu, 1px)); }
+@media (orientation: landscape) and (max-height: 520px) {
+  .room.room-player.kit-phone:not(.phone-screen) :has(> .mg-dot-phone) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: center; } .room.room-player.kit-phone:not(.phone-screen) .mg-dot-phone { --dot-surround: 100px; margin: 0; }
+  .room.room-player.kit-phone:not(.phone-screen) .mg-dot-phone + .mg-field { display: flex; } .room.room-player.kit-phone:not(.phone-screen) .mg-dot-phone + .mg-dot-form .mg-field-area input[type=text] { font-size: 64px; }
+}

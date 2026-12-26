@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { useTexts } from '../../i18n/texts.js';
 import type { Result } from '../shared/countdown.js';
 import { Icon } from '../../presentation/icons.js';
+import { PhoneTitle, TileWord } from '../shared/frame/phone-title.js';
 import './coin.css';
 
 const mark = (side: CoinSide) => side === 'heads' ? '♛' : '✦';
@@ -15,17 +16,17 @@ export function CoinChoices({ disabled, onPick }: { disabled: boolean; onPick: (
     </button>)}</div>;
 }
 
-/** Board Mg_coin: the question in the middle, the two coins as big buttons at the bottom (H and T, the sides' first letters). */
+/** Page 68: the question and two tall tiles with a coin (H and T, the sides' first letters); the one picked so far has a line around it. */
 export function CoinPhone({ picked, disabled, onResult }: { picked?: number | undefined; disabled: boolean; onResult: (result: Result) => void }) {
   const t = useTexts('coin');
   return <div className="mg-field mg-coin-phone">
-    <div className="mg-field-area"><p className="coin-ask">{t('ask')}</p><p className="mg-field-note coin-sub">{t('oneFlip')}</p></div>
-    <div className="coin-choices">{COIN_SIDES.map(side =>
-      <button key={side} type="button" className={`coin-choice${picked === COIN_SIDES.indexOf(side) ? ' is-picked' : ''}`} aria-pressed={picked === COIN_SIDES.indexOf(side)} disabled={disabled}
+    <div className="play-ask-block"><PhoneTitle size={46} text={t('ask')} /></div>
+    <div className="play-pair">{COIN_SIDES.map(side =>
+      <button key={side} type="button" className={`play-tile coin-choice${picked === COIN_SIDES.indexOf(side) ? ' is-picked' : ''}`} aria-pressed={picked === COIN_SIDES.indexOf(side)} disabled={disabled}
         onClick={() => { if (picked !== COIN_SIDES.indexOf(side)) onResult({ value: COIN_SIDES.indexOf(side) }); }}>
-        <span className={`coin-face ${side}`} aria-hidden="true">{t(side).charAt(0).toLocaleUpperCase()}</span>{t(side)}
+        <span className={`coin-face ${side}`} aria-hidden="true">{t(side).charAt(0).toLocaleUpperCase()}</span><TileWord text={t(side)} />
       </button>)}</div>
-    <p className="mg-field-note coin-change" role="status">{picked === undefined ? t('canChange') : t('picked', { side: t(COIN_SIDES[picked] ?? 'heads') })}</p>
+    <p className="visually-hidden" role="status">{picked === undefined ? t('canChange') : t('picked', { side: t(COIN_SIDES[picked] ?? 'heads') })}</p>
   </div>;
 }
 

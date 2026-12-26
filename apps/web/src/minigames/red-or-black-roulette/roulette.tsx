@@ -53,9 +53,9 @@ export function RouletteReveal({ pocket, animate }: { pocket: number; animate: b
   </div>;
 }
 
-// The numbers in six rows of six, as on board Mg_roulette: 1–18 on the left half, 19–36 on the right (row r: 3r+1…3r+3, 3r+19…3r+21).
-const NUMBER_ROWS = Array.from({ length: 6 }, (_, row) => [1, 2, 3, 19, 20, 21].map(first => first + 3 * row));
-const OUTSIDE_ROWS: RouletteOutside[][] = [['dozen1', 'dozen2', 'dozen3', 'column1', 'column2', 'column3'], ['low', 'even', 'red', 'black', 'odd', 'high']];
+// The numbers in six rows of six, in order (page 68); red, the 0 and black under them, then the other bets.
+const NUMBERS = Array.from({ length: 36 }, (_, index) => index + 1);
+const OUTSIDE_ROWS: RouletteOutside[][] = [['dozen1', 'dozen2', 'dozen3', 'column1', 'column2', 'column3'], ['low', 'even', 'odd', 'high']];
 // On the table, columns carry a short label; their full name is what assistive technology reads.
 const shortLabel = (guess: RouletteOutside) => guess === 'column1' ? 'column1Short' : guess === 'column2' ? 'column2Short' : guess === 'column3' ? 'column3Short' : guess;
 const amount = (value: number) => value.toLocaleString(currentLanguage());
@@ -70,8 +70,8 @@ const saveOwnChip = (value: number) => { try { localStorage.setItem(OWN_CHIP_KEY
  * players pick a chip (or type their own) and tap squares to stack it (up to `limit` in all); without, one tap picks one
  * free bet. `unit` names what `limit` counts. The table keeps the bets until `onSubmit`; remount it (a new key) to clear it.
  */
-export function RouletteBoard({ stakes, limit, disabled, action, onSubmit, unit = 'points' }: {
-  stakes: boolean; limit: number; disabled: boolean; action: string; onSubmit: (bets: RouletteBets) => void; unit?: 'points' | 'chips';
+export function RouletteBoard({ stakes, limit, disabled, action, actionFor, onSubmit, unit = 'points' }: {
+  stakes: boolean; limit: number; disabled: boolean; action: string; /** What the button says once there is a stake (“Lock in 10”). */ actionFor?: (stake: string) => string; onSubmit: (bets: RouletteBets) => void; unit?: 'points' | 'chips';
 }) {
   const t = useTexts('roulette');
   const group = useId();
@@ -108,40 +108,39 @@ export function RouletteBoard({ stakes, limit, disabled, action, onSubmit, unit 
   };
 
   return <div className="roulette-table">
-    {stakes && <p className="roulette-head"><span>{t(unit === 'chips' ? 'yourChips' : 'yourPoints')} <strong>{amount(limit)}</strong></span><span>{t('payLine')}</span></p>}
+    {stakes && <p className="roulette-head"><span>{t(unit === 'chips' ? 'yourChips' : 'yourPoints')} <strong>{amount(limit)}</strong></span><strong className="roulette-stake">{value || stake ? t('stake', { amount: amount(stake), limit: amount(limit) }) : t('freeStake')}</strong></p>}
     {chips.length > 0 && <fieldset className="roulette-chips" disabled={disabled}><legend className="visually-hidden">{t('chip')}</legend>
       {[0, ...chips].map(option => <label key={option} className={chip === option ? 'chosen' : ''}>
-        <input type="radio" name={group} checked={chip === option} onChange={() => { pick(option); setEditing(false); }} />{option === 0 ? t('free') : amount(option)}</label>)}
+        <input type="radio" name={group} checked={chip === option} onChange={() => { pick(option); setEditing(false); }} /><span>{option === 0 ? t('free') : amount(option)}</span></label>)}
       {/* The own chip: ✎ until it has an amount; tapped when chosen (or without an amount) it opens the amount field. */}
       <label className={`roulette-own-chip${chip === 'own' ? ' chosen' : ''}`} title={t('ownChip')}>
         <input type="radio" name={group} checked={chip === 'own'} aria-label={ownChip === null ? t('ownChip') : t('ownChipAmount', { amount: amount(ownChip) })}
           onChange={() => { pick('own'); if (ownChip === null) { setDraft(''); setEditing(true); } }}
           onClick={() => { if (chip === 'own' && ownChip !== null) { setDraft(String(ownChip)); setEditing(open => !open); } }} />
-        {ownChip === null ? <Icon name="pencil" size={18} /> : amount(ownChip)}</label>
+        <span>{ownChip === null ? <Icon name="pencil" size={18} /> : amount(ownChip)}</span></label>
     </fieldset>}
     {editing && <form className="roulette-own" onSubmit={event => { event.preventDefault(); if (!validOwn) return; setOwn(typed); saveOwnChip(typed); setEditing(false); }}>
       <label><span>{t('yourChip')}</span><input inputMode="numeric" autoFocus value={draft} onChange={event => setDraft(event.target.value.replace(/\D/g, '').slice(0, 6))} /></label>
       <button type="submit" className="primary" disabled={!validOwn}>{t('useChip')}</button>
     </form>}
     {editing && <small className="roulette-own-hint">{t(unit === 'chips' ? 'ownHintChips' : 'ownHintPoints', { amount: amount(most) })}</small>}
-    {!editing && <p className="roulette-hint">{t(value ? 'place' : 'freeHint')}</p>}
+    {!editing && <p className="visually-hidden">{t(value ? 'place' : 'freeHint')}</p>}
     <div className="roulette-board" role="group" aria-label={t('board')}>
-      {square(0, ' zero')}
-      {NUMBER_ROWS.flat().map(number => square(number))}
-      {OUTSIDE_ROWS.map(row => <div key={row[0]} className="roulette-outside">{row.map(guess => square(guess, ' outside-bet'))}</div>)}
+      {NUMBERS.map(number => square(number))}
+      <div className="roulette-colours">{square('red', ' is-wide')}{square(0, ' is-wide')}{square('black', ' is-wide')}</div>
+      {OUTSIDE_ROWS.map(row => <div key={row[0]} className={`roulette-outside of-${row.length}`}>{row.map(guess => square(guess, ' outside-bet'))}</div>)}
     </div>
     <div className="roulette-controls">
-      <span className="roulette-stake">{value || stake ? t('stake', { amount: amount(stake), limit: amount(limit) }) : t('freeStake')}</span>
-      <button type="button" className="ghost roulette-undo" aria-label={t('undo')} title={t('undo')} disabled={disabled || placed.length === 0}
-        onClick={() => setPlaced(entries => entries.slice(0, -1))}><Icon name="undo-2" size={20} /></button>
-      <button type="button" className="primary" disabled={disabled || bets.length === 0} onClick={() => onSubmit(bets)}>{action}</button>
+      <button type="button" className="play-second roulette-undo" aria-label={t('undo')} title={t('undo')} disabled={disabled || placed.length === 0}
+        onClick={() => setPlaced(entries => entries.slice(0, -1))}><Icon name="undo-2" size={26} /></button>
+      <button type="button" className="mg-field-action" disabled={disabled || bets.length === 0} onClick={() => onSubmit(bets)}>{stake > 0 && actionFor ? actionFor(amount(stake)) : action}</button>
     </div>
   </div>;
 }
 
 /** The hosted round and the arcade: bet points (up to `limit`) on the one shared spin. */
 export function RoulettePhone({ limit, disabled, onResult }: { limit: number; disabled: boolean; onResult: (result: Result) => void }) {
-  const t = useTexts('roulette');
-  return <RouletteBoard stakes={limit > 0} limit={limit} disabled={disabled} action={t('lockIn')}
+  const t = useTexts('roulette'); const k = useTexts('minigame-kit');
+  return <RouletteBoard stakes={limit > 0} limit={limit} disabled={disabled} action={t('lockIn')} actionFor={stake => k('lockInValue', { value: stake })}
     onSubmit={bets => onResult({ value: rouletteStake(bets), bets })} />;
 }

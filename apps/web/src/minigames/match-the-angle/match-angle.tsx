@@ -35,10 +35,10 @@ export function MatchAngle({ target, disabled, onResult }: { target: number; dis
     setAngle(wrapAngle(Math.round(Math.atan2(y, x) * 1800 / Math.PI)));
   };
 
-  // Board Mg_angle: the target on top, the dial (0° marked on the right) and *Lock in my angle* at the bottom.
+  // Page 68: the target big, the dial (a dashed circle: every angle can be asked, 0° on the right) and *Lock in*.
   return <div className="mg-field mg-match-angle">
     <div className="mg-field-target"><p className="mg-field-label">{k('aimAt')}</p><p className="mg-field-value">{target}°</p></div>
-    <div className="mg-field-area">
+    <div className="mg-field-area is-measured">
     <div className="mg-angle-dial" role="slider" tabIndex={disabled ? -1 : 0} aria-disabled={disabled}
       aria-label={t('anglePosition')} aria-valuemin={0} aria-valuemax={359.9} aria-valuenow={angle / 10} aria-valuetext={`${tenths(angle)}°`}
       onPointerDown={event => {
@@ -70,6 +70,6 @@ export function MatchAngle({ target, disabled, onResult }: { target: number; dis
       <span className="mg-angle-zero" aria-hidden="true">0°</span>
     </div>
     </div>
-    <button type="button" className="mg-field-action" disabled={disabled} onClick={() => onResult({ value: angle })}>{k('lockMyAngle')}</button>
+    <button type="button" className="mg-field-action" disabled={disabled} onClick={() => onResult({ value: angle })}>{k('lockIn')}</button>
   </div>;
 }

@@ -1,5 +1,5 @@
 .mg-relay, .mg-turn, .mg-relay-screen { display: grid; gap: 12px; width: 100%; justify-items: center; }
-.mg-relay .drawing-view, .mg-turn .drawing-pad { width: min(100%, 34rem); }
+.mg-relay .drawing-view { width: min(100%, 34rem); }
 .mg-relay-screen .drawing-gallery { width: 100%; }
 
 .drawing-animation .actions { justify-content: center; gap: 0.35rem; }
@@ -8,13 +8,12 @@
 .animation-choices { margin: 0; padding: 0; list-style: none; }
 .room-player .mg-relay-vote .drawing-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .room-player .mg-relay-vote .drawing-view { width: min(100%, 9rem, 22svh); margin-inline: auto; }
-.room-player .mg-turn { gap: 8px; }
 .room-player .mg-relay > .drawing-view { width: min(100%, max(10rem, calc(100svh - 20rem))); }
-.room-player .mg-turn .mg-sub { font-size: .9375rem; text-align: center; }
-.mg-turn-head { display: grid; gap: 2px; width: 100%; }
-.room-player .mg-turn .mg-turn-head .mg-sub { text-align: start; }
-/* The seconds stay together and stand out a little: a small badge after the turn line. */
-.turn-seconds { display: inline-block; white-space: nowrap; padding: 1px 8px; border-radius: 999px; background: var(--r-card-strong); font-variant-numeric: tabular-nums; }
+/* This phone's turn (page 68), and watching the team draw. */
+.mg-turn-head { flex: none; display: grid; gap: 6px; }
+.turn-seconds { color: var(--r-accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.room .mg-field.relay-watch { align-items: center; justify-content: center; } .room.kit-phone .relay-watch .mg-sub { font-size: calc(20 * var(--ph, 1px)); font-weight: 700; }
+.relay-watch .drawing-view { border-radius: var(--play-round, 18px); }
 /* Board MgTv_relay: one tall white column per team, filling the screen. */
 .relay-tv { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: calc(12 * var(--qu, 1px)); }
 .relay-tv-teams { flex: 1; min-height: 0; width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(16 * var(--qu, 1px)); margin: 0; padding: 0; list-style: none; }
@@ -24,3 +23,7 @@
 .relay-tv-paper { flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; border-radius: calc(18 * var(--qu, 1px)); background: #fff; }
 .relay-tv-paper .drawing-view { width: 100%; max-height: 100%; border: 0; box-shadow: none; }
 .relay-tv-who { margin: 0; font-size: calc(15 * var(--qf, 1px)); color: var(--r-muted); }
+/* A low phone: the colour, the sizes and the tools in two rows, so each stays large enough to hit. */
+@media (max-height: 740px) and (orientation: portrait) {
+  .room .mg-turn .drawing-pad.fills.tile-tools .compact-colors > .drawing-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } .mg-turn .drawing-pad.fills.tile-tools .drawing-row > :is(.drawing-widths, .drawing-actions) { display: contents; }
+}

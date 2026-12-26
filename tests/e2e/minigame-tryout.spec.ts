@@ -136,8 +136,8 @@ test('every hosted minigame opens and reveals a compact phone result in the benc
     reaction: '.reaction-pad', 'clap-beat': '.clap-pad', 'tap-race': '.mg-tap-race .mg-pad', 'speed-run': '.speed-pad',
     'stop-clock': '.mg-stop-clock', 'lucky-doors': '.door-picks', 'perfect-circle': '.drawing-pad', 'cut-the-line': '.mg-cut-line',
     'match-the-angle': '.mg-match-angle', 'count-the-dots': '.mg-dot-form', 'draw-the-graph': '.graph-phone',
-    'heads-or-tails': '.coin-choices', 'red-or-black-roulette': '.roulette-table',
-    'relay-drawing': '.mg-relay', 'brick-rally': '.brick-rally', bus: '.bus-picks', majority: '.majority-picks', hangman: '.hangman-keys', 'draw-together': '.dt-phone',
+    'heads-or-tails': '.mg-coin-phone .play-pair', 'red-or-black-roulette': '.roulette-table',
+    'relay-drawing': '.mg-relay', 'brick-rally': '.brick-rally', bus: '.bus-picks', majority: '.step-majority .play-pair', hangman: '.hangman-keys', 'draw-together': '.dt-phone',
     // Two bench phones are too few for Undercover: it says so (the three-phone game is tested below).
     undercover: '.uc-few', 'where-in-the-world': '.geo-phone:not(.geo-phone-result)',
   };
@@ -305,7 +305,7 @@ test('Galgje: the phone guesses letters of a hidden word; the host screen sees o
   if (process.env['TEAM_SHOTS']) { await page.waitForTimeout(800); await page.screenshot({ path: `${process.env['TEAM_SHOTS']}/hangman-bench.png` }); }
   // Guessing the whole word: a wrong word costs a life and is listed with the wrong letters.
   const before = Number((await phone.getByRole('img', { name: /^Gallows:/ }).getAttribute('aria-label'))!.match(/(\d+) of/)![1]);
-  await phone.getByRole('button', { name: 'Guess the whole word' }).click();
+  await phone.getByRole('button', { name: 'I know the word' }).click();
   await phone.getByLabel('The whole word').fill('Zzzzz');
   await phone.getByRole('button', { name: 'Guess', exact: true }).click();
   await expect(phone.getByLabel('Wrong words: ZZZZZ')).toBeVisible();
@@ -331,14 +331,14 @@ test('Undercover: three phones each see their own word, give clues in turn and v
   // Each phone hides its word until tapped; the host screen never has one.
   for (const phone of phones) {
     await phone.getByRole('button', { name: 'Show my word' }).click({ timeout: 15_000 });
-    await expect(phone.locator('.uc-word-text strong')).toHaveText(/\S/);
+    await expect(phone.locator('.uc-word-text')).toHaveText(/\S/);
   }
   await expect(host.locator('.uc-word')).toHaveCount(0);
   await expect(host.getByRole('button', { name: 'Skip' })).toBeVisible();
   // Clues in turn: whoever's turn it is taps that they gave theirs.
   for (let tries = 0; tries < 40 && !await phones[0]!.getByText(/Vote someone out/).count(); tries++) {
     for (const phone of phones) {
-      const button = phone.getByRole('button', { name: 'I gave my clue' });
+      const button = phone.getByRole('button', { name: 'I said it' });
       if (await button.count()) { await button.click(); await expect(button).toHaveCount(0); break; }
     }
     await page.waitForTimeout(250);

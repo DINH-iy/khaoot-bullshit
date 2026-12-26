@@ -74,7 +74,7 @@ test('Bar games: teams drive the bus by voting on each guess, then everyone pick
   // Left or right: alone, in secret. Ada and Bo pick differently: a tie, nobody wins.
   await host.getByRole('button', { name: 'Next', exact: true }).click();
   await startMinigame(host);
-  for (const phone of phones) await expect(phone.getByText('No talking, no signs')).toBeVisible({ timeout: 15_000 });
+  for (const phone of phones) await expect(phone.getByText('What do most people pick?')).toBeVisible({ timeout: 15_000 });
   await ada.getByRole('button', { name: /Left/ }).click(); await bo.getByRole('button', { name: /Right/ }).click();
   await expect(ada.getByRole('status').filter({ hasText: 'Your choice is in.' })).toBeVisible();
   // Before the reveal nobody sees what the others chose.

@@ -64,15 +64,12 @@
 @keyframes coin-text-in { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
 @media (prefers-reduced-motion: reduce) { .coin-scene { --coin-rise: .5rem; } }
 
-/* The phone (board Mg_coin): a question in the middle and two big coins at the bottom. */
-.coin-ask { margin: 0; font-size: calc(26px * var(--r-scale, 1)); font-weight: 800; }
-.mg-field .coin-sub { font-size: calc(15px * var(--r-scale, 1)); }
-.mg-coin-phone .coin-choices { width: 100%; gap: 12px; }
-.room .mg-coin-phone button.coin-choice { min-height: 170px; gap: 10px; border: 0; border-radius: 22px; background: var(--r-surface); font-size: calc(24px * var(--r-scale, 1)); }
-.mg-coin-phone .coin-face { width: 84px; border-width: 3px; font-size: 40px; font-weight: 900; font-family: inherit; }
-/* The side picked so far: outlined; the other side can still be tapped to change it until the flip. */
-.room .mg-coin-phone button.coin-choice.is-picked { box-shadow: inset 0 0 0 3px var(--r-accent); background: color-mix(in srgb, var(--r-accent) 16%, var(--r-surface)); }
-.mg-coin-phone .coin-change { text-align: center; }
+/* The phone (page 68): two tall tiles with a coin. */
+.room .mg-coin-phone .play-tile.coin-choice { gap: calc(22 * var(--pu, 1px)); background: var(--r-surface); color: var(--r-text); }
+.room.tiles-outline .mg-coin-phone .play-tile.coin-choice { background: transparent; box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--r-text) 26%, transparent); }
+/* The side picked so far; the other side can still be tapped to change it until the flip. */
+.room .mg-coin-phone .play-tile.coin-choice.is-picked, .room .mg-coin-phone .play-tile.coin-choice.is-picked:disabled { opacity: 1; background: color-mix(in srgb, #e8a94a 26%, var(--r-surface)); box-shadow: inset 0 0 0 calc(6 * var(--pu, 1px)) var(--r-accent); }
+.mg-coin-phone .coin-face { width: calc(120 * var(--pu, 1px)); border: 0; color: #5a3710; background: radial-gradient(circle at 36% 30%, #ffe7a3, #e8a94a 58%, #b9772b); box-shadow: inset 0 0 0 calc(5 * var(--pu, 1px)) rgb(120 70 20 / .45), 0 12px 28px rgb(0 0 0 / .3); font-size: calc(60 * var(--pu, 1px)); font-weight: 800; font-family: inherit; }
 /* Board MgTv_coin while the phones guess: Heads, the coin, Tails, and how many guessed. */
 .coin-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(40 * var(--qu, 1px)); }
 .coin-screen-row { display: flex; align-items: center; justify-content: center; gap: calc(120 * var(--qu, 1px)); }

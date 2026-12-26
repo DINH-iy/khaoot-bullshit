@@ -25,8 +25,7 @@ export function NumberSheet({ count, view, question, value, onChange, disabled, 
   const hint = view.scale === 'degrees' ? g('numHintDegrees') : view.scale === 'clock' ? g('numHintClock') : g(view.step === 10 ? 'numHint10' : 'numHint2');
   const read = (raw: number) => log ? roundSize(10 ** raw, view.step) : view.scale === 'clock' ? Math.round(raw / 15) * 15 % 1440 : Math.round(raw);
   return <div className="geo-number" role="group" aria-labelledby={`${id}-q`}>
-    <p className="geo-number-kicker"><b>{g('numStep', { n: 2, count: 2 })}</b>{kicker}</p>
-    <strong id={`${id}-q`} className="geo-number-question">{question}</strong>
+    <strong id={`${id}-q`} className="visually-hidden">{g('numStep', { n: 2, count: 2 })}: {question}</strong>
     <output className="geo-number-big" htmlFor={id} aria-live="polite">{formatCount(value, view.scale, count.ask, language)}</output>
     <div className="geo-number-track" style={{ '--fill': `${fill}%` } as React.CSSProperties}>
       <input id={id} type="range" min={min} max={max} step={log ? 0.01 : 1} value={position} disabled={disabled} aria-label={question}
@@ -35,7 +34,8 @@ export function NumberSheet({ count, view, question, value, onChange, disabled, 
     <div className="geo-number-ticks" aria-hidden="true">
       {ticks.map(tick => <span key={tick} style={{ left: `${(((log ? Math.log10(tick) : tick) - min) / (max - min)) * 100}%` }}>{log ? shortCount(tick) : formatCount(tick, view.scale, count.ask, language)}</span>)}
     </div>
-    <p className="geo-number-hint">{hint}</p>
+    {kicker && <p className="geo-number-kicker">{kicker}</p>}
+    <p className="visually-hidden">{hint}</p>
   </div>;
 }
 

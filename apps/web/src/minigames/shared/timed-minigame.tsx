@@ -47,7 +47,7 @@ export function TimedMinigame({ game, ...props }: Props & { game: MinigameKey })
   const targetController = game === 'cut-the-line' && cutTarget !== undefined ? <CutLine target={cutTarget} disabled={disabled} onResult={onResult} />
     : game === 'match-the-angle' && angleTarget !== undefined ? <MatchAngle target={angleTarget} disabled={disabled} onResult={onResult} />
     : graph ? <GraphPhone graph={graph} disabled={disabled} onResult={onResult} />
-    : game === 'count-the-dots' ? <DotPhone pattern={dots?.pattern} guessAt={dots?.guessAt} viewSeconds={(props.settings as MinigameSettings<'count-the-dots'>).viewSeconds} offset={offset} disabled={disabled} onResult={onResult} />
+    : game === 'count-the-dots' ? <DotPhone pattern={dots?.pattern} guessAt={dots?.guessAt} offset={offset} disabled={disabled} onResult={onResult} />
     : game === 'heads-or-tails' ? <CoinPhone picked={coinPick} disabled={disabled} onResult={onResult} />
     : game === 'red-or-black-roulette' ? <RoulettePhone limit={rouletteLimit ?? 0} disabled={disabled} onResult={onResult} />
     : game === 'brick-rally' ? <BrickRallyBoard map={brickMap(brick)} lives={brick.lives}

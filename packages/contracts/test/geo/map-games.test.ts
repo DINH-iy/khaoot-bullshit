@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compassWord, countryInfo, countryShare, countrySteps, geoBearing, geoNumberShare, hotShare, hotWord, paintShare, paintShares, shapePath, shapeTurn, tapsToFind, outlineContains, type GeoOutline } from '../../src/index.js';
+import { compassWord, countryInfo, countryShare, countrySteps, geoAlong, geoBearing, geoDistanceKm, geoNumberShare, hotShare, hotWord, paintShare, paintShares, shapePath, shapeTurn, tapsToFind, outlineContains, type GeoOutline } from '../../src/index.js';
 
 // The other map games (page 44): the rules every screen and the server read.
 const square = (lat: number, lon: number, half: number): GeoOutline => ({ type: 'Polygon', coordinates: [[[lon - half, lat - half], [lon + half, lat - half], [lon + half, lat + half], [lon - half, lat + half], [lon - half, lat - half]]] });
@@ -105,6 +105,11 @@ describe('which way?', () => {
     const amsterdam = { lat: 52.37, lon: 4.9 };
     expect(compassWord(geoBearing(amsterdam, { lat: 41.01, lon: 28.98 }))).toBe('southeast');
     expect(compassWord(geoBearing(amsterdam, { lat: 60, lon: 4.9 }))).toBe('north');
+    // The point 900 km away in a direction, also across the date line.
+    for (const from of [amsterdam, { lat: -17, lon: 179 }]) for (const bearing of [0, 75, 200, 315]) {
+      const at = geoAlong(from, bearing, 900); expect(geoDistanceKm(from, at)).toBeCloseTo(900, 0);
+      expect(Math.abs(((geoBearing(from, at) - bearing + 540) % 360) - 180)).toBeLessThan(.01); expect(Math.abs(at.lon)).toBeLessThanOrEqual(180);
+    }
     expect(compassWord(359)).toBe('north');
   });
 });

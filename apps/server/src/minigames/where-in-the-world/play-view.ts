@@ -1,4 +1,5 @@
-import { decodeCountries, geoScaleOf, shapePath, shapeTurn, type CountryTopology, type GeoSettings } from '@party/contracts';
+import { createHash } from 'node:crypto';
+import { COMPASS_ARROW_AWAY, decodeCountries, geoBearing, geoScaleOf, shapePath, shapeTurn, type CountryTopology, type GeoSettings } from '@party/contracts';
 import topology from '@party/contracts/data/countries.topo.json' with { type: 'json' };
 import { flagExists } from './flags.js';
 
@@ -10,6 +11,18 @@ import { flagExists } from './flags.js';
  */
 const lo = decodeCountries((topology as unknown as { lo: CountryTopology }).lo);
 const shapes = new Map<string, string>();
+
+/**
+ * Which way?'s arrow before a player moves it: a direction by chance, the same on every phone of the run, and never close
+ * to the right one (owner, 26 Dec 2026). The place goes into the draw too, so the run's id alone does not give the draws.
+ */
+export function startArrow(settings: GeoSettings, stageRunId: string): number {
+  const right = geoBearing(settings.start!.at, settings.answer.at);
+  for (let turn = 0; ; turn++) {
+    const drawn = createHash('sha256').update(`${stageRunId}:${settings.answer.at.lat}:${settings.answer.at.lon}:${turn}`).digest().readUInt32BE(0) % 360;
+    if (Math.abs(((drawn - right + 540) % 360) - 180) >= COMPASS_ARROW_AWAY) return drawn;
+  }
+}
 
 export function playView(settings: GeoSettings, stageRunId: string) {
   const play = settings.play; const code = settings.secret?.code;
@@ -27,8 +40,9 @@ export function playView(settings: GeoSettings, stageRunId: string) {
   }
   const border = play === 'border' && code && settings.secret?.with ? { geoBorder: [code, settings.secret.with] as [string, string] } : {};
   const country = play === 'neighbours' && code ? { geoCountry: code } : {};
+  const arrow = play === 'compass' && settings.start ? { geoArrow: startArrow(settings, stageRunId) } : {};
   const count = settings.count ? { geoCount: { question: settings.secret?.question ?? '', scale: geoScaleOf(settings.count.ask), step: settings.count.step ?? 10,
     ...(settings.secret?.numberSource ? { source: settings.secret.numberSource } : {}),
     ...(settings.secret?.number === undefined ? { missing: true as const } : {}) } } : {};
-  return { ...flag, ...shape, ...border, ...country, ...count };
+  return { ...flag, ...shape, ...border, ...country, ...arrow, ...count };
 }

@@ -70,20 +70,19 @@ export function ClapBeat({ settings, startsAt, offset, disabled, onResult }: { s
   const cue = over ? tGame('timer.up') : t(active ? 'hit' : 'ready');
   const using = mic === 'on' || mic === 'asking';
   const beat = over ? -1 : clapBeatAt(elapsed, beats);
-  // Board Mg_clap: a dot per beat (hit, now, to come), the count, the pad with the hand and CLAP, the microphone as a bar under it.
+  // Page 68: a dot per beat (hit, now, to come), the pad that lights up on the beat, and the microphone under it.
   return <div className="mg-field clap-beat">
     {elapsed < 0 && <p role="timer">{tGame('timer.left', { time: Math.ceil(-elapsed / 1000) })}</p>}
     <ol className="clap-dots" aria-hidden="true">{beats.at.map((at, index) => <li key={index}
-      className={hits.current.has(index) ? 'is-hit' : index === beat ? 'is-now' : elapsed > at ? 'is-missed' : ''}>{hits.current.has(index) && <Icon name="check" size={14} />}</li>)}</ol>
-    <p className="mg-field-note clap-count">{t('progress', { hits: count, total: beats.at.length })}</p>
-    <button type="button" className={`mg-pad clap-pad${active ? ' go' : ''}`} aria-label={t('tap')} disabled={disabled || elapsed < 0 || over} onClick={punch}>
-      <Icon name="hand-metal" size={52} />
-      <small aria-hidden="true">{cue}</small>
-      <strong aria-hidden="true">{t('word')}</strong>
+      className={hits.current.has(index) ? 'is-hit' : index === beat ? 'is-now' : elapsed > at ? 'is-missed' : ''}>{hits.current.has(index) && <Icon name="check" size={24} />}</li>)}</ol>
+    <p className="visually-hidden">{t('progress', { hits: count, total: beats.at.length })}</p>
+    <button type="button" className={`mg-pad play-pad clap-pad${active ? ' go' : ''}`} aria-label={t('tap')} disabled={disabled || elapsed < 0 || over} onClick={punch}>
+      <Icon name="hand-metal" size={150} />
+      <strong className="play-word" aria-hidden="true">{t('word')}</strong>
     </button>
     <span role="status" className="visually-hidden">{cue}</span>
     {!over && microphoneAvailable() && <>
-      <button type="button" className={`clap-mic${mic === 'on' ? ' is-on' : ''}`} aria-describedby={micHelp} aria-label={t(using ? 'disable' : 'enable')}
+      <button type="button" className={`play-second clap-mic${mic === 'on' ? ' is-on' : ''}`} aria-describedby={micHelp} aria-label={t(using ? 'disable' : 'enable')}
         onClick={() => { if (using) { stop(); setMic('off'); } else enable(); }}>{mic === 'on' ? <><span className="clap-mic-dot" aria-hidden="true" />{t('micOn')}</> : t(using ? 'disable' : 'enable')}</button>
       <p id={micHelp} className={mic === 'failed' || mic === 'asking' ? 'hint' : 'visually-hidden'}>
         {mic === 'failed' ? t('failed') : mic === 'asking' ? t('requesting') : t('privacy')}

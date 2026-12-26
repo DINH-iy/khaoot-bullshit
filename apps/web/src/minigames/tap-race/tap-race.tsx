@@ -34,17 +34,14 @@ export function TapRace({ settings, startsAt, offset, disabled, onResult, onTaps
   useEffect(() => { if (over && !sent.current) { sent.current = true; onTaps(count.current); onResult({ value: count.current }); } }, [over, onResult, onTaps]);
   const tap = () => { if (over || disabled) return; count.current += 1; setTaps(count.current); };
   return <Countdown startsAt={startsAt} offset={offset}>
-    {/* Board Mg_tap: the count big with your place and the gap beside it, the rivals' bars, then the pad fills the rest. */}
-    <div className="tap-board">
+    {/* Page 68: the count as big as it goes, your place and the gap in one line, and the pad fills the rest. */}
+    <div className="mg-field tap-board">
       <div className="tap-head">
-        <p className="tap-total"><span className="tap-count" aria-live="off">{taps}</span><span className="tap-unit">{k('tapsOnly')}</span></p>
-        {place && rivals && <p className="tap-place"><strong>{ordinal(place)}</strong><span>{gapLine(rivals, k)}</span></p>}
+        <p className="tap-total"><span className="tap-count play-word" aria-live="off">{taps}</span><span className="visually-hidden">{k('tapsOnly')}</span></p>
+        <p className="mg-field-note tap-place">{place && rivals ? <><strong>{ordinal(place)}</strong> · {gapLine(rivals, k)}</> : null}</p>
       </div>
-      {rivals && rivals.length > 1 && <ol className="tap-rivals" aria-label={k('tapRivals')}>{rivals.map((row, index) => { const most = Math.max(1, ...rivals.map(entry => entry.count));
-        return <li key={index} className={row.me ? 'is-me' : index === 0 ? 'is-ahead' : 'is-behind'}><span className="tap-rival-name">{row.me ? k('you') : row.name}</span>
-          <span className="tap-rival-track" aria-hidden="true"><span style={{ width: `${Math.round(row.count / most * 100)}%` }} /></span></li>; })}</ol>}
-      <button type="button" className="mg-pad go tap-pad" disabled={over} onPointerDown={tap} onKeyDown={event => { if (!event.repeat && (event.key === ' ' || event.key === 'Enter')) { event.preventDefault(); tap(); } }}>
-        <span className="tap-ring tap-ring-outer" aria-hidden="true" /><span className="tap-ring" aria-hidden="true" /><span className="tap-word">{k('tapWord')}</span><span className="tap-anywhere" aria-hidden="true">{k('tapAnywhere')}</span></button>
+      {rivals && rivals.length > 1 && <ol className="visually-hidden" aria-label={k('tapRivals')}>{rivals.map((row, index) => <li key={index}>{row.me ? k('you') : row.name}: {k('tapsN', { count: row.count })}</li>)}</ol>}
+      <button type="button" className="mg-pad play-pad tap-pad" disabled={over} onPointerDown={tap} onKeyDown={event => { if (!event.repeat && (event.key === ' ' || event.key === 'Enter')) { event.preventDefault(); tap(); } }}><span className="tap-word play-word">{k('tapWord')}</span></button>
     </div>
   </Countdown>;
 }

@@ -4,6 +4,7 @@ import { useTexts } from '../../i18n/texts.js';
 import { Avatar } from '../../players/avatar.js';
 import { Icon } from '../../presentation/icons.js';
 import { useServerNow } from '../shared/clock.js';
+import { PhoneTitle } from '../shared/frame/phone-title.js';
 import './undercover.css';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -26,6 +27,7 @@ export function UndercoverTable({ state, stage, offset, disabled, onAct }: { sta
   // The countdown everyone starts together after (as in every minigame); the word can already be looked at.
   if (starts !== null && now < starts) return <div className="uc-table">{state.role === 'player' && data?.own !== undefined && <OwnWord word={data.own.word} />}
     <p className="mg-big" role="timer" aria-label={u('round', { round: 1 })}>{Math.ceil((starts - now) / 1000)}</p></div>;
+  const phone = state.role === 'player';
   if (view.tooFew) return <p className="wait-note uc-few" role="status">{u('tooFew')}</p>;
   const me = state.role === 'player' ? state.selfPlayerId : null; const host = state.role === 'host';
   const outOf = (id: string) => view.out.find(entry => entry.playerId === id);
@@ -43,21 +45,21 @@ export function UndercoverTable({ state, stage, offset, disabled, onAct }: { sta
   const inGame = view.order.filter(id => !outOf(id)); const speakerAt = view.speakerId ? inGame.indexOf(view.speakerId) : -1;
   const nextSpeaker = speakerAt >= 0 && inGame.length > 1 ? inGame[(speakerAt + 1) % inGame.length] : undefined;
   if (state.role === 'display' && view.phase === 'clues') return <CluesScreen state={state} view={view} settings={stage.minigame?.settings as MinigameSettings<'undercover'> | undefined} left={left} />;
-  return <div className={`uc-table phase-${view.phase}`}>
+  return <div className={`uc-table phase-${view.phase}${phone ? ' mg-field' : ''}`}>
     {me && data?.own !== undefined && <OwnWord word={data.own.word} />}
     {view.runoff && view.phase === 'vote' ? <p className="uc-last" role="status">{u('runoff', { names: view.runoff.map(id => nameOf(state, id)).join(' · ') })}</p>
       : view.last && <p className="uc-last" role="status">{view.last.outId ? u('out', { name: nameOf(state, view.last.outId), role: role(outOf(view.last.outId)?.role ?? 'civilian') }) : u('tie')}</p>}
     {imOut && view.phase !== 'done' && <p className="wait-note">{u('youAreOut')}</p>}
-    <div className="uc-head"><strong>{view.phase === 'clues' ? u('clueRound', { round: view.round }) : u('round', { round: view.round })}</strong>{timer}</div>
+    <div className="uc-head"><strong>{view.phase === 'clues' && !phone ? u('clueRound', { round: view.round }) : u('round', { round: view.round })}</strong>{timer}</div>
 
     {view.phase === 'clues' && <>
-      <p className="uc-ask">{view.speakerId === me ? <strong>{u('yourTurn')}</strong> : u('speaking', { name: nameOf(state, view.speakerId) })}</p>
-      {view.speakerId === me && live && <button type="button" className="primary big uc-main" disabled={disabled} onClick={() => act('clued', view.round)}><Icon name="check" /> {u('clued')}</button>}
+      {phone ? <PhoneTitle size={view.speakerId === me ? 40 : 32} text={view.speakerId === me ? u('sayWord') : u('speaking', { name: nameOf(state, view.speakerId) })} /> : <p className="uc-ask">{u('speaking', { name: nameOf(state, view.speakerId) })}</p>}
       {view.speakerId !== me && next(u('nextPlayer'))}
     </>}
 
     {view.phase === 'vote' && <>
-      <p className="uc-ask"><strong>{u(view.runoff ? 'runoffTitle' : 'voteTitle')}</strong> · {u('voted', { count: view.voters.length, total: active.length })}</p>
+      {phone && <PhoneTitle size={36} text={u(view.runoff ? 'runoffTitle' : 'voteTitle')} />}
+      <p className="uc-ask">{!phone && <><strong>{u(view.runoff ? 'runoffTitle' : 'voteTitle')}</strong> · </>}{u('voted', { count: view.voters.length, total: active.length })}</p>
       {me && !imOut && data?.own?.vote && <p className="uc-note">{u('youVoted', { name: nameOf(state, data.own.vote) })}</p>}
       {next(u('countVotes'))}
     </>}
@@ -68,11 +70,11 @@ export function UndercoverTable({ state, stage, offset, disabled, onAct }: { sta
     {view.phase === 'done' && <p className="uc-winner" role="status">{u(view.winner === 'civilians' ? 'winCivilians' : view.winner === 'white' ? 'winWhite' : 'winImpostors')}</p>}
 
     {/* The table: everyone in speaking order. In a vote, players still in tap someone else; out players show their role. */}
-    {/* Board Mg_undercover: one row per player, saying who speaks now, who is next and who is out. */}
-    <ol className="uc-players" aria-label={u('inGame')}>{view.order.map(id => {
+    {/* On a phone (page 68) their faces in rows, the speaker bright, who is next and who is out said under the name. */}
+    <ol className={`uc-players${view.order.length > 8 ? ' is-many' : ''}`} aria-label={u('inGame')}>{view.order.map(id => {
       const gone = outOf(id); const canVote = view.phase === 'vote' && live && me !== null && !imOut && !gone && id !== me && (!view.runoff || view.runoff.includes(id));
       const picked = data?.own?.vote === id; const voted = view.voters.includes(id);
-      const content = <><Avatar look={lookOf(state, id)} size={36} /><span className="uc-name">{nameOf(state, id)}{id === me ? ' ✦' : ''}</span>
+      const content = <><Avatar look={lookOf(state, id)} size={phone ? 76 : 36} /><span className="uc-name">{nameOf(state, id)}{id === me ? ' ✦' : ''}</span>
         {view.speakerId === id && <span className="uc-badge speaking" aria-hidden="true">🗣</span>}
         {view.phase === 'vote' && voted && <span className="uc-badge" title={u('voted', { count: 1, total: 1 })} aria-hidden="true">✓</span>}
         {gone ? <span className="uc-role">{u('outTag')} · {role(gone.role)}</span>
@@ -82,8 +84,9 @@ export function UndercoverTable({ state, stage, offset, disabled, onAct }: { sta
         {canVote ? <button type="button" className="uc-player" aria-pressed={picked} disabled={disabled} onClick={() => act('vote', view.round, { playerId: id })}>{content}</button>
           : <span className="uc-player">{content}</span>}</li>;
     })}</ol>
-    {view.phase === 'vote' && me && !imOut && <p className="hint">{u('voteHint')}</p>}
-    {view.phase === 'clues' && <p className="uc-foot">{u('afterClues')}</p>}
+    {view.phase === 'vote' && me && !imOut && <p className="hint visually-hidden">{u('voteHint')}</p>}
+    {view.phase === 'clues' && !phone && <p className="uc-foot">{u('afterClues')}</p>}
+    {view.phase === 'clues' && phone && view.speakerId === me && live && <button type="button" className="mg-field-action uc-main" disabled={disabled} onClick={() => act('clued', view.round)}>{u('saidIt')}</button>}
   </div>;
 }
 
@@ -111,9 +114,10 @@ function CluesScreen({ state, view, settings, left }: { state: RoomSnapshot; vie
 function OwnWord({ word }: { word: string | null }) {
   const u = useTexts('undercover'); const [shown, setShown] = useState(false);
   return <div className="uc-word" role="group" aria-label={u('yourWord')}>
-    {shown ? <><p className="uc-word-label">{u('yourWord')}</p><p className="uc-word-text">{word === null ? <><strong>{u('mrWhite')}</strong><small>{u('mrWhiteHint')}</small></> : <strong>{word}</strong>}</p>
-      <button type="button" className="ghost" onClick={() => setShown(false)}><Icon name="lock" /> {u('hideWord')}</button></>
-      : <button type="button" className="uc-reveal" onClick={() => setShown(true)}>{u('showWord')}</button>}
+    <button type="button" className={`play-tile uc-reveal${shown ? ' is-open' : ''}`} aria-expanded={shown} onClick={() => setShown(!shown)}>
+      {shown ? <><span className="uc-word-label">{u('yourWord')}</span><strong className={`play-word uc-word-text${(word ?? u('mrWhite')).length > 9 ? ' is-long' : ''}`}>{word ?? u('mrWhite')}</strong>{word === null && <small>{u('mrWhiteHint')}</small>}
+        <span className="uc-word-hide"><Icon name="eye-off" size={18} /> {u('hideWord')}</span></>
+        : <><Icon name="eye" size={44} /><span className="play-word uc-word-show">{u('showWord')}</span></>}</button>
   </div>;
 }
 
@@ -122,7 +126,7 @@ function GuessForm({ disabled, onGuess }: { disabled: boolean; onGuess: (guess: 
   return <form className="uc-guess" onSubmit={event => { event.preventDefault(); if (guess.trim()) onGuess(guess.trim()); }}>
     <p className="uc-ask"><strong>{u('guessTitle')}</strong></p>
     <label>{u('guessLabel')}<input value={guess} maxLength={60} autoComplete="off" onChange={event => setGuess(event.target.value)} /></label>
-    <button type="submit" className="primary" disabled={disabled || !guess.trim()}>{u('send')}</button>
+    <button type="submit" className="mg-field-action" disabled={disabled || !guess.trim()}>{u('send')}</button>
   </form>;
 }
 

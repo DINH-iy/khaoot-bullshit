@@ -28,7 +28,7 @@ test('Match the Angle works in editor practice and in a live room with a touch c
   await expect(practiceDial).toHaveAttribute('aria-valuenow', '359');
   await practiceDial.press('ArrowRight');
   await expect(practiceDial).toHaveAttribute('aria-valuenow', '0');
-  await practice.getByRole('button', { name: 'Lock in my angle' }).click();
+  await practice.getByRole('button', { name: 'Lock in', exact: true }).click();
   await expect(practice.getByRole('status')).toHaveText(/^0° · \d+° off$/);
 
   expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);
@@ -67,7 +67,7 @@ test('Match the Angle works in editor practice and in a live room with a touch c
 
     const difference = Math.abs(target - 91);
     const result = `91° · ${Math.min(difference, 360 - difference)}° off`;
-    await phone.getByRole('button', { name: 'Lock in my angle' }).tap();
+    await phone.getByRole('button', { name: 'Lock in', exact: true }).tap();
     // Locked in: the phone shows its own angle; how far off waits for the reveal.
     await expect(phone.getByRole('region', { name: 'Aim your ray' }).getByText('91°', { exact: true })).toBeVisible();
     await expect(phone.getByText(/° off/)).toHaveCount(0);

@@ -990,25 +990,21 @@
 .scene-preview-dialog .phone-screen.compact-game-preview {
   padding: calc(var(--phone-top, 0px) + 8px) 12px calc(var(--phone-bottom, 0px) + 12px);
   gap: 8px;
-  align-content: center;
   container-type: inline-size;
   text-align: center;
 }
+/* The game fills the phone as in a room; Restart stands under it. */
+.compact-game-preview .stage-card div:has(> .scene-practice), .compact-game-preview .scene-practice { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.compact-game-preview .room-grid, .compact-game-preview .stage-card { padding: 0; }
+.compact-game-preview .scene-practice > button { flex: none; align-self: center; }
+.compact-game-preview .scene-practice > :is(p, .practice-result) { margin-block: auto; }
 .compact-game-preview .scene-practice { gap: 8px; }
 .compact-game-preview .scene-practice > p { margin: 0; }
 .compact-game-preview .minigame-preview { grid-template-columns: minmax(0, 1fr); gap: 8px; justify-items: center; padding: 10px; }
 .compact-game-preview .minigame-preview-symbol { width: 44px; font-size: 1.35rem; border-radius: 10px; }
 .compact-game-preview .minigame-preview-copy p { font-size: .875rem; }
 .compact-game-preview .minigame-preview-cue { display: none; }
-.compact-game-preview .speed-run-board { width: min(100%, 13rem, 46svh); }
-.compact-game-preview .mg-angle-dial { width: min(100%, 12rem, 36svh); }
-.compact-game-preview .drawing-pad { width: min(100%, max(9rem, calc(100svh - 22rem))); }
-.compact-game-preview .drawing-pad { width: 100%; justify-items: center; }
-.compact-game-preview .drawing-pad .drawing-surface { width: min(100%, max(8rem, calc(100svh - 25rem))); }
 .compact-game-preview .scene-practice .mg-paused { margin-inline: auto; }
-.compact-game-preview .graph-reading { min-block-size: 2.25em; font-size: .875rem; }
-.compact-game-preview .graph-chart { max-width: min(100%, max(12rem, calc((100dvh - 25rem) * 1.25))); }
-.compact-game-preview .mg-cut-line { gap: 8px; }
 .scene-preview-dialog:has(.compact-game-preview) button { min-height: 44px; }
 
 @media (orientation: landscape) and (max-height: 480px) {
@@ -1019,22 +1015,10 @@
   }
   .scene-preview-dialog:has(.compact-game-preview) .scene-preview-window > :is(.preview, .practice-parts) { grid-column: 1 / -1; }
   .scene-preview-window .phone:has(.compact-game-preview) { --preview-chrome: 200px; }
-  .compact-game-preview .practice-draw-the-graph:has(.graph-phone) {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-  }
   .compact-game-preview .practice-draw-the-graph:has(> .graph-chart) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 9rem);
     align-items: center;
   }
-  .compact-game-preview .graph-phone {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 8rem);
-    align-items: center;
-  }
-  .compact-game-preview .graph-reading { grid-area: 1 / 1 / 2 / -1; min-block-size: 0; }
-  .compact-game-preview .graph-controller { grid-area: 2 / 1; }
-  .compact-game-preview .graph-phone .actions { grid-area: 2 / 2; grid-template-columns: minmax(0, 1fr); }
-  .compact-game-preview .practice-draw-the-graph:has(.graph-phone) > button { grid-area: 1 / 2; }
   .compact-game-preview .practice-draw-the-graph:has(> .graph-chart) > button { grid-area: 2 / 2; align-self: start; }
   .compact-game-preview .practice-draw-the-graph .graph-chart { max-width: 13.5rem; }
   .compact-game-preview .practice-draw-the-graph > .graph-chart { grid-column: 1; grid-row: 1 / span 2; }

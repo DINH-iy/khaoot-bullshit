@@ -1,12 +1,9 @@
 .side-choice { display: inline-flex; align-items: center; gap: 10px; } .side-choice .mark-icon { width: 1em; height: 1em; }
 .step-chosen { color: var(--r-muted); } .step-chosen.yes { color: var(--r-ok); font-weight: 800; }
 
-/* Picking a side (board Mg_majority): a hush, the count, and blue Left and red Right tiles at the bottom. */
-.majority-hush { font-size: 56px; line-height: 1; }
-.majority-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.room .majority-pick { display: grid; justify-items: center; align-content: center; gap: 10px; min-height: 150px; margin: 0; border: 0; border-radius: 24px; color: #fff; font-size: calc(24px * var(--r-scale, 1)); font-weight: 800; box-shadow: none; }
-.room .majority-pick.is-left { background: #2563eb; } .room .majority-pick.is-right { background: #e11d48; }
-.room .majority-pick:disabled { opacity: .5; }
+/* Picking a side (page 68): two tall tiles, blue Left and red Right as on the shared screen. */
+.room .play-tile.majority-pick { gap: calc(16 * var(--pu, 1px)); } .play-tile.majority-pick.is-left { --tile: var(--a2); } .play-tile.majority-pick.is-right { --tile: var(--a1); }
+.majority-pick .app-icon { width: calc(110 * var(--pu, 1px)); height: calc(110 * var(--pu, 1px)); stroke-width: 2.6; }
 /* Board MgTv_majority: two big coloured sides, then who has picked (never which side). */
 .majority-screen { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: calc(20 * var(--qu, 1px)); }
 .majority-cols { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: calc(24 * var(--qu, 1px)); }

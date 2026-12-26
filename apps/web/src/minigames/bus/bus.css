@@ -29,33 +29,37 @@
 .bus-chip.rainbow { box-shadow: inset 0 0 0 2px #8e44ad; }
 .bus-verdict { font-size: 1.25rem; }
 
-/* A round on the phone (boards Mg_bus1–4): four progress bars, the question, the cards big in the middle, the guesses at the bottom. */
-.room .mg-field.bus-field { text-align: start; }
-.bus-progress { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.bus-progress span { height: 5px; border-radius: 3px; background: rgb(255 255 255 / .1); }
-.bus-progress .is-right { background: #4ade80; } .bus-progress .is-wrong { background: #f87171; } .bus-progress .is-now { background: var(--r-accent); }
-.bus-ask { display: grid; gap: 6px; }
-.bus-question { margin: 0; font-size: calc(24px * var(--r-scale, 1)); font-weight: 800; line-height: 1.2; }
-.bus-table { display: flex; justify-content: center; gap: 10px; width: 100%; }
-.bus-table .bus-card { flex: 0 1 120px; width: auto; height: auto; aspect-ratio: 120 / 168; max-height: 26svh; border: 0; border-radius: 10px; box-shadow: none;
-  display: flex; align-items: center; justify-content: center; gap: 2px; font-size: calc(40px * var(--r-scale, 1)); }
-.bus-table:has(> :nth-child(4)) .bus-card { font-size: calc(28px * var(--r-scale, 1)); }
-.bus-table .bus-card.down { background: repeating-linear-gradient(135deg, #3b2fc9 0 14px, #4a3fe0 14px 28px); }
-.bus-table .bus-card.down::after { content: '?'; color: #fff; font-size: 1em; font-weight: 900; }
-.bus-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.bus-picks.round-3 { grid-template-columns: repeat(4, 1fr); }
-.room .bus-pick { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 96px; margin: 0; padding: 8px; border: 0; border-radius: 22px; box-shadow: none; color: #fff;
-  font-size: calc(22px * var(--r-scale, 1)); font-weight: 800; line-height: 1.15; }
-.room .bus-pick strong { font-size: calc(24px * var(--r-scale, 1)); } .room .bus-pick small { font-size: calc(12px * var(--r-scale, 1)); font-weight: 600; }
-.room .bus-pick.is-red { background: #dc2626; } .room .bus-pick.is-black { background: #111827; }
-.room .bus-pick.is-higher { background: #059669; } .room .bus-pick.is-lower { background: #e11d48; }
-.room .bus-pick.is-inside { background: #7c3aed; } .room .bus-pick.is-outside { background: #0891b2; }
-.room .bus-pick.is-suit { min-height: 84px; background: #fff; color: #111827; font-size: 30px; border-radius: 16px; } .room .bus-pick.is-suit.red { color: #dc2626; }
-.room .bus-pick.is-rainbow { grid-column: 1 / -1; min-height: 56px; border-radius: 18px; text-shadow: 0 1px 2px rgb(0 0 0 / .45);
-  background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e, #3b82f6, #8b5cf6); }
-.room .bus-pick.is-rainbow strong { font-size: calc(17px * var(--r-scale, 1)); }
-.room .bus-pick:disabled { opacity: .55; }
-.bus-field > .mg-field-note:last-child { text-align: center; }
+/* A card on the phone (page 68): four progress bars, the question, the cards big in the middle, the guesses under them. */
+.bus-progress { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.bus-progress span { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--r-text) 14%, transparent); }
+.bus-progress .is-right { background: var(--r-ok); } .bus-progress .is-wrong { background: var(--r-bad); } .bus-progress .is-now { background: var(--r-accent); }
+.bus-ask { flex: none; display: grid; gap: 8px; }
+.bus-table { display: flex; justify-content: center; gap: calc(10 * var(--pu, 1px)); width: 100%; }
+.bus-table .bus-card { flex: 0 1 auto; width: min(calc(180 * var(--pu, 1px)), (100cqw - 30px) / var(--cards, 1), (100cqh - 44px) / 1.4); height: auto; aspect-ratio: 180 / 252; border: 0; border-radius: min(18px, var(--r-radius, 18px)); box-shadow: none;
+  display: flex; align-items: center; justify-content: center; gap: 2px; font-size: calc(54 * var(--pu, 1px)); }
+.bus-table.of-2 { --cards: 2; } .bus-table.of-3 { --cards: 3; } .bus-table.of-4 { --cards: 4; }
+.bus-table.of-3 .bus-card { font-size: calc(38 * var(--pu, 1px)); } .bus-table.of-4 .bus-card { font-size: calc(29 * var(--pu, 1px)); }
+.bus-table .bus-card:not(.down) { box-shadow: inset 0 0 0 1px rgb(0 0 0 / .2); }
+.bus-table .bus-card.down { background: var(--a6); color: var(--a-text); box-shadow: inset 0 0 0 calc(9 * var(--pu, 1px)) color-mix(in srgb, var(--a-text) 32%, transparent); }
+.room.tiles-outline .bus-table .bus-card.down { background: color-mix(in srgb, var(--a6) 10%, var(--r-bg1)); color: var(--r-text); box-shadow: inset 0 0 0 4px var(--a6); }
+.bus-table .bus-card.down::after { content: '?'; font-family: var(--r-heading-font, inherit); font-size: 2.1em; font-weight: 700; }
+.bus-field .bus-verdict { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: calc(24 * var(--ph, 1px)); } .bus-field .bus-verdict .app-icon { stroke-width: 3; }
+.bus-picks { flex: 0 1 calc(240 * var(--pu, 1px)); display: grid; grid-template-columns: 1fr 1fr; gap: calc(14 * var(--pu, 1px)); min-height: calc(120 * var(--pu, 1px)); }
+.bus-picks.round-3 { flex-basis: calc(170 * var(--pu, 1px)); grid-template-columns: repeat(4, 1fr); gap: calc(8 * var(--pu, 1px)); }
+.room .play-tile.bus-pick { gap: calc(6 * var(--pu, 1px)); }
+.bus-pick { --word: calc(40 * var(--ph, 1px)); } .bus-pick small { font-size: max(13px, calc(16 * var(--ph, 1px))); font-weight: 600; line-height: 1.25; }
+.bus-pick .app-icon { width: calc(56 * var(--pu, 1px)); height: calc(56 * var(--pu, 1px)); stroke-width: 2.6; }
+/* Red and black are the cards' own colours in every style. */
+.room .play-tile.bus-pick.is-red { background: #c62f3b; color: #fff; box-shadow: none; } .room .play-tile.bus-pick.is-black { background: #23202b; color: #fff; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .16); }
+.bus-pick.is-higher { --tile: var(--a4); } .bus-pick.is-lower { --tile: var(--a1); } .bus-pick.is-inside { --tile: var(--a5); } .bus-pick.is-outside { --tile: var(--a6); }
+.room .play-tile.bus-pick.is-suit { background: #fff; color: #1d1d22; font-size: calc(50 * var(--pu, 1px)); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .2); } .room .play-tile.bus-pick.is-suit.red { color: #c62f3b; }
+.room .play-tile.bus-pick.is-rainbow { grid-column: 1 / -1; min-height: 56px; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / .45); box-shadow: none;
+  background: linear-gradient(90deg, #a8261e, #9a4f00, #1f6e38, #1f4b9c, #5f3398); }
+.bus-pick.is-rainbow { --word: calc(26 * var(--ph, 1px)); }
+@media (orientation: landscape) and (max-height: 520px) {
+  .room.room-player.kit-phone:not(.phone-screen) .mg-field.bus-field { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); padding-top: 6px; gap: 6px 20px; }
+  .room.room-player.kit-phone:not(.phone-screen) .bus-field > .bus-picks { grid-row: 1 / -1; grid-column: 2; } .room.room-player.kit-phone:not(.phone-screen) .mg-field.bus-field > .mg-field-area { grid-column: 1; grid-row: 3; }
+}
 /* Board MgTv_bus: a row of cards per side, the cards big in the middle. With three or more sides they become tiles in a
    grid (columns and rows set by the board). The display cannot scroll, so the card height comes from the room the
    screen really has (container units), never from a fixed size. */

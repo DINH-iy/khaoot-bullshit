@@ -10,13 +10,15 @@ const RIGHT = 364;
 const TOP = 24;
 const STANDARD_BOTTOM = 206;
 const PORTRAIT_BOTTOM = 280;
+/** While drawing the chart is as tall as the phone (page 68). */
+const TALL_BOTTOM = 448;
 export const chartInk = (hue: number) => `hsl(${hue} 78% 33%)`;
 
 type Trace = { id: string; line: number[]; hue: number; name?: string; winner?: boolean };
 
 export function GraphChart({ chart, traces = [], answer, cursor, portrait = false, showDifference = false, animateReveal = false, accessibleLabel, children, fixedAxis = false }: {
   chart: GraphView; traces?: Trace[]; answer?: number[]; cursor?: { step: number; height: number; hue: number };
-  portrait?: boolean; showDifference?: boolean; animateReveal?: boolean; accessibleLabel?: string; children?: ReactNode | ((plot: Plot) => ReactNode); fixedAxis?: boolean;
+  portrait?: boolean | 'tall'; showDifference?: boolean; animateReveal?: boolean; accessibleLabel?: string; children?: ReactNode | ((plot: Plot) => ReactNode); fixedAxis?: boolean;
 }) {
   const t = useTexts('draw-the-graph');
   const revealClip = useId();
@@ -87,7 +89,7 @@ export function GraphChart({ chart, traces = [], answer, cursor, portrait = fals
   </div>;
 }
 
-export function graphDrawArea(chart: GraphView, portrait: boolean) {
+export function graphDrawArea(chart: GraphView, portrait: boolean | 'tall') {
   const split = LEFT + (chart.splitAt ?? .5) * (RIGHT - LEFT);
-  return { left: split - 10, start: split, top: TOP, right: RIGHT, bottom: portrait ? PORTRAIT_BOTTOM : STANDARD_BOTTOM };
+  return { left: split - 10, start: split, top: TOP, right: RIGHT, bottom: portrait === 'tall' ? TALL_BOTTOM : portrait ? PORTRAIT_BOTTOM : STANDARD_BOTTOM };
 }

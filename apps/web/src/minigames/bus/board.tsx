@@ -5,6 +5,8 @@ import './bus.css';
 import { currentLanguage } from '../../i18n/language.js';
 import type { StepControlProps, StepRenderer, StepScreenProps } from '../shared/steps/step-game.js';
 import { SideFace } from '../shared/steps/side-face.js';
+import { PhoneTitle, TileWord } from '../shared/frame/phone-title.js';
+import { Icon } from '../../presentation/icons.js';
 
 // Suits as playing-card symbols (text presentation, never emoji), red or black.
 const SUIT = { hearts: '♥︎', diamonds: '♦︎', clubs: '♣︎', spades: '♠︎' } as const;
@@ -52,12 +54,12 @@ function between(cards: PlayingCard[]) {
   return { inside: insideText, outside: outside.length ? or(outside) : b('noneFits') };
 }
 
-/** One round of Drive the bus on the phone (boards Mg_bus1, Mg_bus, Mg_bus3, Mg_bus4). */
+/** One card of Drive the bus on the phone (page 68): the question, the cards big, and the guesses as large as there is room. */
 function BusPlay({ options, view, settings, step, team, note, disabled, onChoose }: StepControlProps) {
   const rules = settings as MinigameSettings<'bus'>; const { cards, right, guesses } = busView(view);
   const rainbow = options.includes(BUS_RAINBOW); const sips = sipText(rules.sips[step] ?? 0);
   const last = right.length - 1;
-  const button = (option: string, className: string, content: ReactNode, label?: string) => <button key={option} type="button" className={`bus-pick ${className}`}
+  const button = (option: string, className: string, content: ReactNode, label?: string) => <button key={option} type="button" className={`play-tile bus-pick ${className}`}
     disabled={disabled || !options.includes(option)} aria-label={label} onClick={() => onChoose(option)}>{content}</button>;
   const ranges = step === 2 && cards.length >= 2 ? between(cards) : null;
   const missing = rainbow ? SUITS.find(suit => !cards.slice(0, 3).some(card => card.suit === suit)) : undefined;
@@ -66,22 +68,21 @@ function BusPlay({ options, view, settings, step, team, note, disabled, onChoose
   return <div className="mg-field bus-field">
     <div className="bus-progress" aria-hidden="true">{[0, 1, 2, 3].map(at => <span key={at} className={at < right.length ? right[at] ? 'is-right' : 'is-wrong' : at === step ? 'is-now' : ''} />)}</div>
     <div className="bus-ask">
-      <p className="mg-field-note">{b('cardOf', { number: step + 1 })} · {team ? b('wrongCostsTeam', { sips, team }) : b('wrongCosts', { sips })}</p>
-      <p className="bus-question">{waiting ? b(team ? 'waitTeams' : 'waitPlayers') : ask(step, cards)}</p>
+      <PhoneTitle size={step === 0 && !waiting ? 50 : 38} text={waiting ? b(team ? 'waitTeams' : 'waitPlayers') : ask(step, cards)} />
+      <p className="mg-field-note">{b('cardOf', { number: step + 1 })} · {team ? b('wrongCostsTeam', { sips, team }) : b('wrongCosts', { sips })}{note && <> · {note}</>}</p>
     </div>
-    <div className="mg-field-area">
-      <span className="bus-table">{Array.from({ length: step + 1 }, (_, at) => <Card key={at} card={cards[at]} right={undefined} />)}</span>
-      {last >= 0 && last === step - 1 && <p className={`bus-verdict ${right[last] ? 'bus-safe' : 'bus-drink'}`} role="status"><span aria-hidden="true">{right[last] ? '✓' : '🍺'}</span> {right[last] ? b('safe') : b(guesses[last] === BUS_RAINBOW ? 'missedRainbow' : 'drink')}</p>}
+    <div className="mg-field-area is-measured">
+      <span className={`bus-table of-${step + 1}`}>{Array.from({ length: step + 1 }, (_, at) => <Card key={at} card={cards[at]} right={undefined} />)}</span>
+      {last >= 0 && last === step - 1 && <p className={`bus-verdict ${right[last] ? 'bus-safe' : 'bus-drink'}`} role="status"><Icon name={right[last] ? 'check' : 'beer'} size={26} />{right[last] ? b('safe') : b(guesses[last] === BUS_RAINBOW ? 'missedRainbow' : 'drink')}</p>}
     </div>
     <div className={`bus-picks round-${step}`}>
-      {step === 0 && <>{button('red', 'is-red', b('red'))}{button('black', 'is-black', b('black'))}</>}
-      {step === 1 && <>{button('higher', 'is-higher', <>▲ {b('higher')}</>)}{button('lower', 'is-lower', <>▼ {b('lower')}</>)}</>}
-      {step === 2 && <>{button('inside', 'is-inside', <><strong>{b('inside')}</strong>{ranges && <small>{ranges.inside}</small>}</>)}
-        {button('outside', 'is-outside', <><strong>{b('outside')}</strong>{ranges && <small>{ranges.outside}</small>}</>)}</>}
+      {step === 0 && <>{button('red', 'is-red', <TileWord text={b('red')} />)}{button('black', 'is-black', <TileWord text={b('black')} />)}</>}
+      {step === 1 && <>{button('higher', 'is-higher', <><Icon name="arrow-up" size={56} /><TileWord text={b('higher')} /></>)}{button('lower', 'is-lower', <><Icon name="arrow-down" size={56} /><TileWord text={b('lower')} /></>)}</>}
+      {step === 2 && <>{button('inside', 'is-inside', <><TileWord text={b('inside')} />{ranges && <small>{ranges.inside}</small>}</>)}
+        {button('outside', 'is-outside', <><TileWord text={b('outside')} />{ranges && <small>{ranges.outside}</small>}</>)}</>}
       {step === 3 && <>{SUITS.map(suit => button(suit, `is-suit${isRed(suit) ? ' red' : ''}`, <span aria-hidden="true">{SUIT[suit]}</span>, b(suit)))}
-        {rainbow && button(BUS_RAINBOW, 'is-rainbow', <><strong>{b('callRainbow')}</strong>{missing && <small>{b('rainbowIf', { suit: SUIT[missing] })}</small>}</>)}</>}
+        {rainbow && button(BUS_RAINBOW, 'is-rainbow', <><TileWord text={b('callRainbow')} />{missing && <small>{b('rainbowIf', { suit: SUIT[missing] })}</small>}</>)}</>}
     </div>
-    {note && <p className="mg-field-note">{note}</p>}
   </div>;
 }
 

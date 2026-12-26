@@ -401,6 +401,8 @@ export const PublicMinigameSchema = z.object({
   geoShape: z.string().max(60_000).optional(),
   // Neighbours: the country whose neighbours are tapped (it is the question).
   geoCountry: z.string().regex(/^[A-Z0-9]{3}$/).optional(),
+  // Which way?: where the arrow points before a player moves it (degrees from north); never near the right way.
+  geoArrow: z.number().min(0).lt(360).optional(),
   // Draw the border: the two countries (that is the question; the border between them is in the map's own shapes).
   geoBorder: z.tuple([z.string().regex(/^[A-Z0-9]{3}$/), z.string().regex(/^[A-Z0-9]{3}$/)]).optional(),
   // Where & how many: the number's question and how it is guessed (never the number).

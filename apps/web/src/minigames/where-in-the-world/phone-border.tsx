@@ -10,7 +10,10 @@ import { useBorder } from '../../maps/load-shapes.js';
 import { askedMap, BorderNames, drawnLine } from './border-parts.js';
 import { addPoint, startLine, type DrawnLine } from './border-line.js';
 import { useDrawInput } from './draw-input.js';
-import { ClueIcon, LockedSheet, PlayFrame, usePlay, useWaiting, type PlayProps } from './play-frame.js';
+import { LockedSheet, PlayFrame, usePlay, useWaiting, type PlayProps } from './play-frame.js';
+
+/** The countries stay between the question and the buttons (beside the question on a phone on its side). */
+const room = ({ width, height }: { width: number; height: number }) => width > height ? { top: 24, right: 80, bottom: 24, left: Math.round(width * .42) } : { top: Math.round(height * .24), right: 30, bottom: Math.round(height * .23), left: 30 };
 
 /**
  * Draw the border on the phone: two neighbours as one shape without the border between them. One finger draws it, two move
@@ -29,7 +32,7 @@ export function BorderPhone(props: PlayProps) {
   // The smaller of the two countries, between the clue and the button.
   useEffect(() => {
     if (!ready || !pair || !api.current) return;
-    const camera = api.current.cameraFor([...pair.frame], { top: 150, right: 36, bottom: 190, left: 36 }, 8); if (camera) api.current.flyTo(camera, 900);
+    const camera = api.current.cameraFor([...pair.frame], room(api.current.size()), 8); if (camera) api.current.flyTo(camera, 900);
   }, [ready, pair]);
 
   const show = (next: DrawnLine) => setLine(latest.current = next);
@@ -49,15 +52,15 @@ export function BorderPhone(props: PlayProps) {
     // A tap is no line: what was there comes back.
     onEnd: () => { if (latest.current.length < 2) { const before = history.at(-1); setHistory(list => list.slice(0, -1)); show(before ?? []); return; } send(); } });
   const undo = () => { const previous = history.at(-1); if (!previous) return; setHistory(list => list.slice(0, -1)); show(previous); send(); };
-  return <PlayFrame stage={stage} picture={<ClueIcon icon="spline" />} question={<BorderNames stage={stage} language={language} />} line={g('playBorderLine')} hint={locked || line.length > 1 ? null : g('playBorderHint')}
+  return <PlayFrame stage={stage} question={g('playBorderTitle')} under={<BorderNames stage={stage} language={language} />}
     map={{ ...askedMap(pair), lines: drawnLine('own', line, me.color, { width: 4, edge: '#ffffff' }), interactive: moving && !locked, onReady: map => { api.current = map; setReady(true); } }}
     action={locked ? <LockedSheet state={props.state} stage={stage} title={g('lockedIn')} text={waiting} change={stage.status === 'ACTIVE' && open ? g('playChange') : undefined} onChange={() => { setChanging(true); send(); }} />
-      : <button type="button" className="geo-lock" disabled={!open || line.length < 2} onClick={() => { onResult({ value: 0, geo: { line }, lockedAt: new Date(Date.now() + offset).toISOString() }); setChanging(false); }}>
-        <Icon name="lock" />{g('lockIn')}</button>}>
+      : <div className="play-buttons"><button type="button" className="play-second" aria-label={g('paintUndo')} title={g('paintUndo')} disabled={!history.length} onClick={undo}><Icon name="undo-2" size={26} /></button>
+      <button type="button" className="geo-lock" disabled={!open || line.length < 2} onClick={() => { onResult({ value: 0, geo: { line }, lockedAt: new Date(Date.now() + offset).toISOString() }); setChanging(false); }}>
+        {g('lockIn')}</button></div>}>
     {!locked && !moving && <div className="geo-paint-input" {...input} aria-label={g('playBorderHint')} role="application" />}
     {!locked && <div className="geo-tools" role="toolbar" aria-label={g('paintTools')}>
       <button type="button" className="geo-move" aria-pressed={moving} onClick={() => setMoving(!moving)}><Icon name={moving ? 'pencil' : 'hand'} />{g(moving ? 'drawAgain' : 'moveMap')}</button>
-      <button type="button" aria-label={g('paintUndo')} title={g('paintUndo')} disabled={!history.length} onClick={undo}><Icon name="rotate-ccw" /></button>
     </div>}
   </PlayFrame>;
 }

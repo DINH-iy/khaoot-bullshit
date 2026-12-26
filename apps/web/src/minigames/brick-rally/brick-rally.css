@@ -9,8 +9,12 @@
   touch-action: none;
 }
 .brick-rally { display: grid; gap: 8px; width: min(100%, 22rem); margin-inline: auto; }
-/* In a round on a short phone the board shrinks so the whole game stays above the dock (found by minigame-tryout at 320 × 568). */
-.room-player .brick-rally .brick-board { width: min(100%, 20rem, max(150px, calc((calc(100 * var(--dvh, 1dvh)) - 340px) * .86))); }
+/* In a round (page 68) the field is as large as the phone allows, in the style's colours. */
+.room.kit-phone .brick-rally { gap: calc(10 * var(--pu)); width: 100%; }
+.room.kit-phone .brick-place { flex: 1 1 0; display: grid; place-items: start center; min-height: 150px; container-type: size; }
+.room.kit-phone .brick-rally .brick-board { width: min(100cqw, 100cqh * .86); border: 0; border-radius: var(--play-round); background: var(--r-surface); }
+.room.kit-phone .brick-help.is-how { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.room.kit-phone .brick-hud { flex: none; min-height: 30px; font-size: calc(18 * var(--ph)); }
 .brick-hud, .brick-status { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 .brick-hud { font-variant-numeric: tabular-nums; font-size: .9rem; }
 .brick-help { text-align: center; margin: 0; font-size: .9rem; }
@@ -142,7 +146,8 @@
 .brick-map-card-head > span { display: grid; flex: 1; min-width: 0; }
 .brick-map-card-head small { color: var(--ui-muted, #71717a); }
 .brick-map-card .actions { display: flex; flex-wrap: wrap; gap: 6px; }
-/* Board Mg_brick: hearts and the bricks left above the field, the hint under it. */
-.brick-hearts { display: inline-flex; gap: 2px; font-size: 16px; }
+/* Hearts and the bricks left above the field, the hint under it. */
+.brick-hearts { display: inline-flex; gap: 6px; color: var(--r-bad); } .brick-hearts .app-icon { width: calc(30 * var(--pu, .7px)); height: calc(30 * var(--pu, .7px)); fill: currentColor; } .brick-hearts .is-lost { opacity: .25; }
 .brick-left { margin-inline-start: auto; color: var(--r-muted); font-weight: 700; }
 .room .brick-help { color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); }
+.room.kit-phone .brick-board:focus-visible { outline: 3px solid var(--r-accent); outline-offset: -3px; }
