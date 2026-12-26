@@ -1,15 +1,17 @@
-import { COUNTRIES, geoCreditLine, geoNoBorders, type CountryShape, type GeoPoint, type MinigameSettings } from '@party/contracts';
+import { COUNTRIES, geoCreditLine, geoNoBorders, type GeoPoint, type RoomSnapshot, type MinigameSettings } from '@party/contracts';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Label, Pic } from '../before-results/parts.js';
 import { asGameLanguage } from '../i18n/game-language.js';
 import { useLanguage } from '../i18n/language.js';
 import { useTexts } from '../i18n/texts.js';
 import { GameMap, type MapApi, type MapCamera, type MapMark } from '../maps/game-map.js';
-import { loadMapShapes, useBorder } from '../maps/load-shapes.js';
+import { useBorder } from '../maps/load-shapes.js';
 import { reducedMotion, type Padding } from '../maps/types.js';
 import { askedMap } from '../minigames/where-in-the-world/border-parts.js';
 import { fogLift, geoMapView, mapNames } from '../minigames/where-in-the-world/map-view.js';
 import { streetOf } from '../minigames/where-in-the-world/people.js';
+import type { MinigameLive } from '../minigames/shared/minigame-stage.js';
+import { Avatar } from '../players/avatar.js';
 import type { Stage } from '../results/model.js';
 import { u } from '../results/parts.js';
 import { boardScale, flatAt, flatBox, globeView, GLOBES, lastView, mainland, rememberView, secondsTurned, shapeBox, turned, wholeWorld, type Size } from './map-camera.js';
@@ -25,16 +27,17 @@ const settingsOf = (stage: Stage) => (stage.minigame!.settings ?? {}) as Setting
 /** The place itself is the picture: the maker's photo, unless the screen shows the map for it. */
 const photoOf = (stage: Stage) => { const { play = 'pin', map } = settingsOf(stage); return play === 'pin' && stage.media?.kind === 'image' && geoMapView(map).screen !== 'map' ? stage.media : null; };
 
-interface Props { stage: Stage; /** The round's own street, which only the round can show. */ live: ReactNode; remaining: number | null; /** Paused: nothing moves. */ held?: boolean; /** Everybody stands beside it (page 63). */ asking?: boolean }
-export function MapLayer({ stage, live, remaining: left, held = false, asking = false }: Props) {
+interface Props { stage: Stage; /** The round's own street, which only the round can show. */ live: ReactNode; remaining: number | null; /** Paused: nothing moves. */ held?: boolean; /** Everybody stands beside it (page 63). */ asking?: boolean; /** Who is who, for the faces on the map. */ players: RoomSnapshot['players']; /** Hot and cold: where everybody tapped last, live from the server. */ probes?: MinigameLive['probes'] }
+export function MapLayer({ stage, live, remaining: left, held = false, asking = false, players, probes }: Props) {
   // Closed: the fog stays as far as it had lifted.
   const { closing, deadlineAt } = stage; const remaining = closing && deadlineAt ? Math.max(0, Date.parse(deadlineAt) - Date.parse(closing.at)) : left;
-  const { play = 'pin' } = settingsOf(stage); const photo = photoOf(stage); const { geoShape, geoFlag } = stage.minigame!; const street = play === 'pin' && Boolean(streetOf(stage).street);
+  const { play = 'pin' } = settingsOf(stage); const photo = photoOf(stage); const { geoShape, geoFlag, geoCountry } = stage.minigame!; const street = play === 'pin' && Boolean(streetOf(stage).street);
   return <div className={`play-map-layer is-${street ? 'street' : photo ? 'photo' : play}${asking ? ' is-asking' : ''}`}>
-    {street ? <div className="play-street">{live}</div> : photo ? <Photo url={photo.url} alt={photo.alt ?? ''} credit={streetOf(stage).credit} /> : play === 'shape' ? <span className="play-sea" /> : <LiveMap key={stage.id} stage={stage} remaining={remaining} held={held} />}
+    {street ? <div className="play-street">{live}</div> : photo ? <Photo url={photo.url} alt={photo.alt ?? ''} credit={streetOf(stage).credit} /> : play === 'shape' ? <span className="play-sea" /> : <LiveMap key={stage.id} stage={stage} remaining={remaining} held={held} players={players} probes={probes} />}
     <i className="play-fade" />{asking && <i className="play-fade is-side" />}
     {play === 'flag' && geoFlag && <Flag url={geoFlag} />}
     {play === 'shape' && geoShape && <Shape path={geoShape} />}
+    {play === 'neighbours' && geoCountry && <CountryTag code={geoCountry} flag={geoFlag} />}
     {play === 'hot-cold' && !asking && <span className="play-heat"><b>{t('cold')}</b><i /><b>{t('hot')}</b></span>}
     {play === 'paint' && !asking && <span className="play-brush"><Pic name="brush" size={84} /></span>}
   </div>;
@@ -51,6 +54,11 @@ function Flag({ url }: { url: string }) {
   const [wide, setWide] = useState(1.5); const width = Math.min(600, 400 * wide);
   return <span className="play-flag"><img src={url} alt="" style={{ width: u(width), height: u(width / wide) }} onLoad={event => { const { naturalWidth, naturalHeight } = event.currentTarget; if (naturalWidth && naturalHeight) setWide(naturalWidth / naturalHeight); }} /></span>;
 }
+/** Neighbours: which country, by its flag and name only. Where it is, is for the players to find. */
+function CountryTag({ code, flag }: { code: string; flag: string | undefined }) {
+  const language = (asGameLanguage(useLanguage()) ?? 'en') as 'en';
+  return <b className="play-name play-country">{flag && <img src={flag} alt="" />}<Label text={nameOf(code, language)} width={520} height={56} size={41} /></b>;
+}
 function Shape({ path }: { path: string }) {
   const box = useMemo(() => shapeBox(path), [path]);
   return <svg className="play-shape" viewBox={box ? `${box.west} ${box.south} ${box.east - box.west} ${box.north - box.south}` : '0 0 1000 1000'} aria-hidden="true"><path d={path} /></svg>;
@@ -62,22 +70,20 @@ const labelOf = (code: string) => COUNTRIES.find(country => country.code === cod
 const nameOf = (code: string, language: 'en') => { const country = COUNTRIES.find(entry => entry.code === code); return country?.names[language] ?? country?.names.en ?? code; };
 const NONE: Padding = { top: 0, right: 0, bottom: 0, left: 0 };
 
-function LiveMap({ stage, remaining, held }: { stage: Stage; remaining: number | null; held: boolean }) {
+function LiveMap({ stage, remaining, held, players, probes }: { stage: Stage; remaining: number | null; held: boolean } & Pick<Props, 'players' | 'probes'>) {
   const g = useTexts('where-in-the-world'); const language = (asGameLanguage(useLanguage()) ?? 'en') as 'en'; const root = useRef<HTMLDivElement>(null); const minigame = stage.minigame!;
-  const settings = settingsOf(stage); const { play = 'pin', start, count } = settings; const [size, setSize] = useState<Size | null>(null); const [api, setApi] = useState<MapApi | null>(null); const [colours, setColours] = useState({ accent: '#ff7a55', edge: '#1f1b16' });
+  const settings = settingsOf(stage); const { play = 'pin', start, count } = settings; const [size, setSize] = useState<Size | null>(null); const [api, setApi] = useState<MapApi | null>(null); const [colours, setColours] = useState({ accent: '#ff7a55' });
   useLayoutEffect(() => { const element = root.current!; const measure = () => { const { clientWidth: width, clientHeight: height } = element; if (width && height) setSize(old => old?.width === width && old.height === height ? old : { width, height }); };
     measure(); const observer = new ResizeObserver(measure); observer.observe(element); return () => observer.disconnect(); }, []);
-  useLayoutEffect(() => { const next = { accent: readHex(root.current!, '--r-accent', '#ff7a55'), edge: readHex(root.current!, '--r-bg1', '#1f1b16') }; setColours(old => old.accent === next.accent && old.edge === next.edge ? old : next); });
+  useLayoutEffect(() => { const next = { accent: readHex(root.current!, '--r-accent', '#ff7a55') }; setColours(old => old.accent === next.accent ? old : next); });
 
-  // The country in the question comes from the app's own shapes; the server sends it because it is the question.
-  const code = play === 'neighbours' ? minigame.geoCountry : undefined; const codes = play === 'border' ? minigame.geoBorder : undefined; const pair = useBorder(codes); const [shapes, setShapes] = useState<CountryShape[] | null>(null);
-  useEffect(() => { if (!code) return; let current = true; void loadMapShapes().then(loaded => { if (current) setShapes(loaded.hi.shapes); }, () => undefined); return () => { current = false; }; }, [code]);
-  const outline = code ? shapes?.find(shape => shape.code === code)?.outline : undefined;
-  const globe = play === 'flag' || play === 'hot-cold' || (play === 'pin' && settings.view !== 'flat'); const waits = Boolean(code && !shapes) || Boolean(codes && !pair);
+  // The two countries of a border come from the app's own shapes; the server sends them because they are the question.
+  const codes = play === 'border' ? minigame.geoBorder : undefined; const pair = useBorder(codes);
+  const globe = play === 'flag' || play === 'hot-cold' || play === 'neighbours' || (play === 'pin' && settings.view !== 'flat'); const waits = Boolean(codes && !pair);
   const view = useMemo((): { camera: MapCamera; padding: Padding } | null => {
     if (!size || waits) return null; const flat = (camera: MapCamera) => ({ camera, padding: NONE });
     if (globe) return globeView(play === 'flag' ? GLOBES.beside : count ? GLOBES.large : GLOBES.whole, size);
-    if (outline) return flat(flatBox(mainland(outline), size, 7)); if (pair) {
+    if (pair) {
       // Both countries whole; beside one as large as Russia only the part around the other.
       const both = mainland(pair.outline); const [low, high] = pair.frame;
       return flat(flatBox(both.east - both.west > 60 ? { west: low.lon, south: low.lat, east: high.lon, north: high.lat } : both, size, 6.5));
@@ -85,7 +91,7 @@ function LiveMap({ stage, remaining, held }: { stage: Stage; remaining: number |
     // Always in the middle: where the city stands on the screen must not say which way to look.
     if (play === 'compass' && start) return flat(flatAt(start.at, 4.4 + Math.log2(boardScale(size)), size, { x: .5, y: .54 }));
     return flat(wholeWorld(size));
-  }, [size, waits, globe, play, count, outline, pair, start]);
+  }, [size, waits, globe, play, count, pair, start]);
 
   // The globe turns on and on: it starts at the same spot for every place and stops nowhere by itself. The simple map stands still.
   // After the stamp (page 63) it goes on from where it was.
@@ -99,17 +105,28 @@ function LiveMap({ stage, remaining, held }: { stage: Stage; remaining: number |
     frame = requestAnimationFrame(step); return () => cancelAnimationFrame(frame);
   }, [api, view, globe, held, stage.id]);
 
-  const look = geoMapView(play === 'compass' && settings.rules?.compassOnly ? { ...settings.map, see: 'blind' } : settings.map); const marks: MapMark[] = outline ? [{ id: 'asked', outline, color: colours.accent, fill: 1, line: 0 }] : pair ? [{ id: 'pair', outline: pair.outline, color: colours.accent, fill: 1, line: 0 }] : [];
-  const edges = outline ? (outline.type === 'Polygon' ? [outline.coordinates] : outline.coordinates).flatMap(polygon => polygon).map((ring, index) => ({ id: `edge:${index}`, points: ring as [number, number][], color: colours.edge, width: 2.5 })) : [];
-  const names = code ? [code] : codes ?? [];
+  const look = geoMapView(play === 'compass' && settings.rules?.compassOnly ? { ...settings.map, see: 'blind' } : settings.map); const marks: MapMark[] = pair ? [{ id: 'pair', outline: pair.outline, color: colours.accent, fill: 1, line: 0 }] : [];
+  const names = codes ?? [];
   return <div ref={root} className="play-map">
-    {view && <GameMap view={globe ? 'globe' : 'flat'} label={g('mapLabel')} interactive={false} initial={view.camera} viewPadding={view.padding} cluster={false} marks={marks} lines={edges} onReady={setApi}
+    {view && <GameMap view={globe ? 'globe' : 'flat'} label={g('mapLabel')} interactive={false} initial={view.camera} viewPadding={view.padding} cluster={false} marks={marks} onReady={setApi}
       {...(codes ? askedColours(pair) : { names: mapNames(settings.map, minigame) })} {...(geoNoBorders(play, settings.map) ? { see: 'coast' as const } : play === 'pin' || play === 'compass' ? { see: look.see } : {})}
       fog={play === 'pin' && look.see === 'fog' ? { clears: [], km: look.fogKm, lift: look.fogLifts ? fogLift(minigame.startsAt, stage.deadlineAt, remaining) : 0 } : null} />}
+    {api && play === 'hot-cold' && probes?.stageRunId === stage.id && <Taps api={api} players={players} taps={probes.taps} />}
     {api && size && <Spots api={api} size={size} at={play === 'compass' && start ? [start.at] : names.flatMap(entry => labelOf(entry) ?? [])}>{(index, place) => play === 'compass'
       ? <span className="play-dial" style={{ left: place.x, top: place.y }}><svg viewBox="-170 -170 340 340" aria-hidden="true"><circle r="150" /><path d="M0 -26V-128M-26 -102L0 -132L26 -102" /><circle className="is-here" r="18" /></svg><b className="play-name"><Label text={start!.names?.[language] ?? start!.name} width={540} height={46} size={34} /></b></span>
       : <b className="play-name" style={{ left: place.x, top: place.y }}><Label text={nameOf(names[index]!, language)} width={440} height={52} size={41} /></b>}</Spots>}
   </div>;
+}
+/**
+ * Hot and cold: everybody's face where they tapped last, without a word or a colour for how warm it is. Whoever found the place
+ * is off the map (the server does not send that tap): it would show the place. Moved without React, the globe turns under them.
+ */
+function Taps({ api, players, taps }: { api: MapApi; players: Props['players']; taps: NonNullable<NonNullable<Props['probes']>['taps']> }) {
+  const shown = players.flatMap(player => { const tap = taps[player.id]; return tap?.at && !tap.found ? [{ player, at: tap.at }] : []; }); const faces = useRef(new Map<string, HTMLElement>()); const latest = useRef(shown); latest.current = shown;
+  const place = useRef(() => { for (const { player, at } of latest.current) { const face = faces.current.get(player.id); if (!face) continue; const { x, y, visible } = api.project(at); face.style.transform = `translate(${x}px, ${y}px)`; face.style.visibility = visible ? 'visible' : 'hidden'; } });
+  useLayoutEffect(() => { place.current(); }); useEffect(() => api.onMove(() => place.current()), [api]);
+  const size = players.length > 16 ? 50 : 68;
+  return <>{shown.map(({ player }) => <span key={player.id} className="play-tap" ref={element => { if (element) faces.current.set(player.id, element); else faces.current.delete(player.id); }}><i style={{ width: u(size), height: u(size) }}><Avatar look={player.look} size={size} /></i></span>)}</>;
 }
 /** Draw the border: every border except the one that is asked. Its two countries are one shape in one colour. */
 const askedColours = (pair: ReturnType<typeof useBorder>) => { const { names, borders } = askedMap(pair); return { names, borders }; };

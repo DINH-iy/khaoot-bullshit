@@ -2,6 +2,7 @@ import type { MinigameKey, RoomSnapshot } from '@party/contracts';
 import { useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { People, Pic, type Waiting } from '../before-results/parts.js';
 import { useFit } from '../how-it-works/fit.js';
+import type { MinigameLive } from '../minigames/shared/minigame-stage.js';
 import { howItWorks } from '../minigames/shared/frame/how-steps.js';
 import { translate } from '../i18n/texts.js';
 import { GAME_COVERS } from '../presentation/game-covers.js';
@@ -24,7 +25,7 @@ import './while-playing.css';
 // The shared screen while people play (canvas page 64): the game's name, everybody busy or done, the time, and one big thing.
 
 interface Props { state: RoomSnapshot; stage: Stage; offset: number; remaining: number | null; timerRef?: RefObject<HTMLDivElement | null> | undefined;
-  goAt?: string | null; taps?: PlayProps['taps']; /** The round's own live map, street or shape. */ live?: ReactNode; /** The scene has its own place for the time or the points. */ captains?: boolean; /** The host's own buttons in this round, on the host's screen only. */ tools?: ReactNode }
+  goAt?: string | null; taps?: PlayProps['taps']; /** The round's own live map, street or shape. */ live?: ReactNode; probes?: MinigameLive['probes']; /** The scene has its own place for the time or the points. */ captains?: boolean; /** The host's own buttons in this round, on the host's screen only. */ tools?: ReactNode }
 interface Shown { icon: IconName; name: string; tint: number; words: string; clock: boolean; /** Small at the top. */ top: boolean; body: ReactNode; under?: ReactNode; many?: boolean }
 
 /** The time of games where knowing it is the game is not shown. */
@@ -61,7 +62,7 @@ export function PlayScreen(props: Props) {
   const bettors = stage.duel?.duelistIds ? people.filter(who => !stage.duel!.duelistIds!.includes(who.entrant.key)) : people;
   const chip = stage.kind !== 'challenge' && stage.scoreChip && !stage.chipPlacement; const beside = besideOf(stage); const map = isMapRound(stage);
   return <section ref={root} className={`res be play is-${stage.kind}${paused ? ' is-paused' : ''}${shown.many ? ' is-many' : ''}${beside === 'none' ? '' : ` has-${beside}`}${map ? ' has-map' : ''}`} style={{ '--how-tint': `var(--a${shown.tint})` } as CSSProperties} aria-label={shown.words || shown.name}>
-    {map && <MapLayer stage={stage} live={props.live} remaining={remaining} held={paused} />}
+    {map && <MapLayer stage={stage} live={props.live} remaining={remaining} held={paused} players={state.players} probes={props.probes} />}
     <div className="res-board">
       {shown.name && <p className="res-name" style={{ maxWidth: u(right - (top ? topWidth(bettors, counted) : 0) - 64 - 24) }}><Icon name={shown.icon} size={28} /><span>{shown.name}</span></p>}
       <div className="play-all">

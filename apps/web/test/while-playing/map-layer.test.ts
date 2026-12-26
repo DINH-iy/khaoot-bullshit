@@ -48,6 +48,11 @@ describe('where the map looks', () => {
     // The code that places the map never reads the clue; the question over it does.
     const source = readFileSync(new URL('../../src/while-playing/map-layer.tsx', import.meta.url), 'utf8'); for (const word of ['geoClue', 'geoAnswer', 'pair.border', 'realBorder']) expect(source).not.toContain(word);
   });
+  it('says which country Neighbours asks for, and nothing about where it is', () => {
+    const html = play(ROUNDS.neighbours); expect(html).toContain('play-country'); expect(html).toContain('Germany'); expect(html).toContain('src="/flag"');
+    // The map itself never reads the country.
+    const source = readFileSync(new URL('../../src/while-playing/map-layer.tsx', import.meta.url), 'utf8'); const map = source.slice(source.indexOf('function LiveMap')); expect(map).not.toContain('geoCountry');
+  });
   it('keeps the last view for the result of the same round only', () => {
     rememberView('a', { center: { lat: 1, lon: 2 }, zoom: 3, padding: { top: 0, right: 0, bottom: 0, left: 0 }, flat: true }); expect(lastView('a')?.zoom).toBe(3); expect(lastView('b')).toBeNull();
   });

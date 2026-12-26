@@ -78,6 +78,14 @@
 .play-heat { position: absolute; left: calc(50% - 300 * var(--qu)); top: calc(50% + 311 * var(--qu)); box-sizing: border-box; display: flex; align-items: center; gap: calc(18 * var(--qu)); width: calc(600 * var(--qu)); height: calc(54 * var(--qu)); padding: 0 calc(26 * var(--qu)); border-radius: calc(27 * var(--qu)); background: var(--bg1); color: var(--t); font-size: calc(26 * var(--rf)); font-weight: 700; }
 .play-heat > i { flex: 1; height: calc(20 * var(--qu)); border-radius: 99px; background: linear-gradient(90deg, #4c9be8, #f2c230, #f0503a); }
 .play-brush { position: absolute; left: calc(50% + 335 * var(--qu)); top: calc(50% + 80 * var(--qu)); display: grid; place-items: center; width: calc(150 * var(--qu)); height: calc(150 * var(--qu)); border-radius: 50%; background: var(--ac); color: var(--ai); }
+/* Neighbours: the flag and name of the country, low on the screen; where it is, nobody says. */
+.play-country { left: 50%; top: calc(50% + 330 * var(--qu)); display: flex; align-items: center; gap: calc(20 * var(--qu)); padding-left: calc(20 * var(--qu)); }
+.play-country > img { height: calc(48 * var(--qu)); max-width: calc(96 * var(--qu)); border-radius: calc(6 * var(--qu)); }
+.is-asking .play-country { left: calc(50% - 330 * var(--qu)); }
+/* Hot and cold: a face where somebody tapped last. */
+.play-tap { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.play-tap > i { position: absolute; box-sizing: border-box; display: grid; place-items: center; overflow: hidden; border: calc(4 * var(--qu)) solid var(--t); border-radius: 50%; background: var(--bg1); transform: translate(-50%, -50%); }
+.play-tap .avatar, .play-tap svg { width: 100%; height: 100%; }
 /* The round's own street, without the round's own words. */
 .play-street :is(.geo-screen-clue, .geo-screen-street) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; display: block; }
 .play-street :is(.geo-screen-side, .geo-street-status) { display: none; }

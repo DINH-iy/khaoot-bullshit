@@ -1237,9 +1237,9 @@ Compared on 25 Dec 2026 with `npm run design:compare` on `?components=ready` (sc
 | Where in the world?, the globe | — | Turns slowly, always from the same spot; it stands still with reduced motion, on the simple map, and on a screen that cannot draw it smoothly | It may not start at or stop on the answer. The time and the players come first on a slow screen. |
 | Country count | Zoomed to the country, in colour, with its name | The turning globe, without a mark | Players also drop a pin on that country: the board shows the answer. |
 | Paint the map | Zoomed to the area | The whole world, flat | Finding the area is the game, and the server keeps its place secret until the result. |
-| Neighbours | The borders of every country | Only the country itself has an outline | The borders would show how many neighbours there are; the phones do not have them either. |
+| Neighbours | Zoomed to the country, in colour, with every border | The turning globe with only the name and flag of the country; no mark and, as the standard, no borders | Owner, 24 Dec 2026 (44/08) and again 26 Dec 2026: finding the country is part of the game. |
 | Which way? | The city left of the middle, the arrow in one direction | The city always in the middle, the arrow keeps turning | Where the city stands, or an arrow at rest, would look like a hint. |
-| Hot and cold | — | The last taps of the others are no longer on the shared screen | The spec: only the scale. |
+| Hot and cold | Only the scale | Also everybody's face where they tapped last, without a word or a colour for how warm; whoever found it is off the map | Owner, 26 Dec 2026. The server does not send the tap that found the place. |
 | Draw the border, a country as large as Russia | Both countries whole | The part around the smaller one | The other would be a speck. |
 | Photo | Fills the screen | A very tall or wide photo is shown whole, over itself out of focus | What is cut off could be the clue. |
 | Flag | 600 × 400 | As large as fits there, in the flag's own proportions | Flags are not all 3 : 2. |

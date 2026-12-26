@@ -913,10 +913,10 @@ export function RoomScreen() {
       {question && stage.kind === 'challenge' && !eyesPhone && <ChallengeCard stage={stage} screen={screenLike} />}
       {question && stage.kind === 'challenge' && !eyesPhone && stage.hostClock && (screenLike || role === 'player') && <ChallengeClock stage={stage} remaining={remaining} screen={screenLike} />}
       {stage.kind === 'answers' && <div className="answers-slot-show"><AnswersBoard state={state} stage={stage} board={screenLike} /></div>}
-      {playing && <div className="results-slot"><PlayScreen key={stage.id} state={state} stage={playing} offset={room.clockOffset} remaining={remaining} timerRef={timerRef} captains={Boolean(captainsLine)} live={miniStage || null}
+      {playing && <div className="results-slot"><PlayScreen key={stage.id} state={state} stage={playing} offset={room.clockOffset} remaining={remaining} timerRef={timerRef} captains={Boolean(captainsLine)} live={miniStage || null} probes={room.probes}
         goAt={stage.minigame?.goAt ?? (room.go?.stageRunId === stage.id ? room.go.goAt : null)} taps={room.progress?.stageRunId === stage.id ? room.progress.counts : []} tools={host ? <PlayHostTools state={state} stage={stage} disabled={disabled} send={command} /> : null} /></div>}
       {waits && <div className="results-slot"><WaitingScreen what={waits} state={state} stage={stage} /></div>}
-      {question63 && beforeStage && <div className="results-slot"><BeforeResults key={beforeStage.closing!.at} state={state} stage={beforeStage} phase={beforePhase!} offset={room.clockOffset} live={miniStage || null} /></div>}
+      {question63 && beforeStage && <div className="results-slot"><BeforeResults key={beforeStage.closing!.at} state={state} stage={beforeStage} phase={beforePhase!} offset={room.clockOffset} live={miniStage || null} probes={room.probes} /></div>}
       {roundResult && <div className="results-slot"><RoundResult state={state} stage={roundResult} /></div>}
       {stage.kind === 'whowrote' && !explaining && !roundResult && !question63 && !playing && <div className="answers-slot-show">{screenLike ? <WhoWroteBoard state={state} stage={stage} timer={<StageTimer stage={stage} remaining={remaining} />} />
         : role === 'player' ? <WhoWrotePhone key={stage.id} state={state} stage={stage} disabled={disabled || timeUp} send={command}
