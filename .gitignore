@@ -15,3 +15,21 @@ apps/server/src/generated/
 
 # Screenshots taken while checking UI work (local review only)
 screenshots/
+
+# Claude Code worktrees (other checkouts of this repo)
+.claude/worktrees/
+
+# Throwaway scripts and output of a check: hidden files in the root, and zz- browser tests
+/.*.mjs
+/.*.sh
+/.*.txt
+/.*.err
+/.lane*
+/tests/e2e/zz-*
+
+# Design files of the redesign: board pictures, their sources and prompts stay local (files already in git stay in it)
+docs/design/redesign/boards/
+docs/design/redesign/canvas-src/
+docs/design/redesign/prompts/
+scripts/design/play-bench/
+scripts/design/results-bench/
