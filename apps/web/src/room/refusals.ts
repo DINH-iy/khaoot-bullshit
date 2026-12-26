@@ -15,3 +15,7 @@ export function refusalText(error: unknown, fallback: TextKeyOf<'room'>): string
   const known = REFUSALS[error.message]; if (known) return r(known);
   return /^[A-Z][A-Z0-9_]*$/.test(error.message) ? r('eFailed') : error.message;
 }
+
+/** Somebody else was first with the buzzer, or with a square of their team: the phone already shows who, so no message. */
+export const quietRefusal = (type: string, error: unknown) => (type === 'quizBoard.buzz' || type === 'quizBoard.pick')
+  && error instanceof Error && ['INVALID_STATE', 'INELIGIBLE'].includes(error.message);

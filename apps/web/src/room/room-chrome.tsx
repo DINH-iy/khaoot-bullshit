@@ -57,7 +57,7 @@ export function ConnectionMenu({ status, ok, slow = false, busy, saving, onRecon
 }
 
 /** The kind of round as an icon. */
-const KIND_ICON: Partial<Record<Stage['kind'], IconName>> = { minigame: 'timer', duel: 'users', route: 'flag', vote: 'star', teams: 'users', scoreboard: 'trophy', challenge: 'trophy' };
+const KIND_ICON: Partial<Record<Stage['kind'], IconName>> = { minigame: 'timer', duel: 'users', route: 'flag', vote: 'star', teams: 'users', scoreboard: 'trophy', challenge: 'trophy', quizboard: 'layout-grid' };
 
 /**
  * The round in one line: what to do now, your team (a coloured flag), the time; everything

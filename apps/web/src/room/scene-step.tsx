@@ -35,13 +35,13 @@ export function sceneKindName(stage: Stage): string {
     return kind(input === 'text' ? 'kindText' : input === 'drawing' ? 'kindDrawing' : input === 'media' ? 'kindMedia' : input === 'order' ? 'kindOrder' : input === 'number' ? 'kindNumber' : 'kindQuiz');
   }
   return kind(stage.kind === 'challenge' ? 'kindChallenge' : stage.kind === 'vote' ? 'kindVote' : stage.kind === 'minigame' ? 'kindMinigame' : stage.kind === 'duel' ? 'kindDuel'
-    : stage.kind === 'whowrote' ? 'kindWhoWrote' : stage.kind === 'aboutplayer' ? 'kindAboutPlayer' : stage.kind === 'mostlikely' ? 'kindMostLikely' : 'kindQuiz');
+    : stage.kind === 'whowrote' ? 'kindWhoWrote' : stage.kind === 'aboutplayer' ? 'kindAboutPlayer' : stage.kind === 'mostlikely' ? 'kindMostLikely' : stage.kind === 'quizboard' ? 'kindQuizBoard' : 'kindQuiz');
 }
 
 /** The icon of a kind of scene on its title card (Lucide). */
 function kindIcon(stage: Stage): IconName {
   if (stage.kind === 'collect') return stage.input?.kind === 'text' ? 'pencil' : stage.input?.kind === 'drawing' ? 'brush' : 'circle-help';
-  return stage.kind === 'challenge' ? 'swords' : stage.kind === 'vote' ? 'vote' : stage.kind === 'duel' ? 'swords' : 'circle-help';
+  return stage.kind === 'challenge' ? 'swords' : stage.kind === 'vote' ? 'vote' : stage.kind === 'duel' ? 'swords' : stage.kind === 'quizboard' ? 'layout-grid' : 'circle-help';
 }
 
 /** Every step of the scene in order, the question and the reveal in between (the host's list and the step dots). */
@@ -107,7 +107,7 @@ function Row({ rank, who, team, name, pts, total, me, top, mates, delay }: { ran
     {team ? <span className="st-team" style={{ background: team }} /> : who ? <Avatar look={who.look} size={40} /> : <span className="st-team" />}
     <span className="st-name st-ell">{name}</span>
     {mates && <span className="st-mates">{mates.slice(0, 5).map(mate => <Avatar key={mate.id} look={mate.look} size={28} />)}</span>}
-    {pts !== undefined && <span className={`st-pts${zero ? ' is-zero' : top ? ' is-top' : ''}`}>{zero ? '+0' : plus(pts)}</span>}
+    {pts !== undefined && <span className={`st-pts${zero ? ' is-zero' : top ? ' is-top' : ''}`}>{pts.startsWith('-') ? formatPoints(pts) : zero ? '+0' : plus(pts)}</span>}
     {total !== undefined && <span className="st-total">{formatPoints(total)}</span>}
   </li>;
 }

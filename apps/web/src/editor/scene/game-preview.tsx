@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { GameCommandSchema, RoomSnapshotSchema } from '@party/contracts';
+import { GameCommandSchema, namesRevision, RoomSnapshotSchema } from '@party/contracts';
 import { newId, roomApi } from '../../room/api.js';
 import { seatName, useBenchStart } from '../../room/bench-start.js';
 import { useRoom } from '../../room/use-room.js';
@@ -97,7 +97,7 @@ export function GamePreview({ nodeKey, stageKey, device, definition, start, open
   const look = useBuiltLook(undefined); const hostTexts = useTexts('host'); const poolText = useTexts('hosted-pool'); const playText = useTexts('play');
   const command = (type: string, extra: Record<string, unknown> = {}) => {
     if (!room || !view) return;
-    host.send(GameCommandSchema.parse({ formatVersion: 1, commandId: newId(), sessionId: room.id, type, expectedRevision: view.revision, ...extra }));
+    host.send(GameCommandSchema.parse({ formatVersion: 1, commandId: newId(), sessionId: room.id, type, ...(namesRevision(type) ? { expectedRevision: view.revision } : {}), ...extra }));
   };
   const step = hostPrimaryStep(host.snapshot, { t: look.text, h: hostTexts, poolText, playText }, command);
   const busy = Boolean(host.pending) || host.saving || host.connection !== 'Connected';

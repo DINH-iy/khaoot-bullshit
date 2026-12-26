@@ -1,11 +1,12 @@
 import type { RoomSnapshot } from '@party/contracts';
 import { nextAnswer } from '../../show-answers.js';
 import { togetherNow, toJudge } from '../../../minigames/draw-together/host.js';
+import { boardNow } from '../../../quiz-board/host.js';
 import { readingNow } from './reading.js';
 import { cardAnswer, stepCard } from '../../result-cards.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
-export type RoundToolKind = 'read' | 'judge' | 'criteria' | 'cards' | 'answers' | 'checks' | 'duel' | 'place' | 'places' | 'territory' | 'together';
+export type RoundToolKind = 'read' | 'judge' | 'criteria' | 'cards' | 'answers' | 'checks' | 'duel' | 'place' | 'places' | 'territory' | 'together' | 'board';
 /** The round's own tool (page 40): which one, a key that changes with the round, and whether it waits on the host now (the tab's dot). */
 export interface RoundTool { kind: RoundToolKind; key: string; needsHost: boolean }
 
@@ -30,6 +31,9 @@ export function roundTool(state: RoomSnapshot, stage: Stage | null | undefined):
   const tool = (kind: RoundToolKind, needsHost: boolean): RoundTool => ({ kind, key: `${stage.id}:${kind}`, needsHost });
   // How it works (page 58) comes before every other tool: the text to read out loud, and who is ready.
   if (readingNow(stage)) return tool('read', false);
+  // The quiz board (page 70): the answer only the host sees, Right and Wrong, and the board to pick for somebody.
+  const board = boardNow(stage);
+  if (board) return tool('board', board.phase !== 'board' || !board.picker);
   // Draw together (page 54): the ideas, then whether each guess is right.
   const together = togetherNow(stage);
   if (together?.host) return { kind: 'together', key: `${stage.id}:together:${together.phase === 'judge' ? `judge${together.show}` : ''}`, needsHost: toJudge(stage, together).length > 0 };

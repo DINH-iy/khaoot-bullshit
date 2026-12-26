@@ -1,0 +1,63 @@
+/* The quiz board on a phone (canvas page 70), in the game's own look; the host's phone uses the same parts in the app's
+   colours (host.css sets the same names). Sizes are the boards' own pixels of 390 × 844. */
+.qbp { --ac: var(--r-accent); --ai: var(--r-accent-ink); --ok: var(--r-ok); --bad: var(--r-bad, #ff8a8a); --s: var(--r-surface); --t: var(--r-text); --m: var(--r-muted); --bg: var(--r-bg1); --fh: var(--r-heading-font, inherit); --k: min(var(--r-scale, 1), 1.3);
+  --big: min(26px, calc(var(--r-radius, 18px) * 1.5)); --small: min(16px, var(--r-radius, 16px));
+  flex: 1 1 auto; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; padding: 12px 0 calc(8px + env(safe-area-inset-bottom, 0px)); color: var(--t); }
+.qb-phone .qbp { padding-top: 28px; }
+.qbp :where(p, h3) { margin: 0; padding: 0; }
+.room.caps .qbp :is(.qbp-title, .qbp-text p, .qbp-area b) { text-transform: uppercase; }
+.qbp-title { max-width: 100%; box-sizing: border-box; font-family: var(--fh); font-size: calc(var(--size) * 1px * var(--k) * var(--fit, 1)); font-weight: 700; line-height: 1.1; padding-block: .12em; margin-block: -.12em; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qbp-title.is-ok { color: var(--ok); }
+.qbp-title.is-bad { color: var(--bad); }
+.qbp-middle { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; width: 100%; }
+.qb-phone .qbp-middle { padding-bottom: 11vh; }
+.qb-phone .qbp-middle.is-under { padding-bottom: 7vh; gap: 30px; }
+.qbp-middle.is-verdict { gap: 18px; }
+.qbp-letter { flex: none; display: grid; place-items: center; color: #fff; font-weight: 800; line-height: 1; }
+
+/* ── Pick a square ── */
+.qbp-grid { display: flex; flex-direction: column; gap: 24px; margin-top: 12px; }
+.qbp-grid h3 { margin: 0 0 8px 2px; font-size: calc(20px * var(--k)); font-weight: 700; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.qbp-grid section > div { display: grid; grid-template-columns: repeat(var(--across), minmax(0, 1fr)); gap: 7px; }
+.qbp-grid :is(button, span) { box-sizing: border-box; min-width: 0; height: 72px; margin: 0; padding: 0; border-radius: var(--small); }
+.qbp .qbp-grid button, .qbq .qbp-grid button { min-height: 0; border: 0; background: var(--c); color: var(--a-text, #fff); font: inherit; font-size: 23px; font-weight: 800; font-variant-numeric: tabular-nums; box-shadow: none; }
+.qbp .qbp-grid button[data-long], .qbq .qbp-grid button[data-long] { font-size: 16px; }
+.qbp-grid .is-done { box-shadow: inset 0 0 0 2.5px color-mix(in srgb, var(--t) 10%, transparent); }
+
+/* ── The question and the buzzer ── */
+.qbp-line { display: flex; align-items: center; justify-content: center; gap: 13px; min-height: 44px; }
+.qbp-pill { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: 40px; box-sizing: border-box; padding: 0 17px; border-radius: 20px; color: var(--a-text, #fff); font-size: calc(19px * var(--k)); font-weight: 700; line-height: 40px; }
+.qbp-points { font-size: 30px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.qbp-text { flex: none; display: grid; place-items: center; margin: 12px 0 22px; }
+.qbp-text p, .qbp-answer p { max-width: 100%; font-family: var(--fh); font-size: calc(var(--size) * 1px * var(--k) * var(--fit, 1)); font-weight: 700; line-height: 1.1; text-align: center; text-wrap: balance; overflow-wrap: break-word; }
+.qbp-answer { width: 100%; height: 220px; display: grid; place-items: center; }
+.qbp-won { display: flex; align-items: center; gap: 18px; color: var(--ok); }
+.qbp-won b { font-family: var(--fh); font-size: calc(56px * var(--k)); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.qbp-area, .room .qbp button.qbp-area { flex: 1; box-sizing: border-box; width: 100%; min-height: 260px; margin: 0; padding: 12px; border: 0; border-radius: var(--big); display: grid; place-items: center; background: var(--s); color: var(--m); font: inherit; box-shadow: none; opacity: 1; }
+.qbp-area > span { display: grid; place-items: center; gap: 18px; max-width: 100%; min-width: 0; }
+.qbp-area b { max-width: 100%; box-sizing: border-box; font-family: var(--fh); font-size: calc(var(--size) * 1px * var(--k) * var(--fit, 1)); font-weight: 700; line-height: 1.04; letter-spacing: -.015em; white-space: nowrap; overflow: hidden; text-align: center; }
+.qbp-area i { font-size: calc(25px * var(--k)); font-style: normal; font-weight: 600; line-height: 1.2; text-align: center; }
+.qbp-area strong { font-size: 84px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.qbp-area.is-ok { background: var(--ok); color: var(--bg); }
+.room .qbp button.qbp-buzzer { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.qbp-buzzer > span { gap: 22px; }
+.room .qbp button.qbp-buzzer.is-open { background: var(--ac); color: var(--ai); }
+.qbp-mark { display: grid; place-items: center; width: 140px; height: 140px; border-radius: 50%; color: var(--bg); }
+.qbp-mark path { stroke-width: 3; }
+.qbp-mark.is-ok { background: var(--ok); }
+.qbp-mark.is-bad { background: var(--bad); }
+
+/* The phone's page around it: the line at the top, and the board fills the rest. */
+.room.qb-phone { min-height: 100dvh; display: flex; flex-direction: column; }
+.room.qb-phone .room-grid { flex: 1; display: flex; flex-direction: column; padding: 0 16px 16px; }
+.room.qb-phone .room-main { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .qbp-buzzer.is-open:not(.is-sent) { animation: qbp-pulse 1s ease-in-out infinite; }
+  .qbp-buzzer.is-open.is-sent { transform: scale(.96); transition: transform 90ms ease-out; }
+  .qbp-slam, .qbp-mark { animation: qbp-slam .32s cubic-bezier(.2, .8, .2, 1) both; }
+  .qbp-grid button { transition: transform 90ms ease-out; }
+  .qbp-grid button:active { transform: scale(.94); }
+}
+@keyframes qbp-pulse { 50% { transform: scale(1.02); } }
+@keyframes qbp-slam { from { opacity: 0; transform: scale(2); } }

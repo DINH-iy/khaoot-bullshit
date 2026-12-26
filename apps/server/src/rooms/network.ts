@@ -21,6 +21,7 @@ import { readUndoOffer } from '../game/undo.js';
 import { readBenchQuestions } from '../game/bench-jump.js';
 import { QUESTION_KINDS, readQuestionNumber, readRunningOrder, readSceneNumber } from '../game/running-order.js';
 import { nextUpFor } from '../game/next-scene/play.js';
+import { quizBoardPush } from '../game/quiz-board/push.js';
 import { librarySheet, playsBeforeAnswers } from '../game/show/who-wrote.js';
 import { addSheet, answerSheets, answersWithIds, keepWhoWroteResults } from '../assets/sheets.js';
 import { defaultMediaDirectory } from '../assets/media.js';
@@ -640,6 +641,11 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
         // The outbox remains the durable fallback. Watching clients can fetch this committed shot immediately.
         if (type === 'duel.move' && move?.game === 'eight-ball') {
           socket.to(`session:${id}`).emit('room.pool-shot', { formatVersion: 1, type: 'session.changed', sessionId: id, revision: receipt.revision });
+        }
+        // The buzzers open, or somebody is first: every screen hears it now instead of when it next loads the room.
+        if (type === 'quizBoard.open' || type === 'quizBoard.buzz' || type === 'quizBoard.judge') {
+          const now = await quizBoardPush(client, (input as { stageRunId: string }).stageRunId, receipt.revision).catch(() => null);
+          if (now) io.to(`session:${id}`).emit('quiz-board.now', now);
         }
         return receipt; })()
         .then(data => ack({ ok: true, data })).catch(error => ack(failure(error, socketPlace(`room.command ${typeof (input as { type?: unknown } | null)?.type === 'string' ? String((input as { type: string }).type).slice(0, 40) : '?'}`)))).finally(() => { commanding = false; });

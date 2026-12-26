@@ -543,6 +543,9 @@ export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.r
 /** Whether the phone with the host controls may send this as the host. Draw together's own moves stay the player's; only going on is the host's. */
 export const hostPhoneMay = (command: { type?: string | undefined; action?: unknown }) => (HOST_PHONE_COMMANDS as readonly string[]).includes(command.type ?? '')
   || (command.type === 'together.act' && (command.action === 'next' || command.action === 'answer'));
+const WITH_REVISION: ReadonlySet<string> = new Set(GameCommandSchema.options.filter(option => 'expectedRevision' in option.shape).map(option => option.shape.type.value));
+/** Whether a command names the room's revision it was given on. The others guard themselves (a quiz board by its turn), so a tap by somebody else a moment before does not refuse them. */
+export const namesRevision = (type: string): boolean => WITH_REVISION.has(type);
 /** Commands available to an ordinary player. */
 export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'submission.caption', 'submission.pick', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'together.act', 'duel.move', 'duel.resign', 'duel.draw', 'territory.pick', 'territory.answer', 'territory.winner', 'quizBoard.pick', 'quizBoard.buzz'];
 export const CommandReceiptSchema = z.object({

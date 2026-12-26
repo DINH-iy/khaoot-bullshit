@@ -1382,3 +1382,21 @@ Compared on 26 Dec 2026 with the nine views, side by side.
 | The fog lifts by itself | — | The lines go with the last of the fog | There is nothing left to help with. |
 | A phone on its side | — | The names and the scale stand beside the question | It lies at the left there. |
 | The switch | Only a name | Also a line that says what it shows | As the other switches there. |
+
+## 70 Quiz board, part 2: the shared screen, the phones and the host (step 11.10)
+
+Compared on 26 Dec 2026 with the views of this part, side by side, and played through in real browsers.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| The host's phone | The game's look and *You host* at the top | The app's own colours, light or dark, and the host's own bar | Every host screen is like that; pause and settings stay in reach. |
+| The host's phone, under the first screen | — | The small shared screen, the tabs and *More* | They exist; nothing is lost. The buttons fill the first screen. |
+| The phone's top line | Name and points | Also the button for reactions | It is on every phone screen. |
+| Somebody answers, Nobody knows (host) | Two buttons, or *More time* | Also *Back to the board* and *More time* next to each other | The spec asks for both at any time. |
+| Buzzers open, time not up (host) | Only *Nobody?* | *The buzzers are open* first, *Nobody?* when the time is up | Before that somebody may still know it. |
+| The answer is shown (host) | — | *To the board*, the last decision with *Make it wrong* or *Make it right*, and *Undo this question* | The spec's tools. *Undo* because it takes the points back, unlike *To the board*. |
+| Nobody knew it, somebody else was right | — | The answer without points; on a phone who was right | The boards do not draw these. |
+| The host on a computer | — | The same buttons, smaller, in the *Round* tab; the big button does the next step, 1 is Wrong and 2 is Right | The boards only draw the phone. |
+| No shared screen connected | — | The answer is covered; the host holds the eye to read it | Players may look along on that screen. |
+| The result | — | The result every challenge has, with the points won or lost | The boards do not draw one. |
+| 8 and more players, 40 letters in a category | — | Faces with points and *+3 more*; the name gets smaller, then *…* | Everything has to fit on one screen. |

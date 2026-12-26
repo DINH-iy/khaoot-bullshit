@@ -1,0 +1,59 @@
+/* The host's own part of the quiz board (canvas page 70, the host's phone), in the app's colours, light or dark. */
+.qbq { --k: 1; min-height: 0; padding: 0; gap: 0; }
+.qbq .qbp-text { margin: 6px 0 10px; }
+.qbq .qbp-title { margin: 8px 0 12px; }
+.qbq > .qbq-answer { margin-top: 6px; }
+.qbq > * { flex: none; }
+.qbq-answer { position: relative; display: grid; place-items: center; align-content: center; gap: 6px; box-sizing: border-box; min-height: 96px; padding: 12px; border: 3px dashed color-mix(in srgb, var(--t) 34%, transparent); border-radius: var(--big); }
+.qbq-answer > span { color: var(--m); font-size: 14px; font-weight: 600; }
+.qbq-answer > p { max-width: 100%; font-size: calc(var(--size, 28) * 1px * var(--fit, 1)); font-weight: 700; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+.qbq-answer > p.is-none { font-size: 17px; font-weight: 600; color: var(--m); }
+.qbq-answer > p.is-covered { font-size: 28px; color: var(--m); letter-spacing: .1em; }
+.qbq .qbq-eye { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 4px 0 0; padding: 0 16px; border: 0; border-radius: 12px; background: var(--s); color: var(--t); font: inherit; font-size: 14px; font-weight: 700; touch-action: none; user-select: none; -webkit-user-select: none; }
+.qbq-who { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 80px; }
+.qbq-who > span { min-width: 0; display: grid; }
+.qbq-who b { max-width: 100%; font-size: calc(var(--size) * 1px * var(--fit, 1)); font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qbq-who small { color: var(--m); font-size: 14px; font-weight: 600; }
+.qbq-who strong { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+/* Room for the tails of g and y, which a cut-off line would lose. */
+.qbq :is(.qbq-who b, .qbq-verdict b, .qbq-go b) { padding-block: .14em; margin-block: -.14em; }
+.qbq-verdicts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.qbq .qbq-verdict, .qbq .qbq-go { min-width: 0; margin: 0; padding: 12px; border: 0; border-radius: var(--big); display: grid; place-items: center; align-content: center; gap: 14px; color: var(--bg); font: inherit; box-shadow: none; }
+.qbq .qbq-verdict { position: relative; min-height: 116px; gap: 6px; }
+.qbq-verdict.is-ok { background: var(--ok); }
+.qbq-verdict.is-bad { background: var(--bad); }
+.qbq-verdict path { stroke-width: 3; }
+.qbq-verdict kbd { position: absolute; right: 10px; top: 10px; font-size: 12px; opacity: .8; }
+.qbq :is(.qbq-verdict, .qbq-go) b { max-width: 100%; font-size: calc(var(--size) * 1px * var(--fit, 1)); font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; }
+.qbq .qbq-go { background: var(--ac); color: var(--ai); }
+.qbq-row { display: flex; gap: 14px; margin-top: 14px; }
+.qbq .qbq-quiet { flex: 1; min-width: 0; min-height: 44px; margin: 0; padding: 0 10px; border: 0; border-radius: 14px; background: var(--s); color: var(--t); font: inherit; font-size: 15px; font-weight: 700; box-shadow: none; }
+.qbq-last { display: flex; align-items: center; gap: 10px; margin: 12px 0; padding: 8px 8px 8px 12px; border-radius: 14px; background: var(--s); font-size: 15px; font-weight: 600; }
+.qbq-last > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qbq .qbq-last button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--t) 9%, transparent); color: var(--t); font: inherit; font-size: 14px; font-weight: 700; box-shadow: none; }
+.qbq .qbp-grid button { border-radius: var(--small); }
+.qbq :disabled { opacity: .55; }
+/* The Round tab on a computer: beside the big button, so everything is smaller. */
+.qbq:not(.is-phone) .qbp-grid { gap: 12px; }
+.qbq:not(.is-phone) .qbp-grid :is(button, span) { height: 40px; }
+.qbq:not(.is-phone) .qbp-grid h3 { margin-bottom: 4px; font-size: 14px; }
+.qbq.qbq:not(.is-phone) .qbp-grid button { font-size: 15px; }
+.qbq:not(.is-phone) .qbp-pill { height: 30px; font-size: 15px; line-height: 30px; }
+.qbq:not(.is-phone) .qbp-points { font-size: 22px; }
+/* The host's phone: the first screen is all buttons; the shared screen and the tabs are under it. */
+.qbq.is-phone { min-height: calc(100dvh - var(--qbq-top, 76px)); padding: 0 0 12px; }
+.qbq.is-phone > :is(.qbq-go, .qbq-verdicts) { flex: 1 1 200px; }
+.qbq.is-phone .qbq-go { margin-top: 24px; min-height: 200px; gap: 22px; }
+.qbq.is-phone .qbq-verdict { min-height: 220px; gap: 14px; }
+.qbq.is-phone .qbq-answer { min-height: 130px; }
+.qbq.is-phone .qbq-answer > span { font-size: 17px; }
+.qbq.is-phone .qbq-who { min-height: 140px; gap: 22px; }
+.qbq.is-phone .qbq-who strong { font-size: 44px; }
+.qbq.is-phone .qbq-quiet { min-height: 68px; border-radius: var(--big); font-size: 18px; }
+/* Its big button is on the screen itself, so what is left at the bottom is More, after everything else: the page scrolls as one, under the bar. */
+.room.hr.is-quiz-board { grid-template-rows: 56px max-content max-content; align-content: start; overflow-y: auto; }
+.hr.is-quiz-board .hr-bar { position: sticky; top: 0; z-index: 25; }
+.hr.is-quiz-board .hr-body { overflow: visible; padding-bottom: 12px; }
+.hr.is-quiz-board .hr-main > .rt { flex: none; min-height: 0; margin: 0; }
+.hr.is-quiz-board .hr-dock { position: relative; padding: 0 14px 20px; border: 0; background: none; }
+.hr.is-quiz-board .hr-dock .hr-primary { display: none; }

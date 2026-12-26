@@ -38219,6 +38219,246 @@
       "de": "You guessed {value}",
       "ro": "You guessed {value}"
     },
+    "quiz-board.back": {
+      "en": "Back to the board",
+      "nl": "Terug naar het bord",
+      "de": "Zurück zur Tafel",
+      "ro": "Înapoi la tablă"
+    },
+    "quiz-board.buzz": {
+      "en": "Buzz!",
+      "nl": "Buzz!",
+      "de": "Buzz!",
+      "ro": "Buzz!"
+    },
+    "quiz-board.buzzNow": {
+      "en": "BUZZ",
+      "nl": "BUZZ",
+      "de": "BUZZ",
+      "ro": "BUZZ"
+    },
+    "quiz-board.buzzersOpen": {
+      "en": "The buzzers are open",
+      "nl": "De buzzers zijn open",
+      "de": "Die Buzzer sind offen",
+      "ro": "Buzzerele sunt deschise"
+    },
+    "quiz-board.endBoard": {
+      "en": "End the board",
+      "nl": "Stop het bord",
+      "de": "Tafel beenden",
+      "ro": "Încheie tabla"
+    },
+    "quiz-board.everybodySees": {
+      "en": "Everybody sees this now",
+      "nl": "Iedereen ziet dit nu",
+      "de": "Das sehen jetzt alle",
+      "ro": "Acum văd toți"
+    },
+    "quiz-board.helpOutLoud": {
+      "en": "Help out loud",
+      "nl": "Help hardop mee",
+      "de": "Hilf laut mit",
+      "ro": "Ajută cu voce tare"
+    },
+    "quiz-board.holdToSee": {
+      "en": "Hold to see it",
+      "nl": "Houd vast om te zien",
+      "de": "Halten zum Ansehen",
+      "ro": "Ține apăsat să vezi"
+    },
+    "quiz-board.makeRight": {
+      "en": "Make it right",
+      "nl": "Maak het goed",
+      "de": "Doch richtig",
+      "ro": "Schimbă în corect"
+    },
+    "quiz-board.makeWrong": {
+      "en": "Make it wrong",
+      "nl": "Maak het fout",
+      "de": "Doch falsch",
+      "ro": "Schimbă în greșit"
+    },
+    "quiz-board.more": {
+      "en": "+{count} more",
+      "nl": "+{count} meer",
+      "de": "+{count} weitere",
+      "ro": "+{count} alții"
+    },
+    "quiz-board.moreTime": {
+      "en": "More time",
+      "nl": "Meer tijd",
+      "de": "Mehr Zeit",
+      "ro": "Mai mult timp"
+    },
+    "quiz-board.name": {
+      "en": "Quiz board",
+      "nl": "Quizbord",
+      "de": "Quiztafel",
+      "ro": "Tablă de quiz"
+    },
+    "quiz-board.noAnswer": {
+      "en": "No answer written",
+      "nl": "Geen antwoord ingevuld",
+      "de": "Keine Antwort eingetragen",
+      "ro": "Niciun răspuns scris"
+    },
+    "quiz-board.nobody": {
+      "en": "Nobody?",
+      "nl": "Niemand?",
+      "de": "Niemand?",
+      "ro": "Nimeni?"
+    },
+    "quiz-board.onlyYou": {
+      "en": "Only you see this",
+      "nl": "Alleen jij ziet dit",
+      "de": "Nur du siehst das",
+      "ro": "Doar tu vezi asta"
+    },
+    "quiz-board.openBuzzers": {
+      "en": "Open buzzers",
+      "nl": "Open de buzzers",
+      "de": "Buzzer öffnen",
+      "ro": "Deschide buzzerele"
+    },
+    "quiz-board.pickSquare": {
+      "en": "{category}, {points}",
+      "nl": "{category}, {points}",
+      "de": "{category}, {points}",
+      "ro": "{category}, {points}"
+    },
+    "quiz-board.picks": {
+      "en": "{name} picks",
+      "nl": "{name} kiest",
+      "de": "{name} wählt",
+      "ro": "{name} alege"
+    },
+    "quiz-board.readIt": {
+      "en": "Read it out loud",
+      "nl": "Lees het hardop voor",
+      "de": "Lies es laut vor",
+      "ro": "Citește cu voce tare"
+    },
+    "quiz-board.right": {
+      "en": "Right",
+      "nl": "Goed",
+      "de": "Richtig",
+      "ro": "Corect"
+    },
+    "quiz-board.sayIt": {
+      "en": "Say it to the room",
+      "nl": "Zeg het hardop",
+      "de": "Sag es laut",
+      "ro": "Spune cu voce tare"
+    },
+    "quiz-board.showAnswer": {
+      "en": "Show answer",
+      "nl": "Toon antwoord",
+      "de": "Antwort zeigen",
+      "ro": "Arată răspunsul"
+    },
+    "quiz-board.teamPicks": {
+      "en": "{name} pick",
+      "nl": "{name} kiezen",
+      "de": "{name} wählen",
+      "ro": "{name} aleg"
+    },
+    "quiz-board.teamWasFirst": {
+      "en": "{name} were first",
+      "nl": "{name} waren eerst",
+      "de": "{name} waren zuerst dran",
+      "ro": "{name} au apăsat întâi"
+    },
+    "quiz-board.theAnswer": {
+      "en": "The answer",
+      "nl": "Het antwoord",
+      "de": "Die Antwort",
+      "ro": "Răspunsul"
+    },
+    "quiz-board.toBoard": {
+      "en": "To the board",
+      "nl": "Naar het bord",
+      "de": "Zur Tafel",
+      "ro": "La tablă"
+    },
+    "quiz-board.toResult": {
+      "en": "To the result",
+      "nl": "Naar de uitslag",
+      "de": "Zum Ergebnis",
+      "ro": "La rezultat"
+    },
+    "quiz-board.undoQuestion": {
+      "en": "Undo this question",
+      "nl": "Vraag terugdraaien",
+      "de": "Frage zurücknehmen",
+      "ro": "Anulează întrebarea"
+    },
+    "quiz-board.wait": {
+      "en": "Wait…",
+      "nl": "Wacht…",
+      "de": "Warte…",
+      "ro": "Așteaptă…"
+    },
+    "quiz-board.wasFirst": {
+      "en": "{name} was first",
+      "nl": "{name} was eerst",
+      "de": "{name} war zuerst dran",
+      "ro": "{name} a apăsat întâi"
+    },
+    "quiz-board.wasRight": {
+      "en": "{name} was right",
+      "nl": "{name} had het goed",
+      "de": "{name} lag richtig",
+      "ro": "{name} a răspuns corect"
+    },
+    "quiz-board.wasWrong": {
+      "en": "{name} was wrong",
+      "nl": "{name} had het fout",
+      "de": "{name} lag falsch",
+      "ro": "{name} a greșit"
+    },
+    "quiz-board.whoElse": {
+      "en": "Who else?",
+      "nl": "Wie nog?",
+      "de": "Wer noch?",
+      "ro": "Altcineva?"
+    },
+    "quiz-board.wrong": {
+      "en": "Wrong",
+      "nl": "Fout",
+      "de": "Falsch",
+      "ro": "Greșit"
+    },
+    "quiz-board.youPick": {
+      "en": "Pick a square",
+      "nl": "Kies een vak",
+      "de": "Wähle ein Feld",
+      "ro": "Alege un pătrat"
+    },
+    "quiz-board.youPickNext": {
+      "en": "You pick next",
+      "nl": "Jij kiest nu",
+      "de": "Du wählst jetzt",
+      "ro": "Tu alegi acum"
+    },
+    "quiz-board.yourPick": {
+      "en": "Your pick!",
+      "nl": "Kies maar!",
+      "de": "Du wählst!",
+      "ro": "Alege tu!"
+    },
+    "quiz-board.yourTeamPicks": {
+      "en": "Your team picks next",
+      "nl": "Jouw team kiest nu",
+      "de": "Euer Team wählt jetzt",
+      "ro": "Echipa ta alege acum"
+    },
+    "quiz-board.youreFirst": {
+      "en": "You’re first!",
+      "nl": "Jij bent eerst!",
+      "de": "Du warst zuerst!",
+      "ro": "E rândul tău!"
+    },
     "remote.connected": {
       "en": "Remote connected"
     },
@@ -42877,6 +43117,18 @@
       "nl": "Pick your answer before the time runs out.",
       "de": "Pick your answer before the time runs out.",
       "ro": "Pick your answer before the time runs out."
+    },
+    "round-about.quizBoard": {
+      "en": "Quiz board",
+      "nl": "Quizbord",
+      "de": "Quiztafel",
+      "ro": "Tablă de quiz"
+    },
+    "round-about.quizBoardHint": {
+      "en": "Pick a square, buzz first and say the answer out loud.",
+      "nl": "Kies een vak, buzz als eerste en zeg het antwoord hardop.",
+      "de": "Wähle ein Feld, buzzere zuerst und sag die Antwort laut.",
+      "ro": "Alege un pătrat, apasă primul și spune răspunsul cu voce tare."
     },
     "round-about.roundOf": {
       "en": "Round {index} of {count}",
@@ -48203,6 +48455,12 @@
       "nl": "Quiz",
       "de": "Quiz",
       "ro": "Quiz"
+    },
+    "small-moments.kindQuizBoard": {
+      "en": "Quiz board",
+      "nl": "Quizbord",
+      "de": "Quiztafel",
+      "ro": "Tablă de quiz"
     },
     "small-moments.kindTeams": {
       "en": "Pick teams",

@@ -17,7 +17,7 @@ export function hasRoundResult(state: RoomSnapshot, stage: Stage | null | undefi
   if (!stage?.revealed || !stage.reveal || state.view.status === 'FINISHED') return false;
   if (stage.kind === 'duel') return done && duelOver(stage);
   if (stage.kind === 'whowrote') return Boolean(stage.whoWrote && stage.reveal.answer?.kind === 'whoWrote'); if (stage.kind === 'aboutplayer') return Boolean(stage.aboutPlayer && stage.reveal.answer?.kind === 'aboutPlayer'); if (stage.kind === 'mostlikely') return Boolean(stage.mostLikely && stage.reveal.answer?.kind === 'mostLikely');
-  return stage.kind === 'challenge' || ((stage.kind === 'collect' || stage.kind === 'vote') && done);
+  return stage.kind === 'challenge' || stage.kind === 'quizboard' || ((stage.kind === 'collect' || stage.kind === 'vote') && done);
 }
 
 /** A round's result on the shared screen: everyone stands in what they just did, and the title says what happened. */
@@ -34,7 +34,7 @@ export function RoundResult({ state, stage }: RoundProps) {
     case 'mostLikely': return <LikelyResult key={key} {...props} answer={answer} />;
     case 'media': case 'drawing': case 'vote': { const made = madeOf(state, stage, showEntries(state, stage) ?? []); const writing = answer.kind === 'vote' && made.every(entry => entry.show?.kind === 'text');
       return writing ? <WritingResult key={key} {...props} made={made} /> : <PicturesResult key={key} {...props} made={made} />; }
-    default: return stage.kind === 'challenge' || stage.reveal?.awards.length || stage.reveal?.teamAwards.length || stage.challenge?.criteria ? <ChallengeResult key={key} {...props} /> : <Later key={key} {...props} />;
+    default: return stage.kind === 'challenge' || stage.kind === 'quizboard' || stage.reveal?.awards.length || stage.reveal?.teamAwards.length || stage.challenge?.criteria ? <ChallengeResult key={key} {...props} /> : <Later key={key} {...props} />;
   }
 }
 /** Answers a later scene shows (Show answers): they are in, and nobody sees them yet. */

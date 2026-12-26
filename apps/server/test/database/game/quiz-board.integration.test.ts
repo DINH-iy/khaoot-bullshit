@@ -4,6 +4,8 @@ import { parseDefinition } from '../../../src/game/definition.js';
 import { createGameService } from '../../../src/game/service.js';
 import { closeExpiredStages } from '../../../src/game/timing.js';
 import { readSessionView } from '../../../src/game/views.js';
+import { quizBoardPush } from '../../../src/game/quiz-board/push.js';
+import { QuizBoardPushSchema } from '@party/contracts';
 import { db, fixture, prisma } from '../game-fixture.js';
 
 // Quiz board on the server (canvas page 70, step 11.10 part 1).
@@ -214,6 +216,17 @@ describe('quiz board: teams', () => {
     const view = await w.see(w.f.host); const total = (teamId: string) => view.teamStandings!.find(row => row.teamId === teamId)!.amountMilli;
     expect([total(picker!), total(second)]).toEqual(['-100000', '100000']);
     expect((await w.board()).picker).toBe(second);
+  });
+});
+
+describe('quiz board: the word sent ahead to every screen', () => {
+  it('says that the buzzers are open and who was first, never the question or the answer, and nothing once the answer is shown', async () => {
+    const w = await started(2); const [mila] = w.ids as [string]; const word = async () => quizBoardPush(prisma, (await w.run()).id, 9);
+    expect(await word()).toBeNull();
+    const turn = await w.open(); expect(QuizBoardPushSchema.parse(await word())).toMatchObject({ phase: 'open', turn, buzz: null, clock: null });
+    await w.send(mila, 'quizBoard.buzz', { turn }); const first = QuizBoardPushSchema.parse(await word()); expect(first).toMatchObject({ phase: 'answer', buzz: { playerId: mila } });
+    expect(JSON.stringify(first)).not.toMatch(/secret|sushi|heart/i);
+    await w.host('quizBoard.judge', { turn, playerId: mila, right: true }); expect(await word()).toBeNull();
   });
 });
 

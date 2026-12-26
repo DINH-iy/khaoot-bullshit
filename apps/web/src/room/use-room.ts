@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { testSeat } from './test-seat.js';
 import { io, type Socket } from 'socket.io-client';
 import { createLiveStrokes } from '../drawing/live-strokes.js';
@@ -6,14 +6,15 @@ import { createTogetherLines } from '../minigames/draw-together/live-lines.js';
 import { createReactionStore } from '../room-extras/reactions.js';
 import { createPoolAimStore } from '../head-to-head/eight-ball/live-aim.js';
 import { translate, type TextKeyOf } from '../i18n/texts.js';
-import { refusalText } from './refusals.js';
+import { quietRefusal, refusalText } from './refusals.js';
+import { withPush } from '../quiz-board/live.js';
 import { estimateClockOffset, type ClockSample } from './clock-offset.js';
 import { isUnavailablePageError } from '../navigation.js';
 import { deviceLog, note, sendGameOver, setLogRoom } from '../diagnostics/recorder.js';
 const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
 import { MapTurnSchema, type MapTurn } from '../minigames/where-in-the-world/host-turn.js';
 import { StreetLookSchema, type StreetLook } from '../minigames/where-in-the-world/street-look.js';
-import { MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
+import { QuizBoardPushSchema, type QuizBoardPush, MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
 
 /** How long an action may wait for the server before it shows as “Not confirmed yet”. */
 const LATE_MS = 2500;
@@ -23,7 +24,10 @@ export const CONNECTION_GRACE_MS = 3000;
 const LOST = new Set(['Disconnected — reconnecting', 'Connection unavailable']);
 
 export function useRoom(sessionId: string | undefined, display = false) {
-  const [snapshot, setSnapshot] = useState<RoomSnapshot>(); const [connection, setConnection] = useState('Connecting');
+  const [loaded, setSnapshot] = useState<RoomSnapshot>(); const [boardNow, setBoardNow] = useState<QuizBoardPush | null>(null);
+  // A quiz board's buzzers, a moment before the room itself is loaded again.
+  const snapshot = useMemo(() => withPush(loaded, boardNow), [loaded, boardNow]);
+  const [connection, setConnection] = useState('Connecting');
   // What the screens show: a lost connection only after CONNECTION_GRACE_MS, so a short blip that comes back by itself
   // does not flash "Disconnected" (owner, 15 Dec 2026). `connection` stays exact: nothing can be sent while it is lost.
   const [shownConnection, setShownConnection] = useState(connection);
@@ -155,7 +159,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
         }
         // No answer in time: the action stays and goes again by itself (same id).
         if ((error as { timedOut?: boolean }).timedOut) { markLate(command, true); retryLater(command); } else { retries = 0; clearTimeout(retryTimer); }
-        setMessage(refusalText(error, 'notConfirmed'));
+        setMessage(quietRefusal(command.type, error) ? '' : refusalText(error, 'notConfirmed'));
         if (error instanceof Error && ['REVISION_CONFLICT', 'INVALID_STATE', 'ALREADY_SUBMITTED', 'ALREADY_JUDGED', 'INELIGIBLE', 'FORBIDDEN', 'INVALID_SUBMISSION', 'COMMAND_KEY_REUSED', 'TOO_LATE', 'ALREADY_DECIDED', 'DECISION_PENDING'].includes(error.message)) { remember(); requestSync(); }
       }).finally(() => { if (mounted) setSaving(false); });
     };
@@ -237,6 +241,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
     };
     socket.on('room.changed', input => syncIfNew(input, requestSync));
     socket.on('room.pool-shot', input => syncIfNew(input, () => { clearTimeout(debounce); void sync(); }));
+    socket.on('quiz-board.now', (input: unknown) => { const parsed = QuizBoardPushSchema.safeParse(input); if (mounted && parsed.success) setBoardNow(parsed.data); });
     socket.on('presence.changed', requestSync);
     // The server measures its round trip to this phone; answering at once keeps minigame results fair.
     socket.on('room.ping', (_input: unknown, ack: unknown) => { if (typeof ack === 'function') ack(); });

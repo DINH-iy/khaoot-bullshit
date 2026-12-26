@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DEFAULT_POOL_START, POOL_BALL_PRESETS, POOL_MATCH_MAX_SECONDS, PoolMatchSecondsSchema, TEAM_MINIGAMES, MINIGAME_KEYS, TRYOUT_GAME_KEYS, GameCommandSchema, type PoolBallBehavior, type PoolStart, type TryoutGame } from '@party/contracts';
+import { DEFAULT_POOL_START, POOL_BALL_PRESETS, POOL_MATCH_MAX_SECONDS, PoolMatchSecondsSchema, TEAM_MINIGAMES, MINIGAME_KEYS, TRYOUT_GAME_KEYS, GameCommandSchema, namesRevision, type PoolBallBehavior, type PoolStart, type TryoutGame } from '@party/contracts';
 import { gameName } from '../../presentation/game-names.js';
 import { GAME_COVERS } from '../../presentation/game-covers.js';
 import { Icon } from '../../presentation/icons.js';
@@ -54,7 +54,7 @@ export function TryoutControls({ sessionId, phones }: { sessionId: string; phone
   const look = useBuiltLook(undefined); const hostTexts = useTexts('host'); const poolText = useTexts('hosted-pool'); const playText = useTexts('play');
   const command = (type: string, extra: Record<string, unknown> = {}) => {
     if (!room.snapshot) return;
-    room.send(GameCommandSchema.parse({ formatVersion: 1, commandId: newId(), sessionId, type, expectedRevision: room.snapshot.view.revision, ...extra }));
+    room.send(GameCommandSchema.parse({ formatVersion: 1, commandId: newId(), sessionId, type, ...(namesRevision(type) ? { expectedRevision: room.snapshot.view.revision } : {}), ...extra }));
   };
   const step = hostPrimaryStep(room.snapshot, { t: look.text, h: hostTexts, poolText, playText }, command);
   const waiting = step && step.kind !== 'close' ? step : null;

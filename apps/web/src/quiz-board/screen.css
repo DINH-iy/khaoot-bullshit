@@ -1,0 +1,96 @@
+/* The quiz board on the shared screen (canvas page 70). On the result screens' own base (.res: board units, the look's
+   colours); each category has one of the look's answer colours. Only transform and opacity move. */
+.qb { --at: var(--a-text); --bg1: var(--r-bg1); }
+.qb b { font-weight: 700; }
+.qb svg { flex: none; }
+.qb .app-icon path { stroke-width: 2.2; }
+.qb-number, .qb-square > b, .qb-grow-number { font-family: var(--r-heading-font, inherit); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.qb-number.is-ok { color: var(--ok); }
+.qb-number.is-bad { color: var(--bad); }
+.qb-big { display: block; font-family: var(--r-heading-font, inherit); line-height: 1.04; letter-spacing: -.015em; text-wrap: balance; }
+.room.caps .qb :is(.qb-big, .qb-category > b, .qb-pill) { text-transform: uppercase; }
+
+/* ── The board ── */
+.qb-board, .qb-question { position: absolute; inset: 0; }
+.qb .qb-name { width: calc(600 * var(--qu)); }
+.qb-picker { position: absolute; left: calc(676 * var(--qu)); top: calc(30 * var(--qu)); width: calc(700 * var(--qu)); height: calc(60 * var(--qu)); display: flex; align-items: center; justify-content: flex-end; gap: calc(16 * var(--qu)); }
+.qb-category, .qb-square { display: flex; align-items: center; justify-content: center; border-radius: var(--card); }
+.qb-category { box-sizing: border-box; padding: 0 calc(10 * var(--qu)); color: var(--at); }
+.qb-category > b { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--r-heading-font, inherit); }
+.qb-square { background: color-mix(in srgb, var(--c) 34%, var(--bg1)); }
+.qb-square.is-done { background: none; box-shadow: inset 0 0 0 calc(3 * var(--qu)) color-mix(in srgb, var(--t) 9%, transparent); }
+.qb-square.is-lit { background: var(--ac); color: var(--ai); }
+.qb-won { opacity: .8; }
+
+.qb-seat { display: flex; align-items: center; gap: calc(16 * var(--qu)); box-sizing: border-box; padding: 0 calc(20 * var(--qu)); border-radius: var(--card); background: var(--s); }
+.qb-named { min-width: 0; display: flex; flex-direction: column; gap: calc(3 * var(--qu)); }
+.qb-named > .res-cut { font-weight: 600; line-height: 1.2; color: var(--m); }
+.qb-seat[data-on] { background: var(--ac); color: var(--ai); }
+.qb-seat[data-on] .res-cut { color: inherit; }
+.qb-seat.is-chip { justify-content: center; gap: calc(12 * var(--qu)); padding: 0 calc(8 * var(--qu)); }
+.qb-seat.is-team { gap: calc(18 * var(--qu)); padding: 0 calc(24 * var(--qu)); }
+.qb-seat.is-team[data-on] { background: var(--s); color: inherit; box-shadow: inset 0 0 0 calc(5 * var(--qu)) var(--ring); }
+.qb-seat.is-team > .qb-number { margin-left: auto; }
+.qb-mates { display: flex; gap: calc(6 * var(--qu)); }
+.qb-letter { flex: none; display: grid; place-items: center; border-radius: 28%; color: #fff; font-weight: 800; line-height: 1; }
+.qb-more { position: absolute; left: calc(1204 * var(--qu)); top: calc(706 * var(--qu)); width: calc(172 * var(--qu)); height: calc(84 * var(--qu)); display: grid; place-items: center; color: var(--m); white-space: nowrap; }
+
+/* ── The question ── */
+.qb-head { position: absolute; left: calc(64 * var(--qu)); top: calc(28 * var(--qu)); width: calc(1312 * var(--qu)); height: calc(72 * var(--qu)); display: flex; align-items: center; justify-content: center; gap: calc(26 * var(--qu)); }
+.qb-pill { display: block; min-width: 0; box-sizing: border-box; height: calc(68 * var(--qu)); padding: 0 calc(44 * var(--qu)); border-radius: calc(34 * var(--qu)); color: var(--at); font-family: var(--r-heading-font, inherit); line-height: calc(68 * var(--qu)); white-space: nowrap; }
+.qb-panel, .qb-inside { position: absolute; left: calc(64 * var(--qu)); top: calc(116 * var(--qu)); width: calc(1312 * var(--qu)); height: calc(560 * var(--qu)); border-radius: calc(var(--card) * 1.6); }
+.qb-panel { background: var(--c); }
+.qb-inside { overflow: hidden; color: var(--at); }
+.qb-words { display: flex; align-items: center; justify-content: center; text-align: center; }
+.qb-words > .qb-big { max-width: 100%; line-height: 1.08; overflow-wrap: break-word; }
+.qb-open, .qb-tries, .qb-first, .qb-right { position: absolute; left: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+.qb-open { top: calc(340 * var(--qu)); height: calc(170 * var(--qu)); }
+.qb-tries { top: calc(300 * var(--qu)); height: calc(190 * var(--qu)); gap: calc(50 * var(--qu)); }
+.qb-first { box-sizing: border-box; top: calc(130 * var(--qu)); height: calc(400 * var(--qu)); padding: 0 calc(50 * var(--qu)); gap: calc(60 * var(--qu)); }
+.qb-called { min-width: 0; display: flex; flex-direction: column; gap: calc(10 * var(--qu)); text-align: left; }
+.qb-called > .qb-big { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+.qb-right { top: calc(260 * var(--qu)); height: calc(260 * var(--qu)); }
+.qb-ringed { position: relative; flex: none; border-radius: 50%; box-shadow: 0 0 0 calc(14 * var(--qu)) var(--bg1); }
+.qb-corner { position: absolute; right: calc(-14 * var(--qu)); bottom: calc(-14 * var(--qu)); border-radius: calc(32 * var(--qu)); box-shadow: 0 0 0 calc(8 * var(--qu)) var(--bg1); }
+.qb-chip, .qb-bell { display: flex; align-items: center; box-sizing: border-box; border-radius: 999px; background: var(--bg1); color: var(--t); }
+.qb-chip { height: calc(150 * var(--qu)); gap: calc(24 * var(--qu)); padding: 0 calc(44 * var(--qu)) 0 calc(14 * var(--qu)); }
+.qb-chip.is-big { height: calc(230 * var(--qu)); gap: calc(44 * var(--qu)); padding: 0 calc(70 * var(--qu)) 0 calc(16 * var(--qu)); }
+.qb-chip > svg.app-icon { width: calc(84 * var(--qu)); height: calc(84 * var(--qu)); }
+.qb .qb-chip > .app-icon path { stroke-width: 3; }
+.qb-chip.is-big > svg.app-icon { width: calc(130 * var(--qu)); height: calc(130 * var(--qu)); }
+.qb-cross { color: var(--bad); }
+.qb-tick { color: var(--ok); }
+.qb-bell { height: calc(150 * var(--qu)); padding: 0 calc(60 * var(--qu)); gap: calc(22 * var(--qu)); }
+.qb-bell > svg.app-icon { width: var(--icon); height: var(--icon); }
+.qb-bell > .qb-big { white-space: nowrap; }
+.qb-faces { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; }
+.qb-faces > span { transition: opacity 200ms ease-out; }
+.qb-faces > [data-faded] { opacity: var(--faded); }
+
+/* The number while the square grows: it starts as the square's own. */
+.qb-grow-number { position: absolute; left: calc(64 * var(--qu)); top: calc(116 * var(--qu)); width: calc(1312 * var(--qu)); height: calc(560 * var(--qu)); display: grid; place-items: center; color: var(--at); opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .qb-square.is-falling { animation: qb-fall .5s cubic-bezier(.2, .8, .2, 1) var(--w) both; }
+  .qb-square.is-new > .qb-won { animation: qb-new .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+  .qb-bell { animation: qb-pulse 1s ease-in-out infinite; }
+  .qb-chip.is-slam, .qb-first.is-slam { animation: qb-slam .32s cubic-bezier(.2, .8, .2, 1) both; }
+  .qb-question.is-growing .qb-panel { transform-origin: 50% 50%; animation: qb-grow .8s cubic-bezier(.3, .7, .2, 1) both; }
+  .qb-question.is-growing .qb-panel::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--ac); animation: qb-out .3s ease-out .12s both; }
+  .qb-question.is-growing .qb-grow-number { animation: qb-number .8s cubic-bezier(.3, .7, .2, 1) both; }
+  .qb-question.is-growing :is(.qb-head, .qb-inside, .qb-faces) { animation: qb-in .25s ease-out .55s both; }
+  .qb-board.is-leaving { animation: qb-out .25s ease-out .4s both; }
+  .qb.is-paused * { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qb-question.is-growing { animation: qb-in .3s ease-out both; }
+  .qb-board.is-leaving { display: none; }
+}
+@keyframes qb-fall { from { opacity: 0; transform: translateY(calc(-60 * var(--qu))); } }
+@keyframes qb-new { from { opacity: 0; transform: scale(1.8); } }
+@keyframes qb-pulse { 50% { transform: scale(1.04); } }
+@keyframes qb-slam { from { opacity: 0; transform: scale(2); } }
+@keyframes qb-in { from { opacity: 0; } }
+@keyframes qb-out { to { opacity: 0; } }
+@keyframes qb-grow { 0%, 20% { transform: translate(var(--dx), var(--dy)) scale(var(--sx), var(--sy)); } 72%, 100% { transform: none; } }
+@keyframes qb-number { 0%, 20% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(var(--ns)); } 60% { opacity: 1; } 78%, 100% { opacity: 0; transform: none; } }

@@ -15,6 +15,7 @@ function kindOf(stage: Stage): { icon: IconName; word: TextKeyOf<'round-about'> 
   if (stage.kind === 'route') return { icon: 'flag', word: 'route' };
   if (stage.kind === 'duel') return { icon: 'swords', word: 'duel' };
   if (stage.kind === 'challenge') return { icon: 'trophy', word: 'challenge' };
+  if (stage.kind === 'quizboard') return { icon: 'layout-grid', word: 'quizBoard' };
   if (input === 'text') return { icon: 'pencil-line', word: 'writing' };
   if (input === 'drawing') return { icon: 'brush', word: 'drawing' };
   if (input === 'media') return { icon: 'image', word: 'picture' };

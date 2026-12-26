@@ -94,3 +94,17 @@ export const QuizBoardViewSchema = z.object({
   host: z.object({ answer: z.string().nullable(), change: z.object({ turn: QuizBoardTurnSchema, playerId: IdSchema, right: z.boolean() }).strict().nullable() }).strict().optional(),
 }).strict();
 export type QuizBoardView = z.infer<typeof QuizBoardViewSchema>;
+
+/**
+ * What every screen is told at once when the buzzers open, somebody is first or the others may try (`quiz-board.now`),
+ * before each loads the room again. Only what everybody may see: never an answer.
+ */
+export const QuizBoardPushSchema = z.object({
+  stageRunId: IdSchema, revision: z.number().int().min(0), turn: QuizBoardTurnSchema, phase: z.enum(['open', 'answer']),
+  out: z.array(SeatSchema), buzz: z.object({ playerId: IdSchema, seat: SeatSchema }).strict().nullable(),
+  clock: z.object({ until: z.iso.datetime() }).strict().nullable(),
+  judged: z.object({ playerId: IdSchema, seat: SeatSchema, right: z.literal(false), points: SignedPointsSchema }).strict().nullable(),
+  // Until when a phone that tapped too early stays locked.
+  lockedUntil: z.iso.datetime().nullable(),
+}).strict();
+export type QuizBoardPush = z.infer<typeof QuizBoardPushSchema>;

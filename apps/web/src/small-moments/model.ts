@@ -25,6 +25,7 @@ export function sceneKind(stage: Stage): Kind {
   }
   switch (stage.kind) {
     case 'challenge': return kind(ROUNDS.challenge.icon, ROUNDS.challenge.tint, 'kindChallenge');
+    case 'quizboard': return kind(ROUNDS.board.icon, ROUNDS.board.tint, 'kindQuizBoard');
     case 'vote': return kind(ROUNDS.votes.icon, ROUNDS.poll.tint, 'kindVote');
     case 'duel': return kind(ROUNDS.duel.icon, ROUNDS.duel.tint, 'kindDuel');
     case 'whowrote': return kind(ROUNDS.wrote.icon, ROUNDS.wrote.tint, 'kindWhoWrote');

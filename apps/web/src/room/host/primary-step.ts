@@ -7,6 +7,7 @@ import { moreAboutCards } from '../about-player.js';
 import { moreLikelyCards } from '../most-likely.js';
 import { judgedAfterReveal, roundWinner } from '../celebration.js';
 import { togetherNow, togetherStep } from '../../minigames/draw-together/host.js';
+import { boardNow, boardStep } from '../../quiz-board/host.js';
 import type { HostStep } from './host-room.js';
 import { nextGeoStep } from '../../minigames/where-in-the-world/host-steps.js';
 import { manualCards, nextCardKey, stepCard } from '../result-cards.js';
@@ -65,6 +66,8 @@ export function hostPrimaryStep(state: RoomSnapshot | undefined, texts: StepText
     : running && stage?.status === 'ACTIVE' && stage.explain ? { kind: 'explain', label: stage.step?.side === 'before' ? t('host.next') : stage.explain.auto ? translate('host-room', 'startNow') : t('explain.start'), run: () => command('stage.explained', { stageRunId: stage.id }) }
     // A challenge whose clock the host starts: Start the clock first (Close answers stays next to it).
     : running && stage?.status === 'ACTIVE' && stage.clockWaitMs ? { kind: 'clock', label: h('startClock', { time: formatRemaining(stage.clockWaitMs) }), run: () => timer({ kind: 'set', ms: stage.clockWaitMs }) }
+    // A quiz board goes question by question (page 70); the scene ends with its last square, or from More.
+    : running && boardNow(stage) ? boardStep(stage!, boardNow(stage)!, command)
     // Draw together goes step by step (page 54).
     : running && togetherNow(stage) ? togetherStep(stage!, togetherNow(stage)!, command, t('host.next'))
     : running && stage?.status === 'ACTIVE' && !stage.teams?.forming && !showOnly && !(stage.kind === 'duel' && !stage.duel?.duelistIds) ? { kind: stage.route?.method === 'draw' ? 'draw' : 'close', label: poolDuel ? poolText('closeVotes') : stage.route?.method === 'draw' ? playText('drawNow') : t('host.close'), run: () => command('stage.close', { stageRunId: stage.id }) }

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { RoomSnapshot } from '@party/contracts';
 import { useTexts } from '../../../i18n/texts.js';
 import type { RoundTool } from './which-tool.js';
@@ -8,6 +9,7 @@ import { ChecksTool } from './checks-tool.js';
 import { ReadTool } from './read-tool.js';
 import { togetherNow, TogetherTool } from '../../../minigames/draw-together/host.js';
 import { DuelTool } from './duel-tool.js';
+import { boardNow, QuizBoardHost } from '../../../quiz-board/host.js';
 import { GeoHostNext } from '../../../minigames/where-in-the-world/host-next.js';
 import { GeoHostPlaces } from '../../../minigames/where-in-the-world/host-places.js';
 import { TerritoryHost } from '../../../territory/territory-host.js';
@@ -20,13 +22,15 @@ type Send = (type: string, extra?: Record<string, unknown>) => void;
  * sheet under the screen). Before page 40 these panels sat under the screen and pushed the controls down. A round's
  * tool works while the room runs; paused, it waits.
  */
-export function RoundTab({ state, tool, disabled, send, streetFails = [] }: { state: RoomSnapshot; tool: RoundTool | null; disabled: boolean; send: Send; streetFails?: string[] }) {
+export function RoundTab({ state, tool, disabled, send, streetFails = [], phone = false, look, offset = 0 }: { state: RoomSnapshot; tool: RoundTool | null; disabled: boolean; send: Send; streetFails?: string[];
+  /** The host's phone; the game's look (for its answer colours); the server's clock minus this device's. */ phone?: boolean; look?: CSSProperties | undefined; offset?: number }) {
   const t = useTexts('round-tools'); const stage = state.view.stage;
   if (!tool || !stage) return <p className="hr-empty">{t('nothing')}</p>;
   const props = { state, stage, disabled: disabled || state.view.status !== 'RUNNING', send };
   return <div className="rt" key={tool.key}>
     {tool.kind === 'read' && <ReadTool state={state} stage={stage} />}
     {tool.kind === 'together' && togetherNow(stage) && <TogetherTool {...props} view={togetherNow(stage)!} />}
+    {tool.kind === 'board' && boardNow(stage) && <QuizBoardHost {...props} view={boardNow(stage)!} phone={phone} covered={!phone && !state.displayConnected} look={look} offset={offset} />}
     {tool.kind === 'judge' && <JudgeTool {...props} />}
     {tool.kind === 'criteria' && <CriteriaTool {...props} />}
     {tool.kind === 'cards' && <CardsTool {...props} />}

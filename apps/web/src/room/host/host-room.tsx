@@ -26,12 +26,13 @@ import { useText } from '../../presentation/look.js';
 import { Dialog } from '../../ui/dialog.js';
 import { RoundTab } from './round/round-tab.js';
 import { judgeKey, newIdeas, playAgain, togetherBusy, togetherHeading, togetherHint, togetherKicker, togetherNow, TogetherSteps } from '../../minigames/draw-together/host.js';
+import { boardHeading, boardNow, judge } from '../../quiz-board/host.js';
 import { offersRoomWords, RoomWordsDialog } from '../../room-extras/room-words.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra?: Record<string, unknown>) => void;
 /** The host's next step, as room-screen.tsx works it out; `kind` gives it its key and the step that may go next to it. */
-export interface HostStep { kind: 'start' | 'resume' | 'teams' | 'naming' | 'explain' | 'clock' | 'close' | 'reveal' | 'next' | 'draw' | 'announce' | 'together' | 'answer' | 'skip'; label: string; run: () => void; blocked?: boolean }
+export interface HostStep { kind: 'start' | 'resume' | 'teams' | 'naming' | 'explain' | 'clock' | 'close' | 'reveal' | 'next' | 'draw' | 'announce' | 'together' | 'answer' | 'skip' | 'board' | 'judge'; label: string; run: () => void; blocked?: boolean }
 
 /**
  * The host's screen during a game (canvas page 16, boards HostRoom, …Closed, …Revealed, …Time, …Lobby, …Retry and the
@@ -71,11 +72,11 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
   const drawWaits = Boolean(stage?.minigameDraw && !stage.minigameDraw.drawn && stage.step?.side === 'before');
   const timed = Boolean(stage && stage.status === 'ACTIVE' && !stage.teams?.forming && !drawWaits);
   // While the players read How it works its time is fixed (it starts by itself, or when the host starts it).
-  const reading = Boolean(stage && readingNow(stage)); const changesTime = timed && !stage?.explain;
+  const reading = Boolean(stage && readingNow(stage)); const changesTime = timed && !stage?.explain && stage?.kind !== 'quizboard';
   // Draw together goes step by step, each with its own clock or none (page 54).
   const drawing = togetherNow(stage); const readSeen = useRef<string | null>(null); if (reading && stage) readSeen.current = stage.id;
   const judging = Boolean(stage && drawing?.phase === 'judge' && stage.minigame?.settings && (stage.minigame.settings as { decides?: string }).decides !== 'drawers');
-  const again = stage && drawing ? playAgain(stage, drawing, send) : null; const ticks = drawing ? remaining !== null && drawing.phase !== 'scene' : true;
+  const again = stage && drawing ? playAgain(stage, drawing, send) : null; const ticks = stage?.kind === 'quizboard' ? false : drawing ? remaining !== null && drawing.phase !== 'scene' : true;
   // After the answers close a round that had a clock keeps its time box, at 0:00 and greyed (boards HostRoomClosed, …Revealed).
   const clockShown = Boolean(stage?.timerMs && !['info', 'scoreboard', 'answers'].includes(stage.kind) && !drawWaits);
   const pause = () => send(paused ? 'session.resume' : 'session.pause');
@@ -100,7 +101,9 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
   const tool = roundTool(state, stage); const phone = usePhone(760);
   // On the host's phone the text to read out loud is behind More (page 58), not a sheet that pushes the controls down.
   const readOnPhone = phone && tool?.kind === 'read' && stage ? stage : null;
-  const roundPanel = <RoundTab state={state} tool={tool} disabled={disabled} send={send} streetFails={streetFails} />;
+  const roundPanel = <RoundTab state={state} tool={tool} disabled={disabled} send={send} streetFails={streetFails} phone={phone} look={screenStyle} offset={clockOffset} />;
+  // The quiz board (page 70): on the host's phone its buttons are the screen.
+  const board = boardNow(stage); const boardPhone = Boolean(phone && board && tool?.kind === 'board');
   // The way to the next scene (page 66): while it plays, the one step is Skip.
   const onTheWay = step?.kind === 'skip';
   const secondary = onTheWay ? null : stepping && stage && running && !reading ? { label: translate('scene-step', 'skipSteps'), icon: 'skip-forward' as const, run: () => send('stage.skipSteps', { stageRunId: stage.id }) }
@@ -109,6 +112,8 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
     : running && stage?.status === 'ACTIVE' && stage.roundIntro && stage.roundIntro.style !== 'own' ? { label: translate('scene-presentation', 'playAnimation'), icon: 'rotate-ccw' as const, run: () => send('stage.replayGraphic', { stageRunId: stage.id }) }
     // A minigame draw: *Choose it myself* next to *Draw a game* (board Rm_drawHost).
     : drawPick && step?.kind === 'draw' ? { label: translate('play', 'pickMyself'), run: drawPick }
+    // Who buzzed was wrong: next to *Right*.
+    : step?.kind === 'judge' && stage && board && judge(stage, board, send, false) ? { label: translate('quiz-board', 'wrong'), run: judge(stage, board, send, false)! }
     : wheelOpen ? { label: t('closeWheel'), run: () => send('wheel.close', { stageRunId: stage.id }) }
     : scoresShown && onScores ? { label: t('backToRound'), run: () => onScores(false) }
     : step?.kind === 'next' && stage?.revealed && onScores ? { label: t('showScoresFirst'), run: () => onScores(true) }
@@ -118,7 +123,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
     // The result comes by itself: the host can stop that, and let it go on again (page 63). Reopen answers is in More.
     : step?.kind === 'reveal' && stage?.closing?.revealMs !== undefined ? { label: t(stage.closing.wait ? 'goOn' : 'wait'), run: () => send('stage.hold', { stageRunId: stage.id, hold: !stage.closing?.wait }) }
     : running && stage && state.view.wheel.canSpin ? { label: t(state.view.wheel.spin ? 'spinAgain' : 'spin'), run: () => send('wheel.spin', { stageRunId: stage.id }) } : null;
-  const stepKey = step ? { close: 'C', reveal: 'R', next: '→', resume: 'P', explain: 'N', together: 'N', answer: 'S', skip: 'N' }[step.kind as 'close'] : undefined;
+  const stepKey = step ? { close: 'C', reveal: 'R', next: '→', resume: 'P', explain: 'N', together: 'N', answer: 'S', skip: 'N', board: 'N', judge: '2' }[step.kind as 'close'] : undefined;
   const morePart = moreQuestions(stage);
   // “Next: question 5” (board HostRoomRevealed); its name stays “Next”, the hint under the tools says where it goes.
   const stepLabel = step?.kind === 'next' && morePart ? <span>{step.label}<span aria-hidden="true">{t('nextPartSuffix', { part: morePart })}</span></span> : step?.label;
@@ -127,6 +132,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
     ...(onReopen ? [{ key: 'reopen', label: t('reopen30'), icon: 'undo-2' as const, run: () => onReopen(30_000) }, { key: 'reopen-free', label: t('reopenNoLimit'), icon: 'infinity' as const, run: () => onReopen(null) }] : []),
     ...(skip ? [{ key: 'skip', label: t('skip'), icon: 'skip-forward' as const, run: skip, kbd: 'S' }] : []),
     ...(stage && drawing ? newIdeas(stage, drawing, send) : []),
+    ...(running && stage && board ? [{ key: 'end-board', label: translate('quiz-board', 'endBoard'), icon: 'square' as const, run: () => send('stage.close', { stageRunId: stage.id }) }] : []),
     ...(changesTime && remaining !== null && !drawing ? [{ key: 'clear', label: t('removeLimit'), icon: 'timer-off' as const, run: () => onTimer({ kind: 'clear' }) }] : []),
     ...(running && stage && state.view.wheel.canSpin && secondary?.label !== t('spin') && secondary?.label !== t('spinAgain') ? [{ key: 'spin', label: t(state.view.wheel.spin ? 'spinAgain' : 'spin'), icon: 'ferris-wheel' as const, run: () => send('wheel.spin', { stageRunId: stage.id }) }] : []),
     // The last wheel result stays in the corner until the host clears it (unless its scene ends it sooner).
@@ -142,7 +148,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
 
   // Keys while hosting (DESIGN.md §5): P pause, C close, R reveal, → next, N start now, S skip, T set the time, + add time.
   const cardBack = cardNav && cardNav.back !== null ? () => toCard(cardNav.back) : null;
-  const verdict = (number: number) => running && stage && drawing ? judgeKey(stage, drawing, send, number) : null;
+  const verdict = (number: number) => running && stage && drawing ? judgeKey(stage, drawing, send, number) : running && stage && board && number < 3 ? judge(stage, board, send, number === 2) : null;
   const keys = useRef({ pause, step, skip, verdict, timed: changesTime, cardBack, add: () => onTimer({ kind: 'add', ms: state.settings.quickTimeSeconds * 1000 }), disabled });
   keys.current = { pause, step, skip, verdict, timed: changesTime, cardBack, add: () => onTimer({ kind: 'add', ms: state.settings.quickTimeSeconds * 1000 }), disabled };
   useEffect(() => {
@@ -159,7 +165,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
       else if ((key === 'arrowright' || key === 'n') && k.step?.kind === 'next') go(k.step.run);
       else if ((key === 'arrowright' || key === 'n') && k.step?.kind === 'skip') go(k.step.run);
       else if (key === 'n' && k.step?.kind === 'explain') go(k.step.run);
-      else if ((key === 'arrowright' || key === 'n') && k.step?.kind === 'together') go(k.step.run);
+      else if ((key === 'arrowright' || key === 'n') && (k.step?.kind === 'together' || k.step?.kind === 'board')) go(k.step.run);
       // Is it right? 1 Not it, 2 Close, 3 Got it; then S shows the answer (page 54).
       else if (/^[123]$/.test(key) && k.verdict(Number(key))) go(k.verdict(Number(key)));
       else if ((key === 's' || key === 'arrowright') && k.step?.kind === 'answer') { if (!k.step.blocked) go(k.step.run); }
@@ -172,7 +178,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
     document.addEventListener('keydown', onKey); return () => document.removeEventListener('keydown', onKey);
   }, [running, paused, remaining]);
 
-  const heading = onTheWay ? translate('next-scene', 'onTheWay') : stage && drawing && running && !state.break.active && !state.settings.scoresShown ? togetherHeading(stage, drawing) : headingFor(state, stage, t);
+  const heading = onTheWay ? translate('next-scene', 'onTheWay') : stage && drawing && running && !state.break.active && !state.settings.scoresShown ? togetherHeading(stage, drawing) : stage && board && running && !state.break.active && !state.settings.scoresShown ? boardHeading(state, stage, board) : headingFor(state, stage, t);
   const kicker = onTheWay ? translate('next-scene', 'title') : stage ? [now ? rowName(now, t) : state.view.title, stage.part ? t('partOf', { part: stage.part.index, count: stage.part.count }).toLowerCase() : null, drawing ? togetherKicker(drawing) : null].filter(Boolean).join(' · ') : state.view.title;
   const hint = (stage && state.view.status !== 'PAUSED' ? stepHint(stage, (key, values) => translate('scene-step', key, values)) : null)
     // Result cards one by one (board HT_tools · Photos): how to move through them, and when a judged round's points show.
@@ -208,7 +214,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
     {primaryButton}
   </div>;
 
-  return <main ref={rootRef} className={`hr ${judging && running ? 'is-judging ' : ''}${className}`} style={style}>
+  return <main ref={rootRef} className={`hr ${judging && running ? 'is-judging ' : ''}${boardPhone ? 'is-quiz-board ' : ''}${className}`} style={style}>
     {judging && running && phone && stage && drawing && <header className="dth-phone-head"><span><b>{translate('draw-together', 'host.isRight')}</b><small>{togetherKicker(drawing)} · {translate('draw-together', 'ofTotal', { count: drawing.show + 1, total: drawing.shows })}</small></span>
       <button type="button" disabled={disabled} onClick={again ?? undefined}><Icon name="play" size={15} />{translate('draw-together', 'host.playAgain')}</button></header>}
     <HostBar state={state} menu={menu} stateText={connText} tone={connTone} code={{ title: t('shareInvite'), run: onInvite }} onSettings={onSettings} onScreen={onInvite} connection={connectionMenu}>
@@ -219,13 +225,14 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
         jump={state.benchQuestions?.length ? { questions: state.benchQuestions, current: stage ? { nodeKey: stage.nodeKey, stageKey: stage.stageKey } : null, disabled,
           go: question => send('stage.jump', { nodeKey: question.nodeKey, stageKey: question.stageKey }) } : undefined} />
       <div className="hr-main">
+        {boardPhone && roundPanel}
         <div className="hr-main-head">
           <span className="hr-main-title"><span className="hr-kicker">{kicker}</span><h1 className="hr-heading">{heading}</h1></span>
           <span className="hr-same"><Icon name="monitor" size={14} />{t('sameScreen')}</span>
         </div>
         <ScreenFrame className={screenClass} style={screenStyle}>{screen}</ScreenFrame>
         {/* The host's phone (board HT_tools · Phone): the round's tool in a sheet under the small screen. */}
-        {phone && tool && !readOnPhone && <div className="hr-round-sheet">{roundPanel}</div>}
+        {phone && tool && !readOnPhone && !boardPhone && <div className="hr-round-sheet">{roundPanel}</div>}
         {/* A scene with steps keeps its roadmap the whole scene (owner, 15 Dec 2026: it went away after Next), small next to who answered. */}
         {/* Which scene comes and how (page 66), in the place of who answered: that is over. */}
         {nextCard}
@@ -298,7 +305,7 @@ function Answered({ state, stage }: { state: RoomSnapshot; stage: Stage }) {
 }
 
 /** The command each kind of next step sends, to tell which button an unconfirmed action belongs to. */
-const STEP_COMMAND: Record<HostStep['kind'], string> = { start: 'session.start', resume: 'session.resume', teams: 'teams.confirm', naming: 'teams.step', explain: 'stage.explained', clock: 'stage.timer', close: 'stage.close', draw: 'stage.close', reveal: 'stage.reveal', announce: 'stage.reveal', next: 'stage.advance', together: 'together.act', answer: 'together.act', skip: 'nextScene.skip' };
+const STEP_COMMAND: Record<HostStep['kind'], string> = { start: 'session.start', resume: 'session.resume', teams: 'teams.confirm', naming: 'teams.step', explain: 'stage.explained', clock: 'stage.timer', close: 'stage.close', draw: 'stage.close', reveal: 'stage.reveal', announce: 'stage.reveal', next: 'stage.advance', together: 'together.act', board: 'quizBoard.open', judge: 'quizBoard.judge', answer: 'together.act', skip: 'nextScene.skip' };
 
 type T = Translate<TextKeyOf<'host-room'>>;
 /** What is happening now, in a few words, over the screen. */
