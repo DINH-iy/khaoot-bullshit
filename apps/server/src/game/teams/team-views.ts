@@ -1,3 +1,4 @@
+import { visiblePoints } from '../scoring/visible-points.js';
 import { defaultTeamColor, TeamCelebrationSchema, type SessionView } from '@party/contracts';
 
 /** A stored celebration, or null (none, or one that no longer fits). */
@@ -7,7 +8,7 @@ import type { Transaction } from '../model.js';
 import { lineupStart, proposedStarts } from './carryover.js';
 import { captainTally, electionLeader, LineupInfoSchema, readForming, readStagePlay, teamContext, type TeamContext } from './teams.js';
 
-const revealedOnly = { OR: [{ stageRunId: null }, { stage: { revealedAt: { not: null } } }] };
+const revealedOnly = visiblePoints;
 
 /** What every screen shows about the current round's teams: a proposal while forming, else the lineup. */
 export async function stageTeams(tx: Transaction, stage: StageRun, viewerPlayerId: string | null, context: TeamContext | null) {

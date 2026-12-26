@@ -1,3 +1,4 @@
+import { visiblePoints } from '../scoring/visible-points.js';
 import type { Transaction } from '../model.js';
 import { teamStandings } from './team-views.js';
 import { LineupInfoSchema, type Forming } from './teams.js';
@@ -6,7 +7,7 @@ import { LineupInfoSchema, type Forming } from './teams.js';
 // are counted live in teamStandings). The start is fixed when the host confirms the teams and stored on
 // the lineup by team name, so a later lineup replaces it and the same points are never added twice.
 
-const revealedOnly = { OR: [{ stageRunId: null }, { stage: { revealedAt: { not: null } } }] };
+const revealedOnly = visiblePoints;
 
 /** Each player's own total so far (revealed scores and host corrections only). */
 export async function playerTotals(tx: Transaction, sessionId: string): Promise<Map<string, bigint>> {

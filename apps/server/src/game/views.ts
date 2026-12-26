@@ -1,3 +1,5 @@
+import { quizBoardView } from './quiz-board/quiz-board.js';
+import { visiblePoints } from './scoring/visible-points.js';
 import { ballotTally } from './scoring/ballot.js';
 import { explainsFirst, introView, readExplain, readStep, stepsOf } from './explain.js';
 import { readForming } from './teams/teams.js';
@@ -134,7 +136,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       // A scene of players' photos (page 42): phones add theirs in the lobby.
       const photos = session.status === 'LOBBY' ? photosScene(definition) : null;
       const own = current && viewer ? await tx.submission.findUnique({ where: { stageRunId_actorKey_slotKey: { stageRunId: current.id, actorKey: answerKeyFor(context, viewer, actorKey(actor.data)), slotKey: 'answer' } } }) : null;
-      const totals = await tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { sessionId: session.id, OR: [{ stageRunId: null }, { stage: { revealedAt: { not: null } } }] }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } });
+      const totals = await tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { sessionId: session.id, ...visiblePoints }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } });
       const stageEntry = entry?.stage;
       const round = current ? await roundOf(tx, session.id, definition, current.number) : null;
       const cardUntil = current && entry && !current.revealedAt ? roundCardUntil(entry.stage, current) : null;
@@ -166,6 +168,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const teams = current ? await stageTeams(tx, current, viewer, context) : null;
       // Territory's step after a team round and its end screen: never a battle's answer before its question is decided.
       const territory = current?.revealedAt ? await territoryView(tx, current, session.state, definition, { playerId: viewer, host: actor.data.role === 'host' }, context) : null;
+      const quizBoard = current && entry?.stage.kind === 'quizboard' ? await quizBoardView(tx, current, entry.stage, { playerId: viewer, fullHost: actor.data.role === 'host' && !actor.data.actingPlayerId }, context) : null;
       const choice = current && entry?.stage.kind === 'route' ? await routeView(tx, current, entry.stage, { host: actor.data.role === 'host', answerKey: viewer && (!context || context.answers === 'everyone' || context.captainOf.get(context.teamOf.get(viewer) ?? '') === viewer) ? answerKeyFor(context, viewer, actorKey(actor.data)) : null, voted: Boolean(own) }, session.status === 'RUNNING') : null;
       // How many answers make “everybody's in”: the players, the route's voters, or the teams where a team answers once.
       const playing = eligible?.success ? eligible.data.playerIds : [];
@@ -432,7 +435,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
           ...(allStages(definition).some(({ stage }) => (stage.kind === 'whowrote' || stage.kind === 'aboutplayer') && stage.sources.some(source => source.nodeKey === current.nodeKey && source.stageKey === current.stageKey)) ? { guessAfter: true as const } : {}),
           ...(graph && current.revealedAt && sharedScreen && revealEasing !== 'instant' ? { graphPlayback: readGraphPlayback(current.presentation, current.revealedAt) } : {}),
           ...(geoSettings && current.revealedAt && sharedScreen ? { geoReveal: readGeoReveal(current.presentation, current.revealedAt) } : {}),
-          ...(territory ? { territory } : {}),
+          ...(territory ? { territory } : {}), ...(quizBoard ? { quizBoard } : {}),
           // Between the game and its results: why it closed, and whether the result comes by itself (never for a challenge, which waits for its judges, or what the host decides).
           ...(isClosing(current) && !['info', 'scoreboard', 'answers', 'teams'].includes(entry.stage.kind) ? { closing: closingView(current, neededCount > 0 && inRows.length >= neededCount,
             typeof autoReveal === 'number' && !['challenge', 'duel'].includes(entry.stage.kind) && !hostFlips(entry.stage) && !isVoteSource(definition, current.nodeKey, current.stageKey) && (entry.stage.kind !== 'route' || choice?.view.decision) ? autoReveal : null,

@@ -28322,6 +28322,12 @@
       "de": "Quiz",
       "ro": "Quiz"
     },
+    "host-room.kindQuizBoard": {
+      "en": "Quiz board",
+      "nl": "Quizbord",
+      "de": "Quiztafel",
+      "ro": "Tablă de quiz"
+    },
     "host-room.kindRoute": {
       "en": "Party choice",
       "nl": "Party choice",

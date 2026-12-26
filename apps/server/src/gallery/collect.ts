@@ -1,3 +1,4 @@
+import { visiblePoints } from '../game/scoring/visible-points.js';
 import { defaultLook, PlayerLookSchema, SubmissionValueSchema, TeamCelebrationSchema, TEXT_DEFAULTS, type Gallery, type GalleryItem } from '@party/contracts';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { parseDefinition } from '../game/definition.js';
@@ -40,7 +41,7 @@ export async function readGallery(client: PrismaClient, sessionId: string, reten
       tx.submission.findMany({ where: { sessionId, OR: [{ slotKey: 'answer' }, { slotKey: { startsWith: 'part-' } }] },
         select: { id: true, stageRunId: true, playerId: true, teamId: true, slotKey: true, value: true }, orderBy: { receivedAt: 'asc' } }),
       tx.asset.findMany({ where: { sessionId, removedAt: null }, select: { id: true, kind: true, purpose: true, contentType: true, playerId: true, submissionId: true }, orderBy: { createdAt: 'asc' } }),
-      tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { sessionId, recipientPlayerId: { not: null }, OR: [{ stageRunId: null }, { stage: { revealedAt: { not: null } } }] }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } }),
+      tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { sessionId, recipientPlayerId: { not: null }, ...visiblePoints }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } }),
     ]);
     const playerName = new Map(players.map(player => [player.id, player.displayName]));
     const teamName = new Map(teams.map(team => [team.id, team.name]));

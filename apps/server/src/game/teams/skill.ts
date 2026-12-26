@@ -17,7 +17,7 @@ export async function teamRatings(tx: Transaction, sessionId: string, playerIds:
   const [awards, participants, players] = await Promise.all([
     tx.scoreEntry.groupBy({
       by: ['sessionId', 'recipientPlayerId'],
-      where: { sessionId: { in: rooms }, recipientPlayerId: { not: null }, kind: 'AWARD', stage: { revealedAt: { not: null } } },
+      where: { sessionId: { in: rooms }, recipientPlayerId: { not: null }, kind: 'AWARD', corrections: { none: { kind: 'REVERSAL' } }, stage: { revealedAt: { not: null } } },
       _sum: { amountMilli: true },
     }),
     tx.submission.groupBy({

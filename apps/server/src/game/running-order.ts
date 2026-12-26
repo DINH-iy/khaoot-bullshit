@@ -64,7 +64,7 @@ export function kindOf(stage: StageDefinition): RunningOrderRow['kind'] {
 export function nameOf(stage: StageDefinition): string | null {
   // A Round scene goes by its title and the round's name (Round · Music).
   if (stage.kind === 'info') return stage.newRound?.name ? `${stage.title} · ${stage.newRound.name}` : stage.title;
-  if (stage.kind === 'scoreboard' || stage.kind === 'route' || stage.kind === 'teams' || stage.kind === 'answers' || stage.kind === 'whowrote' || stage.kind === 'aboutplayer' || stage.kind === 'mostlikely') return stage.prompt || null;
+  if (stage.kind === 'scoreboard' || stage.kind === 'route' || stage.kind === 'teams' || stage.kind === 'answers' || stage.kind === 'whowrote' || stage.kind === 'aboutplayer' || stage.kind === 'mostlikely' || stage.kind === 'quizboard') return stage.prompt || null;
   return null;
 }
 

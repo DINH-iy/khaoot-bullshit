@@ -9,6 +9,7 @@ import { MINIGAME_KEYS, MinigameRevealSchema, MinigameValueSchema, PublicMinigam
 import { GraphPlaybackActionSchema, GraphPlaybackSchema } from './minigames/draw-the-graph/graph.js';
 import { GeoLobbyPhotosSchema, GeoRevealActionSchema, GeoRevealSchema } from './minigames/where-in-the-world/geo.js';
 import { BattleValueSchema, TerritoryStepSchema, TerritoryViewSchema, type TerritoryStep } from './geo/territory.js';
+import { QuizBoardPlaceSchema, QuizBoardTurnSchema, QuizBoardViewSchema } from './quiz-board.js';
 import { PoolBallBehaviorSchema, PoolMatchSecondsSchema, PoolStartSchema } from './minigames/eight-ball/pool.js';
 import { PlayerLookSchema } from './players.js';
 import { DrawingSchema } from './drawing.js';
@@ -378,6 +379,19 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   z.object({ ...hostEnvelope, type: z.literal('territory.decide'), stageRunId: GameIdSchema, teamId: GameIdSchema }).strict(),
   z.object({ ...hostEnvelope, type: z.literal('territory.another'), stageRunId: GameIdSchema }).strict(),
   z.object({ ...hostEnvelope, type: z.literal('territory.skip'), stageRunId: GameIdSchema }).strict(),
+  // Quiz board (page 70). A player picks a square (`after`: the questions played so far) or buzzes; the rest is the host's.
+  // The host's carry no expected revision: any phone's tap changes that, and each names its question (and player) instead,
+  // so a late or repeated one is refused by the board itself. The host ends the board early with stage.close.
+  z.object({ ...envelope, type: z.literal('quizBoard.pick'), stageRunId: GameIdSchema, after: QuizBoardTurnSchema.or(z.literal(0)), place: QuizBoardPlaceSchema }).strict(),
+  z.object({ ...envelope, type: z.literal('quizBoard.buzz'), stageRunId: GameIdSchema, turn: QuizBoardTurnSchema }).strict(),
+  z.object({ ...envelope, type: z.literal('quizBoard.pickFor'), stageRunId: GameIdSchema, after: QuizBoardTurnSchema.or(z.literal(0)), place: QuizBoardPlaceSchema }).strict(),
+  z.object({ ...envelope, type: z.literal('quizBoard.open'), stageRunId: GameIdSchema, turn: QuizBoardTurnSchema }).strict(),
+  z.object({ ...envelope, type: z.literal('quizBoard.judge'), stageRunId: GameIdSchema, turn: QuizBoardTurnSchema, playerId: GameIdSchema, right: z.boolean() }).strict(),
+  z.object({ ...envelope, type: z.literal('quizBoard.change'), stageRunId: GameIdSchema, turn: QuizBoardTurnSchema, playerId: GameIdSchema, right: z.boolean() }).strict(),
+  z.object({ ...envelope, type: z.literal('quizBoard.show'), stageRunId: GameIdSchema, turn: QuizBoardTurnSchema }).strict(),
+  z.object({ ...envelope, type: z.literal('quizBoard.next'), stageRunId: GameIdSchema, turn: QuizBoardTurnSchema }).strict(),
+  z.object({ ...envelope, type: z.literal('quizBoard.back'), stageRunId: GameIdSchema, turn: QuizBoardTurnSchema }).strict(),
+  z.object({ ...envelope, type: z.literal('quizBoard.more'), stageRunId: GameIdSchema, turn: QuizBoardTurnSchema }).strict(),
   // A map scene drawn live: the host draws another place for the one coming up (`current` before it starts, `next` after a reveal).
   z.object({ ...hostEnvelope, type: z.literal('stage.geoRedraw'), stageRunId: GameIdSchema, which: z.enum(['current', 'next']) }).strict(),
   // A map scene's Places (page 48, board 13): `swap` a place for another from the pack (the one being played starts again),
@@ -530,7 +544,7 @@ export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.r
 export const hostPhoneMay = (command: { type?: string | undefined; action?: unknown }) => (HOST_PHONE_COMMANDS as readonly string[]).includes(command.type ?? '')
   || (command.type === 'together.act' && (command.action === 'next' || command.action === 'answer'));
 /** Commands available to an ordinary player. */
-export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'submission.caption', 'submission.pick', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'together.act', 'duel.move', 'duel.resign', 'duel.draw', 'territory.pick', 'territory.answer', 'territory.winner'];
+export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'submission.caption', 'submission.pick', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'together.act', 'duel.move', 'duel.resign', 'duel.draw', 'territory.pick', 'territory.answer', 'territory.winner', 'quizBoard.pick', 'quizBoard.buzz'];
 export const CommandReceiptSchema = z.object({
   formatVersion: z.literal(1), commandId: GameIdSchema, sessionId: GameIdSchema,
   revision: RevisionSchema, type: z.enum(GameCommandSchema.options.map(option => option.shape.type.value)),
@@ -725,7 +739,7 @@ export const PhoneShowsSchema = z.enum(PHONE_SHOWS);
 export type PhoneShows = z.infer<typeof PhoneShowsSchema>;
 export const PublicStageSchema = z.object({
   id: GameIdSchema, nodeKey: GameKeySchema, stageKey: GameKeySchema,
-  kind: z.enum(['collect', 'challenge', 'vote', 'route', 'info', 'scoreboard', 'minigame', 'duel', 'teams', 'answers', 'whowrote', 'aboutplayer', 'mostlikely']), prompt: z.string().min(1).max(2000),
+  kind: z.enum(['collect', 'challenge', 'vote', 'route', 'info', 'scoreboard', 'minigame', 'duel', 'teams', 'answers', 'whowrote', 'aboutplayer', 'mostlikely', 'quizboard']), prompt: z.string().min(1).max(2000),
   translations: SceneTranslationsSchema.optional(),
   textBoxes: SceneTextBoxesSchema.optional(),
   slideImages: SlideImagesSchema.optional(),
@@ -838,6 +852,8 @@ export const PublicStageSchema = z.object({
   geoReveal: GeoRevealSchema.optional(),
   // Territory's step after a team round, and its end screen (TerritoryViewSchema).
   territory: TerritoryViewSchema.optional(),
+  // A quiz board as this viewer sees it (QuizBoardViewSchema).
+  quizBoard: QuizBoardViewSchema.optional(),
   // `index`: the card on show among the cards this screen gets (the room never gets skipped or hidden ones, page 40).
   resultCards: z.object({ mode: ResultCardsSchema, revealedAt: z.string().datetime(), index: z.number().int().min(0) }).strict().optional(),
   // The host's marks per result card (page 40, stage.resultCard), one by one or all at once: `skipped` and `hidden` reach

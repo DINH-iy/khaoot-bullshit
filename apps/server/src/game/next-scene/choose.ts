@@ -41,6 +41,7 @@ export function fitOf(stage: StageDefinition): NextSceneFit {
       return stage.input.kind === 'order' ? 'order' : stage.input.kind === 'number' ? 'number' : 'other';
     case 'info': return song ? 'music' : media === 'video' || stage.youtube ? 'photos' : 'info';
     case 'challenge': case 'vote': case 'answers': case 'whowrote': case 'aboutplayer': case 'mostlikely': case 'scoreboard': case 'duel': case 'teams': case 'route': return stage.kind;
+    case 'quizboard': return 'quiz';
     default: return 'other';
   }
 }

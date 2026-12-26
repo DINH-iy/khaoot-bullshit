@@ -54,6 +54,17 @@ Lucky doors, Drive the bus and Left or right run on one engine (`apps/server/src
 - **Saving**: each applied move is a submission `step-<n>` of the side (the database keeps one per side and step), each vote `vote-<n>` of its player; when a side is done its result is its `answer`, so ranking, points by place, the reveal, the finale and auto-close (one answer per side) work as for every minigame. A plain answer to a step game is refused.
 - **Views**: every side's progress for every screen; a team's vote split only for its own members and the host (others see who has voted).
 
+## Quiz board (step 11.10, part 1: the rules only)
+
+A `quizboard` stage holds a `board` (`packages/contracts/src/quiz-board.ts`): up to 8 categories by 8 rows, each row with points for right and for wrong (left out: the same), squares with a question and an answer, and the seconds to answer. Empty squares are allowed; a board without any question is refused. There are no screens, editor or text import for it yet.
+
+- **State.** `apps/server/src/game/quiz-board/rules.ts` holds the rules without a database; `quiz-board.ts` applies them to the run. The state is in the run's `presentation.quizBoard` and never contains a question or an answer. A seat is a player, or in a team round the team.
+- **Order.** The room's lock decides who was first; a phone's clock never counts. A tap while the buzzers are locked keeps that phone locked for half a second after they open.
+- **Commands.** Players send `quizBoard.pick` and `quizBoard.buzz`; the host `pickFor`, `open`, `judge`, `change`, `show`, `next`, `back` and `more`. The host's carry no `expectedRevision`, because every phone's tap changes the revision; each names its question instead (and the player it judges). `stage.close` ends the board early.
+- **Time to answer** is kept in the board, not in the stage's deadline, so nothing happens when it is up. A pause freezes it. While nobody has buzzed, only the host receives it.
+- **Points** are entries in the points history per decision. `change` and `back` reverse them with `REVERSAL` entries. In a team round the whole team wins or loses them. They count in every total while the board is played (`scoring/visible-points.ts`), unlike other scenes, whose points wait for the reveal.
+- **What each screen receives** (`quizBoardView`): players and the shared screen get a question when its square opens and an answer when the host shows it. Only the host's own screens get the answer before that, not a player's phone with the host controls.
+
 ## Timed stages and host control
 
 **Explanation first.** A collect, challenge, vote or minigame stage with `explain` opens with `presentation.explain = { readyIds }` (`apps/server/src/game/explain.ts`): no clock, no minigame run, answers, timer changes and minigame moves refused. `stage.understood` (player) adds the player to `readyIds` once; `stage.explained` (host) removes the explanation and starts the timer and the minigame's countdown. A team round forms its teams first: `teams.confirm` does not start the clock while the explanation is pending, and `stage.explained` is refused until the teams are confirmed. The view exposes the scene's own text (or null: the minigame's `minigame.how.<game>` text from the game's look) and `readyIds`.

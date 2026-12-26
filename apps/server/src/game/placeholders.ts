@@ -1,3 +1,4 @@
+import { visiblePoints } from './scoring/visible-points.js';
 import { randomInt } from 'node:crypto';
 import { fillPlaceholders, outcomeGame, outcomeGames, placeholderChain, placeholderForm, placeholderTokens, runPlaceholderChain, type SessionView } from '@party/contracts';
 import type { GameDefinition, StageDefinition } from './definition.js';
@@ -11,7 +12,7 @@ import { teamStandings } from './teams/team-views.js';
  * `{myTeam}` are filled in per view. See packages/contracts/src/placeholders.ts for the list.
  */
 type Fill = Record<string, string>;
-const revealedOnly = { OR: [{ stageRunId: null }, { stage: { revealedAt: { not: null } } }] };
+const revealedOnly = visiblePoints;
 const shuffled = <T,>(items: readonly T[]) => { const copy = [...items]; for (let i = copy.length - 1; i > 0; i--) { const j = randomInt(i + 1); [copy[i], copy[j]] = [copy[j]!, copy[i]!]; } return copy; };
 
 /**

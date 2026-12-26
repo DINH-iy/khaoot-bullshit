@@ -1,0 +1,230 @@
+import { randomUUID } from 'node:crypto';
+import { afterAll, describe, expect, it } from 'vitest';
+import { parseDefinition } from '../../../src/game/definition.js';
+import { createGameService } from '../../../src/game/service.js';
+import { closeExpiredStages } from '../../../src/game/timing.js';
+import { readSessionView } from '../../../src/game/views.js';
+import { db, fixture, prisma } from '../game-fixture.js';
+
+// Quiz board on the server (canvas page 70, step 11.10 part 1).
+afterAll(async () => { await db.close(); });
+
+const OCTOPUS = 'Octopus-secret'; const NORI = 'Nori-secret'; const COMING = 'What is sushi rolled in?';
+const definition = (stage: Record<string, unknown> = {}, game: Record<string, unknown> = {}) => parseDefinition({ formatVersion: 2, title: 'Board', startNodeKey: 'a', edges: [], nodes: [{ key: 'a', stages: [{
+  key: 'main', kind: 'quizboard', prompt: 'Quiz board', durationMs: null, board: { rows: [{ right: 100 }, { right: 300, wrong: 200 }], categories: [
+    { name: 'Animals', squares: [{ question: 'Which animal has three hearts?', answer: OCTOPUS }, null] }, { name: 'Food', squares: [null, { question: COMING, answer: NORI }] }] }, ...stage }] }], ...game });
+const ANIMALS = { category: 0, row: 0 }; const FOOD = { category: 1, row: 1 };
+const TWO_TEAMS = { teams: { split: { kind: 'count', teams: 2 }, formation: 'random' } };
+
+async function world(players: number, game = definition()) {
+  let now = Date.now(); const clock = () => new Date(now);
+  let service = createGameService(prisma, undefined, clock); const f = await fixture(players, game);
+  const ids = f.players.map(player => player.id);
+  const run = () => prisma.stageRun.findFirstOrThrow({ where: { sessionId: f.sessionId }, orderBy: { number: 'desc' } });
+  const host = async (type: string, extra: Record<string, unknown> = {}) => {
+    const { revision } = await prisma.gameSession.findUniqueOrThrow({ where: { id: f.sessionId } });
+    const own = type.startsWith('quizBoard.') ? {} : { expectedRevision: revision };
+    return service.execute(f.host, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, ...own, type, ...(type.startsWith('session.') ? {} : { stageRunId: (await run()).id }), ...extra });
+  };
+  const send = async (playerId: string, type: string, extra: Record<string, unknown> = {}) =>
+    service.execute({ role: 'player', playerId }, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, type, stageRunId: (await run()).id, ...extra });
+  const see = (actor: Parameters<typeof readSessionView>[1]) => readSessionView(prisma, actor, f.sessionId, clock);
+  const board = async (actor: Parameters<typeof readSessionView>[1] = f.host) => (await see(actor)).stage!.quizBoard!;
+  const totals = async () => { const { standings } = await see(f.host); return ids.map(id => Number(standings.find(row => row.playerId === id)?.amountMilli ?? 0) / 1000); };
+  const open = async (place = ANIMALS) => { await host('quizBoard.pickFor', { after: (await board()).turn, place }); const { turn } = await board(); await host('quizBoard.open', { turn }); return turn; };
+  return { f, ids, host, send, see, board, totals, open, run, clock, now: () => now, advance: (ms: number) => { now += ms; }, sweep: () => closeExpiredStages(prisma, service, clock),
+    restart: () => { service = createGameService(prisma, undefined, clock); } };
+}
+const started = async (players: number, game = definition()) => { const w = await world(players, game); await w.host('session.start'); return w; };
+
+describe('quiz board: a whole board', () => {
+  it('plays from the first pick to the result, with scores that show while it is played and go below zero', async () => {
+    const w = await started(3); const [mila, sam, noor] = w.ids as [string, string, string];
+    const start = await w.board();
+    expect(start).toMatchObject({ phase: 'board', turn: 0, question: null }); expect(w.ids).toContain(start.picker);
+    expect(start.squares).toEqual([{ ...ANIMALS, state: 'free' }, { ...FOOD, state: 'free' }]);
+    const other = w.ids.find(id => id !== start.picker)!;
+    await expect(w.send(other, 'quizBoard.pick', { after: 0, place: ANIMALS })).rejects.toMatchObject({ code: 'INELIGIBLE' });
+    await w.send(start.picker!, 'quizBoard.pick', { after: 0, place: ANIMALS });
+    await w.host('quizBoard.open', { turn: 1 });
+    await w.send(noor, 'quizBoard.buzz', { turn: 1 }); await w.host('quizBoard.judge', { turn: 1, playerId: noor, right: false });
+    expect(await w.totals()).toEqual([0, 0, -100]);
+    await expect(w.send(noor, 'quizBoard.buzz', { turn: 1 })).rejects.toMatchObject({ code: 'INELIGIBLE' });
+    await w.send(sam, 'quizBoard.buzz', { turn: 1 }); await w.host('quizBoard.judge', { turn: 1, playerId: sam, right: true });
+    expect(await w.board()).toMatchObject({ phase: 'shown', picker: sam, question: { answer: OCTOPUS, judged: { playerId: sam, right: true, points: 100 } } });
+    await w.host('quizBoard.next', { turn: 1 });
+    expect((await w.board()).squares[0]).toEqual({ ...ANIMALS, state: 'won', seat: sam, playerId: sam });
+    await w.open(FOOD); await w.send(mila, 'quizBoard.buzz', { turn: 2 }); await w.host('quizBoard.judge', { turn: 2, playerId: mila, right: false });
+    await w.host('quizBoard.show', { turn: 2 }); expect((await w.board()).picker).toBe(sam);
+    await w.host('quizBoard.next', { turn: 2 });
+    const { stage } = await w.see(w.f.host);
+    expect(stage).toMatchObject({ status: 'CLOSED', revealed: true, quizBoard: { phase: 'end' } });
+    expect(await w.totals()).toEqual([-200, 100, -100]);
+    await w.host('stage.advance'); expect((await w.see(w.f.host)).status).toBe('FINISHED');
+  });
+
+  it('ends early from the middle of a question, keeping the points; the last decision can still change', async () => {
+    const w = await started(2); const [mila] = w.ids as [string, string];
+    await w.open(); await w.send(mila, 'quizBoard.buzz', { turn: 1 }); await w.host('quizBoard.judge', { turn: 1, playerId: mila, right: false });
+    await w.host('stage.close');
+    expect((await w.see(w.f.host)).stage).toMatchObject({ status: 'CLOSED', revealed: true, quizBoard: { phase: 'end', question: null } });
+    expect(await w.totals()).toEqual([-100, 0]);
+    await w.host('quizBoard.change', { turn: 1, playerId: mila, right: true });
+    expect(await w.totals()).toEqual([100, 0]);
+    await expect(w.host('quizBoard.pickFor', { after: 1, place: FOOD })).rejects.toMatchObject({ code: 'INVALID_STATE' });
+  });
+});
+
+describe('quiz board: buzzing', () => {
+  it('gives one of many buzzes in the same moment the question, and a repeated one changes nothing', async () => {
+    const w = await started(8); await w.open(); const stageRunId = (await w.run()).id;
+    const service = createGameService(prisma, undefined, w.clock);
+    const buzz = (playerId: string, commandId: string) => service.execute({ role: 'player', playerId }, { formatVersion: 1, commandId, sessionId: w.f.sessionId, type: 'quizBoard.buzz', stageRunId, turn: 1 });
+    const sent = w.ids.map(id => ({ id, commandId: randomUUID() }));
+    const results = await Promise.allSettled(sent.map(entry => buzz(entry.id, entry.commandId)));
+    const winners = sent.filter((_, index) => results[index]!.status === 'fulfilled');
+    expect(winners).toHaveLength(1);
+    expect((await w.board()).question!.buzz).toEqual({ playerId: winners[0]!.id, seat: winners[0]!.id });
+    const before = (await w.see(w.f.host)).revision;
+    await buzz(winners[0]!.id, winners[0]!.commandId);
+    expect((await w.see(w.f.host)).revision).toBe(before);
+  });
+
+  it('locks a phone that tapped too early, without getting in the way of the host', async () => {
+    const w = await started(2); const [mila, sam] = w.ids as [string, string];
+    await w.host('quizBoard.pickFor', { after: 0, place: ANIMALS });
+    await w.send(mila, 'quizBoard.buzz', { turn: 1 });
+    await w.host('quizBoard.open', { turn: 1 });
+    const own = (await w.board({ role: 'player', playerId: mila })).mine!;
+    expect(own).toMatchObject({ early: true, lockedUntil: new Date(w.now() + 500).toISOString() });
+    expect((await w.board({ role: 'player', playerId: sam })).mine).toEqual({ seat: sam, early: false });
+    await w.send(mila, 'quizBoard.buzz', { turn: 1 }); expect((await w.board()).phase).toBe('open');
+    w.advance(500); await w.send(mila, 'quizBoard.buzz', { turn: 1 }); expect((await w.board()).question!.buzz!.playerId).toBe(mila);
+  });
+
+  it('refuses a player who left, a late buzz after the answer, and a player doing the host’s work', async () => {
+    const w = await started(3); const [mila, sam, noor] = w.ids as [string, string, string]; await w.open();
+    await prisma.sessionPlayer.update({ where: { id: noor }, data: { leftAt: new Date() } });
+    await expect(w.send(noor, 'quizBoard.buzz', { turn: 1 })).rejects.toThrow();
+    await expect(w.send(mila, 'quizBoard.show', { turn: 1 })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(w.host('quizBoard.buzz', { turn: 1 })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await w.host('quizBoard.show', { turn: 1 });
+    await expect(w.send(sam, 'quizBoard.buzz', { turn: 1 })).rejects.toMatchObject({ code: 'INVALID_STATE' });
+  });
+
+  it('lets somebody who joins halfway buzz, and lets the host go on when the picker or the one who answers is gone', async () => {
+    const w = await started(2); const { picker } = await w.board();
+    await prisma.sessionPlayer.update({ where: { id: picker! }, data: { leftAt: new Date() } });
+    const late = await prisma.sessionPlayer.create({ data: { sessionId: w.f.sessionId, displayName: 'Late' } });
+    await w.open(); await w.send(late.id, 'quizBoard.buzz', { turn: 1 });
+    await prisma.sessionPlayer.update({ where: { id: late.id }, data: { leftAt: new Date() } });
+    await w.host('quizBoard.judge', { turn: 1, playerId: late.id, right: false });
+    const stayed = w.ids.find(id => id !== picker)!;
+    expect((await w.board()).question!.nobodyLeft).toBe(false);
+    await w.send(stayed, 'quizBoard.buzz', { turn: 1 }); await w.host('quizBoard.judge', { turn: 1, playerId: stayed, right: false });
+    expect((await w.board()).question!.nobodyLeft).toBe(true);
+  });
+});
+
+describe('quiz board: the host changes things', () => {
+  it('right to wrong and back is written as entries in the points history, never by changing one', async () => {
+    const w = await started(2); const [mila, sam] = w.ids as [string, string]; const first = (await w.board()).picker;
+    await w.open(); await w.send(sam, 'quizBoard.buzz', { turn: 1 }); await w.host('quizBoard.judge', { turn: 1, playerId: sam, right: true });
+    expect((await w.board()).host!.change).toEqual({ turn: 1, playerId: sam, right: true });
+    await w.host('quizBoard.next', { turn: 1 });
+    await w.host('quizBoard.change', { turn: 1, playerId: sam, right: false });
+    expect(await w.totals()).toEqual([0, -100]);
+    expect(await w.board()).toMatchObject({ picker: first, squares: [{ ...ANIMALS, state: 'nobody' }, { state: 'free' }] });
+    await w.host('quizBoard.change', { turn: 1, playerId: sam, right: true });
+    expect(await w.totals()).toEqual([0, 100]);
+    const history = await prisma.scoreEntry.findMany({ where: { sessionId: w.f.sessionId }, select: { kind: true, amountMilli: true, recipientPlayerId: true } });
+    expect(history.map(entry => `${entry.kind} ${entry.amountMilli}`).sort()).toEqual(['AWARD -100000', 'AWARD 100000', 'AWARD 100000', 'REVERSAL -100000', 'REVERSAL 100000']);
+    expect(history.every(entry => entry.recipientPlayerId === sam && entry.recipientPlayerId !== mila)).toBe(true);
+  });
+
+  it('back to the board gives the square back and undoes its points; the square can then be played again', async () => {
+    const w = await started(2); const [mila, sam] = w.ids as [string, string];
+    await w.open(); await w.send(mila, 'quizBoard.buzz', { turn: 1 }); await w.host('quizBoard.judge', { turn: 1, playerId: mila, right: false });
+    await w.host('quizBoard.back', { turn: 1 });
+    expect(await w.totals()).toEqual([0, 0]); expect((await w.board()).squares[0]!.state).toBe('free');
+    expect(await w.open()).toBe(2); await w.send(sam, 'quizBoard.buzz', { turn: 2 }); await w.host('quizBoard.judge', { turn: 2, playerId: sam, right: true });
+    expect(await w.totals()).toEqual([0, 100]);
+  });
+});
+
+describe('quiz board: time, pause and restart', () => {
+  it('does nothing by itself when the time to answer is up, and has no timer that could close the scene', async () => {
+    const w = await started(2); const [mila] = w.ids as [string, string];
+    await w.open(); await w.send(mila, 'quizBoard.buzz', { turn: 1 });
+    expect((await w.board()).question!.clock).toEqual({ until: new Date(w.now() + 5000).toISOString() });
+    w.advance(3_600_000); await w.sweep();
+    expect((await w.board()).phase).toBe('answer');
+    await w.host('quizBoard.more', { turn: 1 }); expect((await w.board()).question!.clock).toEqual({ until: new Date(w.now() + 5000).toISOString() });
+    await expect(w.host('stage.timer', { change: { kind: 'set', ms: 5000 } })).rejects.toMatchObject({ code: 'INVALID_STATE' });
+  });
+
+  it('goes on after a pause and a restart in the middle of a question exactly where it was', async () => {
+    const w = await started(3); const [mila, sam] = w.ids as [string, string, string];
+    await w.open(); await w.send(mila, 'quizBoard.buzz', { turn: 1 }); await w.host('quizBoard.judge', { turn: 1, playerId: mila, right: false });
+    await w.send(sam, 'quizBoard.buzz', { turn: 1 }); w.advance(2000);
+    const before = await w.board();
+    await w.host('session.pause'); w.restart(); w.advance(600_000);
+    expect((await w.board()).question!.clock).toEqual({ leftMs: 3000 });
+    await w.host('session.resume');
+    const after = await w.board();
+    expect(after.question!.clock).toEqual({ until: new Date(w.now() + 3000).toISOString() });
+    expect({ ...after, question: { ...after.question, clock: null } }).toEqual({ ...before, question: { ...before.question, clock: null } });
+  });
+});
+
+describe('quiz board: what each screen receives', () => {
+  it('never sends players or the shared screen an answer or a coming question early', async () => {
+    const w = await started(2); const [mila, sam] = w.ids as [string, string];
+    const others = [{ role: 'player', playerId: mila }, { role: 'player', playerId: sam }] as Parameters<typeof readSessionView>[1][];
+    const screen = { role: 'display' as const, sessionId: w.f.sessionId };
+    const hidden = async (...secrets: string[]) => { for (const actor of [...others, screen]) { const text = JSON.stringify(await w.see(actor)); for (const secret of secrets) expect(text).not.toContain(secret); } };
+    await hidden(OCTOPUS, NORI, COMING, 'three hearts');
+    await w.open(); await hidden(OCTOPUS, NORI, COMING);
+    expect((await w.board()).host!.answer).toBe(OCTOPUS);
+    await w.send(mila, 'quizBoard.buzz', { turn: 1 }); await hidden(OCTOPUS, NORI, COMING);
+    await w.host('quizBoard.judge', { turn: 1, playerId: mila, right: false }); await hidden(OCTOPUS, NORI, COMING);
+    await w.host('quizBoard.show', { turn: 1 }); await hidden(NORI, COMING);
+    for (const actor of [...others, screen]) { const view = await w.board(actor); expect(view.question!.answer).toBe(OCTOPUS); expect(view.host).toBeUndefined(); }
+    await w.host('quizBoard.next', { turn: 1 }); await hidden(OCTOPUS, NORI, COMING);
+  });
+});
+
+describe('quiz board: teams', () => {
+  it('buzzes, scores, is out and picks as a team', async () => {
+    const w = await started(4, definition({ play: { kind: 'teams', lineup: { kind: 'game' }, answers: 'everyone', points: 'team' } }, TWO_TEAMS));
+    await w.host('teams.confirm');
+    const rows = await prisma.teamMember.findMany({ where: { lineupId: (await w.run()).lineupId! } });
+    const teams = [...new Set(rows.map(row => row.teamId))]; const members = (teamId: string) => rows.filter(row => row.teamId === teamId).map(row => row.playerId);
+    const { picker, teams: inTeams } = await w.board(); expect(inTeams).toBe(true); expect(teams).toContain(picker);
+    const second = teams.find(id => id !== picker)!;
+    await expect(w.send(members(second)[0]!, 'quizBoard.pick', { after: 0, place: ANIMALS })).rejects.toMatchObject({ code: 'INELIGIBLE' });
+    // Anybody of the team may tap; the first tap counts.
+    await w.send(members(picker!)[1]!, 'quizBoard.pick', { after: 0, place: ANIMALS });
+    await expect(w.send(members(picker!)[0]!, 'quizBoard.pick', { after: 0, place: FOOD })).rejects.toMatchObject({ code: 'INVALID_STATE' });
+    await w.host('quizBoard.open', { turn: 1 });
+    const [first, mate] = members(picker!) as [string, string];
+    await w.send(first, 'quizBoard.buzz', { turn: 1 }); await w.host('quizBoard.judge', { turn: 1, playerId: first, right: false });
+    await expect(w.send(mate, 'quizBoard.buzz', { turn: 1 })).rejects.toMatchObject({ code: 'INELIGIBLE' });
+    await w.send(members(second)[0]!, 'quizBoard.buzz', { turn: 1 }); await w.host('quizBoard.judge', { turn: 1, playerId: members(second)[0]!, right: true });
+    const view = await w.see(w.f.host); const total = (teamId: string) => view.teamStandings!.find(row => row.teamId === teamId)!.amountMilli;
+    expect([total(picker!), total(second)]).toEqual(['-100000', '100000']);
+    expect((await w.board()).picker).toBe(second);
+  });
+});
+
+describe('quiz board: how it opens', () => {
+  it('waits for its explanation, and draws the first picker when it starts', async () => {
+    const w = await started(2, definition({ explain: { text: 'Pick a square and buzz.' } }));
+    expect((await w.see(w.f.host)).stage!.quizBoard).toBeUndefined();
+    await expect(w.host('quizBoard.pickFor', { after: 0, place: ANIMALS })).rejects.toMatchObject({ code: 'INVALID_STATE' });
+    await w.host('stage.explained'); expect((await w.board()).phase).toBe('board');
+  });
+  it('is refused without any question', () => {
+    expect(() => definition({ board: { rows: [{ right: 100 }], categories: [{ name: 'Empty', squares: [null] }] } })).toThrow('INVALID_DEFINITION');
+  });
+});

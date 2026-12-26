@@ -7,7 +7,7 @@ import type { GameDefinition, StageDefinition } from './definition.js';
 // presentation as `explain: { readyIds }`; the text, points and picture stay in the definition.
 
 /** The kinds of scene that can explain themselves first (rounds people play). */
-const EXPLAINING_KINDS: StageDefinition['kind'][] = ['collect', 'challenge', 'vote', 'minigame', 'whowrote', 'aboutplayer', 'mostlikely'];
+const EXPLAINING_KINDS: StageDefinition['kind'][] = ['collect', 'challenge', 'vote', 'minigame', 'whowrote', 'aboutplayer', 'mostlikely', 'quizboard'];
 export const explainsFirst = (stage: StageDefinition) => Boolean(stage.explain) && EXPLAINING_KINDS.includes(stage.kind);
 
 // The Ready moment (game kit, step 5.1): a minigame without its own explanation opens with How to play;

@@ -40,6 +40,8 @@ import { afterTerritory, everyoneReady, explainedFrom, explainsFirst, explainsTe
 import { passesLeader } from './leader.js';
 import { answerVerdict } from './scoring/verdicts.js';
 import { stepUndo, undoStep, type StepUndo } from './undo.js';
+import { endedBoard, heldBoard, quizBoardCommand, startQuizBoard, type QuizBoardCommand } from './quiz-board/quiz-board.js';
+import { visiblePoints } from './scoring/visible-points.js';
 import { cardOrder, markCard, readCardMarks } from './result-cards.js';
 import { closingFrom, holdClosing, hostFlips, isClosing, readClosing, withClosing } from './closing.js';
 import { currentJudgments, judgmentOpen, takeBack } from './scoring/judgments.js';
@@ -207,6 +209,7 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
   // A minigame starts (after its countdown) as soon as players can play it.
   if (timed) presentation = { ...presentation, ...countdownPresentation(entry.stage, startsAt, eligible, (await tx.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { state: true } })).state) };
   if (timed) presentation = await withTogether(tx, sessionId, entry.stage, presentation, lineupId, (await tx.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { state: true } })).state);
+  if (timed) presentation = await startQuizBoard(tx, sessionId, entry.stage, presentation, lineupId);
   const poolSeconds = duelStartsImmediately && !teamDuelUnavailable && entry.stage.kind === 'duel' ? poolTryout?.seconds ?? entry.stage.matchSeconds : undefined;
   const played = poolSeconds !== undefined ? poolSeconds * 1000 : timed ? await startedDuration(tx, entry.stage, lineupId, presentation, startsAt) : null;
   const duration = played === null ? (readyMs === null ? null : readyMs + lead) : played + (poolSeconds !== undefined ? 0 : lead);
@@ -237,7 +240,7 @@ async function startExplained(tx: Transaction, stage: StageRun, definitionStage:
   }
   if (definitionStage.kind === 'duel' && readyFirst(definitionStage)) { await startDuel(tx, stage, definitionStage, rest, now); return; }
   // `roundStartedAt`: when the round itself started, after its steps and explanation (answer times on Who got it right).
-  const started = await withTogether(tx, stage.sessionId, definitionStage, { ...rest, roundStartedAt: now.toISOString(), ...countdownPresentation(definitionStage, now, EligibilitySchema.safeParse(stage.eligibility).data?.playerIds ?? [], roomState) }, stage.lineupId, roomState);
+  const started = await startQuizBoard(tx, stage.sessionId, definitionStage, await withTogether(tx, stage.sessionId, definitionStage, { ...rest, roundStartedAt: now.toISOString(), ...countdownPresentation(definitionStage, now, EligibilitySchema.safeParse(stage.eligibility).data?.playerIds ?? [], roomState) }, stage.lineupId, roomState), stage.lineupId);
   await tx.stageRun.update({ where: { id: stage.id }, data: { presentation: started as object, ...timerColumns(await countdownDuration(tx, definitionStage, stage.lineupId, started, now), false, now) } });
 }
 /**
@@ -556,6 +559,8 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
         }
         restart = { presentation: { ...(active.presentation as object), minigame: started } };
       }
+      const board = heldBoard(active.presentation, pausing, now);
+      if (board) restart = { presentation: board };
       await tx.stageRun.update({ where: { id: active.id }, data: { ...timerColumns(remainingMs(active, now), pausing, now), ...restart } });
     }
     return empty;
@@ -667,6 +672,22 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     if (command.type === 'territory.pick' || command.type === 'territory.answer' || command.type === 'territory.winner') requireGame(actor.role === 'player', 'FORBIDDEN');
     const awards = await territoryCommand(tx, session, definition, stage, actor.role === 'player' ? actor.playerId : null, command as Parameters<typeof territoryCommand>[5], now);
     return { ...empty, stageRunId: stage.id, awards };
+  }
+  if (command.type.startsWith('quizBoard.')) {
+    const played = await quizBoardCommand(tx, stage, entry.stage, actor, command as QuizBoardCommand, now);
+    if (played.ended) {
+      // No square is left: the scene ends and shows its result.
+      await tx.stageRun.update({ where: { id: stage.id }, data: { status: 'CLOSED', closedAt: now, ...timerColumns(null, false, now) } });
+      await reveal(tx, stage, now, { definition, mode: session.mode });
+    }
+    return { ...empty, stageRunId: stage.id, awards: played.awards };
+  }
+  if (command.type === 'stage.close' && entry.stage.kind === 'quizboard') {
+    // The host ends the board early, whatever is on it: the points given so far stay, and the scene shows its result.
+    requireGame(stage.status === 'ACTIVE' && !readForming(stage.presentation), 'INVALID_STATE');
+    await tx.stageRun.update({ where: { id: stage.id }, data: { status: 'CLOSED', closedAt: now, ...timerColumns(null, false, now), presentation: endedBoard(stage.presentation) } });
+    await reveal(tx, stage, now, { definition, mode: session.mode });
+    return { ...empty, stageRunId: stage.id };
   }
   // A Round scene that moves on by itself: its countdown ending is Next.
   const movesOn = command.type === 'stage.timeout' && stage.status === 'ACTIVE' && roundMovesOn(entry.stage);
@@ -851,7 +872,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     if ('lineupId' in result) {
       // Confirmed: the round starts now, with its timer, for the players in a team (after its explanation, if it has one).
       const explaining = readExplain(rest);
-      const started = explaining ? explainedFrom(rest, now) : await withTogether(tx, session.id, entry.stage, { ...rest, ...countdownPresentation(entry.stage, now, [], session.state) }, result.lineupId, session.state);
+      const started = explaining ? explainedFrom(rest, now) : await startQuizBoard(tx, session.id, entry.stage, await withTogether(tx, session.id, entry.stage, { ...rest, ...countdownPresentation(entry.stage, now, [], session.state) }, result.lineupId, session.state), result.lineupId);
       // The Ready moment's clock starts now that the teams are known.
       const timer = drawPending(rest) ? timerColumns(DRAW_WAIT_MS, false, now) : explaining?.auto ? timerColumns(READY_MS, false, now) : explaining ? {} : timerColumns(await countdownDuration(tx, entry.stage, result.lineupId, started, now), false, now);
       await tx.stageRun.update({ where: { id: stage.id }, data: { lineupId: result.lineupId, presentation: started as object, eligibility: { formatVersion: 1, playerIds: result.playerIds }, ...timer } });
@@ -929,7 +950,8 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     return { ...empty, stageRunId: stage.id };
   }
   if (command.type === 'stage.timer') {
-    requireGame(stage.status === 'ACTIVE' && !forming && !explaining, 'INVALID_STATE');
+    // A quiz board has no time of its own: its time to answer is the board's (quizBoard.more).
+    requireGame(stage.status === 'ACTIVE' && !forming && !explaining && entry.stage.kind !== 'quizboard', 'INVALID_STATE');
     const current = remainingMs(stage, now);
     const change = command.change;
     requireGame(change.kind !== 'add' || current !== null, 'INVALID_STATE');
@@ -1350,7 +1372,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
       const value = { kind: 'minigame' as const, ...judgeResult(rules.game, rules.settings, run, claimed, judgedAt, fair) };
       if (rules.game === 'red-or-black-roulette' && value.value > 0) {
         // Roulette stakes come from the score the player can see (revealed rounds and corrections), or the round's minimum stake when that is higher.
-        const score = await tx.scoreEntry.aggregate({ where: { sessionId: session.id, recipientPlayerId: actor.playerId, OR: [{ stageRunId: null }, { stage: { revealedAt: { not: null } } }] }, _sum: { amountMilli: true } });
+        const score = await tx.scoreEntry.aggregate({ where: { sessionId: session.id, recipientPlayerId: actor.playerId, ...visiblePoints }, _sum: { amountMilli: true } });
         const floor = (rules.settings as MinigameSettings<'red-or-black-roulette'>).betFloor ?? ROULETTE_BET_FLOOR;
         requireGame(value.value <= rouletteBetLimit(Number((score._sum.amountMilli ?? 0n) / 1000n), floor), 'INVALID_SUBMISSION');
       }

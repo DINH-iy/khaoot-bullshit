@@ -1,3 +1,4 @@
+import { QuizBoardSchema } from './quiz-board.js';
 import { AwardMilliSchema, PlacesSchema, placePoints, type ScoreChip, type StakePoints } from './game.js';
 
 import { DRAW_TOGETHER_DEFAULTS, DrawTogetherSettingsSchema } from './minigames/draw-together/draw-together.js';
@@ -50,6 +51,11 @@ export function pointsAtStake(stage: Record<string, unknown>): StakePoints | nul
   if (stage['kind'] === 'whowrote') return round(milli(stage['awardMilli']), false) ?? round(milli(stage['foolMilli']), true);
   if (stage['kind'] === 'mostlikely') return round(milli(stage['awardMilli']), false);
   if (stage['kind'] === 'aboutplayer') return round(milli(stage['awardMilli']), false) ?? round(milli(stage['knownMilli']), true);
+  // A quiz board: up to its highest row.
+  if (stage['kind'] === 'quizboard') {
+    const parsed = QuizBoardSchema.safeParse(stage['board']);
+    return parsed.success ? round(BigInt(Math.max(...parsed.data.rows.map(row => row.right))) * 1000n, true) : null;
+  }
   if (stage['kind'] === 'vote') {
     const perVote = milli(stage['awardPerVoteMilli']); const bonus = firstPlace(stage['places']);
     return perVote > 0n || bonus > 0n ? { kind: 'vote', perVoteMilli: String(perVote), bonusMilli: bonus > 0n ? String(bonus) : null } : null;

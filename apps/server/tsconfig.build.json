@@ -3,9 +3,7 @@
   "compilerOptions": {
     "outDir": "dist",
     "rootDir": "src",
-    "declaration": true,
-    "incremental": true,
-    "tsBuildInfoFile": "dist/.tsbuildinfo"
+    "declaration": false
   },
   "include": [
     "src/**/*.ts"

@@ -2,7 +2,7 @@ import { TerritorySettingsSchema, TeamScreenSchema, WHEEL_NOTES, HideChipsSchema
 import { MAX_ABOUT_OPTIONS, MAX_LIKELY_STATEMENTS, MAX_ANSWER_SOURCES, SHOWN_ANSWER_LAYOUTS, SHOWN_ANSWER_NAMES, JudgingCriteriaSchema, PlaceholderFieldsSchema, PhoneShowsSchema, configuredPlacePoints, GET_READY_MAX, GuessNumberSchema, minigamePlacePoints, SlideImagesSchema, TimerStyleSchema } from '@party/contracts';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { CARRYOVERS, MAX_OWN_REACTIONS, MAX_SOUNDS, OwnReactionSchema, SoundSchema, CAPTAIN_PICKS, SOLO_MINIGAMES, HeadToHeadKeySchema, parseHeadToHeadSettings, AwardMilliSchema, ChoiceOptionSchema, FINALE_STATS, GameKeySchema, InputSchema, isMinigameKey, MINIGAMES, parseMinigameSettings, PlacesSchema, PresentationSchema, MediaLayoutSchema, YouTubeClipSchema, SceneMediaSchema, SceneTranslationsSchema, ScenePrimaryTextPlacementSchema, ScenePromptSchema, SceneTextBoxesSchema, SceneTextStyleSchema, SceneTitleSchema, SceneMusicSchema, GameMusicSchema, StageDurationSchema, TEAM_ONLY_MINIGAMES, type MinigameKey, type MinigameSettings, AWARD_RULES, CLAP_END_MS, TEAM_DECIDES, type TeamDecides, MAX_OPEN_INVITES, MINIGAME_TIEBREAKS, minigameTiebreak, type MinigameTiebreak, MinigameScoringSchema, minigameScoring, type MinigameScoring } from '@party/contracts';
+import { filledPlaces, QuizBoardSchema, CARRYOVERS, MAX_OWN_REACTIONS, MAX_SOUNDS, OwnReactionSchema, SoundSchema, CAPTAIN_PICKS, SOLO_MINIGAMES, HeadToHeadKeySchema, parseHeadToHeadSettings, AwardMilliSchema, ChoiceOptionSchema, FINALE_STATS, GameKeySchema, InputSchema, isMinigameKey, MINIGAMES, parseMinigameSettings, PlacesSchema, PresentationSchema, MediaLayoutSchema, YouTubeClipSchema, SceneMediaSchema, SceneTranslationsSchema, ScenePrimaryTextPlacementSchema, ScenePromptSchema, SceneTextBoxesSchema, SceneTextStyleSchema, SceneTitleSchema, SceneMusicSchema, GameMusicSchema, StageDurationSchema, TEAM_ONLY_MINIGAMES, type MinigameKey, type MinigameSettings, AWARD_RULES, CLAP_END_MS, TEAM_DECIDES, type TeamDecides, MAX_OPEN_INVITES, MINIGAME_TIEBREAKS, minigameTiebreak, type MinigameTiebreak, MinigameScoringSchema, minigameScoring, type MinigameScoring } from '@party/contracts';
 import { allStages, graphIssues, heldSources } from './graph.js';
 import { GameError } from './errors.js';
 
@@ -83,7 +83,7 @@ export const WheelSchema = z.object({
 // round card first (kept for published versions; drafts were moved to Round scenes).
 // `phoneShows`: what phones show of the scene's texts and media: only the title, or nothing (look at the screen); left out, everything.
 // The scenes people play (owner, 15 Dec 2026): only these show steps before their question and after their reveal (`before`, `after`).
-export const PLAYED_KINDS = ['collect', 'challenge', 'vote', 'minigame', 'whowrote', 'aboutplayer', 'mostlikely', 'duel'] as const satisfies readonly string[];
+export const PLAYED_KINDS = ['collect', 'challenge', 'vote', 'minigame', 'whowrote', 'aboutplayer', 'mostlikely', 'duel', 'quizboard'] as const satisfies readonly string[];
 const look = { newRound: z.object({ name: z.string().trim().min(1).max(40).optional(), style: z.literal('own').optional(), graphic: RoundGraphicSchema.optional(), parts: RoundPartsSchema.optional(), backdrop: z.literal(true).optional(), number: z.literal(false).optional(), final: z.literal(true).optional(), auto: z.literal(true).optional(), chip: z.literal(false).optional() }).strict().optional(), phoneShows: PhoneShowsSchema.optional(), slideImages: SlideImagesSchema.optional(), screens: SceneScreensSchema.optional(), before: SceneBeforeSchema.optional(), after: SceneAfterSchema.optional(), phone: ScenePhoneSchema.optional(), hostNotes: HostNotesSchema.optional(), textBoxes: SceneTextBoxesSchema.optional(), textBoxPhoneColumns: z.boolean().optional(), hideChips: HideChipsSchema.optional(), teamAnswers: z.enum(['everyone']).optional(), promptStyle: SceneTextStyleSchema.optional(), promptPlacement: ScenePrimaryTextPlacementSchema.optional(), timerPlacement: ScenePrimaryTextPlacementSchema.optional(), chipPlacement: ScenePrimaryTextPlacementSchema.optional(), captainsPlacement: ScenePrimaryTextPlacementSchema.optional(), mediaDrop: z.literal(false).optional(), sharedTimerStyle: TimerStyleSchema.optional(), mediaLayout: MediaLayoutSchema.optional(), youtube: YouTubeClipSchema.optional(), translations: SceneTranslationsSchema.optional(), media: SceneMediaSchema.optional(), music: SceneMusicSchema.optional(), presentation: PresentationSchema.omit({ phoneMenuIcons: true }).optional(), spin: z.object({ wheel: GameKeySchema, note: z.enum(WHEEL_NOTES).optional() }).strict().optional(), wheelClear: z.boolean().optional(),
   // An intro shown before the scene starts, until the host continues. No `text`: a minigame's “how to play”.
   // `points`: also show the points at stake (worked out from the scene's scoring). `picture`: a picture from the
@@ -188,6 +188,9 @@ const stageSchema = z.discriminatedUnion('kind', [
       z.object({ kind: z.literal('host') }).strict(),
       z.object({ kind: z.literal('game'), game: HeadToHeadKeySchema, settings: z.record(z.string(), z.json()).optional() }).strict(),
     ]).optional() }).strict(),
+  // Quiz board (page 70): categories across, points down; its prompt is its name. No timer of its own: the time to answer is
+  // the board's. The questions and answers are for the host only until they are shown (quizBoardView).
+  z.object({ ...look, key: GameKeySchema, kind: z.literal('quizboard'), prompt: ScenePromptSchema, durationMs: z.null(), play: PlaySchema.optional(), board: QuizBoardSchema }).strict(),
   // Pick teams: the teams are made here (`form`) and the rounds after it play in them (a round's `play` of the game's
   // teams) until the next Pick teams scene. The host sees the proposal, can change it (also add or remove teams) and
   // confirms; then moves on. `carryover`: the team scores when teams are made again. `captains`: each team gets a captain.
@@ -299,6 +302,7 @@ export const GameDefinitionSchema = z.object({
       // Pick teams gives no points: nothing to show for who got it right or the points of the round (owner, 16 Dec 2026).
       if (stage.kind === 'teams' && (stage.after?.right || stage.after?.points)) at('Pick teams has no “Who got it right” or “Points this round” after it', stageIndex);
       if (stage.kind === 'info' && stage.newRound?.auto && stage.durationMs === null) at('A Round scene that moves on by itself needs its seconds', stageIndex);
+      if (stage.kind === 'quizboard' && !filledPlaces(stage.board).length) at('A quiz board needs at least one question', stageIndex);
       if (stage.kind === 'collect' && stage.scoring.kind === 'correct-choice') {
         const rule = stage.scoring;
         if (stage.input.kind !== 'choice' || !stage.input.options.some(option => option.key === rule.correctChoiceKey)) at('Invalid correct choice', stageIndex);

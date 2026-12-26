@@ -5858,6 +5858,7 @@ export interface TextKeys {
     | "kindNumber"
     | "kindOrder"
     | "kindQuiz"
+    | "kindQuizBoard"
     | "kindRoute"
     | "kindScoreboard"
     | "kindTeams"

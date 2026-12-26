@@ -1,3 +1,4 @@
+import { visiblePoints } from '../scoring/visible-points.js';
 import { COLORED_NEXT_SCENES, NEXT_SCENE_FRESH_COLORS, NEXT_SCENES, NEXT_SCENE_SLACK_MS, NEXT_SCENE_WAIT_MS, nextSceneMs, NextSceneViewSchema, type NextSceneFit, type NextSceneView, type NextUp } from '@party/contracts';
 import type { GameSession, PrismaClient, StageRun } from '../../generated/prisma/client.js';
 import { isVoteSource, parseDefinition, type GameDefinition } from '../definition.js';
@@ -68,7 +69,7 @@ const pictureOf = (next: Located) => fitOf(next.stage);
 
 /** Points everybody can see: of revealed rounds and the host's corrections, with what this step gives. */
 async function totals(tx: Transaction, sessionId: string, ids: string[], given: Award[]) {
-  const rows = await tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { sessionId, recipientPlayerId: { in: ids }, OR: [{ stageRunId: null }, { stage: { revealedAt: { not: null } } }] }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } });
+  const rows = await tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { sessionId, recipientPlayerId: { in: ids }, ...visiblePoints }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } });
   const sums = new Map(rows.map(row => [row.recipientPlayerId!, row._sum.amountMilli ?? 0n]));
   for (const award of given) if (award.playerId && ids.includes(award.playerId)) sums.set(award.playerId, (sums.get(award.playerId) ?? 0n) + award.amountMilli);
   return sums;

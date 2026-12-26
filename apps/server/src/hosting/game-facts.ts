@@ -1,4 +1,4 @@
-import { resolveTheme } from '@party/contracts';
+import { filledPlaces, resolveTheme } from '@party/contracts';
 import type { GameDefinition } from '../game/definition.js';
 import { allStages, maxPathStages } from '../game/graph.js';
 
@@ -19,6 +19,8 @@ const BUILT_IN_COVERS: Record<string, Colors> = {
   'first-reliable-game': { from: '#E2E8F0', to: '#CBD5E1', accent: '#334155', answers: ['#334155', '#2563EB', '#D97706', '#059669'] },
 };
 
+/** About how long one question of a quiz board takes: picking, reading, answering and the points. */
+const BOARD_QUESTION_MS = 45_000;
 type Feature = 'quiz' | 'order' | 'writing' | 'drawing' | 'uploads' | 'votes' | 'minigames' | 'challenges' | 'teams' | 'routes' | 'duels';
 /**
  * What the host menu says about a game: what kinds of rounds it has, about
@@ -34,13 +36,14 @@ export function gameFacts(definition: GameDefinition, builtInKey?: string): { fe
     if (stage.kind === 'challenge') found.add('challenges');
     if (stage.kind === 'route') found.add('routes');
     if (stage.kind === 'duel') found.add('duels');
+    if (stage.kind === 'quizboard') found.add('quiz');
     if ('play' in stage && stage.play?.kind === 'teams') found.add('teams');
     // A Pick teams scene whose later scenes play in its teams.
     if (stage.kind === 'teams' && stage.follow) found.add('teams');
   }
   if (definition.play?.kind === 'teams') found.add('teams');
   // Rounds on the longest path: their timers (or a minute when untimed), plus time to read results.
-  const average = stages.reduce((sum, stage) => sum + (stage.durationMs ?? 60_000) + 20_000, 0) / Math.max(1, stages.length);
+  const average = stages.reduce((sum, stage) => sum + (stage.kind === 'quizboard' ? filledPlaces(stage.board).length * BOARD_QUESTION_MS : stage.durationMs ?? 60_000) + 20_000, 0) / Math.max(1, stages.length);
   const minutes = Math.max(1, Math.round(maxPathStages(definition) * average / 60_000));
   const cover = builtInKey && !definition.presentation?.theme ? BUILT_IN_COVERS[builtInKey] : undefined;
   if (cover) return { features: [...found], minutes, colors: cover };
