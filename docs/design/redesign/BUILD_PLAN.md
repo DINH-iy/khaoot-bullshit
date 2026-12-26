@@ -9,7 +9,7 @@ This plan only lists what still has to be built. Finished steps are in git histo
 
 ## Match the board (definition of done)
 
-Claude Code (or anyone building) works from the boards, not from memory or the words in this plan. The boards of the steps still to build are in the repo: `docs/design/redesign/boards/<page>/<Board>.jpg` (the board at its real size), its source in `canvas-src/<Board>.dc.html` (exact sizes, colours, spacing and texts), and the list in `BOARDS.md`. Boards, sources and check manifests (`scripts/design/manifests/`) of finished pages were removed on 22 December 2026; get any of them back from the tag `redesign-boards` (`git checkout redesign-boards -- <path>`) when a finished screen changes.
+Claude Code (or anyone building) works from the boards, not from memory or the words in this plan. The boards of the steps still to build are in the repo: `docs/design/redesign/boards/<page>/<Board>.jpg` (the board at its real size), its source in `canvas-src/<Board>.dc.html` (exact sizes, colours, spacing and texts), and the list in `BOARDS.md`. Boards, sources and check manifests (`scripts/design/manifests/`) of finished pages are removed once built; get any of them back from the tag `redesign-boards` (pages 00–40) or `redesign-boards-2` (pages 41–58), with `git checkout <tag> -- <path>`, when a finished screen changes.
 
 For every screen or state a step touches:
 
