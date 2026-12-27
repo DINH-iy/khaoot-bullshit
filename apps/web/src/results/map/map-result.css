@@ -38,3 +38,9 @@
 .mr-said > .mr-words { flex: 0 1 auto; align-items: flex-start; gap: calc(3 * var(--qu)); }
 .mr-said .mr-line { max-width: 100%; }
 .mr-real { color: var(--ac); text-align: center; }
+
+/* The tap and drawing games: the flag that was asked, how many found a neighbour, and what lies over a painting. */
+.mr-names, .mr-paint, .mr-paint > svg { position: absolute; inset: 0; pointer-events: none; }
+.mr-flag { position: absolute; overflow: hidden; border-radius: min(calc(14 * var(--qu)), var(--r)); box-shadow: 0 0 0 calc(5 * var(--qu)) var(--bg1), 0 calc(14 * var(--qu)) calc(40 * var(--qu)) rgb(0 0 0 / .4); }
+.mr-flag > img { display: block; }
+.mr-found { position: absolute; padding: calc(4 * var(--qu)) calc(14 * var(--qu)); border-radius: calc(22 * var(--qu)); background: var(--bg1); color: var(--t); font-size: calc(26 * var(--qu)); font-weight: 800; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; transform: translate(-50%, -50%); }

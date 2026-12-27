@@ -191,12 +191,12 @@ export function SimpleMap(props: RendererProps) {
             <path d={some === undefined ? set.dashed : ''} fill="none" stroke={lineColour(40)} strokeWidth={1.4} strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
           </>}
         </>}
-        {marks.map(mark => <path key={mark.id} d={outlinePath(mark.outline)} fill={mark.color} fillOpacity={mark.fill ?? 0.45} stroke={mark.color} strokeWidth={mark.line ?? 2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />)}
+        {marks.map(mark => <path key={mark.id} d={outlinePath(mark.outline)} fill={mark.color} fillOpacity={mark.fill ?? 0.45} stroke={mark.edge ?? mark.color} strokeWidth={mark.line ?? 2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />)}
         {ringShapes.map(d => <g key={d} opacity={rings!.opacity}><path d={d} fill={ringColour} fillOpacity={0.05} /><path d={d} fill="none" stroke={ringColour} strokeOpacity={0.6} strokeWidth={1.5} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" /></g>)}
         {area && <g><path d={outlinePath(area)} fill={colours.hit} fillOpacity={0.24} stroke={colours.hit} strokeWidth={2.5} vectorEffect="non-scaling-stroke" strokeLinejoin="round" /></g>}
         {lines.filter(line => line.points.length > 1).map(line => { const d = linePath(lineSoFar(line) as [number, number][]); const width = line.width ?? 3;
           return <g key={line.id} opacity={line.opacity ?? 1} fill="none" strokeLinecap="round" strokeLinejoin="round">
-            {line.edge && <path d={d} stroke={line.edge} strokeWidth={width + 4} vectorEffect="non-scaling-stroke" />}
+            {line.edge && <path d={d} stroke={line.edge} strokeWidth={width + (line.rim ?? 4)} vectorEffect="non-scaling-stroke" />}
             <path d={d} stroke={line.color} strokeWidth={width} strokeDasharray={line.dashed ? `${width * 2} ${width * 2}` : line.dots ? `${width} ${width * 4}` : undefined} vectorEffect="non-scaling-stroke" /></g>; })}
         {paths.filter(path => path.progress > 0).map(path => { const line = flightPath(path.from, path.to, path.progress, 64, !path.arrow); const d = linePath(line);
           const tip = toUnit({ lon: line.at(-1)![0], lat: line.at(-1)![1] });

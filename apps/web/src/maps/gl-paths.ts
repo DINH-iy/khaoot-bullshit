@@ -50,7 +50,7 @@ export function usePaths(map: MapLibreMap | null, paths: readonly MapPath[], lin
       for (const line of drawn) {
         const width = line.width ?? 3; const stroke = strokeThrough(lineSoFar(line).map(([lon, lat]) => projectOn(map, lon, lat)), widest);
         context.globalAlpha = line.opacity ?? 1;
-        if (line.edge) { context.strokeStyle = line.edge; context.lineWidth = width + 4; context.stroke(stroke); }
+        if (line.edge) { context.strokeStyle = line.edge; context.lineWidth = width + (line.rim ?? 4); context.stroke(stroke); }
         context.strokeStyle = line.color; context.lineWidth = width; context.setLineDash(line.dashed ? [width * 2, width * 2] : line.dots ? [width, width * 4] : []); context.stroke(stroke); context.setLineDash([]);
       }
       for (const path of shown) {

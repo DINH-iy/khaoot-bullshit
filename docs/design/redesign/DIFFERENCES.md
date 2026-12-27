@@ -1590,3 +1590,19 @@ Where in the world, Street view, Which way and Where and how many.
 | Phone, two or more players | The bottom line has your place and total | Also the race with the player before or after you | It is shown there now and had to stay. |
 | Phone, on its side or very small | Not drawn | On its side the title and the card stand beside the map | The map would be a strip otherwise. |
 | The map in the arcade | Not drawn | Its old layout, with the players' faces instead of letters | It shows the answer, the ranking and the next place in one moment. |
+
+## 74 The last old screens, part 3: the other map games' results (27 Dec 2026)
+
+Whose flag, Whose shape, Neighbours, Draw the border, Hot and cold and Paint it.
+
+| Where | On the board | Built | Why |
+| --- | --- | --- | --- |
+| The map | Blue sea, brown land | The colours of the game's style | Asked: styles may not change. |
+| Several faces on one country, or in the hidden city | Placed by hand | In rows beside each other on that spot, the best on top; in a big crowd smaller | They tapped the same place, and nobody's face may cover another's. |
+| A tie | A crown for one | A crown for everybody who shares the first place | The rule for every result. |
+| Neighbours, a neighbour that nobody can see whole (Russia next to Poland) | Not drawn | Only the part around the country, its number on the part that is seen | Whole, the country itself would be a speck. |
+| Neighbours, phone, not all found | Not drawn | The missed ones grey; the title says how many there are (*Germany: 9 neighbours*) | The card already says how many you found. |
+| Hot and cold | A globe wider than the screen | As large as the best one's taps and everybody's last tap allow | Nothing may lie under the title or the row. |
+| Paint it, how much was right | *86% right* for 860 points | The part that was right less what was painted outside it | It is what the points count; the share alone could put a lower number above a higher one. |
+| Draw the border, phone | *So close!* | That when the line scores about 60% or more, else *This is the border* | It is not true for every line. |
+| No answer, one neighbour only, nobody found it | Not drawn | *Nobody tapped a country*, *Mila found it*, *Nobody found Nairobi* | One fact, like the other results. |

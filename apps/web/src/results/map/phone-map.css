@@ -29,3 +29,6 @@
   .room:not(.phone-screen) .pm-card > .mg-medal { left: 14px; top: 22px; margin: 0; width: 44px; height: 44px; font-size: 24px; box-shadow: none; }
   .room:not(.phone-screen) .pm-card .r-verdict-points { font-size: 40px; } .room:not(.phone-screen) .pm-card .pm-fact { font-size: 18px; } .room:not(.phone-screen) .pm-said { min-height: 40px; font-size: 16px; } .room:not(.phone-screen) .pm-said > b { font-size: 19px; }
 }
+/* What lies on the map itself: a painting's real edge, and the names of two countries. */
+.pm .mr-paint, .pm .mr-paint > svg { position: absolute; inset: 0; pointer-events: none; }
+.pm .geo-map-name { padding: 0; background: none; font-family: var(--r-heading-font, inherit); font-size: calc(26 * var(--ph, 1px)); text-shadow: 0 0 6px var(--r-bg1); }

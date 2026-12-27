@@ -1,169 +1,113 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import './geo.css';
-import { COUNTRIES, geoRule, type CountryShape, type GeoAnswer, type GeoPlayValue, type GeoPoint, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
+import { geoAnswerName, type CountryShape, type GeoAnswer, type GeoPoint, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { useLanguage } from '../../i18n/language.js';
 import { asGameLanguage } from '../../i18n/game-language.js';
-import { Avatar } from '../../players/avatar.js';
-import { GameMap, type MapApi, type MapCamera, type MapMark, type MapPin, type MapTag } from '../../maps/game-map.js';
+import { GameMap, type MapApi, type MapLine, type MapMark, type MapPath, type MapPin } from '../../maps/game-map.js';
 import { loadMapShapes, useBorder } from '../../maps/load-shapes.js';
-import { geoKm, geoPoints, playerPin } from './people.js';
+import { mixHex } from '../../presentation/map-colours.js';
+import { useStyleColours } from '../../presentation/read-hex.js';
+import { withRound } from '../../room/question-stage.js';
+import { howTint } from '../../how-it-works/shown.js';
+import { personOf, resultOf, type Answer, type Entrant, type Stage } from '../../results/model.js';
+import { at, Ranking, ResultScreen, u } from '../../results/parts.js';
+import { NO_PADDING, viewBetween, type Box, type MapView, type Size } from '../../results/map/map-fit.js';
+import { BEST_CARDS, MapRow, MOST_CARDS, type RowEntry } from '../../results/map/map-row.js';
+import { notPlayed } from '../../results/map/not-played.js';
+import { boardScale, globeView, GLOBES, lastView, wholeWorld } from '../../while-playing/map-camera.js';
+import { mapIcon } from '../../while-playing/maps.js';
+import { howItWorks } from '../shared/frame/how-steps.js';
+import { drawnLine, realBorder } from './border-parts.js';
+import { countryInSentence } from './country-words.js';
 import { useHostTurn, type TurnLink } from './host-turn.js';
-import { lastView } from '../../while-playing/map-camera.js';
-import { useScreenBleed } from './screen-bleed.js';
-import { drawnLine, pairMarks, realBorder, useDrawing } from './border-parts.js';
-import { PLAY_COLORS } from './play-colors.js';
-import { mapTitle, MapTitle, RankPoints } from './reveal-title.js';
+import { geoPlaceLine, playerPin } from './people.js';
+import { PaintTop } from './paint-top.js';
+import { MapNames, PlaceNames } from './place-names.js';
+import { countryName } from './play-frame.js';
+import { cameraBetween, ease, lateStartMs } from './reveal-timeline.js';
+import { labelOf, neighboursOf, paintEdge, tapKms, tapScene, type Answered } from './tap-scene.js';
+import { tapDots } from './tap-marks.js';
+import { answered, counts, heatOf, howClose, tapTitle, type Did } from './tap-words.js';
+import '../../while-playing/while-playing.css';
+import '../../results/map/map-result.css';
 
-type Stage = NonNullable<RoomSnapshot['view']['stage']>;
-type Answer = Extract<NonNullable<Stage['reveal']>['answer'], { kind: 'minigame' }>;
-interface Row { id: string; name: string; look: RoomSnapshot['players'][number]['look']; color: string; label: string; geo: GeoPlayValue | null; points: bigint; value: number | null }
-const RANK_ROWS = 9;
 const PAINT_EACH_MS = 4000;
-/** How long the camera stays on the answer before it widens to show everyone's answers. */
-const REVEAL_HOLD_MS = 1500;
-
-const countryName = (code: string, language: string) => { const info = COUNTRIES.find(country => country.code === code); return info ? info.names[language as 'en'] ?? info.names.en : code; };
-const labelOf = (code: string): GeoPoint | null => COUNTRIES.find(country => country.code === code)?.label ?? null;
+/** The board's free part of the map, and the flag's picture on it. */
+const FREE = { left: 64, top: 190, right: 1376, bottom: 640 }; const FLAG = { left: 64, top: 214, width: 270, height: 180 }; const PAINTER = 86;
+/** When (s) the map has come to its place, everything has been drawn, and the real border comes. */
+const SETTLE_S = 1.6; const BORDER_S = 3.4; const END_S = 5;
+const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const share = (time: number, from: number, takes: number) => Math.max(0, Math.min(1, (time - from) / takes));
 
 /**
- * The shared screen's reveal of the other map games (page 44, boards 03, 04, 09, 13): the answer in gold on the map,
- * everyone's answers on it, the answer's name top left and the ranked list right. Whose flag? / shape?: the faces on
- * the countries they tapped. Neighbours: every neighbour green with how many found it (“Luxembourg 3/9”). Hot & cold:
- * the hidden city and everyone's last tap. Paint it: the gold area with one painting at a time over it. Draw the border:
- * everyone's lines in their colours, then the real border draws itself in gold.
+ * The shared screen's result of the map games where countries are tapped or something is drawn (canvas page 74), on the round's
+ * own map over the whole screen, at once and without steps: the country, border or area in the accent colour with what everybody
+ * did on it, one title, and one row with everybody. Every screen counts from when the round was revealed, so they stay together.
  */
 export function GeoPlayReveal({ state, stage, answer, offset, link }: { state: RoomSnapshot; stage: Stage; answer: Answer; offset: number; link?: TurnLink | undefined }) {
-  const g = useTexts('where-in-the-world'); const language = asGameLanguage(useLanguage()) ?? 'en';
-  const settings = (stage.minigame?.settings ?? {}) as Partial<MinigameSettings<'where-in-the-world'>>;
-  const play = settings.play ?? 'flag';
-  const target = answer.geoAnswer as GeoAnswer | undefined;
-  const code = answer.geoCode ?? null;
-  const [shapes, setShapes] = useState<CountryShape[] | null>(null);
-  useEffect(() => { let current = true; void loadMapShapes().then(loaded => { if (current) setShapes(loaded.hi.shapes); }).catch(() => undefined); return () => { current = false; }; }, []);
-  const shapeOf = (country: string) => shapes?.find(shape => shape.code === country);
+  const g = useTexts('where-in-the-world'); const language = asGameLanguage(useLanguage()) ?? 'en'; const settings = (stage.minigame?.settings ?? {}) as Partial<MinigameSettings<'where-in-the-world'>>; const play = settings.play ?? 'flag';
+  const target = answer.geoAnswer as GeoAnswer | undefined; const code = answer.geoCode ?? null; const codes = stage.minigame?.geoBorder; const pair = useBorder(play === 'border' ? codes : undefined);
+  const [shapes, setShapes] = useState<CountryShape[] | null>(null); useEffect(() => { let current = true; void loadMapShapes().then(loaded => { if (current) setShapes(loaded.hi.shapes); }).catch(() => undefined); return () => { current = false; }; }, []);
+  const clue = stage.minigame?.geoClue; const asked = play === 'paint' ? clue?.names?.[language] ?? clue?.name : undefined; const area = asked ?? (target && geoAnswerName(target, language)) ?? ''; const areaName = area.charAt(0).toLocaleUpperCase(language) + area.slice(1);
 
-  const rows = useMemo<Row[]>(() => {
-    const points = new Map<string, bigint>();
-    for (const award of stage.reveal?.awards ?? []) points.set(award.playerId, (points.get(award.playerId) ?? 0n) + BigInt(award.amountMilli));
-    const seen = new Set<string>();
-    const played = answer.entries.filter(entry => entry.playerId).map(entry => { seen.add(entry.playerId!); const person = playerPin(state, entry.playerId);
-      return { id: entry.playerId!, name: person.name, look: person.look, color: person.color, label: person.label, geo: entry.geo ?? null, points: points.get(entry.playerId!) ?? 0n, value: entry.value }; });
-    const rest = state.players.filter(player => !seen.has(player.id)).map(player => { const person = playerPin(state, player.id);
-      return { id: player.id, name: person.name, look: person.look, color: person.color, label: person.label, geo: null, points: 0n, value: null }; });
-    return [...played.sort((a, b) => Number(b.points - a.points) || (a.value ?? 999) - (b.value ?? 999) || a.name.localeCompare(b.name)), ...rest];
-  }, [answer.entries, stage.reveal?.awards, state.players]);
+  // Everybody (or every team) as the row shows them, best first, and what they did: a team what its best player did.
+  const result = useMemo(() => resultOf(state, stage, answer), [state, stage, answer]); const { combined } = result; const neighbours = useMemo(() => neighboursOf(code), [code]); const total = neighbours.length;
+  const did = useMemo(() => new Map(answer.entries.flatMap(entry => entry.playerId ? [[entry.playerId, { value: entry.value, geo: entry.geo ?? null } satisfies Did] as const] : [])), [answer.entries]);
+  const rows = useMemo<(RowEntry & { by: string | null; did: Did })[]>(() => {
+    const listed = result.entrants.map(entrant => { const own: Did = { value: entrant.entry.value ?? null, geo: entrant.entry.geo ?? null }; const best = entrant.team ? entrant.team.members.filter(member => { const theirs = did.get(member.id); return theirs && answered(play, theirs); }).sort((a, b) => (did.get(a.id)!.value ?? Infinity) - (did.get(b.id)!.value ?? Infinity))[0] : undefined;
+      const mine = own.geo ? own : best ? did.get(best.id)! : own; const good = counts(play, mine); return { entrant: { ...entrant, winner: entrant.winner && good } satisfies Entrant, did: mine, by: entrant.person?.id ?? best?.id ?? null, none: play === 'hot-cold' ? !good : !answered(play, mine), how: howClose(play, mine, total) }; });
+    const nothing: Did = { value: null, geo: null }; const rest = combined ? [] : notPlayed(state, stage, new Set(listed.map(row => row.entrant.key))).map(({ entrant, late }) => ({ entrant, did: nothing, by: entrant.key, none: true, how: late ? g('joinedJustNow') : howClose(play, nothing, total) }));
+    return [...listed.filter(row => !row.none), ...listed.filter(row => row.none), ...rest];
+  }, [result, did, play, total, combined, state, stage, g]);
+  const people = useMemo<Answered[]>(() => { const shown = rows.filter(row => row.by && answered(play, row.did)); const many = shown.length > MOST_CARDS; const first = shown.map((row, index) => ({ id: row.by!, did: row.did, big: !many || index < BEST_CARDS })); const known = new Set(first.map(person => person.id));
+    return [...first, ...(combined ? [...did].filter(([id, theirs]) => !known.has(id) && answered(play, theirs)).map(([id, theirs]) => ({ id, did: theirs, big: false })) : [])]; }, [rows, did, combined, play]);
+  const best = rows.filter(row => row.entrant.winner); const place = play === 'paint' ? areaName : code && play !== 'hot-cold' ? countryInSentence(code, language) : areaName; const title = tapTitle(play, best.map(row => row.entrant.name), best[0]?.did ?? null, place, people.length > 0, total);
 
-  // Neighbours: how many found each neighbour (the tags), and the one most missed (the foot line).
-  const neighbours = useMemo(() => code ? COUNTRIES.find(country => country.code === code)?.neighbours ?? [] : [], [code]);
-  const players = rows.filter(row => row.geo).length;
-  const foundBy = new Map(neighbours.map(neighbour => [neighbour, rows.filter(row => row.geo?.picks?.some(pick => pick.code === neighbour)).length]));
-  const missed = neighbours.length ? [...neighbours].sort((a, b) => foundBy.get(a)! - foundBy.get(b)!)[0]! : null;
+  // The clock: from the reveal on, or from when this screen's map was ready.
+  const [seen] = useState(() => new Date(Date.now() + offset).toISOString()); const since = stage.geoReveal?.since ?? seen; const [behind, setBehind] = useState<number | null>(null);
+  const secondsAt = () => reducedMotion() ? END_S : behind === null ? 0 : (Date.now() + offset - behind - Date.parse(since)) / 1000; const [time, setTime] = useState(() => Math.min(END_S, secondsAt()));
+  useEffect(() => { let frame = 0; const tick = () => { const now = Math.min(END_S, secondsAt()); setTime(now); if (now < END_S && behind !== null) frame = requestAnimationFrame(tick); }; tick(); return () => cancelAnimationFrame(frame); }, [since, offset, behind]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Paint it: one painting at a time, best first, the same on every screen; each paints itself in its first second.
+  const painted = play === 'paint' ? people : []; const [now, setNow] = useState(() => Date.now() + offset); const turning = painted.length > 0; useEffect(() => { if (!turning) return; const timer = setInterval(() => setNow(Date.now() + offset), 80); return () => clearInterval(timer); }, [turning, offset]);
+  const passed = Math.max(0, now - Date.parse(since) - (behind ?? 0) - SETTLE_S * 1000 * .6); const painter = painted[painted.length ? Math.floor(passed / PAINT_EACH_MS) % painted.length : 0]; const drawn = reducedMotion() ? 1 : Math.min(1, Math.ceil(share(passed % PAINT_EACH_MS, 0, 1000) * 14) / 14);
 
-  // Paint it: one painting at a time, best first, the same on every screen (counted from when the reveal began).
-  const painted = rows.filter(row => row.geo?.paint?.length);
-  const since = stage.geoReveal?.since ? Date.parse(stage.geoReveal.since) : null;
-  const [now, setNow] = useState(() => Date.now() + offset);
-  useEffect(() => { if (play !== 'paint' || painted.length < 2) return; const timer = setInterval(() => setNow(Date.now() + offset), 500); return () => clearInterval(timer); }, [play, painted.length, offset]);
-  const shownPainting = painted.length ? painted[Math.floor(Math.max(0, now - (since ?? now)) / PAINT_EACH_MS) % painted.length]! : null;
+  // The map fills the whole screen; it begins where the map of the question was, so nothing jumps.
+  const layer = useRef<HTMLDivElement>(null); const colours = useStyleColours(layer); const [size, setSize] = useState<Size | null>(null); const api = useRef<MapApi | null>(null); const [ready, setReady] = useState<MapApi | null>(null);
+  useLayoutEffect(() => { const element = layer.current; if (!element) return; const measure = () => { const { clientWidth: width, clientHeight: height } = element; if (width && height) setSize(old => old?.width === width && old.height === height ? old : { width, height }); }; measure(); const observer = new ResizeObserver(measure); observer.observe(element); return () => observer.disconnect(); }, []);
+  const hand = useHostTurn({ host: state.role === 'host', stageRunId: stage.id, since: stage.reveal?.at ?? '', link, api, ready: Boolean(ready), height: size?.height ?? 0 });
+  const kind = play === 'hot-cold' && settings.view !== 'flat' ? 'globe' : 'flat'; const flat = ready ? ready.flat() : kind === 'flat'; const s = size ? boardScale(size) : 1; const flag = play === 'flag' ? stage.minigame?.geoFlag : undefined; const [noFlag, setNoFlag] = useState(false);
+  const free = useMemo<Box>(() => { const x = ((size?.width ?? 0) - 1440 * s) / 2; const y = ((size?.height ?? 0) - 810 * s) / 2; return { left: x + FREE.left * s, right: x + FREE.right * s, top: y + FREE.top * s, bottom: y + FREE.bottom * s }; }, [size, s]);
+  const played = [...did.values()].filter(one => answered(play, one)).length;
+  const scene = useMemo(() => size && tapScene({ play, size, flat, scale: s, free, people, target, code, pair, codes, corner: flag && !noFlag ? { right: free.left + (FLAG.width + 16) * s, bottom: free.top + (FLAG.top - FREE.top + FLAG.height + 16) * s } : null,
+    outlineOf: country => shapes?.find(shape => shape.code === country)?.outline, nameOf: country => country ? countryName(country, language) : areaName, foundText: country => played ? g('foundOf', { found: [...did.values()].filter(one => one.geo?.picks?.some(pick => pick.code === country)).length, total: played }) : null }), [play, size, flat, s, free, people, target, code, pair, codes, flag, noFlag, shapes, language, areaName, played, did, g]);
+  const [from] = useState(() => { const last = lastView(stage.id); return last && last.flat === (kind === 'flat') ? { camera: { center: last.center, zoom: last.zoom }, padding: last.padding } satisfies MapView : null; });
+  const start = useMemo(() => size && (from ?? (flat ? { camera: wholeWorld(size), padding: NO_PADDING } : globeView(GLOBES.whole, size))), [size, flat, from]); const settled = ease(share(time, 0, SETTLE_S));
+  const view = useMemo(() => start && scene ? viewBetween(start, scene.view, settled, cameraBetween) : start, [start, scene, settled]); const shown = useRef<MapView | null>(null); if (view && !hand.held()) shown.current = view; const { current } = shown;
+  useEffect(() => { if (ready && view && !hand.held()) ready.jumpTo(view.camera); }, [ready, view]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const codes = stage.minigame?.geoBorder; const pair = useBorder(play === 'border' ? codes : undefined); const drawing = useDrawing(Boolean(pair), 2600);
-  const marks: MapMark[] = pairMarks(pair); const pins: MapPin[] = []; const tags: MapTag[] = [];
-  const answerShape = code ? shapeOf(code) : undefined;
-  if (play === 'flag' || play === 'shape' || play === 'neighbours') {
-    if (answerShape) marks.push({ id: 'answer', outline: answerShape.outline, color: PLAY_COLORS.gold, fill: 0.35, line: 3 });
-  }
-  if (play === 'flag' || play === 'shape') {
-    const picked = new Set(rows.flatMap(row => row.geo?.country && row.geo.country !== code ? [row.geo.country] : []));
-    for (const country of picked) { const shape = shapeOf(country); if (shape) marks.push({ id: `pick:${country}`, outline: shape.outline, color: '#A78BFA', fill: 0.08, line: 1.2 }); }
-    for (const row of rows) { const at = row.geo?.country ? labelOf(row.geo.country) : null; if (at) pins.push({ id: row.id, at, color: row.color, label: row.label }); }
-  }
-  if (play === 'neighbours') for (const neighbour of neighbours) {
-    const shape = shapeOf(neighbour); if (shape) marks.push({ id: neighbour, outline: shape.outline, color: PLAY_COLORS.right, fill: 0.4, line: 1.5 });
-    const at = labelOf(neighbour); if (at) tags.push({ id: neighbour, at, text: countryName(neighbour, language), points: `${foundBy.get(neighbour) ?? 0}/${players}`, opacity: 1 });
-  }
-  if (play === 'hot-cold') for (const row of rows) {
-    const last = row.geo?.probes?.at(-1); if (last && !row.geo?.found) pins.push({ id: row.id, at: last, color: row.color, label: row.label });
-  }
-
-  // The camera: the answer and what was tapped around it, left of the ranked list.
-  const { card, bleed, box } = useScreenBleed(); const [before] = useState(() => { const seen = lastView(stage.id); return seen?.flat ? seen : null; });
-  const api = useRef<MapApi | null>(null); const [ready, setReady] = useState(false);
-  const hand = useHostTurn({ host: state.role === 'host', stageRunId: stage.id, since: stage.reveal?.at ?? '', link, api, ready, height: box.height });
-  const focus = useMemo<GeoPoint[]>(() => {
-    const corners = (shape: CountryShape | undefined) => shape && shape.box[2] - shape.box[0] < 180 ? [{ lat: shape.box[1], lon: shape.box[0] }, { lat: shape.box[3], lon: shape.box[2] }] : [];
-    if (play === 'border') return pair ? [...pair.frame] : [];
-    if (play === 'neighbours') return [...corners(answerShape), ...neighbours.flatMap(neighbour => corners(shapeOf(neighbour)))];
-    if (play === 'paint' && target && target.kind !== 'spot') { const rings = target.outline.type === 'Polygon' ? target.outline.coordinates : target.outline.coordinates.flat(); return rings.flat().filter((_, index) => index % 8 === 0).map(([lon, lat]) => ({ lat: lat!, lon: lon! })); }
-    const near = pins.map(pin => pin.at).filter(at => !target || Math.abs(at.lat - target.at.lat) < 30 && Math.abs(at.lon - target.at.lon) < 40);
-    return [...corners(answerShape), ...(target ? [target.at] : []), ...near];
-  }, [play, Boolean(shapes), answerShape, target, pins.length, pair]);
-  // From the whole world it flies in to the answer close up, holds there, then widens just enough for everyone's answers.
-  const answerBox = useMemo<GeoPoint[]>(() => answerShape && answerShape.box[2] - answerShape.box[0] < 180
-    ? [{ lat: answerShape.box[1], lon: answerShape.box[0] }, { lat: answerShape.box[3], lon: answerShape.box[2] }] : target ? [target.at] : [], [answerShape, target]);
-  // The sequence runs once; a resize or late data during the close-up only updates where the camera widens to.
-  const phase = useRef<'start' | 'close' | 'done'>('start'); const widenTo = useRef<MapCamera | null>(null); const widen = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (widen.current) clearTimeout(widen.current); }, []);
-  useEffect(() => {
-    const countries = play === 'flag' || play === 'shape' || play === 'neighbours';
-    if (hand.held()) return;
-    if (!ready || !api.current || !box.height || !focus.length || countries && code && !shapes) return;
-    const padding = { top: Math.round(box.height * 0.22), right: Math.min(380, Math.round(box.width * 0.3)), bottom: Math.round(box.height * 0.14), left: Math.round(box.width * 0.06) };
-    const all = api.current.cameraFor(focus, padding, play === 'hot-cold' ? 5 : play === 'border' ? 8 : 7); if (!all) return;
-    widenTo.current = all;
-    if (phase.current === 'close') return;
-    const close = phase.current === 'start' && countries ? api.current.cameraFor(answerBox, padding, 6) : null;
-    if (!close) { phase.current = 'done'; api.current.flyTo(all, 1600); return; }
-    phase.current = 'close'; api.current.flyTo(close, 2600);
-    widen.current = setTimeout(() => { phase.current = 'done'; if (hand.held()) return; const to = widenTo.current;
-      if (to && Math.abs(to.zoom - close.zoom) >= 0.3) api.current?.flyTo(to, 1400); }, 2600 + REVEAL_HOLD_MS);
-  }, [ready, box.width, box.height, focus, answerBox, Boolean(shapes)]);
-
-  const name = play === 'border' && codes ? codes.map(one => countryName(one, language)).join(' | ') : code ? countryName(code, language) : target?.names?.[language] ?? target?.name ?? g('theAnswer');
-  const title = play === 'neighbours' ? g('revealNeighboursTitle', { country: name }) : name;
-  const sub = play === 'neighbours' ? g('revealNeighboursSub') : play === 'hot-cold' ? g('revealHotSub') : play === 'paint' ? g('revealPaintSub') : play === 'border' ? g('revealBorderSub') : g('wasAnswer');
-  const near = geoRule(settings.rules, 'near');
-  const chip = play === 'neighbours' ? g('revealCountries', { count: neighbours.length }) : play === 'paint' ? g('revealPaintChip') : play === 'border' ? g('revealBorderChip') : play === 'hot-cold' ? g('revealHotChip') : near ? g('revealNextDoor') : null;
-  const foot = play === 'flag' || play === 'shape' ? g('revealCountryFoot', { near, two: Math.round(near * 5 / 7) })
-    : play === 'neighbours' && missed && players ? g('revealMissed', { country: countryName(missed, language) })
-      : play === 'paint' && shownPainting ? g('revealShowing', { name: shownPainting.name }) : null;
-  const line = (row: Row): string => {
-    const geo = row.geo; if (!geo) return g('noAnswer');
-    if (play === 'flag' || play === 'shape') {
-      if (!geo.country) return g('noAnswer');
-      const steps = geo.steps ?? 99; const where = countryName(geo.country, language);
-      return `${where} · ${g(steps === 0 ? 'stepsRight' : steps === 1 ? 'stepsNext' : steps < 99 ? 'stepsAway' : 'stepsFar', { count: steps })}`;
-    }
-    if (play === 'neighbours') return [g('foundOf', { found: geo.right ?? 0, total: geo.total ?? neighbours.length }), geo.wrong ? g('wrongCount', { count: geo.wrong }) : ''].filter(Boolean).join(' · ');
-    if (play === 'hot-cold') return geo.found ? (geo.taps === 1 ? g('playHotFoundOne') : g('playHotFound', { count: geo.taps ?? 0 })) : g('hotNotFound', { count: geo.probes?.length ?? 0 });
-    if (play === 'border') return geo.line?.length && row.value !== null ? g('kmOff', { distance: geoKm(row.value) }) : g('noAnswer');
-    if (play === 'paint') return [g('paintRight', { share: Math.round((geo.share ?? 0) / 10) }), geo.outside ? g('paintOutside', { share: Math.round(geo.outside / 10) }) : '',
-      shownPainting?.id === row.id && painted.length > 1 ? g('paintThisOne') : ''].filter(Boolean).join(' · ');
-    return '';
-  };
-  const shown = rows.length > RANK_ROWS ? rows.slice(0, RANK_ROWS - 1) : rows; const more = rows.length - shown.length;
-  const flag = (play === 'flag' || play === 'neighbours') && stage.minigame?.geoFlag;
-  return <section ref={card} className="results-card mg-results-board geo-reveal geo-play-reveal" aria-label={g('screenMapLabel')} {...hand.take}>
-    <GameMap view="flat" label={g('screenMapLabel')} interactive={hand.interactive} names={false} pinSize={[28, 34]} style={bleed} initial={before ?? { center: { lat: 20, lon: target?.at.lon ?? 10 }, zoom: 1.4 }}
-      onReady={map => { api.current = map; setReady(true); }} cluster={{}} marks={marks}
-      lines={play === 'border' ? [...rows.flatMap(row => drawnLine(row.id, row.geo?.line, row.color, { width: 4, opacity: rows.length > 12 ? 0.45 : 0.85 })), ...realBorder(pair, 7, drawing)] : []} pins={pins} tags={tags}
-      flag={play === 'hot-cold' && target ? { at: target.at, scale: 1 } : null}
-      rings={play === 'hot-cold' && target ? { center: target.at, opacity: 0.8, km: [geoRule(settings.rules, 'within')], color: PLAY_COLORS.gold } : null}
-      area={play === 'paint' && target && target.kind !== 'spot' ? target.outline : null}
-      paint={play === 'paint' && shownPainting?.geo?.paint ? { dots: shownPainting.geo.paint, color: shownPainting.color, opacity: 0.75 } : null} />
-    <div className="geo-reveal-title is-stacked is-ranked">
-      <MapTitle text={mapTitle(rows.map(row => ({ name: row.name, rank: row.geo ? `${row.points}:${row.value}` : null })), (play === 'flag' || play === 'shape') && rows[0]?.geo?.steps === 0)} /><span>{title}{play === 'flag' || play === 'shape' ? ' ' : ' · '}{sub}</span>
-      {flag && play === 'flag' && <img className="geo-reveal-flag" src={flag} alt="" />}
-      {play === 'shape' && stage.minigame?.geoShape && <svg className="geo-reveal-shape" viewBox="0 0 1000 1000" aria-hidden="true"><path d={stage.minigame.geoShape} /></svg>}
-    </div>
-    {chip && <p className="geo-reveal-chip">{chip}</p>}
-    <ol className="geo-ranks">
-      {shown.map((row, index) => <li key={row.id} className={index === 0 && row.points > 0n ? 'is-first' : undefined}>
-        <span className="geo-rank-number">{row.geo ? index + 1 : '–'}</span><Avatar look={row.look} size={30} />
-        <span className="geo-rank-who"><strong>{row.name}</strong><span>{line(row)}</span></span>
-        <RankPoints text={geoPoints(row.points)} /></li>)}
-      {more > 0 && <li className="geo-rank-more">{g('rankMore', { count: more })}</li>}
-    </ol>
-    {foot && <div className="geo-reveal-foot"><p className="geo-area-chip">{foot}</p></div>}
-  </section>;
+  const grown = share(time, SETTLE_S, 1.3); const placed = ease(share(time, SETTLE_S - .2, .5)); const rowed = ease(share(time, SETTLE_S, .6)); const solid = (id: string, country: string, color: string, fill = 1): MapMark[] => { const shape = shapes?.find(one => one.code === country); return shape ? [{ id, outline: shape.outline, color, fill, line: 2.5 * s, edge: fill < 1 ? color : colours.back }] : []; };
+  const green = mixHex(colours.back, colours.ok, .62); const land = (part: number) => mixHex(colours.back, colours.text, part);
+  const marks = play === 'neighbours' ? [...neighbours.flatMap(country => solid(country, country, green, Math.max(.02, placed))), ...(code ? solid('answer', code, colours.accent) : [])] : play === 'border' && codes ? [...solid('one', codes[0], land(.38)), ...solid('two', codes[1], land(.3))].map(mark => ({ ...mark, edge: mark.color })) : (play === 'flag' || play === 'shape') && code ? solid('answer', code, colours.accent) : [];
+  const lines: MapLine[] = play === 'border' ? [...people.flatMap(({ id, did: { geo }, big }) => drawnLine(id, geo?.line, playerPin(state, id).color, { width: (big ? 7 : 4) * s, opacity: big ? 1 : .6, progress: grown })).reverse(), ...realBorder(pair, colours, 14 * s, 10 * s, share(time, people.length ? BORDER_S : SETTLE_S, 1.4))] : [];
+  const lead = play === 'hot-cold' ? people.find(person => person.did.geo?.found) : undefined; const taps = lead?.did.geo?.probes ?? []; const paths: MapPath[] = target ? tapDots(taps, heatOf(tapKms(taps, target.at)), colours, { line: 6 * s, dot: 30 * s, rim: 5 * s }, grown) : [];
+  const pins: MapPin[] = (scene?.faces ?? []).map(({ id, at: spot, width }, index, all) => ({ id, at: spot, color: colours.text, label: '', look: personOf(state, id).look, scale: width / s / 88, drop: share(time, SETTLE_S - .2 + index * Math.min(.12, 1.2 / Math.max(1, all.length)), .4), away: !hand.held() && scene ? outside(spot, width) : false })).reverse();
+  // Nobody's face stands under the title or the row.
+  function outside(spot: GeoPoint, width: number) { if (!ready || settled < 1) return false; const { y } = ready.project(spot); return y - width * 1.207 < free.top - 30 * s || y > free.bottom + 14 * s; }
+  const mark = target && (play === 'hot-cold' || (play === 'flag' || play === 'shape') && scene?.tiny) ? { at: play === 'hot-cold' ? target.at : (code && labelOf(code)) || target.at, scale: placed } : null; const edge = painter?.did.geo?.paint && size && scene && settled >= 1 ? paintEdge(painter.did.geo.paint, scene.view, size, flat, free) : null;
+  const how = howItWorks('where-in-the-world', settings as Record<string, unknown>, false); const placeLine = geoPlaceLine(stage); const outline = play === 'paint' && target && target.kind !== 'spot' ? target.outline : null;
+  return <ResultScreen icon={mapIcon(stage)} name={[withRound(stage, how.name), placeLine].filter(Boolean).join(' · ')} title={title} look={{ top: 92, size: 72 }} fresh paused={state.view.status === 'PAUSED'} tint={howTint(how)} className="is-map geo-reveal" hand={hand.take}
+    ranking={<><p>{title}</p>{place && <p>{place}</p>}<Ranking entrants={rows.map(row => row.entrant)} value={entrant => rows.find(row => row.entrant === entrant)?.how ?? ''} /></>}
+    under={<div ref={layer} className="mr-map" style={{ '--mr-flag': `${Math.round(62 * s)}px` } as CSSProperties}>
+      {size && current && <GameMap view={kind} label={g('screenMapLabel')} interactive={hand.interactive} names={false} pinSize={[88 * s, 88 * s]} cluster={false} initial={current.camera} viewPadding={current.padding}
+        onReady={map => { api.current = map; setReady(map); setBehind(old => old ?? lateStartMs(since, Date.now() + offset)); }} marks={marks} lines={lines} paths={paths} pins={pins} flag={mark}
+        paint={painter?.did.geo?.paint ? { dots: painter.did.geo.paint.slice(0, Math.ceil(painter.did.geo.paint.length * drawn)), color: colours.accent, opacity: .8 } : null}>
+        {ready && outline && <PaintTop api={ready} outline={outline} colour={colours.text} width={9 * s} pin={PAINTER * s} face={painter && edge ? { key: painter.id, at: edge, look: personOf(state, painter.id).look } : null} />}
+      </GameMap>}
+      <i className="mr-fade" /><i className="mr-fade is-low" />
+      {ready && size && scene && <div className="mr-names" style={{ opacity: placed }}>{play === 'hot-cold' && target && areaName ? <PlaceNames api={ready} size={size} scale={s} letters={32} names={[{ at: target.at, text: areaName, away: { lat: target.at.lat, lon: target.at.lon - 3 } }]} pins={scene.faces.map(face => face.at)} /> : <MapNames api={ready} size={size} names={scene.names} />}</div>}
+    </div>}>
+    {flag && !noFlag && <span className="mr-flag" style={{ left: at(FLAG.left, 0, 0, 0).left, top: at(0, FLAG.top, 0, 0).top }}><img src={flag} alt="" style={{ maxWidth: u(FLAG.width), maxHeight: u(FLAG.height) }} onError={() => setNoFlag(true)} /></span>}
+    {people.length > 0 && <MapRow entries={rows} shown={rowed} shift={40 * (1 - rowed)} />}
+  </ResultScreen>;
 }

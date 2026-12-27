@@ -77,7 +77,7 @@ function PhoneResult({ stage, state, answer, reveal, label, offset }: { stage: S
   // Where in the world?: the map with your pin, the answer and how far off you were (boards GG, GEO).
   // In the arcade (page 49) no screen shows the answer: every phone does, and the round moves on by itself.
   const arcadePlaces = Boolean(state.arcade && stage.minigame?.geoPlace);
-  if (game === 'where-in-the-world' && isTapPlay(stage)) return arcadePlaces ? <><GeoPlayResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} /><ArcadePlaceBar state={state} stage={stage} /></> : <GeoPlayResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} />;
+  if (game === 'where-in-the-world' && isTapPlay(stage)) return arcadePlaces ? <><GeoPlayResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} place={place ?? null} label={label} /><ArcadePlaceBar state={state} stage={stage} /></> : <GeoPlayResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} place={place ?? null} label={label} />;
   if (game === 'where-in-the-world' && arcadePlaces) return <ArcadeMapReveal state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} />;
   if (game === 'where-in-the-world') return <GeoPhoneResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} place={place ?? null} label={label} />;
   if (answer.dotCount !== undefined) {

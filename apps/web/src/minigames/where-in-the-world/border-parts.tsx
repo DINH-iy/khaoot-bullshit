@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { BorderPair, RoomSnapshot } from '@party/contracts';
 import type { MapLine, MapMark } from '../../maps/types.js';
-import { PLAY_COLORS } from './play-colors.js';
 import { countryName } from './play-frame.js';
 
 // Draw the border, on the phones and the shared screen: the two countries' flags and names, and what the map shows.
@@ -30,9 +29,9 @@ const NONE: [number, number][][] = [];
 /** A drawn line ([lat, lon]) on the map. */
 export const drawnLine = (id: string, line: readonly (readonly [number, number])[] | undefined, color: string, look: Partial<MapLine> = {}): MapLine[] =>
   line && line.length > 1 ? [{ id, points: line.map(([lat, lon]) => [lon, lat] as const), color, ...look }] : [];
-/** The real border, thick and gold; `progress` while it draws itself. */
-export const realBorder = (pair: BorderPair | null, width: number, progress = 1): MapLine[] => pair && progress > 0
-  ? pair.border.map((points, index) => ({ id: `border:${index}`, points, color: PLAY_COLORS.gold, edge: '#17171B', width, progress })) : [];
+/** The real border in the accent colour with the background round it; `progress` while it draws itself. */
+export const realBorder = (pair: BorderPair | null, colours: { accent: string; back: string }, width: number, rim: number, progress = 1): MapLine[] => pair && progress > 0
+  ? pair.border.map((points, index) => ({ id: `border:${index}`, points, color: colours.accent, edge: colours.back, width, rim, progress })) : [];
 
 const DRAW_MS = 1400;
 /** 0–1: the real border drawing itself once `run` is true (at once with reduced motion). */

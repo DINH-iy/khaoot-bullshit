@@ -16434,10 +16434,10 @@
       "ro": "Uscat"
     },
     "editor-look.mapNote": {
-      "en": "The players' pins and the gold answer keep their colour in every style, so nobody has to look twice.",
-      "nl": "De spelden van de spelers en het gouden antwoord houden in elke stijl hun kleur, zodat niemand twee keer hoeft te kijken.",
-      "de": "Die Stecknadeln der Spieler und die goldene Antwort behalten in jedem Stil ihre Farbe, damit niemand zweimal hinsehen muss.",
-      "ro": "Pinii jucătorilor și răspunsul auriu își păstrează culoarea în orice stil, ca nimeni să nu fie nevoit să se uite de două ori."
+      "en": "The answer on the map takes the style's accent colour. Every player keeps their own face in their pin.",
+      "nl": "Het antwoord op de kaart krijgt de accentkleur van de stijl. Elke speler houdt het eigen gezicht in de speld.",
+      "de": "Die Antwort auf der Karte bekommt die Akzentfarbe des Stils. Jeder Spieler behält das eigene Gesicht in der Nadel.",
+      "ro": "Răspunsul de pe hartă primește culoarea de accent a stilului. Fiecare jucător își păstrează fața în pin."
     },
     "editor-look.mapOwn": {
       "en": "Your own",
@@ -54537,6 +54537,18 @@
       "de": "gezogen aus {pack}",
       "ro": "tras din {pack}"
     },
+    "where-in-the-world.drewBest": {
+      "en": "{name} drew it best",
+      "nl": "{name} tekende het best",
+      "de": "{name} hat am besten gezeichnet",
+      "ro": "{name} a desenat cel mai bine"
+    },
+    "where-in-the-world.drewBestMany": {
+      "en": "{count} drew it best",
+      "nl": "{count} tekenden het best",
+      "de": "{count} haben am besten gezeichnet",
+      "ro": "{count} au desenat cel mai bine"
+    },
     "where-in-the-world.edAlsoAsk": {
       "en": "Also ask",
       "nl": "Vraag ook",
@@ -54975,11 +54987,65 @@
       "de": "Gefunden",
       "ro": "Găsit"
     },
+    "where-in-the-world.foundAll": {
+      "en": "{name} found all {total}",
+      "nl": "{name} vond ze alle {total}",
+      "de": "{name} hat alle {total} gefunden",
+      "ro": "{name} le-a găsit pe toate {total}"
+    },
+    "where-in-the-world.foundAllMany": {
+      "en": "{count} found all {total}",
+      "nl": "{count} vonden ze alle {total}",
+      "de": "{count} haben alle {total} gefunden",
+      "ro": "{count} le-au găsit pe toate {total}"
+    },
+    "where-in-the-world.foundCity": {
+      "en": "{name} found {city} in {count}",
+      "nl": "{name} vond {city} in {count}",
+      "de": "{name} fand {city} in {count}",
+      "ro": "{name} a găsit {city} din {count}"
+    },
+    "where-in-the-world.foundCityMany": {
+      "en": "{people} found {city} in {count}",
+      "nl": "{people} vonden {city} in {count}",
+      "de": "{people} fanden {city} in {count}",
+      "ro": "{people} au găsit {city} din {count}"
+    },
+    "where-in-the-world.foundNone": {
+      "en": "Nobody found a neighbour",
+      "nl": "Niemand vond een buurland",
+      "de": "Niemand hat ein Nachbarland gefunden",
+      "ro": "Nimeni n-a găsit un vecin"
+    },
     "where-in-the-world.foundOf": {
       "en": "{found} of {total}",
       "nl": "{found} van {total}",
       "de": "{found} von {total}",
       "ro": "{found} din {total}"
+    },
+    "where-in-the-world.foundOnly": {
+      "en": "{name} found it",
+      "nl": "{name} vond het",
+      "de": "{name} hat es gefunden",
+      "ro": "{name} a găsit-o"
+    },
+    "where-in-the-world.foundOnlyMany": {
+      "en": "{count} found it",
+      "nl": "{count} vonden het",
+      "de": "{count} haben es gefunden",
+      "ro": "{count} au găsit-o"
+    },
+    "where-in-the-world.foundSome": {
+      "en": "{name} found {found} of {total}",
+      "nl": "{name} vond er {found} van {total}",
+      "de": "{name} hat {found} von {total} gefunden",
+      "ro": "{name} a găsit {found} din {total}"
+    },
+    "where-in-the-world.foundSomeMany": {
+      "en": "{count} found {found} of {total}",
+      "nl": "{count} vonden er {found} van {total}",
+      "de": "{count} haben {found} von {total} gefunden",
+      "ro": "{count} au găsit {found} din {total}"
     },
     "where-in-the-world.globe": {
       "en": "Globe",
@@ -54992,6 +55058,18 @@
       "nl": "Kaarten",
       "de": "Karten",
       "ro": "Hărți"
+    },
+    "where-in-the-world.hasNeighbour": {
+      "en": "{name}: one neighbour",
+      "nl": "{name}: één buurland",
+      "de": "{name}: ein Nachbarland",
+      "ro": "{name}: un singur vecin"
+    },
+    "where-in-the-world.hasNeighbours": {
+      "en": "{name}: {count} neighbours",
+      "nl": "{name}: {count} buurlanden",
+      "de": "{name}: {count} Nachbarländer",
+      "ro": "{name}: {count} vecini"
     },
     "where-in-the-world.hereIs": {
       "en": "Here is {name}!",
@@ -55077,12 +55155,6 @@
       "de": "Heiß!",
       "ro": "Fierbinte!"
     },
-    "where-in-the-world.hotNotFound": {
-      "en": "Not found · {count} taps",
-      "nl": "Niet gevonden · {count} tikken",
-      "de": "Nicht gefunden · {count} Tipps",
-      "ro": "Negăsit · {count} atingeri"
-    },
     "where-in-the-world.hotWarm": {
       "en": "Warm",
       "nl": "Warm",
@@ -55167,6 +55239,18 @@
       "de": "Orte",
       "ro": "Locuri"
     },
+    "where-in-the-world.inTaps": {
+      "en": "In {count} taps",
+      "nl": "In {count} tikken",
+      "de": "In {count} Tipps",
+      "ro": "Din {count} atingeri"
+    },
+    "where-in-the-world.inTapsOne": {
+      "en": "In one tap",
+      "nl": "In één tik",
+      "de": "Mit einem Tipp",
+      "ro": "Dintr-o atingere"
+    },
     "where-in-the-world.inside": {
       "en": "inside",
       "nl": "binnen",
@@ -55245,6 +55329,18 @@
       "de": "Dort ist es jetzt {n}",
       "ro": "Acolo e ora {n}"
     },
+    "where-in-the-world.itIs": {
+      "en": "It’s {name}!",
+      "nl": "Het is {name}!",
+      "de": "Das ist {name}!",
+      "ro": "E {name}!"
+    },
+    "where-in-the-world.itWas": {
+      "en": "It was {city}",
+      "nl": "Het was {city}",
+      "de": "Es war {city}",
+      "ro": "Era {city}"
+    },
     "where-in-the-world.joinedJustNow": {
       "en": "joined just now",
       "nl": "net binnen",
@@ -55316,6 +55412,12 @@
       "nl": "{distance} ernaast",
       "de": "{distance} daneben",
       "ro": "{distance} distanță"
+    },
+    "where-in-the-world.knewIt": {
+      "en": "You knew it",
+      "nl": "Je wist het",
+      "de": "Du wusstest es",
+      "ro": "Ai știut"
     },
     "where-in-the-world.lockIn": {
       "en": "Lock in",
@@ -55638,6 +55740,30 @@
       "de": "Keine Antwort",
       "ro": "Niciun răspuns"
     },
+    "where-in-the-world.noLine": {
+      "en": "No line",
+      "nl": "Geen lijn",
+      "de": "Keine Linie",
+      "ro": "Nicio linie"
+    },
+    "where-in-the-world.noLineTitle": {
+      "en": "No line this time",
+      "nl": "Deze keer geen lijn",
+      "de": "Diesmal keine Linie",
+      "ro": "De data asta nicio linie"
+    },
+    "where-in-the-world.noPaint": {
+      "en": "No painting",
+      "nl": "Niet gekleurd",
+      "de": "Nicht gemalt",
+      "ro": "Necolorat"
+    },
+    "where-in-the-world.noPaintTitle": {
+      "en": "No painting this time",
+      "nl": "Deze keer niet gekleurd",
+      "de": "Diesmal nicht gemalt",
+      "ro": "De data asta necolorat"
+    },
     "where-in-the-world.noPin": {
       "en": "No pin",
       "nl": "Geen speld",
@@ -55656,6 +55782,12 @@
       "de": "Noch keine Stecknadel",
       "ro": "Încă niciun pin"
     },
+    "where-in-the-world.noTapTitle": {
+      "en": "No tap this time",
+      "nl": "Deze keer niet getikt",
+      "de": "Diesmal kein Tipp",
+      "ro": "De data asta nicio atingere"
+    },
     "where-in-the-world.noTapsYet": {
       "en": "No taps yet",
       "nl": "Nog geen tikken",
@@ -55668,17 +55800,47 @@
       "de": "Niemand hat einen Pfeil gezogen",
       "ro": "Nimeni n-a tras o săgeată"
     },
+    "where-in-the-world.nobodyDrew": {
+      "en": "Nobody drew a line",
+      "nl": "Niemand tekende een lijn",
+      "de": "Niemand hat eine Linie gezeichnet",
+      "ro": "Nimeni n-a desenat o linie"
+    },
+    "where-in-the-world.nobodyFound": {
+      "en": "Nobody found {city}",
+      "nl": "Niemand vond {city}",
+      "de": "Niemand hat {city} gefunden",
+      "ro": "Nimeni n-a găsit {city}"
+    },
+    "where-in-the-world.nobodyPainted": {
+      "en": "Nobody painted it",
+      "nl": "Niemand kleurde het in",
+      "de": "Niemand hat es ausgemalt",
+      "ro": "Nimeni n-a colorat-o"
+    },
     "where-in-the-world.nobodyPinned": {
       "en": "Nobody dropped a pin",
       "nl": "Niemand prikte een speld",
       "de": "Niemand hat eine Nadel gesetzt",
       "ro": "Nimeni n-a pus un pin"
     },
+    "where-in-the-world.nobodyTapped": {
+      "en": "Nobody tapped a country",
+      "nl": "Niemand tikte op een land",
+      "de": "Niemand hat ein Land angetippt",
+      "ro": "Nimeni n-a atins o țară"
+    },
     "where-in-the-world.north": {
       "en": "North is up",
       "nl": "Het noorden is boven",
       "de": "Norden ist oben",
       "ro": "Nordul este sus"
+    },
+    "where-in-the-world.notFound": {
+      "en": "Not found",
+      "nl": "Niet gevonden",
+      "de": "Nicht gefunden",
+      "ro": "Negăsit"
     },
     "where-in-the-world.numBillion": {
       "en": "{n} billion",
@@ -55842,23 +56004,11 @@
       "de": "Ampeln",
       "ro": "semafoare"
     },
-    "where-in-the-world.outsideLabel": {
-      "en": "Painted outside",
-      "nl": "Erbuiten gekleurd",
-      "de": "Außerhalb gemalt",
-      "ro": "Pictat în afară"
-    },
     "where-in-the-world.paintBig": {
       "en": "Big brush",
       "nl": "Grote penseel",
       "de": "Großer Pinsel",
       "ro": "Pensulă mare"
-    },
-    "where-in-the-world.paintOutside": {
-      "en": "{share}% outside",
-      "nl": "{share}% erbuiten",
-      "de": "{share}% außerhalb",
-      "ro": "{share}% în afară"
     },
     "where-in-the-world.paintRight": {
       "en": "{share}% right",
@@ -55878,12 +56028,6 @@
       "de": "Kleiner Pinsel",
       "ro": "Pensulă mică"
     },
-    "where-in-the-world.paintThisOne": {
-      "en": "this one",
-      "nl": "deze",
-      "de": "dieses",
-      "ro": "aceasta"
-    },
     "where-in-the-world.paintTools": {
       "en": "Brushes",
       "nl": "Penselen",
@@ -55895,6 +56039,18 @@
       "nl": "Ongedaan maken",
       "de": "Rückgängig",
       "ro": "Anulează"
+    },
+    "where-in-the-world.paintedBest": {
+      "en": "{name} painted it best",
+      "nl": "{name} kleurde het best",
+      "de": "{name} hat am besten gemalt",
+      "ro": "{name} a colorat cel mai bine"
+    },
+    "where-in-the-world.paintedBestMany": {
+      "en": "{count} painted it best",
+      "nl": "{count} kleurden het best",
+      "de": "{count} haben am besten gemalt",
+      "ro": "{count} au colorat cel mai bine"
     },
     "where-in-the-world.photoOwnText": {
       "en": "You know where it is: watch the others guess.",
@@ -57204,113 +57360,11 @@
       "de": "Innerhalb von",
       "ro": "În"
     },
-    "where-in-the-world.rankMore": {
-      "en": "and {count} more · on your phone",
-      "nl": "en nog {count} · op je telefoon",
-      "de": "und {count} weitere · auf deinem Handy",
-      "ro": "și încă {count} · pe telefonul tău"
-    },
     "where-in-the-world.replay": {
       "en": "Replay",
       "nl": "Opnieuw",
       "de": "Wiederholen",
       "ro": "Din nou"
-    },
-    "where-in-the-world.resultAway": {
-      "en": "{country} · {count} countries away",
-      "nl": "{country} · {count} landen verder",
-      "de": "{country} · {count} Länder weiter",
-      "ro": "{country} · la {count} țări"
-    },
-    "where-in-the-world.resultNextDoor": {
-      "en": "{country} · next door",
-      "nl": "{country} · ernaast",
-      "de": "{country} · nebenan",
-      "ro": "{country} · vecin"
-    },
-    "where-in-the-world.resultRight": {
-      "en": "Right!",
-      "nl": "Goed!",
-      "de": "Richtig!",
-      "ro": "Corect!"
-    },
-    "where-in-the-world.revealBorderChip": {
-      "en": "The closest line wins",
-      "nl": "De lijn die het dichtst in de buurt komt wint",
-      "de": "Die genaueste Linie gewinnt",
-      "ro": "Câștigă linia cea mai apropiată"
-    },
-    "where-in-the-world.revealBorderSub": {
-      "en": "Gold is the real border",
-      "nl": "Goud is de echte grens",
-      "de": "Gold ist die echte Grenze",
-      "ro": "Auriul e granița reală"
-    },
-    "where-in-the-world.revealCountries": {
-      "en": "{count} countries",
-      "nl": "{count} landen",
-      "de": "{count} Länder",
-      "ro": "{count} țări"
-    },
-    "where-in-the-world.revealCountryFoot": {
-      "en": "Right: 1,000 · a neighbour: {near} · two countries away: {two} · further: less",
-      "nl": "Goed: 1.000 · een buurland: {near} · twee landen verder: {two} · verder: minder",
-      "de": "Richtig: 1.000 · ein Nachbar: {near} · zwei Länder weiter: {two} · weiter: weniger",
-      "ro": "Corect: 1.000 · un vecin: {near} · la două țări: {two} · mai departe: mai puțin"
-    },
-    "where-in-the-world.revealHotChip": {
-      "en": "Fewest taps wins",
-      "nl": "Minste tikken wint",
-      "de": "Die wenigsten Tipps gewinnen",
-      "ro": "Cele mai puține atingeri câștigă"
-    },
-    "where-in-the-world.revealHotSub": {
-      "en": "was the hidden city",
-      "nl": "was de verborgen stad",
-      "de": "war die versteckte Stadt",
-      "ro": "era orașul ascuns"
-    },
-    "where-in-the-world.revealMissed": {
-      "en": "{country} was the one most people missed",
-      "nl": "{country} werd het vaakst gemist",
-      "de": "{country} wurde am häufigsten vergessen",
-      "ro": "{country} a fost cea mai ratată"
-    },
-    "where-in-the-world.revealNeighboursSub": {
-      "en": "points for each one found, fastest first on a tie",
-      "nl": "punten voor elk gevonden land, bij gelijkspel de snelste eerst",
-      "de": "Punkte für jedes gefundene Land, bei Gleichstand der Schnellste zuerst",
-      "ro": "puncte pentru fiecare găsit, la egalitate cel mai rapid primul"
-    },
-    "where-in-the-world.revealNeighboursTitle": {
-      "en": "{country}’s neighbours",
-      "nl": "De buren van {country}",
-      "de": "Die Nachbarn von {country}",
-      "ro": "Vecinii țării {country}"
-    },
-    "where-in-the-world.revealNextDoor": {
-      "en": "Next door still scores",
-      "nl": "Ernaast scoort ook",
-      "de": "Nebenan zählt auch",
-      "ro": "Vecinul tot punctează"
-    },
-    "where-in-the-world.revealPaintChip": {
-      "en": "Score = how much you got right",
-      "nl": "Score = hoeveel je goed had",
-      "de": "Punkte = wie viel du richtig hattest",
-      "ro": "Scor = cât ai nimerit"
-    },
-    "where-in-the-world.revealPaintSub": {
-      "en": "Gold is the real area",
-      "nl": "Goud is het echte gebied",
-      "de": "Gold ist das echte Gebiet",
-      "ro": "Auriul e zona reală"
-    },
-    "where-in-the-world.revealShowing": {
-      "en": "Showing {name}’s painting",
-      "nl": "Het schilderij van {name}",
-      "de": "Das Bild von {name}",
-      "ro": "Pictura lui {name}"
     },
     "where-in-the-world.revealSteps": {
       "en": "The reveal",
@@ -57528,30 +57582,6 @@
       "de": "Alle Stecknadeln",
       "ro": "Pinii tuturor"
     },
-    "where-in-the-world.stepsAway": {
-      "en": "{count} countries away",
-      "nl": "{count} landen verder",
-      "de": "{count} Länder weiter",
-      "ro": "la {count} țări"
-    },
-    "where-in-the-world.stepsFar": {
-      "en": "far off",
-      "nl": "ver weg",
-      "de": "weit weg",
-      "ro": "departe"
-    },
-    "where-in-the-world.stepsNext": {
-      "en": "next door",
-      "nl": "ernaast",
-      "de": "nebenan",
-      "ro": "vecin"
-    },
-    "where-in-the-world.stepsRight": {
-      "en": "right",
-      "nl": "goed",
-      "de": "richtig",
-      "ro": "corect"
-    },
     "where-in-the-world.streetBack": {
       "en": "Back to the street",
       "nl": "Terug naar de straat",
@@ -57684,11 +57714,53 @@
       "de": "Nur der Host",
       "ro": "Doar gazda"
     },
+    "where-in-the-world.tapAway": {
+      "en": "{count} away",
+      "nl": "{count} verder",
+      "de": "{count} weiter",
+      "ro": "La {count} țări"
+    },
+    "where-in-the-world.tapFar": {
+      "en": "Far off",
+      "nl": "Ver weg",
+      "de": "Weit weg",
+      "ro": "Departe"
+    },
     "where-in-the-world.tapFirst": {
       "en": "Tap the map first",
       "nl": "Tik eerst op de kaart",
       "de": "Tippe zuerst auf die Karte",
       "ro": "Atinge întâi harta"
+    },
+    "where-in-the-world.tapNext": {
+      "en": "Next door",
+      "nl": "Ernaast",
+      "de": "Nebenan",
+      "ro": "Vecină"
+    },
+    "where-in-the-world.tapNone": {
+      "en": "No tap",
+      "nl": "Niet getikt",
+      "de": "Kein Tipp",
+      "ro": "Nicio atingere"
+    },
+    "where-in-the-world.tapRight": {
+      "en": "Right",
+      "nl": "Goed",
+      "de": "Richtig",
+      "ro": "Corect"
+    },
+    "where-in-the-world.taps": {
+      "en": "{count} taps",
+      "nl": "{count} tikken",
+      "de": "{count} Tipps",
+      "ro": "{count} atingeri"
+    },
+    "where-in-the-world.tapsOne": {
+      "en": "1 tap",
+      "nl": "1 tik",
+      "de": "1 Tipp",
+      "ro": "1 atingere"
     },
     "where-in-the-world.tapsSoFar": {
       "en": "{count} taps",
@@ -57713,6 +57785,12 @@
       "nl": "Het antwoord",
       "de": "Die Antwort",
       "ro": "Răspunsul"
+    },
+    "where-in-the-world.theBorder": {
+      "en": "This is the border",
+      "nl": "Dit is de grens",
+      "de": "Das ist die Grenze",
+      "ro": "Aceasta e granița"
     },
     "where-in-the-world.theClue": {
       "en": "The clue",
@@ -57744,12 +57822,6 @@
       "de": "{place} · alle sind dabei",
       "ro": "{place} · toți au răspuns"
     },
-    "where-in-the-world.wasAnswer": {
-      "en": "was the answer",
-      "nl": "was het antwoord",
-      "de": "war die Antwort",
-      "ro": "era răspunsul"
-    },
     "where-in-the-world.whereIs": {
       "en": "Where is {name}?",
       "nl": "Waar ligt {name}?",
@@ -57762,17 +57834,23 @@
       "de": "{count} falsch",
       "ro": "{count} greșite"
     },
-    "where-in-the-world.wrongLabel": {
-      "en": "Wrong taps",
-      "nl": "Foute tikken",
-      "de": "Falsche Tipps",
-      "ro": "Atingeri greșite"
-    },
     "where-in-the-world.you": {
       "en": "You",
       "nl": "Jij",
       "de": "Du",
       "ro": "Tu"
+    },
+    "where-in-the-world.youFound": {
+      "en": "You found {city}!",
+      "nl": "Je vond {city}!",
+      "de": "Du hast {city} gefunden!",
+      "ro": "Ai găsit {city}!"
+    },
+    "where-in-the-world.youFoundAll": {
+      "en": "You found them all!",
+      "nl": "Je hebt ze allemaal!",
+      "de": "Du hast sie alle!",
+      "ro": "Le-ai găsit pe toate!"
     },
     "where-in-the-world.youSaid": {
       "en": "You said",

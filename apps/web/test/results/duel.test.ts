@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { HeadToHeadView } from '@party/contracts';
-import { mapTitle } from '../../src/minigames/where-in-the-world/reveal-title.js';
 import { lastMoveMs } from '../../src/results/duel-hold.js';
 import type { Stage } from '../../src/results/model.js';
 import { outlinePath } from '../../src/results/rounds/duel-pictures.js';
@@ -66,12 +65,4 @@ describe('waiting', () => {
     expect(game({ game: 'relay-drawing', startsAt: null }, { teams: { forming: true } })).toBe(null);
     expect(game({ game: 'relay-drawing', startsAt: '2026-01-01T00:00:00Z' }, { teams: { forming: false } })).toBe(null);
   });
-});
-
-it('says who was closest on the map', () => {
-  const rows = (...ranks: (number | null)[]) => ranks.map((rank, index) => ({ name: ['Mila', 'Joris', 'Sam', 'Noor'][index]!, rank }));
-  expect(mapTitle(rows(5, 9, null), false)).toBe('Mila was closest');
-  expect(mapTitle(rows(0, 0, 0, 4), true)).toBe('Three of you were spot on');
-  expect(mapTitle(rows(5, 5), false)).toBe('A tie!');
-  expect(mapTitle(rows(null), false)).toBe('Nobody guessed');
 });

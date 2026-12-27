@@ -22,9 +22,9 @@ export interface MapPath { id: string; from: GeoPoint; to: GeoPoint; color: stri
   /** Only the line: no soft edge around it and no dot at its tip (the results on the shared screen, page 74). */
   plain?: boolean }
 /** A drawn line through [lon, lat] points (Draw the border): thicker with an edge round it, dashed or in `dots`; `progress` 0–1 while it draws itself. */
-export interface MapLine { id: string; points: readonly (readonly [number, number])[]; color: string; width?: number; opacity?: number; dashed?: boolean; dots?: boolean; edge?: string; progress?: number }
+export interface MapLine { id: string; points: readonly (readonly [number, number])[]; color: string; width?: number; opacity?: number; dashed?: boolean; dots?: boolean; edge?: string; /** How much wider the edge is than the line (4 px). */ rim?: number; progress?: number }
 /** A country or area filled in a colour (page 44: the tapped country, the neighbours right and wrong, the answer). */
-export interface MapMark { id: string; outline: GeoOutline; color: string; fill?: number; line?: number }
+export interface MapMark { id: string; outline: GeoOutline; color: string; fill?: number; line?: number; /** The line round it in another colour. */ edge?: string }
 /** Paint it (page 44, boards 12–13): brush dots [lat, lon, radius in km], drawn as one painting in a colour. */
 export interface MapPaint { dots: readonly [number, number, number][]; color: string; opacity?: number }
 /** A name tag beside a pin or the answer: “Eva · 358 km +848”. */

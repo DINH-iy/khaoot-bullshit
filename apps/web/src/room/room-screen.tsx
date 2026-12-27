@@ -1,4 +1,3 @@
-import { isTapPlay } from '../minigames/where-in-the-world/host-steps.js';
 import { ScreenCorner } from './screen-corner.js';
 import { SlideAnswers, answerAccent } from '../presentation/slide-answers.js';
 import { Countdown } from '../minigames/shared/countdown.js';
@@ -609,8 +608,8 @@ export function RoomScreen() {
   const mgAsks = Boolean(mgMoment && ['play', 'done', 'result'].includes(mgMoment) && stage?.minigame && stage.minigame.game !== 'where-in-the-world' && stage.prompt.trim().toLocaleLowerCase() !== gameName(stage.minigame.game).toLocaleLowerCase());
   const explainPhone = role === 'player' && explainBoard; const explainScreen = screenLike && explainBoard;
   // How it works (page 58) fills the shared screen; on a phone it takes the round's place under the line.
-  // A revealed minigame on the shared screen: everyone stands in the game (results/, page 60). The tap games on the map and Draw together have their own reveal.
-  const resultScreen = mgScreen && Boolean(stage?.revealed && stage.reveal?.answer?.kind === 'minigame' && (stage.reveal.answer.game !== 'where-in-the-world' || !isTapPlay(stage)) && stage.reveal.answer.game !== 'draw-together');
+  // A revealed minigame on the shared screen: everyone stands in the game (results/, page 60). Draw together has its own reveal.
+  const resultScreen = mgScreen && Boolean(stage?.revealed && stage.reveal?.answer?.kind === 'minigame' && stage.reveal.answer.game !== 'draw-together');
   // Every other revealed round the same way (results/round-result.tsx), once its winner and cards are through.
   const roundStage = stage && role === 'host' ? roomStage(stage) : stage; const roundResult = screenLike && showingScene && state && !stepCard && hasRoundResult(state, roundStage, stage?.kind === 'duel' ? duelDone : cardsDone) ? roundStage : null;
   // Too few players, or teams that wait for the host (page 60): a screen of its own.
@@ -675,7 +674,7 @@ export function RoomScreen() {
   // The scene's On phones: only its title, or nothing but “Look at the screen”. Answers, votes and games stay; screen readers still read the title.
   const phoneShows = role === 'player' && showingScene ? stage?.phoneShows : undefined;
   // A map result fills a phone with your own map; the place's picture is on the shared screen then (page 74).
-  const mapResult = role === 'player' && Boolean(stage && state?.displayConnected && stage.revealed && stage.reveal?.answer?.kind === 'minigame' && stage.reveal.answer.game === 'where-in-the-world' && !isTapPlay(stage));
+  const mapResult = role === 'player' && Boolean(stage && state?.displayConnected && stage.revealed && stage.reveal?.answer?.kind === 'minigame' && stage.reveal.answer.game === 'where-in-the-world');
   const tapSaves = Boolean(choiceRound && state?.settings.saveOnTap);
   const answering = Boolean(stage && stage.status === 'ACTIVE' && running && !timeUp);
   // The status row once this phone has answered (page 53): in, locked once the round closes, or waiting for the connection.

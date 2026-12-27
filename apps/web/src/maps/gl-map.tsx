@@ -189,10 +189,10 @@ export function GlMap(props: RendererProps) {
   useEffect(() => { if (ready) source(ready.map, 'area').setData(area ? { type: 'Feature', properties: {}, geometry: area } : EMPTY); }, [ready, area]);
   // Countries and areas in a colour (the other map games): one source, each feature with its own colour and fill.
   // Keyed on the outline too: a mark that keeps its id (the pick, the answer) but shows another country is redrawn.
-  const markKey = marks.map(mark => `${mark.id}:${outlineSerial(mark.outline)}:${mark.color}:${mark.fill ?? 0.45}:${mark.line ?? 2}`).join('|');
+  const markKey = marks.map(mark => `${mark.id}:${outlineSerial(mark.outline)}:${mark.color}:${mark.fill ?? 0.45}:${mark.line ?? 2}:${mark.edge ?? ''}`).join('|');
   useEffect(() => {
     if (!ready) return;
-    source(ready.map, 'marks').setData({ type: 'FeatureCollection', features: marks.map(mark => ({ type: 'Feature', properties: { color: mark.color, fill: mark.fill ?? 0.45, line: mark.line ?? 2 }, geometry: mark.outline })) } as never);
+    source(ready.map, 'marks').setData({ type: 'FeatureCollection', features: marks.map(mark => ({ type: 'Feature', properties: { color: mark.color, fill: mark.fill ?? 0.45, line: mark.line ?? 2, edge: mark.edge ?? mark.color }, geometry: mark.outline })) } as never);
   }, [ready, markKey]);
   useEffect(() => {
     if (!ready) return;
@@ -247,7 +247,7 @@ function addLayers(map: MapLibreMap) {
   for (const id of OWN_SOURCES) map.addSource(id, { type: 'geojson', data: EMPTY, tolerance: 0 });
   const gold = '#FFC53D';
   map.addLayer({ id: 'marks-fill', type: 'fill', source: 'marks', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['get', 'fill'] } });
-  map.addLayer({ id: 'marks-line', type: 'line', source: 'marks', layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'line'] } });
+  map.addLayer({ id: 'marks-line', type: 'line', source: 'marks', layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'edge'], 'line-width': ['get', 'line'] } });
   map.addLayer({ id: 'rings-fill', type: 'fill', source: 'rings', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['*', 0.05, ['get', 'opacity']] } });
   map.addLayer({ id: 'rings-line', type: 'line', source: 'ring-lines', paint: { 'line-color': ['get', 'color'], 'line-width': 1.5, 'line-dasharray': [3, 3], 'line-opacity': ['*', 0.6, ['get', 'opacity']] } });
   map.addLayer({ id: 'area-glow', type: 'line', source: 'area', paint: { 'line-color': gold, 'line-width': 12, 'line-opacity': 0.22, 'line-blur': 4 } });

@@ -62,7 +62,10 @@ export function fitView(spots: readonly Spot[], free: Box, size: Size, flat: boo
     return null;
   };
   let best = at(most); if (best) return best;
-  let low = least; let high = most; best = at(low); if (!best) return null;
+  let low = least; let high = most; best = at(low);
+  // A flat map smaller than the screen is high stays in its middle: a little larger, the spots may come to their place.
+  while (!best && flat && low * 1.15 < Math.min(most, least * 6)) { low *= 1.15; best = at(low); }
+  if (!best) return null;
   for (let step = 0; step < 18; step++) { const middle = Math.sqrt(low * high); const view = at(middle); if (view) { best = view; low = middle; } else high = middle; }
   return best;
 }
@@ -71,6 +74,13 @@ export function fitView(spots: readonly Spot[], free: Box, size: Size, flat: boo
 export function fitMost(keep: readonly Spot[], others: readonly Spot[], free: Box, size: Size, flat: boolean, closest: number): MapView | null {
   for (let count = others.length; count >= 0; count--) { const view = fitView([...keep, ...others.slice(0, count)], free, size, flat, closest); if (view) return view; }
   return null;
+}
+
+/** The same, with a picture in the top left corner: with something under it the map moves to the right of it. */
+export function fitClear(keep: readonly Spot[], others: readonly Spot[], free: Box, corner: { right: number; bottom: number } | null, size: Size, flat: boolean, closest: number): MapView | null {
+  const view = fitMost(keep, others, free, size, flat, closest); if (!view || !corner) return view;
+  const covered = [...keep, ...others].some(spot => { const { x, y } = onScreen(view, size, flat, spot.at); return x - spot.side < corner.right && y - spot.up < corner.bottom && y > 0 && x > 0; });
+  return covered ? fitMost(keep, others, { ...free, left: corner.right + 14 }, size, flat, closest) ?? view : view;
 }
 
 /** A view part of the way (0 to 1) between two, the short way round. */

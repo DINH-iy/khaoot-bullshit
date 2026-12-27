@@ -7,11 +7,12 @@ import { GameMap, type MapApi, type MapPath, type MapPin } from '../../maps/game
 import { useStyleColours } from '../../presentation/read-hex.js';
 import { withRound } from '../../room/question-stage.js';
 import { howTint } from '../../how-it-works/shown.js';
-import { personOf, resultOf, type Answer, type Entrant, type Stage } from '../../results/model.js';
+import { personOf, resultOf, type Answer, type Stage } from '../../results/model.js';
 import { at, Ranking, ResultScreen } from '../../results/parts.js';
 import { CountLine, type Counted } from '../../results/map/count-line.js';
-import { fitMost, fitView, onScreen, viewBetween, type Box, type MapView, type Size, type Spot } from '../../results/map/map-fit.js';
+import { fitClear, fitView, onScreen, viewBetween, type Box, type MapView, type Size, type Spot } from '../../results/map/map-fit.js';
 import { BEST_CARDS, MapRow, MOST_CARDS, type RowEntry } from '../../results/map/map-row.js';
+import { notPlayed } from '../../results/map/not-played.js';
 import { boardScale, flatAt, globeView, GLOBES, lastView, mainland, wholeWorld } from '../../while-playing/map-camera.js';
 import { mapIcon, mapQuestion } from '../../while-playing/maps.js';
 import { howItWorks } from '../shared/frame/how-steps.js';
@@ -55,7 +56,6 @@ export function GeoScreenReveal({ state, stage, answer, offset, link }: { state:
   const pinned = useMemo<Pinned[]>(() => answer.entries.flatMap(entry => { if (!entry.playerId || !entry.pin || !target) return []; const { to, inside } = measurePin(target, entry.pin, insideCounts); return [{ id: entry.playerId, pin: entry.pin, to, inside, tenths: entry.value ?? 0 }]; })
     .sort((a, b) => a.tenths - b.tenths), [answer.entries, target, insideCounts]);
   const result = useMemo(() => resultOf(state, stage, answer), [state, stage, answer]); const { combined } = result; const best = combined && (stage.minigame?.teamResult ?? 'best') === 'best';
-  const late = stage.minigame?.geoLate;
   const rows = useMemo<(RowEntry & { off: number | null; said: number | null })[]>(() => {
     const said = (id: string | undefined) => answer.entries.find(entry => entry.playerId === id)?.geo?.number ?? null; const distance = (off: number, inside: boolean) => inside ? g('inside') : off === 0 ? g('spotOn') : start ? g('kmOff', { distance: geoKm(off) }) : geoKm(off);
     const listed = result.entrants.map(entrant => {
@@ -64,11 +64,9 @@ export function GeoScreenReveal({ state, stage, answer, offset, link }: { state:
       return { entrant, off, said: number, none: off === null, how: off === null ? g('noPin') : entrant.team && !best ? g('teamAverage', { distance: geoKm(off) }) : distance(off, Boolean(mine?.inside)) };
     });
     // Whoever has no answer closes the row; who came too late for this place comes last of all.
-    const known = new Set(listed.map(row => row.entrant.key)); const rest = combined ? [] : state.players.filter(player => !known.has(player.id)).map(player => {
-      const entrant: Entrant = { key: player.id, name: player.displayName, person: personOf(state, player.id), team: null, place: null, winner: false, milli: null, entry: { playerId: player.id, teamId: null, value: null, place: null } };
-      return { entrant, off: null, said: null, none: true, how: g(late?.includes(player.id) ? 'joinedJustNow' : 'noPin'), late: late?.includes(player.id) }; }).sort((a, b) => Number(a.late ?? false) - Number(b.late ?? false));
+    const rest = combined ? [] : notPlayed(state, stage, new Set(listed.map(row => row.entrant.key))).map(({ entrant, late }) => ({ entrant, off: null, said: null, none: true, how: g(late ? 'joinedJustNow' : 'noPin') }));
     return [...listed.filter(row => !row.none), ...listed.filter(row => row.none), ...rest];
-  }, [result, pinned, best, combined, state, late, count?.real, start, g]);
+  }, [result, pinned, best, combined, state, stage, count?.real, start, g]);
   const nobody = pinned.length === 0; const many = pinned.length > MOST_CARDS;
   // The faces that stand out: a team's best pin when that one counts; with many players those with a card.
   const large = useMemo(() => new Set(best ? result.entrants.flatMap(({ team }) => pinned.find(pin => team?.members.some(member => member.id === pin.id))?.id ?? []) : many ? (combined ? pinned : rows.flatMap(row => row.entrant.person ? pinned.filter(pin => pin.id === row.entrant.key) : [])).slice(0, BEST_CARDS).map(pin => pin.id) : pinned.map(pin => pin.id)), [best, combined, many, pinned, result, rows]);
@@ -111,8 +109,7 @@ export function GeoScreenReveal({ state, stage, answer, offset, link }: { state:
     const overview = (center: GeoPoint): MapView => flat ? { camera: wholeWorld(size), padding: { top: 0, right: 0, bottom: 0, left: 0 } } : globeView({ ...GLOBES.whole, start: center }, size);
     // The street's picture keeps its corner: with a face or the flag under it, the map moves to the right.
     const corner = { right: edge.x + (STREET.left + STREET.width + 16) * s, bottom: edge.y + (STREET.top + STREET.height + 16) * s };
-    const see = (others: readonly Spot[]): MapView => { const fit = (left?: number) => fitMost(keep, others, box(FREE.bottom, left), size, flat, closest); const view = fit() ?? overview(target.at); if (!picture) return view;
-      const covered = [...place, ...others].some(spot => { const { x, y } = onScreen(view, size, flat, spot.at); return x - spot.side < corner.right && y - spot.up < corner.bottom && y > 0 && x > 0; }); return covered ? fit(STREET.left + STREET.width + 30) ?? view : view; };
+    const see = (others: readonly Spot[]): MapView => fitClear(keep, others, box(FREE.bottom), picture ? corner : null, size, flat, closest) ?? overview(target.at);
     const around = (km: number): Spot[] => geoCircle(target.at, km, 8).map(([lon, lat]) => ({ at: { lat, lon }, up: 0, down: 0, side: 0 }));
     if (nobody) { const alone = fitView([...keep, ...around(1100)], box(FREE.bottom), size, flat, closest) ?? overview(target.at); return { from: alone, past: alone, answer: alone, close: alone, number: alone, edge }; }
     const over = turnStart(target.at, pinned.map(entry => entry.pin)); const all = see(spots);
