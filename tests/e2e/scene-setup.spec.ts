@@ -58,6 +58,22 @@ test('a new question goes step by step with the keyboard, and the whole visit is
   await expect.poll(saved).toEqual(['The first question?', 'The second question?']);
 });
 
+test('from the map, the ready screen of a question and of a Jeopardy board opens the new scene', async ({ page, baseURL }) => {
+  test.skip(test.info().project.name !== 'desktop-chrome', 'The phone has its own test.');
+  await openGame(page, baseURL!, 'flow'); const steps = page.locator('.walk-window'); const flow = page.locator('.flow-add').first();
+  const add = async (search: string, name: string) => { await flow.click(); await page.locator('.picker-search').fill(search); await page.locator('.picker-item', { hasText: name }).first().click(); await expect(steps).toBeVisible(); };
+  await add('quiz', 'Quiz question'); await page.keyboard.type('Which planet is the biggest?'); await toTheEnd(steps);
+  await expect(steps.getByRole('button', { name: 'Back to the map' })).toBeVisible();
+  await steps.screenshot({ path: test.info().outputPath('ready.png') });
+  await steps.getByRole('button', { name: 'To the scene' }).click(); await expect(steps).toHaveCount(0);
+  await expect(page.locator('.scene-props textarea').first()).toHaveValue('Which planet is the biggest?');
+  await page.keyboard.press('Escape'); await page.goto(page.url().replace('view=scene', 'view=flow')); await add('jeopardy', 'Jeopardy');
+  const board = page.locator('.qbe-window[open]');
+  for (let step = 0; step < 9 && !await board.isVisible(); step++) { await steps.locator('.walk-foot .is-main').click(); await page.waitForTimeout(200); }
+  await board.getByRole('button', { name: 'Done', exact: true }).click(); await expect(steps).toHaveAttribute('data-step', 'done');
+  await steps.getByRole('button', { name: 'To the scene' }).click(); await expect(steps).toHaveCount(0); await expect(page.locator('.scene-props')).toContainText('Jeopardy');
+});
+
 test('Everybody votes adds the vote after the round, Add another goes on, and each scene is one Undo', async ({ page, baseURL }) => {
   test.skip(test.info().project.name !== 'desktop-chrome', 'The phone has its own test.');
   const { saved } = await openGame(page, baseURL!);

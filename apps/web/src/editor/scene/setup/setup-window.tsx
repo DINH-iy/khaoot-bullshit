@@ -33,7 +33,7 @@ const wordsOf = (stage: Stage) => JSON.stringify([stage.prompt, stage['title'], 
  * Setting up a scene step by step (canvas page 71): one question at a time on the left, the real shared screen on the
  * right. The scene is in the game already; every step changes it at once, and the whole visit is one step in Undo.
  */
-export function SetupWindow({ d, target, phone, inFlow, onAnother, onNext, onClose }: { d: DraftState; target: SetupTarget; phone: boolean; inFlow: boolean; /** Adds one like it and goes on with that. */ onAnother: (nodeKey: string, index: number) => void; /** Scenes made on the way get their own steps, one after another. */ onNext: (nodeKeys: readonly string[]) => void; /** `gone`: the scene itself was taken away. */ onClose: (nodeKey: string | null) => void }) {
+export function SetupWindow({ d, target, phone, inFlow, onAnother, onNext, onOpen, onClose }: { d: DraftState; target: SetupTarget; phone: boolean; inFlow: boolean; /** Adds one like it and goes on with that. */ onAnother: (nodeKey: string, index: number) => void; /** Scenes made on the way get their own steps, one after another. */ onNext: (nodeKeys: readonly string[]) => void; /** From the map: opens the scene itself. */ onOpen: (nodeKey: string) => void; /** `gone`: the scene itself was taken away. */ onClose: (nodeKey: string | null) => void }) {
   const t = useTexts('scene-setup'); const definition = d.definition!; const id = useId(); const always = useStepsOn(); const box = useModal(); const [host] = useState(() => document.querySelector('.editor') ?? document.body);
   // The scene can get another key while somebody else adds one too.
   const last = useRef<Stage>(undefined); const known = useRef<ReadonlySet<string>>(new Set()); const [place, setPlace] = useState<Pick<SetupTarget, 'nodeKey' | 'stageKey'>>(target); const now = whereNow(definition, place, last.current, known.current);
@@ -76,6 +76,7 @@ export function SetupWindow({ d, target, phone, inFlow, onAnother, onNext, onClo
       <div className="walk-done-buttons"><button type="button" className="walk-button ui-press" disabled={d.busy} onClick={tryIt}>{t('tryIt')}</button>
         {onto && <button type="button" className="walk-button is-main ui-press" onClick={() => onNext(waiting)}>{t('onToNew', { name: sceneName(definition, onto) })}</button>}
         {again && !onto && <button type="button" className="walk-button is-main ui-press" onClick={() => onAnother(node.key, index)}>{t(`another_${again}`)}</button>}
+        {inFlow && <button type="button" className="walk-button ui-press" onClick={() => onOpen(node.key)}>{t('toScene')}</button>}
         <button type="button" className={`walk-button ui-press${again || onto ? '' : ' is-main'}`} onClick={() => onClose(node.key)}>{t(inFlow ? 'toMap' : 'toScene')}</button></div>
       {again && !onto && <p className="walk-done-note">{t('sameNext')}</p>}</div>
       : <><div className="walk-left calm">
@@ -88,7 +89,7 @@ export function SetupWindow({ d, target, phone, inFlow, onAnother, onNext, onClo
         <div className="walk-right">{screen}</div></>}
     {close}
     <SceneLibrary context={context} />
-    {filling && <BoardWindow context={{ ...context, tryIt }} play={<WhoPlays {...context} />} onClose={() => onClose(node.key)} />}
+    {filling && <BoardWindow context={{ ...context, tryIt }} play={<WhoPlays {...context} />} onClose={() => { setFilling(false); setDone(true); }} />}
     {asking && <ConfirmDialog safe title={t('keepIt')} text={t('keepText')} confirm={t('removeIt')} onCancel={() => onClose(node.key)} onConfirm={() => { d.undo(); onClose(null); }} />}
     {trying && <ScenePreviewDialog definition={definition} node={node} index={index} initialDevice={stage['game'] === 'count-the-dots' ? 'sharedScreen' : 'phone'} onClose={() => setTrying(false)} />}
   </dialog>, host);

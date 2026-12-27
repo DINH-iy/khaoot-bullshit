@@ -315,7 +315,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
       onLibrary={() => { setMusicOpen(false); setLibraryOpen(true); }} onClose={() => setMusicOpen(false)} />}
     {savePoints && <SavePointsPanel gameId={gameId} d={d} onClose={() => setSavePoints(false)} />}
     {inviting && <InvitePanel gameId={gameId} role={role} onClose={() => setInviting(false)} />}
-    {setup && <SetupWindow key={setup.visit} d={d} target={setup} phone={phone} inFlow={view === 'flow'} onAnother={addAnotherScene} onNext={setUpNext} onClose={closeSetup} />}
+    {setup && <SetupWindow key={setup.visit} d={d} target={setup} phone={phone} inFlow={view === 'flow'} onAnother={addAnotherScene} onNext={setUpNext} onOpen={key => { closeSetup(null); setSelected([key]); setView('scene'); }} onClose={closeSetup} />}
     {settings && <GameSettingsPanel readOnly={d.readOnly} definition={definition} problems={gameIssues.map(issue => ({ message: issue.message, path: issue.path ?? '' }))} onChange={(next, group) => d.change(next, undefined, group)} onLook={() => setView('look')} onMusic={tab => { setSettings(false); setMusicOpen(tab ?? true); }} start={settingsStart} onClose={() => { setSettings(false); setSettingsStart(undefined); }} />}
     {exporting && <ExportPanel text={JSON.stringify({ ...definition, editor: { positions: d.positions } }, null, 2)} outline={() => gameOutline(definition)} title={definition.title} scenes={definition.nodes.length} onCopyGame={d.can('game.copy') && allowed.make ? copyGame : null} onClose={() => setExporting(false)} />}
     <main className="editor-main" data-view={view}>

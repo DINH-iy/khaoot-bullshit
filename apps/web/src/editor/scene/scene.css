@@ -532,7 +532,7 @@
 .preview:not(.scene-canvas) .tv-screen[data-question] { --qu: calc(100cqw / 1440); --qf: calc(var(--qu) * var(--r-scale, 1));
   position: relative; display: flex; flex-direction: column; gap: calc(22 * var(--qu)); padding: calc(40 * var(--qu)) calc(56 * var(--qu)) calc(36 * var(--qu)); overflow: hidden; }
 .preview:not(.scene-canvas) .tv-screen[data-question] > .scene-composition { flex: none; }
-.preview:not(.scene-canvas) .tv-screen[data-question] .composition-copy > p[data-fit-text] { justify-self: center; width: min(100%, calc(1100 * var(--qu))); max-height: calc(160 * var(--qu)); margin: 0;
+.preview:not(.scene-canvas) .tv-screen[data-question] .composition-copy > p[data-fit-text] { justify-self: center; width: min(100%, calc(1100 * var(--qu))); max-height: calc(160 * var(--qu)); margin: 0; padding-block: .1em; /* Letters are taller than this line: without room for them fit-text takes the question for too long. */
   font-size: calc(44 * var(--qf) * var(--box-scale, 1) * var(--fit)); font-weight: 800; line-height: 1.15; text-align: center; }
 .preview:not(.scene-canvas) .tv-screen[data-question] > .options-board { flex: none; display: grid; margin: auto 0; padding: 0; gap: calc(16 * var(--qu)); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .preview:not(.scene-canvas) .tv-screen[data-question] > .options-board[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
