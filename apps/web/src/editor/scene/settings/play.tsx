@@ -13,7 +13,7 @@ const i = (key: TextKeyOf<'editor-inspector'>, values?: Record<string, string | 
 export const secondsName = (seconds: number) => seconds >= 60 && seconds % 60 === 0 ? t('min', { count: seconds / 60 }) : t('sec', { count: seconds });
 export const timeName = (ms: number | null | undefined) => ms ? secondsName(ms / 1000) : t('noLimit');
 /** The times most used for each kind of round. */
-export const PRESETS: Record<string, readonly number[]> = { writing: [30, 60, 90], upload: [30, 60, 90], drawing: [30, 60, 90], challenge: [60, 120, 300] };
+export const PRESETS: Record<string, readonly number[]> = { writing: [30, 60, 90], upload: [30, 60, 90], drawing: [30, 60, 90], challenge: [60, 120, 300], vote: [20, 45, 60] };
 /** Nobody waits for an answer here: a pool match for teams has no bets, and one person or chance picks the route. */
 export const hasTime = (stage: Stage) => !(stage.kind === 'duel' && stage['pick'] === 'teams') && !(stage.kind === 'route' && ['host', 'random'].includes(String((stage['decide'] as { method?: string }).method)));
 export function TimeChips({ stage, edit, readOnly, kind, titled = false }: Pick<SettingContext, 'stage' | 'edit' | 'readOnly' | 'kind'> & { titled?: boolean }) {

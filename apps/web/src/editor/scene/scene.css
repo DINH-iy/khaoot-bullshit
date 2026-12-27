@@ -206,7 +206,7 @@
   .editor .scene-editor.on-phone .part-tabs button[aria-selected="true"] { background: var(--ui-text); color: var(--ui-bg); box-shadow: none; }
   .scene-editor.on-phone :is(.part-title, .part-kind) { display: none; }
   .scene-editor.on-phone .part-top { height: auto; } .scene-editor.on-phone .part-number { min-width: 0; height: auto; padding: 0; background: none !important; color: inherit !important; font: 600 1rem/1 var(--ui-font); }
-  .scene-editor.on-phone .part-problem { position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; box-shadow: 0 0 0 2px var(--ui-bg); }
+  .scene-editor.on-phone .part-problem { position: absolute; top: -3px; right: 0; width: 12px; height: 12px; box-shadow: 0 0 0 2px var(--ui-bg); }
   .scene-editor.on-phone .part-tools { flex-direction: row; } .editor .scene-editor.on-phone .part-tools button { width: 44px; height: 44px; }
   .editor .scene-editor.on-phone .part-add { width: 48px; height: 48px; border-radius: 12px; } .scene-editor.on-phone .part-add span { display: none; }
   .scene-editor.on-phone .canvas-problem { order: 4; align-self: stretch; }

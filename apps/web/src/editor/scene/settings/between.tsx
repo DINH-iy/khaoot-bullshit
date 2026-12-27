@@ -16,12 +16,12 @@ const t = (key: TextKeyOf<'scene-calm'>, values?: Record<string, string | number
 const i = (key: TextKeyOf<'editor-inspector'>, values?: Record<string, string | number>) => translate('editor-inspector', key, values);
 const p = (key: TextKeyOf<'scene-panel'>, values?: Record<string, string | number>) => translate('scene-panel', key, values);
 type Part = Pick<SettingContext, 'stage' | 'edit' | 'readOnly'>;
-const flag = (edit: SettingContext['edit'], field: string) => (on: boolean) => edit(current => { const next: Stage = { ...current }; if (on) next[field] = true; else delete next[field]; return next; }, field);
+export const flag = (edit: SettingContext['edit'], field: string) => (on: boolean) => edit(current => { const next: Stage = { ...current }; if (on) next[field] = true; else delete next[field]; return next; }, field);
 
 // ---------- party choice ----------
 type Decide = { method: string; tie?: string; noVotes?: string; counts?: string };
 const decideOf = (stage: Stage) => stage['decide'] as Decide;
-const voted = (stage: Stage) => !['host', 'random', 'draw'].includes(decideOf(stage).method);
+export const voted = (stage: Stage) => !['host', 'random', 'draw'].includes(decideOf(stage).method);
 /** Changes who decides. You or chance: nobody votes, so no clock, no tie and no default route; a vote gets its clock back. */
 export function withDecide(stage: Stage, change: Partial<Decide>): Stage {
   const before = decideOf(stage); const merged = { ...before, ...change }; const alone = merged.method === 'host' || merged.method === 'random';
@@ -42,13 +42,14 @@ const COUNTS = [['reveal', 'announced', 'eye'], ['live', 'live', 'chart-column']
 export const countsSetting: SettingMaker = ({ stage, edit, readOnly }) => { if (!voted(stage)) return null; const now = decideOf(stage).counts ?? 'reveal';
   return { icon: 'chart-column', name: i('counts'), value: i(COUNTS.find(entry => entry[0] === now)?.[1] ?? 'announced'), body: <ChoiceRows label={i('counts')} value={now} readOnly={readOnly} choices={COUNTS.map(([value, key, icon]) => ({ value: value as string, label: i(key), icon }))} onChange={counts => edit(current => withDecide(current, { counts }), 'counts')} /> }; };
 /** What can be chosen, and where each choice leads. */
-export function RouteOptions({ definition, node, change, readOnly, titled = true }: Pick<SettingContext, 'definition' | 'node' | 'change' | 'readOnly'> & { titled?: boolean }) {
+const NEW = '\u0000new';
+export function RouteOptions({ definition, node, change, readOnly, titled = true, onNew }: Pick<SettingContext, 'definition' | 'node' | 'change' | 'readOnly'> & { titled?: boolean; /** Makes a new scene for this choice (the steps). */ onNew?: ((option: string) => void) | undefined }) {
   const options = optionsOf(node); const numbers = new Map(definition.nodes.map((entry, at) => [entry.key, at + 1])); const others = definition.nodes.filter(entry => entry.key !== node.key);
   const edgeOf = (option: string) => definition.edges.find(edge => edge.from === node.key && edge.option === option);
   const lead = (option: string, to: string) => { const edge = edgeOf(option); change(to ? connect(definition, node.key, option, to) : edge ? disconnect(definition, edge.key) : definition); };
   return <RowList label={t('theyCanChoose')} titled={titled} inside max={8} min={2} maxLength={240} readOnly={readOnly}
-    rows={options.map(option => { const to = edgeOf(option.key)?.to ?? ''; return { key: option.key, value: option.label, after: <span className="calm-target" data-empty={!to || undefined}><Dropdown label={i('leadsTo', { option: option.label })} value={to} disabled={readOnly} onChange={value => lead(option.key, value)}
-      options={[{ value: '', label: t('notYet') }, ...others.map(other => { const problem = connectProblem(definition, node.key, option.key, other.key); return { value: other.key, disabled: Boolean(problem) && to !== other.key, label: t('sceneN', { number: numbers.get(other.key)! }),
+    rows={options.map(option => { const to = edgeOf(option.key)?.to ?? ''; return { key: option.key, value: option.label, after: <span className="calm-target" data-empty={!to || undefined}><Dropdown label={i('leadsTo', { option: option.label })} value={to} disabled={readOnly} onChange={value => value === NEW ? onNew?.(option.key) : lead(option.key, value)}
+      options={[{ value: '', label: t('notYet') }, ...(onNew ? [{ value: NEW, label: translate('scene-setup', 'newScene') }] : []), ...others.map(other => { const problem = connectProblem(definition, node.key, option.key, other.key); return { value: other.key, disabled: Boolean(problem) && to !== other.key, label: t('sceneN', { number: numbers.get(other.key)! }),
         sub: `${sceneName(definition, other.key)}${problem === 'circle' ? i('circle') : problem === 'same-scene' ? i('sameScene') : ''}` }; })]} /></span> }; })}
     words={{ field: number => i('routeName', { number }), remove: number => i('removeRoute', { number }), add: translate('editor-bar', 'addOption') }}
     onType={(key, label) => change(setRouteOptions(definition, node.key, options.map(option => option.key === key ? { ...option, label } : option)), `${node.key}:route-${key}`)}
@@ -93,8 +94,8 @@ export const teamWordsSetting: SettingMaker = ({ stage, edit, readOnly }) => {
 
 // ---------- a round ----------
 type Round = { name?: string; style?: 'own'; graphic?: RoundGraphic; number?: false; final?: true; auto?: true; chip?: false; backdrop?: true };
-const roundOf = (stage: Stage) => (stage['newRound'] ?? {}) as Round;
-const setRound = (edit: SettingContext['edit']) => (change: Partial<Record<keyof Round, unknown>>, field: string) => edit(current => { const next = { ...(current['newRound'] as object), ...change } as Record<string, unknown>; for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key]; return { ...current, newRound: next }; }, field);
+export const roundOf = (stage: Stage) => (stage['newRound'] ?? {}) as Round;
+export const setRound = (edit: SettingContext['edit']) => (change: Partial<Record<keyof Round, unknown>>, field: string) => edit(current => { const next = { ...(current['newRound'] as object), ...change } as Record<string, unknown>; for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key]; return { ...current, newRound: next }; }, field);
 export function RoundName({ stage, edit, readOnly, autoFocus = false }: Part & { autoFocus?: boolean }) {
   return <Field label={t('name')}><TextBox value={roundOf(stage).name ?? ''} max={40} placeholder={p('roundNamePlaceholder')} readOnly={readOnly} autoFocus={autoFocus} onChange={value => setRound(edit)({ name: value.trim() ? value : undefined }, 'round-name')} /></Field>;
 }
@@ -129,8 +130,8 @@ export const textSetting: SettingMaker = context => ({ icon: 'align-left', name:
 export const nothingSetting: SettingMaker = ({ kind }) => ({ icon: 'info', name: '', value: '', body: <p className="calm-nothing"><Icon name="check" size={20} /><span>{t(kind === 'points' ? 'nothingPoints' : 'nothingEnd')}</span></p> });
 
 // ---------- scores ----------
-export function Scores({ stage, edit, readOnly }: Part) {
-  return <ChoiceRows titled label={t('whoseScores')} value={String(stage['show'] ?? 'players')} readOnly={readOnly} choices={[{ value: 'players', label: t('players'), icon: 'user' }, { value: 'teams', label: t('teams'), icon: 'users' }, { value: 'both', label: t('both'), icon: 'layers' }]} onChange={show => edit(current => ({ ...current, show }), 'show')} />;
+export function Scores({ stage, edit, readOnly, titled = true }: Part & { titled?: boolean }) {
+  return <ChoiceRows titled={titled} label={t('whoseScores')} value={String(stage['show'] ?? 'players')} readOnly={readOnly} choices={[{ value: 'players', label: t('players'), icon: 'user' }, { value: 'teams', label: t('teams'), icon: 'users' }, { value: 'both', label: t('both'), icon: 'layers' }]} onChange={show => edit(current => ({ ...current, show }), 'show')} />;
 }
 export const scoresSetting: SettingMaker = context => ({ icon: 'star', name: t('whoseScores'), value: '', body: <Scores {...context} /> });
 export const scorePoints: SettingMaker = ({ stage, edit, readOnly }) => { const round = stage['round'] === true; return { icon: 'star', name: i('scorePoints'), value: i(round ? 'scoreRound' : 'scoreTotals'), body: <Chips label={i('scorePoints')} value={round ? 'round' : 'total'} readOnly={readOnly} choices={[{ value: 'total', label: i('scoreTotals') }, { value: 'round', label: i('scoreRound') }]}

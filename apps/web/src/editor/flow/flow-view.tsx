@@ -31,6 +31,7 @@ import { CardThumb } from './card-thumb.js';
 import { musicSummary, ownMusicStage } from '../scene/fields/music-fields.js';
 import { FlowList } from './flow-list.js';
 import { PHONE, useMatches } from '../shell/bar-model.js';
+import { withEarlierRound } from '../scene/settings/rounds.js';
 
 interface Connecting { from: string; option: string | undefined; pointer: Point; target: string | null; blocked: string | null; rewire: string | null }
 interface Box { from: Point; to: Point }
@@ -391,7 +392,7 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
     games.keys.forEach((key, index) => { placed = { ...placed, [key]: freeSpot(games.definition, placed, key, { x: snap(spot.x + CARD_WIDTH + GRID * 4), y: snap(spot.y + index * (192 + GRID)) }) }; });
     // The draw and its games are one group: selected and moved together, Alt-click takes one scene.
     if (games.keys.length) placed = grouped(placed, [result.key, ...games.keys]);
-    change(games.definition, placed); setAdding(null); select([result.key]); onAdded(games.definition, result.key); requestAnimationFrame(() => reveal(spot));
+    const next = withEarlierRound(games.definition, result.key); change(next, placed); setAdding(null); select([result.key]); onAdded(next, result.key); requestAnimationFrame(() => reveal(spot));
   };
   const selectedBends = selectedEdge ? bendsOf(positions, selectedEdge) : [];
   // The selected arrow's actions (its toolbar and its right-click menu).

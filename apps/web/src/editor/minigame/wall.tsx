@@ -20,11 +20,11 @@ export function GamePicture({ of, className = '' }: { of: WallCard['how']; class
   return <span className={`setup-picture ht ${className}`} data-tint={of.tint} aria-hidden="true"><HowPicture of={of.key} picture={of.poster} /></span>;
 }
 
-function Card({ card, chosen, middle, onPick }: { card: WallCard; chosen: boolean; middle: boolean; onPick: () => void }) {
+export function Card({ card, chosen, middle = false, disabled = false, onPick }: { card: WallCard; chosen: boolean; middle?: boolean; disabled?: boolean; onPick: () => void }) {
   const id = useId();
   // Back to the still picture (its best moment) after it moved: a fresh picture stands there again.
   const [still, setStill] = useState(0); const rest = () => setStill(count => count + 1);
-  return <button type="button" className={`setup-card${middle ? ' is-middle' : ''}`} data-game={card.key} aria-pressed={chosen} aria-describedby={id} onClick={onPick} onPointerLeave={rest} onBlur={rest}>
+  return <button type="button" className={`setup-card${middle ? ' is-middle' : ''}`} data-game={card.key} aria-pressed={chosen} aria-describedby={id} disabled={disabled} onClick={onPick} onPointerLeave={rest} onBlur={rest}>
     <GamePicture key={still} of={card.how} />
     {chosen && <span className="setup-card-check" aria-hidden="true"><Icon name="check" size={18} /></span>}
     <span className="setup-card-name">{card.name}</span>

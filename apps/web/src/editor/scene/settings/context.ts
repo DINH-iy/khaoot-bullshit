@@ -15,6 +15,7 @@ export interface SettingContext {
   /** Opens another setting of this scene in the same panel. */ open: (key: string) => void;
   /** The library, for the scene's picture, video or song. */ media: { open: boolean; editCurrent: boolean; show: (editCurrent?: boolean, start?: MediaStart) => void; /** What the library opens on. */ start?: MediaStart | undefined; /** The window the library has to be in to be on top of it. */ into?: Element | null | undefined; close: () => void; selected: string | undefined; select: (key?: string) => void; /** Selects the picture on the canvas. */ onCanvas?: (() => void) | undefined };
   texts: { target: SceneContentTarget; select: (target: SceneContentTarget) => void };
+  /** In the steps: a scene that was made on the way, whose own steps come after these. */ later?: ((nodeKey: string) => void) | undefined;
   addTeams: (stage: Stage) => void; /** Opens another scene. */ toScene: (key: string) => void; /** Shows this scene in Flow. */ toFlow: () => void; /** Adds a part after this one. */ addPart?: (() => void) | undefined; tryIt?: (() => void) | undefined;
 }
 export type Edit = SettingContext['edit'];

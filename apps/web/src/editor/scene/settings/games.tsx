@@ -99,9 +99,9 @@ function DrawRow({ card, name, number, removable, readOnly, onEdit, onOpen, onCh
     {onOpen && <button type="button" className="calm-icon ui-press" aria-label={t('toItsScene', { game: name })} title={t('toItsScene', { game: name })} onClick={onOpen}><Icon name="chevron-right" size={17} /></button>}
     {!readOnly && <button type="button" className="calm-icon ui-press" disabled={!removable} aria-label={d('remove', { game: name })} title={d('remove', { game: name })} onClick={onRemove}><Icon name="x" size={17} /></button>}</div>;
 }
-/** The games of a draw. In this one scene (`draw`) each keeps its own settings; with routes every game is a scene of its own, set up there. A game is in a draw once. */
-export function DrawnGames({ definition, node, index, stage, kind, change, edit, readOnly, toScene }: Pick<SettingContext, 'toScene' | 'definition' | 'node' | 'index' | 'stage' | 'kind' | 'change' | 'edit' | 'readOnly'>) {
-  const d = useTexts('minigame-draw-fields'); const [picking, setPicking] = useState<number | 'new'>(); const [editing, setEditing] = useState<number>(); const routes = kind === 'draw-routes'; const teams = (stage['play'] as { kind?: string } | undefined)?.kind === 'teams' || (definition['play'] as { kind?: string } | undefined)?.kind === 'teams';
+/** What is in a draw now, and how to change that. In this one scene (`draw`) each keeps its own settings; with routes every game is a scene of its own, set up there. A game is in a draw once. */
+export function drawOf({ definition, node, stage, kind, change, edit }: Pick<SettingContext, 'definition' | 'node' | 'stage' | 'kind' | 'change' | 'edit'>) {
+  const routes = kind === 'draw-routes'; const teams = (stage['play'] as { kind?: string } | undefined)?.kind === 'teams' || (definition['play'] as { kind?: string } | undefined)?.kind === 'teams';
   const options = routes ? optionsOf(node) : []; const draw = routes ? [] : (stage['draw'] as DrawEntry[] | undefined) ?? [];
   const target = (at: number) => definition.edges.find(edge => edge.from === node.key && edge.option === options[at]?.key)?.to; const targetStage = (at: number) => definition.nodes.find(entry => entry.key === target(at))?.stages[0];
   const games: (string | null)[] = routes ? options.map(option => drawGameOf(definition, node.key, option)) : draw.map(entry => entry.game);
@@ -111,17 +111,22 @@ export function DrawnGames({ definition, node, index, stage, kind, change, edit,
   const setDraw = (next: DrawEntry[], field: string) => edit(current => ({ ...current, draw: next, game: next[0]!.game }), field);
   const entry = (key: string): DrawEntry => { const preset = mapPresetOf(key); return { game: gameOf(key), ...(preset ? { settings: mapPresetSettings(preset) as Record<string, unknown> } : {}), durationMs: MINIGAMES[gameOf(key)].defaultSeconds * 1000 }; };
   const setGame = (next: Definition, option: string, key: string) => { const changed = withDrawGame(next, node.key, option, gameOf(key)); const to = changed.edges.find(edge => edge.from === node.key && edge.option === option)?.to; const preset = mapPresetOf(key); return preset && to ? updateStage(changed, to, 0, current => current['game'] === MAP_GAME ? { ...current, settings: mapPresetSettings(preset) } : current) : changed; };
-  const pick = (key: string) => { const at = picking; setPicking(undefined); if (at === undefined || (at !== 'new' && cardAt(at) === key)) return;
+  const pick = (at: number | 'new', key: string) => { if (at !== 'new' && cardAt(at) === key) return;
     if (!routes) { setDraw(at === 'new' ? [...draw, entry(key)] : draw.map((other, position) => position === at ? entry(key) : other), 'draw'); return; }
     if (at !== 'new') { change(setGame(definition, options[at]!.key, key), `${node.key}:draw-${options[at]!.key}`); return; }
     const option = uniqueKey('game', options.map(other => other.key)); const added = addDrawGames(setRouteOptions(definition, node.key, [...options, { key: option, label: gameName(gameOf(key)) }]), node.key); change(setGame(added.definition, option, key), undefined, added.keys); };
   const remove = (at: number) => routes ? change(setRouteOptions(definition, node.key, options.filter((_, position) => position !== at))) : setDraw(draw.filter((_, position) => position !== at), 'draw');
+  return { routes, options, draw, games, target, cardAt, taken, setDraw, pick, remove };
+}
+export function DrawnGames(context: Pick<SettingContext, 'toScene' | 'definition' | 'node' | 'index' | 'stage' | 'kind' | 'change' | 'edit' | 'readOnly'>) {
+  const { definition, node, index, stage, readOnly, toScene } = context; const { routes, options, draw, games, target, cardAt, taken, setDraw, pick, remove } = drawOf(context);
+  const d = useTexts('minigame-draw-fields'); const [picking, setPicking] = useState<number | 'new'>(); const [editing, setEditing] = useState<number>();
   // One game of this scene is set up as if it were the scene; what changes goes back into its entry.
   const standIn = editing === undefined || routes ? undefined : { ...stage, game: draw[editing]!.game, settings: draw[editing]!.settings, durationMs: draw[editing]!.durationMs === undefined ? stage.durationMs : draw[editing]!.durationMs, draw: undefined } as Stage;
   return <div className="calm-games">{games.map((game, at) => { const card = cardAt(at); return <DrawRow key={routes ? options[at]!.key : game} number={at + 1} readOnly={readOnly} removable={games.length > 2} card={card ? wallCard(card) : null} name={card ? wallCard(card).name : options[at]?.label ?? ''}
       {...(routes ? { onOpen: target(at) ? () => toScene(target(at)!) : undefined } : { onEdit: () => setEditing(at) })} onChange={() => setPicking(at)} onRemove={() => remove(at)} />; })}
     {!readOnly && <button type="button" className="calm-add ui-press" aria-haspopup="dialog" aria-label={d('add')} title={d('add')} disabled={games.length >= 8} onClick={() => setPicking('new')}><Icon name="plus" size={18} /></button>}
-    {picking !== undefined && <MinigameWallDialog without={taken(picking === 'new' ? undefined : picking)} onPick={pick} onClose={() => setPicking(undefined)} />}
+    {picking !== undefined && <MinigameWallDialog without={taken(picking === 'new' ? undefined : picking)} onPick={key => { setPicking(undefined); pick(picking, key); }} onClose={() => setPicking(undefined)} />}
     {editing !== undefined && standIn && <MinigameSetUp definition={updateStage(definition, node.key, index, () => standIn)} nodeKey={node.key} index={index} start="set-up" inDraw={taken(editing)} onClose={() => setEditing(undefined)}
       onApply={next => setDraw(draw.map((other, at) => at !== editing ? other : { game: String(next['game']), ...(next['settings'] ? { settings: next['settings'] as Record<string, unknown> } : {}), ...(next.durationMs !== stage.durationMs || other.durationMs !== undefined ? { durationMs: next.durationMs } : {}) } as DrawEntry), `draw-${editing}`)} />}</div>;
 }
@@ -144,10 +149,10 @@ export function DuelCard({ stage, edit }: Pick<SettingContext, 'stage' | 'edit'>
     <DuelFields part="contest" stage={stage} onChange={(next, field) => edit(() => next, field)} /></div>;
 }
 export const contestSetting: SettingMaker = context => ({ icon: 'swords', name: t('duel'), value: '', body: <DuelCard {...context} /> });
-export function Battlers({ stage, edit, readOnly, addTeams, definition, node, index }: SettingContext) {
+export function Battlers({ stage, edit, readOnly, addTeams, definition, node, index, titled = true }: SettingContext & { titled?: boolean }) {
   const pool = useTexts('hosted-pool'); const teams = isPool(stage); const chosen = String(stage['pick'] ?? 'random'); const incoming = definition.edges.filter(edge => edge.to === node.key); const makes = (key: string) => definition.nodes.find(entry => entry.key === key)?.stages.some(part => part.kind === 'teams');
   const ready = node.stages.slice(0, index).some(part => part.kind === 'teams') || (node.key !== definition.startNodeKey && incoming.length > 0 && incoming.every(edge => makes(edge.from)));
-  return <><ChoiceRows titled label={t('whoBattles')} value={chosen} readOnly={readOnly} choices={[{ value: 'random', label: t('twoRandom'), icon: 'shuffle' }, { value: 'host', label: t('youPick'), icon: 'hand' }, ...(teams ? [{ value: 'teams', label: pool('teams'), icon: 'users' as const }] : [])]} onChange={pick => edit(current => ({ ...current, pick }), 'pick')} />
+  return <><ChoiceRows titled={titled} label={t('whoBattles')} value={chosen} readOnly={readOnly} choices={[{ value: 'random', label: t('twoRandom'), icon: 'shuffle' }, { value: 'host', label: t('youPick'), icon: 'hand' }, ...(teams ? [{ value: 'teams', label: pool('teams'), icon: 'users' as const }] : [])]} onChange={pick => edit(current => ({ ...current, pick }), 'pick')} />
     {teams && chosen === 'teams' && (ready ? <p className="calm-note">{pool('teamsReady')}</p> : !readOnly && <button type="button" className="calm-button ui-press" onClick={() => addTeams(stage)}><Icon name="plus" size={16} />{pool('addTeams')}</button>)}</>;
 }
 export const battlersSetting: SettingMaker = context => ({ icon: 'users', name: t('whoBattles'), value: '', body: <Battlers {...context} /> });
@@ -159,17 +164,17 @@ export const contestRules: SettingMaker = ({ stage, edit }) => { const contest =
 type WheelNote = 'host' | 'round' | 'once' | 'never';
 const noteOf = (stage: Stage) => ((stage['spin'] as { note?: WheelNote } | undefined)?.note ?? 'host');
 const NOTES = { host: 'noteHost', round: 'noteRound', once: 'noteOnce', never: 'noteNever' } as const;
-export function AfterSpin({ stage, edit, readOnly, titled = false }: Pick<SettingContext, 'stage' | 'edit' | 'readOnly'> & { titled?: boolean }) {
-  return <ChoiceRows titled={titled} label={t('afterSpin')} value={noteOf(stage)} readOnly={readOnly} choices={([['host', 'hand'], ['round', 'flag'], ['once', 'arrow-right'], ['never', 'eye-off']] as const).map(([value, icon]) => ({ value, icon, label: t(NOTES[value]) }))}
+export function AfterSpin({ stage, edit, readOnly, titled = false, label = t('afterSpin') }: Pick<SettingContext, 'stage' | 'edit' | 'readOnly'> & { titled?: boolean; label?: string }) {
+  return <ChoiceRows titled={titled} label={label} value={noteOf(stage)} readOnly={readOnly} choices={([['host', 'hand'], ['round', 'flag'], ['once', 'arrow-right'], ['never', 'eye-off']] as const).map(([value, icon]) => ({ value, icon, label: t(NOTES[value]) }))}
     onChange={note => edit(current => { const { note: _old, ...rest } = current['spin'] as { wheel: string; note?: string }; return { ...current, spin: note === 'host' ? rest : { ...rest, note } }; }, 'spin')} />;
 }
 /** The slices of the wheel this scene spins. The wheel is the game's, so a change here is there too. */
-export function WheelSlices({ definition, stage, change, edit, readOnly }: Pick<SettingContext, 'definition' | 'stage' | 'change' | 'edit' | 'readOnly'>) {
+export function WheelSlices({ definition, stage, change, edit, readOnly, titled = true }: Pick<SettingContext, 'definition' | 'stage' | 'change' | 'edit' | 'readOnly'> & { titled?: boolean }) {
   const s = useTexts('editor-settings'); const p = useTexts('scene-panel'); const wheels = wheelsOf(definition); const wheel = wheels.find(entry => entry.key === (stage['spin'] as { wheel?: string } | undefined)?.wheel);
   if (!wheel) return <p className="calm-problem"><Icon name="triangle-alert" size={16} /><span>{s('wheelMissing')}</span></p>;
   const set = (entries: typeof wheel.entries, field: string) => change(withWheels(definition, wheels.map(entry => entry.key === wheel.key ? { ...entry, entries } : entry)), `wheel:${wheel.key}:${field}`); const colours = wheel.colors ?? resolveTheme(layerOf(definition, { kind: 'game' }).theme).colors.answers;
   return <>{wheels.length > 1 && <Field label={p('whichWheel')}><Dropdown value={wheel.key} onChange={key => edit(current => ({ ...current, spin: { ...(current['spin'] as object), wheel: key } }), 'spin')} options={wheels.map(entry => ({ value: entry.key, label: p('wheelSlices', { wheel: entry.title || s('thisWheel'), count: entry.entries.length }) }))} /></Field>}
-    <RowList label={t('onTheWheel')} max={40} min={2} maxLength={80} readOnly={readOnly} rows={wheel.entries.map((entry, at) => ({ key: entry.key, value: entry.label, tile: '', colour: colours[at % colours.length] }))}
+    <RowList titled={titled} label={t('onTheWheel')} max={40} min={2} maxLength={80} readOnly={readOnly} rows={wheel.entries.map((entry, at) => ({ key: entry.key, value: entry.label, tile: '', colour: colours[at % colours.length] }))}
       words={{ field: number => s('entryOf', { number, wheel: wheel.title }), remove: number => s('removeEntry', { number, wheel: wheel.title }), move: number => p('moveSlice', { number }), add: p('addSlice') }}
       onType={(key, label) => set(wheel.entries.map(entry => entry.key === key ? { ...entry, label } : entry), `entry-${key}`)} onRemove={key => set(wheel.entries.filter(entry => entry.key !== key), 'entries')} onMove={(key, to) => set(moved(wheel.entries, key, to), 'entries')}
       onAdd={() => set([...wheel.entries, { key: uniqueKey('entry', wheel.entries.map(entry => entry.key)), label: '' }], 'entries')} /></>;
@@ -189,12 +194,12 @@ export const sceneWheel: SettingMaker = ({ definition, stage, edit, readOnly }) 
 // ---------- the quiz board ----------
 export const setBoardOf = (edit: SettingContext['edit']) => (board: QuizBoard, field: string) => edit(current => ({ ...current, board }), `board-${field}`);
 /** The big window of page 70, opened from a button; `play` is its own Who plays. */
-function BoardWindow({ context, startAt, onClose, play }: { context: SettingContext; startAt?: string | undefined; onClose: () => void; play: ReactNode }) {
+export function BoardWindow({ context, startAt, onClose, play }: { context: SettingContext; startAt?: string | undefined; onClose: () => void; play: ReactNode }) {
   const board = boardOf(context.stage); return board && <QuizBoardWindow definition={context.definition} node={context.node} index={context.index} board={board} readOnly={context.readOnly} onBoard={setBoardOf(context.edit)} playFields={play} startAt={startAt} onClose={onClose} tryIt={context.tryIt} />;
 }
-export function Categories({ stage, edit, readOnly }: Pick<SettingContext, 'stage' | 'edit' | 'readOnly'>) {
+export function Categories({ stage, edit, readOnly, titled = true }: Pick<SettingContext, 'stage' | 'edit' | 'readOnly'> & { titled?: boolean }) {
   const board = boardOf(stage)!; const set = setBoardOf(edit);
-  return <RowList label={q('categories')} max={8} min={1} maxLength={40} readOnly={readOnly} rows={board.categories.map((category, at) => ({ key: String(at), value: category.name, placeholder: translate('editor-model', 'categoryN', { number: at + 1 }) }))}
+  return <RowList titled={titled} label={q('categories')} max={8} min={1} maxLength={40} readOnly={readOnly} rows={board.categories.map((category, at) => ({ key: String(at), value: category.name, placeholder: translate('editor-model', 'categoryN', { number: at + 1 }) }))}
     words={{ field: number => q('categoryName', { number }), remove: number => t('removeCategory', { number }), add: q('addCategory') }} onType={(key, name) => set(withName(board, Number(key), name), `category-${key}`)}
     onRemove={key => set(removeCategory(board, Number(key)), 'categories')} onAdd={() => set(addCategory(board, translate('editor-model', 'categoryN', { number: board.categories.length + 1 })), 'categories')} />;
 }

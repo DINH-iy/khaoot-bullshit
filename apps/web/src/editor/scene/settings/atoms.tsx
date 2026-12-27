@@ -19,7 +19,10 @@ export function TextBox({ value, onChange, max, placeholder, readOnly = false, t
   value: string; onChange: (value: string, caret: number) => void; max: number; placeholder?: string | undefined; readOnly?: boolean; tall?: boolean; label?: string; autoFocus?: boolean; /** `{name}` and the like can be put in it. */ placeholders?: boolean;
 }) {
   const box = useRef<HTMLTextAreaElement>(null);
-  useLayoutEffect(() => { const area = box.current; if (!area) return; area.style.height = 'auto'; area.style.height = `${area.scrollHeight + 2}px`; }, [value]);
+  const fit = () => { const area = box.current; if (!area) return; area.style.height = 'auto'; area.style.height = `${area.scrollHeight + 2}px`; };
+  useLayoutEffect(fit, [value]);
+  // Also when it gets another width: a window that opens has none at first.
+  useEffect(() => { const area = box.current; if (!area) return; let width = area.clientWidth; const watch = new ResizeObserver(() => { if (area.clientWidth !== width) { width = area.clientWidth; fit(); } }); watch.observe(area); return () => watch.disconnect(); }, []);
   return <textarea ref={box} className={`calm-input ${tall ? 'is-tall' : 'is-line'}`} rows={1} value={value} maxLength={max} placeholder={placeholder} disabled={readOnly} aria-label={label} autoFocus={autoFocus} {...(placeholders ? { 'data-placeholders': '' } : {})}
     onChange={event => onChange(event.currentTarget.value, event.currentTarget.selectionEnd)} />;
 }

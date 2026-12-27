@@ -22,7 +22,11 @@
 .walk-window .walk-steps button[aria-current] { color: var(--ui-text); }
 .walk-window .walk-steps button:not(:disabled, [aria-current]) { cursor: pointer; }
 .walk-window .walk-steps button:not(:disabled, [aria-current]):hover { color: var(--ui-text); }
-/* Six steps or more: their names stay whole. */
+/* Up to four: as wide as each other, unless a name needs more. */
+.walk-steps:not(:has(> :nth-child(5))) li { min-width: max-content; }
+/* Five steps or more: their names stay whole. */
+.walk-steps:has(> :nth-child(5)) li { flex: 1 1 auto; }
+.walk-window .walk-steps:has(> :nth-child(5)) button { gap: 4px; font-size: .8125rem; }
 .walk-steps:has(> :nth-child(6)) { gap: 8px; }
 .walk-steps:has(> :nth-child(6)) li { flex: 1 1 auto; }
 .walk-window .walk-steps:has(> :nth-child(6)) button { gap: 3px; font-size: .75rem; letter-spacing: -.01em; }
@@ -30,8 +34,8 @@
 .walk-steps button > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 .walk-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 43px 32px 16px; overflow-y: auto; scrollbar-width: thin; }
-.walk-body:first-child { padding-top: 28px; }
-.walk-hint { margin: 8px 0 0; color: var(--ui-muted); font: 500 .9375rem/1.4 var(--ui-font); }
+.walk-body:first-child { padding-top: 53px; }
+.walk-hint { margin: 11px 0 0; color: var(--ui-muted); font: 500 .9375rem/1.4 var(--ui-font); }
 .walk-fields { display: flex; flex-direction: column; gap: 28px; margin-top: 25px; animation: walk-step var(--ui-dur-tab) var(--ui-ease) both; }
 .walk-always { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; margin-top: auto; padding-top: 24px; color: var(--ui-muted); font: 500 .875rem/1.35 var(--ui-font); cursor: pointer; }
 .walk-window .walk-always .ui-switch { flex: none; width: 44px; height: 26px; min-height: 0; margin: 0; }
@@ -125,16 +129,95 @@
   .walk-criteria > .calm-note { margin-top: 8px; }
   .calm-picture-tools > button { min-height: 56px; border-radius: 14px; font-size: 1rem; }
   .walk-doodle { padding: 12px; border-radius: 16px; background: var(--ui-soft); }
+
+  .walk-words.is-line .calm-input { min-height: 73px; padding-block: 21px; font-size: 1.375rem; }
+  .walk-words.is-small .calm-input { min-height: 60px; padding-block: 15px; font-size: 1.1875rem; }
+  /* Under a title that already asks it, the first name is only read out. */
+  .walk-number > .calm-field:first-child > :first-child, .walk-game > [data-button=doors] :is(.setup-label, .calm-label, legend):has(+ .setup-doors), .walk-entrances .field-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .walk-number > .calm-field:first-child .calm-input { min-height: 88px; font: 700 2.25rem/1.2 var(--ui-font); }
+  .calm-lines:not(:has(.calm-tick, .is-inside)) { gap: 8px; }
+  .calm-lines:not(:has(.calm-tick, .is-inside)) .calm-line-input { height: 58px; min-height: 58px; }
+  .calm-field:has(> .calm-lines) + .walk-switches { margin-top: -14px; }
+  .walk-game .setup-doors { gap: 10px; }
+  .walk-game .setup-door { width: 80px; height: 150px; }
+  .walk-game .setup-door input { font-size: 2.5rem; }
+  .walk-game .setup-label { font-size: 1.0625rem; }
+  .walk-texts, .walk-switches { display: flex; flex-direction: column; gap: 18px; }
+  .walk-switches { gap: 6px; }
+  .walk-short .calm-row { min-height: 62px; }
+  .walk-short .calm-row:has(small) { min-height: 70px; }
+  .walk-number { display: flex; flex-direction: column; gap: 24px; }
+  .walk-under { margin-top: -10px; }
+  .walk-none { display: flex; flex-direction: column; gap: 16px; }
+
+  .walk-rows-points .qbe-table { gap: 10px 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; border: 0; font: 650 1.125rem/1.2 var(--ui-font); }
+  .walk-rows-points .qbe-table > b, .walk-rows-points .qbe-table-row > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .walk-rows-points .qbe-table > span { font-size: .9375rem; }
+  .walk-rows-points .qbe-table input { box-sizing: border-box; width: 100%; height: 56px; min-height: 0; border-radius: 14px; padding: 0 18px; border: 1px solid var(--ui-border-strong); font: 700 1.1875rem/1.2 var(--ui-font); text-align: left; }
+  .walk-rows-points .qbe-table input.is-right { color: var(--ui-ok); } .walk-rows-points .qbe-table input.is-wrong { color: var(--ui-danger); }
+
+  .walk-entrances .choice-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .walk-entrances .choice-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; width: auto; min-height: 104px; margin: 0; padding: 8px; border: 0; border-radius: 16px; background: var(--ui-soft); color: var(--ui-text); font: 650 1rem/1.2 var(--ui-font); box-shadow: none; }
+  .walk-entrances .choice-tile svg { width: 28px; height: 28px; color: inherit; }
+  .walk-entrances .choice-tile:is([aria-pressed="true"], [aria-checked="true"]) { background: var(--ui-accent-soft); color: var(--ui-accent-text); box-shadow: inset 0 0 0 2.5px var(--ui-accent); }
 }
+
+/* The wall of games, three in a row: the cards scroll under the title and the search. */
+@media (min-width: 901px) {
+  .walk-body:has(.walk-wall) { overflow: hidden; padding-bottom: 0; }
+  .walk-body:has(.walk-wall) .walk-fields, .walk-body .walk-wall { flex: 1 1 auto; min-height: 0; }
+  .walk-window .walk-body .walk-cards { flex: 1 1 0; min-height: 0; align-content: start; padding-bottom: 40px; overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; mask-image: linear-gradient(to top, transparent, #000 48px); }
+}
+.walk-wall { display: flex; flex-direction: column; gap: 16px; }
+.walk-window .walk-search { display: flex; align-items: center; gap: 12px; box-sizing: border-box; height: 52px; padding: 0 16px; border: 1px solid var(--ui-border-strong); border-radius: 14px; background: var(--ui-bg); color: var(--ui-muted); }
+.walk-window .walk-search:focus-within { border-color: var(--ui-accent); box-shadow: inset 0 0 0 1.5px var(--ui-accent); }
+.walk-window .walk-search input { flex: 1; min-width: 0; min-height: 0; height: 100%; margin: 0; padding: 0; border: 0; outline: 0; background: none; box-shadow: none; color: var(--ui-text); font: 500 1.0625rem/1.3 var(--ui-font); }
+.walk-window .walk-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 14px 10px; padding: 3px; margin: -3px; }
+.walk-window .setup-card .setup-picture { box-sizing: border-box; width: 100%; height: 92px; aspect-ratio: auto; }
+.walk-window .setup-card { align-self: start; }
+.walk-window .setup-card-name { margin-top: 7px; font-size: .875rem; }
+.walk-window .setup-card:disabled { opacity: .4; }
+.walk-window .walk-all { display: inline-flex; align-items: center; justify-content: center; gap: 10px; align-self: flex-start; min-height: 48px; margin: 0; padding: 8px 18px; border: 0; border-radius: 14px; background: var(--ui-soft); color: var(--ui-text); font: 650 1rem/1.2 var(--ui-font); }
+.walk-window .walk-pick { max-width: none; max-height: none; margin: auto; padding: 0; border: 0; border-radius: 16px; background: none; overflow: visible; }
+.walk-pick::backdrop { background: light-dark(rgb(24 24 27 / .42), rgb(0 0 0 / .62)); }
 
 /* A narrow window and a phone (views phone-*): the screen on top, the step under it, one wide button. */
 @media (max-width: 900px) {
   .walk-window { width: 100vw; height: 100dvh; border-radius: 0; }
   .walk-window[open] { display: flex; flex-direction: column; }
   .editor .walk-window .walk-left.calm.calm.calm { display: contents; }
-  .walk-steps { order: 1; padding: 24px 74px 0 16px; }
+  .walk-steps { order: 1; align-items: center; min-height: 58px; gap: 8px; padding: max(14px, env(safe-area-inset-top)) 74px 0 16px; }
+  .walk-steps li { padding-top: 6px; }
+  .walk-window .walk-steps button { position: absolute; inset: -19px 0; width: 100%; }
+  .walk-steps button > svg { display: none; }
+  .walk-steps button > span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .walk-window h2 { font-size: 1.75rem; }
+  .walk-window .walk-button.is-main { flex: 1 1 auto; }
+  .walk-space { display: none; }
+  .walk-window .walk-button { padding-inline: 20px; }
+  .walk-window .walk-foot .walk-button:not(.is-main) { min-width: 100px; }
   .walk-right { order: 2; flex: none; padding: 16px 16px 0; background: none; }
   .walk-body, .walk-body:first-child { order: 3; padding: 22px 16px 12px; }
+  .walk-body { overscroll-behavior: contain; }
+  .walk-screen .small-screen { box-shadow: 0 0 0 1px var(--ui-border-strong); }
+  .walk-window .walk-done { padding: 76px 16px 32px; justify-content: flex-start; }
+  .walk-window .walk-done h2 { font-size: 2rem; }
+  .walk-window .walk-done .walk-screen { margin: 24px 0 32px; }
+  .walk-window .walk-done .walk-button { flex: 1 1 auto; }
+  .editor .walk-window .walk-left.calm.calm.calm.calm .is-inside .calm-line-moves { display: none; }
+  .editor .walk-window .walk-left.calm.calm.calm.calm .is-inside:not(:focus-within) .calm-line-remove { display: none; }
+  .editor .walk-window .walk-left.calm.calm.calm.calm .is-inside:not(:focus-within) .calm-line-input { padding-right: 14px; }
   .walk-foot { order: 4; padding: 10px 16px max(16px, env(safe-area-inset-bottom)); }
-  .walk-window .walk-close { top: 10px; right: 14px; }
+  .walk-window .walk-close { top: max(14px, env(safe-area-inset-top)); right: 14px; }
+  .walk-window:not(:has(.walk-steps)) .walk-right { padding-top: 72px; }
+  /* While something is typed there is only the room above the keyboard: the screen makes way for the field. */
+  .walk-window.is-typing .walk-right { display: none; }
 }
+@media (max-width: 420px) {
+  .walk-window .walk-foot { gap: 8px; }
+  .walk-window .walk-foot .walk-button.walk-button { min-width: 0; padding-inline: 14px; font-size: 1.0625rem; }
+  .walk-window .walk-foot:has(.walk-skip) .walk-button { padding-inline: 8px; font-size: .9375rem; }
+  .editor .walk-window .walk-left.calm.calm.calm.calm .calm-chip.calm-chip.calm-chip { padding-inline: 3px; font-size: .9375rem; hyphens: auto; }
+}
+.walk-window .setup-card-about, .walk-window .choice-tile > span { overflow-wrap: anywhere; hyphens: auto; }
+@media (max-width: 420px) { .editor .walk-window .walk-left.calm.calm.calm.calm .walk-entrances .choice-tile { padding: 6px 3px; font-size: .8125rem; } }

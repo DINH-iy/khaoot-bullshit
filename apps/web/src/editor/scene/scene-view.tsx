@@ -27,7 +27,6 @@ import { CanvasActionsContext, canvasItemName, type CanvasActions } from './canv
 import { hasOwnLayout, resetItemLayout, resetSceneLayout, type CanvasItem } from './layout-reset.js';
 import { useToasts } from '../../ui/toasts.js';
 import type { Command } from '../shell/bar-model.js';
-import { NewMinigameSetUp } from '../minigame/card.js';
 import { CalmPanel, type CalmPage } from './settings/calm-panel.js';
 import { settingChanges } from './settings/setting-changes.js';
 import { hasSetup } from './setup/steps.js';
@@ -35,6 +34,7 @@ import { practiceOnly } from './try-alone.js';
 import type { SettingContext } from './settings/context.js';
 import type { SceneAction } from './settings/scene-actions.js';
 import { Dropdown } from '../../ui/dropdown.js';
+import { withEarlierRound } from './settings/rounds.js';
 import { settingKind } from './settings/setting-list.js';
 import { ContextMenu } from '../controls/action-menu.js';
 import { ReplaceSceneDialog } from './replace-scene.js';
@@ -470,7 +470,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       const generated = addDrawGames(next, added.key);
       next = generated.definition; games = generated.keys;
     }
-    const base = positions[current.key] ?? { x: 0, y: 0 };
+    next = withEarlierRound(next, added.key); const base = positions[current.key] ?? { x: 0, y: 0 };
     const point = freeSpot(next, positions, added.key, { x: snap(base.x + 360), y: snap(base.y) });
     const placed = { ...positions, [added.key]: point };
     for (const key of games) placed[key] = freeSpot(next, placed, key, { x: point.x + COLUMN_STEP, y: point.y });
@@ -479,7 +479,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   };
   const addPart = ({ type, variant }: SceneChoice) => {
     const stage = { ...newStage(type, definition, variant), key: uniqueKey('part', current.stages.map(entry => entry.key)) };
-    const next = { ...definition, nodes: definition.nodes.map(node => node.key === current.key ? { ...node, stages: [...node.stages, stage] } : node) };
+    const next = withEarlierRound({ ...definition, nodes: definition.nodes.map(node => node.key === current.key ? { ...node, stages: [...node.stages, stage] } : node) }, current.key, current.stages.length);
     change(next); setPart(current.stages.length); setAdding(null); onAdded(next, current.key, current.stages.length);
   };
   const addTeamSetup = (configured: Node['stages'][number]) => {
@@ -751,7 +751,6 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       : settingContext && <CalmPanel key={scenePart} context={settingContext} page={calmPage} setPage={setCalmPage} problems={problems.filter(issue => issue.stageIndex === null || issue.stageIndex === index)}
         general={list => list.map((issue, at) => <p key={at} className="calm-problem" role="alert"><Icon name="triangle-alert" size={16} /><span>{issue.message}</span></p>)}
         actions={readOnly || !rawPart ? {} : { ...sceneRun, ...(hasSetup(settingContext.kind) ? { steps: () => onSteps(current.key, rawPart.key) } : {}) }} disabled={{ start: definition.startNodeKey === current.key }} />}
-      {!readOnly && rawPart?.kind === 'minigame' && <NewMinigameSetUp key={`set-up:${current.key}`} definition={definition} nodeKey={current.key} index={index} onChange={onChange} />}
       {replacing && !readOnly && <ReplaceSceneDialog key={current.key} definition={definition} node={current} onChange={next => { change(next); setPart(0); }} onClose={() => setReplacing(false)} />}
       {prefabRequest > 0 && !readOnly && <SavePrefab key={prefabRequest} startOpen
         content={() => prefabFrom(definition, positions, [current.key])} defaultName={cardText(definition, current).title}

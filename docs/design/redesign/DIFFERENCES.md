@@ -1549,5 +1549,17 @@ Compared on 27 Dec 2026 with the views of the page, side by side.
 | Or share one amount | Three buttons | Also *Together*, the amount; the boxes show what each place gets | Typing in a box makes the points your own again. |
 | Time | Four choices | A fifth, *Other*, only when the time is another one | A time that was typed must show. |
 | Six steps | Not drawn | Smaller names | So that they fit. |
+| A new minigame or map game | Starts with *Game* | Starts with the step after it; *Game* is ticked and one tap back | The game was just chosen where scenes are added. |
+| Settings of a minigame | A drawn one per game | The real fields of the set-up window (page 67), with *All settings* under them; its time has no *No limit* | The real editor is right, and every minigame has a time. |
+| *Who wrote this?*, *About a player* | *From a file* is a choice | Under *Answers from before the game* | The file holds those answers. Rounds a vote already uses are not offered, as before. |
+| A scene that needs an earlier round | Always has one | Without one: *Add a writing round before it* | Otherwise the step had nothing to choose. |
+| *Most likely to…* | 5, 10, 20 points | 3, 5, 10 | 3 is what a new scene gives. |
+| Minigame draw | *Games* and *Start* | *Games* only; a draw with routes has both | A draw in one scene has no other start to choose. |
+| Wheel | Only slices | Also *Which wheel*, and *Don't keep showing it* | The real editor is right. |
+| Quiz board | Ends at *Done* | *Done* opens the board to fill it in | That is what comes next. |
+| Party choice | *New scene* in the list | It asks which kind; that scene's own steps come after these | It needs a kind. |
+| Cutscene | *By itself* | *After a clock* | Only a Round goes on by itself. |
+| Round | Nine entrances | All the app has | The real editor is right. |
+| Phone: a list with a tick per row | No × | × on the row you are in | A row must be possible to remove. |
 | The end | *Add another question* | Also *round* and *challenge*; kinds one uses once say *Your scene is ready!* | A second introduction is rare. |
 | The screen | A sample in large letters | The real screen of this scene in its own style | The rule for every preview. |

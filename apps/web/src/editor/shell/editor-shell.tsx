@@ -6,7 +6,7 @@ import { FlowView } from '../flow/flow-view.js';
 import { SceneView, sceneOrder } from '../scene/scene-view.js';
 import { useLive } from '../live/use-live.js';
 import { LookView } from '../look/look-view.js';
-import { COLUMN_STEP, SCENE_GROUPS, SCENE_TYPES, addScene as addSceneTo, cardText, estimateMinutes, freeSpot, isCardKey, isRoute, snap, type Definition, type SceneType } from '../model.js';
+import { COLUMN_STEP, SCENE_GROUPS, SCENE_TYPES, addScene as addSceneTo, cardText, estimateMinutes, freeSpot, isCardKey, isRoute, snap, type Definition, type SceneType, type Stage } from '../model.js';
 import { addAnother } from '../scene/setup/another.js';
 import { setStepsOn, stepsOn as readStepsOn, useStepsOn } from '../scene/setup/memory.js';
 import { SetupWindow } from '../scene/setup/setup-window.js';
@@ -138,11 +138,13 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   // The steps of a scene (page 71), over whichever editor is open. Everything done in them is one step in the history.
   const [setup, setSetup] = useState<SetupTarget | null>(null); const visits = useRef(0); const stepsAlways = useStepsOn();
   const { beginVisit, endVisit } = d;
-  const openSetup = (nodeKey: string, stageKey: string, fresh: boolean) => { beginVisit(fresh); setSetup({ nodeKey, stageKey, fresh, visit: visits.current += 1 }); };
+  const openSetup = (nodeKey: string, stageKey: string, fresh: boolean, more?: Pick<SetupTarget, 'picked' | 'queue'>) => { beginVisit(fresh); setSetup({ nodeKey, stageKey, fresh, visit: visits.current += 1, ...more }); };
+  /** A minigame or a map game: which one was chosen where it was added. */
+  const gamePicked = (stage: Stage) => stage.kind === 'minigame' && !stage['draw'];
   /** A scene was just added: its steps open, unless one switched them off or it has none. */
   const sceneAdded = (next: Definition, nodeKey: string, index = 0) => {
     const stage = next.nodes.find(node => node.key === nodeKey)?.stages[index]; if (!stage || d.readOnly || !readStepsOn() || !hasSetup(settingKind(stage, next.startNodeKey === nodeKey && index === 0))) return;
-    openSetup(nodeKey, stage.key, true);
+    openSetup(nodeKey, stage.key, true, { picked: gamePicked(stage) });
   };
   const chord = useRef<{ key: string; at: number } | null>(null);
   const gamesHref = hostMenuHref(role);
@@ -186,6 +188,9 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
     // What opened the steps is often gone (the list of scenes to add): the keyboard goes on in the scene, or on the map.
     requestAnimationFrame(() => { if (!document.activeElement || document.activeElement === document.body) document.querySelector<HTMLElement>('.calm-panel :is(textarea, input, button):not(:disabled), .flow-add')?.focus({ preventScroll: true }); });
     if (nodeKey) { setSelected([nodeKey]); if (view === 'flow') setFocus({ key: nodeKey, at: Date.now() }); } };
+  /** The scenes a party choice made on the way: their own steps, one after another. */
+  const setUpNext = (keys: readonly string[]) => { const [key, ...queue] = keys; const node = definition.nodes.find(entry => entry.key === key); const stage = node?.stages[0]; if (!node || !stage) { closeSetup(null); return; }
+    endVisit(); setSelected([node.key]); openSetup(node.key, stage.key, false, { picked: gamePicked(stage), queue }); };
   const addAnotherScene = (nodeKey: string, index: number) => {
     const next = addAnother(definition, d.positions, nodeKey, index); endVisit(); d.change(next.definition, next.positions); setSelected([next.nodeKey]);
     openSetup(next.nodeKey, next.definition.nodes.find(node => node.key === next.nodeKey)!.stages[next.index]!.key, true);
@@ -310,7 +315,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
       onLibrary={() => { setMusicOpen(false); setLibraryOpen(true); }} onClose={() => setMusicOpen(false)} />}
     {savePoints && <SavePointsPanel gameId={gameId} d={d} onClose={() => setSavePoints(false)} />}
     {inviting && <InvitePanel gameId={gameId} role={role} onClose={() => setInviting(false)} />}
-    {setup && <SetupWindow key={setup.visit} d={d} target={setup} phone={phone} inFlow={view === 'flow'} onAnother={addAnotherScene} onClose={closeSetup} />}
+    {setup && <SetupWindow key={setup.visit} d={d} target={setup} phone={phone} inFlow={view === 'flow'} onAnother={addAnotherScene} onNext={setUpNext} onClose={closeSetup} />}
     {settings && <GameSettingsPanel readOnly={d.readOnly} definition={definition} problems={gameIssues.map(issue => ({ message: issue.message, path: issue.path ?? '' }))} onChange={(next, group) => d.change(next, undefined, group)} onLook={() => setView('look')} onMusic={tab => { setSettings(false); setMusicOpen(tab ?? true); }} start={settingsStart} onClose={() => { setSettings(false); setSettingsStart(undefined); }} />}
     {exporting && <ExportPanel text={JSON.stringify({ ...definition, editor: { positions: d.positions } }, null, 2)} outline={() => gameOutline(definition)} title={definition.title} scenes={definition.nodes.length} onCopyGame={d.can('game.copy') && allowed.make ? copyGame : null} onClose={() => setExporting(false)} />}
     <main className="editor-main" data-view={view}>

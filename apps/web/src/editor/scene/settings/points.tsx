@@ -96,7 +96,7 @@ function GuessPoints({ stage, edit, other }: Pick<SettingContext, 'stage' | 'edi
     {other && <PointChips label={other.label} presets={[0, 2, 5]} value={toPoints(stage[other.field])} onChange={value => edit(current => ({ ...current, [other.field]: toMilli(value) }), other.field)} />}
     <p className="calm-note">{hint(stage.kind === 'whowrote' ? 'whoWrotePointsHint' : stage.kind === 'aboutplayer' ? 'aboutPointsHint' : 'likelyPointsHint')}</p></>;
 }
-function DuelPoints({ stage, edit }: Pick<SettingContext, 'stage' | 'edit'>) {
+export function DuelPoints({ stage, edit }: Pick<SettingContext, 'stage' | 'edit'>) {
   const pool = useTexts('hosted-pool'); const isPool = (stage['contest'] as { game?: string } | undefined)?.game === 'eight-ball'; const teams = stage['pick'] === 'teams'; const places = PlacesSchema.safeParse(stage['places']).data ?? { kind: 'list' as const, pointsMilli: ['10000'] };
   const bet = !(isPool && teams) && <PointChips label={isPool ? pool('pickAward') : t('rightBet')} presets={[1, 5, 10]} value={toPoints(stage['betMilli'])} onChange={value => edit(current => ({ ...current, betMilli: toMilli(value) }), 'bet')} />;
   if (isPool) return <><PointChips label={pool(teams ? 'teamAward' : 'winnerAward')} value={toPoints(placePoints(places)[0] ?? '10000')} onChange={value => edit(current => ({ ...current, places: { kind: 'list', pointsMilli: [toMilli(value)] } }), 'places')} />{bet}</>;

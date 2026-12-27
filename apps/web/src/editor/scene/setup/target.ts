@@ -2,7 +2,7 @@ import { same } from '../../live/merge.js';
 import type { Definition, Stage } from '../../model.js';
 
 /** The scene somebody is setting up, by key. `fresh`: it was just added; otherwise they go through the steps again. */
-export interface SetupTarget { nodeKey: string; stageKey: string; fresh: boolean; /** Another visit, another window. */ visit: number }
+export interface SetupTarget { nodeKey: string; stageKey: string; fresh: boolean; /** Its game was just picked where scenes are added: the steps begin after that one. */ picked?: boolean | undefined; /** More scenes whose steps come after these. */ queue?: readonly string[] | undefined; /** Another visit, another window. */ visit: number }
 
 /**
  * Where the scene is now. Two people who add a scene at the same moment both call it, say, *scene-4*, and then ours gets

@@ -9,7 +9,6 @@ import { Segmented } from '../controls/segmented.js';
 import { Dropdown } from '../../ui/dropdown.js';
 import { type RoundGraphic } from '@party/contracts';
 import { Icon, sceneIcon, type IconName } from '../controls/icons.js';
-import { NewMinigameSetUp } from '../minigame/card.js';
 import { translate, useTexts, type TextKeyOf } from '../../i18n/texts.js';
 import { MINIGAME_KEYS, TEAM_MINIGAMES, type MinigameKey } from '@party/contracts';
 import { gameName } from '../../presentation/game-names.js';
@@ -100,7 +99,6 @@ export function Inspector({ definition, node, problems, onChange, onDelete, onCl
       <div className="panel-names"><p id="inspector-heading" className="panel-name">{name}</p>
         <p>{text.banner && text.title ? `${text.title} · ` : ''}{text.line}</p></div>
     </div>
-    {!readOnly && first.kind === 'minigame' && <NewMinigameSetUp key={`set-up:${node.key}`} definition={definition} nodeKey={node.key} index={0} onChange={onChange} />}
     {replacing && !readOnly && <ReplaceSceneDialog key={node.key} definition={definition} node={node} onChange={onChange} onClose={() => setReplacing(false)} />}
     {saving && prefab && <SavePrefab key={node.key} content={prefab.content} defaultName={prefab.defaultName} scenes={[{ name, icon: sceneIcon(text.kind, text.input) }]} onClose={() => setSaving(false)} />}
     <div className="panel-body">

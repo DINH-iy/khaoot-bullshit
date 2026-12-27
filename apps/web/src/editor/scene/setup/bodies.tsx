@@ -19,9 +19,9 @@ const c = (key: TextKeyOf<'scene-calm'>, values?: Record<string, string | number
 type Part = Pick<SettingContext, 'stage' | 'edit' | 'readOnly'>;
 
 /** The big box of a first step: the question, or what they do. Its name is the step's own title. */
-export function WordsBox({ stage, edit, readOnly, label, field = 'prompt', line = false }: Part & { label: string; field?: 'prompt' | 'title'; /** One line, such as a title above a text. */ line?: boolean }) {
+export function WordsBox({ stage, edit, readOnly, label, field = 'prompt', line = false, small = false }: Part & { label: string; /** Under another one. */ small?: boolean; field?: 'prompt' | 'title'; /** One line, such as a title above a text. */ line?: boolean }) {
   const value = String(stage[field] ?? '');
-  return <div className={`walk-words${line ? ' is-line' : ''}`}><TextBox tall={!line} label={label} value={value} max={field === 'title' ? 120 : 2000} readOnly={readOnly} placeholders
+  return <div className={`walk-words${line ? ' is-line' : ''}${small ? ' is-small' : ''}`}><TextBox tall={!line} label={label} value={value} max={field === 'title' ? 120 : 2000} readOnly={readOnly} placeholders
     onChange={(next, caret) => edit(current => withRemappedText(current, { ...current, [field]: next }, field, caret), field)} />
     {stage.kind === 'collect' && (stage['input'] as { kind?: string }).kind === 'choice' && <LengthCounter value={value} soft={SOFT_QUESTION_LENGTH} from={SOFT_QUESTION_LENGTH - 30} />}</div>;
 }
@@ -73,10 +73,10 @@ export function ExtraStep({ label, value, onChange, readOnly }: { label: string;
     {value && <PlaceBoxes plus bare value={{ kind: 'list', pointsMilli: placePoints(value) }} onChange={onChange} />}</div>;
 }
 /** The points for a right answer, and extra for the fastest or the closest. */
-export function RightStep({ stage, edit, readOnly, label, extra }: Part & { label: string; extra: string }) {
+export function RightStep({ stage, edit, readOnly, label, extra, note }: Part & { label: string; extra?: string; note?: string }) {
   const scoring = scoringOf(stage); if ((scoring.kind ?? 'none') === 'none') return null;
-  return <><PointChips label={label} value={toPoints(scoring.awardMilli)} onChange={value => edit(current => ({ ...current, scoring: { ...scoringOf(current), awardMilli: toMilli(value) } }), 'points')} />
-    <ExtraStep label={extra} value={scoring.places} readOnly={readOnly} onChange={places => edit(current => ({ ...current, scoring: withPlaces<Scoring>(scoringOf(current), places) }), 'places')} /></>;
+  return <><PointChips label={label} value={toPoints(scoring.awardMilli)} onChange={value => edit(current => ({ ...current, scoring: { ...scoringOf(current), awardMilli: toMilli(value) } }), 'points')} />{note && <p className="calm-note walk-under">{note}</p>}
+    {extra && <ExtraStep label={extra} value={scoring.places} readOnly={readOnly} onChange={places => edit(current => ({ ...current, scoring: withPlaces<Scoring>(scoringOf(current), places) }), 'places')} />}</>;
 }
 
 // ---------- writing, pictures, drawing ----------

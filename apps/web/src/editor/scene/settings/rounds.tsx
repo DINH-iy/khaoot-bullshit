@@ -8,9 +8,10 @@ import { ConfirmDialog } from '../../controls/confirm-dialog.js';
 import { Icon, type IconName } from '../../controls/icons.js';
 import { LengthCounter } from '../../controls/length-counter.js';
 import { layerOf } from '../../look/layer.js';
-import { cardText, isShowable, isTypedRound, isVotable, quizKind, uniqueKey, withRemappedText, WRITING_STARTERS, type Definition, type Option, type Stage } from '../../model.js';
+import { cardText, isShowable, isTypedRound, isVotable, quizKind, uniqueKey, updateStage, withRemappedText, WRITING_STARTERS, type Definition, type Option, type Stage } from '../../model.js';
 import { setAnswerLabel } from '../answer-edits.js';
 import { AnswersSheetField } from '../fields/answers-fields.js';
+import { settingKind } from './setting-list.js';
 import { DrawingFields } from '../fields/drawing-fields.js';
 import { GuessNumberFields } from '../fields/guess-number-fields.js';
 import { Chips, CheckRows, ChoiceRows, Field, NumberBox, NumberChips, RowList, SwitchLine, TextBox } from './atoms.js';
@@ -63,10 +64,10 @@ export function QuizAnswers({ titled = true, ...props }: Pick<SettingContext, 'd
 export function moved<T extends { key: string }>(list: readonly T[], key: string, to: number): T[] { const next = [...list]; const from = next.findIndex(entry => entry.key === key); if (from < 0 || to < 0 || to >= next.length) return next; const [entry] = next.splice(from, 1); next.splice(to, 0, entry!); return next; }
 export const answersSetting: SettingMaker = context => ({ icon: 'list-ordered', name: translate('editor-bar', 'answersHead'), value: '', body: <QuizAnswers {...context} /> });
 
-export function OrderItems({ stage, edit, readOnly }: Part) {
+export function OrderItems({ stage, edit, readOnly, titled = true }: Part & { titled?: boolean }) {
   const items = (stage['input'] as { items?: Option[] }).items ?? [];
   const set = (change: (items: Option[]) => Option[], field: string) => edit(current => { const next = change((current['input'] as { items: Option[] }).items); return { ...current, input: { ...(current['input'] as object), items: next }, scoring: { ...(current['scoring'] as object), kind: 'correct-order', correctOrder: next.map(item => item.key) } }; }, field);
-  return <RowList label={t('rightOrderList')} max={8} min={2} maxLength={240} readOnly={readOnly} rows={items.map((item, at) => ({ key: item.key, value: item.label, tile: at + 1 }))}
+  return <RowList titled={titled} label={t('rightOrderList')} max={8} min={2} maxLength={240} readOnly={readOnly} rows={items.map((item, at) => ({ key: item.key, value: item.label, tile: at + 1 }))}
     words={{ field: number => i('item', { number }), remove: number => i('removeItem', { number }), move: number => t('moveRow', { number }), add: t('addItem') }}
     onType={(key, label) => set(all => all.map(item => item.key === key ? { ...item, label } : item), `item-${key}`)} onRemove={key => set(all => all.filter(item => item.key !== key), 'items')} onMove={(key, to) => set(all => moved(all, key, to), 'items')}
     onAdd={() => set(all => [...all, { key: uniqueKey('item', all.map(item => item.key)), label: i('newItem') }], 'items')} />;
@@ -112,19 +113,35 @@ const roundIcon = (stage: Stage): IconName => ({ text: 'pencil', media: 'camera'
 /** The scenes in the order they are played, the loose ones last. */
 function played(definition: Definition) { const seen = new Set<string>(); const queue = [definition.startNodeKey]; while (queue.length) { const key = queue.shift()!; if (seen.has(key)) continue; seen.add(key); for (const edge of definition.edges) if (edge.from === key) queue.push(edge.to); }
   const at = [...seen]; const place = (key: string) => { const found = at.indexOf(key); return found < 0 ? at.length : found; }; return [...definition.nodes].sort((a, b) => place(a.key) - place(b.key)); }
-/** The rounds whose answers this scene can use, in the order they are played. */
-export function usableRounds(definition: Definition, nodeKey: string, stage: Stage): (Source & { id: string; label: string; icon: IconName })[] {
+/** The scenes that can be played before this one, and itself; every scene as long as nothing leads to it. */
+function playedBefore(definition: Definition, nodeKey: string): (key: string) => boolean {
+  if (nodeKey !== definition.startNodeKey && !definition.edges.some(edge => edge.to === nodeKey)) return () => true;
+  const before = new Set<string>(); const queue = [nodeKey]; while (queue.length) { const key = queue.shift()!; if (before.has(key)) continue; before.add(key); for (const edge of definition.edges) if (edge.to === key) queue.push(edge.from); }
+  return key => before.has(key);
+}
+/** The rounds whose answers this scene can use, in the order they are played, and any it already uses. */
+export function usableRounds(definition: Definition, nodeKey: string, stage: Stage): (Source & { id: string; label: string; icon: IconName; /** What kind of round it is. */ kind: string })[] {
+  const before = playedBefore(definition, nodeKey); const own = new Set([stage['source'] as Source | undefined, ...((stage['sources'] as Source[] | undefined) ?? [])].map(sourceId)); const place = definition.nodes.find(node => node.key === nodeKey)?.stages.findIndex(part => part.key === stage.key) ?? -1;
   const fits = stage.kind === 'answers' ? isShowable : stage.kind === 'aboutplayer' || stage.kind === 'mostlikely' ? isTypedRound : isVotable;
   // Rounds a vote or another guess already uses: their names wait for that scene.
   const held = new Set(stage.kind !== 'whowrote' && stage.kind !== 'aboutplayer' ? [] : definition.nodes.flatMap(node => node.key === nodeKey ? [] : node.stages.flatMap(part => part.kind === 'vote' ? [part['source'] as Source]
     : part.kind === 'whowrote' || part.kind === 'aboutplayer' ? (part['sources'] as Source[] | undefined) ?? [] : [])).map(sourceId));
-  return played(definition).flatMap(node => node.stages.filter(fits).map(part => ({ nodeKey: node.key, stageKey: part.key, id: `${node.key}/${part.key}`, icon: roundIcon(part), label: `${(text => text.banner || text.title)(cardText(definition, node.stages.length > 1 ? { ...node, stages: [part] } : node))}` })))
+  return played(definition).flatMap(node => node.stages.filter((part, at) => fits(part) && (own.has(`${node.key}/${part.key}`) || (node.key === nodeKey ? at < place : before(node.key)))).map(part => ({ kind: t(`kind_${settingKind(part)}`), nodeKey: node.key, stageKey: part.key, id: `${node.key}/${part.key}`, icon: roundIcon(part), label: `${(text => text.banner || text.title)(cardText(definition, node.stages.length > 1 ? { ...node, stages: [part] } : node))}` })))
     .filter(round => !held.has(round.id));
 }
-export function VoteSource({ definition, node, stage, edit, readOnly }: SettingContext) {
+/** A scene that was just added uses the last round before it that nothing else uses yet, never one that is played later. */
+export function withEarlierRound(definition: Definition, nodeKey: string, index = 0): Definition {
+  const stage = definition.nodes.find(node => node.key === nodeKey)?.stages[index]; if (!stage || !['vote', 'whowrote', 'aboutplayer', 'answers'].includes(stage.kind)) return definition;
+  const vote = stage.kind === 'vote'; const now = vote ? [stage['source'] as Source] : (stage['sources'] as Source[] | undefined) ?? [];
+  const rounds = usableRounds(definition, nodeKey, { ...stage, source: undefined, sources: [] }); if (!now.length || now.every(source => rounds.some(round => round.id === sourceId(source)))) return definition;
+  const last = rounds.at(-1); const source = last && { nodeKey: last.nodeKey, stageKey: last.stageKey };
+  const next: Stage = vote ? { ...stage, source: source ?? { nodeKey: 'choose', stageKey: 'main' } } : { ...stage, sources: source ? [source] : [], ...(!source && stage.kind !== 'answers' ? { beforeGame: true } : {}) };
+  return updateStage(definition, nodeKey, index, () => next);
+}
+export function VoteSource({ definition, node, stage, edit, readOnly, inStep = false }: SettingContext & { /** The steps ask it in their title, and say what kind of round each is. */ inStep?: boolean }) {
   const rounds = usableRounds(definition, node.key, stage);
-  return rounds.length ? <ChoiceRows titled label={t('theyVoteOn')} value={sourceId(stage['source'] as Source)} readOnly={readOnly} choices={rounds.map(round => ({ value: round.id, label: round.label, icon: round.icon }))}
-    onChange={id => { const { nodeKey, stageKey } = rounds.find(round => round.id === id)!; edit(current => ({ ...current, source: { nodeKey, stageKey } }), 'source'); }} /> : <p className="calm-note">{t('noRounds')}</p>;
+  return rounds.length ? <ChoiceRows titled={!inStep} label={t('theyVoteOn')} value={sourceId(stage['source'] as Source)} readOnly={readOnly} choices={rounds.map(round => ({ value: round.id, label: round.label, icon: round.icon, hint: inStep ? round.kind : undefined }))}
+    onChange={id => { const { nodeKey, stageKey } = rounds.find(round => round.id === id)!; edit(current => ({ ...current, source: { nodeKey, stageKey } }), 'source'); }} /> : inStep ? null : <p className="calm-note">{t('noRounds')}</p>;
 }
 export const sourceSetting: SettingMaker = context => ({ icon: 'pencil', name: t('theyVoteOn'), value: '', body: <VoteSource {...context} /> });
 export function VotesEach({ stage, edit, readOnly }: Part) {
@@ -134,14 +151,14 @@ export function VotesEach({ stage, edit, readOnly }: Part) {
 }
 export const votesSetting: SettingMaker = context => ({ icon: 'heart', name: t('votesEach'), value: '', body: <VotesEach {...context} /> });
 /** The rounds of a guess, of Show answers and of Most likely to…: any number of them, and the answers given before the game. */
-export function Sources({ definition, node, stage, edit, readOnly, titled = true }: SettingContext & { titled?: boolean }) {
+export function Sources({ definition, node, stage, edit, readOnly, titled = true, inStep = false }: SettingContext & { titled?: boolean; inStep?: boolean }) {
   const rounds = usableRounds(definition, node.key, stage); const now = (stage['sources'] as Source[] | undefined) ?? []; const has = (id: string) => now.some(source => sourceId(source) === id); const asksBefore = stage.kind === 'whowrote' || stage.kind === 'aboutplayer'; const before = stage['beforeGame'] === true;
-  const label = stage.kind === 'mostlikely' ? f('likelyFrom') : t('answersFrom'); const rows = [...rounds.map(round => ({ key: round.id, label: round.label, icon: round.icon, on: has(round.id), disabled: !has(round.id) && now.length >= MAX_ANSWER_SOURCES })),
-    ...(asksBefore ? [{ key: 'before', label: t('beforeGame'), icon: 'clipboard-list' as const, on: before }] : [])];
+  const label = stage.kind === 'mostlikely' ? f('likelyFrom') : t('answersFrom'); const rows: Parameters<typeof CheckRows>[0]['rows'] = [...rounds.map(round => ({ key: round.id, label: round.label, icon: round.icon, ...(inStep ? { hint: round.kind } : {}), on: has(round.id), disabled: !has(round.id) && now.length >= MAX_ANSWER_SOURCES })),
+    ...(asksBefore ? [{ key: 'before', label: inStep ? translate('scene-setup', 'beforeAnswers') : t('beforeGame'), icon: 'clipboard-list' as const, on: before, ...(inStep ? { hint: translate('scene-setup', 'beforeHint') } : {}) }] : [])];
   return <>{rows.length > 0 && <CheckRows titled={titled} label={label} readOnly={readOnly} rows={rows} onToggle={(key, on) => edit(current => {
     if (key === 'before') { const next: Stage = { ...current }; if (on) next['beforeGame'] = true; else { delete next['beforeGame']; delete next['answersFile']; } return next; }
     const sources = (current['sources'] as Source[] | undefined) ?? []; const round = rounds.find(entry => entry.id === key)!; return { ...current, sources: on ? [...sources, { nodeKey: round.nodeKey, stageKey: round.stageKey }] : sources.filter(source => sourceId(source) !== key) }; }, key === 'before' ? 'beforeGame' : 'sources')} />}
-    {!rounds.length && stage.kind !== 'mostlikely' && <p className="calm-note">{t('noRounds')}</p>}{before && <p className="calm-note">{f('whoWroteBeforeHint')}</p>}</>;
+    {!rounds.length && !inStep && stage.kind !== 'mostlikely' && <p className="calm-note">{t('noRounds')}</p>}{before && !inStep && <p className="calm-note">{f('whoWroteBeforeHint')}</p>}</>;
 }
 export const sourcesSetting: SettingMaker = context => ({ icon: 'pencil', name: t('answersFrom'), value: '', body: <Sources {...context} /> });
 /** Answers that were asked before the game, from a spreadsheet in the library. */
@@ -150,11 +167,11 @@ export const fileSetting: SettingMaker = ({ stage, edit }) => stage['beforeGame'
 export const choicesSetting: SettingMaker = ({ stage, edit, readOnly }) => ({ icon: 'layout-grid', name: t('answersToPick'), value: '', body: <NumberChips titled label={t('answersToPick')} presets={[2, 3, 4, 6]} min={2} max={MAX_ABOUT_OPTIONS} value={Number(stage['choices'] ?? 4)} readOnly={readOnly} onChange={value => edit(current => ({ ...current, choices: value ?? 4 }), 'choices')} /> });
 
 /** Who is most likely to…: a row per card. An empty row is not saved, so it can stay empty while one is typing. */
-export function Statements(context: SettingContext) {
+export function Statements(context: SettingContext & { titled?: boolean }) {
   const { stage, edit, readOnly } = context; const saved = (stage['statements'] as string[] | undefined) ?? []; const [rows, setRows] = useState(() => saved.map((value, at) => ({ key: `s${at}`, value })));
   const words = (list: { value: string }[]) => list.map(row => row.value.trim()).filter(Boolean); const shown = words(rows).join('\n') === saved.join('\n') ? rows : saved.map((value, at) => ({ key: `s${at}`, value }));
   const set = (next: typeof rows, field: string) => { setRows(next); if (words(next).join('\n') !== saved.join('\n')) edit(current => ({ ...current, statements: words(next) }), field); };
-  return <RowList label={t('whoIsLikely')} max={MAX_LIKELY_STATEMENTS} maxLength={200} readOnly={readOnly} rows={shown} words={{ field: number => t('statement', { number }), remove: number => t('removeStatement', { number }), add: t('addStatement') }}
+  return <RowList titled={context.titled ?? true} label={t('whoIsLikely')} max={MAX_LIKELY_STATEMENTS} maxLength={200} readOnly={readOnly} rows={context.titled === false ? shown.map((row, at) => ({ ...row, tile: at + 1 })) : shown} words={{ field: number => t('statement', { number }), remove: number => t('removeStatement', { number }), add: t('addStatement') }}
     onType={(key, value) => set(shown.map(row => row.key === key ? { ...row, value } : row), 'statements')} onRemove={key => set(shown.filter(row => row.key !== key), 'statements-list')} onAdd={() => set([...shown, { key: uniqueKey('s', shown.map(row => row.key)), value: '' }], 'statements-list')} />;
 }
 /** Cards with what players write in an earlier round. */

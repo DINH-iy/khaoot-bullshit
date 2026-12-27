@@ -17,16 +17,10 @@ export function SetUpWindow({ definition, nodeKey, index, onChange, start, onClo
     onApply={(next, graphs) => onChange(addStoredGraphs(updateStage(definition, nodeKey, index, () => next), graphs), `${nodeKey}:${index}:minigame-set-up`)} />;
 }
 
-/** In the Flow editor, whose panel has no game card: only the set-up window of a scene that was just added. */
-export function NewMinigameSetUp(props: Props) {
-  const [open, setOpen] = useState(false); const game = props.definition.nodes.find(node => node.key === props.nodeKey)?.stages[props.index]?.['game'];
-  useEffect(() => { if (typeof game === 'string' && takeNewMinigame(game)) setOpen(true); }, []);
-  return open ? <SetUpWindow {...props} start="set-up" onClose={() => setOpen(false)} /> : null;
-}
-
 /**
  * The game card on top of a minigame scene's Game tab: what it is and how long, *Change game…* (the wall) and *Set up*
- * (canvas page 67). A scene that was just added from the wall opens its set-up window at once.
+ * (canvas page 67). For the Simple editor, where a scene that was just added from
+ * the wall opens its set-up window at once.
  */
 export function MinigameCard({ definition, nodeKey, index, onChange }: Props) {
   const t = useTexts('minigame-set-up'); const b = useTexts('editor-bar'); const fields = useTexts('editor-fields'); const [open, setOpen] = useState<'wall' | 'set-up'>();
