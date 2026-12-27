@@ -86,3 +86,30 @@
 }
 @media (prefers-reduced-motion: reduce) { .qbe-popup { animation: none; } }
 .editor .scene-props .qbe-row > :last-child { flex: none; width: auto; min-width: 84px; max-width: 60%; }
+
+/* ── What a question shows, how they answer, and the last question ── */
+.qbe-kinds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.editor .qbe-kinds.qbe-kinds button { display: grid; justify-items: center; width: 100%; gap: 9px; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--ui-text); box-shadow: none; }
+.qbe-kinds button > span { display: grid; place-items: center; box-sizing: border-box; width: 100%; height: 56px; border-radius: 13px; background: var(--ui-soft); }
+.qbe-kinds button[aria-pressed='true'] > span { background: var(--ui-accent-soft); color: var(--ui-accent-text); box-shadow: inset 0 0 0 2.5px var(--ui-accent); }
+.editor .qbe-kinds button:hover > span { filter: brightness(1.1); }
+.qbe-kinds b { max-width: 100%; overflow: hidden; font: 600 13px/1.2 var(--ui-font); text-overflow: ellipsis; white-space: nowrap; }
+.qbe-popup .qbe-kinds button > span { height: 62px; border-radius: 14px; } .qbe-popup .qbe-kinds b { font-size: 14px; }
+.qbe-wrong { display: grid; gap: 9px; } .qbe-wrong > b { font: 600 14px/1.3 var(--ui-font); } .editor .qbe-fields .qbe-wrong .hint { margin: 0; }
+.qbe-two { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--ui-soft); }
+.editor .qbe-two button { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 36px; margin: 0; padding: 0 8px; border: 0; border-radius: 9px; background: none; color: var(--ui-muted); font: 600 13px/1.15 var(--ui-font); box-shadow: none; }
+.editor .qbe-two button[aria-pressed='true'] { background: var(--ui-bg); color: var(--ui-text); box-shadow: 0 1px 4px rgb(0 0 0 / .3); }
+.qbe-two svg { flex: none; }
+.setup-popup:has(.qbe-ways) { max-width: min(540px, calc(100% - 32px)); }
+.qbe-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 236px)); gap: 16px; }
+.setup-window .qbe-way { display: flex; flex-direction: column; align-items: stretch; gap: 12px; min-width: 0; min-height: 0; margin: 0; padding: 14px; border: 0; border-radius: 16px; background: var(--ui-soft); color: var(--ui-text); text-align: left; box-shadow: none; }
+.setup-window .qbe-way[aria-pressed='true'] { background: var(--ui-accent-soft); box-shadow: inset 0 0 0 2.5px var(--ui-accent); }
+.qbe-way > b { font: 700 17px/1.2 var(--ui-font); } .qbe-way > small { min-height: 38px; color: var(--ui-muted); font: 500 14px/19px var(--ui-font); }
+.qbe-way-screen { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; box-shadow: 0 0 0 1px var(--ui-border-strong); }
+.qbe-way-screen .qbe-picture { position: absolute; inset: 0; height: auto; min-height: 0; padding: 0; overflow: hidden; }
+.qbe-way-screen .qbe-picture * { animation: none; }
+.qbe-last { display: grid; gap: 16px; } .qbe-last .qbe-row { font-weight: 700; font-size: 17px; } .qbe-last > .hint { margin: -8px 0 0; }
+.editor :is(.qbe-settings, .qbe-window) .qbe-row .ui-switch.ui-switch { flex: none; width: 36px; min-width: 0; margin: 0; }
+.qbe-cell > img { display: block; width: auto; height: auto; max-width: min(86%, 120px); max-height: 76%; border-radius: 6px; pointer-events: none; }
+.qbe-cell > .qbe-sound { display: flex; align-items: center; gap: 5px; } .qbe-sound i { width: 5px; border-radius: 3px; background: currentColor; } .qbe-sound > svg { flex: none; margin-right: 4px; }
+@media (max-width: 760px) { .qbe-ways { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .setup-window .qbe-way { padding: 10px; } .setup-popup:has(.qbe-ways) { max-width: none; } }

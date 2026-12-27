@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { QuizBoardSchema, type QuizBoard } from '@party/contracts';
 import { backToBoard, buzz, changeDecision, endBoard, freezeClock, freePlaces, judge, moreTime, nextSquare, openBuzzers, pickSquare, showAnswer, startBoard, thawClock,
-  type Decision, type QuizBoardState, type Step } from '../../src/game/quiz-board/rules.js';
+  type Award, type QuizBoardState, type Step } from '../../src/game/quiz-board/rules.js';
 
 const board: QuizBoard = { categories: [
   { name: 'Food', squares: [{ question: 'Rolled in?', answer: 'Nori' }, null, { question: 'Yellow spice?' }] },
@@ -13,7 +13,7 @@ const solo = (playerId: string) => ({ playerId, seat: playerId });
 
 /** Plays steps and adds up the points the way the server saves them: taking back removes what was given. */
 function game(picker: string | null = mila!) {
-  let state: QuizBoardState = startBoard(board, picker); let given: Decision[] = [];
+  let state: QuizBoardState = startBoard(board, picker); let given: Award[] = [];
   const run = (change: (state: QuizBoardState) => Step) => {
     const result = change(state); state = result.state;
     for (const points of result.points) {
@@ -127,13 +127,13 @@ describe('quiz board: the host changes things', () => {
   });
   it('changes the right square after the board was ended in the middle of its question', () => {
     const play = game(); play.open(); play.run(state => showAnswer(state, 1)); play.run(state => nextSquare(board, state, 1));
-    play.open(1, 0); play.buzz(sam!); play.judge(sam!, false); play.run(endBoard);
+    play.open(1, 0); play.buzz(sam!); play.judge(sam!, false); play.run(state => endBoard(board, state));
     play.run(state => changeDecision(board, state, 2, sam!, true));
     expect(play.state.played).toEqual([{ category: 0, row: 0 }, { category: 1, row: 0, seat: sam, playerId: sam }]);
   });
   it('back to the board frees the square and undoes every point of the question', () => {
     const play = game(); play.open(); play.buzz(sam!); play.judge(sam!, false); play.buzz(noor!); play.judge(noor!, true);
-    play.run(state => backToBoard(state, 1));
+    play.run(state => backToBoard(board, state, 1));
     expect(play.state).toMatchObject({ phase: 'board', picker: mila, played: [] });
     expect([play.total(sam!), play.total(noor!)]).toEqual([0, 0]);
     expect(freePlaces(board, play.state)).toHaveLength(3);
@@ -142,7 +142,7 @@ describe('quiz board: the host changes things', () => {
     const play = game();
     for (const [category, row] of [[0, 0], [0, 2], [1, 0]] as const) { play.open(category, row); play.run(state => showAnswer(state, state.turn)); play.run(state => nextSquare(board, state, state.turn)); }
     expect(play.state.phase).toBe('end');
-    const early = game(); early.open(); early.buzz(sam!); early.judge(sam!, false); early.run(endBoard);
+    const early = game(); early.open(); early.buzz(sam!); early.judge(sam!, false); early.run(state => endBoard(board, state));
     expect(early.state).toMatchObject({ phase: 'end', played: [] }); expect(early.state).not.toHaveProperty('question'); expect(early.total(sam!)).toBe(-100);
   });
 });

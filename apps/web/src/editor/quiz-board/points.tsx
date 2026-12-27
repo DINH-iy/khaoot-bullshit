@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { QUIZ_BOARD_LIMITS, QUIZ_BOARD_SECONDS, wrongPoints, type QuizBoard } from '@party/contracts';
+import { QUIZ_BOARD_LIMITS, answerSecondsOf, wrongPoints, type QuizBoard } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { Dropdown } from '../../ui/dropdown.js';
 import { withPoints, withSeconds } from './board-edits.js';
@@ -19,9 +19,9 @@ export function RowPoints({ board, row, onChange }: { board: QuizBoard; row: num
   return <>{(['right', 'wrong'] as const).map(side => <PointsField key={side} side={side} value={side === 'right' ? points.right : wrongPoints(points)} label={t(side === 'right' ? 'rowRight' : 'rowWrong', { number: row + 1 })}
     onChange={value => onChange(withPoints(board, row, side, value), `row-${row}-${side}`)} />)}</>;
 }
-export const secondsText = (board: QuizBoard, t: ReturnType<typeof useTexts<'quiz-board-editor'>>) => { const seconds = board.answerSeconds ?? QUIZ_BOARD_SECONDS.standard; return seconds ? t('seconds', { count: seconds }) : t('noClock'); };
+export const secondsText = (board: QuizBoard, t: ReturnType<typeof useTexts<'quiz-board-editor'>>) => { const seconds = answerSecondsOf(board); return seconds ? t('seconds', { count: seconds }) : t('noClock'); };
 export function AnswerTime({ board, onChange }: { board: QuizBoard; onChange: (board: QuizBoard, field: string) => void }) {
-  const t = useTexts('quiz-board-editor'); const now = board.answerSeconds ?? QUIZ_BOARD_SECONDS.standard; const choices = [...new Set([0, 3, 5, 8, 10, 15, 20, 30, 60, 120, now])].sort((a, b) => a - b);
+  const t = useTexts('quiz-board-editor'); const now = answerSecondsOf(board); const standard = answerSecondsOf(withSeconds(board, null)); const choices = [...new Set([0, 3, 5, 8, 10, 15, 20, 30, 60, 120, now])].sort((a, b) => a - b);
   return <Dropdown label={t('answerTime')} value={String(now)} options={choices.map(value => ({ value: String(value), label: value ? t('seconds', { count: value }) : t('noClock') }))}
-    onChange={value => onChange(withSeconds(board, Number(value) === QUIZ_BOARD_SECONDS.standard ? null : Number(value)), 'answer-time')} />;
+    onChange={value => onChange(withSeconds(board, Number(value) === standard ? null : Number(value)), 'answer-time')} />;
 }

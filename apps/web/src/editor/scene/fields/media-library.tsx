@@ -109,10 +109,12 @@ interface ScenePicker {
  * The shared media library (board SceneMedia): the files as tiles, the chosen one in a details pane on the right, and
  * Library · From YouTube · Trim a song in the head. With onPick or a scene, Use this (or uploading) also adds the file.
  */
-export function MediaLibraryDialog({ current, only, title, context, onPick, scene, onSlideImage, editCurrent = false, onClose, readOnly = false, onTop = false }: {
+export function MediaLibraryDialog({ current, only, title, context, onPick, scene, onSlideImage, editCurrent = false, onClose, readOnly = false, onTop = false, into }: {
   current?: string | undefined; only?: LibraryKind; title?: string;
   /** Over another app dialog (a library picker's Open the media library, from inside the mixer). */
   onTop?: boolean;
+  /** Opened from inside a modal window (a dialog element), which it has to be in to be on top of it. */
+  into?: Element | null | undefined;
   /** What the file is for, next to the title (“For “Music Mayhem” · question 4”). */
   context?: string | undefined;
   onPick?: ((item: LibraryItem) => void) | undefined; scene?: ScenePicker; editCurrent?: boolean; onSlideImage?: ((item: LibraryItem) => void) | undefined; onClose: () => void; readOnly?: boolean;
@@ -303,7 +305,7 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
     onClick={() => tile.toggle(item.id)}><Icon name={tile.playing === item.id ? 'pause' : 'play'} size={13} /></button>;
   return createPortal(<div className={`ed-dialog-backdrop media-library-backdrop${onTop ? ' is-on-top' : ''}`} onPointerDown={event => { if (event.target === event.currentTarget) close(); }}>
     <div ref={box} className={`ed-dialog media-library${editorOpen ? ' editing-audio' : ''}${detailsOpen ? ' details-open' : ''}`} role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} onKeyDown={event => {
-      if (event.key === 'Escape') { event.stopPropagation(); if (editorOpen && !busy) back(); else if (detailsOpen) setDetailsOpen(false); else close(); }
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); if (editorOpen && !busy) back(); else if (detailsOpen) setDetailsOpen(false); else close(); }
     }}>
       <div className="media-dialog-head">
         <span className="media-head-icon" aria-hidden="true"><Icon name="music" size={16} /></span>
@@ -352,7 +354,7 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
             <input ref={input} type="file" accept={accept} multiple={!canUse} hidden onChange={event => upload(event.target.files)} />
             <Icon name="upload" size={16} /><span className="media-drop-words">{progress ? mediaText('uploadingCount', { done: progress.done + 1, total: progress.total }) : busy ? t('uploading') : dropWords}</span>
             <button type="button" className="media-drop-upload" disabled={busy} onClick={() => pick(false)}>{mediaText('chooseFiles')}</button>
-            {scene && !freePicture && <button type="button" className="media-drop-more" disabled={busy} onClick={() => setYouTube(true)}><Icon name="youtube" size={14} />{yt('add')}</button>}
+            {scene && !freePicture && (!only || only === 'video') && <button type="button" className="media-drop-more" disabled={busy} onClick={() => setYouTube(true)}><Icon name="youtube" size={14} />{yt('add')}</button>}
           </div>}
           {only === 'sheet' && !readOnly && <p className="media-drop-kinds">{mediaText('dropSheets')}</p>}
           {onSlideImage && !readOnly && <label className="media-free"><input type="checkbox" role="switch" checked={freePicture}
@@ -440,5 +442,5 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
         </>}
       </div>
     </div>
-  </div>, document.querySelector('.editor') ?? document.body);
+  </div>, into ?? document.querySelector('.editor') ?? document.body);
 }

@@ -1,5 +1,5 @@
 import { useContext, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { hasQuestion, mergePresentationTexts, QuizBoardSchema, squareAt, type QuizBoard, type QuizBoardView, type RoomSnapshot } from '@party/contracts';
+import { answerSecondsOf, everybodyAnswers, hasQuestion, lastQuestion, mergePresentationTexts, QuizBoardSchema, sceneMediaUrl, squareAt, squareChoices, type QuizBoard, type QuizBoardView, type RoomSnapshot } from '@party/contracts';
 import { useLanguage } from '../../i18n/language.js';
 import { useTexts } from '../../i18n/texts.js';
 import { Icon } from '../../presentation/icons.js';
@@ -24,9 +24,12 @@ export const boardOf = (stage: Stage | undefined): QuizBoard | null => QuizBoard
 export function sampleBoard(stage: Stage, board: QuizBoard, teams: boolean, spot: BoardSpot | null, all: boolean, waiting: string) {
   const { state } = sample('clock', 4, { teams: teams ? 2 : 0 }); const { minigame: _game, reveal: _reveal, ...rest } = state.view.stage as RoomStage & { minigame?: unknown; reveal?: unknown };
   const seats = teams ? (rest.teams?.teams ?? []).map(team => team.teamId!) : state.players.map(player => player.id); const square = spot && squareAt(board, spot.place); const empty = !board.categories.some(category => category.squares.some(hasQuestion));
-  const view: QuizBoardView = { phase: spot ? spot.answer ? 'shown' : 'read' : 'board', teams, categories: board.categories.map(category => category.name), rows: board.rows.map(row => ({ right: row.right, wrong: row.wrong ?? row.right })),
+  const media: Partial<NonNullable<QuizBoardView['question']>> = square?.media ? { media: { ...square.media, url: sceneMediaUrl(square.media.id) }, shows: square.media.kind } : square?.youtube ? { youtube: square.youtube, shows: 'video' } : {};
+  // Everybody chooses: the choices are part of the question. In the game their places are drawn anew.
+  const choices = everybodyAnswers(board) ? squareChoices(square) : []; const asks = square?.question || (hasQuestion(square) ? '' : waiting);
+  const view: QuizBoardView = { answering: everybodyAnswers(board) ? 'everybody' : 'buzz', seconds: answerSecondsOf(board), hasLast: Boolean(lastQuestion(board)), phase: spot ? spot.answer ? 'shown' : choices.length ? 'everybody' : 'read' : 'board', teams, categories: board.categories.map(category => category.name), rows: board.rows.map(row => ({ right: row.right, wrong: row.wrong ?? row.right })),
     squares: board.categories.flatMap((_, category) => board.rows.flatMap((_row, row) => all || empty || hasQuestion(squareAt(board, { category, row })) ? [{ category, row, state: 'free' as const }] : [])),
-    picker: seats[1] ?? null, turn: 1, question: spot ? { ...spot.place, text: square?.question || waiting, out: [], nobodyLeft: false, buzz: null, clock: null, judged: null, ...(spot.answer ? { answer: square?.answer || square?.question || waiting } : {}) } : null };
+    picker: seats[1] ?? null, turn: 1, question: spot ? { ...spot.place, text: spot.answer ? square?.question ?? '' : asks, ...media, out: [], nobodyLeft: false, buzz: null, clock: null, judged: null, ...(spot.answer ? { answer: square?.answer || square?.question || waiting } : choices.length ? { choices: [choices[1]!, choices[0]!, ...choices.slice(2)], answered: [] } : {}) } : null };
   const shown = { ...rest, kind: 'quizboard', status: 'ACTIVE', revealed: false, prompt: stage.prompt ?? '', quizBoard: view } as unknown as RoomStage;
   return { view, stage: shown, state: { ...state, settings: { ...state.settings, showScores: true }, view: { ...state.view, status: 'RUNNING', stage: shown, standings: [], teamStandings: [] } } as RoomSnapshot };
 }
@@ -52,7 +55,7 @@ export function QuizBoardPreview({ definition, node, index, device, editable = f
     {device !== 'phone' && <figure className="tv"><figcaption>{t('sharedScreen')}</figcaption>
       <div ref={slide} className={`tv-screen room room-display q-screen res-on qbe-screen ${classes}`} style={style}><div className="room-grid" inert><div className="room-main"><div className="results-slot">
         <QuizBoardScreen key={spot ? `${spot.place.category}:${spot.place.row}:${spot.answer}` : 'board'} state={shown.state} stage={shown.stage} view={shown.view} offset={0} /></div></div></div>
-        {editable && spots && (spot ? !spot.answer && spots.type && <TypeOnCanvas key={`${spot.place.category}:${spot.place.row}`} slide={slide} value={squareAt(board, spot.place)?.question ?? ''} label={say('question')} onChange={spots.type} color={spot.place.category} />
+        {editable && spots && (spot ? !spot.answer && spots.type && <TypeOnCanvas key={`${spot.place.category}:${spot.place.row}:${shown.view.question?.shows ?? ''}`} slide={slide} value={squareAt(board, spot.place)?.question ?? ''} label={say('question')} onChange={spots.type} color={spot.place.category} media={Boolean(shown.view.question?.shows)} choices={Boolean(shown.view.question?.choices)} />
           : <div className="res qbe-layer"><div className="res-board">{shown.view.squares.map(square => { const { x, y, width, height } = boardGrid(board.categories.length, board.rows.length, 3).square(square.category, square.row); const empty = !hasQuestion(squareAt(board, square));
             return <button key={`${square.category}:${square.row}`} type="button" className={`qbe-square${empty ? ' is-empty' : ''}`} style={at(x, y, width, height)} aria-label={`${name('pickSquare', { category: board.categories[square.category]!.name, points: board.rows[square.row]!.right })}${empty ? `, ${say('empty')}` : ''}`}
               onClick={() => spots.pick({ place: { category: square.category, row: square.row }, answer: false, focus: true })}>{empty && <Icon name="plus" size={18} />}</button>; })}</div></div>)}
@@ -63,13 +66,13 @@ export function QuizBoardPreview({ definition, node, index, device, editable = f
 }
 
 /** Typing the question on the canvas itself: a field over the words, in their own size, which they give up while it has the focus. */
-function TypeOnCanvas({ slide, value, label, onChange, color }: { slide: { current: HTMLDivElement | null }; value: string; label: string; onChange: (text: string) => void; color: number }) {
+function TypeOnCanvas({ slide, value, label, onChange, color, media, choices }: { media: boolean; choices: boolean; slide: { current: HTMLDivElement | null }; value: string; label: string; onChange: (text: string) => void; color: number }) {
   const [on, setOn] = useState(false); const [size, setSize] = useState<CSSProperties>({});
   useLayoutEffect(() => {
     const words = slide.current?.querySelector<HTMLElement>('.qb-words .qb-big'); if (!words) return;
     const read = () => { const own = getComputedStyle(words); setSize({ fontSize: own.fontSize, fontFamily: own.fontFamily, lineHeight: own.lineHeight }); };
     const wait = requestAnimationFrame(read); const watch = new ResizeObserver(read); watch.observe(words); return () => { cancelAnimationFrame(wait); watch.disconnect(); };
   }, [value, slide]);
-  return <div className="res qbe-layer"><div className="res-board"><label className={`qbe-type${on ? ' is-on' : ''}`} style={{ ...at(64, 116, 1312, 560), '--c': `var(--a${color % 8 + 1})` } as CSSProperties}>
+  return <div className="res qbe-layer"><div className="res-board"><label className={`qbe-type${on ? ' is-on' : ''}`} style={{ ...at(64, 116, media && choices ? 645 : 1312, media ? 112 : choices ? 240 : 560), '--c': `var(--a${color % 8 + 1})` } as CSSProperties}>
     <textarea aria-label={label} value={value} maxLength={300} rows={1} style={size} spellCheck onFocus={() => setOn(true)} onBlur={() => setOn(false)} onKeyDown={event => event.stopPropagation()} onChange={event => onChange(event.target.value.replace(/\n/g, ' '))} /></label></div></div>;
 }

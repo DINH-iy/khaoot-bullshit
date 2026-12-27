@@ -25,6 +25,12 @@ export function strip(count: number, teams: boolean): Strip {
   return { kind: 'chips', width: 180, gap: 10, shown: 6, faces: 0 };
 }
 
+/** The cards of the last question: up to six next to each other, else the six around the one that is open. */
+export function cardsShown(total: number, at: number) {
+  const count = Math.min(6, total); const gap = count > 4 ? 20 : 37;
+  return { count, gap, from: Math.max(0, Math.min(at - 4, total - count)), width: Math.min(300, (WIDTH - gap * (count - 1)) / Math.max(1, count)) };
+}
+
 /** Everybody's face under a question: big for a few, one row of small ones for 30, two rows for more. */
 export function facesRow(count: number) {
   if (count <= 12) return { top: 694, height: 96, size: 84, gap: 26, faded: .28 };

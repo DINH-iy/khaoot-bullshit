@@ -392,6 +392,14 @@ describe('importing a game from text', () => {
     expect(stages[1]).toMatchObject({ prompt: 'Quiz board', board: { rows: [{ right: 100, wrong: 0 }, { right: 500, wrong: 0 }], categories: [{ name: 'Food', squares: [{ answer: 'Almond' }, { question: 'Which spice costs the most?' }] }] } });
     expect(check(JSON.stringify({ title: 'Empty', scenes: [{ type: 'quiz-board', board: 'Food' }] })).issues.map(issue => issue.message)).toEqual(['This quiz board has no questions yet. Fill in at least one square.']);
   });
+  it('takes a quiz board where everybody answers, with wrong answers, files and a last question', () => {
+    const id = '10000000-0000-4000-8000-000000000001'; const { issues, definition } = check(JSON.stringify({ title: 'Boards', scenes: [
+      { type: 'quiz-board', answering: 'everybody', board: 'Food\n100 Which fruit is in guacamole? = Avocado | Mango | Kiwi | Lime | Pear\n200 What is sushi rolled in? = Nori', lastQuestion: { category: 'Space', question: 'Which planet is the biggest?', answer: 'Jupiter' } },
+      { type: 'quiz-board', categories: [{ name: 'Flags', questions: [{ answer: 'Japan', wrong: ['Poland', ''], media: { id, kind: 'image', zoomOut: true } }, { question: 'Who sings?', media: { id, kind: 'audio', trim: { startSeconds: 2, endSeconds: 8 } } }, { question: 'Which year?', youtube: { videoId: 'dQw4w9WgXcQ', startSeconds: 0 } }, { answer: 'Nothing asked' }] }] }] }));
+    expect(issues).toEqual([]); const boards = (definition.nodes as { stages: { board: object }[] }[]).map(node => node.stages[0]!.board);
+    expect(boards[0]).toEqual({ answering: 'everybody', rows: [{ right: 100 }, { right: 200 }], last: { category: 'Space', question: 'Which planet is the biggest?', answer: 'Jupiter' }, categories: [{ name: 'Food', squares: [{ question: 'Which fruit is in guacamole?', answer: 'Avocado', wrong: ['Mango', 'Kiwi', 'Lime'] }, { question: 'What is sushi rolled in?', answer: 'Nori' }] }] });
+    expect(boards[1]).toMatchObject({ rows: [{ right: 100 }, { right: 200 }, { right: 300 }], categories: [{ squares: [{ answer: 'Japan', wrong: ['Poland'], media: { id, kind: 'image' } }, { question: 'Who sings?', media: { kind: 'audio', trim: { startSeconds: 2 } } }, { question: 'Which year?', youtube: { videoId: 'dQw4w9WgXcQ' } }] }] });
+  });
   it('takes a quiz about a player with its writing round, answers from before the game, options, timer and points', () => {
     const { issues, definition } = check(JSON.stringify({ title: 'About', scenes: [
       { id: 'food', type: 'writing', question: 'Your favourite food?' },

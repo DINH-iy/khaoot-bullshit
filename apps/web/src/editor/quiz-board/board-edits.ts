@@ -1,4 +1,4 @@
-import { hasQuestion, QUIZ_BOARD_LIMITS, squareAt, wrongPoints, type QuizBoard, type QuizBoardPlace, type QuizBoardRow, type QuizBoardSquare } from '@party/contracts';
+import { hasQuestion, lastQuestion, QUIZ_BOARD_LIMITS, squareAt, wrongPoints, type QuizBoard, type QuizBoardAnswering, type QuizBoardLast, type QuizBoardPlace, type QuizBoardRow, type QuizBoardSquare, type SceneMedia, type YouTubeClip } from '@party/contracts';
 
 // Everything the editor does to a quiz board (page 70), without a screen: each gives a new board, always one the server takes.
 
@@ -9,11 +9,17 @@ const full = (board: QuizBoard): QuizBoard => ({ ...board, categories: board.cat
 export const newBoard = (name: (number: number) => string): QuizBoard => ({
   rows: [100, 200, 300, 400, 500].map(right => ({ right })), categories: [1, 2, 3, 4, 5].map(number => ({ name: name(number), squares: [null, null, null, null, null] })) });
 
-/** Changes a square; without a question and an answer it is empty again. */
-export function withSquare(board: QuizBoard, place: QuizBoardPlace, change: Partial<QuizBoardSquare> | null): QuizBoard {
+/** What a question can be changed to: an empty text, an empty list or `undefined` takes that part away. */
+export interface QuestionChange { category?: string | undefined; question?: string | undefined; answer?: string | undefined; wrong?: string[] | undefined; media?: SceneMedia | undefined; youtube?: YouTubeClip | undefined }
+/** A question shows a library file or a YouTube clip, never both: the new one takes the place of the other. */
+function changed<T extends QuestionChange>(old: T, change: QuestionChange): T {
+  const source = change.media ? { youtube: undefined } : change.youtube ? { media: undefined } : {};
+  return Object.fromEntries(Object.entries({ ...old, ...change, ...source }).filter(([, value]) => Array.isArray(value) ? value.length : value)) as T;
+}
+/** Changes a square; with nothing in it, it is empty again. */
+export function withSquare(board: QuizBoard, place: QuizBoardPlace, change: QuestionChange | null): QuizBoard {
   const next = full(board); const category = next.categories[place.category]; if (!category || place.row >= next.rows.length) return board;
-  const { question, answer, ...rest } = { ...category.squares[place.row], ...(change ?? { question: '', answer: '' }) };
-  const square: QuizBoardSquare = { ...(change ? rest : {}), ...(question ? { question } : {}), ...(answer ? { answer } : {}) };
+  const square: QuizBoardSquare = change ? changed(category.squares[place.row] ?? {}, change) : {};
   category.squares[place.row] = Object.keys(square).length ? square : null; return next;
 }
 export function swapSquares(board: QuizBoard, a: QuizBoardPlace, b: QuizBoardPlace): QuizBoard {
@@ -44,6 +50,18 @@ export const withPoints = (board: QuizBoard, index: number, side: 'right' | 'wro
 export function withSeconds(board: QuizBoard, seconds: number | null): QuizBoard {
   const { answerSeconds: _old, ...rest } = board; return seconds === null ? rest : { ...rest, answerSeconds: seconds };
 }
+/** Another way of answering takes its own standard time again; a clock that was turned off stays off. */
+export function withAnswering(board: QuizBoard, answering: QuizBoardAnswering): QuizBoard {
+  const { answering: _old, answerSeconds, ...rest } = board; if ((board.answering ?? 'buzz') === answering) return board;
+  return { ...rest, ...(answerSeconds === 0 ? { answerSeconds } : {}), ...(answering === 'buzz' ? {} : { answering }) };
+}
+export const lastIsOn = (board: QuizBoard): boolean => Boolean(board.last && !board.last.off);
+/** Turned off, the last question keeps what was filled in. */
+export function withLastOn(board: QuizBoard, on: boolean): QuizBoard {
+  const { last, ...rest } = board; const { off: _off, ...kept } = last ?? {};
+  return on ? { ...rest, last: kept } : Object.keys(kept).length ? { ...rest, last: { ...kept, off: true } } : rest;
+}
+export const withLast = (board: QuizBoard, change: QuestionChange): QuizBoard => ({ ...board, last: changed<QuizBoardLast>(board.last ?? {}, change) });
 
 /** The square a step further, for the arrows (row by row) and for Enter (down, then the next category). */
 export function nextSquare(board: QuizBoard, place: QuizBoardPlace, step: 1 | -1, way: 'across' | 'down' = 'across'): QuizBoardPlace {
@@ -54,11 +72,11 @@ export function nextSquare(board: QuizBoard, place: QuizBoardPlace, step: 1 | -1
 export const filled = (board: QuizBoard) => ({ done: board.categories.reduce((sum, category) => sum + category.squares.filter(hasQuestion).length, 0), all: board.categories.length * board.rows.length });
 
 /** What an author may want to know. Only `empty` stops the game; the others are notes. */
-export interface BoardNotes { empty: boolean; noAnswer: QuizBoardPlace[]; noQuestion: QuizBoardPlace[] }
+export interface BoardNotes { empty: boolean; noAnswer: QuizBoardPlace[]; noQuestion: QuizBoardPlace[]; /** The last question is on, but asks nothing yet. */ emptyLast: boolean }
 export function boardNotes(board: QuizBoard): BoardNotes {
   const noAnswer: QuizBoardPlace[] = []; const noQuestion: QuizBoardPlace[] = [];
   board.categories.forEach((_, category) => board.rows.forEach((_row, row) => { const square = squareAt(board, { category, row });
-    if (square?.question && !square.answer) noAnswer.push({ category, row }); if (square?.answer && !square.question) noQuestion.push({ category, row }); }));
-  return { empty: filled(board).done === 0, noAnswer, noQuestion };
+    if (hasQuestion(square) && !square?.answer) noAnswer.push({ category, row }); if (square?.answer && !hasQuestion(square)) noQuestion.push({ category, row }); }));
+  return { empty: filled(board).done === 0, noAnswer, noQuestion, emptyLast: lastIsOn(board) && !lastQuestion(board) };
 }
 export { wrongPoints };

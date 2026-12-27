@@ -34,6 +34,12 @@ export function stripOrder(seats: readonly Seat[], picker: string | null): Seat[
 export const categoryColor = (category: number) => `var(--a${category % 8 + 1})`;
 /** Points as players read them: +300, −300 or 0. */
 export const change = (points: number) => points > 0 ? `+${points}` : points < 0 ? `−${-points}` : '0';
+/** Everybody answers: who has not answered yet does not count when they are not in the room. */
+export const doneCount = (seats: readonly Seat[], done: readonly string[]) => ({ count: seats.filter(seat => done.includes(seat.id)).length, total: seats.length });
+/** What one press of − or + changes a bet by, and the bet to start with: half of what you may bet, in whole steps. */
+export function betSteps(most: number) {
+  const step = most >= 30_000 ? 1000 : most >= 300 ? 100 : most >= 30 ? 10 : 1; return { step, start: Math.min(most, Math.round(most / 2 / step) * step) };
+}
 export const squaresLeft = (view: QuizBoardView) => view.squares.some(square => square.state === 'free');
 
 /** Milliseconds until a moment on the server's clock (never below 0), counted here; null without one. */

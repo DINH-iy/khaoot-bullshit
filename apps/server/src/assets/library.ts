@@ -21,6 +21,7 @@ import { downloadStill, findCommons, findMapillary } from '../geo/street.js';
 import { readGoogleStreetKey, readMapillaryToken } from '../site/mapillary-key.js';
 import { findGoogleStreet, googleStill } from '../geo/google-street.js';
 import { addSheet, answerSheets, answersWithIds } from './sheets.js';
+import { boardFile } from '../game/quiz-board/media.js';
 import { defaultMediaDirectory, removeStored, sendStored, sniffMedia, storeUpload, UploadTooLarge, type UploadRules } from './media.js';
 
 // The media library (contracts/media.ts): the owner and editors upload pictures, videos and songs,
@@ -385,11 +386,11 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
 
   // For the screens and phones of a room, and the editor's previews. The id is a random UUID that a
   // phone only learns once the scene is on; nothing else about the file or its game is exposed.
-  const serveAsset = async (request: FastifyRequest, reply: FastifyReply, font: boolean) => {
+  const serveAsset = async (request: FastifyRequest, reply: FastifyReply, font: boolean, find: (request: FastifyRequest) => string | Promise<string | null> = idParam) => {
     try {
       roomAssert(allowedOrigin(request.headers, config), 'ORIGIN_REJECTED');
       roomAssert(limiter.allow(`media:${request.ip}`, 600), 'RATE_LIMITED');
-      const id = idParam(request);
+      const id = await find(request); roomAssert(id, 'NOT_FOUND');
       // Spreadsheets hold people's names and answers: never served here (see the download below).
       const row = await client.gameMedia.findFirst({ where: { id, removedAt: null, kind: font ? 'FONT' : { notIn: ['FONT', 'SHEET'] } }, select: { contentType: true, byteSize: true } }); roomAssert(row, 'NOT_FOUND');
       const path = join(directory, LIBRARY_FOLDER, id);
@@ -398,6 +399,8 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
     } catch (error) { return owner.fail(reply, error); }
   };
   app.get('/api/media/:id', (request, reply) => serveAsset(request, reply, false));
+  // A quiz board's picture, sound or video goes by its round: only the question that is open now, and never the file's own id.
+  app.get('/api/rooms/:sessionId/board/:runId/:turn', (request, reply) => serveAsset(request, reply, false, () => boardFile(client, request.params)));
   app.get('/api/fonts/:id', (request, reply) => serveAsset(request, reply, true));
   // Any library file (a spreadsheet, a picture, a video, a song; owner, 15 Dec 2026: to keep a copy on your own device), for
   // the owner and editors only, as a download under its own name. A name without an extension gets its type's.

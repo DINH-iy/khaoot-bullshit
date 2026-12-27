@@ -1409,10 +1409,26 @@ Compared on 27 Dec 2026 with the editor views, side by side, and used in a real 
 |---|---|---|---|
 | Top bar, scene list, scene picker, the row under the canvas, tabs | Drawn a little differently | As they are for every scene | The spec: around the scene, the app is right. |
 | Canvas, an empty square | Its amount, as any other | Its amount faded, with a dashed edge and a plus | It does not show in the game, so the maker sees which are left. |
-| Panel and window | Text, Picture, Sound, Video; First to buzz or Everybody answers; Power-ups; Last question | Not there | Parts 4 and 5 build them; nothing is shown that does not work. |
+| Panel and window | Power-ups | Not there | Part 5 builds them; nothing is shown that does not work. |
 | Panel | — | *Name on the screen*, and notes such as *2 questions have no answer yet* | The name is the scene's own text; the spec asks for the note. |
 | Panel, *Only you see the answer* | *Only you* | *Only the host sees the answer* | Who makes the game is not always the host. |
 | Big window, rows and categories | Only a plus | Also a bin: in a category's head while its name is changed, and behind each row | Otherwise a row could not be removed. A filled one asks first. |
 | Big window, typing | In the squares | In the window next to the square, which opens ready to type; the square shows it at once | The answer needs a place too, and one way of typing is enough. |
 | Paste questions | Every line found, with a tick | Also a box to tick for a question that is there already, lines it could not read, and the form in one line | The spec: it replaces only what the maker agrees to. |
 | A phone | — | One category at a time, a square's fields from below | The spec asks for it; the boards do not draw it. |
+
+## 70 Quiz board, part 4: pictures, sound, video, everybody answers and the last question (step 11.10)
+
+Compared on 27 Dec 2026 with the views of this part, side by side, and played through in real browsers.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Square, *Everybody answers* | Four choices on the screen, but no place to type them | Three fields *Wrong answers* under the answer; left empty, players type | The spec has both ways of answering; the choices have to come from somewhere. |
+| A picture with choices | — | The picture left, the choices next to it | The boards do not draw the two together. |
+| Everybody answers, the answer | — | The answer, the faces of who had it, and the points; more than six faces become *+3* | The boards stop at the host's list. |
+| Everybody answers, a phone without an answer in time | — | A chosen answer is sent just before the time is up | Choosing and forgetting to lock it in should count. |
+| A phone while something shows or plays | — | *Look at the big screen*, *Listen*, or the words of the question | A picture on a small phone gives nothing extra; the sound comes from one place. |
+| The host | The big button and the list | Also *Back to the board*, *More time* and, while the answer shows, *Change the points* | The host must be able to correct everything. |
+| Last question, more than six players | Six cards | The card that opens and those around it | Everything has to fit on one screen. |
+| Last question in the editor | Only the button | Its window: on or off, the category, and the same fields as a square | The boards do not draw it. |
+| Video in a square of the big window | — | A play mark and a camera | Only pictures and sounds are drawn. |

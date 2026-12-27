@@ -1,13 +1,18 @@
 import { randomInt } from 'node:crypto';
-import { filledPlaces, squareAt, wrongPoints, type GameCommand, type QuizBoard, type QuizBoardView } from '@party/contracts';
+import { answerSecondsOf, everybodyAnswers, filledPlaces, lastQuestion, quizBoardMediaUrl, squareAt, squareChoices, wrongPoints, type GameCommand, type QuizBoard, type QuizBoardAnswer, type QuizBoardLast, type QuizBoardSquare, type QuizBoardView } from '@party/contracts';
 import type { StageRun } from '../../generated/prisma/client.js';
 import type { StageDefinition } from '../definition.js';
 import { requireGame } from '../errors.js';
 import type { Transaction, TrustedActor } from '../model.js';
 import { takeBack } from '../scoring/judgments.js';
+import { playerTotals } from '../teams/carryover.js';
+import { teamStandings } from '../teams/team-views.js';
 import { route, teamContext, type Award, type TeamContext } from '../teams/teams.js';
+import { answerPoints, answerQuestion, giveAnswerPoints, markAnswer, recheckAnswers, stopAnswering } from './everybody.js';
+import { judgeLast, mostBet, nextAnswer, openAnswers, placeBet, startWriting, writeAnswer } from './last.js';
+import { looksRight } from './looks-right.js';
 import { backToBoard, buzz, changeDecision, endBoard, freezeClock, judge, lockedUntil, moreTime, nextSquare, openBuzzers, pickSquare, showAnswer, startBoard, thawClock,
-  type PointsChange, type QuizBoardState, type Step } from './rules.js';
+  type PointsChange, type QuizBoardState, type SeatAnswer, type Step } from './rules.js';
 
 /**
  * A quiz board in a room (page 70): its rules (rules.ts) on the scene's run. What is played lives in the run's
@@ -39,18 +44,58 @@ export async function startQuizBoard<T extends object | undefined>(tx: Transacti
   return withBoard(presentation, startBoard(stage.board, seats.length ? seats[randomInt(seats.length)]! : null)) as unknown as T;
 }
 
+/** Numbers 0 to `count` in a drawn order: where each choice stands on the screens. */
+function shuffled(count: number): number[] {
+  const order = Array.from({ length: count }, (_, index) => index);
+  for (let index = count - 1; index > 0; index--) { const other = randomInt(index + 1); [order[index], order[other]] = [order[other]!, order[index]!]; }
+  return order;
+}
+/** An answer from a phone with what the app thinks of it. */
+function answerOf(square: QuizBoardSquare | null, order: number[] | undefined, by: { playerId: string; seat: string }, answer: QuizBoardAnswer): SeatAnswer {
+  if (!order) { requireGame('text' in answer, 'INVALID_COMMAND'); return { ...by, text: answer.text, right: looksRight(answer.text, square?.answer) }; }
+  requireGame('choice' in answer && order[answer.choice] !== undefined, 'INVALID_COMMAND');
+  return { ...by, text: squareChoices(square)[order[answer.choice]!] ?? '', choice: answer.choice, right: order[answer.choice] === 0 };
+}
+/** Every seat's points now, in thousandths: what the last question's bets and order go by. */
+async function totalsOf(tx: Transaction, sessionId: string, context: TeamContext | null): Promise<(seat: string) => bigint> {
+  const players = await playerTotals(tx, sessionId);
+  const totals = context ? new Map((await teamStandings(tx, sessionId, players)).map(team => [team.teamId, BigInt(team.amountMilli)])) : players;
+  return seat => totals.get(seat) ?? 0n;
+}
+interface Room { seats: string[]; total: (seat: string) => bigint }
+
 /** A player's or the host's move. Every command names its question, so one that comes late never counts for the next. */
-function play(board: QuizBoard, state: QuizBoardState, command: QuizBoardCommand, by: { playerId: string; seat: string } | null, now: Date): Step {
+function play(board: QuizBoard, state: QuizBoardState, command: QuizBoardCommand, by: { playerId: string; seat: string } | null, now: Date, room: Room): Step {
+  const square = state.question ? squareAt(board, state.question.place) : null;
   switch (command.type) {
     case 'quizBoard.pick': requireGame(by, 'FORBIDDEN'); requireGame(state.turn === command.after, 'INVALID_STATE'); return pickSquare(board, state, command.place, by.seat);
     case 'quizBoard.buzz': requireGame(by, 'FORBIDDEN'); return buzz(board, state, command.turn, by, now);
     case 'quizBoard.pickFor': requireGame(state.turn === command.after, 'INVALID_STATE'); return pickSquare(board, state, command.place, null);
-    case 'quizBoard.open': return openBuzzers(board, state, command.turn, now);
-    case 'quizBoard.judge': return judge(board, state, command.turn, command.playerId, command.right, now);
-    case 'quizBoard.change': return changeDecision(board, state, command.turn, command.playerId, command.right);
+    case 'quizBoard.open': return openBuzzers(board, state, command.turn, now, shuffled(squareChoices(square).length));
+    case 'quizBoard.answer': requireGame(by, 'FORBIDDEN');
+      if (state.phase === 'write') { requireGame('text' in command.answer, 'INVALID_COMMAND'); return writeAnswer(state, command.turn, by, command.answer.text); }
+      requireGame(state.phase === 'everybody', 'INVALID_STATE');
+      return answerQuestion(state, command.turn, answerOf(square, state.question?.order, by, command.answer), room.seats, now);
+    case 'quizBoard.bet': requireGame(by, 'FORBIDDEN'); return placeBet(state, command.turn, by, command.amount, mostBet(board, room.total(by.seat)));
+    case 'quizBoard.recheck': return recheckAnswers(board, state, command.turn);
+    case 'quizBoard.step': requireGame(state.phase === command.from, 'INVALID_STATE');
+      switch (command.from) {
+        case 'everybody': return stopAnswering(state, command.turn);
+        case 'check': return giveAnswerPoints(board, state, command.turn);
+        case 'bet': return startWriting(state, command.turn);
+        case 'write': return openAnswers(state, command.turn, room.total);
+        case 'reveal': return nextAnswer(state, command.turn, command.at ?? -1);
+      }
+    case 'quizBoard.judge':
+      if (state.phase === 'check') return markAnswer(state, command.turn, command.playerId, command.right);
+      if (state.phase === 'reveal') return judgeLast(state, command.turn, command.playerId, command.right);
+      return judge(board, state, command.turn, command.playerId, command.right, now);
+    case 'quizBoard.change':
+      if (state.final && state.phase === 'end') return judgeLast(state, command.turn, command.playerId, command.right);
+      return changeDecision(board, state, command.turn, command.playerId, command.right);
     case 'quizBoard.show': return showAnswer(state, command.turn);
     case 'quizBoard.next': return nextSquare(board, state, command.turn);
-    case 'quizBoard.back': return backToBoard(state, command.turn);
+    case 'quizBoard.back': return backToBoard(board, state, command.turn);
     case 'quizBoard.more': return moreTime(board, state, command.turn, now);
   }
 }
@@ -80,19 +125,58 @@ export async function quizBoardCommand(tx: Transaction, run: StageRun, stage: St
     const seat = seatOf(actor.playerId, context); requireGame(seat, 'INELIGIBLE');
     by = { playerId: actor.playerId, seat };
   }
-  const { state: next, points } = play(stage.board, state, command, by, now);
+  const needsTotals = command.type === 'quizBoard.bet' || command.type === 'quizBoard.step' && command.from === 'write';
+  const room: Room = { seats: command.type === 'quizBoard.answer' ? seatsOf(await presentIds(tx, run.sessionId), context) : [],
+    total: needsTotals ? await totalsOf(tx, run.sessionId, context) : () => 0n };
+  const { state: next, points } = play(stage.board, state, command, by, now, room);
   await tx.stageRun.update({ where: { id: run.id }, data: { presentation: withBoard(run.presentation, next) as object } });
   return { awards: await awardsFor(tx, run, points, context, command.commandId), ended: state.phase !== 'end' && next.phase === 'end' };
 }
 
-/** The host closes the scene: the board ends where it is. */
-export const endedBoard = (presentation: unknown): object => {
-  const state = readQuizBoard(presentation); return state ? withBoard(presentation, endBoard(state).state) : presentation as object;
+/** The host closes the scene: the board ends where it is, after the last question if there is one that was not asked yet (`ended` false). */
+export const endedBoard = (presentation: unknown, stage: QuizBoardStage): { presentation: object; ended: boolean } => {
+  const state = readQuizBoard(presentation); if (!state) return { presentation: presentation as object, ended: true };
+  const next = endBoard(stage.board, state).state; return { presentation: withBoard(presentation, next), ended: next.phase === 'end' };
 };
 /** The time to answer stands still in a pause and goes on after it; null when there is none. */
 export function heldBoard(presentation: unknown, pausing: boolean, now: Date): object | null {
   const state = readQuizBoard(presentation);
   return state?.question?.clock ? withBoard(presentation, pausing ? freezeClock(state, now) : thawClock(state, now)) : null;
+}
+
+/**
+ * What an open question shows. A library file gets the address of this round instead of its own, so neither the address
+ * nor the id says which file it is; players' phones only learn that there is something to look at or listen to.
+ */
+function shownMedia(run: StageRun, turn: number, source: Pick<QuizBoardSquare, 'media' | 'youtube'>, player: boolean) {
+  const { media, youtube } = source; if (!media && !youtube) return {};
+  return { shows: media?.kind ?? 'video' as const,
+    ...(player ? {} : media ? { media: { ...media, id: run.id, url: quizBoardMediaUrl(run.sessionId, run.id, turn) } } : { youtube: youtube! }) };
+}
+/** The library file of the question on screen, for the address above; null when that question is not (or no longer) open. */
+export function openBoardMedia(run: Pick<StageRun, 'presentation' | 'status'>, stage: StageDefinition, turn: number): string | null {
+  const state = readQuizBoard(run.presentation); if (stage.kind !== 'quizboard' || run.status !== 'ACTIVE' || !state || state.turn !== turn) return null;
+  const last = state.phase === 'write' || state.phase === 'reveal' ? lastQuestion(stage.board) : null;
+  return (state.question ? squareAt(stage.board, state.question.place) : last)?.media?.id ?? null;
+}
+
+/** The last question as one viewer sees it: nobody's bet or answer before it is opened, and the right one once somebody has it or all are open. */
+function lastView(run: StageRun, state: QuizBoardState, last: QuizBoardLast, viewer: { playerId: string | null }): QuizBoardView['last'] {
+  const { seats, at } = state.final!; const asked = state.phase === 'write' || state.phase === 'reveal';
+  const answered = state.phase === 'reveal' && (seats.some(entry => entry.right) || seats.every(entry => entry.right !== undefined));
+  return {
+    category: last.category ?? '', at: at ?? null,
+    ...(asked ? { text: last.question ?? '', ...shownMedia(run, state.turn, last, Boolean(viewer.playerId)) } : {}),
+    ...(answered ? { answer: last.answer ?? '' } : {}),
+    seats: seats.map(entry => ({ seat: entry.seat, playerId: entry.playerId, bet: entry.bet !== undefined, wrote: entry.text !== undefined,
+      ...(entry.opened ? { opened: { text: entry.text ?? null, right: entry.right ?? null, points: entry.right === undefined ? 0 : entry.right ? entry.bet ?? 0 : -(entry.bet ?? 0) || 0 } } : {}) })),
+  };
+}
+/** The decision the host can still turn round. */
+function changeable(state: QuizBoardState): NonNullable<QuizBoardView['host']>['change'] {
+  const judged = state.phase === 'end' ? state.final?.seats.filter(entry => entry.right !== undefined).at(-1) : undefined;
+  const last = judged ? { turn: state.turn, playerId: judged.playerId, right: judged.right! } : state.last;
+  return last ? { turn: last.turn, playerId: last.playerId, right: last.right } : null;
 }
 
 /**
@@ -106,8 +190,11 @@ export async function quizBoardView(tx: Transaction, run: StageRun, stage: QuizB
   const judged = question && last?.turn === state.turn ? last : null;
   const seats = question ? seatsOf(await presentIds(tx, run.sessionId), context) : [];
   const locked = question && viewer.playerId ? lockedUntil(question, viewer.playerId) : null;
+  const finale = state.final && state.phase !== 'end' ? lastQuestion(board) : null; const seat = viewer.playerId ? seatOf(viewer.playerId, context) : null;
+  const everybody = everybodyAnswers(board); const answers = question?.answers; const { order } = question ?? {}; const choices = squareChoices(square);
+  const own = answers?.find(entry => entry.seat === seat); const ownLast = finale ? state.final!.seats.find(entry => entry.seat === seat) : undefined;
   return {
-    phase: state.phase, teams: Boolean(context), picker: state.picker, turn: state.turn,
+    phase: state.phase, answering: everybody ? 'everybody' : 'buzz', seconds: answerSecondsOf(board), hasLast: Boolean(lastQuestion(board)), teams: Boolean(context), picker: state.picker, turn: state.turn,
     categories: board.categories.map(category => category.name),
     rows: board.rows.map(row => ({ right: row.right, wrong: wrongPoints(row) })),
     squares: filledPlaces(board).map(place => {
@@ -118,11 +205,23 @@ export async function quizBoardView(tx: Transaction, run: StageRun, stage: QuizB
     question: question ? {
       ...question.place, text: square?.question ?? '', out: question.out,
       nobodyLeft: state.phase === 'open' && seats.every(seat => question.out.includes(seat)),
-      buzz: question.buzz ?? null, clock: state.phase === 'answer' || viewer.fullHost ? question.clock ?? null : null,
+      buzz: question.buzz ?? null, clock: state.phase === 'answer' || state.phase === 'everybody' || viewer.fullHost ? question.clock ?? null : null,
       judged: judged ? { playerId: judged.playerId, seat: judged.seat, right: judged.right, points: judged.points } : null,
       ...(state.phase === 'shown' ? { answer: square?.answer ?? '' } : {}),
+      ...shownMedia(run, state.turn, square ?? {}, Boolean(viewer.playerId)),
+      ...(everybody ? { answered: (answers ?? []).map(entry => entry.seat), ...(order ? { choices: order.map(index => choices[index] ?? '') } : {}) } : {}),
+      // What everybody answered, only once the points are given.
+      ...(state.phase === 'shown' && answers ? { results: answers.map(entry => ({ playerId: entry.playerId, seat: entry.seat, right: entry.right, points: answerPoints(board, state, entry), ...(entry.choice === undefined ? {} : { choice: entry.choice }) })) } : {}),
+      ...(state.phase === 'shown' && order ? { rightChoice: order.indexOf(0) } : {}),
     } : null,
-    ...(viewer.playerId ? { mine: { seat: seatOf(viewer.playerId, context), early: Boolean(question?.early.includes(viewer.playerId)), ...(locked ? { lockedUntil: locked.toISOString() } : {}) } } : {}),
-    ...(viewer.fullHost ? { host: { answer: square?.answer || null, change: last ? { turn: last.turn, playerId: last.playerId, right: last.right } : null } } : {}),
+    ...(finale ? { last: lastView(run, state, finale, viewer) } : {}),
+    ...(viewer.playerId ? { mine: { seat, early: Boolean(question?.early.includes(viewer.playerId)), ...(locked ? { lockedUntil: locked.toISOString() } : {}),
+      ...(own ? own.choice === undefined ? { text: own.text } : { choice: own.choice } : ownLast?.text === undefined ? {} : { text: ownLast.text }),
+      ...(ownLast?.bet === undefined ? {} : { bet: ownLast.bet }),
+      ...(seat && state.phase === 'bet' ? { most: mostBet(board, (await totalsOf(tx, run.sessionId, context))(seat)) } : {}) } } : {}),
+    ...(viewer.fullHost ? { host: { answer: (finale ?? square)?.answer || null, change: changeable(state),
+      ...(state.phase === 'check' && answers ? { answers: answers.map(({ playerId, seat: from, text, right }) => ({ playerId, seat: from, text, right })) } : {}),
+      ...(state.phase === 'reveal' && finale ? { answers: state.final!.seats.map(entry => ({ playerId: entry.playerId, seat: entry.seat, text: entry.text ?? null, bet: entry.bet ?? 0,
+        right: entry.right ?? (entry.text === undefined ? false : looksRight(entry.text, finale.answer)) })) } : {}) } } : {}),
   };
 }

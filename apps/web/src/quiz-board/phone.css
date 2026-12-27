@@ -61,3 +61,23 @@
 }
 @keyframes qbp-pulse { 50% { transform: scale(1.02); } }
 @keyframes qbp-slam { from { opacity: 0; transform: scale(2); } }
+
+/* ── Everybody answers, and the last question ── */
+.qbp-choices { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(96px, 210px); align-content: center; gap: 12px 8px; }
+.room .qbp .qbp-choices button { min-width: 0; min-height: 0; margin: 0; padding: 10px; border: 0; border-radius: var(--big); display: grid; place-items: center; background: var(--c); color: var(--a-text, #fff); font: inherit; opacity: 1; box-shadow: none; }
+.room .qbp .qbp-choices button[aria-pressed='true'] { box-shadow: 0 0 0 5px var(--bg), 0 0 0 10px var(--ac); z-index: 1; }
+.room .qbp .qbp-choices[data-locked] button:not([aria-pressed='true']) { opacity: .35; }
+.qbp-choices b { max-width: 100%; font-family: var(--fh); font-size: calc(34px * var(--k) * var(--fit, 1)); font-weight: 700; line-height: 1.04; letter-spacing: -.015em; text-align: center; overflow-wrap: break-word; }
+.room .qbp input.qbp-typed { flex: none; box-sizing: border-box; width: 100%; height: 120px; margin: 0; padding: 0 16px; border: 0; border-radius: var(--big); background: var(--s); box-shadow: inset 0 0 0 4px var(--ac); color: var(--t); font: inherit; font-size: 36px; font-weight: 700; text-align: center; opacity: 1; -webkit-text-fill-color: currentColor; }
+.room .qbp input.qbp-typed::placeholder { color: var(--m); opacity: .7; }
+.room .qbp input.qbp-typed:disabled { box-shadow: none; }
+.qbp-lock { flex: none; margin-top: auto; padding-top: 10px; }
+.room .qbp .qbp-lock button { width: 100%; min-height: 68px; margin: 0; padding: 0 16px; border: 0; border-radius: var(--big); background: var(--ac); color: var(--ai); font: inherit; font-size: calc(24px * var(--k)); font-weight: 700; box-shadow: none; }
+.room .qbp .qbp-lock button:disabled { opacity: .45; }
+.qbp-lock p { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 68px; color: var(--ok); font-size: calc(24px * var(--k)); font-weight: 700; }
+.qbp p.qbp-note { flex: none; margin: 8px 0 0; color: var(--m); font-size: calc(20px * var(--k)); font-weight: 600; text-align: center; }
+.qbp-bet-title.is-accent { color: var(--ac); }
+.qbp-bet { flex: 1 1 190px; max-height: 260px; min-height: 120px; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+.qbp-steps { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 24px; }
+.room .qbp .qbp-steps button { min-width: 0; min-height: 78px; margin: 0; padding: 0 6px; border: 0; border-radius: var(--big); background: var(--s); color: var(--t); font: inherit; font-size: 27px; font-weight: 700; box-shadow: none; }
+.room .qbp .qbp-steps button:disabled { opacity: .45; }

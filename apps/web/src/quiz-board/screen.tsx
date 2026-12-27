@@ -6,13 +6,17 @@ import { useTexts } from '../i18n/texts.js';
 import { Icon } from '../presentation/icons.js';
 import type { Stage } from '../results/model.js';
 import { at, f, Face, u } from '../results/parts.js';
-import { formatPoints } from '../room/results.js';
 import { personOf } from '../results/model.js';
-import { boardGrid, facesRow, strip, type Box } from './measure.js';
-import { categoryColor, change, seatOf, seatsOf, stripOrder, useSeconds, type BoardQuestion, type Seat } from './model.js';
+import { boardGrid, type Box } from './measure.js';
+import { Clip, type ClipLink } from './clip.js';
+import { Choices, EverybodyFoot, Results } from './everybody-screen.js';
+import { LastScreen } from './last-screen.js';
+import { categoryColor, change, seatOf, seatsOf, useSeconds, type BoardQuestion, type Seat } from './model.js';
+import { Bell, face, Faces, Strip, TeamLetter, Words } from './screen-parts.js';
 import './screen.css';
 
-interface Props { state: RoomSnapshot; stage: Stage; view: QuizBoardView; offset: number }
+interface Props { state: RoomSnapshot; stage: Stage; view: QuizBoardView; offset: number;
+  /** Where the question's sound and video play, and the host's buttons for them. */ clip?: ClipLink | undefined }
 /** How long a square takes to become the question: it lights up, grows, and the words come. */
 const GROW_MS = 800;
 
@@ -20,41 +24,41 @@ const GROW_MS = 800;
  * The quiz board on the shared screen (page 70): the board and who picks, then the picked square grows into the
  * question. Places and sizes are the boards', in board units of 1440 × 810 (results/parts.tsx).
  */
-export function QuizBoardScreen({ state, stage, view, offset }: Props) {
+export function QuizBoardScreen({ state, stage, view, offset, clip }: Props) {
   const root = useRef<HTMLElement>(null); const t = useTexts('quiz-board'); const reduced = useReducedMotion();
   const { question } = view; const seats = seatsOf(state, stage, view);
   // A question grows only on a screen that saw its square on the board: a reload shows it as it is.
-  const last = useRef(view.phase); const [growing, setGrowing] = useState<number | null>(null); const [played, setPlayed] = useState<string | null>(null);
+  const before = useRef(view.phase); const [growing, setGrowing] = useState<number | null>(null); const [played, setPlayed] = useState<string | null>(null);
   useLayoutEffect(() => {
-    if (view.phase === 'read' && last.current === 'board') setGrowing(view.turn);
+    if (view.phase === 'read' && before.current === 'board') setGrowing(view.turn);
     if (question) setPlayed(`${question.category}:${question.row}`);
-    last.current = view.phase;
+    before.current = view.phase;
   }, [view.phase, view.turn, question?.category, question?.row]);
   useEffect(() => { if (growing === null) return; const timer = setTimeout(() => setGrowing(null), GROW_MS + 100); return () => clearTimeout(timer); }, [growing]);
   const grows = growing === view.turn && view.phase === 'read';
-  useFit(root, [view.phase, view.turn, question?.judged?.playerId, question?.buzz?.playerId, ...view.categories].join('|'));
+  useFit(root, [view.phase, view.turn, question?.judged?.playerId, question?.buzz?.playerId, question?.choices?.length, view.last?.at, view.last?.answer, ...view.categories].join('|'));
   const picker = view.picker ? seatOf(state, stage, view, view.picker) : null;
-  const board = view.phase === 'board' || view.phase === 'end' || !question;
+  const board = view.phase === 'board' || view.phase === 'end' || !question; const { last } = view;
   return <section ref={root} className={`res qb${reduced ? ' is-calm' : ''}${state.view.status === 'PAUSED' ? ' is-paused' : ''}`} aria-labelledby="stage-heading">
-    <h2 id="stage-heading" className="visually-hidden">{board ? stage.prompt || t('name') : question.text}</h2>
+    <h2 id="stage-heading" className="visually-hidden">{last ? last.answer || last.text || last.category : board ? stage.prompt || t('name') : question.text}</h2>
     <div className="res-board">
-      {(board || grows) && <Board view={view} state={state} picker={picker} seats={seats} name={stage.prompt.trim() || t('name')} fresh={view.turn === 0} played={board ? played : null} lit={grows ? question : null} leaving={grows} />}
-      {!board && <Question key={view.turn} state={state} stage={stage} view={view} question={question} seats={seats} offset={offset} grows={grows} />}
+      {last && <LastScreen state={state} stage={stage} view={view} last={last} seats={seats} clip={clip} />}
+      {!last && (board || grows) && <Board view={view} state={state} picker={picker} seats={seats} name={stage.prompt.trim() || t('name')} fresh={view.turn === 0} played={board ? played : null} lit={grows ? question : null} leaving={grows} />}
+      {!last && !board && <Question key={view.turn} state={state} stage={stage} view={view} question={question} seats={seats} offset={offset} grows={grows} clip={clip} />}
     </div>
     <div className="visually-hidden" role="status"><Spoken state={state} stage={stage} view={view} picker={picker} /></div>
   </section>;
 }
 
 function Spoken({ state, stage, view, picker }: Omit<Props, 'offset'> & { picker: Seat | null }) {
-  const t = useTexts('quiz-board'); const { question } = view;
+  const t = useTexts('quiz-board'); const { question, last } = view;
+  if (last) return <>{t('last')}: {last.answer || last.text || last.category}</>;
   if (!question) return picker && view.phase === 'board' ? <>{t(view.teams ? 'teamPicks' : 'picks', { name: picker.name })}</> : null;
   if (question.buzz) return <>{t('wasFirst', { name: personOf(state, question.buzz.playerId).name })}</>;
   if (view.phase === 'shown') return <>{question.answer}{question.judged?.right ? `, ${seatOf(state, stage, view, question.judged.seat).name} ${change(question.judged.points)}` : ''}</>;
   return view.phase === 'open' ? <>{t(question.judged ? 'whoElse' : 'buzz')}</> : null;
 }
 
-/** Who did it, also in teams: the square shows the face, the strip the team's points. */
-const face = (state: RoomSnapshot, playerId: string) => ({ person: personOf(state, playerId), team: null });
 const shape = ({ x, y, width, height }: Box): CSSProperties => at(x, y, width, height);
 
 function Board({ view, state, picker, seats, name, fresh, played, lit, leaving }: Pick<Props, 'view' | 'state'> & { picker: Seat | null; seats: Seat[]; name: string; fresh: boolean; played: string | null; lit: BoardQuestion | null; leaving: boolean }) {
@@ -77,33 +81,24 @@ function Board({ view, state, picker, seats, name, fresh, played, lit, leaving }
   </div>;
 }
 
-/** Everybody's points under the board. The numbers stay away while the room keeps the scores secret. */
-function Strip({ seats, view, picking = false }: { seats: Seat[]; view: QuizBoardView; picking?: boolean }) {
-  const t = useTexts('quiz-board'); const plan = strip(seats.length, view.teams); const shown = plan.kind === 'chips' ? stripOrder(seats, view.picker).slice(0, plan.shown) : seats;
-  return <>{shown.map((seat, index) => {
-    const on = picking && seat.id === view.picker; const total = seat.total === null ? null : formatPoints(seat.total); const box: CSSProperties = at(64 + index * (plan.width + plan.gap), 706, plan.width, 84);
-    if (plan.kind === 'teams' && seat.team) return <div key={seat.id} className="qb-seat is-team" style={{ ...box, ...(on ? { '--ring': seat.team.color } : {}) } as CSSProperties} data-on={on || undefined}>
-      <TeamLetter seat={seat} size={plan.faces ? 58 : 50} /><b className="res-cut" style={{ fontSize: f(plan.faces ? 30 : 24) }}>{seat.name}</b>
-      {plan.faces > 0 && <span className="qb-mates">{seat.team.members.slice(0, plan.faces).map(member => <Face key={member.id} entrant={{ person: member, team: null }} size={50} />)}</span>}
-      {total !== null && <b className="qb-number" style={{ fontSize: f(plan.faces ? 44 : 34) }}>{total}</b>}</div>;
-    if (plan.kind === 'names') return <div key={seat.id} className="qb-seat" style={box} data-on={on || undefined}>
-      <Face entrant={seat} size={62} /><span className="qb-named"><span className="res-cut" style={{ fontSize: f(22) }}>{seat.name}</span>{total !== null && <b className="qb-number" style={{ fontSize: f(34) }}>{total}</b>}</span></div>;
-    return <div key={seat.id} className="qb-seat is-chip" style={box} data-on={on || undefined}><Face entrant={seat} size={56} />{total !== null && <b className="qb-number" style={{ fontSize: f(30) }}>{total}</b>}</div>;
-  })}{seats.length > shown.length && <b className="qb-more" style={{ fontSize: f(26) }}>{t('more', { count: seats.length - shown.length })}</b>}</>;
-}
-const TeamLetter = ({ seat, size }: { seat: Seat; size: number }) => <span className="qb-letter" aria-hidden="true" style={{ width: u(size), height: u(size), background: seat.team?.color, fontSize: u(size * .586) }}>{seat.team?.mark}</span>;
-
-function Question({ state, stage, view, question, seats, offset, grows }: Props & { question: BoardQuestion; seats: Seat[]; grows: boolean }) {
+function Question({ state, stage, view, question, seats, offset, grows, clip }: Props & { question: BoardQuestion; seats: Seat[]; grows: boolean }) {
   const { phase } = view; const row = view.rows[question.row]!; const seconds = useSeconds(phase === 'answer' ? question.clock : null, offset);
   const longest = Math.max(...view.rows.map(entry => String(entry.right).length)); const from = boardGrid(view.categories.length, view.rows.length, longest).square(question.category, question.row);
-  const color = categoryColor(question.category); const { judged } = question;
+  const color = categoryColor(question.category); const { judged, choices, results } = question;
+  // Everybody answers: the question makes room for the choices. A picture, sound or video keeps the big part of the panel.
+  const everybody = phase === 'everybody' || phase === 'check'; const tiles = everybody && choices?.length ? choices : null; const media = Boolean(question.shows); const played = media && phase !== 'shown';
+  const panel = !tiles ? {} : media ? at(64, 116, 645, 580) : at(64, 116, 1312, 240); const [width, tall] = !tiles ? [1192, 560] : media ? [565, 580] : [1192, 240];
   // Where the panel comes from: the square's own place and size.
   const start = { '--c': color, '--dx': u(from.x + from.width / 2 - 720), '--dy': u(from.y + from.height / 2 - 396), '--sx': from.width / 1312, '--sy': from.height / 560, '--ns': from.height * .6 / 190 } as CSSProperties;
   return <div className={`qb-question${grows ? ' is-growing' : ''}`} style={start}>
     <div className="qb-head"><b className="qb-pill" data-fit="pill" style={{ background: color, fontSize: f(34) }}>{view.categories[question.category]}</b><b className="qb-number" style={{ fontSize: f(54) }}>{row.right}</b></div>
-    <div className="qb-panel" />
+    <div className="qb-panel" style={panel} />
     {grows && <b className="qb-grow-number" aria-hidden="true" style={{ fontSize: u(190) }}>{row.right}</b>}
-    <div className="qb-inside" key={`${phase}:${question.out.length}`}>{phase === 'shown' ? <Shown {...{ state, question }} />
+    {/* It stays while somebody answers, so a song goes on where it was when they are wrong. */}
+    {played && <div className={`qb-clip${phase === 'answer' ? ' is-away' : ''}`} style={tiles ? at(64, 236, 645, 430) : at(64, question.text ? 236 : 146, 1312, (phase === 'open' ? 280 : 410) + (question.text ? 0 : 90))}>
+      <Clip question={question} label={question.text || view.categories[question.category] || ''} state={state} away={phase === 'answer' || phase === 'check'} clip={clip} /></div>}
+    <div className="qb-inside" style={panel} key={`${phase}:${question.out.length}`}>{phase === 'shown' ? results ? <Results {...{ state, stage, view, question, results }} /> : <Shown {...{ state, question }} />
+      : everybody || phase === 'read' && media ? <Words text={question.text} top={media ? question.shows === 'audio' && !tiles ? 30 : 18 : 20} height={media ? 90 : tall - 50} width={width} size={media ? question.shows === 'audio' && !tiles ? 76 : 60 : tiles ? 92 : 116} />
       : phase === 'answer' && question.buzz ? <>
         <Words text={question.text} top={26} height={90} size={52} />
         <div className="qb-first is-slam"><span className="qb-ringed"><Face entrant={face(state, question.buzz.playerId)} size={290} />
@@ -111,22 +106,14 @@ function Question({ state, stage, view, question, seats, offset, grows }: Props 
           <span className="qb-called"><b className="qb-big" data-fit="first" style={{ fontSize: f(120) }}>{personOf(state, question.buzz.playerId).name}</b>
             {seconds !== null && <b className="qb-number" role="timer" style={{ fontSize: f(130) }}>{seconds}</b>}</span></div></>
       : phase === 'open' && judged ? <>
-        <Words text={question.text} top={50} height={210} size={84} />
-        <div className="qb-tries"><span className="qb-chip is-slam"><Face entrant={face(state, judged.playerId)} size={120} />{judged.points === 0 ? <Icon name="x" className="qb-cross" /> : <b className="qb-number is-bad" style={{ fontSize: f(84) }}>{change(judged.points)}</b>}</span>
+        {media ? <Words text={question.text} top={18} height={90} size={60} /> : <Words text={question.text} top={50} height={210} size={84} />}
+        <div className="qb-tries" data-under={media || undefined}><span className="qb-chip is-slam"><Face entrant={face(state, judged.playerId)} size={120} />{judged.points === 0 ? <Icon name="x" className="qb-cross" /> : <b className="qb-number is-bad" style={{ fontSize: f(84) }}>{change(judged.points)}</b>}</span>
           {!question.nobodyLeft && <Bell size={49} letters={58} word="whoElse" />}</div></>
-      : phase === 'open' ? <><Words text={question.text} top={50} height={250} size={96} /><div className="qb-open"><Bell size={71} letters={84} word="buzz" /></div></>
+      : phase === 'open' ? <>{media ? <Words text={question.text} top={18} height={90} size={60} /> : <Words text={question.text} top={50} height={250} size={96} />}<div className="qb-open" data-under={media || undefined}><Bell size={71} letters={84} word="buzz" /></div></>
       : <Words text={question.text} top={60} height={440} size={116} />}</div>
-    {phase === 'shown' && judged?.right ? <Strip seats={seats} view={view} /> : <Faces seats={seats} question={question} />}
+    {tiles && <Choices choices={tiles} beside={media} />}
+    {everybody ? <EverybodyFoot view={view} question={question} seats={seats} offset={offset} /> : phase === 'shown' && (judged?.right || results?.some(entry => entry.points)) ? <Strip seats={seats} view={view} /> : <Faces seats={seats} question={question} />}
   </div>;
-}
-
-/** Words in the panel: as big as the board has them, smaller until they fit, never cut off. */
-function Words({ text, top, height, size }: { text: string; top: number; height: number; size: number }) {
-  return <div className="qb-words" style={at(60, top, 1192, height)}><b className="qb-big" data-fit="words" data-fit-box="" style={{ fontSize: f(size) }}>{text}</b></div>;
-}
-function Bell({ size, letters, word }: { size: number; letters: number; word: 'buzz' | 'whoElse' }) {
-  const t = useTexts('quiz-board');
-  return <span className="qb-bell" style={{ '--icon': u(size) } as CSSProperties}><Icon name="bell-ring" /><b className="qb-big" style={{ fontSize: f(letters) }}>{t(word)}</b></span>;
 }
 
 function Shown({ state, question }: { state: RoomSnapshot; question: BoardQuestion }): ReactNode {
@@ -134,11 +121,4 @@ function Shown({ state, question }: { state: RoomSnapshot; question: BoardQuesti
   if (!judged?.right) return <Words text={words} top={60} height={440} size={130} />;
   return <><Words text={words} top={40} height={190} size={130} />
     <div className="qb-right"><span className="qb-chip is-big is-slam"><Face entrant={face(state, judged.playerId)} size={198} />{judged.points === 0 ? <Icon name="check" className="qb-tick" /> : <b className="qb-number is-ok" style={{ fontSize: f(130) }}>{change(judged.points)}</b>}</span></div></>;
-}
-
-/** Everybody who plays, under the question: who answers stands out, who had a try is faded. */
-function Faces({ seats, question }: { seats: Seat[]; question: BoardQuestion }) {
-  const plan = facesRow(seats.length); const answering = question.buzz?.seat;
-  return <div className="qb-faces" style={{ ...at(64, plan.top, 1312, plan.height), gap: u(plan.gap), '--faded': plan.faded } as CSSProperties}>{seats.map(seat =>
-    <span key={seat.id} data-faded={(answering ? seat.id !== answering : question.out.includes(seat.id)) || undefined}><Face entrant={seat} size={plan.size} /></span>)}</div>;
 }

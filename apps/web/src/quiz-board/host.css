@@ -12,7 +12,7 @@
 .qbq .qbq-eye { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 4px 0 0; padding: 0 16px; border: 0; border-radius: 12px; background: var(--s); color: var(--t); font: inherit; font-size: 14px; font-weight: 700; touch-action: none; user-select: none; -webkit-user-select: none; }
 .qbq-who { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 80px; }
 .qbq-who > span { min-width: 0; display: grid; }
-.qbq-who b { max-width: 100%; font-size: calc(var(--size) * 1px * var(--fit, 1)); font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qbq-who b { max-width: 100%; font-size: calc(var(--size) * 1px * var(--fit, 1)); font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; }
 .qbq-who small { color: var(--m); font-size: 14px; font-weight: 600; }
 .qbq-who strong { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
 /* Room for the tails of g and y, which a cut-off line would lose. */
@@ -57,3 +57,34 @@
 .hr.is-quiz-board .hr-main > .rt { flex: none; min-height: 0; margin: 0; }
 .hr.is-quiz-board .hr-dock { position: relative; padding: 0 14px 20px; border: 0; background: none; }
 .hr.is-quiz-board .hr-dock .hr-primary { display: none; }
+
+/* ── Everybody's answers, and the last question ── */
+/* Long words get smaller letters; they never make the phone wider. */
+.qbq > * { min-width: 0; contain: inline-size; }
+.qbq-count > p { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.qbq-count { display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 60px; }
+.qbq-count strong { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.qbq .qbq-answers { display: grid; gap: 10px; margin: 14px 0; padding: 0; list-style: none; }
+.qbq-answers li { display: flex; align-items: center; gap: 8px; min-height: 48px; box-sizing: border-box; margin: 0; padding: 4px 8px; border-radius: 14px; background: var(--s); }
+.qbq-answers li > b { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.qbq .qbq-answers button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 13px; background: color-mix(in srgb, var(--t) 12%, transparent); color: var(--m); box-shadow: none; opacity: 1; }
+.qbq .qbq-answers button.is-bad[aria-pressed='true'] { background: var(--bad); color: var(--bg); }
+.qbq .qbq-answers button.is-ok[aria-pressed='true'] { background: var(--ok); color: var(--bg); }
+.qbq-answers button path { stroke-width: 3; }
+.qbq.is-phone .qbq-answers li { min-height: 92px; gap: 11px; padding: 0 12px; border-radius: var(--big); }
+.qbq.is-phone .qbq-answers li > b { font-size: 22px; }
+.qbq.is-phone .qbq-answers button { width: 58px; height: 58px; border-radius: 17px; }
+.qbq .qbq-empty { margin: 24px 0; color: var(--m); font-size: 17px; font-weight: 600; text-align: center; }
+.qbq .qbq-bar { width: 100%; min-height: 68px; margin: auto 0 0; border: 0; border-radius: var(--big); background: var(--ac); color: var(--ai); font: inherit; font-size: 24px; font-weight: 700; box-shadow: none; }
+.qbq-seats { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 12px 0 18px; }
+.qbq-seats > span { position: relative; opacity: .45; }
+.qbq-seats > [data-done] { opacity: 1; }
+.qbq-seats i { position: absolute; right: -3px; bottom: -4px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ok); color: var(--bg); }
+.qbq-seats i path { stroke-width: 3.6; }
+.qbq .qbq-answers button:disabled, .qbq .qbq-verdict[aria-pressed='true'] { opacity: 1; }
+.qbq .qbq-verdict[aria-pressed='false'] { opacity: .45; }
+.qbq.is-phone > .qbq-verdicts.is-done { flex: none; }
+.qbq.is-phone .qbq-verdicts.is-done .qbq-verdict { min-height: 110px; }
+.qbq-who strong.is-ok { color: var(--ok); }
+.qbq-who strong.is-bad { color: var(--bad); }
+.qbq .qbq-verdicts + .qbq-bar { margin-top: 24px; }

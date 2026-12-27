@@ -537,6 +537,8 @@ export function RoomScreen() {
   // The one big button the host needs right now, plus the less frequent ones.
   // The quiz board while it is played (quiz-board/): its own screens in place of the round's card.
   const quizBoard = state && !scoresNow && (state.view.status === 'RUNNING' || state.view.status === 'PAUSED') ? boardNow(stage) : null; const boardPhone = role === 'player' && Boolean(quizBoard);
+  // The clip on the shared screen: the scene's own, or that of the board's open question.
+  const boardShows = quizBoard?.phase === 'shown' ? undefined : quizBoard?.question ?? quizBoard?.last; const clipStage = stage && quizBoard ? { ...stage, media: boardShows?.media ?? null, youtube: boardShows?.youtube } as typeof stage : stage;
   const poolDuel = stage?.duel?.contest.kind === 'game' && stage.duel.contest.game === 'eight-ball';
   const primary = hostPrimaryStep(state, { t, h, poolText, playText }, command);
   const draw = host ? drawChoice(stage) : null;
@@ -763,7 +765,7 @@ export function RoomScreen() {
         : mgPhone && mgMoment ? <MinigamePhoneHead stage={stage} moment={mgMoment} remaining={remaining} tools={leaderTools} shownAs={state.arcade?.game === 'territory' ? 'territory' : undefined} team={lineTeam} />
         : explainPhone ? plainLine(questionLabel(stage, state.view.title))
         // The quiz board: its name (or your team) and your own points.
-        : boardPhone && quizBoard ? plainLine(withRound(stage, stage.prompt.trim() || translate('quiz-board', 'name')), { time: ownTotal(state, quizBoard) })
+        : boardPhone && quizBoard ? plainLine(quizBoard.last ? translate('quiz-board', 'last') : withRound(stage, stage.prompt.trim() || translate('quiz-board', 'name')), { time: ownTotal(state, quizBoard) })
         // Teams being made: the round's name, the step under it (*Set up · 2 of 3*) or how many play; once set, your team.
         : teamPhone ? <>{plainLine(stage.kind === 'teams' && stage.prompt.trim() ? stage.prompt : translate('social', 'teamsRound'), {
             sub: stage.teams?.forming || !lineTeam ? (stage.kind === 'teams' && stage.teams ? teamStepLine(stage.teams, stage.teamScreen) : translate('social', state.players.length === 1 ? 'playerOne' : 'playersN', { count: state.players.length })) : undefined })}
@@ -828,7 +830,7 @@ export function RoomScreen() {
     {stage && stepCard && territoryShown && stage.territory && <TerritoryCard state={state} stage={stage} view={stage.territory} screen={screenLike} remaining={remaining} disabled={disabled} send={command} />}
     {stage && stepCard && !territoryShown && <SceneStepCard state={state} stage={stage} step={stepCard} screen={screenLike}
       backdrop={screenLook?.graphic && (screenLike || role === 'player') ? <RoundBackdropLayer graphic={screenLook.graphic === 'beams' ? undefined : screenLook.graphic} /> : null} />}
-    {stage && quizBoard && (screenLike ? <div className="results-slot"><QuizBoardScreen key={stage.id} state={state} stage={stage} view={quizBoard} offset={room.clockOffset} /></div>
+    {stage && quizBoard && (screenLike ? <div className="results-slot"><QuizBoardScreen key={stage.id} state={state} stage={stage} view={quizBoard} offset={room.clockOffset} clip={{ role: role === 'host' ? 'host' : 'display', control: clipControl, report: reportMedia }} /></div>
       : role === 'player' && <QuizBoardPhone key={stage.id} state={state} stage={stage} view={quizBoard} offset={room.clockOffset} disabled={disabled || !running} send={command} />)}
     {stage && !scoresNow && !stepCard && !quizBoard && <section ref={stageRef} className={`stage-card kind-${stage.kind}${stage.minigame?.graph ? ' round-graph' : stage.minigame?.dots ? ' round-dots' : ''}`} aria-labelledby="stage-heading">
       {/* A new round (page 65): on the shared screen it lies over everything (below); the host's picture of that screen has it here. */}
@@ -1078,8 +1080,8 @@ export function RoomScreen() {
   // The host's own panels during a game, under the frame (they are the host's, not the shared screen's).
   const hostPanels = state && stage && <>
     {stage.teams?.forming && !stage.step && <TeamForming state={state} stage={stage} disabled={disabled} send={command} />}
-    {(stage.youtube || (stage.media && stage.media.kind !== 'image')) && running
-      && <ClipControls stage={stage} status={clipHere ? localClipStatus : room.mediaStatus} disabled={disabled}
+    {(clipStage?.youtube || (clipStage?.media && clipStage.media.kind !== 'image')) && running
+      && <ClipControls stage={clipStage} status={clipHere ? localClipStatus : room.mediaStatus} disabled={disabled}
         onControl={action => { if (clipHere) setLocalClip({ stageRunId: stage.id, action, id: Date.now() }); else room.sendMediaControl(stage.id, action); }} />}
     {/* Judging, result cards, answers, checks and the duel are the Round tab's tools (page 40: host/round/). */}
     {poolDuel && running && stage.status === 'CLOSED' && !stage.revealed && <button type="button" className="hr-button" disabled={disabled} onClick={() => {

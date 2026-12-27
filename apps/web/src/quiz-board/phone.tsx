@@ -6,6 +6,8 @@ import { Avatar } from '../players/avatar.js';
 import { Icon } from '../presentation/icons.js';
 import { personOf, type Stage } from '../results/model.js';
 import { rumble } from '../room-extras/phone-feedback.js';
+import { EverybodyPhone } from './everybody-phone.js';
+import { LastPhone } from './last-phone.js';
 import { PickGrid } from './pick-grid.js';
 import { categoryColor, change, seatOf, useLeft, useSeconds, type BoardQuestion, type Seat, type Send } from './model.js';
 import './phone.css';
@@ -14,11 +16,11 @@ export interface PhoneProps { state: RoomSnapshot; stage: Stage; view: QuizBoard
 
 /** The quiz board on a player's phone (page 70): pick a square, the buzzer, who was first, and what it gave. */
 export function QuizBoardPhone(props: PhoneProps) {
-  const root = useRef<HTMLElement>(null); const { view, stage } = props; const { question } = view;
-  useFit(root, `${view.phase}|${view.turn}|${question?.text ?? ''}|${question?.buzz?.playerId ?? ''}`);
+  const root = useRef<HTMLElement>(null); const { view, stage } = props; const { question, last } = view;
+  useFit(root, `${view.phase}|${view.turn}|${question?.text ?? ''}|${question?.buzz?.playerId ?? ''}|${question?.choices?.join() ?? ''}|${last?.at ?? ''}`);
   return <section ref={root} className="qbp" data-phase={view.phase} aria-labelledby="stage-heading">
-    <h2 id="stage-heading" className="visually-hidden">{question?.text || stage.prompt}</h2>
-    {question ? <Asked {...props} question={question} /> : <Picking {...props} />}
+    <h2 id="stage-heading" className="visually-hidden">{last?.text || last?.category || question?.text || stage.prompt}</h2>
+    {last ? <LastPhone key={view.turn} {...props} last={last} /> : question ? <Asked {...props} question={question} /> : <Picking {...props} />}
   </section>;
 }
 
@@ -29,7 +31,11 @@ export const SeatMark = ({ seat, size }: { seat: Seat; size: number }) => seat.p
 export function QuestionLine({ view, question }: { view: QuizBoardView; question: BoardQuestion }) {
   return <p className="qbp-line"><b className="qbp-pill" style={{ background: categoryColor(question.category) }}>{view.categories[question.category]}</b><b className="qbp-points">{view.rows[question.row]!.right}</b></p>;
 }
-export const QuestionText = ({ text, size = 38, height = 140 }: { text: string; size?: number; height?: number }) => <div className="qbp-text" style={{ height }}><p data-fit="question" data-fit-box="" style={{ '--size': size } as CSSProperties}>{text}</p></div>;
+/** The question; a picture, sound or video without words says where it is. */
+export function QuestionText({ text, size = 38, height = 140, shows }: { text: string; size?: number; height?: number; shows?: BoardQuestion['shows'] }) {
+  const t = useTexts('media-stage'); const words = text || (shows ? t(shows === 'audio' ? 'listenTitle' : 'eyesTitle') : '');
+  return <div className="qbp-text" style={{ height }}><p data-fit="question" data-fit-box="" style={{ '--size': size } as CSSProperties}>{words}</p></div>;
+}
 
 function Picking({ state, stage, view, disabled, send }: PhoneProps) {
   const t = useTexts('quiz-board'); const mine = view.mine?.seat ?? null; const picks = Boolean(mine && view.picker === mine) && view.phase === 'board';
@@ -45,13 +51,16 @@ function Asked(props: PhoneProps & { question: BoardQuestion }) {
   const { judged, buzz } = question; const own = judged && judged.seat === seat ? judged : null;
   const seconds = useSeconds(view.phase === 'answer' ? question.clock : null, offset);
   if (view.phase === 'shown') {
+    const got = question.results?.find(entry => entry.seat === seat);
+    if (got && got.right !== null) return <Verdict right={got.right} points={got.points} line={view.picker === seat && got.right ? t(view.teams ? 'yourTeamPicks' : 'youPickNext') : undefined} />;
     if (own?.right) return <Verdict right points={own.points} line={t(view.teams ? 'yourTeamPicks' : 'youPickNext')} />;
     const winner = judged?.right ? seatOf(state, stage, view, judged.seat) : null;
     return <><QuestionLine view={view} question={question} /><div className="qbp-middle"><div className="qbp-answer"><p data-fit="answer" data-fit-box="" style={{ '--size': 50 } as CSSProperties}>{question.answer || question.text}</p></div>
       {winner && <p className="qbp-won"><Avatar look={personOf(state, judged!.playerId).look} size={84} /><b>{judged!.points === 0 ? <Icon name="check" size={52} /> : change(judged!.points)}</b></p>}</div></>;
   }
+  if (view.answering === 'everybody') return <EverybodyPhone key={view.turn} {...props} />;
   if (own && !own.right && view.phase === 'open') return <Verdict right={false} points={own.points} />;
-  const head = <><QuestionLine view={view} question={question} /><QuestionText text={question.text} /></>;
+  const head = <><QuestionLine view={view} question={question} /><QuestionText text={question.text} shows={question.shows} /></>;
   if (view.phase === 'answer' && buzz) {
     const person = personOf(state, buzz.playerId);
     if (buzz.playerId === self) return <>{head}<First seconds={seconds} state={state} /></>;
@@ -85,7 +94,7 @@ function Buzzer({ stage, view, question, offset, disabled, send }: PhoneProps & 
     <span><Icon name={open ? 'bell-ring' : 'hand'} size={120} /><b data-fit="area" style={{ '--size': open ? 104 : 80 } as CSSProperties}>{t(open ? 'buzzNow' : 'wait')}</b></span></button>;
 }
 
-function Verdict({ right, points, line }: { right: boolean; points: number; line?: string }) {
+export function Verdict({ right, points, line }: { right: boolean; points: number; line?: string | undefined }) {
   useEffect(() => rumble(60), []);
   const t = useTexts('quiz-board');
   return <div className="qbp-middle is-verdict" role="status"><span className={`qbp-mark is-${right ? 'ok' : 'bad'}`}><Icon name={right ? 'check' : 'x'} size={90} label={t(right ? 'right' : 'wrong')} /></span>

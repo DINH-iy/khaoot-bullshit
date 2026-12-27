@@ -2,9 +2,10 @@ import { hasQuestion, QUIZ_BOARD_LIMITS, squareAt, type QuizBoard, type QuizBoar
 
 /**
  * A quiz board as text (page 70, Paste questions; the text import and the prompt for an AI use the same form): a category
- * on its own line, then `100 question = answer` for each of its squares.
+ * on its own line, then `100 question = answer` for each of its squares, with wrong answers to choose from behind it if there
+ * are any: `100 question = answer | wrong | wrong`.
  */
-export interface PastedQuestion { line: number; category: string; points: number; question: string; answer?: string }
+export interface PastedQuestion { line: number; category: string; points: number; question: string; answer?: string; wrong?: string[] }
 /** Why a line is left out. */
 export type PasteProblem = 'noCategory' | 'noQuestion' | 'tooLong' | 'tooManyPoints';
 export interface PastedText { questions: PastedQuestion[]; problems: { line: number; text: string; why: PasteProblem }[] }
@@ -15,10 +16,11 @@ const AMOUNT = /^\+?(\d{1,3}(?:[.,]\d{3})+|\d+)(?:\s*[:)\-–—]\s*|\s+|$)(.*)$
 /** What lists and chat programs put around a line: "- ", "* ", "# ", "**Food**", "Food:". */
 const plain = (line: string) => line.replace(/^\s*(?:[-*•]\s+|#+\s*)/, '').replace(/\*\*|__/g, '').trim();
 /** The answer is after the last " = ", so a question may have an = itself; without spaces the last = counts. */
-function split(text: string): { question: string; answer?: string } {
+function split(text: string): { question: string; answer?: string; wrong?: string[] } {
   const spaced = text.lastIndexOf(' = '); const at = spaced >= 0 ? spaced + 1 : text.lastIndexOf('=');
   if (at < 0) return { question: text.trim() };
-  const answer = text.slice(at + 1).trim(); return { question: text.slice(0, at).trim(), ...(answer ? { answer } : {}) };
+  const [answer = '', ...others] = text.slice(at + 1).split('|').map(part => part.trim()); const wrong = others.filter(Boolean).slice(0, LIMITS.wrong);
+  return { question: text.slice(0, at).trim(), ...(answer ? { answer } : {}), ...(wrong.length ? { wrong } : {}) };
 }
 
 export function readQuizBoardText(text: string): PastedText {
@@ -34,11 +36,11 @@ export function readQuizBoardText(text: string): PastedText {
       category = name; return;
     }
     if (category === null) { refuse('noCategory'); return; }
-    const points = Number(found[1]!.replace(/[.,]/g, '')); const { question, answer } = split(found[2]!);
+    const points = Number(found[1]!.replace(/[.,]/g, '')); const { question, answer, wrong } = split(found[2]!);
     if (points > LIMITS.points) { refuse('tooManyPoints'); return; }
     if (!question) { refuse('noQuestion'); return; }
-    if (question.length > LIMITS.question || (answer?.length ?? 0) > LIMITS.answer) { refuse('tooLong'); return; }
-    questions.push({ line, category, points, question, ...(answer ? { answer } : {}) });
+    if (question.length > LIMITS.question || [answer, ...wrong ?? []].some(text => (text?.length ?? 0) > LIMITS.answer)) { refuse('tooLong'); return; }
+    questions.push({ line, category, points, question, ...(answer ? { answer } : {}), ...(wrong ? { wrong } : {}) });
   });
   return { questions, problems };
 }
@@ -84,10 +86,10 @@ export function placeQuizBoardText(board: QuizBoard, questions: readonly PastedQ
 export function putOnBoard(plan: { board: QuizBoard; placed: readonly PlacedQuestion[] }, wanted: (entry: PlacedQuestion) => boolean = () => true): QuizBoard {
   const board = { ...plan.board, categories: plan.board.categories.map(category => ({ ...category, squares: [...category.squares] })) };
   for (const entry of plan.placed) if (entry.place && (entry.result === 'new' || entry.result === 'replaces') && wanted(entry))
-    board.categories[entry.place.category]!.squares[entry.place.row] = { question: entry.question.question, ...(entry.question.answer ? { answer: entry.question.answer } : {}) };
+    board.categories[entry.place.category]!.squares[entry.place.row] = { question: entry.question.question, ...(entry.question.answer ? { answer: entry.question.answer } : {}), ...(entry.question.wrong?.length ? { wrong: entry.question.wrong } : {}) };
   return board;
 }
 
 /** The board as the same text, to copy or hand to an AI. */
 export const quizBoardText = (board: QuizBoard): string => board.categories.map((category, index) => [category.name, ...board.rows.flatMap((row, at) => {
-  const square = squareAt(board, { category: index, row: at }); return square?.question ? [`${row.right} ${square.question.replace(/\s+/g, ' ')}${square.answer ? ` = ${square.answer.replace(/\s+/g, ' ')}` : ' ='}`] : []; })].join('\n')).join('\n\n');
+  const square = squareAt(board, { category: index, row: at }); return square?.question ? [`${row.right} ${square.question.replace(/\s+/g, ' ')}${square.answer ? ` = ${[square.answer, ...square.wrong ?? []].map(text => text.replace(/\s+/g, ' ')).join(' | ')}` : ' ='}`] : []; })].join('\n')).join('\n\n');

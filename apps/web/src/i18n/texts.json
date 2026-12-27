@@ -38321,6 +38321,12 @@
       "de": "Thema: (hier dein Thema eintragen).",
       "ro": "Subiect: (scrie aici subiectul tău)."
     },
+    "quiz-board-editor.aiWrong": {
+      "en": "After the answer give three wrong answers that could be true, with a | before each: 100 Which fruit is in guacamole? = Avocado | Mango | Kiwi | Lime",
+      "nl": "Geef na het antwoord drie foute antwoorden die waar kunnen lijken, met een | voor elk: 100 Welke vrucht zit in guacamole? = Avocado | Mango | Kiwi | Limoen",
+      "de": "Gib nach der Antwort drei falsche Antworten an, die stimmen könnten, mit einem | vor jeder: 100 Welche Frucht ist in Guacamole? = Avocado | Mango | Kiwi | Limette",
+      "ro": "După răspuns dă trei răspunsuri greșite care ar putea fi adevărate, cu | înainte de fiecare: 100 Ce fruct are guacamole? = Avocado | Mango | Kiwi | Lămâie verde"
+    },
     "quiz-board-editor.answer": {
       "en": "Answer",
       "nl": "Antwoord",
@@ -38333,11 +38339,29 @@
       "de": "Zeit zum Antworten",
       "ro": "Timp de răspuns"
     },
+    "quiz-board-editor.answerTimeEverybody": {
+      "en": "For everybody to answer on their phone. The host checks the answers after that.",
+      "nl": "Voor iedereen om op de telefoon te antwoorden. Daarna kijkt de host de antwoorden na.",
+      "de": "Damit alle auf dem Handy antworten können. Danach prüft der Host die Antworten.",
+      "ro": "Pentru ca toți să răspundă pe telefon. Apoi gazda verifică răspunsurile."
+    },
     "quiz-board-editor.answerTimeHint": {
       "en": "For who was first to buzz. The host decides, also when the time is up.",
       "nl": "Voor wie het eerst drukte. De host beslist, ook als de tijd om is.",
       "de": "Für die Person, die zuerst gedrückt hat. Der Host entscheidet, auch wenn die Zeit um ist.",
       "ro": "Pentru cine a apăsat primul. Gazda decide, chiar și când timpul a expirat."
+    },
+    "quiz-board-editor.answering": {
+      "en": "Answering",
+      "nl": "Antwoorden",
+      "de": "Antworten",
+      "ro": "Răspunsul"
+    },
+    "quiz-board-editor.betOnIt": {
+      "en": "Bet on it",
+      "nl": "Inzetten",
+      "de": "Darauf setzen",
+      "ro": "Se pariază"
     },
     "quiz-board-editor.board": {
       "en": "Board",
@@ -38350,6 +38374,18 @@
       "nl": "Dit quizbord is niet te lezen.",
       "de": "Diese Quiztafel kann nicht gelesen werden.",
       "ro": "Această tablă de quiz nu poate fi citită."
+    },
+    "quiz-board-editor.buzz": {
+      "en": "First to buzz",
+      "nl": "Wie het eerst drukt",
+      "de": "Wer zuerst drückt",
+      "ro": "Cine apasă primul"
+    },
+    "quiz-board-editor.buzzText": {
+      "en": "Say it out loud, you decide if it’s right",
+      "nl": "Hardop zeggen, jij beslist of het goed is",
+      "de": "Laut sagen, du entscheidest, ob es stimmt",
+      "ro": "Se spune cu voce tare, tu decizi dacă e corect"
     },
     "quiz-board-editor.categories": {
       "en": "Categories",
@@ -38374,6 +38410,12 @@
       "nl": "Naam wijzigen",
       "de": "Namen ändern",
       "ro": "Schimbă numele"
+    },
+    "quiz-board-editor.chooseOther": {
+      "en": "Choose another one",
+      "nl": "Kies een andere",
+      "de": "Etwas anderes wählen",
+      "ro": "Alege altceva"
     },
     "quiz-board-editor.close": {
       "en": "Close",
@@ -38423,6 +38465,18 @@
       "de": "Feld leeren",
       "ro": "Golește căsuța"
     },
+    "quiz-board-editor.everybody": {
+      "en": "Everybody answers",
+      "nl": "Iedereen antwoordt",
+      "de": "Alle antworten",
+      "ro": "Răspunde toată lumea"
+    },
+    "quiz-board-editor.everybodyText": {
+      "en": "On the phone. You can still change what is right",
+      "nl": "Op de telefoon. Je kunt nog wijzigen wat goed is",
+      "de": "Auf dem Handy. Du kannst noch ändern, was richtig ist",
+      "ro": "Pe telefon. Poți încă schimba ce e corect"
+    },
     "quiz-board-editor.fillBoard": {
       "en": "Fill in the whole board",
       "nl": "Het hele bord invullen",
@@ -38440,6 +38494,54 @@
       "nl": "{count} vragen gevonden",
       "de": "{count} Fragen gefunden",
       "ro": "{count} întrebări găsite"
+    },
+    "quiz-board-editor.kind_audio": {
+      "en": "Sound",
+      "nl": "Geluid",
+      "de": "Ton",
+      "ro": "Sunet"
+    },
+    "quiz-board-editor.kind_image": {
+      "en": "Picture",
+      "nl": "Plaatje",
+      "de": "Bild",
+      "ro": "Imagine"
+    },
+    "quiz-board-editor.kind_text": {
+      "en": "Text",
+      "nl": "Tekst",
+      "de": "Text",
+      "ro": "Text"
+    },
+    "quiz-board-editor.kind_video": {
+      "en": "Video",
+      "nl": "Video",
+      "de": "Video",
+      "ro": "Video"
+    },
+    "quiz-board-editor.kinds": {
+      "en": "What the question shows",
+      "nl": "Wat de vraag laat zien",
+      "de": "Was die Frage zeigt",
+      "ro": "Ce arată întrebarea"
+    },
+    "quiz-board-editor.last": {
+      "en": "Last question",
+      "nl": "Laatste vraag",
+      "de": "Letzte Frage",
+      "ro": "Ultima întrebare"
+    },
+    "quiz-board-editor.lastCategory": {
+      "en": "Category, shown before they bet",
+      "nl": "Categorie, te zien voor het inzetten",
+      "de": "Kategorie, vor dem Setzen zu sehen",
+      "ro": "Categoria, arătată înainte de pariu"
+    },
+    "quiz-board-editor.lastHint": {
+      "en": "After the board everybody bets points on one last question and writes the answer.",
+      "nl": "Na het bord zet iedereen punten in op een laatste vraag en schrijft het antwoord op.",
+      "de": "Nach dem Brett setzen alle Punkte auf eine letzte Frage und schreiben die Antwort.",
+      "ro": "După tablă, toți pariază puncte pe o ultimă întrebare și scriu răspunsul."
     },
     "quiz-board-editor.lineN": {
       "en": "Line {number}:",
@@ -38519,6 +38621,12 @@
       "de": "Kein Platz mehr: Eine Tafel hat höchstens {categories} Kategorien und {rows} Zeilen.",
       "ro": "Nu mai este loc: o tablă are cel mult {categories} categorii și {rows} rânduri."
     },
+    "quiz-board-editor.notesLast": {
+      "en": "The last question is still empty, so the game goes without it",
+      "nl": "De laatste vraag is nog leeg, dus het spel gaat zonder",
+      "de": "Die letzte Frage ist noch leer, das Spiel läuft ohne sie",
+      "ro": "Ultima întrebare e încă goală, așa că jocul merge fără ea"
+    },
     "quiz-board-editor.notesNoAnswer": {
       "en": "{count} questions have no answer yet",
       "nl": "{count} vragen hebben nog geen antwoord",
@@ -38542,6 +38650,12 @@
       "nl": "1 vakje heeft een antwoord maar geen vraag",
       "de": "1 Feld hat eine Antwort, aber keine Frage",
       "ro": "1 căsuță are răspuns, dar nu are întrebare"
+    },
+    "quiz-board-editor.off": {
+      "en": "Off",
+      "nl": "Uit",
+      "de": "Aus",
+      "ro": "Oprit"
     },
     "quiz-board-editor.onlyYou": {
       "en": "Only the host sees the answer",
@@ -38572,6 +38686,12 @@
       "nl": "Jouw vragen",
       "de": "Deine Fragen",
       "ro": "Întrebările tale"
+    },
+    "quiz-board-editor.pasteWrong": {
+      "en": "Wrong answers to choose from come after the answer, with a | before each.",
+      "nl": "Foute antwoorden om uit te kiezen komen na het antwoord, met een | voor elk.",
+      "de": "Falsche Antworten zur Auswahl stehen nach der Antwort, mit einem | vor jeder.",
+      "ro": "Răspunsurile greșite vin după răspuns, cu | înainte de fiecare."
     },
     "quiz-board-editor.points": {
       "en": "Points",
@@ -38681,6 +38801,24 @@
       "de": "Zeile {number}, Punktabzug für falsch",
       "ro": "Rândul {number}, puncte pierdute pentru greșit"
     },
+    "quiz-board-editor.sampleBuzz": {
+      "en": "Which animal has three hearts?",
+      "nl": "Welk dier heeft drie harten?",
+      "de": "Welches Tier hat drei Herzen?",
+      "ro": "Ce animal are trei inimi?"
+    },
+    "quiz-board-editor.sampleChoices": {
+      "en": "Nori, Spinach, Rice paper, Lettuce",
+      "nl": "Nori, Spinazie, Rijstpapier, Sla",
+      "de": "Nori, Spinat, Reispapier, Salat",
+      "ro": "Nori, Spanac, Hârtie de orez, Salată"
+    },
+    "quiz-board-editor.sampleEverybody": {
+      "en": "What is sushi rolled in?",
+      "nl": "Waarin wordt sushi gerold?",
+      "de": "Worin wird Sushi gerollt?",
+      "ro": "În ce se rulează sushi?"
+    },
     "quiz-board-editor.sampleNames": {
       "en": "Food, Animals, Flags, Songs, Movies",
       "nl": "Eten, Dieren, Vlaggen, Liedjes, Films",
@@ -38765,11 +38903,47 @@
       "de": "Falsch",
       "ro": "Greșit"
     },
+    "quiz-board-editor.wrongAnswers": {
+      "en": "Wrong answers",
+      "nl": "Foute antwoorden",
+      "de": "Falsche Antworten",
+      "ro": "Răspunsuri greșite"
+    },
+    "quiz-board-editor.wrongHint": {
+      "en": "Players choose from these and the right answer. Leave them empty and players type.",
+      "nl": "Spelers kiezen uit deze en het goede antwoord. Laat ze leeg en spelers typen.",
+      "de": "Spieler wählen aus diesen und der richtigen Antwort. Bleiben sie leer, tippen die Spieler.",
+      "ro": "Jucătorii aleg dintre acestea și răspunsul corect. Lasă-le goale și jucătorii scriu."
+    },
+    "quiz-board-editor.wrongN": {
+      "en": "Wrong answer {number}",
+      "nl": "Fout antwoord {number}",
+      "de": "Falsche Antwort {number}",
+      "ro": "Răspuns greșit {number}"
+    },
+    "quiz-board.all": {
+      "en": "All",
+      "nl": "Alles",
+      "de": "Alles",
+      "ro": "Tot"
+    },
+    "quiz-board.answered": {
+      "en": "{count} of {total} answered",
+      "nl": "{count} van {total} klaar",
+      "de": "{count} von {total} fertig",
+      "ro": "{count} din {total} au răspuns"
+    },
     "quiz-board.back": {
       "en": "Back to the board",
       "nl": "Terug naar het bord",
       "de": "Zurück zur Tafel",
       "ro": "Înapoi la tablă"
+    },
+    "quiz-board.betNow": {
+      "en": "Bet {points}",
+      "nl": "Zet {points} in",
+      "de": "{points} setzen",
+      "ro": "Pariază {points}"
     },
     "quiz-board.buzz": {
       "en": "Buzz!",
@@ -38789,6 +38963,12 @@
       "de": "Die Buzzer sind offen",
       "ro": "Buzzerele sunt deschise"
     },
+    "quiz-board.changePoints": {
+      "en": "Change the points",
+      "nl": "Punten aanpassen",
+      "de": "Punkte ändern",
+      "ro": "Schimbă punctele"
+    },
     "quiz-board.endBoard": {
       "en": "End the board",
       "nl": "Stop het bord",
@@ -38801,6 +38981,18 @@
       "de": "Das sehen jetzt alle",
       "ro": "Acum văd toți"
     },
+    "quiz-board.givePoints": {
+      "en": "Give the points",
+      "nl": "Geef de punten",
+      "de": "Punkte geben",
+      "ro": "Dă punctele"
+    },
+    "quiz-board.haveBet": {
+      "en": "{count} of {total} have bet",
+      "nl": "{count} van {total} hebben ingezet",
+      "de": "{count} von {total} haben gesetzt",
+      "ro": "{count} din {total} au pariat"
+    },
     "quiz-board.helpOutLoud": {
       "en": "Help out loud",
       "nl": "Help hardop mee",
@@ -38812,6 +39004,36 @@
       "nl": "Houd vast om te zien",
       "de": "Halten zum Ansehen",
       "ro": "Ține apăsat să vezi"
+    },
+    "quiz-board.howMuch": {
+      "en": "How much do you dare to bet?",
+      "nl": "Hoeveel durf je in te zetten?",
+      "de": "Wie viel traust du dich zu setzen?",
+      "ro": "Cât îndrăznești să pariezi?"
+    },
+    "quiz-board.howMuchYou": {
+      "en": "How much do you bet?",
+      "nl": "Hoeveel zet je in?",
+      "de": "Wie viel setzt du?",
+      "ro": "Cât pariezi?"
+    },
+    "quiz-board.last": {
+      "en": "Last question",
+      "nl": "Laatste vraag",
+      "de": "Letzte Frage",
+      "ro": "Ultima întrebare"
+    },
+    "quiz-board.letAnswer": {
+      "en": "Let them answer",
+      "nl": "Laat ze antwoorden",
+      "de": "Antworten lassen",
+      "ro": "Lasă-i să răspundă"
+    },
+    "quiz-board.lockedIn": {
+      "en": "Locked in",
+      "nl": "Staat vast",
+      "de": "Steht fest",
+      "ro": "Blocat"
     },
     "quiz-board.makeRight": {
       "en": "Make it right",
@@ -38843,6 +39065,12 @@
       "de": "Quiztafel",
       "ro": "Tablă de quiz"
     },
+    "quiz-board.nextAnswer": {
+      "en": "Next answer",
+      "nl": "Volgend antwoord",
+      "de": "Nächste Antwort",
+      "ro": "Răspunsul următor"
+    },
     "quiz-board.noAnswer": {
       "en": "No answer written",
       "nl": "Geen antwoord ingevuld",
@@ -38855,11 +39083,23 @@
       "de": "Niemand?",
       "ro": "Nimeni?"
     },
+    "quiz-board.nobodyAnswered": {
+      "en": "Nobody answered",
+      "nl": "Niemand heeft geantwoord",
+      "de": "Niemand hat geantwortet",
+      "ro": "Nimeni nu a răspuns"
+    },
     "quiz-board.onlyYou": {
       "en": "Only you see this",
       "nl": "Alleen jij ziet dit",
       "de": "Nur du siehst das",
       "ro": "Doar tu vezi asta"
+    },
+    "quiz-board.openAnswers": {
+      "en": "Open the answers",
+      "nl": "Open de antwoorden",
+      "de": "Antworten öffnen",
+      "ro": "Deschide răspunsurile"
     },
     "quiz-board.openBuzzers": {
       "en": "Open buzzers",
@@ -38879,6 +39119,12 @@
       "de": "{name} wählt",
       "ro": "{name} alege"
     },
+    "quiz-board.pictureShows": {
+      "en": "A picture is on the screen",
+      "nl": "Er staat een foto op het scherm",
+      "de": "Ein Bild ist auf dem Bildschirm",
+      "ro": "Pe ecran este o imagine"
+    },
     "quiz-board.readIt": {
       "en": "Read it out loud",
       "nl": "Lees het hardop voor",
@@ -38897,11 +39143,29 @@
       "de": "Sag es laut",
       "ro": "Spune cu voce tare"
     },
+    "quiz-board.seeAnswers": {
+      "en": "See the answers",
+      "nl": "Bekijk de antwoorden",
+      "de": "Antworten ansehen",
+      "ro": "Vezi răspunsurile"
+    },
     "quiz-board.showAnswer": {
       "en": "Show answer",
       "nl": "Toon antwoord",
       "de": "Antwort zeigen",
       "ro": "Arată răspunsul"
+    },
+    "quiz-board.showQuestion": {
+      "en": "Show the question",
+      "nl": "Toon de vraag",
+      "de": "Frage zeigen",
+      "ro": "Arată întrebarea"
+    },
+    "quiz-board.soundPlays": {
+      "en": "A sound plays on the screen",
+      "nl": "Er speelt geluid op het scherm",
+      "de": "Auf dem Bildschirm läuft ein Ton",
+      "ro": "Pe ecran se aude un sunet"
     },
     "quiz-board.teamPicks": {
       "en": "{name} pick",
@@ -38921,11 +39185,29 @@
       "de": "Die Antwort",
       "ro": "Răspunsul"
     },
+    "quiz-board.theyAnswer": {
+      "en": "They answer on their phones",
+      "nl": "Ze antwoorden op hun telefoon",
+      "de": "Sie antworten auf dem Handy",
+      "ro": "Răspund pe telefon"
+    },
+    "quiz-board.timeUp": {
+      "en": "Time’s up",
+      "nl": "Tijd is om",
+      "de": "Zeit ist um",
+      "ro": "Timpul a expirat"
+    },
     "quiz-board.toBoard": {
       "en": "To the board",
       "nl": "Naar het bord",
       "de": "Zur Tafel",
       "ro": "La tablă"
+    },
+    "quiz-board.toLast": {
+      "en": "To the last question",
+      "nl": "Naar de laatste vraag",
+      "de": "Zur letzten Frage",
+      "ro": "La ultima întrebare"
     },
     "quiz-board.toResult": {
       "en": "To the result",
@@ -38938,6 +39220,12 @@
       "nl": "Vraag terugdraaien",
       "de": "Frage zurücknehmen",
       "ro": "Anulează întrebarea"
+    },
+    "quiz-board.videoPlays": {
+      "en": "A video plays on the screen",
+      "nl": "Er speelt een video op het scherm",
+      "de": "Auf dem Bildschirm läuft ein Video",
+      "ro": "Pe ecran rulează un video"
     },
     "quiz-board.wait": {
       "en": "Wait…",
@@ -38969,11 +39257,23 @@
       "de": "Wer noch?",
       "ro": "Altcineva?"
     },
+    "quiz-board.whoIsRight": {
+      "en": "Who is right?",
+      "nl": "Wie heeft het goed?",
+      "de": "Wer hat recht?",
+      "ro": "Cine are dreptate?"
+    },
     "quiz-board.wrong": {
       "en": "Wrong",
       "nl": "Fout",
       "de": "Falsch",
       "ro": "Greșit"
+    },
+    "quiz-board.youBet": {
+      "en": "You bet {points}",
+      "nl": "Jij zet {points} in",
+      "de": "Du setzt {points}",
+      "ro": "Ai pariat {points}"
     },
     "quiz-board.youPick": {
       "en": "Pick a square",
@@ -38986,6 +39286,12 @@
       "nl": "Jij kiest nu",
       "de": "Du wählst jetzt",
       "ro": "Tu alegi acum"
+    },
+    "quiz-board.yourAnswer": {
+      "en": "Your answer",
+      "nl": "Jouw antwoord",
+      "de": "Deine Antwort",
+      "ro": "Răspunsul tău"
     },
     "quiz-board.yourPick": {
       "en": "Your pick!",

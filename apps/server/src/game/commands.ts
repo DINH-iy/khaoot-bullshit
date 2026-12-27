@@ -685,7 +685,10 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
   if (command.type === 'stage.close' && entry.stage.kind === 'quizboard') {
     // The host ends the board early, whatever is on it: the points given so far stay, and the scene shows its result.
     requireGame(stage.status === 'ACTIVE' && !readForming(stage.presentation), 'INVALID_STATE');
-    await tx.stageRun.update({ where: { id: stage.id }, data: { status: 'CLOSED', closedAt: now, ...timerColumns(null, false, now), presentation: endedBoard(stage.presentation) } });
+    const { presentation, ended } = endedBoard(stage.presentation, entry.stage);
+    // The last question comes first, when the board has one: the scene goes on with it.
+    if (!ended) { await tx.stageRun.update({ where: { id: stage.id }, data: { presentation } }); return { ...empty, stageRunId: stage.id }; }
+    await tx.stageRun.update({ where: { id: stage.id }, data: { status: 'CLOSED', closedAt: now, ...timerColumns(null, false, now), presentation } });
     await reveal(tx, stage, now, { definition, mode: session.mode });
     return { ...empty, stageRunId: stage.id };
   }

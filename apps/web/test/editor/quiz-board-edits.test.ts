@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { placeQuizBoardText, putOnBoard, QuizBoardSchema, quizBoardText, readQuizBoardText, squareAt, type QuizBoard } from '@party/contracts';
-import { addCategory, addRow, boardNotes, filled, newBoard, nextSquare, removeCategory, removeRow, swapSquares, withName, withPoints, withSeconds, withSquare } from '../../src/editor/quiz-board/board-edits.js';
+import { answerSecondsOf, lastQuestion, placeQuizBoardText, putOnBoard, QuizBoardSchema, quizBoardText, readQuizBoardText, squareAt, type QuizBoard } from '@party/contracts';
+import { addCategory, addRow, boardNotes, filled, newBoard, nextSquare, removeCategory, removeRow, swapSquares, withAnswering, withLast, withLastOn, withName, withPoints, withSeconds, withSquare } from '../../src/editor/quiz-board/board-edits.js';
 
 const name = (number: number) => `Category ${number}`; const unnamed = (value: string) => /^Category \d$/.test(value);
 const paste = (board: QuizBoard, text: string) => placeQuizBoardText(board, readQuizBoardText(text).questions, unnamed);
@@ -28,8 +28,25 @@ describe('quiz board: editing', () => {
   it('swaps two squares, also with an empty one, and empties a square', () => {
     const a = { category: 0, row: 0 }; const b = { category: 2, row: 3 }; let board = withSquare(newBoard(name), a, { question: 'One?' });
     board = valid(swapSquares(board, a, b)); expect(squareAt(board, a)).toBeNull(); expect(squareAt(board, b)?.question).toBe('One?');
-    expect(boardNotes(board)).toEqual({ empty: false, noAnswer: [b], noQuestion: [] }); expect(filled(withSquare(board, b, null)).done).toBe(0);
+    expect(boardNotes(board)).toEqual({ empty: false, noAnswer: [b], noQuestion: [], emptyLast: false }); expect(filled(withSquare(board, b, null)).done).toBe(0);
     expect(boardNotes(withSquare(board, b, { question: '', answer: 'Two' })).noQuestion).toEqual([b]);
+  });
+  it('gives a square a file or a clip, never both, and wrong answers', () => {
+    const at = { category: 0, row: 0 }; const media = { id: '10000000-0000-4000-8000-000000000001', kind: 'image' as const }; let board = valid(withSquare(newBoard(name), at, { media }));
+    expect(filled(board).done).toBe(1); expect(boardNotes(board).noAnswer).toEqual([at]); board = valid(withSquare(board, at, { answer: 'Japan', wrong: ['Poland'], youtube: { videoId: 'dQw4w9WgXcQ', startSeconds: 0 } })); expect(squareAt(board, at)).toEqual({ answer: 'Japan', wrong: ['Poland'], youtube: { videoId: 'dQw4w9WgXcQ', startSeconds: 0 } });
+    board = valid(withSquare(board, at, { media })); expect(squareAt(board, at)).toEqual({ answer: 'Japan', wrong: ['Poland'], media }); board = withSquare(board, at, { media: undefined, wrong: [], answer: '' }); expect(squareAt(board, at)).toBeNull();
+  });
+  it('takes the standard time of the way they answer, unless there is no clock', () => {
+    const board = valid(withAnswering(withSeconds(newBoard(name), 3), 'everybody')); expect(answerSecondsOf(board)).toBe(20); expect(answerSecondsOf(withAnswering(board, 'buzz'))).toBe(5); expect(answerSecondsOf(withAnswering(withSeconds(board, 0), 'buzz'))).toBe(0); expect(withAnswering(withSeconds(board, 30), 'everybody').answerSeconds).toBe(30);
+  });
+  it('keeps the last question while it is off, and says when it is empty', () => {
+    let board = valid(withLastOn(newBoard(name), true)); expect(boardNotes(board).emptyLast).toBe(true); expect('last' in withLastOn(board, false)).toBe(false);
+    board = valid(withLast(board, { category: 'Space', question: 'Which planet is the biggest?' })); expect(boardNotes(board).emptyLast).toBe(false); expect(lastQuestion(board)?.category).toBe('Space');
+    board = valid(withLastOn(board, false)); expect(lastQuestion(board)).toBeNull(); expect(lastQuestion(withLastOn(board, true))).toEqual({ category: 'Space', question: 'Which planet is the biggest?' });
+  });
+  it('reads and writes wrong answers behind the right one', () => {
+    const read = readQuizBoardText('Food\n100 Which fruit = green? = Avocado | Mango |  | Kiwi | Lime | Pear\n200 What? = | Wrong'); expect(read.questions.map(({ question, answer, wrong }) => ({ question, answer, wrong }))).toEqual([{ question: 'Which fruit = green?', answer: 'Avocado', wrong: ['Mango', 'Kiwi', 'Lime'] }, { question: 'What?', answer: undefined, wrong: ['Wrong'] }]);
+    const board = valid(putOnBoard(paste(newBoard(name), 'Food\n100 Which fruit? = Avocado | Mango | Kiwi'))); expect(quizBoardText(board)).toContain('100 Which fruit? = Avocado | Mango | Kiwi'); expect(putOnBoard(paste(newBoard(name), quizBoardText(board))).categories[0]).toEqual(board.categories[0]);
   });
   it('goes over every square once with the arrows and with Enter', () => {
     const board = newBoard(name); for (const way of ['across', 'down'] as const) { const seen = new Set<string>(); let at = { category: 0, row: 0 };

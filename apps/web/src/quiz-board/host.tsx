@@ -6,9 +6,10 @@ import { Avatar } from '../players/avatar.js';
 import { Icon } from '../presentation/icons.js';
 import { personOf, type Stage } from '../results/model.js';
 import type { HostStep } from '../room/host/host-room.js';
+import { CheckAnswers, LastHost } from './host-answers.js';
 import { PickGrid } from './pick-grid.js';
 import { QuestionLine, QuestionText, Title } from './phone.js';
-import { seatOf, squaresLeft, useLeft, type BoardQuestion, type Send } from './model.js';
+import { doneCount, seatOf, seatsOf, squaresLeft, useLeft, type BoardQuestion, type Send } from './model.js';
 import './host.css';
 
 /*
@@ -16,7 +17,7 @@ import './host.css';
  * show the answer, pick for somebody. On the host's phone it fills the screen; on a computer it is the Round tab, with
  * the same step on the big button. Every button names its question, so one pressed late never counts for the next.
  */
-const say = (key: TextKeyOf<'quiz-board'>, values?: Record<string, string | number>) => translate('quiz-board', key, values);
+export const say = (key: TextKeyOf<'quiz-board'>, values?: Record<string, string | number>) => translate('quiz-board', key, values);
 /** The board while it is played (its steps, How it works, teams and the result are ordinary screens). */
 export const boardNow = (stage: Stage | null | undefined): QuizBoardView | null =>
   stage?.kind === 'quizboard' && stage.status === 'ACTIVE' && !stage.explain && !stage.step && !stage.teams?.forming ? stage.quizBoard ?? null : null;
@@ -24,36 +25,48 @@ export const boardNow = (stage: Stage | null | undefined): QuizBoardView | null 
 /** The big button: open the buzzers, show the answer, right, on to the board. While somebody picks there is nothing to press. */
 export function boardStep(stage: Stage, view: QuizBoardView, send: Send): HostStep | null {
   const turn = { stageRunId: stage.id, turn: view.turn };
+  const on = (label: string, from: string, at?: number): HostStep => ({ kind: 'board', label, run: () => send('quizBoard.step', { ...turn, from, ...(at === undefined ? {} : { at }) }) });
+  if (view.phase === 'everybody') return on(say('seeAnswers'), 'everybody');
+  if (view.phase === 'check') return on(say('givePoints'), 'check');
+  if (view.phase === 'bet') return on(say('showQuestion'), 'bet');
+  if (view.phase === 'write') return on(say('openAnswers'), 'write');
+  if (view.phase === 'reveal' && view.last) { const at = view.last.at ?? 0;
+    if (view.last.seats[at]?.opened?.right === null) return { kind: 'judge', label: say('right'), run: judge(stage, view, send, true)! };
+    return on(say(at + 1 < view.last.seats.length ? 'nextAnswer' : 'toResult'), 'reveal', at); }
+  if (view.phase === 'read' && view.answering === 'everybody') return { kind: 'board', label: say('letAnswer'), run: () => send('quizBoard.open', turn) };
   if (view.phase === 'read') return { kind: 'board', label: say('openBuzzers'), run: () => send('quizBoard.open', turn) };
   if (view.phase === 'open') return { kind: 'board', label: say('showAnswer'), run: () => send('quizBoard.show', turn) };
   if (view.phase === 'answer' && view.question?.buzz) return { kind: 'judge', label: say('right'), run: judge(stage, view, send, true)! };
-  if (view.phase === 'shown') return { kind: 'board', label: say(squaresLeft(view) ? 'toBoard' : 'toResult'), run: () => send('quizBoard.next', turn) };
+  if (view.phase === 'shown') return { kind: 'board', label: say(squaresLeft(view) ? 'toBoard' : view.hasLast ? 'toLast' : 'toResult'), run: () => send('quizBoard.next', turn) };
   return null;
 }
 /** Right or Wrong for whoever answers now; null when nobody does. Keys 1 (Wrong) and 2 (Right). */
 export function judge(stage: Stage, view: QuizBoardView, send: Send, right: boolean): (() => void) | null {
-  const playerId = view.phase === 'answer' ? view.question?.buzz?.playerId : undefined;
+  const open = view.phase === 'reveal' ? view.last?.seats[view.last.at ?? 0] : undefined;
+  const playerId = view.phase === 'answer' ? view.question?.buzz?.playerId : open?.opened?.right === null ? open.playerId : undefined;
   return playerId ? () => send('quizBoard.judge', { stageRunId: stage.id, turn: view.turn, playerId, right }) : null;
 }
 export function boardHeading(state: RoomSnapshot, stage: Stage, view: QuizBoardView): string {
   if (view.phase === 'board') return view.picker ? say(view.teams ? 'teamPicks' : 'picks', { name: seatOf(state, stage, view, view.picker).name }) : say('youPick');
+  if (view.last) { const open = view.phase === 'reveal' ? view.last.seats[view.last.at ?? 0] : undefined; return open ? seatOf(state, stage, view, open.seat).name : say('last'); }
+  if (view.phase === 'everybody' || view.phase === 'check') return say(view.phase === 'check' ? 'whoIsRight' : 'theyAnswer');
   if (view.phase === 'read') return say('readIt');
   if (view.phase === 'answer' && view.question?.buzz) return say('wasFirst', { name: personOf(state, view.question.buzz.playerId).name });
   return say(view.phase === 'shown' ? 'theAnswer' : 'buzzersOpen');
 }
 
-interface ToolProps { state: RoomSnapshot; stage: Stage; view: QuizBoardView; disabled: boolean; send: Send; offset: number;
+export interface ToolProps { state: RoomSnapshot; stage: Stage; view: QuizBoardView; disabled: boolean; send: Send; offset: number;
   /** The host's phone: the whole screen. Otherwise the Round tab, beside the big button. */ phone: boolean;
   /** This screen is the only one, so the players see it too: the answer waits under the eye button. */ covered: boolean;
   /** The game's own answer colours, for the categories. */ look?: CSSProperties | undefined }
 
 export function QuizBoardHost(props: ToolProps) {
-  const { stage, view, disabled, send, phone, look, state } = props; const root = useRef<HTMLElement>(null); const { question } = view;
-  useFit(root, `${view.phase}|${view.turn}|${question?.text ?? ''}|${view.host?.answer ?? ''}`);
+  const { stage, view, disabled, send, phone, look, state } = props; const root = useRef<HTMLElement>(null); const { question, last } = view;
+  useFit(root, `${view.phase}|${view.turn}|${question?.text ?? ''}|${view.host?.answer ?? ''}|${last?.at ?? ''}|${last?.category ?? ''}|${question?.answered?.length ?? 0}|${last?.seats.filter(entry => entry.opened?.right != null || entry.wrote).length ?? 0}`);
   const colors = Object.fromEntries(Object.entries(look ?? {}).filter(([key]) => /^--a(\d|-text)/.test(key)));
   const picker = view.picker ? seatOf(state, stage, view, view.picker) : null;
   return <section ref={root} className={`qbp qbq${phone ? ' is-phone' : ''}`} style={colors as CSSProperties} aria-label={say('name')}>
-    {question ? <Now {...props} question={question} /> : view.phase === 'board' && <>
+    {last ? <LastHost {...props} last={last} /> : question && view.phase === 'check' ? <CheckAnswers {...props} question={question} /> : question ? <Now {...props} question={question} /> : view.phase === 'board' && <>
       <Title size={phone ? 38 : 26}>{picker ? say(view.teams ? 'teamPicks' : 'picks', { name: picker.name }) : say('youPick')}</Title>
       <Changed {...props} />
       <PickGrid view={view} disabled={disabled} onPick={place => send('quizBoard.pickFor', { stageRunId: stage.id, after: view.turn, place })} /></>}
@@ -64,8 +77,9 @@ function Now({ question, ...props }: ToolProps & { question: BoardQuestion }) {
   const { state, stage, view, disabled, send, phone, offset } = props; const turn = { stageRunId: stage.id, turn: view.turn };
   const step = boardStep(stage, view, send); const left = useLeft(question.clock?.until, offset);
   // The clock never decides: when it is over, the host's phone only asks (somebody may still know it).
-  const over = question.nobodyLeft || left === 0; const clocked = Boolean(question.clock) && (view.phase === 'open' || view.phase === 'answer');
-  const big = (icon: 'bell-ring' | 'eye' | 'layout-grid') => phone && step && <button type="button" className="qbq-go" disabled={disabled} onClick={step.run}><Icon name={icon} size={120} /><b data-fit="go" style={{ '--size': 42 } as CSSProperties}>{step.label}</b></button>;
+  const over = question.nobodyLeft || left === 0; const clocked = Boolean(question.clock) && (view.phase === 'open' || view.phase === 'answer' || view.phase === 'everybody');
+  const everybody = view.phase === 'everybody'; const done = doneCount(seatsOf(state, stage, view), question.answered ?? []); const listen = question.shows ? say(question.shows === 'audio' ? 'soundPlays' : question.shows === 'video' ? 'videoPlays' : 'pictureShows') : '';
+  const big = (icon: 'bell-ring' | 'eye' | 'layout-grid' | 'smartphone') => phone && step && <button type="button" className="qbq-go" disabled={disabled} onClick={step.run}><Icon name={icon} size={120} /><b data-fit="go" style={{ '--size': 42 } as CSSProperties}>{step.label}</b></button>;
   const back = <Quiet disabled={disabled} onClick={() => send('quizBoard.back', turn)}>{say(view.phase === 'shown' ? 'undoQuestion' : 'back')}</Quiet>;
   const more = clocked && <Quiet disabled={disabled} onClick={() => send('quizBoard.more', turn)}>{say('moreTime')}</Quiet>;
   if (view.phase === 'answer' && question.buzz) {
@@ -76,22 +90,23 @@ function Now({ question, ...props }: ToolProps & { question: BoardQuestion }) {
       <div className="qbq-verdicts">{verdict(false)}{verdict(true)}</div><div className="qbq-row">{back}{more}</div></>;
   }
   return <><QuestionLine view={view} question={question} />
-    {view.phase === 'open' ? <Title size={phone ? over ? 50 : 34 : 26}>{say(over ? 'nobody' : 'buzzersOpen')}</Title> : <QuestionText text={question.text} size={phone ? 34 : 22} height={phone ? 104 : 72} />}
+    {everybody ? <div className="qbq-count"><Title size={phone ? 50 : 26}>{say('answered', done)}</Title>{left !== null && <strong role="timer">{left === 0 ? say('timeUp') : Math.ceil(left / 1000)}</strong>}</div>
+      : view.phase === 'open' ? <Title size={phone ? over ? 50 : 34 : 26}>{say(over ? 'nobody' : 'buzzersOpen')}</Title> : <QuestionText text={question.text || listen} size={phone ? 34 : 22} height={phone ? 104 : 72} />}
     <Answer {...props} />
-    {view.phase !== 'read' && <Changed {...props} />}
-    {big(view.phase === 'read' ? 'bell-ring' : view.phase === 'open' ? 'eye' : 'layout-grid')}
-    <div className="qbq-row">{back}{more}</div></>;
+    {view.phase !== 'read' && !everybody && <Changed {...props} />}
+    {big(everybody ? 'eye' : view.phase === 'read' && view.answering === 'everybody' ? 'smartphone' : view.phase === 'read' ? 'bell-ring' : view.phase === 'open' ? 'eye' : 'layout-grid')}
+    <div className="qbq-row">{back}{more}{view.phase === 'shown' && question.results && <Quiet disabled={disabled} onClick={() => send('quizBoard.recheck', turn)}>{say('changePoints')}</Quiet>}</div></>;
 }
-const Quiet = ({ children, disabled, onClick }: { children: ReactNode; disabled: boolean; onClick: () => void }) => <button type="button" className="qbq-quiet" disabled={disabled} onClick={onClick}>{children}</button>;
+export const Quiet = ({ children, disabled, onClick }: { children: ReactNode; disabled: boolean; onClick: () => void }) => <button type="button" className="qbq-quiet" disabled={disabled} onClick={onClick}>{children}</button>;
 
 /** The answer, for the host only. On the only screen of the room it shows while the eye is held. */
-function Answer({ view, covered, phone }: ToolProps) {
-  const [held, setHeld] = useState(false); const hides = covered && view.phase !== 'shown'; const answer = view.host?.answer; const open = !hides || held;
+export function Answer({ view, covered, phone }: ToolProps) {
+  const [held, setHeld] = useState(false); const everybodyKnows = view.phase === 'shown' || view.last?.answer !== undefined; const hides = covered && !everybodyKnows; const answer = view.host?.answer; const open = !hides || held;
   // Letting go outside the button, another window or a new question covers it again.
   useEffect(() => { setHeld(false); }, [view.turn, hides]);
   useEffect(() => { if (!held) return; const drop = () => setHeld(false); window.addEventListener('pointerup', drop); window.addEventListener('pointercancel', drop); window.addEventListener('blur', drop);
     return () => { window.removeEventListener('pointerup', drop); window.removeEventListener('pointercancel', drop); window.removeEventListener('blur', drop); }; }, [held]);
-  return <div className="qbq-answer"><span>{say(view.phase === 'shown' ? 'everybodySees' : 'onlyYou')}</span>
+  return <div className="qbq-answer"><span>{say(everybodyKnows ? 'everybodySees' : 'onlyYou')}</span>
     {open ? <p data-fit="answer" data-fit-lines="2" style={{ '--size': phone ? 42 : 28 } as CSSProperties} className={answer ? undefined : 'is-none'}>{answer ?? say('noAnswer')}</p> : <p aria-hidden="true" className="is-covered">•••••</p>}
     {hides && <button type="button" className="qbq-eye" aria-pressed={held} onPointerDown={() => setHeld(true)} onKeyDown={event => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); setHeld(true); } }} onKeyUp={() => setHeld(false)} onContextMenu={event => event.preventDefault()}>
       <Icon name={held ? 'eye' : 'eye-off'} size={20} />{say('holdToSee')}</button>}</div>;

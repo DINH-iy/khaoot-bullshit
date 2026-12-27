@@ -9,7 +9,7 @@ import { MINIGAME_KEYS, MinigameRevealSchema, MinigameValueSchema, PublicMinigam
 import { GraphPlaybackActionSchema, GraphPlaybackSchema } from './minigames/draw-the-graph/graph.js';
 import { GeoLobbyPhotosSchema, GeoRevealActionSchema, GeoRevealSchema } from './minigames/where-in-the-world/geo.js';
 import { BattleValueSchema, TerritoryStepSchema, TerritoryViewSchema, type TerritoryStep } from './geo/territory.js';
-import { QuizBoardPlaceSchema, QuizBoardTurnSchema, QuizBoardViewSchema } from './quiz-board.js';
+import { QUIZ_BOARD_STEPS, QuizBoardAnswerSchema, QuizBoardBetSchema, QuizBoardPlaceSchema, QuizBoardTurnSchema, QuizBoardViewSchema } from './quiz-board.js';
 import { PoolBallBehaviorSchema, PoolMatchSecondsSchema, PoolStartSchema } from './minigames/eight-ball/pool.js';
 import { PlayerLookSchema } from './players.js';
 import { DrawingSchema } from './drawing.js';
@@ -384,6 +384,12 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   // so a late or repeated one is refused by the board itself. The host ends the board early with stage.close.
   z.object({ ...envelope, type: z.literal('quizBoard.pick'), stageRunId: GameIdSchema, after: QuizBoardTurnSchema.or(z.literal(0)), place: QuizBoardPlaceSchema }).strict(),
   z.object({ ...envelope, type: z.literal('quizBoard.buzz'), stageRunId: GameIdSchema, turn: QuizBoardTurnSchema }).strict(),
+  // Everybody answers and the last question (page 70): a player's own answer and bet.
+  z.object({ ...envelope, type: z.literal('quizBoard.answer'), stageRunId: GameIdSchema, turn: QuizBoardTurnSchema, answer: QuizBoardAnswerSchema }).strict(),
+  z.object({ ...envelope, type: z.literal('quizBoard.bet'), stageRunId: GameIdSchema, turn: QuizBoardTurnSchema, amount: QuizBoardBetSchema }).strict(),
+  // The host: on from a step (`at`: which answer of the last question is open), and back to the answers after the points.
+  z.object({ ...envelope, type: z.literal('quizBoard.step'), stageRunId: GameIdSchema, turn: QuizBoardTurnSchema, from: z.enum(QUIZ_BOARD_STEPS), at: z.number().int().min(0).max(1000).optional() }).strict(),
+  z.object({ ...envelope, type: z.literal('quizBoard.recheck'), stageRunId: GameIdSchema, turn: QuizBoardTurnSchema }).strict(),
   z.object({ ...envelope, type: z.literal('quizBoard.pickFor'), stageRunId: GameIdSchema, after: QuizBoardTurnSchema.or(z.literal(0)), place: QuizBoardPlaceSchema }).strict(),
   z.object({ ...envelope, type: z.literal('quizBoard.open'), stageRunId: GameIdSchema, turn: QuizBoardTurnSchema }).strict(),
   z.object({ ...envelope, type: z.literal('quizBoard.judge'), stageRunId: GameIdSchema, turn: QuizBoardTurnSchema, playerId: GameIdSchema, right: z.boolean() }).strict(),
@@ -547,7 +553,7 @@ const WITH_REVISION: ReadonlySet<string> = new Set(GameCommandSchema.options.fil
 /** Whether a command names the room's revision it was given on. The others guard themselves (a quiz board by its turn), so a tap by somebody else a moment before does not refuse them. */
 export const namesRevision = (type: string): boolean => WITH_REVISION.has(type);
 /** Commands available to an ordinary player. */
-export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'submission.caption', 'submission.pick', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'together.act', 'duel.move', 'duel.resign', 'duel.draw', 'territory.pick', 'territory.answer', 'territory.winner', 'quizBoard.pick', 'quizBoard.buzz'];
+export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'submission.caption', 'submission.pick', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'together.act', 'duel.move', 'duel.resign', 'duel.draw', 'territory.pick', 'territory.answer', 'territory.winner', 'quizBoard.pick', 'quizBoard.buzz', 'quizBoard.answer', 'quizBoard.bet'];
 export const CommandReceiptSchema = z.object({
   formatVersion: z.literal(1), commandId: GameIdSchema, sessionId: GameIdSchema,
   revision: RevisionSchema, type: z.enum(GameCommandSchema.options.map(option => option.shape.type.value)),

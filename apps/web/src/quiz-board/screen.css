@@ -94,3 +94,65 @@
 @keyframes qb-out { to { opacity: 0; } }
 @keyframes qb-grow { 0%, 20% { transform: translate(var(--dx), var(--dy)) scale(var(--sx), var(--sy)); } 72%, 100% { transform: none; } }
 @keyframes qb-number { 0%, 20% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(var(--ns)); } 60% { opacity: 1; } 78%, 100% { opacity: 0; transform: none; } }
+
+/* ── A picture, a sound or a video in the panel: the room's own media stage, without its frame ── */
+.qb-clip { container-type: size; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; color: var(--at); }
+.qb-clip.is-away { visibility: hidden; }
+.qb .qb-clip .stage-media { box-sizing: border-box; display: grid; grid-template: 100% / 100%; place-items: center; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.qb-clip > .stage-media { position: absolute; inset: 0; }
+.qb .qb-clip .stage-media :is(img, video) { display: block; width: auto; height: auto; min-width: 0; max-width: 96%; max-height: 100%; margin: 0; border: 0; border-radius: calc(18 * var(--qu)); object-fit: contain; box-shadow: none; }
+/* As large as fits, also a small one (its own shape comes with the picture). */
+.qb .qb-clip .stage-media.image:not(.cropped) img { width: min(96cqw, 100cqh * var(--media-ratio, 1.5)); height: auto; max-width: none; max-height: none; }
+.qb .qb-clip .stage-media.image.cropped { width: auto; aspect-ratio: var(--media-crop-ratio); }
+.qb .qb-clip .stage-media.image.cropped img { width: 100%; height: 100%; max-width: 100%; object-fit: cover; object-position: var(--media-crop-position); }
+.qb .qb-clip .stage-media video { height: 100%; }
+.qb .qb-clip .stage-media.youtube .clip-frame, .qb .qb-clip .stage-media.youtube iframe { height: 100%; width: auto; aspect-ratio: 16 / 9; max-width: 96%; border: 0; border-radius: calc(18 * var(--qu)); }
+.qb-clip .stage-media.youtube > .hint { display: none; }
+.qb-clip .screen-audio > :not(audio) { display: none; }
+.qb-clip .stage-media-caption { position: absolute; bottom: 0; max-width: 90%; margin: 0; padding: .3em .8em; border-radius: calc(12 * var(--qu)); background: rgb(0 0 0 / .6); color: #fff; font-size: calc(24 * var(--qu)); font-weight: 600; }
+/* The thin line of how far it is (board screen-a-video). */
+.qb-clip .clip-bar { position: absolute; left: 50%; bottom: calc(24 * var(--qu)); width: min(52.5%, calc(688 * var(--qu))); height: calc(10 * var(--qu)); margin: 0; padding: 0; background: none; transform: translateX(-50%); }
+.qb-clip .clip-bar > span:not(.clip-bar-track) { display: none; }
+.qb-clip .clip-bar-track, .qb-clip .clip-bar-track > span { display: block; width: 100%; height: 100%; border-radius: calc(5 * var(--qu)); background: rgb(255 255 255 / .35); }
+.qb-clip .clip-bar-track > span { background: #fff; }
+.qb-bars { display: flex; align-items: center; justify-content: center; gap: min(22 * var(--qu), 2.6cqw); box-sizing: border-box; width: 100%; height: 100%; padding: 0 4cqw; }
+.qb-bars i { flex: 0 1 auto; min-width: 0; border-radius: 99px; background: currentColor; }
+.qb :is(.qb-open, .qb-tries)[data-under] { top: calc(400 * var(--qu)); height: calc(160 * var(--qu)); }
+.qb-tries[data-under] :is(.qb-chip, .qb-bell), .qb-open[data-under] .qb-bell { zoom: .86; }
+
+/* ── Everybody answers ── */
+.qb-choice { display: flex; align-items: center; gap: calc(26 * var(--qu)); box-sizing: border-box; padding: 0 calc(40 * var(--qu)); border-radius: var(--card); color: var(--at); }
+.qb-choice > span { flex: none; line-height: 1; }
+.qb-choice > .qb-big { min-width: 0; flex: 1; text-align: left; text-wrap: wrap; overflow-wrap: break-word; }
+.qb-foot { display: flex; align-items: center; justify-content: flex-end; gap: calc(60 * var(--qu)); }
+.qb-done { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; }
+.qb-done > span { position: relative; }
+.qb-done i { position: absolute; right: -2%; bottom: -4%; display: grid; place-items: center; border-radius: 50%; background: var(--ok); color: var(--bg1); }
+.qb-done i svg.app-icon { width: var(--icon); height: var(--icon); }
+.qb .qb-done i .app-icon path { stroke-width: 3.6; }
+.qb-clock { display: flex; align-items: center; gap: calc(14 * var(--qu)); min-width: calc(108 * var(--qu)); justify-content: flex-end; }
+.qb-clock > i { width: calc(44 * var(--qu)); height: calc(44 * var(--qu)); border-radius: 50%; background: conic-gradient(var(--ac) calc(var(--left) * 360deg), color-mix(in srgb, var(--t) 16%, transparent) 0); -webkit-mask: radial-gradient(closest-side, #0000 74%, #000 77%); mask: radial-gradient(closest-side, #0000 74%, #000 77%); }
+.qb-chip.is-big.is-many { gap: calc(18 * var(--qu)); }
+
+/* ── The last question ── */
+.qb-last { position: absolute; inset: 0; }
+.qb-last > .qb-words { color: var(--t); }
+.qb-ask { margin: 0; display: grid; place-items: center; color: var(--m); font-weight: 600; }
+.qb-bets { display: flex; align-items: center; justify-content: center; }
+.qb-last .qb-clip { color: var(--ac); }
+.qb-cards { display: flex; align-items: center; justify-content: center; }
+.qb-card { flex: none; display: flex; flex-direction: column; align-items: center; gap: calc(18 * var(--qu)); box-sizing: border-box; height: calc(380 * var(--qu)); padding: calc(30 * var(--qu)) calc(16 * var(--qu)) calc(20 * var(--qu)); border-radius: var(--card); background: var(--s); }
+.qb-card.is-ok { box-shadow: inset 0 0 0 calc(6 * var(--qu)) var(--ok); }
+.qb-card.is-bad { box-shadow: inset 0 0 0 calc(6 * var(--qu)) var(--bad); }
+.qb-card > * { flex: none; }
+.qb-card .qb-said { width: 100%; text-align: center; }
+.qb-card .qb-said b { display: block; line-height: 1.2; overflow-wrap: break-word; }
+.qb-card > .qb-number { max-width: 100%; overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .qb-done > .is-waiting { animation: qb-wait .7s ease-in-out var(--w) infinite; }
+  .qb-bars.is-moving i { animation: qb-bar 1s ease-in-out var(--w) infinite; }
+  .qb-choice { animation: qb-in .3s ease-out both; }
+  .qb-card.is-open .qb-said, .qb-card > .qb-number { animation: qb-slam .32s cubic-bezier(.2, .8, .2, 1) both; }
+}
+@keyframes qb-wait { 50% { transform: translateY(-12%); } }
+@keyframes qb-bar { 50% { transform: scaleY(.45); } }
