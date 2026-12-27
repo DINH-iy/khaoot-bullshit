@@ -32,6 +32,116 @@ Match these when building a screen: see “Match the board” in BUILD_PLAN.md a
 
 A canvas holds at most 40 pages, so page 41 and later live in a second canvas: https://claude.ai/artifact/FkkMXLUrgW4vRsf32Hv511 (its index is `canvas-src/canvas-part2.json`). Same rules, tokens and components.
 
+## 64 Real maps while people play
+
+Build spec: [prompts/choose-and-set-up.md](prompts/choose-and-set-up.md).
+
+| Board | Size | Picture | Source |
+|---|---|---|---|
+| Only the maps changed; the minigames are built | 2970×3782 | [PY_board.jpg](boards/64-real-maps/PY_board.jpg) | [PY_board.dc.html](canvas-src/PY_board.dc.html) (screens in [PlayMap.dc.html](canvas-src/PlayMap.dc.html), [PlayGame.dc.html](canvas-src/PlayGame.dc.html), [PlayMore.dc.html](canvas-src/PlayMore.dc.html)) |
+
+Every screen, for `npm run design:compare -- 64-real-maps/<view> "<url>"`:
+
+- [map-where-in-the-world](boards/64-real-maps/views/map-where-in-the-world.jpg) · Where in the world? · 1440×810
+- [map-street-view](boards/64-real-maps/views/map-street-view.jpg) · Street view · 1440×810
+- [map-flags](boards/64-real-maps/views/map-flags.jpg) · Flags · 1440×810
+- [map-country-shapes](boards/64-real-maps/views/map-country-shapes.jpg) · Country shapes · 1440×810
+- [map-compass](boards/64-real-maps/views/map-compass.jpg) · Compass · 1440×810
+- [map-neighbours](boards/64-real-maps/views/map-neighbours.jpg) · Neighbours · 1440×810
+- [map-hot-and-cold](boards/64-real-maps/views/map-hot-and-cold.jpg) · Hot and cold · 1440×810
+- [map-paint-the-map](boards/64-real-maps/views/map-paint-the-map.jpg) · Paint the map · 1440×810
+- [map-draw-the-border](boards/64-real-maps/views/map-draw-the-border.jpg) · Draw the border · 1440×810
+- [map-country-count](boards/64-real-maps/views/map-country-count.jpg) · Country count · 1440×810
+- [map-territory](boards/64-real-maps/views/map-territory.jpg) · Territory · 1440×810
+
+## 67 Choose and set up a minigame
+
+Build spec: [prompts/choose-and-set-up.md](prompts/choose-and-set-up.md).
+
+| Board | Size | Picture | Source |
+|---|---|---|---|
+| How it goes, points, time and text, the editor on a phone | 2970×2528 | [SU_board.jpg](boards/67-choose-minigame/SU_board.jpg) | [SU_board.dc.html](canvas-src/SU_board.dc.html) (screens in [SetupMap.dc.html](canvas-src/SetupMap.dc.html), [PlayGame.dc.html](canvas-src/PlayGame.dc.html), [PhonePlay.dc.html](canvas-src/PhonePlay.dc.html)) |
+| Every minigame and map game with its own settings | 2970×4134 | [SV2_board.jpg](boards/67-choose-minigame/SV2_board.jpg) | [SV2_board.dc.html](canvas-src/SV2_board.dc.html) (screens in [SetupGame.dc.html](canvas-src/SetupGame.dc.html), [SetupMap.dc.html](canvas-src/SetupMap.dc.html), [PlayMap.dc.html](canvas-src/PlayMap.dc.html)) |
+
+Every screen, for `npm run design:compare -- 67-choose-minigame/<view> "<url>"`:
+
+- [choose](boards/67-choose-minigame/views/choose.jpg) · Choose · 1440×900
+- [all-closed](boards/67-choose-minigame/views/all-closed.jpg) · Nothing open · 1440×900
+- [points](boards/67-choose-minigame/views/points.jpg) · Points · 1440×900
+- [time](boards/67-choose-minigame/views/time.jpg) · Time · 1440×900
+- [text](boards/67-choose-minigame/views/text.jpg) · Text · 1440×900
+- [set-up-reaction-duel](boards/67-choose-minigame/views/set-up-reaction-duel.jpg) · Reaction duel · 1440×900
+- [set-up-tap-race](boards/67-choose-minigame/views/set-up-tap-race.jpg) · Tap race · 1440×900
+- [set-up-clap-the-beat](boards/67-choose-minigame/views/set-up-clap-the-beat.jpg) · Clap the beat · 1440×900
+- [set-up-speed-run](boards/67-choose-minigame/views/set-up-speed-run.jpg) · Speed run · 1440×900
+- [set-up-brick-rally](boards/67-choose-minigame/views/set-up-brick-rally.jpg) · Brick Rally · 1440×900
+- [set-up-stop-the-clock](boards/67-choose-minigame/views/set-up-stop-the-clock.jpg) · Stop the clock · 1440×900
+- [set-up-cut-the-line](boards/67-choose-minigame/views/set-up-cut-the-line.jpg) · Cut the Line · 1440×900
+- [set-up-match-the-angle](boards/67-choose-minigame/views/set-up-match-the-angle.jpg) · Match the Angle · 1440×900
+- [set-up-count-the-dots](boards/67-choose-minigame/views/set-up-count-the-dots.jpg) · Count the Dots · 1440×900
+- [set-up-perfect-circle](boards/67-choose-minigame/views/set-up-perfect-circle.jpg) · Perfect circle · 1440×900
+- [set-up-draw-the-graph](boards/67-choose-minigame/views/set-up-draw-the-graph.jpg) · Draw the Graph · 1440×900
+- [set-up-pass-the-pencil](boards/67-choose-minigame/views/set-up-pass-the-pencil.jpg) · Pass the pencil · 1440×900
+- [set-up-draw-together](boards/67-choose-minigame/views/set-up-draw-together.jpg) · Draw together · 1440×900
+- [set-up-lucky-doors](boards/67-choose-minigame/views/set-up-lucky-doors.jpg) · Lucky doors · 1440×900
+- [set-up-left-or-right](boards/67-choose-minigame/views/set-up-left-or-right.jpg) · Left or right · 1440×900
+- [set-up-heads-or-tails](boards/67-choose-minigame/views/set-up-heads-or-tails.jpg) · Heads or Tails · 1440×900
+- [set-up-roulette](boards/67-choose-minigame/views/set-up-roulette.jpg) · Roulette · 1440×900
+- [set-up-hangman](boards/67-choose-minigame/views/set-up-hangman.jpg) · Hangman · 1440×900
+- [set-up-undercover](boards/67-choose-minigame/views/set-up-undercover.jpg) · Undercover · 1440×900
+- [set-up-drive-the-bus](boards/67-choose-minigame/views/set-up-drive-the-bus.jpg) · Drive the bus · 1440×900
+- [set-up-where-in-the-world](boards/67-choose-minigame/views/set-up-where-in-the-world.jpg) · Where in the world? · 1440×900
+- [set-up-street-view](boards/67-choose-minigame/views/set-up-street-view.jpg) · Street view · 1440×900
+- [set-up-flags](boards/67-choose-minigame/views/set-up-flags.jpg) · Flags · 1440×900
+- [set-up-country-shapes](boards/67-choose-minigame/views/set-up-country-shapes.jpg) · Country shapes · 1440×900
+- [set-up-compass](boards/67-choose-minigame/views/set-up-compass.jpg) · Compass · 1440×900
+- [set-up-neighbours](boards/67-choose-minigame/views/set-up-neighbours.jpg) · Neighbours · 1440×900
+- [set-up-hot-and-cold](boards/67-choose-minigame/views/set-up-hot-and-cold.jpg) · Hot and cold · 1440×900
+- [set-up-paint-the-map](boards/67-choose-minigame/views/set-up-paint-the-map.jpg) · Paint the map · 1440×900
+- [set-up-draw-the-border](boards/67-choose-minigame/views/set-up-draw-the-border.jpg) · Draw the border · 1440×900
+- [set-up-country-count](boards/67-choose-minigame/views/set-up-country-count.jpg) · Country count · 1440×900
+
+## 68 The phone while playing
+
+Build spec: [prompts/choose-and-set-up.md](prompts/choose-and-set-up.md).
+
+| Board | Size | Picture | Source |
+|---|---|---|---|
+| Every minigame and map game, and other styles | 2970×2643 | [PP_board.jpg](boards/68-phone-playing/PP_board.jpg) | [PP_board.dc.html](canvas-src/PP_board.dc.html) (screens in [PhonePlay.dc.html](canvas-src/PhonePlay.dc.html)) |
+
+Every screen, for `npm run design:compare -- 68-phone-playing/<view> "<url>"`:
+
+- [phone-reaction-duel](boards/68-phone-playing/views/phone-reaction-duel.jpg) · Reaction duel · 390×844
+- [phone-tap-race](boards/68-phone-playing/views/phone-tap-race.jpg) · Tap race · 390×844
+- [phone-clap-the-beat](boards/68-phone-playing/views/phone-clap-the-beat.jpg) · Clap the beat · 390×844
+- [phone-speed-run](boards/68-phone-playing/views/phone-speed-run.jpg) · Speed run · 390×844
+- [phone-brick-rally](boards/68-phone-playing/views/phone-brick-rally.jpg) · Brick Rally · 390×844
+- [phone-stop-the-clock](boards/68-phone-playing/views/phone-stop-the-clock.jpg) · Stop the clock · 390×844
+- [phone-cut-the-line](boards/68-phone-playing/views/phone-cut-the-line.jpg) · Cut the Line · 390×844
+- [phone-match-the-angle](boards/68-phone-playing/views/phone-match-the-angle.jpg) · Match the Angle · 390×844
+- [phone-count-the-dots](boards/68-phone-playing/views/phone-count-the-dots.jpg) · Count the Dots · 390×844
+- [phone-perfect-circle](boards/68-phone-playing/views/phone-perfect-circle.jpg) · Perfect circle · 390×844
+- [phone-draw-the-graph](boards/68-phone-playing/views/phone-draw-the-graph.jpg) · Draw the Graph · 390×844
+- [phone-pass-the-pencil](boards/68-phone-playing/views/phone-pass-the-pencil.jpg) · Pass the pencil · 390×844
+- [phone-draw-together](boards/68-phone-playing/views/phone-draw-together.jpg) · Draw together · 390×844
+- [phone-lucky-doors](boards/68-phone-playing/views/phone-lucky-doors.jpg) · Lucky doors · 390×844
+- [phone-left-or-right](boards/68-phone-playing/views/phone-left-or-right.jpg) · Left or right · 390×844
+- [phone-heads-or-tails](boards/68-phone-playing/views/phone-heads-or-tails.jpg) · Heads or Tails · 390×844
+- [phone-roulette](boards/68-phone-playing/views/phone-roulette.jpg) · Roulette · 390×844
+- [phone-hangman](boards/68-phone-playing/views/phone-hangman.jpg) · Hangman · 390×844
+- [phone-undercover](boards/68-phone-playing/views/phone-undercover.jpg) · Undercover · 390×844
+- [phone-drive-the-bus](boards/68-phone-playing/views/phone-drive-the-bus.jpg) · Drive the bus · 390×844
+- [phone-where-in-the-world](boards/68-phone-playing/views/phone-where-in-the-world.jpg) · Where in the world? · 390×844
+- [phone-street-view](boards/68-phone-playing/views/phone-street-view.jpg) · Street view · 390×844
+- [phone-flags](boards/68-phone-playing/views/phone-flags.jpg) · Flags · 390×844
+- [phone-country-shapes](boards/68-phone-playing/views/phone-country-shapes.jpg) · Country shapes · 390×844
+- [phone-compass](boards/68-phone-playing/views/phone-compass.jpg) · Compass · 390×844
+- [phone-neighbours](boards/68-phone-playing/views/phone-neighbours.jpg) · Neighbours · 390×844
+- [phone-hot-and-cold](boards/68-phone-playing/views/phone-hot-and-cold.jpg) · Hot and cold · 390×844
+- [phone-paint-the-map](boards/68-phone-playing/views/phone-paint-the-map.jpg) · Paint the map · 390×844
+- [phone-draw-the-border](boards/68-phone-playing/views/phone-draw-the-border.jpg) · Draw the border · 390×844
+- [phone-country-count](boards/68-phone-playing/views/phone-country-count.jpg) · Country count · 390×844
+
 ## 69 Lines to help in the fog of war
 
 Build spec: [prompts/fog-lines.md](prompts/fog-lines.md). Picture: [FW_board.jpg](boards/69-fog-lines/FW_board.jpg) (screens in [FogPhone.dc.html](canvas-src/FogPhone.dc.html) and [FogTv.dc.html](canvas-src/FogTv.dc.html)).

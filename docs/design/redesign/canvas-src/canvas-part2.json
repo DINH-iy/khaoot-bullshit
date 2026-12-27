@@ -77,6 +77,31 @@
       "x": 0,
       "y": 4940
     },
+    "GR_board.dc.html": {
+      "h": 3152,
+      "is_interactive": true,
+      "page": "gettingready",
+      "title": "Getting ready: the phone",
+      "w": 2970,
+      "x": 0,
+      "y": 0
+    },
+    "GR_board2.dc.html": {
+      "h": 5196,
+      "page": "gettingready",
+      "title": "Getting ready: the host",
+      "w": 2970,
+      "x": 0,
+      "y": 3352
+    },
+    "GR_board3.dc.html": {
+      "h": 3148,
+      "page": "gettingready",
+      "title": "Getting ready: the shared screen, the words and the movement",
+      "w": 2970,
+      "x": 0,
+      "y": 8748
+    },
     "Geo.dc.html": {
       "h": 810,
       "page": "geo",
@@ -103,6 +128,15 @@
       "x": 0,
       "y": 6100
     },
+    "HW_board.dc.html": {
+      "h": 4938,
+      "is_interactive": true,
+      "page": "howitworks",
+      "title": "How it works: four versions",
+      "w": 2970,
+      "x": 0,
+      "y": 0
+    },
     "HostMap.dc.html": {
       "h": 900,
       "page": "mapwhatif",
@@ -110,6 +144,47 @@
       "w": 1440,
       "x": 0,
       "y": 7200
+    },
+    "IN_board.dc.html": {
+      "h": 2612,
+      "is_interactive": true,
+      "page": "introposter",
+      "title": "Poster, then a fade to the steps; all 20 posters",
+      "w": 2970,
+      "x": 0,
+      "y": 0
+    },
+    "IN_board2.dc.html": {
+      "h": 2416,
+      "page": "introposter",
+      "title": "The three steps of all 20 minigames",
+      "w": 2970,
+      "x": 0,
+      "y": 7316
+    },
+    "IN_board3.dc.html": {
+      "h": 3346,
+      "page": "introposter",
+      "title": "Your own explanation, big groups, styles, phone and host",
+      "w": 2970,
+      "x": 0,
+      "y": 14536
+    },
+    "IN_board4.dc.html": {
+      "h": 4404,
+      "page": "introposter",
+      "title": "The other map games, Territory, Draw together and the duels",
+      "w": 2970,
+      "x": 0,
+      "y": 9932
+    },
+    "IN_board5.dc.html": {
+      "h": 4304,
+      "page": "introposter",
+      "title": "The same screen in every style",
+      "w": 2970,
+      "x": 0,
+      "y": 2812
     },
     "LK_board.dc.html": {
       "h": 3045,
@@ -140,6 +215,14 @@
       "w": 1440,
       "x": 5960,
       "y": 0
+    },
+    "PA_board.dc.html": {
+      "h": 1310,
+      "page": "paperdark",
+      "title": "The app itself in the paper colours",
+      "w": 2970,
+      "x": 0,
+      "y": 4221
     },
     "PB_board.dc.html": {
       "h": 2948,
@@ -173,10 +256,34 @@
       "x": 0,
       "y": 4648
     },
+    "PK_board.dc.html": {
+      "x": 6260,
+      "y": 0,
+      "w": 2970,
+      "h": 2289,
+      "page": "pickgame",
+      "title": "The three versions I tried (choosing from A, setting up from C)"
+    },
+    "PL_board.dc.html": {
+      "h": 3366,
+      "page": "whileplaying",
+      "title": "The three versions I tried (A is chosen)",
+      "w": 2970,
+      "x": 6260,
+      "y": 0
+    },
     "PM_board.dc.html": {
       "h": 7060,
       "page": "phonemenu",
       "title": "Phone menus: now, the menu, scores, players, chat, react, this phone, side games, the small ones, styles",
+      "w": 2970,
+      "x": 0,
+      "y": 0
+    },
+    "PN_board.dc.html": {
+      "h": 4061,
+      "page": "paperdark",
+      "title": "Paper, light and dark",
       "w": 2970,
       "x": 0,
       "y": 0
@@ -196,6 +303,22 @@
       "w": 2970,
       "x": 0,
       "y": 5588
+    },
+    "PY_board.dc.html": {
+      "h": 3782,
+      "page": "whileplaying",
+      "title": "While people play: the minigames and the maps",
+      "w": 2970,
+      "x": 0,
+      "y": 0
+    },
+    "PZ_board.dc.html": {
+      "h": 5374,
+      "page": "whileplaying",
+      "title": "While people play: the rounds, the duels and special moments",
+      "w": 2970,
+      "x": 3130,
+      "y": 0
     },
     "PhoneBar.dc.html": {
       "h": 844,
@@ -237,12 +360,77 @@
       "x": 0,
       "y": 10236
     },
+    "RB_board.dc.html": {
+      "h": 5778,
+      "page": "resultsall",
+      "title": "Results with 30 players",
+      "w": 2970,
+      "x": 0,
+      "y": 13324
+    },
+    "RG_board.dc.html": {
+      "h": 4424,
+      "page": "resultsall",
+      "title": "Results: the 19 minigames",
+      "w": 2970,
+      "x": 0,
+      "y": 0
+    },
+    "RM_board.dc.html": {
+      "h": 4394,
+      "page": "resultsall",
+      "title": "Results: teams, ties, empty rounds and every style",
+      "w": 2970,
+      "x": 0,
+      "y": 8730
+    },
+    "RR_board.dc.html": {
+      "h": 3906,
+      "page": "resultsall",
+      "title": "Results: the other rounds, the scoreboard and the duels",
+      "w": 2970,
+      "x": 0,
+      "y": 4624
+    },
+    "RS_board.dc.html": {
+      "h": 5438,
+      "is_interactive": true,
+      "page": "results59",
+      "title": "Results on the shared screen: four versions to compare",
+      "w": 2970,
+      "x": 0,
+      "y": 0
+    },
+    "SM_board.dc.html": {
+      "h": 3816,
+      "page": "smallmoments",
+      "title": "The small moments of a scene, from start to end",
+      "w": 2970,
+      "x": 0,
+      "y": 0
+    },
+    "SN_board.dc.html": {
+      "h": 2674,
+      "page": "smallmoments",
+      "title": "To the next scene: the first three ideas (all of them are on page 66)",
+      "w": 2970,
+      "x": 3130,
+      "y": 0
+    },
     "SO_board.dc.html": {
       "h": 2788,
       "is_interactive": true,
       "page": "showoff",
       "title": "Showing off what players made: pictures, drawings, videos · one by one, all at once, voting, the gallery",
       "w": 5880,
+      "x": 0,
+      "y": 0
+    },
+    "ST_board.dc.html": {
+      "h": 7544,
+      "page": "newstyle",
+      "title": "A new standard style: five suggestions",
+      "w": 2970,
       "x": 0,
       "y": 0
     },
@@ -261,6 +449,38 @@
       "w": 1440,
       "x": 0,
       "y": 2988
+    },
+    "TA_board.dc.html": {
+      "h": 2713,
+      "page": "nextscene",
+      "title": "The twelve ways, and how you choose",
+      "w": 2970,
+      "x": 6260,
+      "y": 0
+    },
+    "TB_board.dc.html": {
+      "h": 7363,
+      "page": "nextscene",
+      "title": "Step by step",
+      "w": 2970,
+      "x": 9390,
+      "y": 0
+    },
+    "TC_board.dc.html": {
+      "h": 6257,
+      "page": "nextscene",
+      "title": "Always different, and it fits what comes next",
+      "w": 2970,
+      "x": 0,
+      "y": 0
+    },
+    "TH_board.dc.html": {
+      "h": 1979,
+      "page": "nextscene",
+      "title": "What the host does",
+      "w": 2970,
+      "x": 3130,
+      "y": 0
     },
     "TM_board.dc.html": {
       "h": 5968,
@@ -349,6 +569,30 @@
       "x": 2080,
       "y": 300
     },
+    "WA_board.dc.html": {
+      "h": 4254,
+      "page": "beforeresult",
+      "title": "The three versions I tried",
+      "w": 2970,
+      "x": 6260,
+      "y": 0
+    },
+    "WB_board.dc.html": {
+      "h": 5107,
+      "page": "beforeresult",
+      "title": "Before the results: how it goes, minigames and maps",
+      "w": 2970,
+      "x": 0,
+      "y": 0
+    },
+    "WC_board.dc.html": {
+      "h": 4924,
+      "page": "beforeresult",
+      "title": "Before the results: rounds, duels, teams and styles",
+      "w": 2970,
+      "x": 3130,
+      "y": 0
+    },
     "WD_board.dc.html": {
       "h": 6758,
       "page": "mapwhatif",
@@ -372,6 +616,30 @@
       "w": 4400,
       "x": 0,
       "y": 0
+    },
+    "SU_board.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 2970,
+      "h": 2528,
+      "page": "pickgame",
+      "title": "Choose and set up a minigame"
+    },
+    "SV2_board.dc.html": {
+      "x": 3130,
+      "y": 0,
+      "w": 2970,
+      "h": 4134,
+      "page": "pickgame",
+      "title": "Setting up every minigame"
+    },
+    "PP_board.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 2970,
+      "h": 2643,
+      "page": "phoneplay",
+      "title": "The phone while playing"
     }
   },
   "createdOnFiles": {
@@ -416,7 +684,29 @@
     "gmNote2",
     "geoNote2",
     "ddNote",
-    "ddNote2"
+    "ddNote2",
+    "grNote",
+    "grNote2",
+    "grNote3",
+    "note-howto",
+    "introNote",
+    "introNote2",
+    "introNote3",
+    "introNote4",
+    "introNote5",
+    "rsNote",
+    "rgNote",
+    "rrNote",
+    "rmNote",
+    "rbNote",
+    "stNote",
+    "pnNote",
+    "wtNote",
+    "plNote",
+    "smNote",
+    "trNote",
+    "pkNote",
+    "ppNote"
   ],
   "notes": {
     "arNote": {
@@ -522,6 +812,70 @@
       "x": 0,
       "y": -300
     },
+    "grNote": {
+      "fill": "yellow",
+      "page": "gettingready",
+      "text": "GETTING READY\nOne sign everywhere: a thin ring around the player's face that fills up. The face is already on the phone, in the host's list and on the host's phone, so nothing is added and nothing moves.\n\nON THE PHONE\n• The ring is around your own face; the line “Waiting for the host” says what happens. Same place, same height, so the lobby doesn't jump.\n• Side games, chat, your look: all of it works while the ring fills. The edit button stays on top of it.\n• First a small piece goes round, until there is something to count. Then it fills, never backwards.\n• Done within half a second: no ring and no text at all, so nothing flashes.\n• Ready: two seconds, then the ring is gone. It didn't work: no ring, four seconds of text, then “Waiting for the host”.\n• 20 seconds: other words, same ring. Never a warning colour: the player can't do anything about it and doesn't have to.\n• Connection lost: the ring stops and dims. Back: it goes on where it was.\n• After Start the lobby is gone, so there is nothing to see. The phone goes on in the background. If the map round comes first, the round has the simpler map and says so on the get-ready screen. A round never changes its map halfway.\n• “Try again” is only in the connection sheet (tap the bars).\n\nTHE LOBBY ON THE BOARDS\nThis is the new lobby of page 53. If that one isn't built yet: the ring goes around the face of the lobby you have now, and the line under the name changes (“Waiting for the host to start. Keep this screen open.”).\n\nLOOK\nThe ring has the game's accent colour, ready is the style's green. On top of any background the grey part of the ring keeps it visible. A maker's own text for the waiting line comes back when the phone is ready.\n\nSCREEN READERS\nThe line is read once per change (“Getting the map ready”, “Ready to play”). The ring itself is not read, and not every step of it.",
+      "w": 860,
+      "x": 3060,
+      "y": 0
+    },
+    "grNote2": {
+      "fill": "yellow",
+      "page": "gettingready",
+      "text": "FOR THE HOST\n• The same ring around each face; the text under the name says the rest. The green or yellow dot still only means connected or not.\n• One line above the list with a small ring for the whole room. Click it: what it means, and who isn't ready yet. Everyone ready: a tick, and it stays, so you know.\n• “Ready · simpler map” counts as ready: that phone can play.\n• 40 players: one more filter, Getting ready, only while there is someone in it.\n• The host's phone: a row in the list with checks that is already there. The players' sheet opens with the same explanation.\n• The Start button never changes and never waits. Pressed too early: the game starts, and a note says so for 5 seconds.\n• Reconnecting players don't count as ready, but as before you can start without them.\n\nFUNCTIONAL CHANGES\n1. A phone tells the room how far it is: getting ready, ready, or simpler map. Only when it changes, and at most four steps in between (a quarter each), so 40 phones don't flood the room.\n2. The host's screen gets that per player. Other players and the shared screen don't.\n3. The shared screen's own state for the host: “Shared screen connected · Getting the map ready” or “· Simpler map” under it.\n4. “Try again” on the phone.\n5. The filter Getting ready.\nA game that needs nothing sends nothing and shows nothing.\n\nLATER\nThe words change to “Getting the game ready” when there is more than the map (pictures, songs, fonts). The rest stays the same.",
+      "w": 860,
+      "x": 3060,
+      "y": 3352
+    },
+    "grNote3": {
+      "fill": "yellow",
+      "page": "gettingready",
+      "text": "ON THE SHARED SCREEN\nA TV is read from across the room, so there is nothing to read here: a ring of 24 px behind the game's name. After 20 seconds, or when it didn't work, it just goes away. The host sees what is going on.\n\nTHE MOVEMENT\n• 0–150 ms the ring closes, 150–200 ms it turns green, 200–400 ms the tick pops in.\n• Two seconds later both fade in 260 ms (one second on the shared screen).\n• In the host's list the ring closes and fades; “Ready” with a small tick comes in its place.\n• Reduced motion: no turning, no pop. The ring jumps to its next step and disappears at once.\n\nNOT CHECKED\nThe download isn't in the version on GitHub yet, so the timing is a guess: with good Wi-Fi it can be over before anyone sees it.",
+      "w": 860,
+      "x": 3060,
+      "y": 8748
+    },
+    "introNote": {
+      "fill": "yellow",
+      "page": "introposter",
+      "text": "WHAT HAPPENS\n1. The poster: the name, one line, one moving picture. 3 seconds.\n2. It fades out, and the name comes back small at the top.\n3. The three steps come up one after another, and stay until the game starts.\nThe background, the faces and the time never move, so it feels like one screen.\n\nWHAT CHANGES IN THE APP\n- The long text, the box \"On your phone\" and \"0 of 4\" leave the shared screen.\n- The style of the game decides the look: background, letters, corners, tiles and colours. Each game picks one of the style's own answer colours, so games still look different.\n- Faces: grey is not ready, colour with a tick is ready. The line at the bottom is the time until it starts by itself.\n- If everyone is ready during the poster, the game starts straight away.\n- If the Ready time is shorter than 8 seconds, there is no poster, only the steps.\n- Someone who joins late, or a screen that reloads, goes straight to the steps.\n- With \"less movement\" switched on, the pictures stand still and the poster changes without a fade.\n- If you set your own cover picture in Admin, that picture is used on the poster.",
+      "w": 860,
+      "x": 3060,
+      "y": 0
+    },
+    "introNote2": {
+      "fill": "yellow",
+      "page": "introposter",
+      "text": "NEW, SHORTER WORDS\nThe app already has three steps for every minigame. Some were too long for a big font, so they are shorter here, for example:\n- Closer scores more: Closer is more\n- See your secret word: See your word\n- Vote out the odd one: Vote one out\n- Too early: you're out: Too early is out\n- Nobody knows which: It's all luck\n- Get to the end (Drive the bus): Wrong? Drink\nEach poster also needs one new line. All of it needs translating to Dutch, German and Romanian.\n\"Stop at 10.00\" uses the time you set.",
+      "w": 860,
+      "x": 3060,
+      "y": 7316
+    },
+    "introNote3": {
+      "fill": "yellow",
+      "page": "introposter",
+      "text": "YOUR OWN EXPLANATION\nIf you typed your own text, that is what people see: in your style, big, with your picture. No poster and no fade.\nThe letters get smaller when there is more text, but never smaller than 30. If it still doesn't fit, the rest is on the phones.\n\nTHE PHONE\nThe same three steps as now, with the moving pictures instead of icons. No poster, because you want to tap Ready.\n\nTHE HOST\n\"Read it out loud\" is new: the long explanation, for when someone asks how it works. It replaces the long text on the shared screen.",
+      "w": 860,
+      "x": 3060,
+      "y": 14536
+    },
+    "introNote4": {
+      "fill": "yellow",
+      "page": "introposter",
+      "text": "CHECKED AGAINST THE REPO: 37 GAMES\n- 20 minigames (sections 1, 3 and 4).\n- 9 other ways to play \"Where in the world?\" (section 5). Today they would all show the steps for dropping a pin, which is wrong for flags, shapes, the arrow, neighbours, hot and cold, paint and borders. (Draw the border already has its own.)\n- Territory, 6 duel games and Draw together (section 6).\n\nWHAT CHANGES IN THE APP\n- The app picks the poster by how the map game is played, not only by its name.\n- Duels: \"how it works\" is new here. It comes before the betting, so everyone knows the game they bet on.\n- Territory: once, before the first round.\n- Draw together: comes with that game when it is built.\n- \"First to 2\" and \"First to 3\" follow your setting. So does the time.\n- \"Next door counts\" is left out when you set a neighbour to 0 points, and \"Wrong costs time\" when a wrong tap is free.\n\nNOT INCLUDED, ON PURPOSE\nSlots, blackjack, packs, and the coin and roulette on your own phone: nobody waits for those together. Votes, quizzes and other rounds only show an explanation if you write one (section 7).\nNeighbours shows only the name and the flag, never the country on the map, as you changed it on 24 December.",
+      "w": 860,
+      "x": 3060,
+      "y": 9932
+    },
+    "introNote5": {
+      "fill": "yellow",
+      "page": "introposter",
+      "text": "THE STYLE DECIDES THE LOOK\nAll 17 built-in styles, and a dark red one like yours. Each row shows another game.\n\n- Background: the style's own dots, stripes, grid or stars, also when they move.\n- Pictures: drawn in the style's own colours, so they turn dark on a light style.\n- Behind each picture: one of the style's six answer colours, soft.\n- The step cards look like the style's answer tiles: filled, flat, only a line, or glass.\n- Real things keep their own colour: paper, playing cards, flags, the pool table, the players.\n- Wide letters get a bit smaller, so a step always fits on one line.\nA style you make yourself works the same way.",
+      "w": 860,
+      "x": 3060,
+      "y": 2812
+    },
     "lkNote": {
       "page": "maplook",
       "text": "WHAT HAPPENS WHEN THE STYLE CHANGES\nThe purple globe was only our Studio style. The map has no colours of its own: it takes them from the game’s style, so it changes with it, on the shared screen and on the phones. A scene with its own look gets its own map too.\n\nTHE RULES\n· Sea, land, borders, glow, labels, fog, buttons and fonts come from the style (the table on the board).\n· Two things never change, because they mean something: the answer is gold, and players and teams keep their own colour.\n· Light styles turn it around: a tinted sea, near-white land, dark borders and a darker gold.\n· Land is made lighter until it stands out from the sea, so a new or saved style works without setting anything.\n· Photos and street view keep their real colours.\n\nFUNCTIONAL CHANGES\n1. themeStyle() (presentation/look.tsx) adds --m-sea1, --m-sea2, --m-land, --m-line, --m-hit and --m-fog, worked out from the style’s colours the way defaultTimerColors() does it for the timer. All map screens read only these.\n2. Look gets a section Map: Follow the style (standard), or Your own for sea, land, borders and glow; a glow and a stars switch. Saved in the theme as mapColors, like timerColors. Choosing another style puts it back to following.\n3. MapLibre: the map’s style is built from these variables, and changes without loading the map again.\n4. Tests: land against sea at least 1.6 : 1 for every dark built-in style.",
@@ -537,6 +891,14 @@
       "w": 240,
       "x": 0,
       "y": -300
+    },
+    "note-howto": {
+      "fill": "yellow",
+      "page": "howitworks",
+      "text": "How it works: pick one (nothing to build yet)\n\nA · Three pictures: everything at once.\nB · The phone plays it: a phone does the steps.\nC · Poster: name, one line, one picture.\nD · One step at a time: the screen plays the game.\n\nWhat changes in all four\n1. The long text leaves the shared screen. Three short steps with a moving picture take its place. The app already has the short steps for every minigame; three are made shorter here (Closer is more, See your word, Vote one out).\n2. The long explanation stays in the app: the host can still open it, and a player can too.\n3. \"0 of 4 ready\" becomes the faces: grey is not ready, colour with a tick is ready.\n4. \"Starts in 14 s\" becomes the thin line at the bottom.\n5. The box \"On your phone\" is gone.\n\nStill to draw after you pick\n- the other minigames, in the version you choose;\n- an explanation someone wrote for their own quiz or scene: it has no pictures, so it needs its own layout;\n- many players: the faces need an \"and 12 more\";\n- the phone and the host screen.",
+      "w": 860,
+      "x": 3070,
+      "y": 0
     },
     "pbNote": {
       "page": "phonebar",
@@ -568,6 +930,22 @@
       "x": 0,
       "y": -300
     },
+    "pkNote": {
+      "fill": "yellow",
+      "page": "pickgame",
+      "text": "CHOOSE AND SET UP A MINIGAME\nChosen: the picture wall for choosing, and the big screens with a few buttons for setting up.\n\nCHOOSING\n- Every game has its own picture from \"How it works\". It moves when you point at it; on a phone when it is in the middle of the screen.\n- All games on one page that you scroll, in groups. No Previous and Next. Search also finds words from the description.\n- Tapping a picture opens the setting up at once. \"Another game\" brings you back to the same spot on the wall.\n- The same wall when you add a minigame scene, and in the arcade.\n\nSETTING UP\n- On top the two real screens: the shared screen and the phone, with your own style and your own places, words or doors, the way they look while people play. Never a drawing, never an empty phone, no \"Start practice\".\n- Under it one button per setting. It always shows what is chosen, so you hardly have to open anything.\n- Tap one: a small window right above it. Change something and you see it on both screens at once. Tap next to it to close.\n- A setting is a picture where that is clearer.\n- \"Try it\" plays it for real, on this screen.\n- Order: first what makes this game different, then Map, Time, Points, Text. More buttons than fit: they go on a second line.\n- Something chosen that does not work (no places, no words): the button is pink-red with a mark.\n\nEVERY SETTING THAT EXISTS STAYS\nEasy, Normal and Hard sits in the button it changes most. Limits, the import of a graph, the brick map, the course, own ideas and word pairs open from their button in a larger window, as they do now. In a team game there is one more button: \"In teams\" (who decides, time to vote).\n\nON A PHONE\nThe same, with two buttons next to each other and the settings in a sheet from below.",
+      "w": 860,
+      "x": -940,
+      "y": 0
+    },
+    "plNote": {
+      "fill": "yellow",
+      "page": "whileplaying",
+      "text": "WHILE PEOPLE PLAY: THE SHARED SCREEN\nChosen: A, one big thing. Everywhere.\n\nTWO KINDS\n1. Minigames: one big thing in the middle, everybody stands under it. When you are done you stop moving and get a tick.\n2. Everything you have to read or look at (questions, answers, texts, photos, music, maps, duels): the question and the answers get the whole screen. The players are small at the top, next to the clock, without names.\n\nTHE PLAYERS AT THE TOP\n- Up to 16: everybody. Done = a tick.\n- More: how many are done (\"18 of 30\") and the faces of those who are still busy, at most 12 at once.\n- Teams: one coloured pill per team.\n- When the players are the answers (Who wrote this, Most likely to) they are big in the middle too.\n\nMINIGAMES WITH MANY PLAYERS\nThe big thing gets smaller, the faces stand in rows under it, all of them.\n\nTHE CLOCK\nRight at the top. In the last 5 seconds it grows into a big dot that counts down. Reaction duel and Stop the clock never show the time.\n\nNOTHING IS GIVEN AWAY\n- What moves on the big thing (the pencil, the scissors, the needle, the ball) is only an example. It never stops at the right place and is never somebody's real drawing or answer.\n- A tick only says that somebody is done.\n- Tap race shows the taps of everybody together, so the winner stays a surprise. In teams: per team.\n\nTHEN\nThe screen stays and the stamp of page 63 lands on it.\n\nLONG TEXTS\nA long question gets smaller letters and at most 3 lines. The answers keep their size as long as they can.\n\nMAP GAMES (changed on 26 December)\nNot a map in a box, and never the little drawing of \"How it works\". The real map, globe, photo or street fills the whole screen, right up to the edges. The question, the players and the clock lie on top of it, with a dark fade under them. Also when a place is asked only by its name: then the globe turns slowly, without any hint. The sea has the first blue of the style, the land and the borders its own text colour, softer.",
+      "w": 860,
+      "x": -940,
+      "y": 0
+    },
     "pmNote": {
       "page": "phonemenu",
       "text": "ONE SHEET FOR EVERYTHING\n· Every menu is the same sheet: full width, from the bottom, with ‹ back, the title and ×. Going deeper slides to the left, going back to the right, inside the same sheet. Dragging down or tapping outside closes it.\n· No more than about 90% of the screen; longer lists scroll.\n· Buttons at least 44 px, rows 56 px.\n\nTHE MENU\n· Scores and Chat are big and tell you how it stands: your place and points, new messages and the last one.\n· The rest is a list, so an option that is off (chat, side games, challenges, break) leaves no hole. If Chat is off, Scores takes the full width; if scores are hidden, Chat does.\n· The number behind Challenges counts what waits for you.\n· While you play, side games and challenges say “After this round”.\n· Birthday vote: a row under Break when it's on.\n· Arcade: Leave stays in the leader's menu, as now, so This phone takes the full width.\n\nTEAMS\n· The team under your name, a Teams tab in Scores, players grouped by team with the captain's crown, and the team's own chat with its name.\n· Without teams the tabs and groups aren't there, and the room code is under your name.\n\nFEWER MENUS\n· Language, the microphone test and feedback are inside This phone.\n· Side games: two tabs instead of a search box with four filters. Search comes back above 12 games.\n· Challenge someone: who, which game, first to and stake on one sheet.\n\nSTYLES\n· All colours, corners and fonts come from the game's style. Look › Phone menu keeps choosing the icons.\n\nFUNCTIONAL CHANGES\n1. Unread count and last message on the Chat card, and a dot per channel. The app now doesn't track what you have read.\n2. Movement since the last round in Scores.\n3. Private message straight from Players.\n4. Packs progress and your leaderboard place on the side game tiles.\n5. Stake as fixed steps (for fun, 10, 25, 50, 100) instead of − and +. Steps you can't afford are dimmed.\n6. Vote for a break from the menu without closing it.\n7. The challenge message at the top is one row; × means later.\n8. Reply privately from a message in the room chat, next to Report. Tapping a message shows both; the small flag beside every message goes.\n9. Feedback in the game's colours on phones. The name box goes when the app already knows who you are.\n\nEach game's own settings stay: creatures each, table and time per shot, map, lives and time. The pool's starting side, line and ball behaviour sit behind “More” at the end of the sheet, only for pool.\n\nThe side games themselves are on page 52.",
@@ -582,6 +960,14 @@
       "w": 240,
       "x": 0,
       "y": -300
+    },
+    "pnNote": {
+      "fill": "yellow",
+      "page": "paperdark",
+      "text": "PAPER, LIGHT AND DARK\nThe letters, corners, dots and six answer colours are the same. Only the background, the text and the accent colour change.\n\nCHOSEN\n- Dark 1, Paper at night. New games, the join screen and the arcade start with it. Dark 2 (Cardboard) is not built.\n- One style with a switch: Light or Dark, in the style list and at the top of Look. The switch goes away when somebody changes a colour by hand.\n- The host can switch during the evening in Room settings. The shared screen and all phones change together. The saved game does not change.\n- Games that are already made keep their look. Party and Studio stay in the list.\n\nTHE APP ITSELF (board below)\nHost screen, editor and menus lose the purple too: warm dark or cream, with orange. Delete is pink-red with a bin, so it never looks like the main button.",
+      "w": 860,
+      "x": 3060,
+      "y": 0
     },
     "prNote": {
       "page": "phoneround",
@@ -598,6 +984,54 @@
       "x": 0,
       "y": -300
     },
+    "rbNote": {
+      "fill": "yellow",
+      "page": "resultsall",
+      "text": "30 PLAYERS: NOBODY DISAPPEARS\nThe top 3 are big, with their name and points. Everyone else is a small face, on the spot where they landed. You find yourself by your face; your exact place is on your phone.\n\nWhat changes when the group grows\n- On a line: up to 12 players everyone hangs above the line with a name. With more, the top 3 stay above it and the rest pile up under it.\n- In lanes: five lanes, the rest in a row, in order of their place.\n- Your own picture (circle, bricks, photos): from 5 players the winner, two and three, and a wall with everyone else.\n- In rows (beat, bus, hangman): from 6 players the rows turn into piles: everyone with the same score stands together.\n- On sides, doors and quiz answers: the faces get smaller.\n- Graph: the top 3 lines have a colour, all other lines are thin and grey.\n\nMore than 40\nFaces never get smaller than 40. What doesn't fit becomes \"and 12 more\" at the end of a pile or row.\n\nMany ties\nA whole pile gets the same points. The title then says how many: \"Four of you never missed\".",
+      "w": 860,
+      "x": 3060,
+      "y": 13324
+    },
+    "rgNote": {
+      "fill": "yellow",
+      "page": "resultsall",
+      "text": "EVERYONE STANDS IN THE GAME\nYou see where each player landed, on the thing you just played. This replaces the podium and the wide rows in the minigames.\n\nFive ways to show it\n- On a line: closest wins (cut, dots, clock, reaction, guess the number).\n- In lanes: most or fastest wins (taps, speed run, scoreboard).\n- A card each: what you made (circle, bricks, hangman, photos).\n- In rows: what you did step by step (beat, bus).\n- On sides: a choice (coin, left or right, undercover).\nOwn pictures: doors, angle, graph, roulette, pass the pencil.\n\nThe same everywhere\n- The title says what happened, in a few words. The question or the game's name is small at the top left.\n- The winner is bigger, with a crown. Points are a pill in the style's accent colour, next to the name.\n- No points: no pill, never \"0\" or a dash. Only points you lose are red.\n- Grey means: wrong, or not in the game any more.\n\nHow it moves\nThe answer comes first, then the players one after another, the winner last with the crown. All in about 2 seconds, and only once. With \"less movement\" on, everything is there at once.\n\nNOT DRAWN HERE\nThe map games (pages 42 to 48) and Draw together (page 54) have their own result already: there you also see everyone on the map or the drawing. They only get the same title and the same points pill.",
+      "w": 860,
+      "x": 3060,
+      "y": 0
+    },
+    "rmNote": {
+      "fill": "yellow",
+      "page": "resultsall",
+      "text": "TIES\nThe same place gets the same size and the same points. With two winners they stand next to each other.\n\nEMPTY ROUNDS (these were one small line of text)\nNobody scored, nobody played, not enough players, and teams that wait for the host each get a real screen. \"Not enough players\" shows the room code, so someone can still join.",
+      "w": 860,
+      "x": 3060,
+      "y": 8730
+    },
+    "rrNote": {
+      "fill": "yellow",
+      "page": "resultsall",
+      "text": "WHAT CHANGES\n- Quiz: the right answer opens up and the people who knew it stand on it. For the wrong answers you only see how many, as now, so nobody is put on the spot.\n- \"Who got it right\" and \"Points this round\" are now in the result itself. Those extra steps are still there if you put them in a round, but new rounds don't need them.\n- Scoreboard: the points from this round stand next to the total.\n- Duels: everyone who bet on the winner stands under them.\n\nTHE TITLES\nEach game gets a few sentences: a winner, a tie, a team, nobody. They must work with any name and in Dutch, German and Romanian, so no \"his\" or \"her\". If you wrote your own title for a round, it stays at the top left.",
+      "w": 860,
+      "x": 3060,
+      "y": 4624
+    },
+    "rsNote": {
+      "fill": "yellow",
+      "page": "results59",
+      "text": "RESULTS: PICK A DIRECTION (nothing to build yet)\n\nWhat is wrong now\n- The title is still the task (\"Tap at GO!\"), not the result.\n- A big hole in the middle; the result sits at the bottom or at the left.\n- With two players the podium stands at the left, not in the middle.\n- Rows are so wide that the name and the score are far apart.\n- Sometimes a podium, sometimes a list, for no clear reason.\n- Lists run off the screen (Count the Dots, Draw the Graph).\n- Nobody scored: only dashes. Nobody played: one small line of text.\n\nWhat all four do\n- The title is the result, in a few words.\n- The winner is the biggest thing on the screen.\n- Points are always the same yellow pill, right next to the name.\n- Everything fits, with 2 players and with 12.\n- Nobody scored gets its own screen.\n\nAfter you pick\nThe other games, teams, 40 players, the other styles, \"nobody played\" and \"not enough players\", and how it moves.",
+      "w": 860,
+      "x": 3060,
+      "y": 0
+    },
+    "smNote": {
+      "fill": "yellow",
+      "page": "smallmoments",
+      "text": "THE SMALL MOMENTS\nThe top row is one whole scene from start to end.\n\nHOW LONG\n- New round: 3 seconds. The title card waits until the host presses Start (page 66).\n- 3, 2, 1: one second each, with a sound per number.\n- Who got it right, points, leader: 3 seconds each.\n- To the next scene: 0.8 seconds.\n\nWHAT COMES WHEN\n- A minigame has no title card: its poster (page 58) already is one.\n- The result already shows who was right and the points. So \"Who got it right\" and \"Points\" are only there when the maker switches them on.\n- Leader: my idea for new games is only after a scene in which somebody new takes the lead. The maker can also choose always or never.\n- The scoreboard is on page 60.\n- The dots on the title card only show when the way to the end is known. With more than 12 scenes it is a line that fills.\n\nTHE ROUND CARDS THAT EXIST STAY\nChristmas, Jungle, Film, Snow globe and all the others keep their own pictures and sounds. This one is for a round without a choice of its own.\n\nTO THE NEXT SCENE\nSee page 66: twelve ways, at random, and it fits what comes next.\n\nLESS MOVEMENT\nA short fade instead of walking or stripes, no turning rays, and the numbers just change.",
+      "w": 860,
+      "x": -940,
+      "y": 0
+    },
     "soNote": {
       "page": "showoff",
       "text": "SHOWING OFF (picture, GIF, video and drawing rounds; the gallery)\n• One by one: the entry big, “Picture / Video / Drawn by” with the face and name, the caption if there is one, and the points or votes once known. Dots and “4 of 9” show where we are. Reactions from phones float up over the entry. The host moves on (board HT_tools on page 40).\n• Videos play once with sound on the shared screen, with a thin progress bar; the next starts when the host presses Next (or by itself in a timed show). A video that won’t load shows “… is loading” and skips after 8 s, so the room never waits.\n• All at once: a wall in rows of five; videos show their length, GIFs a badge; places 1–3 get a medal and the winner a gold ring.\n• Voting on pictures: the same wall numbered and without names, faces of who voted at the bottom; names come after the vote. The winner gets its own big slide.\n• Phones: when yours is on screen you see it with “On screen now” and what you got; otherwise the one on screen, small, and where yours is. A row of six reactions on both. Voting is a two-column grid; your own is greyed (“Yours”), the pick gets a ring and the button says “Vote for 6”.\n• Gallery (game-gallery/): filter chips All · Rounds · Player pictures · Chat photos · Results with counts; a section per round; drawings on white; written answers, team sounds and results as file rows. Hover a tile for its download; one opened picture fills the screen with ← →, Download and a filmstrip. Download all makes the ZIP in the browser with “Preparing 31 of 48…”. The head says when the files go away.\n• Players can’t hand in sound or music as an answer today (pictures, GIFs and videos only). The team celebration sound is the only player audio; it is in the gallery under Team sounds.",
@@ -613,6 +1047,14 @@
       "w": 240,
       "x": 0,
       "y": -300
+    },
+    "stNote": {
+      "fill": "yellow",
+      "page": "newstyle",
+      "text": "WHERE THE PURPLE COMES FROM\n- Party: every game without a style of its own, so also your built-in games.\n- Studio: what a new game starts with, and the join screen and arcade.\n- The app itself: buttons and marks in the host screen and the editor.\n\nTHREE THINGS TO DECIDE\n1. Which suggestion you like (or a mix: the colours of one with the letters of another).\n2. Only the games, or also the buttons of the app itself.\n3. Old games: they keep the style they have now. A game that never got a style would turn from Party into the new one, unless we leave those alone.\n\nALWAYS\nParty and Studio stay in the list of styles, so nobody loses anything. Every suggestion uses only settings the style editor already has, so you can change it yourself.\nThe colours are checked so that text and answers stay readable.",
+      "w": 860,
+      "x": 3060,
+      "y": 0
     },
     "svNote": {
       "page": "streetview",
@@ -643,6 +1085,14 @@
       "w": 860,
       "x": 3060,
       "y": 6168
+    },
+    "trNote": {
+      "fill": "yellow",
+      "page": "nextscene",
+      "text": "TO THE NEXT SCENE\nBetween every two scenes, not only when a new round starts.\n\nSURPRISE ME IS THE STANDARD\n- Every kind of scene has three that fit: all 25 are on the first board, with the way from the lobby and to the awards. A kind that comes later without its own takes Walk on, Next page or The lift. The game takes one at random, never the same twice in a row.\n- The same one is a bit different every time too: another colour, another side, another order.\n- A new round takes one of the big ones.\n- Games that already exist: nothing changes until the maker chooses.\n\nWHERE THE MAKER CHOOSES\nLook > Animations, at the top. Surprise me, or one for the whole game. In Surprise me you tap one to leave it out. One scene can have its own, like the other animations there.\nIf none of the chosen ones fits what comes next, it takes any chosen one.\n\nTHE HOST\n- Nothing starts without the host: Next, Start, Reveal results, Next. Always the same big button and the same keys as now.\n- Before Next the host sees what comes and with which animation. \"Another\" picks a different one.\n- During the animation Next becomes Skip.\n- The title card waits for Start, so there is time to talk. Then 3, 2, 1. The maker can let title cards go on by themselves after 2 seconds.\n- A minigame has no title card: its poster and steps (page 58) go on by themselves as they do now.\n- Back goes back without an animation.\n- Pause during the animation: it finishes first.\n\nEVERY SCREEN THE SAME\nThe server picks it, with its colour and side, so the shared screen and the host see the same one. A screen that opens later shows the new scene at once.\n\nHOW LONG\nSlow 1.4 s, Normal 0.9 s, Fast 0.6 s. The bus takes twice as long. The pictures here wait in between, so you can see them well.\n\nTHE PLAYERS ARE ALWAYS REAL\n- Every face in every animation is a player who is in this game now, with their own colour, hat, drawing or photo. Never sample faces. The faces on these boards are only examples.\n- Everybody who fits. With more players: some of them at random, and first the ones who were not in the last animation, so everybody has a turn.\n- The server picks them, so every screen shows the same ones. Somebody who left is not in it.\n- Walking and the other ones with a row: up to 12, then two or three smaller rows, then at random. The bus: 1 to 4 big windows, then two floors with 8.\n- Close-up closes on the leader. Nobody leads yet: on somebody at random.\n- In a team game teams stay next to each other.\n- Nobody in the room yet (trying out the game): no faces, and an empty bus.\n- Only in the editor's small pictures: sample faces, or the players of the room when one is open.\n\nTHE PHONES\nThey only fade.\n\nA ROUND CARD WITH ITS OWN ENTRANCE\nFilm, Jungle, Christmas and the others start by themselves, without a second animation on top.\n\nLESS MOVEMENT\nAlways Soft.",
+      "w": 860,
+      "x": -940,
+      "y": 0
     },
     "wdNote": {
       "page": "mapwhatif",
@@ -675,6 +1125,22 @@
       "w": 240,
       "x": 0,
       "y": -300
+    },
+    "wtNote": {
+      "fill": "yellow",
+      "page": "beforeresult",
+      "text": "BETWEEN THE GAME AND THE RESULTS\nThis replaces the empty screen with only the title and \"0 of 0 done\".\n\nHOW IT GOES\n1. The game stays on the screen and a stamp lands on it: \"Everybody's in!\" when all answers are in, \"Time's up!\" when the clock stopped it. 1 second.\n2. One short question (\"Who was quickest?\") with the thing you just played, still closed, and everybody's face. 2 seconds. The line at the bottom shows when the result comes.\n3. The result. It is the same screen: faces walk to their place, cards turn over, doors open. No jump to another screen.\n\nIT GOES BY ITSELF\nStandard on, for new games. The host can press \"Show results\" (or R) to go faster, or \"Wait\" to stop the line. \"Reopen answers\" moves to More. The setting \"show results by itself\" that is already there stays. Games that were already made keep what they have.\nWhile it waits the faces keep moving.\n\nIT STILL WAITS FOR\n- Challenge: until the judges are done.\n- A duel where the host picks the winner. In a duel you play in the app everybody already saw the last move: no stamp and no question, straight to the result.\n- Heads or Tails when the host flips.\n- Writing, drawings and photos with a vote: stamp, then straight to the vote. The question screen comes after the vote.\n\nNEVER SHOW THE ANSWER\nNo right answer, no number of votes, no points and no order that gives it away. For a number or the dots there is no mark on the line, only a question mark.\n\nHOW MANY PLAYERS\n- 1 player: \"How quick were you?\"\n- Up to 6: big faces. More: smaller faces, in rows, all of them.\n- Lists with a row per player turn into small closed cards with more than 6 players.\n- Nobody played: no stamp and no question, straight on after 2 seconds. Never \"0 of 0 done\".\n\nPHONES\nThe phone keeps \"Your answer is in\" (page 53) and changes together with the shared screen.\n\nLESS MOVEMENT\nWith the setting for less movement: no stamp animation and no hopping, the same pictures stand still.\n\nTHE STYLE\nDrawn in Paper at night. Everything uses the colours, letters and corners of the game's own style.",
+      "w": 860,
+      "x": -940,
+      "y": 0
+    },
+    "ppNote": {
+      "x": -940,
+      "y": 0,
+      "w": 860,
+      "fill": "yellow",
+      "page": "phoneplay",
+      "text": "THE PHONE WHILE PLAYING\nThe controls stay what they are. Only the look changes: one thing to do, as big as it can be, and hardly any small text.\n\nTHE SAME EVERYWHERE\n- The line at the top of page 50: menu, the name, the clock. In the last 5 seconds the clock grows.\n- One button at the bottom. It says what happens: \"Lock in 38\", \"Door 2\", \"Venezuela\".\n- The thing you tap, drag or draw on takes all the space between them.\n- What was explained in small letters is now in \"How it works\" before the game.\n- The style decides colours, letters and corners.\n\nMAPS\nThe same globe and map as on the shared screen, up to the edges of the phone. The question lies on top of it.\n\nNOTHING IS LOST\nMicrophone for Clap the beat, chips of your own amount, colours and brush sizes, captains and team votes, the scrambled arrows: they stay, in the same place as now.\n\nROUNDS\nQuiz, writing, voting and the other rounds keep page 53 and what is built. They are not on this page."
     }
   },
   "order": [
@@ -723,7 +1189,43 @@
     "MovieHost.dc.html",
     "TeamMovie.dc.html",
     "DD_board.dc.html",
-    "DD_board2.dc.html"
+    "DD_board2.dc.html",
+    "GR_board.dc.html",
+    "GR_board2.dc.html",
+    "GR_board3.dc.html",
+    "HW_board.dc.html",
+    "IN_board.dc.html",
+    "IN_board5.dc.html",
+    "IN_board2.dc.html",
+    "IN_board4.dc.html",
+    "IN_board3.dc.html",
+    "RS_board.dc.html",
+    "RG_board.dc.html",
+    "RR_board.dc.html",
+    "RM_board.dc.html",
+    "RB_board.dc.html",
+    "ST_board.dc.html",
+    "PN_board.dc.html",
+    "WB_board.dc.html",
+    "WC_board.dc.html",
+    "WA_board.dc.html",
+    "PA_board.dc.html",
+    "PL_board.dc.html",
+    "PY_board.dc.html",
+    "PZ_board.dc.html",
+    "SM_board.dc.html",
+    "SN_board.dc.html",
+    "TA_board.dc.html",
+    "TB_board.dc.html",
+    "TC_board.dc.html",
+    "TH_board.dc.html",
+    "PK_board.dc.html",
+    "SU_board.dc.html",
+    "SV2_board.dc.html",
+    "PP_board.dc.html",
+    "SetupGame.dc.html",
+    "SetupMap.dc.html",
+    "PhonePlay.dc.html"
   ],
   "pages": [
     {
@@ -793,6 +1295,58 @@
     {
       "id": "dropdowns",
       "name": "55 Dropdowns"
+    },
+    {
+      "id": "gettingready",
+      "name": "56 Getting ready"
+    },
+    {
+      "id": "howitworks",
+      "name": "57 How it works"
+    },
+    {
+      "id": "introposter",
+      "name": "58 Poster, then steps"
+    },
+    {
+      "id": "results59",
+      "name": "59 Results"
+    },
+    {
+      "id": "resultsall",
+      "name": "60 Results, all rounds"
+    },
+    {
+      "id": "newstyle",
+      "name": "61 A new standard style"
+    },
+    {
+      "id": "paperdark",
+      "name": "62 Paper, light and dark"
+    },
+    {
+      "id": "beforeresult",
+      "name": "63 Before the results"
+    },
+    {
+      "id": "whileplaying",
+      "name": "64 While people play"
+    },
+    {
+      "id": "smallmoments",
+      "name": "65 The small moments"
+    },
+    {
+      "id": "nextscene",
+      "name": "66 To the next scene"
+    },
+    {
+      "id": "pickgame",
+      "name": "67 Choose and set up a minigame"
+    },
+    {
+      "id": "phoneplay",
+      "name": "68 The phone while playing"
     }
   ],
   "title": "Party game redesign 2"

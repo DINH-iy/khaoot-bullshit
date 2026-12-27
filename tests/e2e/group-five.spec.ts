@@ -60,7 +60,9 @@ test('Speed run can be played on a phone with a lobby-selected score effect and 
     await startMinigame(host);
     const board = phone.getByRole('img', { name: /Obstacle course/ });
     await expect(board).toHaveAccessibleName('Obstacle course. Row 1, column 1');
-    await expect(phone.getByRole('button', { name: 'Left', exact: true })).toHaveCount(0);
+    // A move into a wall is greyed on the pad (board Mg_speed); an open one can be tapped.
+    await expect(phone.getByRole('button', { name: 'Left', exact: true })).toBeDisabled();
+    await expect(phone.getByRole('button', { name: 'Down', exact: true })).toBeEnabled();
     const route = ['Down', 'Down', 'Right', 'Right', 'Down', 'Down', 'Right', 'Right', 'Right', 'Right'];
     for (const [step, direction] of route.entries()) {
       await phone.getByRole('button', { name: direction, exact: true }).click({ timeout: 10_000 });
@@ -68,7 +70,8 @@ test('Speed run can be played on a phone with a lobby-selected score effect and 
       await expect(board).toHaveAccessibleName(`Obstacle course. Row ${positions[step]}`);
     }
     await expect(board).toHaveAccessibleName('Obstacle course. Row 5, column 7');
-    await expect(phone.getByRole('status').filter({ hasText: /^\d+\.\d{2} s$/ })).toBeVisible();
+    // “Done!” with the run's time (board MgPhoneWait).
+    await expect(phone.getByRole('status').filter({ hasText: 'Done!' }).getByText(/\b\d+\.\d{2} s\b/)).toBeVisible();
     await host.getByRole('button', { name: 'Close answers' }).click();
     await host.getByRole('button', { name: 'Reveal results' }).click();
     await expect(phone.locator('.celebration-glow')).toBeVisible();
@@ -81,7 +84,8 @@ test('Speed run can be played on a phone with a lobby-selected score effect and 
     await expect(host.locator('.score-reaction')).toHaveText('GG EZ');
     await openHostFold(host, 'Room settings', 'Host tools');
     await host.getByText('Chat moderation', { exact: true }).click();
-    await host.getByRole('button', { name: 'Show on final scoreboard' }).click();
+    // The photo has the same button: take the one of the message.
+    await host.getByRole('listitem').filter({ hasText: 'Good race!' }).getByRole('button', { name: 'Show on final scoreboard' }).click();
     await expect(host.locator('.score-reaction')).toHaveText('Good race!');
   } finally { await mobile.close().catch(() => undefined); }
 });

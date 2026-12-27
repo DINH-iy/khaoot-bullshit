@@ -72,5 +72,7 @@ Things the redesign shows that the app doesn’t do yet, or does differently. Sc
 - **Dropdowns with search (55).** One dropdown for the whole app; in Places the world as small maps, countries with flags and how many places each one has.
 - **Getting ready (56).** In the lobby a thin ring around each player's face fills while the phone gets the map; the host sees “3 of 4 phones ready” and can start any time.
 - **How it works as a poster and three steps (58).** The shared screen shows a poster for 3 seconds, then three moving steps; every way to play the map has its own. New before a duel’s betting and once for Territory. The long text is on the host’s screen to read out.
+- **Choose and set up a minigame (67).** A wall of pictures instead of pages of boxes; then the real shared screen and phone, with one button per setting under them.
+- **The phone while playing (68).** Every minigame has one thing to do, as big as it can be, and one button that says what happens.
 - **Lines to help in the fog of war (69).** The equator, 30 and 60 degrees and the poles over the fog, with a scale on the phone; the blind map gets the names. On as the standard, also in games that exist.
 - **Quiz board (70).** A new kind of scene: pick a square, buzz first, answer out loud, the host decides. Solo or in teams, power-ups under squares, everybody answers, a last question to bet on.

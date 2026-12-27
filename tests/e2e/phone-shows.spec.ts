@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { closeRoundsByHand } from './helpers.js';
+import { closeRoundsByHand, goOnAfterClose } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -57,12 +57,10 @@ test('On phones keeps a scene’s text on the shared screen: only the title, or 
 
     // Nothing on a quiz (the phone answers): just the answers, no eyes.
     await host.getByRole('button', { name: 'Close answers' }).click();
-    await host.getByRole('button', { name: 'Next', exact: true }).or(host.getByRole('button', { name: 'Reveal results' })).first().click();
-    const next = host.getByRole('button', { name: 'Next', exact: true });
-    await expect(async () => {
-      if (!(await screen.getByText('Where was the map?').first().isVisible())) await next.click({ timeout: 2000 });
-      await expect(screen.getByText('Where was the map?').first()).toBeVisible({ timeout: 2000 });
-    }).toPass({ timeout: 20_000 });
+    await goOnAfterClose(host);
+    // By its role: the page's own heading of the scene is hidden while the question draws one itself.
+    await expect(screen.getByRole('heading', { name: 'Where was the map?' })).toBeVisible();
+    await screen.screenshot({ path: test.info().outputPath('screen-quiz.png') });
     await expect(phone.getByRole('radio', { name: 'Bakery' })).toBeVisible();
     await expect(phone.getByText('Look at the big screen')).toHaveCount(0);
     await phone.screenshot({ path: test.info().outputPath('phone-nothing.png') });

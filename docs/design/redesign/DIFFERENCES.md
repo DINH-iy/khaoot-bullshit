@@ -1173,6 +1173,53 @@ Compared on 25 Dec 2026 with `npm run design:compare` on `?components=ready` (sc
 | Territory when every team takes a turn | Three steps | Two: *Win a round* is left out | Nobody has to win a round there, so that step would be wrong. |
 | Undoing *Next* back to a Territory explanation | — | It shows again | The host went back to it. |
 
+## 60 Results (11.5)
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Letters | Inter | The style's own font | The app loads no Inter, as on every screen. |
+| Names in a title | “the Jets draw best” | The team's name as it is, without “the” | A maker or player picks the name; “the Red” or a name in another language would be wrong. Countries in a country duel the same. |
+| The small line at the top left | The question or the game's name | In a round it starts with the round: *Round 1 · Trivia · …* | The owner's rule of 13 Dec 2026: the shared screen says which round it is on every scene. A round can still leave it out. |
+| A tie | A tie of two | Two winners side by side; more: how many share first place; everyone the same: *{count} share first place* | One screen for every size of tie. |
+| Undercover, the impostors win or nobody does | The civilians win | The impostors' side lights up; a round stopped early says so | Owner's OK (25 Dec 2026). |
+| Undercover, the second word | A word per side | *The other word* stands on the impostors' side | Mr. White has no word. |
+| Draw the Graph, 4th line | A fourth colour | Grey | Page 60's own rule: the top 3 have a colour. |
+| Draw the Graph | No source | The source of the numbers in one small line at the bottom | Data such as Our World in Data's asks to be named. |
+| Challenge with categories | An icon per category | A trophy on each | Categories are the maker's own words and have no icon. |
+| Challenge with points the host gives | — | Bars | No board; owner's OK. |
+| Drawings, photos and writing without a vote | With votes | Side by side, nobody crowned | No board; owner's OK. |
+| Number or order without a right answer | — | Everyone on the line; the order most people chose. No winner | No board; owner's OK. |
+| Put in order, the items | Small pictures of planets | Number and words | Items have no picture. |
+| Guess the number, the line | A fixed range | The line fits the guesses and the answer | Guesses close together would stand on one spot. |
+| Quiz with many right answers | Three large and small faces | The same, from the number that no longer fits with names | Names stay as long as there is room. |
+| Quiz in a style whose accent is the answer's colour (Birthday, ASCII Terminal) | — | The points on the right answer in the tile's own colours, turned round | The pill would disappear. |
+| An answer round whose names come later | — | *Your answers are in*, with *You will see them later* | Those rounds hide their answers until another scene; no old screen may show. |
+| Duel the host decides, and every draw | A game's position in the middle | Both players large, the winner with a crown (a draw: both the same) | No board; owner's OK. |
+| Duel, the loser | No points | Their own pill when second place earns points | A duel can pay the runner-up. |
+| Chess | A corner of the board | The part around the king; the whole board when the pieces are far apart | It is the real position. |
+| Duel, the last move | — | The last move stays about 1.6 seconds before the result (a pool shot rolls out) | Nobody would see how it was won. |
+| Teams with a combined score | — | Bars for the teams; elsewhere a team tile in place of a face | No board per game; owner's OK. |
+| Too few teams | Not enough players | The same screen, with teams | One screen for both. |
+| Scoreboard, players and teams together | — | The teams' bars with the players' small faces and totals under them | No board. |
+| Scoreboard with pictures or text boxes of the maker, or *Points this round* | — | The list as it was | The maker placed things around that list; saved games may not change. |
+| Scoreboard in the editor | — | Its heading is changed in the panel, not on the canvas | The heading is now the small line at the top left. |
+| Map games | The answer as title | Who was closest once the places show, the answer under it | Owner's OK. |
+| Draw together | The team that did best | *You drew it together* | Owner's OK; the points are the teams' own. |
+| Pass the pencil, waiting for the host | Between the teams and the drawing | Only when the round does not start by itself | With *How it works* before it the drawing starts right after everyone is ready. |
+| Phone without a shared screen | Not drawn | The title, the first three and the others in piles with who had the same (one pile when nearly all differ, at most 40 faces) | The spec asks for one column without a sideways scroll. |
+| Arcade, after the round | — | The arcade's own result page stays | It has its own board (Arc_result) and counts the lobby's total. |
+
+## After playing a real game (25 Dec 2026, the owner's requests)
+
+| Where | Board | App | Why |
+| --- | --- | --- | --- |
+| Draw together and Pass the pencil, phone | Colours and sizes in rows under the paper | One row of tools; the colours open from one button | The paper was too small on an iPhone 15; it is now at least 260 pixels. |
+| Map games, phone and shared screen | Country names on the map and under the pin | Both off unless the maker switches them on | They gave the answer away. |
+| Map results, host | The steps only over the preview | Also under the host's controls; the big button goes through them | *Next* skipped them unnoticed. |
+| Map results, host | — | The host turns the globe with the mouse and the shared screen follows | Asked for. |
+| Paint it and Draw the border, phone | One finger draws, two move the map | A button switches between drawing and moving | Clearer than two fingers. |
+| Maps in a game | “© OpenStreetMap” | No credit; only on the editor's maps | It lay in the middle of the game. |
+
 ## 62 Paper, light and dark (step 11.6 A)
 
 | Where | Board | App | Why |
