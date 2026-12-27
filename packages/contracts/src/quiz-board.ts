@@ -28,7 +28,7 @@ export const wrongPoints = (row: QuizBoardRow): number => row.wrong ?? row.right
 
 /** What a question shows or plays: a library file, or a YouTube clip instead (never both). */
 const MediaShape = {
-  media: SceneMediaSchema.refine(media => !media.zoomOut && (media.kind === 'image' ? !media.trim : !media.crop), 'This file cannot be shown that way on a quiz board').optional(),
+  media: SceneMediaSchema.refine(media => !media.zoomOut && (media.kind === 'image' ? !media.trim : !media.crop), 'This file cannot be shown that way on a Jeopardy board').optional(),
   youtube: YouTubeClipSchema.optional(),
 };
 const oneSource = (square: { media?: unknown; youtube?: unknown }) => !(square.media && square.youtube);

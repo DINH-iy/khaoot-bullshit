@@ -335,7 +335,7 @@ function stageOfType(raw: Json, key: string, type: string, prompt: string, durat
         awardMilli: milli(raw['points'] ?? 5) ?? '5000', knownMilli: milli(raw['knownPoints'] ?? 2) ?? '2000' };
     }
     // Quiz board: `"board"` as text or `"categories"`, `"wrongPoints"`, `"answerSeconds"` (quiz-board.ts).
-    case 'quizboard': return { key, kind: 'quizboard', prompt: sceneText(raw['title'] ?? raw['prompt'], 'Quiz board'), durationMs: null, board: quizBoardFrom(raw), ...play };
+    case 'quizboard': return { key, kind: 'quizboard', prompt: sceneText(raw['title'] ?? raw['prompt'], 'Jeopardy'), durationMs: null, board: quizBoardFrom(raw), ...play };
     // Most likely to…: `"statements"` (a list; or one per line), `"from"`: writing scenes where players write statements;
     // `"shuffle": true`; `"seconds"` per statement (20), `"points"` for each vote with the room (3).
     case 'mostlikely': {

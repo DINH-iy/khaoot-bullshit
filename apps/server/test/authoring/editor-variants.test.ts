@@ -8,7 +8,7 @@ const blank = (): Definition => ({ formatVersion: 2, title: 'Variants', startNod
   nodes: [{ key: 'welcome', stages: [{ key: 'intro', kind: 'info', title: 'Hi', prompt: 'Welcome!', durationMs: null }] }], edges: [] });
 
 /** What a new scene leaves to its author, by its kind. */
-const TO_DO: Record<string, string> = { route: 'A route option is not connected to a scene yet.', quizboard: 'This quiz board has no questions yet. Fill in at least one square.' };
+const TO_DO: Record<string, string> = { route: 'A route option is not connected to a scene yet.', quizboard: 'This Jeopardy board has no questions yet. Fill in at least one square.' };
 
 describe('every kind in the add menu', () => {
   const choices = SCENE_TYPES.flatMap(type => (SCENE_VARIANTS[type.type] ?? [{ key: undefined }]).map(variant => ({ type: type.type, variant: variant.key })));

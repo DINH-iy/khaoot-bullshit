@@ -13837,10 +13837,10 @@
       "ro": "opțiuni sau câmpuri de răspuns"
     },
     "editor-history-fields.board": {
-      "en": "quiz board",
-      "nl": "quizbord",
-      "de": "Quiztafel",
-      "ro": "tabla de quiz"
+      "en": "Jeopardy board",
+      "nl": "Jeopardy-bord",
+      "de": "Jeopardy-Tafel",
+      "ro": "tabla Jeopardy"
     },
     "editor-history-fields.clip": {
       "en": "song trim and fades",
@@ -19296,10 +19296,10 @@
       "ro": "Întrebare de quiz"
     },
     "editor-model.tQuizBoard": {
-      "en": "Quiz board",
-      "nl": "Quizbord",
-      "de": "Quiztafel",
-      "ro": "Tablă de quiz"
+      "en": "Jeopardy",
+      "nl": "Jeopardy",
+      "de": "Jeopardy",
+      "ro": "Jeopardy"
     },
     "editor-model.tRound": {
       "en": "Round"
@@ -27669,10 +27669,10 @@
       "ro": "Quiz"
     },
     "host-room.kindQuizBoard": {
-      "en": "Quiz board",
-      "nl": "Quizbord",
-      "de": "Quiztafel",
-      "ro": "Tablă de quiz"
+      "en": "Jeopardy",
+      "nl": "Jeopardy",
+      "de": "Jeopardy",
+      "ro": "Jeopardy"
     },
     "host-room.kindRoute": {
       "en": "Party choice",
@@ -37638,10 +37638,10 @@
       "ro": "Adaugă un rând"
     },
     "quiz-board-editor.ai1": {
-      "en": "Write questions for a quiz board at a party: {categories} categories with {rows} questions each.",
-      "nl": "Schrijf vragen voor een quizbord op een feest: {categories} categorieën met elk {rows} vragen.",
-      "de": "Schreibe Fragen für eine Quiztafel auf einer Party: {categories} Kategorien mit je {rows} Fragen.",
-      "ro": "Scrie întrebări pentru o tablă de quiz la o petrecere: {categories} categorii cu câte {rows} întrebări."
+      "en": "Write questions for a Jeopardy board at a party: {categories} categories with {rows} questions each.",
+      "nl": "Schrijf vragen voor een Jeopardy-bord op een feest: {categories} categorieën met elk {rows} vragen.",
+      "de": "Schreibe Fragen für eine Jeopardy-Tafel auf einer Party: {categories} Kategorien mit je {rows} Fragen.",
+      "ro": "Scrie întrebări pentru o tablă Jeopardy la o petrecere: {categories} categorii cu câte {rows} întrebări."
     },
     "quiz-board-editor.aiCategories": {
       "en": "Categories: {names}.",
@@ -37728,10 +37728,10 @@
       "ro": "Tablă"
     },
     "quiz-board-editor.broken": {
-      "en": "This quiz board cannot be read.",
-      "nl": "Dit quizbord is niet te lezen.",
-      "de": "Diese Quiztafel kann nicht gelesen werden.",
-      "ro": "Această tablă de quiz nu poate fi citită."
+      "en": "This Jeopardy board cannot be read.",
+      "nl": "Dit Jeopardy-bord is niet te lezen.",
+      "de": "Diese Jeopardy-Tafel kann nicht gelesen werden.",
+      "ro": "Această tablă Jeopardy nu poate fi citită."
     },
     "quiz-board-editor.buzz": {
       "en": "First to buzz",
@@ -38580,10 +38580,10 @@
       "ro": "Mai mult timp"
     },
     "quiz-board.name": {
-      "en": "Quiz board",
-      "nl": "Quizbord",
-      "de": "Quiztafel",
-      "ro": "Tablă de quiz"
+      "en": "Jeopardy",
+      "nl": "Jeopardy",
+      "de": "Jeopardy",
+      "ro": "Jeopardy"
     },
     "quiz-board.nextAnswer": {
       "en": "Next answer",
@@ -43737,10 +43737,10 @@
       "ro": "Pick your answer before the time runs out."
     },
     "round-about.quizBoard": {
-      "en": "Quiz board",
-      "nl": "Quizbord",
-      "de": "Quiztafel",
-      "ro": "Tablă de quiz"
+      "en": "Jeopardy",
+      "nl": "Jeopardy",
+      "de": "Jeopardy",
+      "ro": "Jeopardy"
     },
     "round-about.quizBoardHint": {
       "en": "Pick a square, buzz first and say the answer out loud.",
@@ -44826,10 +44826,10 @@
       "ro": "Quiz"
     },
     "scene-calm.kind_quizboard": {
-      "en": "Quiz board",
-      "nl": "Quizbord",
-      "de": "Quizwand",
-      "ro": "Panou quiz"
+      "en": "Jeopardy",
+      "nl": "Jeopardy",
+      "de": "Jeopardy",
+      "ro": "Jeopardy"
     },
     "scene-calm.kind_round": {
       "en": "Round",
@@ -51841,10 +51841,10 @@
       "ro": "Quiz"
     },
     "small-moments.kindQuizBoard": {
-      "en": "Quiz board",
-      "nl": "Quizbord",
-      "de": "Quiztafel",
-      "ro": "Tablă de quiz"
+      "en": "Jeopardy",
+      "nl": "Jeopardy",
+      "de": "Jeopardy",
+      "ro": "Jeopardy"
     },
     "small-moments.kindTeams": {
       "en": "Pick teams",

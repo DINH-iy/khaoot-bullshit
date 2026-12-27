@@ -24,7 +24,7 @@ const RULES: Record<string, string> = {
   'Who wrote this? uses a round that is also voted on': 'A vote also uses these answers. Guess them in Who wrote this? or vote on them, not both.',
   'Who wrote this? source may never be revealed': 'On some routes the Who wrote this? or quiz about a player scene is never played, so these answers would never be shown with names.',
   'Invalid most likely to source': 'Most likely to… takes statements from earlier writing rounds without points, played on every route before it.',
-  'A quiz board needs at least one question': 'This quiz board has no questions yet. Fill in at least one square.',
+  'A quiz board needs at least one question': 'This Jeopardy board has no questions yet. Fill in at least one square.',
   'Write statements, or pick rounds where players write them': 'Write statements, or pick rounds where players write them.',
   'Invalid quiz about a player source': 'A quiz about a player takes earlier writing rounds without points, played on every route before it.',
   'Quiz about a player uses a round that is also voted on': 'A quiz about a player can\'t use a round that a vote or another guessing scene also uses.',

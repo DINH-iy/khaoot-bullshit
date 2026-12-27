@@ -389,8 +389,8 @@ describe('importing a game from text', () => {
     expect(issues).toEqual([]); const stages = (definition.nodes as { stages: object[] }[]).map(node => node.stages[0]);
     expect(stages[0]).toEqual({ key: 'main', kind: 'quizboard', prompt: 'The big board', durationMs: null, board: { answerSeconds: 8, rows: [{ right: 100, wrong: 0 }, { right: 200, wrong: 100 }], categories: [
       { name: 'Food', squares: [{ question: 'Which fruit is in guacamole?', answer: 'Avocado' }, { question: 'What is sushi rolled in?', answer: 'Nori' }] }, { name: 'Animals', squares: [null, { question: 'How many legs does a spider have?', answer: 'Eight' }] }] } });
-    expect(stages[1]).toMatchObject({ prompt: 'Quiz board', board: { rows: [{ right: 100, wrong: 0 }, { right: 500, wrong: 0 }], categories: [{ name: 'Food', squares: [{ answer: 'Almond' }, { question: 'Which spice costs the most?' }] }] } });
-    expect(check(JSON.stringify({ title: 'Empty', scenes: [{ type: 'quiz-board', board: 'Food' }] })).issues.map(issue => issue.message)).toEqual(['This quiz board has no questions yet. Fill in at least one square.']);
+    expect(stages[1]).toMatchObject({ prompt: 'Jeopardy', board: { rows: [{ right: 100, wrong: 0 }, { right: 500, wrong: 0 }], categories: [{ name: 'Food', squares: [{ answer: 'Almond' }, { question: 'Which spice costs the most?' }] }] } });
+    expect(check(JSON.stringify({ title: 'Empty', scenes: [{ type: 'quiz-board', board: 'Food' }] })).issues.map(issue => issue.message)).toEqual(['This Jeopardy board has no questions yet. Fill in at least one square.']);
   });
   it('takes a quiz board where everybody answers, with wrong answers, files and a last question', () => {
     const id = '10000000-0000-4000-8000-000000000001'; const { issues, definition } = check(JSON.stringify({ title: 'Boards', scenes: [
