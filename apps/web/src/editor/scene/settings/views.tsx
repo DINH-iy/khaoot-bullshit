@@ -58,7 +58,7 @@ export function sceneSettings(context: SettingContext): SceneSettings {
 const MAIN: Partial<Record<SettingKind, string>> = { vote: 'source', whowrote: 'sources', aboutplayer: 'sources', answers: 'sources', mostlikely: 'statements', route: 'options', 'draw-routes': 'games', draw: 'games', minigame: 'game', map: 'gameSettings', duel: 'contest', quizboard: 'fill', teams: 'teams' };
 /** The setting a problem is about, or `null` for one about something else. */
 export function settingOfIssue(issue: DefinitionIssue, kind: SettingKind): string | null {
-  if (issue.code === 'text.small') return null; const field = issue.path.replace(/^nodes\.\d+\.?/, '').replace(/^stages\.\d+\.?/, '');
+  if (issue.code === 'text.small' || issue.code === 'text.off') return null; const field = issue.path.replace(/^nodes\.\d+\.?/, '').replace(/^stages\.\d+\.?/, '');
   if (!field) return issue.path.includes('stages') ? MAIN[kind] ?? null : null;
   const about = (setting: Setting) => setting.fields.some(entry => field === entry || field.startsWith(`${entry}.`) || entry.startsWith(`${field}.`));
   return SETTINGS[kind].find(about)?.key ?? null;

@@ -188,6 +188,38 @@ test('Suggest a fit lets a question that gets small keep its size, in one step t
   await expect(problem).toHaveCount(0);
 });
 
+test('a text with letters past the edge of the slide gets a warning, and Suggest a fit moves it back', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const headers = { 'x-party-request': '1', origin: baseURL! };
+  const open = async (promptPlacement: object, promptStyle: object, question = 'Which planet has rings?') => {
+    const gameId = randomUUID();
+    const imported = await page.request.post(`${baseURL}/api/host/games/import`, { headers, data: { gameId, text: JSON.stringify({ title: 'Off the slide',
+      scenes: [{ type: 'upload', question, promptPlacement, promptStyle }] }) } });
+    expect(imported.ok()).toBe(true);
+    await page.goto(`${baseURL}/?edit=${gameId}&view=scene`); await expect(page.locator('.scene-canvas .canvas-box-frame[data-text-box-key="promptStyle"]')).toBeVisible();
+  };
+  await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
+  await expect(page.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
+  const text = page.locator('.scene-canvas .canvas-box-frame[data-text-box-key="promptStyle"]'); const problem = page.locator('.canvas-problem');
+  // Only its empty box sticks out: nothing is lost, so nothing is said.
+  await open({ x: 90, y: 40, width: 50 }, { textAlign: 'left' }, 'Hi');
+  await page.waitForTimeout(500); await expect(problem).toHaveCount(0); await expect(text).not.toHaveAttribute('data-small');
+  // Its letters do.
+  await open({ x: 95, y: 40, width: 40 }, {});
+  await expect(problem).toContainText('runs off the slide'); await expect(text).toHaveAttribute('data-small');
+  await problem.getByRole('button', { name: 'Suggest a fit' }).click();
+  const done = page.getByRole('status').filter({ hasText: /^Fits now, with the text back on the slide/ });
+  await expect(done).toBeVisible(); await expect(problem).toHaveCount(0); await expect(text).not.toHaveAttribute('data-small');
+  await done.getByRole('button', { name: 'Undo' }).click();
+  await expect(problem).toContainText('runs off the slide');
+  // Far too big for the slide: made to fit, also from low on it.
+  await open({ x: 50, y: 95, width: 90 }, { scale: 400 }, 'Take a photo of something blue and hold it up for everybody to see');
+  await expect(problem).toContainText('runs off the slide');
+  await problem.getByRole('button', { name: 'Suggest a fit' }).click();
+  await expect(problem).toHaveCount(0);
+  await expect.poll(() => text.evaluate(element => { const slide = element.closest('.tv-screen')!.getBoundingClientRect(); const own = element.getBoundingClientRect(); return own.top >= slide.top - 1 && own.bottom <= slide.bottom + 1; })).toBe(true);
+});
+
 test('Reset position and Reset layout put moved items back, and Undo brings them back', async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const { gameId } = await importQuiz(page, baseURL!, 'Which planet has rings?', ['Saturn', 'Mercury', 'Venus', 'Mars']);

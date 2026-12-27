@@ -45842,8 +45842,14 @@
     "scene-canvas-tools.fitLines": {
       "en": "a line more"
     },
+    "scene-canvas-tools.fitMoved": {
+      "en": "the text back on the slide"
+    },
     "scene-canvas-tools.fitNothing": {
       "en": "Nothing left to try: shorten the text."
+    },
+    "scene-canvas-tools.fitSmaller": {
+      "en": "a smaller text"
     },
     "scene-canvas-tools.fitStill": {
       "en": "Still small with {changes}: shorten the text."
@@ -46066,6 +46072,9 @@
     },
     "scene-canvas-tools.roundPart_title": {
       "en": "Round title"
+    },
+    "scene-canvas-tools.runsOff": {
+      "en": "{item} runs off the slide: the room does not see all of it. Move it back, or make it smaller."
     },
     "scene-canvas-tools.scoreChip": {
       "en": "Points chip"

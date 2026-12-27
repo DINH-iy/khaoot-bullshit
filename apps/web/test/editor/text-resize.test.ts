@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { largestSize, roomFor } from '../../src/editor/scene/fields/text-room.js';
+import { largestSize, moveOntoSlide, roomAbove, roomFor } from '../../src/editor/scene/fields/text-room.js';
 import { resizeText, scaledFormat, type MeasureText, type TextFrame } from '../../src/editor/scene/fields/text-resize.js';
 import { textOfField } from '../../src/editor/scene/fields/text-settle.js';
 
@@ -51,6 +51,16 @@ describe('the free room around a text', () => {
   it('is never smaller than the text has now', () => {
     const own = { left: 10, right: 990, top: 100, bottom: 420 };
     expect(roomFor(own, [{ left: 0, right: 1000, top: 415, bottom: 500 }], slide)).toMatchObject({ left: 10, right: 990, bottom: 420 });
+  });
+  it('moves a text back onto the slide, clear of the edge it ran off, unless it is too big', () => {
+    expect(moveOntoSlide({ left: 800, right: 1100, top: 100, bottom: 200 }, slide)).toEqual({ x: -130, y: 0 });
+    expect(moveOntoSlide({ left: -40, right: 200, top: 500, bottom: 640 }, slide)).toEqual({ x: 70, y: -58 });
+    expect(moveOntoSlide({ left: 100, right: 1200, top: 100, bottom: 200 }, slide)).toBeUndefined();
+  });
+  it('goes up to what is above it, for a text off the bottom', () => {
+    const room = { left: 100, right: 900, top: 500, bottom: 582 };
+    expect(roomAbove(room, [{ left: 0, right: 500, top: 100, bottom: 200 }, { left: 920, right: 990, top: 100, bottom: 400 }], slide)).toBe(212);
+    expect(roomAbove(room, [], slide)).toBe(18);
   });
   it('finds the largest size that fits', () => {
     expect(largestSize(50, 200, scale => scale <= 137)).toBe(137);

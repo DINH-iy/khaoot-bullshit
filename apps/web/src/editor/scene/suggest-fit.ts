@@ -7,7 +7,7 @@ import { textFrame } from './fields/text-measure.js';
 import { changeText, textFormatOf } from './fields/text-settle.js';
 
 /** What one step of a suggestion changed, for the message after it (scene-canvas-tools texts). */
-export type FitStep = 'fitWider' | 'fitLines' | 'fitTiles' | 'fitAnswerRoom';
+export type FitStep = 'fitWider' | 'fitLines' | 'fitMoved' | 'fitSmaller' | 'fitTiles' | 'fitAnswerRoom';
 /** A text of the scene, or all its answers (they share one size on the screen). */
 export type FitTarget = SceneTextTarget | 'answers';
 

@@ -369,15 +369,18 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   };
   // A text, answer or picture picked on the shared screen has the panel to itself (boards SceneCanvas…); the tabs come back after.
   const itemPanel = !readOnly && !phone && canvasDevice === 'sharedScreen' && hasItemPanel(canvasItem);
-  // A text the canvas had to shrink a lot is a problem of the scene too (owner, 11 Dec 2026): an amber mark and a line here.
-  const small = useSmallTexts(preview, canvasDevice === 'sharedScreen', scenePart);
+  // A text the canvas had to shrink a lot is a problem of the scene too (owner, 11 Dec 2026), and so is one with letters
+  // past the slide's edge (27 Dec 2026): an amber mark and a line here.
+  const { small, off } = useSmallTexts(preview, canvasDevice === 'sharedScreen', scenePart);
+  const offIssues = partStage ? off.map(item => ({ item, issue: { code: 'text.off', path: '', nodeKey: current.key, stageIndex: index,
+    message: tools('runsOff', { item: canvasItemName(partStage, item, tools) }) } as DefinitionIssue })) : [];
   const smallIssues = partStage ? small.map(item => ({ item, issue: { code: 'text.small', path: '', nodeKey: current.key, stageIndex: index,
     message: item === 'answers' ? tools('answersSmall') : tools('getsSmall', { item: canvasItemName(partStage, item, tools) }) } as DefinitionIssue })) : [];
-  const problems: DefinitionIssue[] = [...issues, ...smallIssues.map(entry => entry.issue)];
+  const problems: DefinitionIssue[] = [...issues, ...[...offIssues, ...smallIssues].map(entry => entry.issue)];
   const shownProblem = problems.find(issue => issue.stageIndex === index) ?? problems[0];
   // Suggest a fit for a text, and for the answers where they have more room to take.
-  const fittable = partStage ? small.filter(item => item !== 'answers' || answerSteps(partStage).length > 0) : [];
-  const shownSmall = smallIssues.find(entry => entry.issue === shownProblem && fittable.includes(entry.item))?.item;
+  const fittable = partStage ? [...off, ...small].filter(item => item !== 'answers' || answerSteps(partStage).length > 0) : [];
+  const shownSmall = [...offIssues, ...smallIssues].find(entry => entry.issue === shownProblem && fittable.includes(entry.item))?.item;
   // Suggest a fit: the free room around a text, or more room for the answers, as one undo step.
   const fitting = useRef(false);
   const fitText = async (item: FitTarget) => {
