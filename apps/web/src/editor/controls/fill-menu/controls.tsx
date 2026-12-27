@@ -11,7 +11,7 @@ function Press({ icon, size, label, disabled, className, onPress }: { icon: 'plu
 }
 
 /** A field as wide as what is in it (`className` sets the smallest width). */
-function Fitted({ value, label, className, numeric, start, onChange, onBlur }: { value: string; label: string; className: string; numeric?: boolean; start?: boolean; onChange: (value: string) => void; onBlur?: () => void }) {
+export function Fitted({ value, label, className, numeric, start, onChange, onBlur }: { value: string; label: string; className: string; numeric?: boolean; start?: boolean; onChange: (value: string) => void; onBlur?: () => void }) {
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => { if (start) field.current?.focus(); }, [start]);
   return <span className={`fill-fitted ${className}`}><span aria-hidden="true">{value || ' '}</span>

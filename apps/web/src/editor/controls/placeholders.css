@@ -3,6 +3,8 @@
  * room fills in), so it suits any game look; only the background and an inset line change, never the letters' width.
  */
 .editor .placeholder-token { background: color-mix(in srgb, currentColor 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 38%, transparent); border-radius: .22em; }
+/* The one the menu is open for. */
+.editor .placeholder-token[data-editing] { box-shadow: inset 0 0 0 3px var(--ui-accent); }
 /* Written in with placeholders and no marks: the coloured copy stays visible, the field's own letters see-through. */
 .scene-canvas .canvas-text-box[data-live][data-reading] > textarea { opacity: 1; -webkit-text-fill-color: transparent; }
 .scene-canvas .canvas-text-box[data-live][data-reading] > textarea::placeholder { -webkit-text-fill-color: currentColor; }

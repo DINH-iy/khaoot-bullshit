@@ -1624,7 +1624,7 @@ Whose flag, Whose shape, Neighbours, Draw the border, Hot and cold and Paint it.
 | The vote, a phone with more drawings than fit | Not drawn | They scroll, the button stays | |
 | A slide the maker laid out (text boxes, moved pictures) | Not drawn | These rounds use the new screens there too | The old ones also filled the whole screen; a clock the maker placed stays where it is. |
 
-## 75 Filled in by the room, part 1: the menu (27 Dec 2026)
+## 75 Filled in by the room (27 Dec 2026)
 
 | Where | On the board | Built | Why |
 | --- | --- | --- | --- |
@@ -1632,6 +1632,10 @@ Whose flag, Whose shape, Neighbours, Draw the border, Hot and cold and Paint it.
 | `{pl` | Four rows | The same four first, then *First place*, *Last place* and those for teams | Their names have the letters too; the spec searches in the words. |
 | A row for teams in that list | Not drawn | *Team* in grey behind the name | *First place* is there twice. |
 | − at 1, + at the most a list has | As strong as + | Fainter | It does nothing there. |
-| Custom | Players, filters, how many | The nine examples as rows, until part 2 | Nothing may be lost in between. |
+| Custom, *And…* | One filter | Each next filter is a block of its own, *And*, with × to take it away | The board does not draw a second one. |
+| Custom, a list of the game | Not drawn | *Everything* and *Word* instead of the filters for people | A word has no team or points. |
+| Custom, what comes out | Two faces | Faces up to three; more people are names only | They would not fit beside the names. |
+| Custom, a chain it cannot show | Not drawn | *Written by hand*, its code in a box, and *Insert* | The build spec asks for only the code. |
+| The one being changed, in a field of a panel | Not drawn | No ring | Those fields draw no chips. |
 | A text that is full | Not drawn | *No room left in this text*, and nothing is put in | Half a placeholder would be ordinary text. |
 | In the text | A chip with space around the letters | The soft chip as it was | The letters may not move while you write. |

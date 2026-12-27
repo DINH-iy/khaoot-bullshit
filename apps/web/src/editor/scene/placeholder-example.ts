@@ -60,7 +60,10 @@ export function exampleFill(texts: readonly string[], fields: readonly Placehold
     // Any game asked about by name went as the previous round did.
     const asked = chain.filters.flatMap(filter => 'game' in filter && !unknownGames.includes(filter.game) ? [filter.game] : []);
     const withGames = (items: ChainItem[]) => items.map(item => ({ ...item, outcomes: Object.fromEntries(asked.flatMap(game => item.outcomes?.['last'] ? [[game, item.outcomes['last']]] : [])) }));
-    fill[token] = runPlaceholderChain(chain, { ...room, players: withGames(PLAYERS), teams: withGames(TEAMS) }, () => 0);
+    // A team the made-up room does not have (the game's own names) plays as its first one.
+    const team = chain.filters.flatMap(filter => filter.kind === 'team' && !TEAMS.some(entry => entry.name.toLowerCase() === filter.text.toLowerCase()) ? [filter.text] : [])[0];
+    const players = team ? PLAYERS.map(player => player.team === TEAMS[0]!.name ? { ...player, team } : player) : PLAYERS;
+    fill[token] = runPlaceholderChain(chain, { ...room, players: withGames(players), teams: withGames(TEAMS) }, () => 0);
   }
   return fill;
 }

@@ -58,19 +58,14 @@ const CHANCE: FillRow[] = [
   { id: 'number', tab: 'chance', icon: 'hash', label: { key: 'number' }, names: ['number'], control: 'number', token: ({ from, to }) => NUMBER.test(from) && NUMBER.test(to) ? `{number:${from}-${to}}` : null },
   { id: 'pick', tab: 'chance', icon: 'split', label: { key: 'pick' }, names: ['pick'], control: 'words', token: values => { const words = cleanWords(values.words); return words.length > 1 ? `{pick:${words.join('|')}}` : null; } },
 ];
-const CUSTOM: FillRow[] = ([
-  ['{player:A}', 'playerA'], ['{everyone:A}', 'everyoneA'], ['{players | startsWith:A | list}', 'chainList'], ['{players | team:Red | pick:2 | list}', 'chainTeam'],
-  ['{players | contains:an | count}', 'chainCount'], ['{players | points>=10 | list}', 'chainPoints'], ['{teams | place<=3 | list}', 'chainPlace'],
-  ['{players | won:last}', 'chainWon'], ['{players | lost:Karaoke | list}', 'chainLost'],
-] as const).map(([token, key]) => ({ id: token, tab: 'custom', icon: 'sliders-horizontal', label: { key }, names: [token.slice(1, -1)], token: () => token }));
 
 /** How many of a list can come up at once: all it has (a chain takes at most 50). */
 export const listMost = (field: PlaceholderField) => Math.min(50, Math.max(1, field.values.length));
 const listRow = (field: PlaceholderField): FillRow => ({ id: `list:${field.name}`, tab: 'lists', icon: 'list-boxes', label: { list: field }, names: [field.name], control: 'count',
   token: values => { const count = values.counts[field.name] ?? 1; return count > 1 ? `{${field.name} | pick:${count} | list}` : `{${field.name}}`; } });
 
-/** Every row there is, in the order of the tabs. */
-export const fillRows = (fields: readonly PlaceholderField[]): FillRow[] => [...PEOPLE, ...SCORES, ...ROUND, ...CHANCE, ...fields.map(listRow), ...CUSTOM];
+/** Every row there is, in the order of the tabs (Custom has none: custom.ts). */
+export const fillRows = (fields: readonly PlaceholderField[]): FillRow[] => [...PEOPLE, ...SCORES, ...ROUND, ...CHANCE, ...fields.map(listRow)];
 
 /** A list's name as the menu writes it: `fruits` is Fruits. */
 export const listName = (name: string) => name.charAt(0).toLocaleUpperCase() + name.slice(1);
@@ -79,7 +74,7 @@ export const listName = (name: string) => name.charAt(0).toLocaleUpperCase() + n
 export interface FoundRow { row: FillRow; lit: { at: number; length: number } | null }
 /**
  * The rows for what was typed after `{`, over all tabs: the game's own lists first, then whose placeholder starts with it,
- * then whose name has it. The Custom examples only when nothing else fits, so the list stays short.
+ * then whose name has it.
  */
 export function findRows(rows: readonly FillRow[], typed: string, nameOf: (row: FillRow) => string): FoundRow[] {
   const wanted = fold(typed);
@@ -88,6 +83,5 @@ export function findRows(rows: readonly FillRow[], typed: string, nameOf: (row: 
     if (!word && !token) return [];
     return [{ row, lit: word && { at: word.at, length: word.length }, order, weight: 'list' in row.label ? 0 : token ? 1 : 2 + word!.weight }];
   });
-  const own = hits.filter(hit => hit.row.tab !== 'custom');
-  return (own.length ? own : hits).sort((a, b) => a.weight - b.weight || a.order - b.order).map(({ row, lit }) => ({ row, lit }));
+  return hits.sort((a, b) => a.weight - b.weight || a.order - b.order).map(({ row, lit }) => ({ row, lit }));
 }

@@ -104,6 +104,25 @@ test('the editor tints placeholders and suggests them while typing {', async ({ 
   await menu.getByRole('button', { name: /Roll a dice/ }).click();
   await expect(question).toHaveValue(/\{dice\}/);
 
+  // Custom makes a chain; tapping it in the text opens it again as it was, and another choice replaces it.
+  await question.press('End'); await question.pressSequentially(' {');
+  await menu.getByRole('tab', { name: 'Custom' }).click();
+  await menu.getByRole('button', { name: 'Points', exact: true }).click(); await menu.getByRole('button', { name: '2', exact: true }).click();
+  await menu.getByRole('button', { name: 'Insert', exact: true }).click();
+  await expect(question).toHaveValue(/ \{players \| points>=10 \| pick:2 \| list\}$/);
+  const chain = canvas.locator('.placeholder-token', { hasText: 'points>=10' });
+  // At its start: the text's own resize handle can lie over the middle.
+  await chain.click({ position: { x: 14, y: 12 }, force: true });
+  await expect(menu.getByRole('button', { name: 'Points', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(menu.getByRole('button', { name: '2', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  expect((await new AxeBuilder({ page }).include('.fill-menu').analyze()).violations.map(entry => entry.id)).toEqual([]);
+  await menu.getByRole('button', { name: '1', exact: true }).click(); await menu.getByRole('button', { name: 'Insert', exact: true }).click();
+  await expect(question).toHaveValue(/ \{players \| points>=10\}$/);
+  await question.press('ControlOrMeta+z');
+  await expect(question).toHaveValue(/ \{players \| points>=10 \| pick:2 \| list\}$/);
+  // Back to how it was.
+  await question.fill((await question.inputValue()).replace(/ \{players.*$/, ''));
+
   // The game's own field is suggested and tinted like the others.
   await question.press('End'); await question.pressSequentially(' {fr');
   await expect(menu.getByRole('button', { name: /Fruits.*\{fruits\}/ })).toBeVisible();

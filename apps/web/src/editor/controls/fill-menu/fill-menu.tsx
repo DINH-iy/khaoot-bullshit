@@ -8,10 +8,12 @@ import { Avatar } from '../../../players/avatar.js';
 import { sheetCloses } from '../../../ui/motion.js';
 import { usePhone } from '../../../ui/use-phone.js';
 import { exampleFill } from '../../scene/placeholder-example.js';
+import { CodeTab, CustomFoot, CustomTab } from './custom-tab.js';
+import { isToken, newCustom, openAt, writeCustom } from './custom.js';
 import { NumberRange, Stepper, WordTiles } from './controls.js';
 import { chooseSpot, placeMenu, placeSheet } from './place.js';
 import { FILL_TABS, fillRows, findRows, listMost, listName, type FillRow, type FillScope, type FillTab, type FillValues } from './rows.js';
-import { fillGame, fillTarget, fits, openFillMenu, openLists, putIn, setFillTarget, takesPlaceholders, useFillTarget, type FillTarget, type TextField } from './store.js';
+import { chipAt, fillGame, fillTarget, fits, openChip, openFillMenu, openLists, putIn, setFillTarget, takesPlaceholders, useFillTarget, type FillTarget, type TextField } from './store.js';
 import '../placeholders.css';
 import './fill-menu.css';
 
@@ -26,7 +28,8 @@ let lastTab: FillTab = 'people'; let lastScope: FillScope = 'player';
 /**
  * *Filled in by the room* (canvas page 75): one menu for a random player, who is first, a dice, a list of the game…
  * It opens by typing `{` in a text, with the { } button of a text's toolbar and with a right-click in a canvas text.
- * The cursor stays in the text: arrows choose, Enter or Tab puts it in, Escape closes. One for the whole editor.
+ * The cursor stays in the text: arrows choose, Enter or Tab puts it in, Escape closes. Tapping one that is already in the
+ * text you write in opens it there, to change it. One for the whole editor.
  */
 export function FillMenu() {
   const target = useFillTarget();
@@ -44,8 +47,15 @@ export function FillMenu() {
       const open = fillTarget(); if (event.key !== 'Escape' || !open || event.target !== open.field) return;
       if (open.typed !== null) left = { field: open.field, start: open.start };
     };
-    document.addEventListener('input', typed, true); document.addEventListener('keydown', keys, true);
-    return () => { document.removeEventListener('input', typed, true); document.removeEventListener('keydown', keys, true); };
+    // A tap, not a drag or a double click, in a text that was already being written in.
+    let pressed: { field: EventTarget; x: number; y: number } | null = null;
+    const press = (event: PointerEvent) => { pressed = event.button === 0 && takesPlaceholders(event.target) && document.activeElement === event.target ? { field: event.target, x: event.clientX, y: event.clientY } : null; };
+    const tap = (event: MouseEvent) => {
+      const field = event.target; if (!takesPlaceholders(field) || pressed?.field !== field || event.detail > 1 || event.shiftKey || Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 5) return;
+      openChip(field, event.clientX, event.clientY);
+    };
+    document.addEventListener('input', typed, true); document.addEventListener('keydown', keys, true); document.addEventListener('pointerdown', press, true); document.addEventListener('click', tap);
+    return () => { document.removeEventListener('input', typed, true); document.removeEventListener('keydown', keys, true); document.removeEventListener('pointerdown', press, true); document.removeEventListener('click', tap); };
   }, []);
   return target ? <Menu key={`${target.start} ${target.typed === null}`} target={target} /> : null;
 }
@@ -59,9 +69,13 @@ export function FillButton({ field }: { field: () => TextField | null }) {
 
 function Menu({ target }: { target: FillTarget }) {
   useLanguage(); const phone = usePhone(700); const { fields, openLists: mayMakeLists } = fillGame();
-  const [tab, setTab] = useState<FillTab>(target.tab ?? lastTab); const [scope, setScope] = useState<FillScope>(lastScope); const [index, setIndex] = useState(0);
+  // One that is already in the text opens on its row, or in Custom, as it is written.
+  const [at] = useState(() => target.edit ? openAt(target.edit, fields) : null);
+  const [tab, setTab] = useState<FillTab>(at?.tab ?? target.tab ?? lastTab); const [scope, setScope] = useState<FillScope>(at?.scope ?? lastScope);
+  const [index, setIndex] = useState(() => at?.row ? Math.max(0, fillRows(fields).filter(row => row.tab === tab && (!row.scope || row.scope === scope)).findIndex(row => row.id === at.row)) : 0);
+  const [custom, setCustom] = useState(() => at?.custom ?? newCustom()); const [code, setCode] = useState(at?.code);
   const [full, setFull] = useState(false); const [direction, setDirection] = useState(0);
-  const [values, setValues] = useState<FillValues>(() => ({ place: 2, teamPlace: 2, from: '1', to: '10', words: [t('word1'), t('word2'), t('word3')], counts: {} }));
+  const [values, setValues] = useState<FillValues>(() => ({ place: 2, teamPlace: 2, from: '1', to: '10', words: [t('word1'), t('word2'), t('word3')], counts: {}, ...at?.values }));
   const change = (patch: Partial<FillValues>) => setValues(now => ({ ...now, ...patch }));
   const panel = useRef<HTMLDivElement>(null);
 
@@ -70,22 +84,36 @@ function Menu({ target }: { target: FillTarget }) {
   const shown = typing ? findRows(rows, target.typed!, nameOf) : rows.filter(row => row.tab === tab && (!row.scope || row.scope === scope)).map(row => ({ row, lit: null }));
   const newList = !typing && tab === 'lists' && mayMakeLists ? shown.length : -1;
   const count = shown.length + (newList >= 0 ? 1 : 0); const active = Math.min(index, count - 1);
-  useEffect(() => { setIndex(0); setFull(false); }, [target.typed, tab, scope]);
+  const page = `${target.typed} ${tab} ${scope}`; const seen = useRef(page);
+  useEffect(() => { if (seen.current === page) return; seen.current = page; setIndex(0); setFull(false); }, [page]);
+  useEffect(() => setFull(false), [custom, code, values]);
+  // The one being changed has a ring.
+  useEffect(() => {
+    const chip = target.edit ? chipAt(target.field, target.start) : undefined; if (!chip) return;
+    chip.dataset['editing'] = ''; return () => { delete chip.dataset['editing']; };
+  }, [target]);
+  const making = !typing && tab === 'custom';
+  // Not changed: it stays exactly as it is written (`{player:A}`, other spaces).
+  const made = !making ? null : code !== undefined ? isToken(code, fields) ? code : null : custom === at?.custom ? target.edit! : writeCustom(custom, fields);
 
   const fill = exampleFill([], fields, { me: '', myTeam: '' });
   const goTo = (next: FillTab) => { setDirection(Math.sign(FILL_TABS.indexOf(next) - FILL_TABS.indexOf(tab))); lastTab = next; setTab(next); };
   const goScope = (next: FillScope) => { lastScope = next; setScope(next); };
+  const write = (token: string | null | undefined) => { if (!token) return; if (fits(target, token)) putIn(target, token); else setFull(true); };
   const choose = (at: number) => {
     if (at === newList) { openLists(target); return; }
-    const token = shown[at]?.row.token(values); if (!token) return;
-    if (fits(target, token)) putIn(target, token); else setFull(true);
+    write(shown[at]?.row.token(values));
   };
 
   // The keys, wherever the cursor is: in the text (all of them), or in a box of the menu (choosing and closing).
   const keys = (event: KeyboardEvent | ReactKeyboardEvent, inText: boolean) => {
-    if (!count || event.ctrlKey || event.metaKey || event.altKey || ('isComposing' in event && event.isComposing)) return;
+    if ((!count && !making) || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || ('isComposing' in event && event.isComposing)) return;
     const done = () => { event.preventDefault(); event.stopPropagation(); };
     if (event.key === 'Escape') { done(); setFillTarget(null); if (!inText) target.field.focus(); }
+    // Custom has buttons and fields: from the text the arrow down or Tab goes to them, and in there Tab goes on as anywhere.
+    else if (making && (event.key === 'Enter' ? inText || (event.target as HTMLElement).matches('input, textarea') : inText && (event.key === 'ArrowDown' || (event.key === 'Tab' && !event.shiftKey)))) {
+      done(); if (event.key === 'Enter') write(made); else panel.current?.querySelector<HTMLElement>('.fill-custom :is([aria-pressed=true], textarea)')?.focus();
+    } else if (making && (!inText || event.key === 'Tab' || event.key === 'ArrowUp')) return;
     else if (event.key === 'Enter' || (event.key === 'Tab' && inText && !event.shiftKey)) { done(); choose(active); }
     else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { done(); setIndex((active + (event.key === 'ArrowDown' ? 1 : -1) + count) % count); }
     else if (inText && !typing && !event.shiftKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
@@ -151,19 +179,21 @@ function Menu({ target }: { target: FillTarget }) {
     <div className="fill-body">
       {!typing && tab === 'scores' && <div className="fill-scope" role="radiogroup" aria-label={t('tabScores')}>{([['player', 'user', 'scopePlayer'], ['team', 'users', 'scopeTeam']] as const).map(([key, icon, name]) =>
         <button key={key} type="button" role="radio" tabIndex={-1} aria-checked={scope === key} onClick={() => goScope(key)}><Icon name={icon} size={18} />{t(name)}</button>)}</div>}
-      {!typing && tab === 'lists' && !shown.length ? <div className="fill-none">
+      {making ? code !== undefined ? <CodeTab code={code} onChange={setCode} /> : <CustomTab custom={custom} fields={fields} onChange={setCustom} />
+        : !typing && tab === 'lists' && !shown.length ? <div className="fill-none">
         <span className="fill-none-tiles" aria-hidden="true"><i>{t('noList1')}</i><i>{t('noList2')}</i></span><p>{t('noLists')}</p>
         {newList >= 0 && <button type="button" tabIndex={-1} className="fill-none-new" onClick={() => choose(newList)}><Icon name="plus" size={18} />{t('newList')}</button>}</div>
         : <ul key={typing ? 'typing' : `${tab} ${scope}`} className="fill-rows" style={{ '--tab-direction': direction } as CSSProperties}>{shown.map(rowEl)}
           {newList >= 0 && <li data-active={active === newList || undefined} style={{ '--i': Math.min(newList, 8) } as CSSProperties} onPointerMove={() => { if (active !== newList) setIndex(newList); }}><div className="fill-row fill-new">
             <button type="button" tabIndex={-1} className="fill-row-main" onClick={() => choose(newList)}><span className="fill-icon"><Icon name="plus" size={19} /></span><span className="fill-name"><b>{t('newList')}</b></span></button></div></li>}</ul>}
     </div>
+    {making && <CustomFoot token={made} fields={fields} onInsert={() => write(made)} />}
     {full && <p className="fill-full" role="alert">{t('noRoom')}</p>}
     <span className="visually-hidden" role="status">{active === newList ? t('newList') : shown[active] ? nameOf(shown[active].row) : ''}</span>
   </>;
   return <Layer field={target.field} phone={phone}>
     <div ref={panel} className={`fill-menu${phone ? ' is-sheet' : ''}`} role="dialog" aria-label={t('insert')} style={place}
-      onPointerDown={event => { event.stopPropagation(); if (!(event.target as HTMLElement).closest('input')) event.preventDefault(); }}
+      onPointerDown={event => { event.stopPropagation(); if (!(event.target as HTMLElement).closest('input, textarea, .fill-dropdown')) event.preventDefault(); }}
       onKeyDown={event => { event.stopPropagation(); keys(event, false); }}>
       {phone && <Grabber sheet={panel} />}{body}</div></Layer>;
 }

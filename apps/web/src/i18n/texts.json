@@ -25647,7 +25647,7 @@
       "en": "Type { in any scene text or answer: a menu of what the room can fill in opens."
     },
     "guides.placeholders2": {
-      "en": "Pick one, such as Random player, First place or Roll a dice. The room fills it in when the scene opens. Keep typing to find one by its name."
+      "en": "Pick one, such as Random player, First place or Roll a dice. The room fills it in when the scene opens. Keep typing to find one by its name; tap one in the text to change it."
     },
     "guides.placeholders3": {
       "en": "The { } button in a text’s toolbar opens the same menu."
@@ -35789,11 +35789,83 @@
       "de": "Sprache auf diesem Handy",
       "ro": "Limba pe acest telefon"
     },
+    "placeholders.addFilter": {
+      "en": "And…",
+      "nl": "En…",
+      "de": "Und…",
+      "ro": "Și…"
+    },
     "placeholders.addWord": {
       "en": "Add a word",
       "nl": "Woord erbij",
       "de": "Wort dazu",
       "ro": "Adaugă un cuvânt"
+    },
+    "placeholders.all": {
+      "en": "All",
+      "nl": "Allemaal",
+      "de": "Alle",
+      "ro": "Toți"
+    },
+    "placeholders.allTeams": {
+      "en": "All teams",
+      "nl": "Alle teams",
+      "de": "Alle Teams",
+      "ro": "Toate echipele"
+    },
+    "placeholders.atLeast": {
+      "en": "At least",
+      "nl": "Minstens",
+      "de": "Mindestens",
+      "ro": "Cel puțin"
+    },
+    "placeholders.atMost": {
+      "en": "At most",
+      "nl": "Hoogstens",
+      "de": "Höchstens",
+      "ro": "Cel mult"
+    },
+    "placeholders.byHand": {
+      "en": "Written by hand",
+      "nl": "Zelf geschreven",
+      "de": "Selbst geschrieben",
+      "ro": "Scris de mână"
+    },
+    "placeholders.byLost": {
+      "en": "Lost",
+      "nl": "Verloren",
+      "de": "Verloren",
+      "ro": "Au pierdut"
+    },
+    "placeholders.byName": {
+      "en": "Name",
+      "nl": "Naam",
+      "de": "Name",
+      "ro": "Nume"
+    },
+    "placeholders.byPoints": {
+      "en": "Points",
+      "nl": "Punten",
+      "de": "Punkte",
+      "ro": "Puncte"
+    },
+    "placeholders.byTeam": {
+      "en": "In a team",
+      "nl": "In een team",
+      "de": "In einem Team",
+      "ro": "Într-o echipă"
+    },
+    "placeholders.byWon": {
+      "en": "Won",
+      "nl": "Gewonnen",
+      "de": "Gewonnen",
+      "ro": "Au câștigat"
+    },
+    "placeholders.byWord": {
+      "en": "Word",
+      "nl": "Woord",
+      "de": "Wort",
+      "ro": "Cuvânt"
     },
     "placeholders.captain": {
       "en": "Captain of that team",
@@ -35801,26 +35873,11 @@
       "de": "Kapitän dieses Teams",
       "ro": "Căpitanul acelei echipe"
     },
-    "placeholders.chainCount": {
-      "en": "How many names contain “an”"
-    },
-    "placeholders.chainList": {
-      "en": "Players starting with A, as a list"
-    },
-    "placeholders.chainLost": {
-      "en": "Everyone who lost “Karaoke”"
-    },
-    "placeholders.chainPlace": {
-      "en": "Teams in the top 3"
-    },
-    "placeholders.chainPoints": {
-      "en": "Players with 10 points or more"
-    },
-    "placeholders.chainTeam": {
-      "en": "Two players of team Red"
-    },
-    "placeholders.chainWon": {
-      "en": "Who won the previous round"
+    "placeholders.contains": {
+      "en": "Contains",
+      "nl": "Bevat",
+      "de": "Enthält",
+      "ro": "Conține"
     },
     "placeholders.dice": {
       "en": "Roll a dice",
@@ -35834,8 +35891,29 @@
       "de": "1 bis 6",
       "ro": "1 la 6"
     },
-    "placeholders.everyoneA": {
-      "en": "Everyone whose name starts with A"
+    "placeholders.endsWith": {
+      "en": "Ends with",
+      "nl": "Eindigt op",
+      "de": "Endet mit",
+      "ro": "Se termină cu"
+    },
+    "placeholders.everyone": {
+      "en": "Everyone",
+      "nl": "Iedereen",
+      "de": "Alle",
+      "ro": "Toți"
+    },
+    "placeholders.everything": {
+      "en": "Everything",
+      "nl": "Alles",
+      "de": "Alles",
+      "ro": "Tot"
+    },
+    "placeholders.exactly": {
+      "en": "Exactly",
+      "nl": "Precies",
+      "de": "Genau",
+      "ro": "Exact"
     },
     "placeholders.first": {
       "en": "First place",
@@ -35867,6 +35945,12 @@
       "de": "Vom Raum ausgefüllt: ein zufälliger Spieler, ein Team, wer vorne liegt, ein Würfel…",
       "ro": "Completat de cameră: un jucător la întâmplare, o echipă, cine e primul, un zar…"
     },
+    "placeholders.insertIt": {
+      "en": "Insert",
+      "nl": "Invoegen",
+      "de": "Einfügen",
+      "ro": "Inserează"
+    },
     "placeholders.insertMenu": {
       "en": "Filled in by the room…",
       "nl": "Ingevuld door de kamer…",
@@ -35879,6 +35963,12 @@
       "de": "Letzter Platz",
       "ro": "Ultimul loc"
     },
+    "placeholders.lastRound": {
+      "en": "Last round",
+      "nl": "Vorige ronde",
+      "de": "Letzte Runde",
+      "ro": "Runda trecută"
+    },
     "placeholders.less": {
       "en": "{name}: one less",
       "nl": "{name}: een minder",
@@ -35890,6 +35980,12 @@
       "nl": "Slechtste van de vorige ronde",
       "de": "Schlechteste der letzten Runde",
       "ro": "Cel mai slab din ultima rundă"
+    },
+    "placeholders.many": {
+      "en": "How many",
+      "nl": "Hoeveel",
+      "de": "Wie viele",
+      "ro": "Câți"
     },
     "placeholders.me": {
       "en": "Everybody’s own name",
@@ -35957,6 +36053,12 @@
       "de": "auf dem Handy",
       "ro": "pe telefonul lor"
     },
+    "placeholders.onlyNumber": {
+      "en": "Only the number",
+      "nl": "Alleen het aantal",
+      "de": "Nur die Anzahl",
+      "ro": "Doar numărul"
+    },
     "placeholders.pick": {
       "en": "One of these",
       "nl": "Een van deze",
@@ -35981,14 +36083,17 @@
       "de": "Ein anderer Spieler",
       "ro": "Alt jucător"
     },
-    "placeholders.playerA": {
-      "en": "A player whose name starts with A"
-    },
     "placeholders.players": {
       "en": "How many play",
       "nl": "Hoeveel er meedoen",
       "de": "Wie viele mitspielen",
       "ro": "Câți joacă"
+    },
+    "placeholders.removeFilter": {
+      "en": "Remove this filter",
+      "nl": "Dit filter weghalen",
+      "de": "Diesen Filter entfernen",
+      "ro": "Elimină acest filtru"
     },
     "placeholders.removeWord": {
       "en": "Remove {word}",
@@ -36019,6 +36124,12 @@
       "nl": "Team",
       "de": "Team",
       "ro": "Echipă"
+    },
+    "placeholders.startsWith": {
+      "en": "Starts with",
+      "nl": "Begint met",
+      "de": "Beginnt mit",
+      "ro": "Începe cu"
     },
     "placeholders.tabChance": {
       "en": "Chance",
@@ -36080,11 +36191,41 @@
       "de": "Bis",
       "ro": "Până la"
     },
+    "placeholders.which": {
+      "en": "Which",
+      "nl": "Welke",
+      "de": "Welche",
+      "ro": "Care"
+    },
+    "placeholders.whichAnd": {
+      "en": "And",
+      "nl": "En",
+      "de": "Und",
+      "ro": "Și"
+    },
     "placeholders.whichPlace": {
       "en": "{name}: which one",
       "nl": "{name}: welke",
       "de": "{name}: welcher",
       "ro": "{name}: care"
+    },
+    "placeholders.who": {
+      "en": "Who",
+      "nl": "Wie",
+      "de": "Wer",
+      "ro": "Cine"
+    },
+    "placeholders.whoPlayers": {
+      "en": "Players",
+      "nl": "Spelers",
+      "de": "Spieler",
+      "ro": "Jucători"
+    },
+    "placeholders.whoTeams": {
+      "en": "Teams",
+      "nl": "Teams",
+      "de": "Teams",
+      "ro": "Echipe"
     },
     "placeholders.winner": {
       "en": "Best of the last round",

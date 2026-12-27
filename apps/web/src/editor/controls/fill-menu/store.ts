@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { placeholderRanges, type PlaceholderField } from '@party/contracts';
 import { prefersReducedMotion } from '../../../ui/motion.js';
 import { startNewStep } from '../../shell/history-step.js';
+import type { GameScene } from './game.js';
 import type { FillTab } from './rows.js';
 
 /** Where the menu *Filled in by the room* is open, for whatever opens it (typing `{`, the { } button, a right-click). */
@@ -14,6 +15,8 @@ export interface FillTarget {
   typed: string | null;
   /** The button that opened it: the menu then stands at the button. */
   by?: HTMLElement | undefined;
+  /** The placeholder tapped in the text: the menu opens on its row, and another choice replaces it. */
+  edit?: string | undefined;
   tab?: FillTab | undefined;
 }
 
@@ -24,12 +27,14 @@ export function setFillTarget(next: FillTarget | null) { if (next === open) retu
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 export const useFillTarget = () => useSyncExternalStore(subscribe, fillTarget, () => null);
 
-/** The game's own lists, and the way to them (Game settings on Fields; none in the Simple editor). Kept in step by the editor. */
-let game: { fields: readonly PlaceholderField[]; openLists: (() => void) | null } = { fields: [], openLists: null };
+/** The game's own lists, teams and scenes, and the way to the lists (Game settings on Fields; none in the Simple editor). Kept in step by the editor. */
+interface FillGame { fields: readonly PlaceholderField[]; teams: readonly string[]; scenes: readonly GameScene[]; openLists: (() => void) | null }
+const NO_GAME: FillGame = { fields: [], teams: [], scenes: [], openLists: null };
+let game = NO_GAME;
 export const fillGame = () => game;
-export function useFillGame(fields: readonly PlaceholderField[], openLists: (() => void) | null) {
-  useEffect(() => { game = { fields, openLists }; });
-  useEffect(() => () => { game = { fields: [], openLists: null }; setFillTarget(null); }, []);
+export function useFillGame(next: FillGame) {
+  useEffect(() => { game = next; });
+  useEffect(() => () => { game = NO_GAME; setFillTarget(null); }, []);
 }
 
 /** A field whose text the room fills in (marked `data-placeholders`): scene texts, answers, wheel entries, intros, notes. */
@@ -44,9 +49,23 @@ export function openFillMenu(field: TextField | null, by?: HTMLElement) {
   setFillTarget({ field, start, end: field.selectionEnd ?? start, typed: null, by });
 }
 
+/** The chips a canvas text draws, and which one stands at a place in the text. */
+const names = () => game.fields.map(entry => entry.name);
+const chips = (field: TextField) => field.parentElement?.querySelectorAll<HTMLElement>(':scope > .canvas-text-reading .placeholder-token') ?? [];
+export const chipAt = (field: TextField, start: number): HTMLElement | undefined => chips(field)[placeholderRanges(field.value, names()).findIndex(range => range.start === start)];
+
+/** Opens the menu on the placeholder that was tapped: on its chip, or (a field without chips) with the cursor between its braces. */
+export function openChip(field: TextField, x: number, y: number) {
+  const at = field.selectionStart; if (at === null || at !== field.selectionEnd || field.disabled || field.readOnly) return;
+  const drawn = [...chips(field)]; const ranges = placeholderRanges(field.value, names());
+  const range = drawn.length === ranges.length && drawn.length ? ranges[drawn.findIndex(chip => [...chip.getClientRects()].some(box => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom))]
+    : ranges.find(({ start, end }) => start < at && at < end);
+  if (range) setFillTarget({ field, ...range, typed: null, edit: field.value.slice(range.start, range.end) });
+}
+
 /** *New list*: Game settings opens on Fields, and closing it comes back to the text, with the menu on the lists. */
 let away: FillTarget | null = null;
-export function openLists(target: FillTarget) { away = { ...target, by: undefined, tab: 'lists' }; setFillTarget(null); game.openLists?.(); }
+export function openLists(target: FillTarget) { away = { ...target, by: undefined, edit: undefined, tab: 'lists' }; setFillTarget(null); game.openLists?.(); }
 export function backToText() {
   const target = away; away = null; if (!target) return;
   requestAnimationFrame(() => {
@@ -62,6 +81,7 @@ export const fits = ({ field, start, end }: FillTarget, token: string) => field.
 export function putIn(target: FillTarget, token: string) {
   const { field, start, end } = target;
   if (!field.isConnected || field.disabled || field.readOnly) { setFillTarget(null); return; }
+  if (token === target.edit) { field.focus(); field.setSelectionRange(end, end); setFillTarget(null); return; }
   field.focus(); field.setSelectionRange(start, end);
   startNewStep();
   // The browser's own typing keeps Ctrl+Z in the text working; setRangeText would clear it.
@@ -74,8 +94,7 @@ export function putIn(target: FillTarget, token: string) {
 /** What was just put in pops in once in its chip (canvas texts draw one). */
 function popChip(field: TextField, start: number) {
   if (prefersReducedMotion()) return;
-  const chips = field.parentElement?.querySelectorAll<HTMLElement>('.canvas-text-reading .placeholder-token');
-  const chip = chips?.[placeholderRanges(field.value, game.fields.map(entry => entry.name)).findIndex(range => range.start === start)];
+  const chip = chipAt(field, start);
   if (!chip) return;
   // Letters in a line cannot scale; as a block of its own they can, only while it moves.
   chip.style.display = 'inline-block';

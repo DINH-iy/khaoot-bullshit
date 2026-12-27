@@ -48,6 +48,7 @@ import '../controls/menus.css';
 import '../flow/flow.css';
 import { gameOutline } from './game-outline.js';
 import { FillMenu } from '../controls/fill-menu/fill-menu.js';
+import { gameScenes, gameTeams } from '../controls/fill-menu/game.js';
 import { backToText, useFillGame } from '../controls/fill-menu/store.js';
 import { fieldsOf } from './field-settings.js';
 import { PlaceholderFieldsContext } from '../../presentation/scene-text.js';
@@ -125,7 +126,8 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   useEffect(() => { if (!d.definition || checked.current) return; checked.current = true; const keys = new Set(d.definition.nodes.map(node => node.key)); setSelected(current => current.filter(key => keys.has(key))); }, [d.definition]);
   useEffect(() => { rememberPlace(gameId, { view, selected, panel: settings ? 'settings' : inviting ? 'invite' : exporting ? 'export' : savePoints ? 'savePoints' : null }); }, [gameId, view, selected, settings, inviting, exporting, savePoints]);
   const openPanel = (next: 'settings' | 'invite' | 'export' | 'savePoints') => { setSettings(next === 'settings'); setInviting(next === 'invite'); setExporting(next === 'export'); setSavePoints(next === 'savePoints'); };
-  useFillGame(gameFields, simple || d.readOnly ? null : () => { setSettingsStart('fields'); setSettingsVisit(visit => visit + 1); openPanel('settings'); });
+  const fillTeams = useMemo(() => d.definition ? gameTeams(d.definition) : [], [d.definition]); const fillScenes = useMemo(() => d.definition ? gameScenes(d.definition) : [], [d.definition]);
+  useFillGame({ fields: gameFields, teams: fillTeams, scenes: fillScenes, openLists: simple || d.readOnly ? null : () => { setSettingsStart('fields'); setSettingsVisit(visit => visit + 1); openPanel('settings'); } });
   // What others see of you: the scenes you have selected (in the Scene editor, the one you are on).
   const first = useMemo(() => d.definition ? sceneOrder(d.definition).rows[0]?.node.key : undefined, [d.definition]);
   const working = useMemo(() => view === 'scene' ? [selected[0] ?? first].filter(key => key !== undefined) : selected, [view, selected, first]);
