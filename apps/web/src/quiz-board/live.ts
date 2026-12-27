@@ -6,7 +6,7 @@ import type { QuizBoardPush, RoomSnapshot } from '@party/contracts';
  */
 export function withPush(state: RoomSnapshot | undefined, push: QuizBoardPush | null): RoomSnapshot | undefined {
   const stage = state?.view.stage; const board = stage?.quizBoard;
-  if (!state || !push || !stage || !board?.question || stage.id !== push.stageRunId || push.revision <= state.view.revision || push.turn !== board.turn || board.phase === 'shown') return state;
+  if (!state || !push || !stage || !board?.question || stage.id !== push.stageRunId || push.revision <= state.view.revision || push.turn !== board.turn || board.phase === 'shown' || board.phase === 'choose') return state;
   const early = board.mine?.early && push.lockedUntil;
   const next = { ...board, phase: push.phase, question: { ...board.question, out: push.out, buzz: push.buzz, clock: push.clock, judged: push.judged },
     ...(board.mine ? { mine: { ...board.mine, ...(early ? { lockedUntil: push.lockedUntil! } : {}) } } : {}) };

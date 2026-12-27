@@ -1409,7 +1409,6 @@ Compared on 27 Dec 2026 with the editor views, side by side, and used in a real 
 |---|---|---|---|
 | Top bar, scene list, scene picker, the row under the canvas, tabs | Drawn a little differently | As they are for every scene | The spec: around the scene, the app is right. |
 | Canvas, an empty square | Its amount, as any other | Its amount faded, with a dashed edge and a plus | It does not show in the game, so the maker sees which are left. |
-| Panel and window | Power-ups | Not there | Part 5 builds them; nothing is shown that does not work. |
 | Panel | — | *Name on the screen*, and notes such as *2 questions have no answer yet* | The name is the scene's own text; the spec asks for the note. |
 | Panel, *Only you see the answer* | *Only you* | *Only the host sees the answer* | Who makes the game is not always the host. |
 | Big window, rows and categories | Only a plus | Also a bin: in a category's head while its name is changed, and behind each row | Otherwise a row could not be removed. A filled one asks first. |
@@ -1432,3 +1431,21 @@ Compared on 27 Dec 2026 with the views of this part, side by side, and played th
 | Last question, more than six players | Six cards | The card that opens and those around it | Everything has to fit on one screen. |
 | Last question in the editor | Only the button | Its window: on or off, the category, and the same fields as a square | The boards do not draw it. |
 | Video in a square of the big window | — | A play mark and a camera | Only pictures and sounds are drawn. |
+
+## 70 Quiz board, part 5: power-ups (step 11.10)
+
+Compared on 27 Dec 2026 with the views of this part, side by side, and played through in real browsers.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Question with a power-up | The question alone | The power-up's icon and name beside the amount; on a phone a line above the question | It shows for two seconds only; afterwards everybody must still know that wrong costs three times as much. |
+| Steal, Swap, Freeze after *Right* | Straight to *Sam steals from…* | First the answer and the points, a good two seconds | Otherwise nobody sees what the right answer was. |
+| Swap, Freeze, Robin Hood, what happened | Only Steal | The same screen: with Swap the change of both scores, with Freeze the two names | The boards draw one of the four. |
+| Phone, *Steal from who?* | One already chosen | None chosen; also *Skip* under the button | A quick tap would take points from whoever is on top; the spec lets them skip. |
+| Phone, the others | — | Who is betting or choosing, and *Sam stole from you* with the points | The boards only draw whoever it is about. |
+| Phone, *You got a shield!* | At once | After the points | They want to know what they won first. |
+| All in without a bet | — | The host can go on; it is then about the square's own amount | A phone that is gone must not stop the game. |
+| Host | — | The power-up and what it does at the question, and the list to choose for somebody | The spec asks for it; the boards do not draw it. |
+| Shield, frozen | A small shield at the face | The same, and a snowflake at who sits this one out | The others see why somebody is missing. |
+| Editor, *Surprise me* on | — | A square says so instead of the ten tiles | Its own power-up would not be used. |
+| Editor, *Your own* | One tile | Under it the name and what to do | They have to be typed somewhere. |

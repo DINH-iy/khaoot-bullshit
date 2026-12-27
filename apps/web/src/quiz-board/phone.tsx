@@ -7,8 +7,10 @@ import { Icon } from '../presentation/icons.js';
 import { personOf, type Stage } from '../results/model.js';
 import { rumble } from '../room-extras/phone-feedback.js';
 import { EverybodyPhone } from './everybody-phone.js';
-import { LastPhone } from './last-phone.js';
+import { Bet, LastPhone } from './last-phone.js';
 import { PickGrid } from './pick-grid.js';
+import { ChooseWho, Frozen, PowerLine, PowerPhone, WonShield } from './power-phone.js';
+import { powerName, useMoment } from './powers.js';
 import { categoryColor, change, seatOf, useLeft, useSeconds, type BoardQuestion, type Seat, type Send } from './model.js';
 import './phone.css';
 
@@ -17,10 +19,11 @@ export interface PhoneProps { state: RoomSnapshot; stage: Stage; view: QuizBoard
 /** The quiz board on a player's phone (page 70): pick a square, the buzzer, who was first, and what it gave. */
 export function QuizBoardPhone(props: PhoneProps) {
   const root = useRef<HTMLElement>(null); const { view, stage } = props; const { question, last } = view;
-  useFit(root, `${view.phase}|${view.turn}|${question?.text ?? ''}|${question?.buzz?.playerId ?? ''}|${question?.choices?.join() ?? ''}|${last?.at ?? ''}`);
+  const moment = useMoment(view);
+  useFit(root, `${view.phase}|${view.turn}|${moment ?? ''}|${question?.moved?.from ?? ''}|${question?.text ?? ''}|${question?.buzz?.playerId ?? ''}|${question?.choices?.join() ?? ''}|${last?.at ?? ''}`);
   return <section ref={root} className="qbp" data-phase={view.phase} aria-labelledby="stage-heading">
     <h2 id="stage-heading" className="visually-hidden">{last?.text || last?.category || question?.text || stage.prompt}</h2>
-    {last ? <LastPhone key={view.turn} {...props} last={last} /> : question ? <Asked {...props} question={question} /> : <Picking {...props} />}
+    {last ? <LastPhone key={view.turn} {...props} last={last} /> : question ? <Asked {...props} question={question} power={moment === 'power'} /> : <Picking {...props} />}
   </section>;
 }
 
@@ -46,21 +49,33 @@ function Picking({ state, stage, view, disabled, send }: PhoneProps) {
   return <div className="qbp-middle">{picker && <><SeatMark seat={picker} size={180} /><Title size={50}>{t(view.teams ? 'teamPicks' : 'picks', { name: picker.name })}</Title></>}</div>;
 }
 
-function Asked(props: PhoneProps & { question: BoardQuestion }) {
-  const { state, stage, view, question, offset } = props; const t = useTexts('quiz-board'); const self = state.selfPlayerId; const seat = view.mine?.seat ?? null;
+function Asked(props: PhoneProps & { question: BoardQuestion; power: boolean }) {
+  const { state, stage, view, question, offset, disabled, send } = props; const t = useTexts('quiz-board'); const self = state.selfPlayerId; const seat = view.mine?.seat ?? null;
   const { judged, buzz } = question; const own = judged && judged.seat === seat ? judged : null;
   const seconds = useSeconds(view.phase === 'answer' ? question.clock : null, offset);
+  const picker = view.picker ? seatOf(state, stage, view, view.picker) : null; const mark = (who: Seat, words: string) => <div className="qbp-middle"><SeatMark seat={who} size={180} /><Title size={44}>{words}</Title></div>;
+  // Whoever bets can start at once; everybody else first sees what it is.
+  if (view.phase === 'stake' && picker?.id === seat && seat) return <Bet category={t('allIn')} accent most={view.mine?.most ?? 0} placed={undefined} disabled={disabled} onBet={amount => send('quizBoard.bet', { stageRunId: stage.id, turn: view.turn, amount })} />;
+  if (props.power && question.power) return <><QuestionLine view={view} question={question} /><PowerPhone power={question.power} picker={picker} /></>;
+  if (view.phase === 'stake') return picker && mark(picker, t('bets', { name: picker.name }));
+  if (view.phase === 'choose' && judged) return own ? <ChooseWho {...props} /> : mark(seatOf(state, stage, view, judged.seat), t(question.power?.kind === 'swap' ? 'swapsWithWho' : question.power?.kind === 'freeze' ? 'freezesWho' : 'stealsFromWho', { name: seatOf(state, stage, view, judged.seat).name }));
   if (view.phase === 'shown') {
+    // Somebody took your points, swapped with you or froze you.
+    const { moved } = question;
+    if (moved && moved.from === seat) return <><Title size={34}>{t(moved.kind === 'steal' ? 'stoleFromYou' : moved.kind === 'swap' ? 'swappedWithYou' : moved.kind === 'freeze' ? 'frozeYou' : 'tookFromYou', { name: seatOf(state, stage, view, moved.to).name })}</Title><div className="qbp-middle"><SeatMark seat={seatOf(state, stage, view, moved.to)} size={180} />{moved.kind !== 'freeze' && <Title size={90} {...(moved.points ? { tone: moved.points > 0 ? 'bad' as const : 'ok' as const } : {})}>{change(-moved.points)}</Title>}</div></>;
     const got = question.results?.find(entry => entry.seat === seat);
     if (got && got.right !== null) return <Verdict right={got.right} points={got.points} line={view.picker === seat && got.right ? t(view.teams ? 'yourTeamPicks' : 'youPickNext') : undefined} />;
-    if (own?.right) return <Verdict right points={own.points} line={t(view.teams ? 'yourTeamPicks' : 'youPickNext')} />;
+    if (own?.right && question.power?.kind === 'shield') return <WonShield points={own.points} line={t(view.teams ? 'yourTeamPicks' : 'youPickNext')} />;
+    // A steal or a swap counts with what the answer gave.
+    if (own?.right) return <Verdict right points={own.points + (moved && moved.kind !== 'robin' ? moved.points : 0)} line={t(view.teams ? 'yourTeamPicks' : 'youPickNext')} />;
     const winner = judged?.right ? seatOf(state, stage, view, judged.seat) : null;
-    return <><QuestionLine view={view} question={question} /><div className="qbp-middle"><div className="qbp-answer"><p data-fit="answer" data-fit-box="" style={{ '--size': 50 } as CSSProperties}>{question.answer || question.text}</p></div>
+    return <><QuestionLine view={view} question={question} /><div className="qbp-middle"><div className="qbp-answer"><p data-fit="answer" data-fit-box="" style={{ '--size': 50 } as CSSProperties}>{question.answer || question.text || (question.power ? powerName(question.power) : '')}</p></div>
       {winner && <p className="qbp-won"><Avatar look={personOf(state, judged!.playerId).look} size={84} /><b>{judged!.points === 0 ? <Icon name="check" size={52} /> : change(judged!.points)}</b></p>}</div></>;
   }
   if (view.answering === 'everybody') return <EverybodyPhone key={view.turn} {...props} />;
-  if (own && !own.right && view.phase === 'open') return <Verdict right={false} points={own.points} />;
-  const head = <><QuestionLine view={view} question={question} /><QuestionText text={question.text} shows={question.shows} /></>;
+  if (own && !own.right && view.phase === 'open') return <Verdict right={false} points={own.points} line={own.shielded ? t('shieldTook') : undefined} />;
+  if (question.frozen && question.frozen === seat && view.phase !== 'answer') return <><QuestionLine view={view} question={question} /><Frozen /></>;
+  const head = <><QuestionLine view={view} question={question} />{question.power && <PowerLine power={question.power} />}<QuestionText text={question.text} shows={question.shows} /></>;
   if (view.phase === 'answer' && buzz) {
     const person = personOf(state, buzz.playerId);
     if (buzz.playerId === self) return <>{head}<First seconds={seconds} state={state} /></>;
@@ -68,6 +83,7 @@ function Asked(props: PhoneProps & { question: BoardQuestion }) {
     const other = view.teams ? seatOf(state, stage, view, buzz.seat) : null;
     return <>{head}<div className="qbp-middle is-under">{other ? <SeatMark seat={other} size={190} /> : <Avatar look={person.look} size={200} />}<Title size={other ? 38 : 42}>{other ? t('teamWasFirst', { name: other.name }) : t('wasFirst', { name: person.name })}</Title></div></>;
   }
+  if (question.stake !== undefined && picker && picker.id !== seat) return <>{head}<div className="qbp-middle is-under"><SeatMark seat={picker} size={180} /><Title size={40}>{t('onlyAnswers', { name: picker.name })}</Title></div></>;
   return <>{head}<Buzzer {...props} /></>;
 }
 

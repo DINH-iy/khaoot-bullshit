@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { answerSecondsOf, lastQuestion, placeQuizBoardText, putOnBoard, QuizBoardSchema, quizBoardText, readQuizBoardText, squareAt, type QuizBoard } from '@party/contracts';
-import { addCategory, addRow, boardNotes, filled, newBoard, nextSquare, removeCategory, removeRow, swapSquares, withAnswering, withLast, withLastOn, withName, withPoints, withSeconds, withSquare } from '../../src/editor/quiz-board/board-edits.js';
+import { addCategory, addRow, boardNotes, filled, hiddenPowers, newBoard, nextSquare, removeCategory, removeRow, swapSquares, withAnswering, withLast, withLastOn, withName, withPoints, withSeconds, withSquare, withSurprise, withSurpriseOn } from '../../src/editor/quiz-board/board-edits.js';
 
 const name = (number: number) => `Category ${number}`; const unnamed = (value: string) => /^Category \d$/.test(value);
 const paste = (board: QuizBoard, text: string) => placeQuizBoardText(board, readQuizBoardText(text).questions, unnamed);
@@ -43,6 +43,13 @@ describe('quiz board: editing', () => {
     let board = valid(withLastOn(newBoard(name), true)); expect(boardNotes(board).emptyLast).toBe(true); expect('last' in withLastOn(board, false)).toBe(false);
     board = valid(withLast(board, { category: 'Space', question: 'Which planet is the biggest?' })); expect(boardNotes(board).emptyLast).toBe(false); expect(lastQuestion(board)?.category).toBe('Space');
     board = valid(withLastOn(board, false)); expect(lastQuestion(board)).toBeNull(); expect(lastQuestion(withLastOn(board, true))).toEqual({ category: 'Space', question: 'Which planet is the biggest?' });
+  });
+  it('hides power-ups by hand or by itself, and keeps both when the other is chosen', () => {
+    const at = { category: 0, row: 0 }; let board = valid(withSquare(newBoard(name), at, { power: { kind: 'steal' } })); expect(filled(board).done).toBe(0); expect(boardNotes(board).noQuestion).toEqual([at]); expect(hiddenPowers(board)).toBe(0);
+    board = valid(withSquare(board, at, { question: 'What?' })); expect(hiddenPowers(board)).toBe(1); expect(hiddenPowers(withAnswering(board, 'everybody'))).toBe(0); board = valid(withSurpriseOn(board, true)); expect(hiddenPowers(board)).toBe(1); expect(board.surprise?.count).toBe(4); expect(hiddenPowers(withSurprise(board, { kinds: [] }))).toBe(0);
+    board = valid(withSurpriseOn(withSurprise(board, { count: 2 }), false)); expect(board.surprise).toMatchObject({ count: 2, off: true }); expect(squareAt(board, at)?.power).toEqual({ kind: 'steal' }); expect(withSurpriseOn(board, true).surprise?.count).toBe(2);
+    const lucky = valid(withSquare(newBoard(name), at, { power: { kind: 'lucky' } })); expect(filled(lucky).done).toBe(1); expect(boardNotes(lucky)).toMatchObject({ empty: false, noAnswer: [], noQuestion: [] });
+    expect(squareAt(putOnBoard(paste(board, 'Category 1\n100 New? = Yes')), at)).toEqual({ question: 'New?', answer: 'Yes', power: { kind: 'steal' } });
   });
   it('reads and writes wrong answers behind the right one', () => {
     const read = readQuizBoardText('Food\n100 Which fruit = green? = Avocado | Mango |  | Kiwi | Lime | Pear\n200 What? = | Wrong'); expect(read.questions.map(({ question, answer, wrong }) => ({ question, answer, wrong }))).toEqual([{ question: 'Which fruit = green?', answer: 'Avocado', wrong: ['Mango', 'Kiwi', 'Lime'] }, { question: 'What?', answer: undefined, wrong: ['Wrong'] }]);

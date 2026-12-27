@@ -5,14 +5,15 @@ import { categoryColor } from '../../quiz-board/model.js';
 import { Icon } from '../controls/icons.js';
 import { nextSquare, withSquare } from './board-edits.js';
 import { placeName } from './names.js';
+import { SquarePower } from './power-fields.js';
 import { QuestionFields } from './question-fields.js';
 import type { BoardSpots } from './spot.js';
 import './board.css';
 
 type Edit = (board: QuizBoard, field: string) => void;
-/** A square's question and answer. */
+/** A square's question and answer, and what lies under it. */
 export function SquareFields({ board, place, onChange, onNext, start = false, onAnswer }: { board: QuizBoard; place: QuizBoardPlace; onChange: Edit; onNext: () => void; /** The question has the focus as it opens. */ start?: boolean; onAnswer?: ((on: boolean) => void) | undefined }) {
-  return <QuestionFields asked={squareAt(board, place)} about={placeName(board, place)} field={`square-${place.category}-${place.row}`} choices={everybodyAnswers(board)} start={start} onNext={onNext} onAnswer={onAnswer} onChange={(change, field) => onChange(withSquare(board, place, change), field)} />;
+  return <><QuestionFields asked={squareAt(board, place)} about={placeName(board, place)} field={`square-${place.category}-${place.row}`} choices={everybodyAnswers(board)} start={start} onNext={onNext} onAnswer={onAnswer} onChange={(change, field) => onChange(withSquare(board, place, change), field)} /><SquarePower board={board} place={place} onChange={onChange} /></>;
 }
 
 /** The panel while one square is open on the canvas (board: Click a square). */

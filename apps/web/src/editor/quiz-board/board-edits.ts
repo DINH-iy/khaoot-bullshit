@@ -1,4 +1,4 @@
-import { hasQuestion, lastQuestion, QUIZ_BOARD_LIMITS, squareAt, wrongPoints, type QuizBoard, type QuizBoardAnswering, type QuizBoardLast, type QuizBoardPlace, type QuizBoardRow, type QuizBoardSquare, type SceneMedia, type YouTubeClip } from '@party/contracts';
+import { filledPlaces, isPlayable, lastQuestion, powerWorks, QUIZ_BOARD_LIMITS, QUIZ_BOARD_POWERS, squareAt, surpriseOn, wrongPoints, type QuizBoard, type QuizBoardAnswering, type QuizBoardLast, type QuizBoardPlace, type QuizBoardPower, type QuizBoardPowerKind, type QuizBoardRow, type QuizBoardSquare, type QuizBoardSurprise, type SceneMedia, type YouTubeClip } from '@party/contracts';
 
 // Everything the editor does to a quiz board (page 70), without a screen: each gives a new board, always one the server takes.
 
@@ -10,7 +10,7 @@ export const newBoard = (name: (number: number) => string): QuizBoard => ({
   rows: [100, 200, 300, 400, 500].map(right => ({ right })), categories: [1, 2, 3, 4, 5].map(number => ({ name: name(number), squares: [null, null, null, null, null] })) });
 
 /** What a question can be changed to: an empty text, an empty list or `undefined` takes that part away. */
-export interface QuestionChange { category?: string | undefined; question?: string | undefined; answer?: string | undefined; wrong?: string[] | undefined; media?: SceneMedia | undefined; youtube?: YouTubeClip | undefined }
+export interface QuestionChange { category?: string | undefined; question?: string | undefined; answer?: string | undefined; wrong?: string[] | undefined; media?: SceneMedia | undefined; youtube?: YouTubeClip | undefined; power?: QuizBoardPower | undefined }
 /** A question shows a library file or a YouTube clip, never both: the new one takes the place of the other. */
 function changed<T extends QuestionChange>(old: T, change: QuestionChange): T {
   const source = change.media ? { youtube: undefined } : change.youtube ? { media: undefined } : {};
@@ -63,20 +63,32 @@ export function withLastOn(board: QuizBoard, on: boolean): QuizBoard {
 }
 export const withLast = (board: QuizBoard, change: QuestionChange): QuizBoard => ({ ...board, last: changed<QuizBoardLast>(board.last ?? {}, change) });
 
+/** The kinds the app may hide when nothing was chosen yet: all but Swap and your own (canvas page 70). */
+const USUAL: QuizBoardPowerKind[] = QUIZ_BOARD_POWERS.filter(kind => kind !== 'swap' && kind !== 'own');
+export const surpriseOf = (board: QuizBoard): QuizBoardSurprise => board.surprise ?? { count: 4, kinds: USUAL };
+/** The app hides them, or the maker chooses; what was chosen the other way is kept. */
+export function withSurpriseOn(board: QuizBoard, on: boolean): QuizBoard {
+  const { off: _off, ...kept } = surpriseOf(board); return on ? { ...board, surprise: kept } : board.surprise ? { ...board, surprise: { ...kept, off: true } } : board;
+}
+export const withSurprise = (board: QuizBoard, change: Partial<QuizBoardSurprise>): QuizBoard => ({ ...board, surprise: { ...surpriseOf(board), ...change } });
+/** How many lie hidden in the game. */
+export const hiddenPowers = (board: QuizBoard): number => surpriseOn(board) ? board.surprise!.kinds.some(kind => powerWorks(board, kind)) ? Math.min(board.surprise!.count, filledPlaces(board).length) : 0
+  : filledPlaces(board).filter(place => { const power = squareAt(board, place)?.power; return power && powerWorks(board, power.kind); }).length;
+
 /** The square a step further, for the arrows (row by row) and for Enter (down, then the next category). */
 export function nextSquare(board: QuizBoard, place: QuizBoardPlace, step: 1 | -1, way: 'across' | 'down' = 'across'): QuizBoardPlace {
   const wide = board.categories.length; const high = board.rows.length; const all = wide * high;
   const at = (way === 'across' ? place.row * wide + place.category : place.category * high + place.row) + step; const index = (at + all) % all;
   return way === 'across' ? { row: Math.floor(index / wide), category: index % wide } : { category: Math.floor(index / high), row: index % high };
 }
-export const filled = (board: QuizBoard) => ({ done: board.categories.reduce((sum, category) => sum + category.squares.filter(hasQuestion).length, 0), all: board.categories.length * board.rows.length });
+export const filled = (board: QuizBoard) => ({ done: board.categories.reduce((sum, category) => sum + category.squares.filter(square => isPlayable(board, square)).length, 0), all: board.categories.length * board.rows.length });
 
 /** What an author may want to know. Only `empty` stops the game; the others are notes. */
 export interface BoardNotes { empty: boolean; noAnswer: QuizBoardPlace[]; noQuestion: QuizBoardPlace[]; /** The last question is on, but asks nothing yet. */ emptyLast: boolean }
 export function boardNotes(board: QuizBoard): BoardNotes {
   const noAnswer: QuizBoardPlace[] = []; const noQuestion: QuizBoardPlace[] = [];
   board.categories.forEach((_, category) => board.rows.forEach((_row, row) => { const square = squareAt(board, { category, row });
-    if (hasQuestion(square) && !square?.answer) noAnswer.push({ category, row }); if (square?.answer && !hasQuestion(square)) noQuestion.push({ category, row }); }));
+    if (isPlayable(board, square) && (square?.power?.kind !== 'lucky' || surpriseOn(board)) && !square?.answer) noAnswer.push({ category, row }); if ((square?.answer || square?.power) && !isPlayable(board, square)) noQuestion.push({ category, row }); }));
   return { empty: filled(board).done === 0, noAnswer, noQuestion, emptyLast: lastIsOn(board) && !lastQuestion(board) };
 }
 export { wrongPoints };

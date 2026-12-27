@@ -88,3 +88,8 @@
 .qbq-who strong.is-ok { color: var(--ok); }
 .qbq-who strong.is-bad { color: var(--bad); }
 .qbq .qbq-verdicts + .qbq-bar { margin-top: 24px; }
+
+/* ── Power-ups ── */
+.qbq p.qbq-power { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 8px; margin: 8px 0 0; color: var(--m); font-size: 14px; font-weight: 600; text-align: center; } .qbq-power svg { flex: none; color: var(--ac); } .qbq-power b { color: var(--t); font-weight: 700; }
+.qbq > .qbp-who { flex: 0 1 auto; margin-top: 12px; gap: 8px; max-height: 46vh; }
+.room .qbq .qbp-who button { height: 60px; font-size: 18px; border-radius: 14px; }

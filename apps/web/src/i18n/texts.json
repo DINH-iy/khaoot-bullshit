@@ -38411,6 +38411,12 @@
       "de": "Namen ändern",
       "ro": "Schimbă numele"
     },
+    "quiz-board-editor.chooseHint": {
+      "en": "Tap a square on the board and pick its power-up there.",
+      "nl": "Tik op een vak op het bord en kies daar de power-up.",
+      "de": "Tippe auf ein Feld der Tafel und wähle dort das Power-up.",
+      "ro": "Atinge o căsuță de pe tablă și alege acolo power-up-ul."
+    },
     "quiz-board-editor.chooseOther": {
       "en": "Choose another one",
       "nl": "Kies een andere",
@@ -38495,6 +38501,24 @@
       "de": "{count} Fragen gefunden",
       "ro": "{count} întrebări găsite"
     },
+    "quiz-board-editor.hiddenUntil": {
+      "en": "Hidden until the square opens.",
+      "nl": "Verstopt tot het vak opengaat.",
+      "de": "Versteckt, bis das Feld aufgeht.",
+      "ro": "Ascuns până se deschide căsuța."
+    },
+    "quiz-board-editor.howMany": {
+      "en": "How many",
+      "nl": "Hoeveel",
+      "de": "Wie viele",
+      "ro": "Câte"
+    },
+    "quiz-board-editor.iChoose": {
+      "en": "I choose",
+      "nl": "Ik kies",
+      "de": "Ich wähle",
+      "ro": "Aleg eu"
+    },
     "quiz-board-editor.kind_audio": {
       "en": "Sound",
       "nl": "Geluid",
@@ -38548,6 +38572,12 @@
       "nl": "Regel {number}:",
       "de": "Zeile {number}:",
       "ro": "Rândul {number}:"
+    },
+    "quiz-board-editor.luckyNoQuestion": {
+      "en": "Lucky needs no question.",
+      "nl": "Geluk heeft geen vraag nodig.",
+      "de": "Glück braucht keine Frage.",
+      "ro": "Noroc nu are nevoie de întrebare."
     },
     "quiz-board-editor.most": {
       "en": "{count} at most",
@@ -38669,6 +38699,24 @@
       "de": "oder klicke auf ein Feld auf dem Bildschirm",
       "ro": "sau apasă pe o căsuță de pe ecran"
     },
+    "quiz-board-editor.ownExample": {
+      "en": "Sing it!",
+      "nl": "Zing het!",
+      "de": "Sing es!",
+      "ro": "Cântă!"
+    },
+    "quiz-board-editor.ownName": {
+      "en": "Name of your own",
+      "nl": "Naam van je eigen power-up",
+      "de": "Name des eigenen Power-ups",
+      "ro": "Numele power-up-ului tău"
+    },
+    "quiz-board-editor.ownText": {
+      "en": "What to do",
+      "nl": "Wat te doen",
+      "de": "Was zu tun ist",
+      "ro": "Ce e de făcut"
+    },
     "quiz-board-editor.paste": {
       "en": "Paste questions",
       "nl": "Vragen plakken",
@@ -38698,6 +38746,48 @@
       "nl": "Punten",
       "de": "Punkte",
       "ro": "Puncte"
+    },
+    "quiz-board-editor.power": {
+      "en": "Power-up",
+      "nl": "Power-up",
+      "de": "Power-up",
+      "ro": "Power-up"
+    },
+    "quiz-board-editor.powerNoneYet": {
+      "en": "None. Tap one to hide it under this square.",
+      "nl": "Geen. Tik er een aan om die onder dit vak te verstoppen.",
+      "de": "Keins. Tippe eins an, um es unter diesem Feld zu verstecken.",
+      "ro": "Niciunul. Atinge unul ca să-l ascunzi sub căsuță."
+    },
+    "quiz-board-editor.powers": {
+      "en": "Power-ups",
+      "nl": "Power-ups",
+      "de": "Power-ups",
+      "ro": "Power-ups"
+    },
+    "quiz-board-editor.powersForAll": {
+      "en": "When everybody answers only Double, Bomb, Lucky and Your own work: the others need one winner.",
+      "nl": "Als iedereen antwoordt werken alleen Dubbel, Bom, Geluk en Eigen: de andere hebben één winnaar nodig.",
+      "de": "Wenn alle antworten, gehen nur Doppelt, Bombe, Glück und Eigenes: die anderen brauchen eine Person, die gewinnt.",
+      "ro": "Când răspund toți, merg doar Dublu, Bombă, Noroc și Propriu: celelalte au nevoie de un singur câștigător."
+    },
+    "quiz-board-editor.powersHidden": {
+      "en": "{count} hidden",
+      "nl": "{count} verstopt",
+      "de": "{count} versteckt",
+      "ro": "{count} ascunse"
+    },
+    "quiz-board-editor.powersNone": {
+      "en": "None",
+      "nl": "Geen",
+      "de": "Keine",
+      "ro": "Niciunul"
+    },
+    "quiz-board-editor.powersSurprise": {
+      "en": "Surprise me is on: the app hides them in new places every game.",
+      "nl": "Verras me staat aan: de app verstopt ze elk spel op nieuwe plekken.",
+      "de": "Überrasch mich ist an: Die App versteckt sie in jedem Spiel an neuen Stellen.",
+      "ro": "Surprinde-mă este pornit: aplicația le ascunde în locuri noi la fiecare joc."
     },
     "quiz-board-editor.previous": {
       "en": "Previous square",
@@ -38837,6 +38927,18 @@
       "de": "Die ganze Tafel ansehen",
       "ro": "Vezi toată tabla"
     },
+    "quiz-board-editor.surprise": {
+      "en": "Surprise me",
+      "nl": "Verras me",
+      "de": "Überrasch mich",
+      "ro": "Surprinde-mă"
+    },
+    "quiz-board-editor.surpriseHint": {
+      "en": "New places every game. You do not know where either.",
+      "nl": "Elk spel nieuwe plekken. Jij weet ook niet waar.",
+      "de": "In jedem Spiel neue Stellen. Auch du weißt nicht, wo.",
+      "ro": "Locuri noi la fiecare joc. Nici tu nu știi unde."
+    },
     "quiz-board-editor.swapHint": {
       "en": "Drag it onto another square to swap them, or press Alt and an arrow key.",
       "nl": "Sleep het op een ander vakje om ze te ruilen, of druk op Alt en een pijltjestoets.",
@@ -38872,6 +38974,12 @@
       "nl": "Typ de vraag",
       "de": "Frage eintippen",
       "ro": "Scrie întrebarea"
+    },
+    "quiz-board-editor.whichOnes": {
+      "en": "Which ones",
+      "nl": "Welke",
+      "de": "Welche",
+      "ro": "Care"
     },
     "quiz-board-editor.why_noCategory": {
       "en": "no category above it",
@@ -38927,6 +39035,12 @@
       "de": "Alles",
       "ro": "Tot"
     },
+    "quiz-board.allIn": {
+      "en": "All in!",
+      "nl": "All-in!",
+      "de": "All in!",
+      "ro": "All in!"
+    },
     "quiz-board.answered": {
       "en": "{count} of {total} answered",
       "nl": "{count} van {total} klaar",
@@ -38944,6 +39058,12 @@
       "nl": "Zet {points} in",
       "de": "{points} setzen",
       "ro": "Pariază {points}"
+    },
+    "quiz-board.bets": {
+      "en": "{name} bets",
+      "nl": "{name} zet in",
+      "de": "{name} setzt",
+      "ro": "{name} pariază"
     },
     "quiz-board.buzz": {
       "en": "Buzz!",
@@ -38981,11 +39101,47 @@
       "de": "Das sehen jetzt alle",
       "ro": "Acum văd toți"
     },
+    "quiz-board.freezeWho": {
+      "en": "Freeze who?",
+      "nl": "Wie bevriezen?",
+      "de": "Wen einfrieren?",
+      "ro": "Pe cine îngheți?"
+    },
+    "quiz-board.freezes": {
+      "en": "{name} freezes {other}!",
+      "nl": "{name} bevriest {other}!",
+      "de": "{name} friert {other} ein!",
+      "ro": "{name} îngheață pe {other}!"
+    },
+    "quiz-board.freezesWho": {
+      "en": "{name} freezes…",
+      "nl": "{name} bevriest…",
+      "de": "{name} friert ein…",
+      "ro": "{name} îngheață pe…"
+    },
+    "quiz-board.frozeYou": {
+      "en": "{name} froze you",
+      "nl": "{name} bevroor jou",
+      "de": "{name} hat dich eingefroren",
+      "ro": "{name} te-a înghețat"
+    },
+    "quiz-board.frozen": {
+      "en": "Frozen!",
+      "nl": "Bevroren!",
+      "de": "Eingefroren!",
+      "ro": "Înghețat!"
+    },
     "quiz-board.givePoints": {
       "en": "Give the points",
       "nl": "Geef de punten",
       "de": "Punkte geben",
       "ro": "Dă punctele"
+    },
+    "quiz-board.gotShield": {
+      "en": "You got a shield!",
+      "nl": "Je hebt een schild!",
+      "de": "Du hast ein Schild!",
+      "ro": "Ai primit un scut!"
     },
     "quiz-board.haveBet": {
       "en": "{count} of {total} have bet",
@@ -39029,6 +39185,12 @@
       "de": "Antworten lassen",
       "ro": "Lasă-i să răspundă"
     },
+    "quiz-board.letAnswerOne": {
+      "en": "Let them answer",
+      "nl": "Laat antwoorden",
+      "de": "Antworten lassen",
+      "ro": "Lasă să răspundă"
+    },
     "quiz-board.lockedIn": {
       "en": "Locked in",
       "nl": "Staat vast",
@@ -39071,6 +39233,12 @@
       "de": "Nächste Antwort",
       "ro": "Răspunsul următor"
     },
+    "quiz-board.nextFree": {
+      "en": "Your next mistake is free",
+      "nl": "Je volgende fout is gratis",
+      "de": "Dein nächster Fehler ist gratis",
+      "ro": "Următoarea greșeală e gratis"
+    },
     "quiz-board.noAnswer": {
       "en": "No answer written",
       "nl": "Geen antwoord ingevuld",
@@ -39088,6 +39256,12 @@
       "nl": "Niemand heeft geantwoord",
       "de": "Niemand hat geantwortet",
       "ro": "Nimeni nu a răspuns"
+    },
+    "quiz-board.onlyAnswers": {
+      "en": "Only {name} answers",
+      "nl": "Alleen {name} antwoordt",
+      "de": "Nur {name} antwortet",
+      "ro": "Răspunde doar {name}"
     },
     "quiz-board.onlyYou": {
       "en": "Only you see this",
@@ -39125,6 +39299,132 @@
       "de": "Ein Bild ist auf dem Bildschirm",
       "ro": "Pe ecran este o imagine"
     },
+    "quiz-board.playFor": {
+      "en": "Play for {points}",
+      "nl": "Speel om {points}",
+      "de": "Um {points} spielen",
+      "ro": "Joacă pentru {points}"
+    },
+    "quiz-board.powerAllin": {
+      "en": "All in",
+      "nl": "All-in",
+      "de": "All in",
+      "ro": "All in"
+    },
+    "quiz-board.powerAllinLine": {
+      "en": "{name} bets as much as they dare",
+      "nl": "{name} zet in zoveel die durft",
+      "de": "{name} setzt so viel wie gewagt",
+      "ro": "{name} pariază cât îndrăznește"
+    },
+    "quiz-board.powerBomb": {
+      "en": "Bomb",
+      "nl": "Bom",
+      "de": "Bombe",
+      "ro": "Bombă"
+    },
+    "quiz-board.powerBombLine": {
+      "en": "Wrong costs three times as much",
+      "nl": "Fout kost drie keer zoveel",
+      "de": "Falsch kostet dreimal so viel",
+      "ro": "Greșit costă de trei ori mai mult"
+    },
+    "quiz-board.powerDouble": {
+      "en": "Double",
+      "nl": "Dubbel",
+      "de": "Doppelt",
+      "ro": "Dublu"
+    },
+    "quiz-board.powerDoubleLine": {
+      "en": "Everything counts twice",
+      "nl": "Alles telt dubbel",
+      "de": "Alles zählt doppelt",
+      "ro": "Totul contează dublu"
+    },
+    "quiz-board.powerFreeze": {
+      "en": "Freeze",
+      "nl": "Bevriezen",
+      "de": "Einfrieren",
+      "ro": "Îngheț"
+    },
+    "quiz-board.powerFreezeLine": {
+      "en": "Right? Somebody skips a question",
+      "nl": "Goed? Iemand slaat een vraag over",
+      "de": "Richtig? Jemand setzt eine Frage aus",
+      "ro": "Corect? Cineva sare o întrebare"
+    },
+    "quiz-board.powerLucky": {
+      "en": "Lucky",
+      "nl": "Geluk",
+      "de": "Glück",
+      "ro": "Noroc"
+    },
+    "quiz-board.powerLuckyLine": {
+      "en": "No question. Just take the points!",
+      "nl": "Geen vraag. Pak gewoon de punten!",
+      "de": "Keine Frage. Nimm einfach die Punkte!",
+      "ro": "Fără întrebare. Ia punctele!"
+    },
+    "quiz-board.powerOwn": {
+      "en": "Your own",
+      "nl": "Eigen",
+      "de": "Eigenes",
+      "ro": "Propriu"
+    },
+    "quiz-board.powerOwnLine": {
+      "en": "You write what happens",
+      "nl": "Jij schrijft wat er gebeurt",
+      "de": "Du schreibst, was passiert",
+      "ro": "Tu scrii ce se întâmplă"
+    },
+    "quiz-board.powerRobin": {
+      "en": "Robin Hood",
+      "nl": "Robin Hood",
+      "de": "Robin Hood",
+      "ro": "Robin Hood"
+    },
+    "quiz-board.powerRobinLine": {
+      "en": "The points come from number one",
+      "nl": "De punten komen van nummer één",
+      "de": "Die Punkte kommen von Platz eins",
+      "ro": "Punctele vin de la locul întâi"
+    },
+    "quiz-board.powerShield": {
+      "en": "Shield",
+      "nl": "Schild",
+      "de": "Schild",
+      "ro": "Scut"
+    },
+    "quiz-board.powerShieldLine": {
+      "en": "Right? Your next mistake is free",
+      "nl": "Goed? Je volgende fout is gratis",
+      "de": "Richtig? Dein nächster Fehler ist gratis",
+      "ro": "Corect? Următoarea greșeală e gratis"
+    },
+    "quiz-board.powerSteal": {
+      "en": "Steal",
+      "nl": "Stelen",
+      "de": "Klauen",
+      "ro": "Furt"
+    },
+    "quiz-board.powerStealLine": {
+      "en": "Right? Take the points from somebody",
+      "nl": "Goed? Pak de punten van iemand af",
+      "de": "Richtig? Nimm jemandem die Punkte weg",
+      "ro": "Corect? Ia punctele cuiva"
+    },
+    "quiz-board.powerSwap": {
+      "en": "Swap",
+      "nl": "Ruilen",
+      "de": "Tauschen",
+      "ro": "Schimb"
+    },
+    "quiz-board.powerSwapLine": {
+      "en": "Right? Swap scores with somebody",
+      "nl": "Goed? Ruil van score met iemand",
+      "de": "Richtig? Tausche den Punktestand mit jemandem",
+      "ro": "Corect? Schimbă scorul cu cineva"
+    },
     "quiz-board.readIt": {
       "en": "Read it out loud",
       "nl": "Lees het hardop voor",
@@ -39136,6 +39436,12 @@
       "nl": "Goed",
       "de": "Richtig",
       "ro": "Corect"
+    },
+    "quiz-board.robinTakes": {
+      "en": "{name} takes from {other}!",
+      "nl": "{name} pakt van {other}!",
+      "de": "{name} nimmt von {other}!",
+      "ro": "{name} ia de la {other}!"
     },
     "quiz-board.sayIt": {
       "en": "Say it to the room",
@@ -39149,6 +39455,12 @@
       "de": "Antworten ansehen",
       "ro": "Vezi răspunsurile"
     },
+    "quiz-board.shieldTook": {
+      "en": "Your shield took it",
+      "nl": "Je schild ving het op",
+      "de": "Dein Schild hat es abgefangen",
+      "ro": "Scutul tău te-a apărat"
+    },
     "quiz-board.showAnswer": {
       "en": "Show answer",
       "nl": "Toon antwoord",
@@ -39161,11 +39473,71 @@
       "de": "Frage zeigen",
       "ro": "Arată întrebarea"
     },
+    "quiz-board.skip": {
+      "en": "Skip",
+      "nl": "Overslaan",
+      "de": "Überspringen",
+      "ro": "Sari peste"
+    },
     "quiz-board.soundPlays": {
       "en": "A sound plays on the screen",
       "nl": "Er speelt geluid op het scherm",
       "de": "Auf dem Bildschirm läuft ein Ton",
       "ro": "Pe ecran se aude un sunet"
+    },
+    "quiz-board.stealPoints": {
+      "en": "Steal {points}",
+      "nl": "Steel {points}",
+      "de": "{points} klauen",
+      "ro": "Fură {points}"
+    },
+    "quiz-board.stealWho": {
+      "en": "Steal from who?",
+      "nl": "Stelen van wie?",
+      "de": "Bei wem klauen?",
+      "ro": "Furi de la cine?"
+    },
+    "quiz-board.stealsFrom": {
+      "en": "{name} steals from {other}!",
+      "nl": "{name} steelt van {other}!",
+      "de": "{name} klaut bei {other}!",
+      "ro": "{name} fură de la {other}!"
+    },
+    "quiz-board.stealsFromWho": {
+      "en": "{name} steals from…",
+      "nl": "{name} steelt van…",
+      "de": "{name} klaut bei…",
+      "ro": "{name} fură de la…"
+    },
+    "quiz-board.stoleFromYou": {
+      "en": "{name} stole from you",
+      "nl": "{name} stal van jou",
+      "de": "{name} hat bei dir geklaut",
+      "ro": "{name} a furat de la tine"
+    },
+    "quiz-board.swapWho": {
+      "en": "Swap with who?",
+      "nl": "Ruilen met wie?",
+      "de": "Mit wem tauschen?",
+      "ro": "Schimbi cu cine?"
+    },
+    "quiz-board.swappedWithYou": {
+      "en": "{name} swapped with you",
+      "nl": "{name} ruilde met jou",
+      "de": "{name} hat mit dir getauscht",
+      "ro": "{name} a schimbat cu tine"
+    },
+    "quiz-board.swapsWith": {
+      "en": "{name} swaps with {other}!",
+      "nl": "{name} ruilt met {other}!",
+      "de": "{name} tauscht mit {other}!",
+      "ro": "{name} schimbă cu {other}!"
+    },
+    "quiz-board.swapsWithWho": {
+      "en": "{name} swaps with…",
+      "nl": "{name} ruilt met…",
+      "de": "{name} tauscht mit…",
+      "ro": "{name} schimbă cu…"
     },
     "quiz-board.teamPicks": {
       "en": "{name} pick",
@@ -39214,6 +39586,12 @@
       "nl": "Naar de uitslag",
       "de": "Zum Ergebnis",
       "ro": "La rezultat"
+    },
+    "quiz-board.tookFromYou": {
+      "en": "{name} took from you",
+      "nl": "{name} pakte van jou",
+      "de": "{name} hat von dir genommen",
+      "ro": "{name} a luat de la tine"
     },
     "quiz-board.undoQuestion": {
       "en": "Undo this question",
@@ -39286,6 +39664,12 @@
       "nl": "Jij kiest nu",
       "de": "Du wählst jetzt",
       "ro": "Tu alegi acum"
+    },
+    "quiz-board.youSkip": {
+      "en": "You skip this one",
+      "nl": "Jij slaat deze over",
+      "de": "Du setzt hier aus",
+      "ro": "Sari peste asta"
     },
     "quiz-board.yourAnswer": {
       "en": "Your answer",

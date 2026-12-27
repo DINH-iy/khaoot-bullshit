@@ -7,7 +7,7 @@ import { PublicSceneMediaSchema, SceneMediaSchema, YouTubeClipSchema } from './m
  * shared screen receive QuizBoardViewSchema only, which carries a question once its square is open and an answer once
  * the host shows it.
  */
-export const QUIZ_BOARD_LIMITS = { categories: 8, rows: 8, name: 40, question: 300, answer: 200, wrong: 3, points: 999_999 } as const;
+export const QUIZ_BOARD_LIMITS = { categories: 8, rows: 8, name: 40, question: 300, answer: 200, wrong: 3, points: 999_999, powerName: 40, powerText: 120 } as const;
 /** Standard seconds to answer; 0 turns the clock off. */
 export const QUIZ_BOARD_SECONDS = { standard: 5, max: 120 } as const;
 /** The same when everybody answers on their phone, which takes longer than saying it. */
@@ -33,6 +33,24 @@ const MediaShape = {
 };
 const oneSource = (square: { media?: unknown; youtube?: unknown }) => !(square.media && square.youtube);
 const ONE_SOURCE = 'Choose either a YouTube clip or a library file for this question';
+/**
+ * What may lie under a square, shown when it opens. `double`: right and wrong count twice. `allin`: only the picker answers, and
+ * bets. `steal`: right takes the same points from somebody. `swap`: right may swap scores. `bomb`: wrong costs three times as
+ * much. `freeze`: right keeps somebody from the next question. `shield`: right makes the next mistake free. `robin`: right
+ * takes the points from number one. `lucky`: no question, the picker gets the points. `own`: the maker's own words.
+ */
+export const QUIZ_BOARD_POWERS = ['double', 'allin', 'steal', 'swap', 'bomb', 'freeze', 'shield', 'robin', 'lucky', 'own'] as const;
+export type QuizBoardPowerKind = typeof QUIZ_BOARD_POWERS[number];
+/** The others need one winner, so they only work with the first to buzz. */
+export const QUIZ_BOARD_POWERS_FOR_ALL: readonly QuizBoardPowerKind[] = ['double', 'bomb', 'lucky', 'own'];
+const OwnPowerShape = { name: z.string().trim().max(QUIZ_BOARD_LIMITS.powerName).optional(), text: z.string().trim().max(QUIZ_BOARD_LIMITS.powerText).optional() };
+/** `name` and `text` belong to `own`: what it is called and what to do. */
+export const QuizBoardPowerSchema = z.object({ kind: z.enum(QUIZ_BOARD_POWERS), ...OwnPowerShape }).strict();
+export type QuizBoardPower = z.infer<typeof QuizBoardPowerSchema>;
+/** *Surprise me*: the server hides this many each time the scene starts. `off` keeps the choice without using it. */
+export const QuizBoardSurpriseSchema = z.object({ count: z.number().int().min(1).max(QUIZ_BOARD_LIMITS.categories * QUIZ_BOARD_LIMITS.rows), kinds: z.array(z.enum(QUIZ_BOARD_POWERS)).max(QUIZ_BOARD_POWERS.length),
+  own: z.object(OwnPowerShape).strict().optional(), off: z.literal(true).optional() }).strict();
+export type QuizBoardSurprise = z.infer<typeof QuizBoardSurpriseSchema>;
 /** A square: its question (words, a picture, a sound or a video) and answer. A square without a question is empty and does not show in the game. */
 export const QuizBoardSquareSchema = z.object({
   question: z.string().trim().max(QUIZ_BOARD_LIMITS.question).optional(),
@@ -40,6 +58,7 @@ export const QuizBoardSquareSchema = z.object({
   // Everybody answers: with wrong answers next to the right one the phones choose; without them they type.
   wrong: z.array(z.string().trim().min(1).max(QUIZ_BOARD_LIMITS.answer)).max(QUIZ_BOARD_LIMITS.wrong).optional(),
   ...MediaShape,
+  power: QuizBoardPowerSchema.optional(),
 }).strict().refine(oneSource, ONE_SOURCE);
 export type QuizBoardSquare = z.infer<typeof QuizBoardSquareSchema>;
 export const QuizBoardCategorySchema = z.object({
@@ -63,6 +82,8 @@ export const QuizBoardSchema = z.object({
   // Left out: the first to buzz.
   answering: z.enum(QUIZ_BOARD_ANSWERING).optional(),
   last: QuizBoardLastSchema.optional(),
+  // On: the power-ups on the squares are not used, the server draws them.
+  surprise: QuizBoardSurpriseSchema.optional(),
 }).strict().refine(board => board.categories.every(category => category.squares.length <= board.rows.length), 'A category has more squares than the board has rows');
 export type QuizBoard = z.infer<typeof QuizBoardSchema>;
 
@@ -83,9 +104,13 @@ export const squareChoices = (square: QuizBoardSquare | null): string[] => squar
 export const lastQuestion = (board: QuizBoard): QuizBoardLast | null => board.last && !board.last.off && hasQuestion(board.last) ? board.last : null;
 /** Seconds to answer on this board; 0: no clock. */
 export const answerSecondsOf = (board: QuizBoard): number => board.answerSeconds ?? (everybodyAnswers(board) ? QUIZ_BOARD_EVERYBODY_SECONDS : QUIZ_BOARD_SECONDS.standard);
-/** Every square with a question, column by column. */
+export const surpriseOn = (board: QuizBoard): boolean => Boolean(board.surprise && !board.surprise.off);
+export const powerWorks = (board: QuizBoard, kind: QuizBoardPowerKind): boolean => !everybodyAnswers(board) || QUIZ_BOARD_POWERS_FOR_ALL.includes(kind);
+/** In the game: a square with a question, or a Lucky one, which needs none. */
+export const isPlayable = (board: QuizBoard, square: QuizBoardSquare | null | undefined): boolean => hasQuestion(square) || (square?.power?.kind === 'lucky' && !surpriseOn(board));
+/** Every square that is in the game, column by column. */
 export const filledPlaces = (board: QuizBoard): QuizBoardPlace[] =>
-  board.categories.flatMap((_, category) => board.rows.flatMap((_row, row) => hasQuestion(squareAt(board, { category, row })) ? [{ category, row }] : []));
+  board.categories.flatMap((_, category) => board.rows.flatMap((_row, row) => isPlayable(board, squareAt(board, { category, row })) ? [{ category, row }] : []));
 
 /** Which question of this board a command is about (1 for the first), so a late tap never counts for the next one. */
 export const QuizBoardTurnSchema = z.number().int().min(1).max(100_000);
@@ -95,12 +120,17 @@ export const QuizBoardTurnSchema = z.number().int().min(1).max(100_000);
  * screen, buzzers locked. `open`: buzzers open. `answer`: somebody was first and answers. `shown`: the answer is on
  * screen. `end`: no squares left, or the host ended the board. When everybody answers, `everybody` (they choose or type)
  * and `check` (the host goes through the answers) come instead of `open` and `answer`. The last question: `bet`, `write`
- * and `reveal` (the answers open one by one).
+ * and `reveal` (the answers open one by one). With power-ups: `stake` (All in: the picker bets, the question waits) and
+ * `choose` (who was right chooses from whom, with whom or who).
  */
-export const QUIZ_BOARD_PHASES = ['board', 'read', 'open', 'answer', 'everybody', 'check', 'shown', 'bet', 'write', 'reveal', 'end'] as const;
+export const QUIZ_BOARD_PHASES = ['board', 'stake', 'read', 'open', 'answer', 'everybody', 'check', 'choose', 'shown', 'bet', 'write', 'reveal', 'end'] as const;
 export type QuizBoardPhase = typeof QUIZ_BOARD_PHASES[number];
 const SeatSchema = IdSchema;
-const SignedPointsSchema = z.number().int().min(-QUIZ_BOARD_LIMITS.points).max(QUIZ_BOARD_LIMITS.points);
+/** Up to three times a row's points, or a whole score that is swapped. */
+const SignedPointsSchema = z.number().int();
+const QuizBoardJudgedSchema = z.object({ playerId: IdSchema, seat: SeatSchema, right: z.boolean(), points: SignedPointsSchema,
+  // A shield took the blow.
+  shielded: z.literal(true).optional() }).strict();
 /** An answer from a phone: one of the choices as they stand there, or typed. */
 export const QuizBoardAnswerSchema = z.union([
   z.object({ choice: z.number().int().min(0).max(QUIZ_BOARD_LIMITS.wrong) }).strict(),
@@ -109,7 +139,7 @@ export const QuizBoardAnswerSchema = z.union([
 export type QuizBoardAnswer = z.infer<typeof QuizBoardAnswerSchema>;
 export const QuizBoardBetSchema = z.number().int().min(0).max(QUIZ_BOARD_LIMITS.points);
 /** The host's next step while everybody answers, and in the last question. It names the step it leaves, so a second tap does nothing. */
-export const QUIZ_BOARD_STEPS = ['everybody', 'check', 'bet', 'write', 'reveal'] as const;
+export const QUIZ_BOARD_STEPS = ['everybody', 'check', 'bet', 'write', 'reveal', 'stake'] as const;
 /** What a question shows, for the shared screen and the host's. The file is addressed by the round, never by its own id. */
 const ShownMediaShape = { media: PublicSceneMediaSchema.optional(), youtube: YouTubeClipSchema.optional(),
   // Everybody: what is on the shared screen, so a phone can say where to look or listen.
@@ -128,6 +158,8 @@ export const QuizBoardViewSchema = z.object({
   // `free`: can be picked; `won`: by that seat; `nobody`: played without a winner. Empty squares are left out.
   squares: z.array(z.object({ ...QuizBoardPlaceSchema.shape, state: z.enum(['free', 'won', 'nobody']), seat: SeatSchema.optional(), playerId: IdSchema.optional() }).strict()),
   picker: SeatSchema.nullable(),
+  // Whose next mistake is free.
+  shields: z.array(SeatSchema),
   turn: z.number().int().min(0),
   question: z.object({
     ...QuizBoardPlaceSchema.shape,
@@ -140,7 +172,14 @@ export const QuizBoardViewSchema = z.object({
     // The time to answer, on the server's clock; `leftMs` instead while the game is paused.
     clock: z.object({ until: z.iso.datetime().optional(), leftMs: z.number().int().min(0).optional() }).strict().nullable(),
     // The last decision about this question, with the points it gave or took.
-    judged: z.object({ playerId: IdSchema, seat: SeatSchema, right: z.boolean(), points: SignedPointsSchema }).strict().nullable(),
+    judged: QuizBoardJudgedSchema.nullable(),
+    // What lay under the square, All in's bet once it is there, who sits this question out, and what a power-up moved.
+    power: QuizBoardPowerSchema.optional(),
+    stake: QuizBoardBetSchema.optional(),
+    frozen: SeatSchema.optional(),
+    // Who can be chosen, while somebody chooses.
+    choosable: z.array(SeatSchema).optional(),
+    moved: z.object({ kind: z.enum(['steal', 'swap', 'freeze', 'robin']), from: SeatSchema, to: SeatSchema, points: SignedPointsSchema }).strict().optional(),
     // Shown only: absent before that for everybody but the host (`host` below).
     answer: z.string().optional(),
     ...ShownMediaShape,
@@ -179,7 +218,7 @@ export const QuizBoardPushSchema = z.object({
   stageRunId: IdSchema, revision: z.number().int().min(0), turn: QuizBoardTurnSchema, phase: z.enum(['open', 'answer']),
   out: z.array(SeatSchema), buzz: z.object({ playerId: IdSchema, seat: SeatSchema }).strict().nullable(),
   clock: z.object({ until: z.iso.datetime() }).strict().nullable(),
-  judged: z.object({ playerId: IdSchema, seat: SeatSchema, right: z.literal(false), points: SignedPointsSchema }).strict().nullable(),
+  judged: QuizBoardJudgedSchema.nullable(),
   // Until when a phone that tapped too early stays locked.
   lockedUntil: z.iso.datetime().nullable(),
 }).strict();

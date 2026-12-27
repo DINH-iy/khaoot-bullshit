@@ -15,7 +15,7 @@ export async function quizBoardPush(client: PrismaClient, stageRunId: string, re
   const { last } = state; const until = state.phase === 'answer' ? question.clock?.until : undefined;
   return {
     stageRunId, revision, turn: state.turn, phase: state.phase, out: question.out, buzz: question.buzz ?? null, clock: until ? { until } : null,
-    judged: last && last.turn === state.turn && !last.right ? { playerId: last.playerId, seat: last.seat, right: false, points: last.points } : null,
+    judged: last && last.turn === state.turn && !last.right ? { playerId: last.playerId, seat: last.seat, right: false, points: last.points, ...(last.shielded ? { shielded: true as const } : {}) } : null,
     lockedUntil: question.openedAt ? new Date(Date.parse(question.openedAt) + QUIZ_BOARD_EARLY_MS).toISOString() : null,
   };
 }

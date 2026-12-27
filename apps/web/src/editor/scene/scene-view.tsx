@@ -46,7 +46,7 @@ import { translate, useTexts, type TextKeyOf } from '../../i18n/texts.js';
 import { ScenePreview, ScenePreviewDialog } from './scene-preview.js';
 import { GamePreview } from './game-preview.js';
 import { musicSummary, ownMusicStage } from './fields/music-fields.js';
-import { hasQuestion, type QuizBoard } from '@party/contracts';
+import { isPlayable, type QuizBoard } from '@party/contracts';
 import { withSquare } from '../quiz-board/board-edits.js';
 import { boardOf, useBoardLook } from '../quiz-board/preview.js';
 import { BoardSpotContext, type BoardSpot, type BoardSpots } from '../quiz-board/spot.js';
@@ -293,7 +293,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const pickSpot = (spot: BoardSpot | null) => setSpotChoice(spot ? { part: scenePart, spot } : undefined); const setBoard = (board: QuizBoard, field: string) => { if (rawPart) editStep({ ...rawPart, board }, `board-${field}`); };
   const boardSpots: BoardSpots | null = quizBoard ? { spot: boardSpot, pick: pickSpot, readOnly: Boolean(readOnly), tryIt: () => tryRef.current(),
     type: readOnly || !boardSpot ? undefined : text => setBoard(withSquare(quizBoard, boardSpot.place, { question: text }), `square-${boardSpot.place.category}-${boardSpot.place.row}-question`) } : null;
-  const firstSquare = () => { const category = quizBoard?.categories.findIndex(entry => entry.squares.some(hasQuestion)) ?? -1; return category < 0 ? { category: 0, row: 0 } : { category, row: quizBoard!.categories[category]!.squares.findIndex(hasQuestion) }; };
+  const firstSquare = () => { const category = quizBoard?.categories.findIndex(entry => entry.squares.some(square => isPlayable(quizBoard, square))) ?? -1; return category < 0 ? { category: 0, row: 0 } : { category, row: quizBoard!.categories[category]!.squares.findIndex(square => isPlayable(quizBoard!, square)) }; };
   const boardPhases: ScenePhase[] | undefined = rawPart?.kind === 'quizboard' ? ([['board', 'layout-grid'], ['question', 'circle-help'], ['answer', 'eye']] as const).map(([key, icon]) => ({ key, icon, label: stepTexts(key), on: Boolean(quizBoard) && key === (!boardSpot ? 'board' : boardSpot.answer ? 'answer' : 'question'),
     pick: () => pickSpot(key === 'board' ? null : { place: boardSpot?.place ?? firstSquare(), answer: key === 'answer' }) })) : undefined;
   const boardLook = useBoardLook(definition, current, index);

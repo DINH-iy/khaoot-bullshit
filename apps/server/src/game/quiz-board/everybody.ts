@@ -1,6 +1,7 @@
 import { everybodyAnswers, type QuizBoard } from '@party/contracts';
 import { requireGame } from '../errors.js';
-import { current, pointsFor, same, step, won, type Award, type QuizBoardState, type SeatAnswer, type Step } from './rules.js';
+import { pointsFor, powerNow } from './powers.js';
+import { current, same, step, won, type Award, type QuizBoardState, type SeatAnswer, type Step } from './rules.js';
 
 /**
  * Everybody answers (page 70): each seat gives one answer on the phone until time is up, the app marks what it thinks is
@@ -34,7 +35,7 @@ export function markAnswer(state: QuizBoardState, turn: number, playerId: string
 
 /** What an answer of this question is worth; one that nobody could judge changes nothing. */
 export const answerPoints = (board: QuizBoard, state: QuizBoardState, answer: SeatAnswer): number =>
-  answer.right === null || !state.question ? 0 : pointsFor(board, state.question.place, answer.right);
+  answer.right === null || !state.question ? 0 : pointsFor(board, state.question.place, answer.right, powerNow(board, state));
 
 /** Everybody who is right gets the row's points, everybody who is wrong loses them. The fastest right one picks next. */
 export function giveAnswerPoints(board: QuizBoard, state: QuizBoardState, turn: number): Step {

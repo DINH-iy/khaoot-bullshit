@@ -5,6 +5,7 @@ import { Icon } from '../presentation/icons.js';
 import { rumble } from '../room-extras/phone-feedback.js';
 import { categoryColor, useLeft } from './model.js';
 import { QuestionLine, QuestionText, type PhoneProps } from './phone.js';
+import { PowerLine } from './power-phone.js';
 
 /** The last moment for an answer that was chosen but not locked in: it goes by itself, just before time is up. */
 const LAST_MS = 300;
@@ -19,7 +20,7 @@ export function EverybodyPhone({ stage, view, offset, disabled, send }: PhonePro
   const latest = useRef(lock); latest.current = lock; const ending = running !== null && running <= LAST_MS;
   useEffect(() => { if (ending) latest.current(); }, [ending]);
   useEffect(() => { if (open) rumble(40); }, [open]);
-  const head = <><QuestionLine view={view} question={question} /><QuestionText text={question.text} height={choices && open ? 118 : 140} shows={question.shows} /></>;
+  const head = <><QuestionLine view={view} question={question} />{question.power && <PowerLine power={question.power} />}<QuestionText text={question.text} height={choices && open ? 118 : 140} shows={question.shows} /></>;
   if (view.phase === 'read') return <>{head}<div className="qbp-area"><span><Icon name="hand" size={120} /><b data-fit="area" style={{ '--size': 80 } as CSSProperties}>{t('wait')}</b></span></div></>;
   if (!open && !locked) return <>{head}<div className="qbp-middle is-under"><p className="qbp-title" style={{ '--size': 38 } as CSSProperties}>{t('timeUp')}</p></div></>;
   if (choices) { const chosen = locked && 'choice' in locked ? locked.choice : draft && 'choice' in draft ? draft.choice : null;

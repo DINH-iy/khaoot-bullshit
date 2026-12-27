@@ -82,11 +82,14 @@ export function placeQuizBoardText(board: QuizBoard, questions: readonly PastedQ
   return { board: { ...board, rows, categories }, placed };
 }
 
-/** The board with the chosen questions on it. A square that is replaced keeps nothing of the old question. */
+/** The board with the chosen questions on it. A square that is replaced keeps nothing of the old question, only the power-up that lies under it. */
 export function putOnBoard(plan: { board: QuizBoard; placed: readonly PlacedQuestion[] }, wanted: (entry: PlacedQuestion) => boolean = () => true): QuizBoard {
   const board = { ...plan.board, categories: plan.board.categories.map(category => ({ ...category, squares: [...category.squares] })) };
   for (const entry of plan.placed) if (entry.place && (entry.result === 'new' || entry.result === 'replaces') && wanted(entry))
-    board.categories[entry.place.category]!.squares[entry.place.row] = { question: entry.question.question, ...(entry.question.answer ? { answer: entry.question.answer } : {}), ...(entry.question.wrong?.length ? { wrong: entry.question.wrong } : {}) };
+  {
+    const { power } = board.categories[entry.place.category]!.squares[entry.place.row] ?? {};
+    board.categories[entry.place.category]!.squares[entry.place.row] = { question: entry.question.question, ...(entry.question.answer ? { answer: entry.question.answer } : {}), ...(entry.question.wrong?.length ? { wrong: entry.question.wrong } : {}), ...(power ? { power } : {}) };
+  }
   return board;
 }
 

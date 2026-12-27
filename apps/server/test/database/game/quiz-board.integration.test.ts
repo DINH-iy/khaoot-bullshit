@@ -314,3 +314,30 @@ describe('quiz board: how it opens', () => {
     expect(() => definition({ board: { rows: [{ right: 100 }], categories: [{ name: 'Empty', squares: [null] }] } })).toThrow('INVALID_DEFINITION');
   });
 });
+
+describe('quiz board: power-ups', () => {
+  const POWERS = { rows: [{ right: 300 }], categories: [{ name: 'A', squares: [{ question: 'First?', answer: 'Yes', power: { kind: 'steal' } }] }, { name: 'B', squares: [{ question: 'Second-secret?', answer: 'Yes', power: { kind: 'allin' } }] }, { name: 'C', squares: [{ question: 'Third?', answer: 'Yes', power: { kind: 'swap' } }] }] };
+  const FIRST = { category: 0, row: 0 }; const SECOND = { category: 1, row: 0 }; const THIRD = { category: 2, row: 0 };
+  it('tells nobody what lies under a square before it opens, lets the winner choose, and undoes all of it', async () => {
+    const w = await started(3, definition({ board: POWERS })); const [mila, sam, noor] = w.ids as [string, string, string]; const others = [{ role: 'player' as const, playerId: mila }, { role: 'display' as const, sessionId: w.f.sessionId }, w.f.host];
+    const hidden = async (...secrets: string[]) => { for (const actor of others) { const text = JSON.stringify((await w.see(actor)).stage); for (const secret of secrets) expect(text).not.toContain(secret); } };
+    await hidden('steal', 'allin', 'swap'); const turn = await w.open(FIRST); await hidden('allin', 'swap'); expect((await w.board()).question!.power).toEqual({ kind: 'steal' });
+    await w.send(sam, 'quizBoard.buzz', { turn }); await w.host('quizBoard.judge', { turn, playerId: sam, right: true }); expect(await w.board()).toMatchObject({ phase: 'choose', question: { answer: 'Yes' } }); expect([...(await w.board()).question!.choosable!].sort()).toEqual([mila, noor].sort());
+    await expect(w.send(mila, 'quizBoard.choose', { turn, seat: noor })).rejects.toMatchObject({ code: 'INELIGIBLE' }); await w.send(sam, 'quizBoard.choose', { turn, seat: noor }); expect(await w.totals()).toEqual([0, 600, -300]);
+    await expect(w.send(sam, 'quizBoard.choose', { turn, seat: mila })).rejects.toMatchObject({ code: 'INVALID_STATE' }); await w.host('quizBoard.change', { turn, playerId: sam, right: false }); expect(await w.totals()).toEqual([0, -300, 0]);
+    await w.host('quizBoard.change', { turn, playerId: sam, right: true }); await w.host('quizBoard.choose', { turn, seat: mila }); expect(await w.totals()).toEqual([-300, 600, 0]); w.restart(); await w.host('quizBoard.next', { turn });
+    // All in: the question waits for the bet of whoever picked.
+    await w.host('quizBoard.pickFor', { after: turn, place: SECOND }); const second = turn + 1; await hidden('Second-secret'); expect((await w.board({ role: 'player', playerId: sam })).mine!.most).toBe(600); await expect(w.send(mila, 'quizBoard.bet', { turn: second, amount: 100 })).rejects.toMatchObject({ code: 'INELIGIBLE' });
+    await w.send(sam, 'quizBoard.bet', { turn: second, amount: 600 }); await w.host('quizBoard.open', { turn: second }); await w.host('quizBoard.judge', { turn: second, playerId: sam, right: false }); expect(await w.totals()).toEqual([-300, 0, 0]);
+  });
+  it('swaps the scores of whole teams, also below zero', async () => {
+    const w = await started(4, definition({ board: POWERS, play: { kind: 'teams', lineup: { kind: 'game' }, answers: 'everyone', points: 'team' } }, TWO_TEAMS)); await w.host('teams.confirm'); const own = (await w.board()).picker!; const turn = await w.open(FIRST); const seats = await Promise.all(w.ids.map(async id => ({ id, seat: (await w.board({ role: 'player', playerId: id })).mine!.seat! }))); const one = seats.filter(entry => entry.seat === own); const two = seats.filter(entry => entry.seat !== own);
+    const teams = async () => { const rows = (await w.see(w.f.host)).teamStandings; return [own, two[0]!.seat].map(seat => Number(rows.find(row => row.teamId === seat)?.amountMilli ?? 0) / 1000); };
+    await w.send(one[0]!.id, 'quizBoard.buzz', { turn }); await w.host('quizBoard.judge', { turn, playerId: one[0]!.id, right: false }); await w.host('quizBoard.show', { turn }); await w.host('quizBoard.next', { turn }); expect(await teams()).toEqual([-300, 0]);
+    const third = await w.open(THIRD); await w.send(two[0]!.id, 'quizBoard.buzz', { turn: third }); await w.host('quizBoard.judge', { turn: third, playerId: two[0]!.id, right: true }); await w.send(two[1]!.id, 'quizBoard.choose', { turn: third, seat: own }); expect(await teams()).toEqual([300, -300]);
+    await w.host('quizBoard.change', { turn: third, playerId: two[0]!.id, right: false }); expect(await teams()).toEqual([-300, -300]);
+  });
+  it('hides them anew when the scene starts, and tells not even the host where', async () => {
+    const w = await started(2, definition({ board: { ...POWERS, surprise: { count: 3, kinds: ['bomb'] } } })); expect(JSON.stringify((await w.see(w.f.host)).stage)).not.toContain('bomb'); await w.open(SECOND); expect((await w.board()).question).toMatchObject({ power: { kind: 'bomb' }, text: 'Second-secret?' });
+  });
+});

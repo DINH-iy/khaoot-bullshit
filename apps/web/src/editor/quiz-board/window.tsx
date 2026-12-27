@@ -1,8 +1,9 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { hasQuestion, QUIZ_BOARD_LIMITS, sceneMediaUrl, squareAt, type QuizBoard, type QuizBoardPlace, type QuizBoardSquare } from '@party/contracts';
+import { isPlayable, powerWorks, QUIZ_BOARD_LIMITS, sceneMediaUrl, squareAt, surpriseOn, type QuizBoard, type QuizBoardPlace, type QuizBoardSquare } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { categoryColor } from '../../quiz-board/model.js';
+import { powerName, POWERS } from '../../quiz-board/powers.js';
 import { ConfirmDialog } from '../controls/confirm-dialog.js';
 import { Icon } from '../controls/icons.js';
 import { Settings } from '../minigame/set-up.js';
@@ -16,6 +17,7 @@ import { addCategory, addRow, filled, lastIsOn, nextSquare, removeCategory, remo
 import { freeName, placeName } from './names.js';
 import { BoardNotes } from './notes.js';
 import { PasteQuestions } from './paste.js';
+import { PowerFields, powersText } from './power-fields.js';
 import { AnswerTime, RowPoints, secondsText } from './points.js';
 import { useBoardLook } from './preview.js';
 import { kindOf } from './question-fields.js';
@@ -68,15 +70,16 @@ export function QuizBoardWindow({ definition, node, index, board, readOnly, onBo
           onClick={() => { onBoard(addCategory(board, freeName(board, number => model('categoryN', { number }))), 'add-category'); setShown(board.categories.length); }}>{fullColumns ? <small>{t('most', { count: QUIZ_BOARD_LIMITS.categories })}</small> : <Icon name="plus" size={20} />}</button>
         {board.rows.map((_, row) => <Fragment key={row}><div className="qbe-row-points" style={{ gridRow: row + 2 }}><RowPoints board={board} row={row} onChange={onBoard} /></div>
           {board.rows.length > 1 && <button type="button" className="qbe-remove-row ui-press" style={{ gridRow: row + 2 }} aria-label={t('removeRow', { number: row + 1 })} title={t('removeRow', { number: row + 1 })} onClick={() => askRemove({ what: 'row', index: row })}><Icon name="trash-2" size={16} /></button>}
-          {columns.map((category, at) => { const place = { category, row }; const square = squareAt(board, place); const isOpen = same(open, place); const kind = kindOf(square); const words = square?.question || (kind === 'text' ? square?.answer : t(`kind_${kind}`));
-            return <button key={category} type="button" data-square={`${category}:${row}`} className={`qbe-cell${words ? '' : ' is-empty'}${square && !hasQuestion(square) ? ' is-half' : ''}`} style={{ gridColumn: at + 2, gridRow: row + 2, '--c': categoryColor(category) } as CSSProperties}
-              data-open={isOpen || undefined} data-from={same(drag.from, place) || undefined} data-over={same(drag.over, place) || undefined} aria-haspopup="dialog" aria-expanded={isOpen} aria-label={`${placeName(board, place)}: ${words || t('empty')}`} aria-description={t('swapHint')}
-              onKeyDown={event => moveSquare(event, place)} onClick={() => { if (!drag.moved()) show(place); }}>{kind !== 'text' ? <Shown square={square!} /> : words ? <span lang="">{words}</span> : <Icon name="plus" size={20} />}</button>; })}</Fragment>)}
+          {columns.map((category, at) => { const place = { category, row }; const square = squareAt(board, place); const isOpen = same(open, place); const kind = kindOf(square); const power = square?.power && !surpriseOn(board) && powerWorks(board, square.power.kind) ? square.power : null; const words = square?.question || (kind === 'text' ? square?.answer || (power && powerName(power)) : t(`kind_${kind}`));
+            return <button key={category} type="button" data-square={`${category}:${row}`} className={`qbe-cell${words ? '' : ' is-empty'}${square && !isPlayable(board, square) ? ' is-half' : ''}`} style={{ gridColumn: at + 2, gridRow: row + 2, '--c': categoryColor(category) } as CSSProperties}
+              data-open={isOpen || undefined} data-from={same(drag.from, place) || undefined} data-over={same(drag.over, place) || undefined} aria-haspopup="dialog" aria-expanded={isOpen} aria-label={`${placeName(board, place)}: ${words || t('empty')}${power ? `, ${t('power')} ${powerName(power)}` : ''}`} aria-description={t('swapHint')}
+              onKeyDown={event => moveSquare(event, place)} onClick={() => { if (!drag.moved()) show(place); }}>{kind !== 'text' ? <Shown square={square!} /> : words ? <span lang="">{words}</span>   : <Icon name="plus" size={20} />}{power && <i className="qbe-badge" aria-hidden="true"><Icon name={POWERS[power.kind].icon} size={16} /></i>}</button>; })}</Fragment>)}
         <button type="button" className="qbe-add is-row ui-press" style={{ gridRow: board.rows.length + 2 }} disabled={fullRows} aria-label={t('addRow')} title={fullRows ? t('mostRows', { count: QUIZ_BOARD_LIMITS.rows }) : t('addRow')} onClick={() => onBoard(addRow(board), 'add-row')}>{fullRows ? <small>{t('mostRows', { count: QUIZ_BOARD_LIMITS.rows })}</small> : <Icon name="plus" size={18} />}</button>
       </div></fieldset>
       <BoardNotes board={board} onPick={show} onLast={() => setSettingAt(current => ({ key: 'last', turn: current.turn + 1 }))} />
       <fieldset className="qbe-lock" disabled={readOnly}><Settings key={settingAt.turn} startAt={settingAt.key} closeOpen={closeSetting} buttons={[
         { key: 'answering', icon: 'bell-ring', name: t('answering'), value: t(board.answering ?? 'buzz'), body: <AnsweringCards board={board} definition={definition} node={node} index={index} onChange={onBoard} /> },
+        { key: 'powers', icon: 'gift', name: t('powers'), value: powersText(board, t), body: <PowerFields board={board} onChange={onBoard} /> },
         { key: 'last', icon: 'flag', name: t('last'), value: t(lastIsOn(board) ? 'betOnIt' : 'off'), body: <LastFields board={board} onChange={onBoard} /> },
         { key: 'play', icon: 'users', name: t('theyPlay'), value: bar(MODE[mode]), body: playFields },
         { key: 'time', icon: 'timer', name: t('answerTime'), value: secondsText(board, t), body: <><AnswerTime board={board} onChange={onBoard} /><p className="hint">{t(board.answering === 'everybody' ? 'answerTimeEverybody' : 'answerTimeHint')}</p></> }]} /></fieldset></div>

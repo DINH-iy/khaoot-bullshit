@@ -389,6 +389,8 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   z.object({ ...envelope, type: z.literal('quizBoard.bet'), stageRunId: GameIdSchema, turn: QuizBoardTurnSchema, amount: QuizBoardBetSchema }).strict(),
   // The host: on from a step (`at`: which answer of the last question is open), and back to the answers after the points.
   z.object({ ...envelope, type: z.literal('quizBoard.step'), stageRunId: GameIdSchema, turn: QuizBoardTurnSchema, from: z.enum(QUIZ_BOARD_STEPS), at: z.number().int().min(0).max(1000).optional() }).strict(),
+  // Steal, swap and freeze: who it is about; null skips it. Also for the host.
+  z.object({ ...envelope, type: z.literal('quizBoard.choose'), stageRunId: GameIdSchema, turn: QuizBoardTurnSchema, seat: GameIdSchema.nullable() }).strict(),
   z.object({ ...envelope, type: z.literal('quizBoard.recheck'), stageRunId: GameIdSchema, turn: QuizBoardTurnSchema }).strict(),
   z.object({ ...envelope, type: z.literal('quizBoard.pickFor'), stageRunId: GameIdSchema, after: QuizBoardTurnSchema.or(z.literal(0)), place: QuizBoardPlaceSchema }).strict(),
   z.object({ ...envelope, type: z.literal('quizBoard.open'), stageRunId: GameIdSchema, turn: QuizBoardTurnSchema }).strict(),
@@ -553,7 +555,7 @@ const WITH_REVISION: ReadonlySet<string> = new Set(GameCommandSchema.options.fil
 /** Whether a command names the room's revision it was given on. The others guard themselves (a quiz board by its turn), so a tap by somebody else a moment before does not refuse them. */
 export const namesRevision = (type: string): boolean => WITH_REVISION.has(type);
 /** Commands available to an ordinary player. */
-export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'submission.caption', 'submission.pick', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'together.act', 'duel.move', 'duel.resign', 'duel.draw', 'territory.pick', 'territory.answer', 'territory.winner', 'quizBoard.pick', 'quizBoard.buzz', 'quizBoard.answer', 'quizBoard.bet'];
+export const PLAYER_COMMANDS: readonly GameCommand['type'][] = ['submission.submit', 'submission.caption', 'submission.pick', 'teams.choose', 'teams.color', 'teams.name', 'teams.celebration', 'teams.vote', 'stage.understood', 'player.look', 'minigame.part', 'minigame.move', 'undercover.act', 'together.act', 'duel.move', 'duel.resign', 'duel.draw', 'territory.pick', 'territory.answer', 'territory.winner', 'quizBoard.pick', 'quizBoard.buzz', 'quizBoard.answer', 'quizBoard.bet', 'quizBoard.choose'];
 export const CommandReceiptSchema = z.object({
   formatVersion: z.literal(1), commandId: GameIdSchema, sessionId: GameIdSchema,
   revision: RevisionSchema, type: z.enum(GameCommandSchema.options.map(option => option.shape.type.value)),

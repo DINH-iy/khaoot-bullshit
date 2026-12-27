@@ -81,3 +81,19 @@
 .qbp-steps { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 24px; }
 .room .qbp .qbp-steps button { min-width: 0; min-height: 78px; margin: 0; padding: 0 6px; border: 0; border-radius: var(--big); background: var(--s); color: var(--t); font: inherit; font-size: 27px; font-weight: 700; box-shadow: none; }
 .room .qbp .qbp-steps button:disabled { opacity: .45; }
+
+/* ── Power-ups ── */
+.qbp-area.is-power { background: var(--ac); color: var(--ai); }
+.qbp-area.is-frozen { background: var(--a2); color: var(--a-text, #fff); margin-top: 20px; }
+.qbp-area.is-power { margin-top: 20px; }
+.qbp-area.is-frozen > span { gap: 24px; } .qbp-area.is-frozen i { font-size: 23px; }
+.qbp p.qbp-power-line { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 6px 0 -6px; color: var(--ac); font-size: calc(17px * var(--k)); font-weight: 700; }
+.qbp-power-line span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qbp-middle.is-shield { gap: 50px; padding-bottom: 18vh; } .qbp-middle.is-shield > svg { color: var(--ac); }
+.qbp-who-icon { flex: none; display: grid; place-items: center; height: 100px; color: var(--ac); }
+.qbp-who { flex: 1; min-height: 120px; display: flex; flex-direction: column; gap: 14px; margin: 26px -4px 0; padding: 4px; overflow: hidden auto; overscroll-behavior: contain; }
+.room .qbp .qbp-who button { flex: none; display: flex; align-items: center; gap: 16px; box-sizing: border-box; width: 100%; height: 106px; min-height: 0; margin: 0; padding: 0 20px; border: 0; border-radius: var(--big); background: var(--s); color: var(--t); font: inherit; font-size: 27px; text-align: left; box-shadow: none; opacity: 1; }
+.room .qbp .qbp-who button[aria-pressed='true'] { box-shadow: inset 0 0 0 4px var(--ac); }
+.qbp-who b { flex: 1; min-width: 0; overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; } .qbp-who strong { font-weight: 800; font-variant-numeric: tabular-nums; }
+.room .qbp .qbp-lock button.is-skip { min-height: 48px; background: none; color: var(--m); font-size: calc(18px * var(--k)); }
+.qbp-who-foot { display: grid; gap: 4px; }

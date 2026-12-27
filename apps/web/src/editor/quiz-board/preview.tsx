@@ -1,5 +1,5 @@
 import { useContext, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { answerSecondsOf, everybodyAnswers, hasQuestion, lastQuestion, mergePresentationTexts, QuizBoardSchema, sceneMediaUrl, squareAt, squareChoices, type QuizBoard, type QuizBoardView, type RoomSnapshot } from '@party/contracts';
+import { answerSecondsOf, everybodyAnswers, hasQuestion, isPlayable, lastQuestion, mergePresentationTexts, QuizBoardSchema, sceneMediaUrl, squareAt, squareChoices, type QuizBoard, type QuizBoardView, type RoomSnapshot } from '@party/contracts';
 import { useLanguage } from '../../i18n/language.js';
 import { useTexts } from '../../i18n/texts.js';
 import { Icon } from '../../presentation/icons.js';
@@ -23,13 +23,13 @@ export const boardOf = (stage: Stage | undefined): QuizBoard | null => QuizBoard
 /** The board in a made-up room of four, as the room draws it. `all`: also the squares still empty, for who fills them in. */
 export function sampleBoard(stage: Stage, board: QuizBoard, teams: boolean, spot: BoardSpot | null, all: boolean, waiting: string) {
   const { state } = sample('clock', 4, { teams: teams ? 2 : 0 }); const { minigame: _game, reveal: _reveal, ...rest } = state.view.stage as RoomStage & { minigame?: unknown; reveal?: unknown };
-  const seats = teams ? (rest.teams?.teams ?? []).map(team => team.teamId!) : state.players.map(player => player.id); const square = spot && squareAt(board, spot.place); const empty = !board.categories.some(category => category.squares.some(hasQuestion));
+  const seats = teams ? (rest.teams?.teams ?? []).map(team => team.teamId!) : state.players.map(player => player.id); const square = spot && squareAt(board, spot.place); const empty = !board.categories.some(category => category.squares.some(entry => isPlayable(board, entry)));
   const media: Partial<NonNullable<QuizBoardView['question']>> = square?.media ? { media: { ...square.media, url: sceneMediaUrl(square.media.id) }, shows: square.media.kind } : square?.youtube ? { youtube: square.youtube, shows: 'video' } : {};
   // Everybody chooses: the choices are part of the question. In the game their places are drawn anew.
   const choices = everybodyAnswers(board) ? squareChoices(square) : []; const asks = square?.question || (hasQuestion(square) ? '' : waiting);
   const view: QuizBoardView = { answering: everybodyAnswers(board) ? 'everybody' : 'buzz', seconds: answerSecondsOf(board), hasLast: Boolean(lastQuestion(board)), phase: spot ? spot.answer ? 'shown' : choices.length ? 'everybody' : 'read' : 'board', teams, categories: board.categories.map(category => category.name), rows: board.rows.map(row => ({ right: row.right, wrong: row.wrong ?? row.right })),
-    squares: board.categories.flatMap((_, category) => board.rows.flatMap((_row, row) => all || empty || hasQuestion(squareAt(board, { category, row })) ? [{ category, row, state: 'free' as const }] : [])),
-    picker: seats[1] ?? null, turn: 1, question: spot ? { ...spot.place, text: spot.answer ? square?.question ?? '' : asks, ...media, out: [], nobodyLeft: false, buzz: null, clock: null, judged: null, ...(spot.answer ? { answer: square?.answer || square?.question || waiting } : choices.length ? { choices: [choices[1]!, choices[0]!, ...choices.slice(2)], answered: [] } : {}) } : null };
+    squares: board.categories.flatMap((_, category) => board.rows.flatMap((_row, row) => all || empty || isPlayable(board, squareAt(board, { category, row })) ? [{ category, row, state: 'free' as const }] : [])),
+    picker: seats[1] ?? null, shields: [], turn: 1, question: spot ? { ...spot.place, text: spot.answer ? square?.question ?? '' : asks, ...media, out: [], nobodyLeft: false, buzz: null, clock: null, judged: null, ...(spot.answer ? { answer: square?.answer || square?.question || waiting } : choices.length ? { choices: [choices[1]!, choices[0]!, ...choices.slice(2)], answered: [] } : {}) } : null };
   const shown = { ...rest, kind: 'quizboard', status: 'ACTIVE', revealed: false, prompt: stage.prompt ?? '', quizBoard: view } as unknown as RoomStage;
   return { view, stage: shown, state: { ...state, settings: { ...state.settings, showScores: true }, view: { ...state.view, status: 'RUNNING', stage: shown, standings: [], teamStandings: [] } } as RoomSnapshot };
 }
@@ -56,7 +56,7 @@ export function QuizBoardPreview({ definition, node, index, device, editable = f
       <div ref={slide} className={`tv-screen room room-display q-screen res-on qbe-screen ${classes}`} style={style}><div className="room-grid" inert><div className="room-main"><div className="results-slot">
         <QuizBoardScreen key={spot ? `${spot.place.category}:${spot.place.row}:${spot.answer}` : 'board'} state={shown.state} stage={shown.stage} view={shown.view} offset={0} /></div></div></div>
         {editable && spots && (spot ? !spot.answer && spots.type && <TypeOnCanvas key={`${spot.place.category}:${spot.place.row}:${shown.view.question?.shows ?? ''}`} slide={slide} value={squareAt(board, spot.place)?.question ?? ''} label={say('question')} onChange={spots.type} color={spot.place.category} media={Boolean(shown.view.question?.shows)} choices={Boolean(shown.view.question?.choices)} />
-          : <div className="res qbe-layer"><div className="res-board">{shown.view.squares.map(square => { const { x, y, width, height } = boardGrid(board.categories.length, board.rows.length, 3).square(square.category, square.row); const empty = !hasQuestion(squareAt(board, square));
+          : <div className="res qbe-layer"><div className="res-board">{shown.view.squares.map(square => { const { x, y, width, height } = boardGrid(board.categories.length, board.rows.length, 3).square(square.category, square.row); const empty = !isPlayable(board, squareAt(board, square));
             return <button key={`${square.category}:${square.row}`} type="button" className={`qbe-square${empty ? ' is-empty' : ''}`} style={at(x, y, width, height)} aria-label={`${name('pickSquare', { category: board.categories[square.category]!.name, points: board.rows[square.row]!.right })}${empty ? `, ${say('empty')}` : ''}`}
               onClick={() => spots.pick({ place: { category: square.category, row: square.row }, answer: false, focus: true })}>{empty && <Icon name="plus" size={18} />}</button>; })}</div></div>)}
       </div></figure>}
