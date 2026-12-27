@@ -85,9 +85,9 @@ export function fitTextToRoom(frame: HTMLElement, format: SceneTextStyle): TextF
     const over = (at: Rect, other: Rect) => at.left < other.right && other.left < at.right && at.top < other.bottom && other.top < at.bottom;
     const there = move && { left: letters.left + move.x, right: letters.right + move.x, top: letters.top + move.y, bottom: letters.bottom + move.y };
     if (moved && !parts.some(part => over(there!, part) && !over(letters, part))) return moved;
-    // The part of its place that is on the slide.
+    // The part of its place that is on the slide, from its top: what it now lies over further down is in its way.
     const inside = (value: number, size: number) => Math.min(size * (1 - EDGE), Math.max(size * EDGE, value));
-    around.left = inside(around.left, slide.width); around.right = inside(around.right, slide.width); around.top = inside(around.top, slide.height); around.bottom = inside(around.bottom, slide.height);
+    around.left = inside(around.left, slide.width); around.right = inside(around.right, slide.width); around.top = inside(around.top, slide.height); around.bottom = around.top;
   }
   const room = roomFor(around, parts, slide);
   // One off the slide's bottom may go up too, as far as it needs.

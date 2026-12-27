@@ -50,7 +50,7 @@ export function lettersOn(slide: Slide, frame: HTMLElement) {
   return found && { left: (found.left - slide.board.left) / slide.zoom, right: (found.right - slide.board.left) / slide.zoom,
     top: (found.top - slide.board.top) / slide.zoom, bottom: (found.bottom - slide.board.top) / slide.zoom };
 }
-/** Whether letters of a text lie past the slide's edge, where the room's screen cuts them off. */
+/** Whether letters of a text (or an answer) lie past the slide's edge, where the room's screen cuts them off. */
 export function runsOffSlide(frame: HTMLElement): boolean {
   const slide = slideOf(frame); const letters = slide && lettersOn(slide, frame);
   return Boolean(slide && letters && (letters.left < -2 || letters.top < -2 || letters.right > slide.width + 2 || letters.bottom > slide.height + 2));

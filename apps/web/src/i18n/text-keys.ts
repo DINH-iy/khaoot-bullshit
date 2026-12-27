@@ -9041,6 +9041,7 @@ export interface TextKeys {
     | "alignLeft"
     | "alignRight"
     | "answer"
+    | "answersOff"
     | "answersSmall"
     | "bringForward"
     | "canvasMenu"

@@ -194,7 +194,7 @@ test('a text with letters past the edge of the slide gets a warning, and Suggest
   const open = async (promptPlacement: object, promptStyle: object, question = 'Which planet has rings?') => {
     const gameId = randomUUID();
     const imported = await page.request.post(`${baseURL}/api/host/games/import`, { headers, data: { gameId, text: JSON.stringify({ title: 'Off the slide',
-      scenes: [{ type: 'upload', question, promptPlacement, promptStyle }] }) } });
+      scenes: [{ type: 'quiz', question, answers: ['Saturn', 'Mercury'], correct: 'Saturn', seconds: 60, promptPlacement, promptStyle }] }) } });
     expect(imported.ok()).toBe(true);
     await page.goto(`${baseURL}/?edit=${gameId}&view=scene`); await expect(page.locator('.scene-canvas .canvas-box-frame[data-text-box-key="promptStyle"]')).toBeVisible();
   };
@@ -202,7 +202,7 @@ test('a text with letters past the edge of the slide gets a warning, and Suggest
   await expect(page.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
   const text = page.locator('.scene-canvas .canvas-box-frame[data-text-box-key="promptStyle"]'); const problem = page.locator('.canvas-problem');
   // Only its empty box sticks out: nothing is lost, so nothing is said.
-  await open({ x: 90, y: 40, width: 50 }, { textAlign: 'left' }, 'Hi');
+  await open({ x: 90, y: 40, width: 50 }, { align: 'left' }, 'Hi');
   await page.waitForTimeout(500); await expect(problem).toHaveCount(0); await expect(text).not.toHaveAttribute('data-small');
   // Its letters do.
   await open({ x: 95, y: 40, width: 40 }, {});
@@ -216,8 +216,11 @@ test('a text with letters past the edge of the slide gets a warning, and Suggest
   await open({ x: 50, y: 95, width: 90 }, { scale: 400 }, 'Take a photo of something blue and hold it up for everybody to see');
   await expect(problem).toContainText('runs off the slide');
   await problem.getByRole('button', { name: 'Suggest a fit' }).click();
-  await expect(problem).toHaveCount(0);
+  await expect(problem).not.toContainText('Question runs off');
   await expect.poll(() => text.evaluate(element => { const slide = element.closest('.tv-screen')!.getBoundingClientRect(); const own = element.getBoundingClientRect(); return own.top >= slide.top - 1 && own.bottom <= slide.bottom + 1; })).toBe(true);
+  // Still so large that it pushes the answers off the slide: that is said too, and marked on them.
+  await expect(problem).toContainText('The answers run off the slide');
+  await expect(page.locator('.scene-canvas li.canvas-answer[data-small]')).toHaveCount(2);
 });
 
 test('Reset position and Reset layout put moved items back, and Undo brings them back', async ({ page, baseURL }) => {

@@ -373,13 +373,13 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   // past the slide's edge (27 Dec 2026): an amber mark and a line here.
   const { small, off } = useSmallTexts(preview, canvasDevice === 'sharedScreen', scenePart);
   const offIssues = partStage ? off.map(item => ({ item, issue: { code: 'text.off', path: '', nodeKey: current.key, stageIndex: index,
-    message: tools('runsOff', { item: canvasItemName(partStage, item, tools) }) } as DefinitionIssue })) : [];
+    message: item === 'answers' ? tools('answersOff') : tools('runsOff', { item: canvasItemName(partStage, item, tools) }) } as DefinitionIssue })) : [];
   const smallIssues = partStage ? small.map(item => ({ item, issue: { code: 'text.small', path: '', nodeKey: current.key, stageIndex: index,
     message: item === 'answers' ? tools('answersSmall') : tools('getsSmall', { item: canvasItemName(partStage, item, tools) }) } as DefinitionIssue })) : [];
   const problems: DefinitionIssue[] = [...issues, ...[...offIssues, ...smallIssues].map(entry => entry.issue)];
   const shownProblem = problems.find(issue => issue.stageIndex === index) ?? problems[0];
   // Suggest a fit for a text, and for the answers where they have more room to take.
-  const fittable = partStage ? [...off, ...small].filter(item => item !== 'answers' || answerSteps(partStage).length > 0) : [];
+  const fittable = partStage ? [...off.filter(item => item !== 'answers'), ...small].filter(item => item !== 'answers' || answerSteps(partStage).length > 0) : [];
   const shownSmall = [...offIssues, ...smallIssues].find(entry => entry.issue === shownProblem && fittable.includes(entry.item))?.item;
   // Suggest a fit: the free room around a text, or more room for the answers, as one undo step.
   const fitting = useRef(false);

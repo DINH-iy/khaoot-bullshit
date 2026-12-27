@@ -45791,6 +45791,9 @@
       "de": "Answer {number}",
       "ro": "Answer {number}"
     },
+    "scene-canvas-tools.answersOff": {
+      "en": "The answers run off the slide: the room does not see them all. Move them back, or make the text above them smaller."
+    },
     "scene-canvas-tools.answersSmall": {
       "en": "The answers get small on the screen: shorten the longest one, or give them more room."
     },

@@ -9,11 +9,11 @@ export const SMALL_FIT = 0.7;
  * The texts the shared-screen canvas had to shrink below SMALL_FIT to fit their boxes (presentation/fit-text.ts sets
  * their `--fit`). Each gets `data-small` on its frame for the amber mark; the answers of a question share one size,
  * so only the longest of them is marked and they are reported once, as `answers`. `off`: the texts with letters past the
- * slide's edge, which the room cuts off; they get the same mark, and are not also reported as small.
+ * slide's edge, which the room cuts off (`answers` for any of the answers); they get the same mark, and are not also reported as small.
  */
-export function useSmallTexts(root: RefObject<HTMLElement | null>, on: boolean, watch: unknown): { small: (CanvasItem | 'answers')[]; off: CanvasItem[] } {
+export function useSmallTexts(root: RefObject<HTMLElement | null>, on: boolean, watch: unknown): { small: (CanvasItem | 'answers')[]; off: (CanvasItem | 'answers')[] } {
   const [small, setSmall] = useState<(CanvasItem | 'answers')[]>([]);
-  const [off, setOff] = useState<CanvasItem[]>([]);
+  const [off, setOff] = useState<(CanvasItem | 'answers')[]>([]);
   useEffect(() => {
     const element = root.current;
     if (!on || !element) { setSmall(current => current.length ? [] : current); setOff(current => current.length ? [] : current); return; }
@@ -22,11 +22,16 @@ export function useSmallTexts(root: RefObject<HTMLElement | null>, on: boolean, 
       // Said once it is dropped, not on the way.
       if (element.querySelector('.scene-canvas [data-dragging]')) return;
       const found: (CanvasItem | 'answers')[] = [];
-      const outside: CanvasItem[] = [];
+      const outside: (CanvasItem | 'answers')[] = [];
       const marked = new Set<Element>();
       for (const text of element.querySelectorAll<HTMLElement>('.scene-canvas .tv-screen .canvas-box-frame[data-text-box-key]')) {
         if (text.closest('[data-spacer]') || !runsOffSlide(text)) continue;
         outside.push(text.dataset['textBoxKey'] as CanvasItem); marked.add(text);
+      }
+      for (const answer of element.querySelectorAll<HTMLElement>('.scene-canvas .tv-screen [data-canvas-answer-key]')) {
+        if (answer.closest('[data-spacer]') || !runsOffSlide(answer)) continue;
+        if (!outside.includes('answers')) outside.push('answers');
+        marked.add(answer);
       }
       let longestAnswer: { frame: Element; length: number } | undefined;
       for (const box of element.querySelectorAll<HTMLElement>('.scene-canvas .tv-screen [data-fit-text]')) {
@@ -36,7 +41,7 @@ export function useSmallTexts(root: RefObject<HTMLElement | null>, on: boolean, 
         if (answer) {
           const length = (answer.textContent ?? '').length;
           if (!longestAnswer || length > longestAnswer.frame.textContent!.length) longestAnswer = { frame: answer, length };
-          if (!found.includes('answers')) found.push('answers');
+          if (!outside.includes('answers') && !found.includes('answers')) found.push('answers');
           continue;
         }
         const text = box.closest<HTMLElement>('[data-text-box-key]');
