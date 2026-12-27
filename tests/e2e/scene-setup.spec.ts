@@ -86,7 +86,13 @@ test('closing a scene with nothing written asks once, and the steps can be switc
   await ask.getByRole('button').last().click();
   await expect(steps).toHaveCount(0); await expect(undo(page)).toBeDisabled(); expect(await saved()).toHaveLength(2);
   steps = await addScene(page, 'quiz', 'Quiz question');
-  await steps.getByRole('switch', { name: 'Always go through the steps' }).click();
+  const always = steps.getByRole('switch', { name: 'Always go through the steps' });
+  // The knob stands 3px from the edges of its track, at the right when on and at the left when off.
+  const knob = () => always.evaluate(track => { const style = getComputedStyle(track, '::after'); const size = parseFloat(style.width); const left = parseFloat(style.left) + (style.transform === 'none' ? 0 : new DOMMatrix(style.transform).m41);
+    return { left, right: track.clientWidth - left - size, top: parseFloat(style.top), bottom: track.clientHeight - parseFloat(style.top) - parseFloat(style.height) }; });
+  await expect.poll(knob).toEqual({ left: 21, right: 3, top: 3, bottom: 3 });
+  await always.screenshot({ path: test.info().outputPath('switch-on.png') });
+  await always.click(); await expect.poll(knob).toEqual({ left: 3, right: 21, top: 3, bottom: 3 });
   await page.keyboard.press('Escape'); await ask.getByRole('button').first().click(); await expect(steps).toHaveCount(0);
   // Off: the next new scene opens as it is, also after a reload.
   await expect.poll(async () => (await saved()).length).toBe(3); await page.reload();
@@ -112,4 +118,34 @@ test('on a small phone every step fits and the buttons stay in reach', async ({ 
   }
   await expect(steps).toHaveAttribute('data-step', 'done');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('Add a part opens at its line in More, in view, and only then does the scene have a row of parts', async ({ page, baseURL }, testInfo) => {
+  if (testInfo.project.name === 'android-chrome') await page.setViewportSize({ width: 320, height: 640 }); else await page.setViewportSize({ width: 1440, height: 800 });
+  await openGame(page, baseURL!);
+  await page.locator('.scene-props .calm-more').click();
+  const line = page.locator('.scene-props [data-setting="part"]'); const menu = page.locator('.floating-menu'); await line.click();
+  await expect(menu).toBeVisible(); await expect(page.locator('.part-strip')).toHaveCount(0);
+  const [at, box, view] = [(await line.boundingBox())!, (await menu.boundingBox())!, page.viewportSize()!];
+  // Against its line, above or under it, and inside the window.
+  expect(Math.min(Math.abs(box.y - at.y - at.height), Math.abs(at.y - box.y - box.height))).toBeLessThanOrEqual(12);
+  expect(box.x).toBeLessThan(at.x + at.width); expect(box.x + box.width).toBeGreaterThan(at.x);
+  expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(view.width); expect(box.y).toBeGreaterThanOrEqual(0); expect(box.y + box.height).toBeLessThanOrEqual(view.height);
+  await page.screenshot({ path: testInfo.outputPath('add-a-part.png') });
+  await line.click(); await expect(menu).toHaveCount(0);
+  await line.click(); await page.keyboard.press('Escape'); await expect(menu).toHaveCount(0); await expect(line).toBeFocused();
+  await line.click(); await menu.getByRole('menuitem', { name: /^Quiz question/ }).click();
+  await expect(menu).toHaveCount(0); await expect(page.locator('.part-strip [role=tab]')).toHaveCount(2);
+});
+
+test('Recently used keeps map games apart, and leaves nothing behind in the other categories', async ({ page, baseURL }) => {
+  test.skip(test.info().project.name !== 'desktop-chrome', 'The phone shows one long list.');
+  await page.addInitScript(() => localStorage.setItem('party.editor.recentScenes', JSON.stringify(['minigame:where-in-the-world:flag', 'minigame:where-in-the-world:border', 'minigame:where-in-the-world'])));
+  await openGame(page, baseURL!); await page.locator('.scene-add-after').first().click();
+  const items = page.locator('.picker-item'); const category = (name: string) => page.locator('.picker-categories').getByRole('tab', { name, exact: true });
+  await category('Rounds').click(); const rounds = await items.allTextContents();
+  for (let visit = 0; visit < 3; visit++) {
+    await category('Recently used').click(); await expect(items).toHaveCount(3); expect(new Set(await items.locator('strong').allTextContents()).size).toBe(3);
+    await category('Rounds').click(); await expect(items).toHaveText(rounds);
+  }
 });

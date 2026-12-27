@@ -119,7 +119,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const { rows, loose } = useMemo(() => sceneOrder(definition), [definition]);
   const current = definition.nodes.find(node => node.key === selected[0]) ?? rows[0]?.node ?? definition.nodes[0]!;
   const [part, setPart] = useState(0); const [adding, setAdding] = useState<'scene' | 'part' | null>(null); const [confirming, setConfirming] = useState(false);
-  const addButton = useRef<HTMLButtonElement>(null); const partButton = useRef<HTMLButtonElement>(null);
+  const addButton = useRef<HTMLButtonElement>(null); const partButton = useRef<HTMLButtonElement>(null); /* What *Add a part* was opened from: the line in More or the + of the parts. */ const [partFrom, setPartFrom] = useState<HTMLElement | null>(null);
   const index = Math.min(part, current.stages.length - 1);
   const issues = d.issues.filter(issue => issue.nodeKey === current.key);
   const [rowMenu, setRowMenu] = useState<{ node: Node; at: { x: number; y: number }; button: HTMLButtonElement }>();
@@ -447,7 +447,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
     ...settingChanges(d, current.key, index, setPart),
     open: key => setCalmPage({ key }), media: { open: !readOnly && mediaDialog?.part === scenePart, editCurrent: mediaDialog?.editCurrent ?? false, show: (editCurrent = false) => editMedia(editCurrent), close: () => setMediaDialog(undefined), selected: selectedImage, select: selectImage,
       onCanvas: !readOnly && !phone && canvasDevice === 'sharedScreen' ? selectMedia : undefined },
-    texts: { target: selectedText, select: selectText }, addTeams: configured => addTeamSetup(configured), toScene: key => setSelected([key]), toFlow: () => onOpenFlow(current.key), addPart: readOnly || isRoute(current) ? undefined : () => setAdding('part'), tryIt: () => tryRef.current() } : null;
+    texts: { target: selectedText, select: selectText }, addTeams: configured => addTeamSetup(configured), toScene: key => setSelected([key]), toFlow: () => onOpenFlow(current.key), addPart: readOnly || isRoute(current) ? undefined : () => togglePart(document.querySelector<HTMLElement>('.scene-props [data-setting="part"]')), tryIt: () => tryRef.current() } : null;
   // What is picked on the canvas opens the page it belongs to: a picture its picture, the timer the time, a text box the extra texts; the question and an answer the scene itself.
   const pickedOnCanvas = `${canvasText ?? ''}|${selectedImage ?? ''}|${selectedAnswer ?? ''}|${selectedMedia}`; const lastPicked = useRef(pickedOnCanvas);
   useEffect(() => { if (lastPicked.current === pickedOnCanvas) return; lastPicked.current = pickedOnCanvas; if (selectedImage || selectedMedia) setCalmPage({ key: 'picture' }); else if (canvasText === 'timer') setCalmPage({ key: 'time' }); else if (canvasText?.startsWith('box:')) setCalmPage(page => page?.key === 'texts' ? page : { key: 'texts', fromMore: true }); else if ((canvasText || selectedAnswer) && calmPage?.key !== 'texts') setCalmPage(null); }, [pickedOnCanvas]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -477,6 +477,9 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
     change(next, games.length ? grouped(placed, [added.key, ...games]) : placed);
     setSelected([added.key]); setAdding(null); onAdded(next, added.key);
   };
+  // The keyboard goes into the menu, so Escape there closes only the menu and returns to what opened it.
+  useEffect(() => { if (adding === 'part') document.querySelector<HTMLElement>('.floating-menu [role=menuitem]')?.focus({ preventScroll: true }); }, [adding]);
+  const togglePart = (from: HTMLElement | null) => { setPartFrom(from); setAdding(open => open === 'part' ? null : 'part'); };
   const addPart = ({ type, variant }: SceneChoice) => {
     const stage = { ...newStage(type, definition, variant), key: uniqueKey('part', current.stages.map(entry => entry.key)) };
     const next = withEarlierRound({ ...definition, nodes: definition.nodes.map(node => node.key === current.key ? { ...node, stages: [...node.stages, stage] } : node) }, current.key, current.stages.length);
@@ -658,7 +661,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
     {/* Floating over the preview, next to the list (on top of everything, so nothing covers it). */}
     {adding === 'scene' && <FloatingMenu anchor={addButton.current} onClose={() => setAdding(null)}><ScenePicker label={t('addAfterLabel')} where={b('goesAfterScene', { name: currentTitle })} onPick={insertAfter} onCancel={() => setAdding(null)} /></FloatingMenu>}
     <section ref={preview} className="scene-stage" data-grid={grid || undefined} style={grid ? { '--canvas-grid': grid } as CSSProperties : undefined} aria-label={t('preview')} onPointerDown={canvasPointer} onKeyDown={canvasKey} onContextMenu={canvasContext}>
-      {!isRoute(current) && (current.stages.length > 1 || adding === 'part') && <div className="part-strip">
+      {!isRoute(current) && current.stages.length > 1 && <div className="part-strip">
         <div className="part-tabs" role="tablist" aria-label={t('partsOf')}>{current.stages.map((stage, position) => { const text = cardText(definition, { key: '\u0000part', stages: [stage] }); const wrong = problems.some(issue => issue.stageIndex === position);
           return <button key={stage.key} role="tab" aria-selected={position === index} aria-label={`Part ${position + 1} · ${partLabel(definition, stage)}`} onClick={() => setPart(position)}>
             <span className="part-top"><span className="part-number" aria-hidden="true">{position + 1}</span>{wrong && <span className="part-problem" role="img" aria-label={b('hasProblem')} />}</span>
@@ -666,9 +669,9 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
         {!readOnly && current.stages.length > 1 && <div className="part-tools" role="group" aria-label={t('partN', { number: index + 1, label: partLabel(definition, current.stages[index]!) })}>
           <button type="button" className="ui-press" aria-label={t('movePartUp', { number: index + 1 })} title={b('partEarlier', { number: index + 1 })} disabled={index === 0} onClick={() => movePart(index, index - 1)}><Icon name="chevron-left" size={15} /></button>
           <button type="button" className="ui-press part-remove" aria-label={t('removePart', { number: index + 1 })} title={b('partRemove', { number: index + 1 })} onClick={() => removePart(index)}><Icon name="trash-2" size={14} /></button></div>}
-        <button ref={partButton} type="button" className="part-add ui-press" disabled={readOnly} aria-expanded={adding === 'part'} aria-label={t('addPart')} title={b('addPartTitle')} onClick={() => setAdding(adding === 'part' ? null : 'part')}><Icon name="plus" size={16} /><span aria-hidden="true">{b('addPart')}</span></button>
+        <button ref={partButton} type="button" className="part-add ui-press" disabled={readOnly} aria-expanded={adding === 'part'} aria-label={t('addPart')} title={b('addPartTitle')} onClick={() => togglePart(partButton.current)}><Icon name="plus" size={16} /><span aria-hidden="true">{b('addPart')}</span></button>
       </div>}
-      {adding === 'part' && <FloatingMenu anchor={partButton.current ?? addButton.current} above onClose={() => setAdding(null)}><ScenePalette label={t('addPart')} only={PART_TYPES} onPick={addPart} onCancel={() => setAdding(null)} /></FloatingMenu>}
+      {adding === 'part' && <FloatingMenu anchor={partFrom} above={(partFrom?.getBoundingClientRect().top ?? 0) > window.innerHeight / 2} onClose={() => setAdding(null)}><ScenePalette label={t('addPart')} only={PART_TYPES} onPick={addPart} onCancel={() => setAdding(null)} /></FloatingMenu>}
       <div className="scene-canvas-tools">
         <div className="segmented" role="group" aria-label={labels('devices')}>
           {(['sharedScreen', 'phone'] as const).map(device => <button key={device} type="button" aria-pressed={canvasDevice === device}

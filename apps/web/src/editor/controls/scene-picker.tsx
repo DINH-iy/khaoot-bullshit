@@ -41,6 +41,9 @@ export function ScenePicker({ label, where, onPick, onCancel, onPrefab, quickKey
     return { key: type, type, icon: info.icon, name: info.name, hint: info.hint, tint: TINTS[group?.key ?? ''] ?? 'violet', opens: Boolean(SCENE_VARIANTS[type]) }; };
   const variantItems = (type: SceneType): Item[] => (SCENE_VARIANTS[type] ?? []).map(variant => ({ key: `${type}:${variant.key}`, type, variant: variant.key, name: variant.name, hint: variant.hint, tint: 'green',
     icon: MAP_PRESET_ICONS[variant.key] ?? (variant.key in GAME_COVERS ? GAME_COVERS[variant.key as ArcadeGame].icon : SCENE_TYPES.find(entry => entry.type === type)!.icon) }));
+  // Only the first : parts the scene type from its variant: a map game's own key has one too (where-in-the-world:flag).
+  const recentItems = (): Item[] => recent.flatMap(key => { const colon = key.indexOf(':'); const type = (colon < 0 ? key : key.slice(0, colon)) as SceneType; if (!SCENE_TYPES.some(entry => entry.type === type)) return [];
+    return colon < 0 ? [typeItem(type)] : variantItems(type).filter(item => item.key === key); });
   const current = level ? SCENE_TYPES.find(entry => entry.type === level)! : null;
   // The left column: the categories of scenes.
   const categories = useMemo(() => level ? []
@@ -55,8 +58,7 @@ export function ScenePicker({ label, where, onPick, onCancel, onPrefab, quickKey
   const phone = useMatches(PHONE);
   const longList = phone && !level && !words.length;
   const sections = useMemo(() => !longList ? [] : categories.filter(entry => entry.key !== 'prefabs').map(entry => ({ ...entry,
-    items: entry.key === 'recent' ? recent.flatMap(key => { const [type, variant] = key.split(':') as [SceneType, string | undefined]; if (!SCENE_TYPES.some(found => found.type === type)) return [];
-      return variant ? variantItems(type).filter(item => item.variant === variant) : [typeItem(type)]; }) : (SCENE_GROUPS.find(group => group.key === entry.key)?.types ?? []).map(typeItem) })),
+    items: entry.key === 'recent' ? recentItems() : (SCENE_GROUPS.find(group => group.key === entry.key)?.types ?? []).map(typeItem) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [longList, categories, recent]);
   const items: Item[] = useMemo(() => {
@@ -66,8 +68,7 @@ export function ScenePicker({ label, where, onPick, onCancel, onPrefab, quickKey
       return everything.filter(item => words.every(word => `${item.name} ${item.hint}`.toLowerCase().includes(word)));
     }
     if (level) return variantItems(level);
-    if (active === 'recent') return recent.flatMap(key => { const [type, variant] = key.split(':') as [SceneType, string | undefined]; if (!SCENE_TYPES.some(entry => entry.type === type)) return [];
-      return variant ? variantItems(type).filter(item => item.variant === variant) : [typeItem(type)]; });
+    if (active === 'recent') return recentItems();
     if (active === 'prefabs') return [];
     return (SCENE_GROUPS.find(group => group.key === active)?.types ?? []).map(typeItem);
     // eslint-disable-next-line react-hooks/exhaustive-deps
