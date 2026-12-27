@@ -1516,3 +1516,19 @@ Compared on 27 Dec 2026 with every view of the page, side by side, in dark and l
 | Minigames | A setting per line | The setting that matters most open, a map game's main ones as lines, all others behind More; *All settings* opens the big window | The same buttons as the window of page 67. |
 | Rows to type in | No × at the answers | The × shows when you point at a row; on a touch screen always, with arrows to move the row | Taking away and ordering must be possible without a mouse. |
 | Phone | Back, name, play and More on top | The same, under the editor's own bar and the row to go to another scene; *Screen / Phone* under the line | Undo, the menu and the next scene have to stay in reach. |
+
+## 72 The line under the scene (step 11.11)
+
+Compared on 27 Dec 2026 with every view of the page, side by side, in dark and light, and with the `phone-*` views of page 73.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Quiz board | *Board* and *Result* | *Board*, *Question* and *Answer* | The three screens the editor can show and edit. |
+| Pick teams | *Captains* | *Set up* | On that screen teams also pick their name and colour. It is pale when there is nothing to pick. |
+| Who wrote this?, Quiz about a player, Most likely to… | A second stop like the others | The same stop, pale, that does nothing | The editor has never had a sample of those results. |
+| Row of pictures, order | *Your own slide* last | Before *How it works* | The order in which they always play. |
+| Territory | Not there | A sixth picture when Territory is on | The app has it. |
+| The picture that drops | The row stays open under it | The row closes at the same time | Nothing waits for an animation. |
+| Canvas | A step that is pointed at was shown on the canvas before | It no longer is | The small picture shows it, in its place. |
+| Map game with places | Nothing | *Place 1 of 8* over the canvas, beside *View* | It stood in the old bar. |
+| A chosen step's panel | Not drawn | Its icon and name, its settings, *Add your own*, *Look*, *Use in other scenes* and *Remove* | A panel of page 73, as the plan says. |

@@ -1,14 +1,13 @@
 import type { CSSProperties } from 'react';
-import { useId } from 'react';
-import type { SceneScreenLook } from '@party/contracts';
+import type { SceneScreen, SceneScreenLook } from '@party/contracts';
 import { useTexts } from '../../../i18n/texts.js';
 import { Dropdown } from '../../../ui/dropdown.js';
-import { Segmented } from '../../controls/segmented.js';
+import { ChoiceRows, Field, SwitchLine } from '../settings/atoms.js';
 import { ColorPicker } from '../../../ui/color-picker.js';
 import { Icon } from '../../controls/icons.js';
 import { ROUND_GRAPHIC_CHOICES } from '../inspector.js';
 import type { Stage } from '../../model.js';
-import { hasIntro, hasResults, screenLook, withScreen, type ScreenChoice } from '../scene-screens.js';
+import { screenLook, withScreen } from '../scene-screens.js';
 
 const BACKGROUNDS = [['gradient', 'bGradient'], ['solid', 'bSolid'], ['dots', 'bDots'], ['stripes', 'bStripes'], ['glow', 'bGlow'], ['grid', 'bGrid']] as const;
 const MOTIONS = [['none', 'motionOff'], ['starlight', 'motionStars'], ['light-lines', 'motionLines']] as const;
@@ -28,58 +27,40 @@ const MOTION_SAMPLES: Record<typeof MOTIONS[number][0], CSSProperties> = {
 };
 
 /**
- * A scene's three screens (owner, 14 Dec 2026): which one the canvas shows, and for the intro and the results whether
- * they have their own look (background, colours, a round graphic behind it). Their text boxes and pictures are added on
- * the canvas while that screen is shown.
+ * The look of a scene's intro or its results (owner, 14 Dec 2026): the same as the scene, or its own background, colours and
+ * a round graphic behind it. The steps before the question use the intro's, those after it the results'.
  */
-export function SceneScreenFields({ stage, screen, setScreen, edit, readOnly, fixed = false }: {
-  stage: Stage; screen: ScreenChoice; setScreen?: (screen: ScreenChoice) => void; readOnly: boolean;
-  /** One screen only (a step's panel): no choice of screen, no line about it. */ fixed?: boolean;
-  edit: (update: (stage: Stage) => Stage, field: string) => void;
-}) {
+export function SceneScreenFields({ stage, screen, edit, readOnly }: { stage: Stage; screen: SceneScreen; readOnly: boolean; edit: (update: (stage: Stage) => Stage, field: string) => void }) {
   const s = useTexts('scene-screens'); const look = useTexts('editor-look'); const panel = useTexts('scene-panel');
-  const ownId = useId();
   const own = screenLook(stage, screen);
-  const choices = [{ value: 'play' as const, label: s('play') }, ...(hasIntro(stage) ? [{ value: 'intro' as const, label: s('intro') }] : []), ...(hasResults(stage) ? [{ value: 'results' as const, label: s('results') }] : [])];
-  const set = (patch: Partial<SceneScreenLook>, field: string) => {
-    if (screen === 'play') return;
-    edit(current => {
-      const next = { ...screenLook(current, screen), ...patch } as Record<string, unknown>;
-      for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key];
-      return withScreen(current, screen, next as SceneScreenLook);
-    }, `screen-${screen}-${field}`);
-  };
+  const set = (patch: Partial<SceneScreenLook>, field: string) => edit(current => {
+    const next = { ...screenLook(current, screen), ...patch } as Record<string, unknown>;
+    for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key];
+    return withScreen(current, screen, next as SceneScreenLook);
+  }, `screen-${screen}-${field}`);
   const color = (key: 'background' | 'background2', value: string | undefined) => {
     const colors = { ...own?.colors, [key]: value };
     if (!value) delete colors[key];
     set({ colors: Object.keys(colors).length ? colors : undefined }, 'colors');
   };
   return <div className="scene-screen-fields">
-    {!fixed && setScreen && <><Segmented label={s('screen')} value={screen} choices={choices} onChange={setScreen} />
-    <p className="hint">{s(screen === 'play' ? 'playHint' : own ? 'ownHint' : 'sameHint')}</p></>}
-    {screen !== 'play' && <>
-      <div className="item-switch"><span id={ownId}>{s(screen === 'intro' ? 'ownIntro' : 'ownResults')}</span>
-        <button type="button" role="switch" className="ui-switch ui-press" aria-checked={Boolean(own)} aria-labelledby={ownId} disabled={readOnly}
-          onClick={() => edit(current => withScreen(current, screen, screenLook(current, screen) ? undefined : {}), `screen-${screen}`)} /></div>
-      {own && <>
-        <label className="ed-inline">{look('background')}<Dropdown value={own.background ?? ''} disabled={readOnly}
-          onChange={value => set({ background: (value || undefined) as SceneScreenLook['background'] }, 'background')}
-          options={[{ value: '', label: s('sameAsScene'), sample: SAME_SAMPLE }, ...BACKGROUNDS.map(([value, key]) => ({ value, label: look(key), sample: BACKGROUND_SAMPLES[value] }))]} /></label>
-        <label className="ed-inline">{look('backgroundMotion')}<Dropdown value={own.backgroundMotion ?? ''} disabled={readOnly}
-          onChange={value => set({ backgroundMotion: (value || undefined) as SceneScreenLook['backgroundMotion'] }, 'motion')}
-          options={[{ value: '', label: s('sameAsScene'), sample: SAME_SAMPLE }, ...MOTIONS.map(([value, key]) => ({ value, label: look(key), sample: MOTION_SAMPLES[value] }))]} /></label>
-        <div className="scene-screen-colors">
-          {(['background', 'background2'] as const).map(key => <div key={key} className="scene-screen-color">
-            <ColorPicker opaque label={s(key === 'background' ? 'colour1' : 'colour2')} value={own.colors?.[key] ?? '#1f1b16'} onChange={value => color(key, value)}>
-              <span>{s(key === 'background' ? 'colour1' : 'colour2')}</span></ColorPicker>
-            {own.colors?.[key] && !readOnly && <button type="button" className="icon-button ui-press" aria-label={s('colourReset', { name: s(key === 'background' ? 'colour1' : 'colour2') })} title={s('sameAsScene')}
-              onClick={() => color(key, undefined)}><Icon name="rotate-ccw" size={14} /></button>}
-          </div>)}
-        </div>
-        <Segmented cards label={s('graphic')} value={own.graphic ?? 'none'}
-          choices={[{ value: 'none', icon: 'ban', label: s('noGraphic'), hint: s('noGraphicHint') }, ...ROUND_GRAPHIC_CHOICES.map(([value, icon]) => ({ value, icon, label: panel(`roundGraphic_${value}`), hint: panel(`roundGraphic_${value}Hint`) }))]}
-          onChange={value => set({ graphic: value === 'none' ? undefined : value }, 'graphic')} />
-      </>}
+    <SwitchLine label={s(screen === 'intro' ? 'ownIntro' : 'ownResults')} on={Boolean(own)} readOnly={readOnly} onChange={() => edit(current => withScreen(current, screen, screenLook(current, screen) ? undefined : {}), `screen-${screen}`)} />
+    {own && <>
+      <Field label={look('background')}><Dropdown value={own.background ?? ''} disabled={readOnly}
+        onChange={value => set({ background: (value || undefined) as SceneScreenLook['background'] }, 'background')}
+        options={[{ value: '', label: s('sameAsScene'), sample: SAME_SAMPLE }, ...BACKGROUNDS.map(([value, key]) => ({ value, label: look(key), sample: BACKGROUND_SAMPLES[value] }))]} /></Field>
+      <Field label={look('backgroundMotion')}><Dropdown value={own.backgroundMotion ?? ''} disabled={readOnly}
+        onChange={value => set({ backgroundMotion: (value || undefined) as SceneScreenLook['backgroundMotion'] }, 'motion')}
+        options={[{ value: '', label: s('sameAsScene'), sample: SAME_SAMPLE }, ...MOTIONS.map(([value, key]) => ({ value, label: look(key), sample: MOTION_SAMPLES[value] }))]} /></Field>
+      <div className="scene-screen-colors">
+        {(['background', 'background2'] as const).map(key => { const name = s(key === 'background' ? 'colour1' : 'colour2'); return <div key={key} className="scene-screen-color">
+          <ColorPicker opaque label={name} value={own.colors?.[key] ?? '#1f1b16'} onChange={value => color(key, value)}><span>{name}</span></ColorPicker>
+          {own.colors?.[key] && !readOnly && <button type="button" className="calm-line-remove ui-press" aria-label={s('colourReset', { name })} title={s('sameAsScene')} onClick={() => color(key, undefined)}><Icon name="rotate-ccw" size={16} /></button>}
+        </div>; })}
+      </div>
+      <ChoiceRows titled label={s('graphic')} value={own.graphic ?? 'none'} readOnly={readOnly}
+        choices={[{ value: 'none', icon: 'ban', label: s('noGraphic') }, ...ROUND_GRAPHIC_CHOICES.map(([value, icon]) => ({ value, icon, label: panel(`roundGraphic_${value}`) }))]}
+        onChange={value => set({ graphic: value === 'none' ? undefined : value }, 'graphic')} />
     </>}
   </div>;
 }

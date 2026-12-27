@@ -44,7 +44,7 @@ export const GUIDES: GuideChapter[] = [
   { id: 'scenes', pic: 'answers', icon: 'quiz', topics: [
     { id: 'question', who: 'authors', icon: 'quiz', related: ['picture', 'steps', 'placeholders'], steps: [step([...view('scene'), '.scene-list, .scene-switch-name']), step(undefined, 'scene'), step(undefined, 'answers'), step(sceneSetting('more')), step(sceneSetting('points'), undefined, 'collect'), step(sceneSetting('time'), undefined, 'collect'), step()] },
     { id: 'picture', who: 'authors', icon: 'image', related: ['library', 'youtube'], steps: [step(view('scene')), step(sceneSetting('picture')), step(), step(), step()] },
-    { id: 'steps', who: 'authors', icon: 'layers', related: ['question'], steps: [step(view('scene')), step([...view('scene'), '.step-strip'], undefined, 'collect'), step(), step(), step(), step()] },
+    { id: 'steps', who: 'authors', icon: 'layers', related: ['question'], steps: [step(view('scene')), step([...view('scene'), '.scene-line'], undefined, 'collect'), step(), step(), step(), step()] },
     { id: 'placeholders', who: 'authors', icon: 'braces', related: ['question'], steps: [step(), step(), step(), step(), step(settingsPart('fields'))] },
     { id: 'notes', who: 'authors', icon: 'file-text', related: ['translate'], steps: [step(sceneSetting('notes')), step(), step(), step()] },
     { id: 'placesPack', who: 'authors', icon: 'globe', related: ['question'], steps: plain(4) },

@@ -53,14 +53,7 @@
    after it, which gave the panel a sideways scroll of 16 px (owner, 17 Dec 2026). */
 .scene-editor .scene-props { overflow-x: hidden; }
 @media (min-width: 1001px) { .scene-editor .scene-props { padding: 14px 16px; border-left: 1px solid var(--ui-border); } }
-.scene-editor .scene-props h2.panel-chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; margin: 0 auto 0 0; padding: 0 8px; border-radius: 7px; font: 600 .75rem/1 var(--ui-font); white-space: nowrap; }
 .scene-editor .start-note { margin: 0; font: var(--ui-text-hint); color: var(--ui-muted); }
-.scene-editor .props-head { gap: 8px; }
-.editor .scene-editor .props-head .action-menu > button { display: grid; place-items: center; width: 30px; height: 30px; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ui-muted); }
-.editor .scene-editor .props-head .action-menu > button:is(:hover, [aria-expanded="true"]) { background: var(--ui-hover); }
-.props-names { display: flex; flex-direction: column; gap: 6px; }
-.props-name { margin: 0; font: 650 1.125rem/1.3 var(--ui-font); letter-spacing: -.01em; overflow-wrap: anywhere; }
-.props-where { margin: 0; font: 400 .75rem/1.6 var(--ui-font); color: var(--ui-muted); } .props-where strong { font-weight: 600; color: var(--ui-text); }
 .editor .scene-editor .props-flow { display: inline-flex; align-items: center; gap: 4px; min-height: 0; padding: 2px 6px; border: 0; border-radius: 6px; background: none; color: var(--ui-accent-text); font: 500 .75rem/1.3 var(--ui-font); vertical-align: baseline; }
 .editor .scene-editor .props-flow:hover { background: var(--ui-accent-soft); }
 /* The panel's fields, compact (the board's sizes): 12 px labels, 36-high fields, small-capital group names. */
@@ -218,7 +211,6 @@
   .editor .scene-editor.on-phone .part-add { width: 48px; height: 48px; border-radius: 12px; } .scene-editor.on-phone .part-add span { display: none; }
   .scene-editor.on-phone .canvas-problem { order: 4; align-self: stretch; }
   .scene-editor.on-phone .scene-props { padding: 4px 16px 16px; border: 0; background: var(--ui-bg); overflow: visible; }
-  .scene-editor.on-phone .props-head, .scene-editor.on-phone .props-names { display: none; }
   .editor .scene-editor.on-phone .scene-props textarea { font-size: 1rem; }
 }
 /* The scene list as a sheet: full rows, a tap goes there. */

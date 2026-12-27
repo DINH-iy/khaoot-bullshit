@@ -26706,19 +26706,31 @@
       "en": "Open the scene in the Scene editor."
     },
     "guides.steps2": {
-      "en": "Under the canvas is its bar of steps: before the question, the scene, and after the reveal."
+      "en": "Under the canvas is a line with everything the room sees for this scene, in order.",
+      "nl": "Onder het canvas staat een lijn met alles wat de kamer bij deze scène ziet, op volgorde.",
+      "de": "Unter der Leinwand steht eine Linie mit allem, was der Raum bei dieser Szene sieht, der Reihe nach.",
+      "ro": "Sub pânză e o linie cu tot ce vede camera la această scenă, în ordine."
     },
     "guides.steps3": {
-      "en": "Press Add a step (or the round +) on a side and pick one, such as Title card or Leader."
+      "en": "Press the + at the start or the end and pick a picture, such as Title card or Leader.",
+      "nl": "Druk op de + aan het begin of het eind en kies een plaatje, zoals Titelkaart of Koploper.",
+      "de": "Drück auf das + am Anfang oder am Ende und wähle ein Bild, etwa Titelkarte oder Spitze.",
+      "ro": "Apasă pe + la început sau la sfârșit și alege o imagine, cum ar fi Titlu sau Lider."
     },
     "guides.steps4": {
-      "en": "Click a step in the bar to see it on the canvas and change its settings in the panel."
+      "en": "Click a stop on the line to see it on the canvas and change its settings in the panel.",
+      "nl": "Klik op een punt van de lijn om het op het canvas te zien en de instellingen in het paneel te wijzigen.",
+      "de": "Klick auf einen Punkt der Linie, um ihn auf der Leinwand zu sehen und im Bereich daneben einzustellen.",
+      "ro": "Dă clic pe un punct de pe linie ca să-l vezi pe pânză și să-i schimbi setările în panou."
     },
     "guides.steps5": {
       "en": "Your own slide is an empty slide in that side’s look: add text and pictures to it."
     },
     "guides.steps6": {
-      "en": "The red Remove step takes a step away again."
+      "en": "Remove, at the bottom of its panel, takes a step away again.",
+      "nl": "Verwijderen, onder in het paneel, haalt een stap weer weg.",
+      "de": "Entfernen, unten im Bereich, nimmt einen Schritt wieder weg.",
+      "ro": "Elimină, în josul panoului, scoate din nou un pas."
     },
     "guides.style": {
       "en": "Pick a style"
@@ -48166,28 +48178,49 @@
       "en": "The intro’s own text boxes and pictures: in the room they show over the explanation, not over the question."
     },
     "scene-screens.canvasNoteResults": {
-      "en": "The results’ own text boxes and pictures: in the room they show over the results."
+      "en": "Your own texts and pictures here show over the result.",
+      "nl": "Je eigen teksten en beelden hier staan over de uitslag.",
+      "de": "Eigene Texte und Bilder liegen hier über dem Ergebnis.",
+      "ro": "Textele și imaginile tale de aici apar peste rezultat."
     },
     "scene-screens.canvasResults": {
-      "en": "Results screen"
+      "en": "Results screen",
+      "nl": "Uitslagscherm",
+      "de": "Ergebnisbildschirm",
+      "ro": "Ecranul rezultatului"
     },
     "scene-screens.colour1": {
-      "en": "Background colour"
+      "en": "Background colour",
+      "nl": "Achtergrondkleur",
+      "de": "Hintergrundfarbe",
+      "ro": "Culoarea fundalului"
     },
     "scene-screens.colour2": {
-      "en": "Second colour"
+      "en": "Second colour",
+      "nl": "Tweede kleur",
+      "de": "Zweite Farbe",
+      "ro": "A doua culoare"
     },
     "scene-screens.colourReset": {
-      "en": "{name}: same as the scene"
+      "en": "{name}: same as the scene",
+      "nl": "{name}: zelfde als de scène",
+      "de": "{name}: wie die Szene",
+      "ro": "{name}: ca scena"
     },
     "scene-screens.graphic": {
-      "en": "Graphic behind it"
+      "en": "Graphic behind it",
+      "nl": "Beeld erachter",
+      "de": "Grafik dahinter",
+      "ro": "Grafică în spate"
     },
     "scene-screens.intro": {
       "en": "Intro"
     },
     "scene-screens.noGraphic": {
-      "en": "None"
+      "en": "None",
+      "nl": "Geen",
+      "de": "Keine",
+      "ro": "Fără"
     },
     "scene-screens.noGraphicHint": {
       "en": "Only the background."
@@ -48196,10 +48229,16 @@
       "en": "Its own look. Text boxes and pictures added on the canvas while this screen is shown go on this screen only, over what it shows."
     },
     "scene-screens.ownIntro": {
-      "en": "Own look for the intro"
+      "en": "Its own look",
+      "nl": "Eigen uiterlijk",
+      "de": "Eigenes Aussehen",
+      "ro": "Aspect propriu"
     },
     "scene-screens.ownResults": {
-      "en": "Own look for the results"
+      "en": "Its own look",
+      "nl": "Eigen uiterlijk",
+      "de": "Eigenes Aussehen",
+      "ro": "Aspect propriu"
     },
     "scene-screens.play": {
       "en": "Play"
@@ -48211,7 +48250,10 @@
       "en": "Results"
     },
     "scene-screens.sameAsScene": {
-      "en": "Same as the scene"
+      "en": "Same as the scene",
+      "nl": "Zelfde als de scène",
+      "de": "Wie die Szene",
+      "ro": "Ca scena"
     },
     "scene-screens.sameHint": {
       "en": "Looks the same as the scene. Switch on its own look to give it another background, a graphic, and text boxes and pictures of its own."
@@ -48609,68 +48651,44 @@
     "scene-step.youreNth": {
       "en": "You’re {place}"
     },
-    "scene-steps.aboutCustom": {
-      "en": "An empty slide of your own: put text and pictures on it, then move them on the canvas."
-    },
-    "scene-steps.aboutExplain": {
-      "en": "The rules, the points at stake and the time, before the round starts."
-    },
-    "scene-steps.aboutFirst": {
-      "en": "The standings before the question starts."
-    },
-    "scene-steps.aboutLeader": {
-      "en": "First place, big; ties share it."
-    },
-    "scene-steps.aboutPoints": {
-      "en": "Every player with the points this scene gave them."
-    },
-    "scene-steps.aboutRight": {
-      "en": "Faces, names and +points of everyone who scored."
-    },
-    "scene-steps.aboutScores": {
-      "en": "The totals, moving up from the last time they were shown."
-    },
-    "scene-steps.aboutTerritory": {
-      "en": "The best team of this scene picks a country. A country of another team starts a battle: questions about that country.",
-      "nl": "Het beste team van deze scène kiest een land. Een land van een ander team begint een strijd: vragen over dat land.",
-      "de": "Das beste Team dieser Szene wählt ein Land. Ein Land eines anderen Teams startet einen Kampf: Fragen über dieses Land.",
-      "ro": "Cea mai bună echipă a acestei scene alege o țară. O țară a altei echipe pornește o luptă: întrebări despre acea țară."
-    },
-    "scene-steps.aboutTitle": {
-      "en": "The kind of scene, big. The question isn’t shown yet."
-    },
-    "scene-steps.add": {
-      "en": "Add"
-    },
     "scene-steps.addAfter": {
-      "en": "Add after the reveal"
+      "en": "Add after it",
+      "nl": "Erna toevoegen",
+      "de": "Danach hinzufügen",
+      "ro": "Adaugă după"
     },
     "scene-steps.addAfterLabel": {
       "en": "Add a step after the reveal"
     },
     "scene-steps.addBefore": {
-      "en": "Add before the question"
-    },
-    "scene-steps.addBeforeLabel": {
-      "en": "Add a step before the question"
+      "en": "Add before it",
+      "nl": "Ervoor toevoegen",
+      "de": "Davor hinzufügen",
+      "ro": "Adaugă înainte"
     },
     "scene-steps.addPicture": {
-      "en": "Add a picture"
-    },
-    "scene-steps.addSideStep": {
-      "en": "Add a step {side}"
-    },
-    "scene-steps.addStep": {
-      "en": "Add a step"
+      "en": "Picture",
+      "nl": "Foto",
+      "de": "Bild",
+      "ro": "Imagine"
     },
     "scene-steps.addText": {
-      "en": "Add text"
+      "en": "Text",
+      "nl": "Tekst",
+      "de": "Text",
+      "ro": "Text"
     },
     "scene-steps.added": {
-      "en": "Added"
+      "en": "Added",
+      "nl": "Toegevoegd",
+      "de": "Hinzugefügt",
+      "ro": "Adăugat"
     },
-    "scene-steps.allIn": {
-      "en": "Every step is in · steps always play in this order"
+    "scene-steps.addedNow": {
+      "en": "{step} added",
+      "nl": "{step} toegevoegd",
+      "de": "{step} hinzugefügt",
+      "ro": "{step}: adăugat"
     },
     "scene-steps.answer": {
       "en": "Answer",
@@ -48678,17 +48696,17 @@
       "de": "Antwort",
       "ro": "Răspuns"
     },
-    "scene-steps.barAfter": {
-      "en": "After the reveal"
-    },
-    "scene-steps.barBefore": {
-      "en": "Before the question"
+    "scene-steps.answers": {
+      "en": "Answers",
+      "nl": "Antwoorden",
+      "de": "Antworten",
+      "ro": "Răspunsuri"
     },
     "scene-steps.bigText": {
-      "en": "Big text"
-    },
-    "scene-steps.bigTextHint": {
-      "en": "From the scene type · type to change"
+      "en": "Big text",
+      "nl": "Grote tekst",
+      "de": "Großer Text",
+      "ro": "Text mare"
     },
     "scene-steps.board": {
       "en": "Board",
@@ -48697,64 +48715,100 @@
       "ro": "Tablă"
     },
     "scene-steps.cancel": {
-      "en": "Cancel"
+      "en": "Cancel",
+      "nl": "Annuleren",
+      "de": "Abbrechen",
+      "ro": "Anulează"
+    },
+    "scene-steps.challenge": {
+      "en": "Challenge",
+      "nl": "Uitdaging",
+      "de": "Aufgabe",
+      "ro": "Provocare"
     },
     "scene-steps.change": {
       "en": "Change"
     },
-    "scene-steps.chipAfter": {
-      "en": "Step · after the reveal"
-    },
-    "scene-steps.chipBefore": {
-      "en": "Step · before the question"
-    },
     "scene-steps.chooseAll": {
-      "en": "Choose all"
+      "en": "Choose all",
+      "nl": "Alles kiezen",
+      "de": "Alle wählen",
+      "ro": "Alege tot"
     },
     "scene-steps.chooseNone": {
-      "en": "Choose none"
+      "en": "Choose none",
+      "nl": "Niets kiezen",
+      "de": "Keine wählen",
+      "ro": "Nu alege nimic"
     },
     "scene-steps.close": {
-      "en": "Close"
+      "en": "Close",
+      "nl": "Sluiten",
+      "de": "Schließen",
+      "ro": "Închide"
     },
     "scene-steps.custom": {
-      "en": "Your own slide"
+      "en": "Your own slide",
+      "nl": "Je eigen dia",
+      "de": "Deine eigene Folie",
+      "ro": "Diapozitivul tău"
     },
     "scene-steps.customEmpty": {
       "en": "Your own text"
     },
-    "scene-steps.exampleAfter": {
-      "en": "e.g. who got it right"
+    "scene-steps.drawings": {
+      "en": "Drawings",
+      "nl": "Tekeningen",
+      "de": "Zeichnungen",
+      "ro": "Desene"
     },
-    "scene-steps.exampleBefore": {
-      "en": "e.g. a title card"
+    "scene-steps.duel": {
+      "en": "Duel",
+      "nl": "Duel",
+      "de": "Duell",
+      "ro": "Duel"
     },
     "scene-steps.explain": {
-      "en": "How it works"
+      "en": "How it works",
+      "nl": "Zo werkt het",
+      "de": "So geht’s",
+      "ro": "Cum funcționează"
     },
     "scene-steps.fastestFirst": {
-      "en": "Fastest first"
-    },
-    "scene-steps.finalAbout": {
-      "en": "The teams as they are, on every screen, until the host moves on"
+      "en": "Fastest first",
+      "nl": "Snelste eerst",
+      "de": "Schnellste zuerst",
+      "ro": "Cei mai rapizi întâi"
     },
     "scene-steps.finalTeams": {
-      "en": "Final teams"
+      "en": "The teams",
+      "nl": "De teams",
+      "de": "Die Teams",
+      "ro": "Echipele"
     },
-    "scene-steps.inOrder": {
-      "en": "in this order"
-    },
-    "scene-steps.introLook": {
-      "en": "Intro look"
+    "scene-steps.game": {
+      "en": "Game",
+      "nl": "Spel",
+      "de": "Spiel",
+      "ro": "Joc"
     },
     "scene-steps.introLookHint": {
-      "en": "The steps before the question use the intro’s look"
+      "en": "The steps before it share this look.",
+      "nl": "De stappen ervoor delen dit uiterlijk.",
+      "de": "Die Schritte davor teilen dieses Aussehen.",
+      "ro": "Pașii dinainte au toți acest aspect."
     },
     "scene-steps.introLookRow": {
-      "en": "Intro look"
+      "en": "Look",
+      "nl": "Uiterlijk",
+      "de": "Aussehen",
+      "ro": "Aspect"
     },
     "scene-steps.leader": {
-      "en": "Leader"
+      "en": "Leader",
+      "nl": "Koploper",
+      "de": "Spitze",
+      "ro": "Lider"
     },
     "scene-steps.leaderAlways": {
       "en": "Always",
@@ -48793,88 +48847,97 @@
       "en": "Before"
     },
     "scene-steps.lineUnder": {
-      "en": "Line under it"
+      "en": "Line under it",
+      "nl": "Regel eronder",
+      "de": "Zeile darunter",
+      "ro": "Rândul de sub el"
     },
     "scene-steps.lineUnderPlaceholder": {
-      "en": "Get your phones ready"
+      "en": "Get your phones ready",
+      "nl": "Pak je telefoon er vast bij",
+      "de": "Haltet eure Handys bereit",
+      "ro": "Pregătiți telefoanele"
+    },
+    "scene-steps.lookOwn": {
+      "en": "Its own",
+      "nl": "Eigen",
+      "de": "Eigener",
+      "ro": "Propriu"
+    },
+    "scene-steps.lookScene": {
+      "en": "As the scene",
+      "nl": "Als de scène",
+      "de": "Wie die Szene",
+      "ro": "Ca scena"
     },
     "scene-steps.makeTeams": {
-      "en": "Make teams"
-    },
-    "scene-steps.menuCustom": {
-      "en": "An empty slide: add text and pictures"
-    },
-    "scene-steps.menuExplain": {
-      "en": "Rules, points and time"
-    },
-    "scene-steps.menuFirst": {
-      "en": "Standings before it starts"
-    },
-    "scene-steps.menuLeader": {
-      "en": "First place, ties too"
-    },
-    "scene-steps.menuPoints": {
-      "en": "What each player got"
-    },
-    "scene-steps.menuRight": {
-      "en": "Everyone who scored"
-    },
-    "scene-steps.menuScores": {
-      "en": "The totals, moving up"
-    },
-    "scene-steps.menuTerritory": {
-      "en": "The best team picks a country; another team’s country is a battle",
-      "nl": "Het beste team kiest een land; een land van een ander team is een strijd",
-      "de": "Das beste Team wählt ein Land; das Land eines anderen Teams ist ein Kampf",
-      "ro": "Cea mai bună echipă alege o țară; țara altei echipe înseamnă luptă"
-    },
-    "scene-steps.menuTitle": {
-      "en": "The scene type, big"
+      "en": "Make teams",
+      "nl": "Teams maken",
+      "de": "Teams bilden",
+      "ro": "Fă echipe"
     },
     "scene-steps.mostPoints": {
-      "en": "Most points"
+      "en": "Most points",
+      "nl": "Meeste punten",
+      "de": "Meiste Punkte",
+      "ro": "Cele mai multe puncte"
+    },
+    "scene-steps.noResultHere": {
+      "en": "Only in the room: try the scene to see it",
+      "nl": "Alleen in de kamer: probeer de scène om het te zien",
+      "de": "Nur im Raum: probiere die Szene aus, um es zu sehen",
+      "ro": "Doar în cameră: încearcă scena ca să vezi"
     },
     "scene-steps.noteAfter": {
-      "en": "Step after the scene · {step} · sample players"
+      "en": "Step after the scene · {step} · sample players",
+      "nl": "Stap na de scène · {step} · voorbeeldspelers",
+      "de": "Schritt nach der Szene · {step} · Beispielspieler",
+      "ro": "Pas după scenă · {step} · jucători de probă"
     },
     "scene-steps.noteBefore": {
-      "en": "Step before the scene · {step}"
-    },
-    "scene-steps.notePreview": {
-      "en": "Preview · {step} · not added yet"
+      "en": "Step before the scene · {step}",
+      "nl": "Stap voor de scène · {step}",
+      "de": "Schritt vor der Szene · {step}",
+      "ro": "Pas înainte de scenă · {step}"
     },
     "scene-steps.nothingToSetUp": {
-      "en": "Nothing to set up"
-    },
-    "scene-steps.nothingYet": {
-      "en": "Nothing before or after: the question starts right away and the next scene follows the reveal"
-    },
-    "scene-steps.nothingYetTeams": {
-      "en": "Nothing before or after: the teams are made right away and the next scene follows the final teams"
+      "en": "Nothing to set up: the room passes over it",
+      "nl": "Niets in te richten: de kamer slaat dit over",
+      "de": "Nichts einzurichten: der Raum überspringt es",
+      "ro": "Nimic de pregătit: camera sare peste"
     },
     "scene-steps.order": {
-      "en": "Order"
-    },
-    "scene-steps.orderFoot": {
-      "en": "Steps always play in this order · each is off until added"
-    },
-    "scene-steps.orderShort": {
-      "en": "Steps always play in this order"
+      "en": "Order",
+      "nl": "Volgorde",
+      "de": "Reihenfolge",
+      "ro": "Ordine"
     },
     "scene-steps.ownBoxes": {
-      "en": "Your own text and pictures"
+      "en": "Add your own",
+      "nl": "Zelf iets toevoegen",
+      "de": "Eigenes hinzufügen",
+      "ro": "Adaugă ceva al tău"
     },
     "scene-steps.ownHeading": {
-      "en": "Heading"
-    },
-    "scene-steps.ownHint": {
-      "en": "Click the heading or the small line on the screen to type your own; leave it empty for the standard words."
+      "en": "Heading",
+      "nl": "Kop",
+      "de": "Überschrift",
+      "ro": "Titlu"
     },
     "scene-steps.ownLine": {
       "en": "Small line"
     },
     "scene-steps.ownLineOver": {
-      "en": "Small line over it"
+      "en": "Small line over it",
+      "nl": "Kleine regel erboven",
+      "de": "Kleine Zeile darüber",
+      "ro": "Rând mic deasupra"
+    },
+    "scene-steps.pictures": {
+      "en": "Pictures",
+      "nl": "Foto’s",
+      "de": "Bilder",
+      "ro": "Poze"
     },
     "scene-steps.placeOf": {
       "en": "Place {n} of {count}",
@@ -48889,142 +48952,154 @@
       "ro": "Locul arătat pe pânză"
     },
     "scene-steps.points": {
-      "en": "Points this round"
+      "en": "Points",
+      "nl": "Punten",
+      "de": "Punkte",
+      "ro": "Puncte"
     },
     "scene-steps.question": {
-      "en": "Question"
-    },
-    "scene-steps.removeNamed": {
-      "en": "Remove {step}"
+      "en": "Question",
+      "nl": "Vraag",
+      "de": "Frage",
+      "ro": "Întrebare"
     },
     "scene-steps.removeResultsText": {
-      "en": "Remove results text {number}"
+      "en": "Remove text {number}",
+      "nl": "Tekst {number} verwijderen",
+      "de": "Text {number} entfernen",
+      "ro": "Elimină textul {number}"
     },
     "scene-steps.removeStep": {
-      "en": "Remove step"
+      "en": "Remove",
+      "nl": "Verwijderen",
+      "de": "Entfernen",
+      "ro": "Elimină"
     },
     "scene-steps.removedToast": {
-      "en": "{step} removed"
+      "en": "{step} removed",
+      "nl": "{step} verwijderd",
+      "de": "{step} entfernt",
+      "ro": "{step}: eliminat"
     },
-    "scene-steps.resultsLook": {
-      "en": "Results look"
+    "scene-steps.result": {
+      "en": "Result",
+      "nl": "Uitslag",
+      "de": "Ergebnis",
+      "ro": "Rezultat"
     },
     "scene-steps.resultsLookHint": {
-      "en": "The steps after the reveal use the Results look"
+      "en": "The result and the steps after it share this look.",
+      "nl": "De uitslag en de stappen erna delen dit uiterlijk.",
+      "de": "Das Ergebnis und die Schritte danach teilen dieses Aussehen.",
+      "ro": "Rezultatul și pașii de după au toți acest aspect."
     },
     "scene-steps.resultsLookRow": {
-      "en": "Results look"
+      "en": "Look",
+      "nl": "Uiterlijk",
+      "de": "Aussehen",
+      "ro": "Aspect"
     },
     "scene-steps.resultsShow": {
-      "en": "How the results show"
-    },
-    "scene-steps.resultsShowHint": {
-      "en": "The host can still switch between all at once and one at a time during the game."
+      "en": "How it shows",
+      "nl": "Hoe het te zien is",
+      "de": "So wird es gezeigt",
+      "ro": "Cum se arată"
     },
     "scene-steps.resultsTextN": {
-      "en": "Results text {number}"
+      "en": "Text {number} on the results",
+      "nl": "Tekst {number} op de uitslag",
+      "de": "Text {number} auf dem Ergebnis",
+      "ro": "Textul {number} de pe rezultat"
     },
     "scene-steps.resultsTexts": {
-      "en": "Text on the results (from before the steps)"
+      "en": "Texts on the results",
+      "nl": "Teksten op de uitslag",
+      "de": "Texte auf dem Ergebnis",
+      "ro": "Texte pe rezultat"
     },
     "scene-steps.reveal": {
       "en": "Reveal"
     },
-    "scene-steps.revealAbout": {
-      "en": "How the answers show when the round is over"
-    },
-    "scene-steps.revealAboutMap": {
-      "en": "How the map shows the answer after each place",
-      "nl": "Hoe de kaart het antwoord toont na elke plaats",
-      "de": "Wie die Karte nach jedem Ort die Antwort zeigt",
-      "ro": "Cum arată harta răspunsul după fiecare loc"
-    },
-    "scene-steps.revealChip": {
-      "en": "The scene"
-    },
-    "scene-steps.revealHint": {
-      "en": "Show the scene as the room reveals it"
-    },
-    "scene-steps.revealLookHint": {
-      "en": "The reveal and the steps after it use this look"
-    },
     "scene-steps.right": {
-      "en": "Who got it right"
+      "en": "Who got it right",
+      "nl": "Wie had het goed",
+      "de": "Wer lag richtig",
+      "ro": "Cine a știut"
     },
     "scene-steps.roadFold": {
-      "en": "Fold its steps"
+      "en": "Fold its steps",
+      "nl": "Stappen inklappen",
+      "de": "Schritte einklappen",
+      "ro": "Ascunde pașii"
     },
     "scene-steps.roadOpen": {
-      "en": "Show its steps"
+      "en": "Show its steps",
+      "nl": "Stappen tonen",
+      "de": "Schritte zeigen",
+      "ro": "Arată pașii"
     },
     "scene-steps.roadStep": {
-      "en": "1 step"
+      "en": "1 step",
+      "nl": "1 stap",
+      "de": "1 Schritt",
+      "ro": "1 pas"
     },
     "scene-steps.roadSteps": {
-      "en": "{count} steps"
+      "en": "{count} steps",
+      "nl": "{count} stappen",
+      "de": "{count} Schritte",
+      "ro": "{count} pași"
     },
     "scene-steps.roadTip": {
-      "en": "{scene} · {count} steps"
-    },
-    "scene-steps.sceneNote": {
-      "en": "Step {n} · the question, then the reveal"
-    },
-    "scene-steps.sceneShort": {
-      "en": "Scene"
+      "en": "{scene} · {count} steps",
+      "nl": "{scene} · {count} stappen",
+      "de": "{scene} · {count} Schritte",
+      "ro": "{scene} · {count} pași"
     },
     "scene-steps.scores": {
-      "en": "Scoreboard"
-    },
-    "scene-steps.scoresFirst": {
-      "en": "Scoreboard first"
+      "en": "Scoreboard",
+      "nl": "Scorebord",
+      "de": "Punktestand",
+      "ro": "Clasament"
     },
     "scene-steps.setUp": {
-      "en": "Set up"
-    },
-    "scene-steps.setUpAbout": {
-      "en": "Each team picks its captain, its name and its colour, as the scene lets it"
-    },
-    "scene-steps.setUpNone": {
-      "en": "Nothing to set up: the host and the room skip this step. Let the teams pick their own name or colour to use it."
+      "en": "Set up",
+      "nl": "Inrichten",
+      "de": "Einrichten",
+      "ro": "Pregătire"
     },
     "scene-steps.setUpSkipped": {
       "en": "Skipped in the room: the teams don't pick their own name or colour"
     },
     "scene-steps.showAnswer": {
-      "en": "Show the answer when nobody got it"
+      "en": "Show the answer when nobody got it",
+      "nl": "Toon het antwoord als niemand het wist",
+      "de": "Antwort zeigen, wenn niemand sie wusste",
+      "ro": "Arată răspunsul când nu l-a știut nimeni"
     },
     "scene-steps.showAnswerHint": {
-      "en": "Instead of an empty screen"
+      "en": "Instead of an empty screen",
+      "nl": "In plaats van een leeg scherm",
+      "de": "Statt eines leeren Bildschirms",
+      "ro": "În loc de un ecran gol"
     },
     "scene-steps.showTimes": {
-      "en": "Show answer times"
+      "en": "Show answer times",
+      "nl": "Antwoordtijden tonen",
+      "de": "Antwortzeiten zeigen",
+      "ro": "Arată timpii de răspuns"
     },
     "scene-steps.showTimesHint": {
-      "en": "Under each face, up to 8 players"
-    },
-    "scene-steps.sideAfter": {
-      "en": "after the reveal"
-    },
-    "scene-steps.sideBefore": {
-      "en": "before the question"
-    },
-    "scene-steps.sideStep": {
-      "en": "{side} · 1 step"
-    },
-    "scene-steps.sideSteps": {
-      "en": "{side} · {count} steps"
-    },
-    "scene-steps.stackMore": {
-      "en": "{step} +{count}"
+      "en": "Under each face, up to 8 players",
+      "nl": "Onder elk gezicht, tot 8 spelers",
+      "de": "Unter jedem Gesicht, bis 8 Spieler",
+      "ro": "Sub fiecare față, până la 8 jucători"
     },
     "scene-steps.stripLabel": {
-      "en": "Steps before and after the scene"
-    },
-    "scene-steps.teamsChip": {
-      "en": "The scene"
-    },
-    "scene-steps.teamsNote": {
-      "en": "Make teams, set them up, then the final teams"
+      "en": "What the room sees, in order",
+      "nl": "Wat de kamer ziet, op volgorde",
+      "de": "Was der Raum sieht, der Reihe nach",
+      "ro": "Ce vede camera, în ordine"
     },
     "scene-steps.territory": {
       "en": "Territory",
@@ -49068,32 +49143,65 @@
       "de": "Zeit zum Wählen",
       "ro": "Timp de ales"
     },
-    "scene-steps.theScene": {
-      "en": "The scene"
-    },
     "scene-steps.title": {
-      "en": "Title card"
+      "en": "Title card",
+      "nl": "Titelkaart",
+      "de": "Titelkarte",
+      "ro": "Titlu"
     },
     "scene-steps.useElsewhere": {
-      "en": "Use in other scenes…"
+      "en": "Use in other scenes",
+      "nl": "In andere scènes gebruiken",
+      "de": "In anderen Szenen nutzen",
+      "ro": "Folosește în alte scene"
     },
     "scene-steps.useElsewhereApply": {
-      "en": "Add to {count} scenes"
+      "en": "Add to {count} scenes",
+      "nl": "Aan {count} scènes toevoegen",
+      "de": "Zu {count} Szenen hinzufügen",
+      "ro": "Adaugă la {count} scene"
     },
     "scene-steps.useElsewhereHint": {
-      "en": "The step is added with these settings to the scenes you choose."
+      "en": "The step is added with these settings to the scenes you choose.",
+      "nl": "De stap komt met deze instellingen in de scènes die je kiest.",
+      "de": "Der Schritt kommt mit diesen Einstellungen in die Szenen, die du wählst.",
+      "ro": "Pasul se adaugă cu aceste setări la scenele alese."
     },
     "scene-steps.useElsewhereTitle": {
-      "en": "Use {step} in other scenes"
+      "en": "Use {step} in other scenes",
+      "nl": "{step} in andere scènes gebruiken",
+      "de": "{step} in anderen Szenen nutzen",
+      "ro": "Folosește {step} în alte scene"
     },
     "scene-steps.usedToast": {
-      "en": "{step} added to {count} scenes"
+      "en": "{step} added to {count} scenes",
+      "nl": "{step} toegevoegd aan {count} scènes",
+      "de": "{step} zu {count} Szenen hinzugefügt",
+      "ro": "{step}: adăugat la {count} scene"
+    },
+    "scene-steps.vote": {
+      "en": "Vote",
+      "nl": "Stemmen",
+      "de": "Abstimmung",
+      "ro": "Vot"
     },
     "scene-steps.wait": {
-      "en": "Wait for everyone’s Got it!"
+      "en": "Wait for everyone’s Got it!",
+      "nl": "Wachten tot iedereen Begrepen! tikt",
+      "de": "Warten, bis alle Verstanden! tippen",
+      "ro": "Așteaptă ca toți să atingă Am înțeles!"
     },
     "scene-steps.waitHint": {
-      "en": "The round starts by itself once every phone has tapped Got it!"
+      "en": "The round starts by itself once every phone has tapped Got it!",
+      "nl": "De ronde begint vanzelf als elke telefoon Begrepen! heeft getikt",
+      "de": "Die Runde startet von selbst, sobald alle Verstanden! getippt haben",
+      "ro": "Runda pornește singură după ce toate telefoanele au atins Am înțeles!"
+    },
+    "scene-steps.whoItWas": {
+      "en": "Who it was",
+      "nl": "Wie het was",
+      "de": "Wer es war",
+      "ro": "Cine a fost"
     },
     "scene-text-boxes.add": {
       "en": "Add text box",

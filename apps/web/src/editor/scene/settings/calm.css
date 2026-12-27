@@ -98,6 +98,8 @@
   .calm-main, .calm-button { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 50px; padding: 6px 14px; box-sizing: border-box; border: 0; border-radius: 12px; background: var(--ui-accent); color: var(--ui-on-accent); font: 700 .9375rem/1.2 var(--ui-font); }
   :is(.calm-main.is-soft, .calm-button) { background: var(--ui-soft); color: var(--ui-text); }
 
+  .calm-button.is-danger { background: color-mix(in srgb, var(--ui-danger) 13%, transparent); color: var(--ui-danger); }
+
   /* A game or a file with its picture. */
   .calm-card { display: flex; align-items: center; gap: 13px; min-width: 0; padding: 10px; border-radius: 14px; background: var(--ui-soft); }
   .calm-card-picture { flex: none; display: block; width: 92px; height: 60px; border-radius: 10px; object-fit: cover; overflow: hidden; }
@@ -142,6 +144,10 @@
   .calm-line > svg.calm-wrong { color: var(--ui-warn); }
   .calm-line-name { flex: none; max-width: 62%; overflow-wrap: anywhere; }
   .calm-line-value { flex: 1; min-width: 0; font-weight: 500; color: var(--ui-muted); text-align: right; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+  .scene-screen-fields { display: flex; flex-direction: column; gap: 18px; }
+  .scene-screen-colors { display: flex; flex-direction: column; gap: 8px; }
+  .scene-screen-color { display: flex; align-items: center; gap: 6px; }
 
   /* The six things one can do with the whole scene, at the end of More. */
   .calm-actions { display: flex; gap: 8px; margin-top: 4px; }

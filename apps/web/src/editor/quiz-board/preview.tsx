@@ -44,7 +44,7 @@ export function useBoardLook(definition: Definition, node: Node, index: number) 
 /** A quiz board on the editor's canvas and in its previews (canvas page 70): the room's own screens, and squares to click. */
 export function QuizBoardPreview({ definition, node, index, device, editable = false, phonePicker = true }: { definition: Definition; node: Node; index: number; device: 'sharedScreen' | 'phone' | 'both'; editable?: boolean; phonePicker?: boolean }) {
   const t = useTexts('editor-fields'); const say = useTexts('quiz-board-editor'); const name = useTexts('quiz-board'); const spots = useContext(BoardSpotContext); const slide = useRef<HTMLDivElement>(null); useScreenUnits(slide);
-  const stage = node.stages[index]!; const board = boardOf(stage); const spot = editable && spots?.spot && board && spots.spot.place.category < board.categories.length && spots.spot.place.row < board.rows.length ? spots.spot : null;
+  const stage = node.stages[index]!; const board = boardOf(stage); const spot = (editable || spots?.picture) && spots?.spot && board && spots.spot.place.category < board.categories.length && spots.spot.place.row < board.rows.length ? spots.spot : null;
   const { look, classes, style } = useBoardLook(definition, node, index);
   const teams = playsInTeams(definition, node.key, stage); const waiting = say(spot?.answer ? 'noAnswerYet' : 'typeQuestion');
   const shown = useMemo(() => board && sampleBoard(stage, board, teams, spot, editable, waiting), [stage, teams, spot, editable, waiting]);

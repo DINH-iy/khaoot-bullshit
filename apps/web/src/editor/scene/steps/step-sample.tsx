@@ -17,6 +17,7 @@ import { useScreenUnits } from '../screen-units.js';
 import { backgroundTheme, screenLook } from '../scene-screens.js';
 import { type StepKey } from './step-model.js';
 import { ScenePreview } from '../scene-preview.js';
+import './steps.css';
 
 type RoomStage = NonNullable<RoomSnapshot['view']['stage']>;
 
