@@ -1441,7 +1441,7 @@ Compared on 27 Dec 2026 with the views of this part, side by side, and played th
 | Question with a power-up | The question alone | The power-up's icon and name beside the amount; on a phone a line above the question | It shows for two seconds only; afterwards everybody must still know that wrong costs three times as much. |
 | Steal, Swap, Freeze after *Right* | Straight to *Sam steals from…* | First the answer and the points, a good two seconds | Otherwise nobody sees what the right answer was. |
 | Swap, Freeze, Robin Hood, what happened | Only Steal | The same screen: with Swap the change of both scores, with Freeze the two names | The boards draw one of the four. |
-| Phone, *Steal from who?* | One already chosen | None chosen; also *Skip* under the button | A quick tap would take points from whoever is on top; the spec lets them skip. |
+| Phone, *Steal from who?* | One already chosen | None chosen; also *Random* on top of the list (only Steal) and *Skip* under the button | A quick tap would take points from whoever is on top; the spec lets them skip; the owner asked for Random. |
 | Phone, the others | — | Who is betting or choosing, and *Sam stole from you* with the points | The boards only draw whoever it is about. |
 | Phone, *You got a shield!* | At once | After the points | They want to know what they won first. |
 | All in without a bet | — | The host can go on; it is then about the square's own amount | A phone that is gone must not stop the game. |

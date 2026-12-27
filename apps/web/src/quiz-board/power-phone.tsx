@@ -23,17 +23,20 @@ export function WonShield({ points, line }: { points: number; line: string }) {
   return verdict ? <Verdict right points={points} line={line} /> : <div ref={box} className="qbp-middle is-shield" role="status"><Title size={42}>{t('gotShield')}</Title><Icon name="shield" size={220} /><Title size={32}>{t('nextFree')}</Title></div>;
 }
 
+/** Steal: let chance decide from whom. */
+const RANDOM = 'random';
 const ASK = { steal: 'stealWho', swap: 'swapWho', freeze: 'freezeWho' } as const;
 /** Who can be chosen, the highest score first, and a button to do it (board: Steal, freeze, swap: who?). Also on the host's screen. */
 export function ChooseWho({ state, stage, view, question, disabled, send, host = false }: Pick<PhoneProps, 'state' | 'stage' | 'view' | 'disabled'> & { question: BoardQuestion; send: Send; /** On the host's own screen the heading is there already. */ host?: boolean }) {
   const t = useTexts('quiz-board'); const [chosen, setChosen] = useState<string | null>(null); const [sent, setSent] = useState(false);
   const kind = question.power?.kind === 'swap' || question.power?.kind === 'freeze' ? question.power.kind : 'steal'; const rows = (question.choosable ?? []).map(id => seatOf(state, stage, view, id)).sort((a, b) => Number(b.total ?? 0) - Number(a.total ?? 0));
-  const go = (seat: string | null) => { setSent(true); send('quizBoard.choose', { stageRunId: stage.id, turn: view.turn, seat }); }; const still = disabled || sent; const now = rows.some(seat => seat.id === chosen) ? chosen : null;
+  const go = (seat: string | null) => { setSent(true); send('quizBoard.choose', { stageRunId: stage.id, turn: view.turn, seat }); }; const still = disabled || sent; const random = kind === 'steal' && rows.length > 1; const now = random && chosen === RANDOM || rows.some(seat => seat.id === chosen) ? chosen : null;
+  const target = () => now === RANDOM ? rows[Math.floor(Math.random() * rows.length)]!.id : now;
   // A refused tap (the other just left) can be tried again.
   useEffect(() => { if (!sent) return; const timer = setTimeout(() => setSent(false), 2500); return () => clearTimeout(timer); }, [sent]);
   useEffect(() => { if (!host) rumble(60); }, [host]);
   return <>{!host && <><div className="qbp-who-icon"><Icon name={POWERS[kind].icon} size={84} /></div><Title size={40}>{t(ASK[kind])}</Title></>}
-    <div className="qbp-who" role="group" aria-label={t(ASK[kind])}>{rows.map(seat => <button key={seat.id} type="button" aria-pressed={now === seat.id} disabled={still} onClick={() => setChosen(seat.id)}><SeatMark seat={seat} size={host ? 44 : 70} /><b>{seat.name}</b>{seat.total !== null && <strong>{formatPoints(seat.total)}</strong>}</button>)}</div>
-    <div className="qbp-lock qbp-who-foot"><button type="button" disabled={still || !now} onClick={() => go(now)}>{kind === 'steal' ? t('stealPoints', { points: view.rows[question.row]!.right }) : t(kind === 'swap' ? 'powerSwap' : 'powerFreeze')}</button>
+    <div className="qbp-who" role="group" aria-label={t(ASK[kind])}>{random && <button type="button" aria-pressed={now === RANDOM} disabled={still} onClick={() => setChosen(RANDOM)}><Icon name="dices" size={host ? 34 : 54} /><b>{t('randomWho')}</b></button>}{rows.map(seat => <button key={seat.id} type="button" aria-pressed={now === seat.id} disabled={still} onClick={() => setChosen(seat.id)}><SeatMark seat={seat} size={host ? 44 : 70} /><b>{seat.name}</b>{seat.total !== null && <strong>{formatPoints(seat.total)}</strong>}</button>)}</div>
+    <div className="qbp-lock qbp-who-foot"><button type="button" disabled={still || !now} onClick={() => go(target())}>{kind === 'steal' ? t('stealPoints', { points: view.rows[question.row]!.right }) : t(kind === 'swap' ? 'powerSwap' : 'powerFreeze')}</button>
       <button type="button" className="is-skip" disabled={still} onClick={() => go(null)}>{t('skip')}</button></div></>;
 }

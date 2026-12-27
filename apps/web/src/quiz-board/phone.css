@@ -97,3 +97,4 @@
 .qbp-who b { flex: 1; min-width: 0; overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; } .qbp-who strong { font-weight: 800; font-variant-numeric: tabular-nums; }
 .room .qbp .qbp-lock button.is-skip { min-height: 48px; background: none; color: var(--m); font-size: calc(18px * var(--k)); }
 .qbp-who-foot { display: grid; gap: 4px; }
+.room .qbp .qbp-who button > .app-icon { flex: none; box-sizing: content-box; padding: 0; margin: 0 8px; color: var(--ac); } .room .qbq .qbp-who button > .app-icon { margin: 0 5px; }

@@ -39425,6 +39425,12 @@
       "de": "Richtig? Tausche den Punktestand mit jemandem",
       "ro": "Corect? Schimbă scorul cu cineva"
     },
+    "quiz-board.randomWho": {
+      "en": "Random",
+      "nl": "Willekeurig",
+      "de": "Zufällig",
+      "ro": "La întâmplare"
+    },
     "quiz-board.readIt": {
       "en": "Read it out loud",
       "nl": "Lees het hardop voor",

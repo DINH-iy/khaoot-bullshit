@@ -7747,6 +7747,7 @@ export interface TextKeys {
     | "powerStealLine"
     | "powerSwap"
     | "powerSwapLine"
+    | "randomWho"
     | "readIt"
     | "right"
     | "robinTakes"
