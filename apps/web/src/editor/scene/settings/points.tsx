@@ -13,29 +13,31 @@ export const toPoints = (milli: unknown) => typeof milli === 'string' ? Number(m
 export const toMilli = (points: number | null) => String(Math.max(0, Math.min(MOST, Math.round(points ?? 0))) * 1000);
 /** The points of the first places, or null when there are none. */
 export const placesNow = (value: unknown): number[] | null => { const parsed = PlacesSchema.safeParse(value); return parsed.success ? placePoints(parsed.data).map(entry => Number(entry) / 1000) : null; };
-const withPlaces = <T extends object>(base: T, places: Places | undefined): T => { const copy = { ...base } as Record<string, unknown>; if (places) copy['places'] = places; else delete copy['places']; return copy as T; };
-type Scoring = { kind?: string; awardMilli?: string; maxAwardMilli?: string; places?: Places; correctChoiceKey?: string; answer?: number };
-const scoringOf = (stage: Stage) => (stage['scoring'] as Scoring | undefined) ?? {};
+export const withPlaces = <T extends object>(base: T, places: Places | undefined): T => { const copy = { ...base } as Record<string, unknown>; if (places) copy['places'] = places; else delete copy['places']; return copy as T; };
+export type Scoring = { kind?: string; awardMilli?: string; maxAwardMilli?: string; places?: Places; correctChoiceKey?: string; answer?: number };
+export const scoringOf = (stage: Stage) => (stage['scoring'] as Scoring | undefined) ?? {};
 
 /** Points per place: a box for every place with a + after them, or a total that is shared out. */
-export function PlaceBoxes({ value, onChange, plus = false, fallback }: { value: Places; onChange: (next: Places) => void; /** Extra points, written as +5. */ plus?: boolean; fallback?: string[] }) {
+export function PlaceBoxes({ value, onChange, plus = false, bare = false, fallback }: { /** Only the boxes: the steps ask for sharing out in their own way. */ bare?: boolean; value: Places; onChange: (next: Places) => void; /** Extra points, written as +5. */ plus?: boolean; fallback?: string[] }) {
   const now = placePoints(value); const list = value.kind === 'list' ? value.pointsMilli : null;
   return <div className="calm-places">
-    {list ? <div className={`calm-place-boxes${plus ? ' is-extra' : ''}`} role="group" aria-label={f('eachPlace')}>{list.map((amount, at) => <span key={at} className="calm-place"><label><span>{ordinal(at + 1)}</span>
-      <input type="number" inputMode="numeric" min={0} aria-label={f('place', { ordinal: ordinal(at + 1) })} value={toPoints(amount)} onChange={event => { const text = event.currentTarget.value; onChange({ kind: 'list', pointsMilli: list.map((entry, position) => position === at ? toMilli(Number(text) || 0) : entry) }); }} /></label>
+    {list ? <div className="calm-place-boxes" role="group" aria-label={f('eachPlace')}>{list.map((amount, at) => <span key={at} className="calm-place"><label><span>{ordinal(at + 1)}</span>
+      <input {...(plus ? { type: 'text' } : { type: 'number', min: 0 })} inputMode="numeric" aria-label={f('place', { ordinal: ordinal(at + 1) })} value={plus ? `+${toPoints(amount)}` : toPoints(amount)} onChange={event => { const text = event.currentTarget.value.replace(/[^\d.]/g, ''); onChange({ kind: 'list', pointsMilli: list.map((entry, position) => position === at ? toMilli(Number(text) || 0) : entry) }); }} /></label>
       {list.length > 1 && <button type="button" className="calm-place-remove" aria-label={f('removePlace', { ordinal: ordinal(at + 1) })} title={f('removePlace', { ordinal: ordinal(at + 1) })} onClick={() => onChange({ kind: 'list', pointsMilli: list.filter((_, position) => position !== at) })}><Icon name="x" size={12} /></button>}</span>)}
       {list.length < 12 && <button type="button" className="calm-place-add ui-press" aria-label={f('addPlace')} title={f('addPlace')} onClick={() => onChange({ kind: 'list', pointsMilli: [...list, '0'] })}><Icon name="plus" size={18} /></button>}</div>
       : value.kind === 'split' && <><div className="calm-pair"><NumberBox label={f('total')} value={toPoints(value.totalMilli)} min={0} max={MOST} onChange={points => onChange({ ...value, totalMilli: toMilli(points) })} />
         <NumberBox label={f('numberPlaces')} value={value.places} min={1} max={12} onChange={places => onChange({ ...value, places })} /></div>
         <ChoiceRows titled label={f('howSplit')} value={value.curve} choices={[{ value: 'even', label: f('even'), hint: f('evenHint') }, { value: 'steep', label: f('steep'), hint: f('steepHint') }, { value: 'equal', label: f('equal') }]} onChange={curve => onChange({ ...value, curve })} />
         <p className="calm-note" aria-live="polite">{now.map((amount, at) => f('previewPlace', { ordinal: ordinal(at + 1), points: toPoints(amount) })).join(' · ')}</p></>}
-    <SwitchLine label={t('shareTotal')} hint={t('shareTotalHint')} on={value.kind === 'split'} onChange={on => onChange(on ? { kind: 'split', totalMilli: String(now.reduce((sum, entry) => sum + Number(entry), 0)), places: now.length, curve: 'even' }
-      : { kind: 'list', pointsMilli: now.length ? now : fallback ?? ['10000'] })} />
+    {!bare && <SwitchLine label={t('shareTotal')} hint={t('shareTotalHint')} on={value.kind === 'split'} onChange={on => onChange(on ? { kind: 'split', totalMilli: String(now.reduce((sum, entry) => sum + Number(entry), 0)), places: now.length, curve: 'even' }
+      : { kind: 'list', pointsMilli: now.length ? now : fallback ?? ['10000'] })} />}
   </div>;
 }
+/** What extra for the first places starts with. */
+export const extraStart = (): Places => ({ kind: 'list', pointsMilli: ['5000', '3000', '1000'] });
 /** Extra points for the first places, off until asked for. */
 export function ExtraPlaces({ label, value, onChange }: { label: string; value: Places | undefined; onChange: (next: Places | undefined) => void }) {
-  return <><SwitchLine label={label} on={Boolean(value)} onChange={on => onChange(on ? { kind: 'list', pointsMilli: ['5000', '3000', '1000'] } : undefined)} />{value && <PlaceBoxes plus value={value} onChange={onChange} />}</>;
+  return <><SwitchLine label={label} on={Boolean(value)} onChange={on => onChange(on ? extraStart() : undefined)} />{value && <PlaceBoxes plus value={value} onChange={onChange} />}</>;
 }
 
 /** The usual amounts for one thing, and any other. */
@@ -45,27 +47,27 @@ export function PointChips({ label, value, onChange, presets = [5, 10, 20], hidd
 
 // ---------- judging: the three ways the host gives points ----------
 export type Judging = 'places' | 'criteria' | 'player';
-const judged = (stage: Stage) => stage.kind === 'challenge' ? { max: stage['maxAwardMilli'], places: stage['places'] as Places | undefined } : { max: scoringOf(stage).maxAwardMilli, places: scoringOf(stage).places };
+export const judged = (stage: Stage) => stage.kind === 'challenge' ? { max: stage['maxAwardMilli'], places: stage['places'] as Places | undefined } : { max: scoringOf(stage).maxAwardMilli, places: scoringOf(stage).places };
 export const judgingOf = (stage: Stage): Judging => stage['criteria'] ? 'criteria' : judged(stage).places ? 'places' : 'player';
-const setPlaces = (stage: Stage, places: Places | undefined): Stage => stage.kind === 'challenge' ? withPlaces(stage, places) : { ...stage, scoring: withPlaces(scoringOf(stage), places) };
+export const setPlaces = (stage: Stage, places: Places | undefined): Stage => stage.kind === 'challenge' ? withPlaces(stage, places) : { ...stage, scoring: withPlaces(scoringOf(stage), places) };
 export function withJudging(stage: Stage, way: Judging): Stage {
   if (way === judgingOf(stage)) return stage; const { criteria: _criteria, ...rest } = stage; const plain = setPlaces(rest as Stage, undefined);
   return way === 'player' ? plain : way === 'places' ? setPlaces(plain, { kind: 'list', pointsMilli: ['10000', '6000', '3000'] }) : { ...plain, criteria: [{ key: 'c1', name: f('criterionExample'), awardMilli: '5000' }] };
 }
-export function JudgingRows({ stage, edit, label = t('judging'), titled = false }: Pick<SettingContext, 'stage' | 'edit'> & { label?: string; titled?: boolean }) {
-  return <ChoiceRows titled={titled} label={label} value={judgingOf(stage)} choices={[{ value: 'places', label: t('judgePlaces'), icon: 'list-ordered' }, { value: 'criteria', label: t('judgeCategories'), icon: 'tag' }, { value: 'player', label: t('judgePlayer'), icon: 'star' }]}
+export function JudgingRows({ stage, edit, label = t('judging'), titled = false, hints }: Pick<SettingContext, 'stage' | 'edit'> & { label?: string; titled?: boolean; /** What each way is, in a few words (the steps). */ hints?: Record<Judging, string> }) {
+  return <ChoiceRows titled={titled} label={label} value={judgingOf(stage)} choices={[{ value: 'places', label: t('judgePlaces'), icon: 'list-ordered', hint: hints?.places }, { value: 'criteria', label: t('judgeCategories'), icon: 'tag', hint: hints?.criteria }, { value: 'player', label: t('judgePlayer'), icon: 'star', hint: hints?.player }]}
     onChange={way => edit(current => withJudging(current, way), 'judging')} />;
 }
 const freshKey = (criteria: readonly JudgingCriterion[]) => { let index = criteria.length + 1; while (criteria.some(entry => entry.key === `c${index}`)) index += 1; return `c${index}`; };
 /** What the host's points are, for the way chosen under Judging. */
-export function JudgedPoints({ stage, edit, titled = true }: Pick<SettingContext, 'stage' | 'edit'> & { titled?: boolean }) {
+export function JudgedPoints({ stage, edit, titled = true, addShown = false }: Pick<SettingContext, 'stage' | 'edit'> & { titled?: boolean; addShown?: boolean }) {
   const way = judgingOf(stage); const { max, places } = judged(stage); const criteria = (stage['criteria'] as JudgingCriterion[] | undefined) ?? [];
   const setCriteria = (next: JudgingCriterion[], field = 'criteria') => edit(current => ({ ...current, criteria: next }), field);
   const most = <PointChips label={t('mostPlayer')} value={toPoints(max)} onChange={value => edit(current => current.kind === 'challenge' ? { ...current, maxAwardMilli: toMilli(value) } : { ...current, scoring: { ...scoringOf(current), maxAwardMilli: toMilli(value) } }, 'points')} />;
   if (way === 'criteria') return <RowList label={t('youJudgeOn')} titled={titled} max={MAX_CRITERIA} min={1} maxLength={40} rows={criteria.map((entry, at) => ({ key: entry.key, value: entry.name, placeholder: f('criterionName', { number: at + 1 }),
     after: <input className="calm-input calm-amount" type="number" inputMode="numeric" min={0} aria-label={f('criterionPointsFor', { name: entry.name || String(at + 1) })} value={toPoints(entry.awardMilli)}
       onChange={event => { const text = event.currentTarget.value; setCriteria(criteria.map(other => other.key === entry.key ? { ...other, awardMilli: toMilli(Number(text) || 0) } : other), `criterion-${entry.key}-points`); }} /> }))}
-    words={{ field: number => f('criterionName', { number }), remove: number => f('removeCriterion', { name: criteria[number - 1]?.name || String(number) }), add: f('addCriterion') }}
+    words={{ field: number => f('criterionName', { number }), remove: number => f('removeCriterion', { name: criteria[number - 1]?.name || String(number) }), add: f('addCriterion'), addShown }}
     onType={(key, name) => setCriteria(criteria.map(entry => entry.key === key ? { ...entry, name } : entry), `criterion-${key}`)} onRemove={key => setCriteria(criteria.filter(entry => entry.key !== key))}
     onAdd={() => setCriteria([...criteria, { key: freshKey(criteria), name: f('criterionName', { number: criteria.length + 1 }), awardMilli: '5000' }])} />;
   if (way === 'places') return <><Field group label={f('eachPlace')}><PlaceBoxes value={places!} onChange={next => edit(current => setPlaces(current, next), 'places')} /></Field>{most}</>;

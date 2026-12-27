@@ -44,12 +44,12 @@ function useAnswerColours({ definition, node, index }: Pick<SettingContext, 'def
   const language = useLanguage(); const game = layerOf(definition, { kind: 'game' }); const scene = layerOf(definition, { kind: 'scene', nodeKey: node.key, stageIndex: index });
   return buildLook({ ...mergePresentationTexts(game, scene), themes: [game.theme, scene.theme] }, language).theme.colors.answers ?? [];
 }
-export function QuizAnswers(props: Pick<SettingContext, 'definition' | 'node' | 'index' | 'stage' | 'edit' | 'readOnly'>) {
+export function QuizAnswers({ titled = true, ...props }: Pick<SettingContext, 'definition' | 'node' | 'index' | 'stage' | 'edit' | 'readOnly'> & { titled?: boolean }) {
   const { stage, edit, readOnly } = props; const b = useTexts('editor-bar'); const colours = useAnswerColours(props); const input = stage['input'] as ChoiceInput; const options = input.options ?? [];
   const scoring = stage['scoring'] as { kind?: string; correctChoiceKey?: string } | undefined; const right = scoring?.kind === 'correct-choice'; const fixed = quizKind(input) === 'true-false';
   const set = (change: (options: AnswerOption[]) => AnswerOption[], field: string) => edit(current => { const next = change((current['input'] as ChoiceInput).options ?? []); const score = current['scoring'] as typeof scoring;
     return { ...current, input: { ...(current['input'] as object), options: next }, ...(score?.kind === 'correct-choice' && !next.some(option => option.key === score.correctChoiceKey) ? { scoring: { ...score, correctChoiceKey: next[0]!.key } } : {}) }; }, field);
-  return <RowList label={b('answersHead')} inside max={12} min={2} maxLength={MAX_ANSWER_LABEL_LENGTH} readOnly={readOnly} fixed={fixed}
+  return <RowList label={b('answersHead')} titled={titled} inside max={12} min={2} maxLength={MAX_ANSWER_LABEL_LENGTH} readOnly={readOnly} fixed={fixed}
     rows={options.map((option, at) => { const correct = right && scoring!.correctChoiceKey === option.key; return { key: option.key, value: option.label, tile: String.fromCharCode(65 + at), colour: colours[at % Math.max(1, colours.length)] ?? 'var(--ui-accent)',
       after: right && <button type="button" className="calm-tick ui-press" aria-pressed={correct} aria-label={i('isCorrect', { label: option.label })} title={b(correct ? 'correctIs' : 'correctAsk')} disabled={readOnly}
         onClick={() => edit(current => ({ ...current, scoring: { ...(current['scoring'] as object), correctChoiceKey: option.key } }), 'correct')}><Icon name="check" size={20} /></button>,
@@ -77,7 +77,7 @@ export const numberSetting: SettingMaker = ({ stage, edit, readOnly }) => ({ ico
 export const sliderSetting: SettingMaker = ({ stage, edit, readOnly }) => { const { step = 1, unit = '' } = stage['input'] as { step?: number; unit?: string };
   return { icon: 'sliders-horizontal', name: t('stepsUnit'), value: [step, unit].filter(Boolean).join(' '), body: <GuessNumberFields calm="slider" stage={stage} edit={edit} readOnly={readOnly} /> }; };
 
-const SENDS = [['image', 'pictures'], ['gif', 'gifs'], ['video', 'videos']] as const;
+export const SENDS = [['image', 'pictures'], ['gif', 'gifs'], ['video', 'videos']] as const;
 /** What the phones can send: any of the three, and at least one. */
 export function SendsChips({ stage, edit, readOnly }: Part) {
   const accept = (stage['input'] as { accept?: string[] }).accept ?? [];
@@ -87,10 +87,10 @@ export function SendsChips({ stage, edit, readOnly }: Part) {
 export const sendsSetting: SettingMaker = context => ({ icon: 'image', name: t('theyCanSend'), value: '', body: <SendsChips {...context} /> });
 
 // ---------- who wins ----------
-export function WhoWins(context: Pick<SettingContext, 'definition' | 'node' | 'stage' | 'edit' | 'readOnly' | 'setWinner'> & { /** The steps ask for the judging on the next step. */ judging?: boolean; titled?: boolean }) {
-  const { definition, node, stage, edit, readOnly, setWinner, judging = true, titled = true } = context; const [asking, setAsking] = useState<Winner>(); const now = winnerOf(definition, node.key, stage); const guessed = guessedElsewhere(definition, node.key, stage.key);
+export function WhoWins(context: Pick<SettingContext, 'definition' | 'node' | 'stage' | 'edit' | 'readOnly' | 'setWinner'> & { /** The steps ask for the judging on the next step. */ judging?: boolean; titled?: boolean; voteHint?: string }) {
+  const { definition, node, stage, edit, readOnly, setWinner, judging = true, titled = true, voteHint } = context; const [asking, setAsking] = useState<Winner>(); const now = winnerOf(definition, node.key, stage); const guessed = guessedElsewhere(definition, node.key, stage.key);
   return <><ChoiceRows titled={titled} label={t('whoWins')} value={now} readOnly={readOnly} onChange={next => now === 'vote' ? setAsking(next) : setWinner(next)}
-    choices={[{ value: 'vote', label: t('everybodyVotes'), icon: 'heart', hint: now === 'vote' ? t('voteIsNext') : undefined, disabled: guessed }, { value: 'host', label: t('youGive'), icon: 'crown', disabled: guessed }, { value: 'nobody', label: t('nobody'), icon: 'smile' }]} />
+    choices={[{ value: 'vote', label: t('everybodyVotes'), icon: 'heart', hint: voteHint ?? (now === 'vote' ? t('voteIsNext') : undefined), disabled: guessed }, { value: 'host', label: t('youGive'), icon: 'crown', disabled: guessed }, { value: 'nobody', label: t('nobody'), icon: 'smile' }]} />
     {guessed && <p className="calm-note">{t('guessedElsewhere')}</p>}
     {judging && now === 'host' && <JudgedPoints stage={stage} edit={edit} />}
     {asking && <ConfirmDialog title={t('removeVoteAsk')} text={t('removeVoteText')} confirm={t('removeVote')} onCancel={() => setAsking(undefined)} onConfirm={() => { const next = asking; setAsking(undefined); setWinner(next); }} />}</>;

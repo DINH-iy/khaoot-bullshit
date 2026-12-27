@@ -136,5 +136,5 @@ export function PlaceholderSuggestions() {
     onPointerDown={event => event.preventDefault()}>
     {matches.map((entry, position) => <div key={entry.token} role="option" aria-selected={position === index} className="placeholder-suggest-item"
       onClick={() => pick(entry.token)}><code>{entry.token}</code><span>{entry.label}</span></div>)}
-  </div>, open.field.closest('.editor') ?? document.body);
+  </div>, open.field.closest('dialog[open], .editor') ?? document.body);
 }

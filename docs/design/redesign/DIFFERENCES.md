@@ -1532,3 +1532,22 @@ Compared on 27 Dec 2026 with every view of the page, side by side, in dark and l
 | Canvas | A step that is pointed at was shown on the canvas before | It no longer is | The small picture shows it, in its place. |
 | Map game with places | Nothing | *Place 1 of 8* over the canvas, beside *View* | It stood in the old bar. |
 | A chosen step's panel | Not drawn | Its icon and name, its settings, *Add your own*, *Look*, *Use in other scenes* and *Remove* | A panel of page 73, as the plan says. |
+
+## 71 Setting up a scene step by step (step 11.11)
+
+Compared on 27 Dec 2026 with the views of the page, side by side.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Picture | *Find a GIF* | *YouTube* | The editor cannot search GIFs: the GIF search is for the chat in the room and may not be stored. A GIF you upload is a picture in the library; YouTube clips are in the app already. |
+| A new scene | Empty, with dashed boxes on the screen; *Everybody votes* chosen | The standard words, selected so that typing replaces them, and *Nobody* chosen | Only pressing Next gives the same scene as adding one always did. |
+| First step | Only the field | Under it *Always go through the steps*; also in the editor's menu | It has to be found where the window is in the way. |
+| Who plays | In a challenge | Also in the other rounds when the game has teams | Then it matters. *Who gets the points* stands under it, also on the calm screen. |
+| Drawing | One of three | Boxes to tick | *Blind* and *Finish a doodle* go together. |
+| Writing | *A joke, A caption, An excuse* | The names the app has: *Finish the joke*, *Caption this*, *Best excuse* | The real editor is right. |
+| You give the points | One step | Two more, *Judging* and *Points*, as in a challenge | Otherwise it could not be set there. |
+| Or share one amount | Three buttons | Also *Together*, the amount; the boxes show what each place gets | Typing in a box makes the points your own again. |
+| Time | Four choices | A fifth, *Other*, only when the time is another one | A time that was typed must show. |
+| Six steps | Not drawn | Smaller names | So that they fit. |
+| The end | *Add another question* | Also *round* and *challenge*; kinds one uses once say *Your scene is ready!* | A second introduction is rare. |
+| The screen | A sample in large letters | The real screen of this scene in its own style | The rule for every preview. |

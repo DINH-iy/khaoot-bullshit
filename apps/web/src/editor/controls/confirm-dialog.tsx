@@ -5,9 +5,9 @@ import { useEffect, useRef } from 'react';
  * remove something. Enter confirms (the confirm button has focus), Escape or a
  * click outside keeps everything.
  */
-export function ConfirmDialog({ title, text, confirm, onConfirm, onCancel }: { title: string; text: string; confirm: string; onConfirm: () => void; onCancel: () => void }) {
+export function ConfirmDialog({ title, text, confirm, onConfirm, onCancel, safe = false }: { /** The focus starts on Keep, so Enter removes nothing. */ safe?: boolean; title: string; text: string; confirm: string; onConfirm: () => void; onCancel: () => void }) {
   const button = useRef<HTMLButtonElement>(null);
-  useEffect(() => { const previous = document.activeElement as HTMLElement | null; button.current?.focus(); return () => previous?.focus?.(); }, []);
+  useEffect(() => { const previous = document.activeElement as HTMLElement | null; (safe ? button.current?.previousElementSibling as HTMLElement | null : button.current)?.focus(); return () => previous?.focus?.(); }, []);
   return <div className="ed-dialog-backdrop" onPointerDown={event => { if (event.target === event.currentTarget) onCancel(); }}>
     <div className="ed-dialog" role="alertdialog" aria-modal="true" aria-labelledby="ed-dialog-title" aria-describedby="ed-dialog-text"
       onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); onCancel(); } if (event.key === 'Tab') { event.preventDefault(); (document.activeElement === button.current ? event.currentTarget.querySelector<HTMLButtonElement>('.ed-dialog-keep') : button.current)?.focus(); } }}>

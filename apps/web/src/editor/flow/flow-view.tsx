@@ -9,7 +9,7 @@ import { cornersToKeep, middleOf, movePiece, pieceAt, pointAlong, routeArrow, ro
 import { anyGrouped, arrowsOf, collapsedConnections, grouped, groupAppearance, groupsIn, groupView, type FlowGroup, isOneGroup, updateGroupAppearance, ungrouped, withWholeGroups } from './groups.js';
 import {
   addConnectedScene, addDrawGames, addScene, autoLayout, duplicateScenes, pasteScenes, CARD_HEIGHT, CARD_WIDTH, cardHeight, cardText, connect, connectProblem, deleteScene, disconnect, freeSpot, GRID, inputPort,
-  SCENE_TYPES, END_SCREEN, followingScenes, isEndTeamsScene, playsInTeams, bendsOf, insertOnEdge, insertPrefab, isBendKey, isGroupKey, isRoute, lineUp, prefabFrom, optionsOf, outputPort, PORT_Y, snap, snapCard, straightenAll, withBends, SNAP_RADIUS, type Guides, type Point, type Positions,
+  SCENE_TYPES, END_SCREEN, followingScenes, isEndTeamsScene, playsInTeams, bendsOf, insertOnEdge, insertPrefab, isBendKey, isGroupKey, isRoute, lineUp, prefabFrom, optionsOf, outputPort, PORT_Y, snap, snapCard, straightenAll, withBends, SNAP_RADIUS, type Guides, type Point, type Positions, type Definition,
 } from '../model.js';
 import { ActionMenu, ContextMenu } from '../controls/action-menu.js';
 import { copyScenesToClipboard, readSceneClipboard } from './scene-clipboard.js';
@@ -44,7 +44,7 @@ const FLOAT_TOP = 44; const FLOAT_BOTTOM = 36;
 const BLOCKED = { self: 'bSelf', circle: 'bCircle', 'same-scene': 'bSame' } as const;
 const blockedText = (reason: string) => reason in BLOCKED ? t(BLOCKED[reason as keyof typeof BLOCKED]) : '';
 
-export function FlowView({ d, selected, setSelected, focus = null, live, onOpenScene, onHelp, onEndScreen, zoomShortcuts, toolsSlot, summary }: { zoomShortcuts: ZoomShortcuts; toolsSlot: HTMLElement | null; summary: string; d: DraftState; selected: string[]; setSelected: (keys: string[]) => void; focus?: { key: string; at: number } | null; live: LiveState; onOpenScene: (key: string) => void; onHelp: () => void; onEndScreen?: () => void }) {
+export function FlowView({ d, selected, setSelected, focus = null, live, onOpenScene, onHelp, onEndScreen, zoomShortcuts, toolsSlot, summary, onAdded }: { /** A scene was just added: its steps open over the map. */ onAdded: (next: Definition, nodeKey: string) => void; zoomShortcuts: ZoomShortcuts; toolsSlot: HTMLElement | null; summary: string; d: DraftState; selected: string[]; setSelected: (keys: string[]) => void; focus?: { key: string; at: number } | null; live: LiveState; onOpenScene: (key: string) => void; onHelp: () => void; onEndScreen?: () => void }) {
   const readOnly = d.readOnly;
   const definition = d.definition!; const { positions, setPositions, change, setNotice } = d;
   const gameId = d.draft?.gameId;
@@ -391,7 +391,7 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
     games.keys.forEach((key, index) => { placed = { ...placed, [key]: freeSpot(games.definition, placed, key, { x: snap(spot.x + CARD_WIDTH + GRID * 4), y: snap(spot.y + index * (192 + GRID)) }) }; });
     // The draw and its games are one group: selected and moved together, Alt-click takes one scene.
     if (games.keys.length) placed = grouped(placed, [result.key, ...games.keys]);
-    change(games.definition, placed); setAdding(null); select([result.key]); requestAnimationFrame(() => reveal(spot));
+    change(games.definition, placed); setAdding(null); select([result.key]); onAdded(games.definition, result.key); requestAnimationFrame(() => reveal(spot));
   };
   const selectedBends = selectedEdge ? bendsOf(positions, selectedEdge) : [];
   // The selected arrow's actions (its toolbar and its right-click menu).
@@ -552,7 +552,7 @@ export function FlowView({ d, selected, setSelected, focus = null, live, onOpenS
   };
   // Add scene (the button, or A): the picker opens under the button; the new scene lands in the upper middle of what is on screen.
   const addAnywhere = () => { const rect = canvas.current?.getBoundingClientRect(); setAdding({ from: null, option: undefined, at: { x: (16 - view.x) / view.zoom, y: (60 - view.y) / view.zoom }, place: { x: (-view.x + (rect?.width ?? 800) / 3) / view.zoom, y: (-view.y + 120) / view.zoom - 72 } }); };
-  const addFirst = (type: 'intro' | 'quiz') => { const result = addScene(definition, type); const at = { x: snap((-view.x + size.width / 2) / view.zoom - CARD_WIDTH / 2), y: snap((-view.y + size.height / 2) / view.zoom - 96) }; change({ ...result.definition, startNodeKey: result.key }, { ...positions, [result.key]: at }); select([result.key]); };
+  const addFirst = (type: 'intro' | 'quiz') => { const result = addScene(definition, type); const at = { x: snap((-view.x + size.width / 2) / view.zoom - CARD_WIDTH / 2), y: snap((-view.y + size.height / 2) / view.zoom - 96) }; const next = { ...result.definition, startNodeKey: result.key }; change(next, { ...positions, [result.key]: at }); select([result.key]); onAdded(next, result.key); };
   const problemsBy = useMemo(() => { const map = new Map<string, DefinitionIssue[]>(); for (const issue of d.issues) if (issue.nodeKey) map.set(issue.nodeKey, [...(map.get(issue.nodeKey) ?? []), issue]); return map; }, [d.issues]);
   const nodes = definition.nodes; const single = selected.length === 1 ? nodes.find(node => node.key === selected[0]) : undefined;
   // The end screen (owner, 14 Dec 2026): every game ends on it; the scenes that end the game point to it. It opens

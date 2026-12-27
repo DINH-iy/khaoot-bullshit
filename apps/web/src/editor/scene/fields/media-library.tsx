@@ -109,7 +109,8 @@ interface ScenePicker {
  * The shared media library (board SceneMedia): the files as tiles, the chosen one in a details pane on the right, and
  * Library · From YouTube · Trim a song in the head. With onPick or a scene, Use this (or uploading) also adds the file.
  */
-export function MediaLibraryDialog({ current, only, title, context, onPick, scene, onSlideImage, editCurrent = false, onClose, readOnly = false, onTop = false, into }: {
+export function MediaLibraryDialog({ current, only, title, context, onPick, scene, onSlideImage, editCurrent = false, onClose, readOnly = false, onTop = false, into, start }: {
+  /** The kind of file it opens on, or the field for a YouTube clip. */ start?: 'image' | 'video' | 'audio' | 'youtube' | undefined;
   current?: string | undefined; only?: LibraryKind; title?: string;
   /** Over another app dialog (a library picker's Open the media library, from inside the mixer). */
   onTop?: boolean;
@@ -126,7 +127,7 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
   const yt = useTexts('youtube-clip');
   const sceneText = useTexts('scene-media-edit');
   const [sceneFile, setSceneFile] = useState<SceneMedia | undefined>(editCurrent ? scene?.media : undefined);
-  const [youtube, setYouTube] = useState(editCurrent && Boolean(scene?.clip));
+  const [youtube, setYouTube] = useState(start === 'youtube' || (editCurrent && Boolean(scene?.clip)));
   const [library, setLibrary] = useState<MediaLibrary>(); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
   const [edit, setEdit] = useState<AudioEdit>();
   const [added, setAdded] = useState<LibraryItem>(); const [cut, setCut] = useState(false);
@@ -140,7 +141,7 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
         void roomApi(`/api/host/media/${undone.id}/remove`, {}).then(load).catch(cause => setError(explain(cause))).finally(() => setBusy(false)); } } : {}) });
   }, [added]); // eslint-disable-line react-hooks/exhaustive-deps
   const [foot, setFoot] = useState<HTMLDivElement | null>(null);
-  const [filter, setFilter] = useState<LibraryKind | 'all'>(only ?? 'all');
+  const [filter, setFilter] = useState<LibraryKind | 'all'>(only ?? (start && start !== 'youtube' ? start : 'all'));
   const [query, setQuery] = useState('');
   const [chosen, setChosen] = useState<string | undefined>(current);
   const [dropping, setDropping] = useState(false);

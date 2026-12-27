@@ -1,11 +1,11 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { isMinigameKey, parseMinigameSettings, type GeoSettings, type MinigameKey, type MinigameSettings } from '@party/contracts';
+import { isMinigameKey, parseMinigameSettings, type MinigameKey, type MinigameSettings } from '@party/contracts';
 import { useLanguage } from '../../i18n/language.js';
 import { useTexts } from '../../i18n/texts.js';
 import { isDefaultGraphQuestion } from '../../minigames/draw-the-graph/graph-question.js';
 import { Icon } from '../controls/icons.js';
-import { MAP_GAME, mapPresetFor, mapPresetOf, mapPresetSettings } from '../controls/map-presets.js';
+import { MAP_GAME, mapPresetOf, mapPresetSettings } from '../controls/map-presets.js';
 import { storedGraphs } from '../graph-library/stored-graphs.js';
 import { updateStage, withMinigame, type Definition, type Stage } from '../model.js';
 import { GraphDataImport, type GraphImport } from '../scene/fields/graph-data-import.js';
@@ -13,16 +13,13 @@ import { SavedGraphSelect } from '../scene/fields/saved-graph-select.js';
 import { ScenePreviewDialog } from '../scene/scene-preview.js';
 import { setUpButtons, type SetUpButton } from './buttons.js';
 import { SetUpScreens } from './screens.js';
+import { chosenCard } from './chosen-card.js';
 import { wallCard } from './wall-cards.js';
 import { GamePicture, MinigameWall, useModal } from './wall.js';
 import './set-up.css';
 import './fields.css';
 
-/** The card a scene stands for on the wall: its minigame, or the way its map is played. */
-export function chosenCard(stage: Stage): string | undefined {
-  const game = String(stage['game'] ?? ''); if (!isMinigameKey(game)) return undefined;
-  return game === MAP_GAME ? mapPresetFor(stage['settings'] as Partial<GeoSettings> | undefined) : game;
-}
+export { chosenCard };
 /** The scene with another game chosen on the wall. It keeps nothing of the old game's settings; the same card changes nothing. */
 export function withCard(stage: Stage, key: string, definition: Definition): Stage {
   if (key === chosenCard(stage)) return stage; const preset = mapPresetOf(key);

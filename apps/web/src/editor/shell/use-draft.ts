@@ -45,6 +45,11 @@ export function useDraft(gameId: string, historyIdentity: string | undefined) {
   const latest = useRef<{ definition?: Definition; positions: Positions }>({ positions: {} });
   latest.current = { ...(definition ? { definition } : {}), positions };
   const lastRecord = useRef<{ at: number; group: string }>({ at: 0, group: '' });
+  // While somebody goes through the steps of a scene, everything they change is one undo step. `joined`: that step is there already.
+  const visit = useRef<{ joined: boolean } | null>(null);
+  /** From now on every change is part of one undo step; with `join` the change made last (adding the scene) is too. */
+  const beginVisit = useCallback((join: boolean) => { visit.current = { joined: join }; }, []);
+  const endVisit = useCallback(() => { visit.current = null; lastRecord.current = { at: 0, group: '' }; }, []);
   // While a card or arrow is being dragged, other people's changes wait: the drag works on what was on screen when it began.
   const dragging = useRef(false); const waiting = useRef<Draft | undefined>(undefined);
   const show = (next: Snapshot) => { latest.current = next; setDefinition(next.definition); setPositions(next.positions); };
@@ -145,9 +150,10 @@ export function useDraft(gameId: string, historyIdentity: string | undefined) {
     // `before`: card positions from before a drag, since the screen already shows the dragged ones.
     const from = { definition: current.definition, positions: before ?? current.positions }; // A scene added along with another (a Pick teams scene's End teams) gets a spot too.
     const to = { definition: next, positions: placeUnplaced(next, nextPositions ?? current.positions) };
-    const grouped = Boolean(group) && group === lastRecord.current.group && now - lastRecord.current.at < 1200;
+    const visiting = visit.current; const grouped = visiting ? visiting.joined : Boolean(group) && group === lastRecord.current.group && now - lastRecord.current.at < 1200;
+    if (visiting) visiting.joined = true;
     setHistory(previous => {
-      if (grouped && previous.undo.length) { const first = previous.undo.at(-1)!.before; return { undo: [...previous.undo.slice(0, -1), { before: first, after: to, label: describeStep(first as Required<Snapshot>, to as Required<Snapshot>), at: now }], redo: [] }; }
+      if (grouped && previous.undo.length) { const last = previous.undo.at(-1)!; const first = visiting ? rebased(last, from) : last.before; return { undo: [...previous.undo.slice(0, -1), { before: first, after: to, label: describeStep(first as Required<Snapshot>, to as Required<Snapshot>), at: now }], redo: [] }; }
       return { undo: [...previous.undo.slice(-HISTORY_LIMIT + 1), { before: from, after: to, label: describeStep(from as Required<Snapshot>, to as Required<Snapshot>), at: now }], redo: [] };
     });
     lastRecord.current = { at: now, group };
@@ -168,7 +174,7 @@ export function useDraft(gameId: string, historyIdentity: string | undefined) {
       current = fromDoc(combine(toDoc(from), toDoc(current), toDoc(to)));
       (kind === 'undo' ? redo : undo).push(step);
     }
-    show(current); lastRecord.current = { at: 0, group: '' };
+    show(current); lastRecord.current = { at: 0, group: '' }; if (visit.current) visit.current.joined = false;
     setHistory({ undo, redo });
     schedule();
   };
@@ -237,11 +243,19 @@ export function useDraft(gameId: string, historyIdentity: string | undefined) {
     : code === 'REVISION_CONFLICT' ? 'Someone just changed the game. Try again in a moment.' : 'Rehearsing did not work. Check the server is running and try again.';
 
   return { draft, loadError, definition, positions, setPositions, issues: displayIssues, save, saveNow: flush, notice, setNotice, busy, load, change, publish, play, startRoom, rehearse, tryOnBench, previewRoom, adopt, refresh, readOnly, setReadOnly, can, mayEdit,
-    undo: () => restore('undo'), redo: () => restore('redo'), restore,
+    undo: () => restore('undo'), redo: () => restore('redo'), restore, beginVisit, endVisit,
     // Your steps in words, for the history list: done (oldest first) and undone (the next redo last).
     steps: { undo: history.undo.map(step => ({ label: step.label, at: step.at })), redo: history.redo.map(step => ({ label: step.label, at: step.at })) }, canUndo: !readOnly && history.undo.length > 0, canRedo: !readOnly && history.redo.length > 0 };
 }
 export type DraftState = ReturnType<typeof useDraft>;
+
+/**
+ * Where a long step began, with what others changed since worked in: `now` is the game just before our next change. Without
+ * this, undoing the step would also undo what somebody else did while it was going on.
+ */
+export function rebased(step: { before: Snapshot; after: Snapshot }, now: Snapshot): Snapshot {
+  const after = toDoc(step.after); const current = toDoc(now); return same(after, current) ? step.before : fromDoc(combine(after, toDoc(step.before), current));
+}
 
 /** This browser's own key, so each browser of each person has its own practice room (the server keeps one per key). */
 function browserKey() {

@@ -71,13 +71,13 @@ export function NumberBox({ label, value, onChange, min, max, unit, readOnly = f
       onBlur={() => setTyped(value === undefined ? '' : String(value))} />{unit && <span aria-hidden="true">{unit}</span>}</span></label>;
 }
 /** A few numbers that are used most, and *Other* for any other one. */
-export function NumberChips({ label, value, presets, onChange, min = 0, max = 999_999, unit, readOnly = false, titled = false, none, name = String, lines }: {
-  label: string; value: number | null; presets: readonly number[]; onChange: (value: number | null) => void; min?: number; max?: number; unit?: string; readOnly?: boolean; titled?: boolean; /** What *no number at all* is called. */ none?: string; name?: (value: number) => string; lines?: readonly number[];
+export function NumberChips({ label, value, presets, onChange, min = 0, max = 999_999, unit, readOnly = false, titled = false, none, name = String, lines, exact = false }: {
+  label: string; value: number | null; presets: readonly number[]; onChange: (value: number | null) => void; min?: number; max?: number; unit?: string; readOnly?: boolean; titled?: boolean; /** What *no number at all* is called. */ none?: string; name?: (value: number) => string; lines?: readonly number[]; /** *Other* only stands there while the number is another one (the steps). */ exact?: boolean;
 }) {
   const t = useTexts('scene-calm'); const [other, setOther] = useState(false); const isPreset = value === null ? none !== undefined : presets.includes(value);
   const now = other || !isPreset ? 'other' : value === null ? 'none' : String(value);
   return <><Chips label={label} titled={titled} value={now} readOnly={readOnly} {...(lines ? { lines } : {})}
-    choices={[...presets.map(preset => ({ value: String(preset), label: name(preset) })), ...(none === undefined ? [] : [{ value: 'none', label: none }]), { value: 'other', label: t('other') }]}
+    choices={[...presets.map(preset => ({ value: String(preset), label: name(preset) })), ...(none === undefined ? [] : [{ value: 'none', label: none }]), ...(exact && now !== 'other' ? [] : [{ value: 'other', label: t('other') }])]}
     onChange={next => { setOther(next === 'other'); if (next === 'other') { if (value === null) onChange(presets[1] ?? min); } else onChange(next === 'none' ? null : Number(next)); }} />
     {now === 'other' && <NumberBox hidden label={label} value={value ?? undefined} min={min} max={max} {...(unit ? { unit } : {})} readOnly={readOnly} autoFocus={other} onChange={onChange} />}</>;
 }
@@ -89,7 +89,7 @@ export function SwitchLine({ label, on, onChange, hint, readOnly = false }: { la
 }
 
 export interface ListRow { key: string; value: string; /** The tile in front: a letter, a number or a mark, in its own colour. */ tile?: ReactNode; colour?: string | undefined; placeholder?: string | undefined; after?: ReactNode; /** Under the whole row. */ below?: ReactNode }
-export interface ListWords { field: (position: number) => string; remove: (position: number) => string; move?: (position: number) => string; add: string }
+export interface ListWords { field: (position: number) => string; remove: (position: number) => string; move?: (position: number) => string; add: string; /** The words stand next to the + (the steps). */ addShown?: boolean }
 /**
  * Rows to type in (boards: Answers, The right order, Teams, Categories). The tile moves a row: drag it, or press the arrow
  * keys on it; on a touch screen the arrows next to it do. Enter adds a row and goes to it.
@@ -124,6 +124,6 @@ export function RowList({ rows, words, max, min = 0, maxLength, onType, onRemove
               <button type="button" aria-label={t('moveDown', { number: at + 1 })} disabled={at === rows.length - 1} onClick={() => onMove!(row.key, at + 1)}><Icon name="chevron-down" size={15} /></button></span>}
             {inside && remove}</span>}</span>
         {row.after}{!inside && remove}{row.below}</div>; })}
-      {!readOnly && !fixed && <button type="button" className="calm-add ui-press" aria-label={words.add} title={words.add} disabled={rows.length >= max} onClick={add}><Icon name="plus" size={18} /></button>}
+      {!readOnly && !fixed && <button type="button" className="calm-add ui-press" aria-label={words.add} title={words.add} disabled={rows.length >= max} onClick={add}><Icon name="plus" size={18} />{words.addShown && <span>{words.add}</span>}</button>}
     </div></div>;
 }

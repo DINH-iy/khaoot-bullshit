@@ -5,6 +5,7 @@ import type { SceneContentTarget } from '../text-edits.js';
 import type { Winner } from './who-wins.js';
 import type { SettingKind } from './setting-list.js';
 
+export type MediaStart = 'image' | 'video' | 'audio' | 'youtube';
 /** The scene a setting belongs to, and how to change it. The calm screen (page 73) and the steps (page 71) both make one. */
 export interface SettingContext {
   definition: Definition; node: Node; index: number; stage: Stage; kind: SettingKind; readOnly: boolean; phone: boolean;
@@ -12,7 +13,7 @@ export interface SettingContext {
   /** Changes anything else in the game: a wheel, the playlist, another scene. */ change: (next: Definition, group?: string, /** Scenes it adds, which get a place on the Flow canvas. */ added?: readonly string[]) => void;
   /** Who wins this round: adds its Vote scene, or takes that away. */ setWinner: (winner: Winner) => void;
   /** Opens another setting of this scene in the same panel. */ open: (key: string) => void;
-  /** The library, for the scene's picture, video or song. */ media: { open: boolean; editCurrent: boolean; show: (editCurrent?: boolean) => void; close: () => void; selected: string | undefined; select: (key?: string) => void; /** Selects the picture on the canvas. */ onCanvas?: (() => void) | undefined };
+  /** The library, for the scene's picture, video or song. */ media: { open: boolean; editCurrent: boolean; show: (editCurrent?: boolean, start?: MediaStart) => void; /** What the library opens on. */ start?: MediaStart | undefined; /** The window the library has to be in to be on top of it. */ into?: Element | null | undefined; close: () => void; selected: string | undefined; select: (key?: string) => void; /** Selects the picture on the canvas. */ onCanvas?: (() => void) | undefined };
   texts: { target: SceneContentTarget; select: (target: SceneContentTarget) => void };
   addTeams: (stage: Stage) => void; /** Opens another scene. */ toScene: (key: string) => void; /** Shows this scene in Flow. */ toFlow: () => void; /** Adds a part after this one. */ addPart?: (() => void) | undefined; tryIt?: (() => void) | undefined;
 }

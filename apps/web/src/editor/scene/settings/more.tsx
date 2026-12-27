@@ -46,10 +46,10 @@ export function SceneLibrary({ context }: { context: SettingContext }) {
   const { definition, stage, edit, media: library } = context; const { media, clip } = mediaOf(stage); const images = sceneSlideImages(stage); if (!library.open || context.readOnly) return null;
   const words = `${m('forGame', { game: definition.title })} · ${stageLabel(stage)}`; const set = (source: Parameters<typeof withMedia>[1]) => { edit(current => withMedia(current, source), 'media'); library.close(); };
   const onSlide = images.length < MAX_SLIDE_IMAGES ? (item: LibraryItem) => { const key = uniqueKey('picture', images.map(image => image.key)); edit(current => setSlideImages(current, [...sceneSlideImages(current), { key, id: item.id, ...defaultSlideImagePlace(images.length) }]), 'slide-images'); library.select(key); library.close(); } : undefined;
-  return hasOwnMedia(stage) ? <MediaLibraryDialog current={media?.id} scene={{ media, clip, onMedia: next => set({ media: next }), onYouTube: next => set({ youtube: next }) }} onSlideImage={onSlide} editCurrent={library.editCurrent} context={words} onClose={library.close} />
-    : <MediaLibraryDialog only="image" context={words} onPick={onSlide} onClose={library.close} />;
+  return hasOwnMedia(stage) ? <MediaLibraryDialog current={media?.id} scene={{ media, clip, onMedia: next => set({ media: next }), onYouTube: next => set({ youtube: next }) }} onSlideImage={onSlide} editCurrent={library.editCurrent} context={words} onClose={library.close} start={library.start} into={library.into} />
+    : <MediaLibraryDialog only="image" context={words} onPick={onSlide} onClose={library.close} into={library.into} />;
 }
-export function PictureBody({ context }: { context: SettingContext }) {
+export function PictureBody({ context, slim = false }: { context: SettingContext; /** Only the picture itself with Change, Crop and Delete (the steps). */ slim?: boolean }) {
   const { stage, edit, media: library, readOnly } = context; const { media, clip } = mediaOf(stage); const [removing, setRemoving] = useState(false); const name = useMediaName(media?.id); const own = hasOwnMedia(stage); const images = sceneSlideImages(stage);
   const add = <button type="button" className="calm-main is-soft ui-press" aria-haspopup="dialog" disabled={readOnly || (!own && images.length >= MAX_SLIDE_IMAGES)} onClick={() => library.show(false)}><Icon name="plus" size={18} />{t(own && !media && !clip ? 'addMedia' : 'addPicture')}</button>;
   return <>{clip && <p className="calm-note"><a href={youtubeWatchUrl(clip.videoId, clip.startSeconds)} target="_blank" rel="noreferrer">{translate('youtube-clip', 'open')}</a> {translate('youtube-clip', 'where')}</p>}
@@ -58,8 +58,8 @@ export function PictureBody({ context }: { context: SettingContext }) {
       {media && <button type="button" className="ui-press" aria-haspopup="dialog" onClick={() => library.show(true)}>{t(media.kind === 'image' ? 'crop' : 'trim')}</button>}
       <button type="button" className="is-danger ui-press" aria-label={m('removeFromScene')} onClick={() => setRemoving(true)}><Icon name="trash-2" size={17} />{t('delete')}</button></div>}
     {!media && !clip && add}
-    {own && (media || clip) && <MediaSettings stage={stage} onChange={next => edit(() => next, 'media')} />}
-    {!readOnly && <SlideImageSettings stage={stage} selected={library.selected} select={library.select} edit={edit} />}
+    {!slim && own && (media || clip) && <MediaSettings stage={stage} onChange={next => edit(() => next, 'media')} />}
+    {!slim && !readOnly && <SlideImageSettings stage={stage} selected={library.selected} select={library.select} edit={edit} />}
     {removing && <ConfirmDialog title={m('removeSceneAsk')} text={m(media ? 'staysInLibrary' : 'removeSceneClip')} confirm={m('removeFromScene')} onConfirm={() => { setRemoving(false); edit(current => withMedia(current, {}), 'media'); }} onCancel={() => setRemoving(false)} />}</>;
 }
 /** On a cutscene the picture stands on the scene's own screen: a card, or a button to choose one. */

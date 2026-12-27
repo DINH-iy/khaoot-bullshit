@@ -6,7 +6,13 @@ import { FlowView } from '../flow/flow-view.js';
 import { SceneView, sceneOrder } from '../scene/scene-view.js';
 import { useLive } from '../live/use-live.js';
 import { LookView } from '../look/look-view.js';
-import { COLUMN_STEP, SCENE_GROUPS, SCENE_TYPES, addScene as addSceneTo, cardText, estimateMinutes, freeSpot, isCardKey, isRoute, snap, type SceneType } from '../model.js';
+import { COLUMN_STEP, SCENE_GROUPS, SCENE_TYPES, addScene as addSceneTo, cardText, estimateMinutes, freeSpot, isCardKey, isRoute, snap, type Definition, type SceneType } from '../model.js';
+import { addAnother } from '../scene/setup/another.js';
+import { setStepsOn, stepsOn as readStepsOn, useStepsOn } from '../scene/setup/memory.js';
+import { SetupWindow } from '../scene/setup/setup-window.js';
+import { hasSetup } from '../scene/setup/steps.js';
+import type { SetupTarget } from '../scene/setup/target.js';
+import { settingKind } from '../scene/settings/setting-list.js';
 import { MINIGAME_KEYS } from '@party/contracts';
 import { useDraft } from './use-draft.js';
 import { hostMenuHref, mayDo, useHostAccess, type HostRole } from '../../owner/use-host-access.js';
@@ -83,7 +89,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   const d = useDraft(gameId, historyIdentity); const t = useTexts('editor-shell'); const b = useTexts('editor-bar');
   // The game's own placeholder fields: tinted in texts, offered in the { } menu and the suggestions.
   const fieldNames = (d.definition ? fieldsOf(d.definition) : []).map(field => field.name); useGameFields(fieldNames);
-  const mediaText = useTexts('editor-media'); const graphText = useTexts('graph-library');
+  const mediaText = useTexts('editor-media'); const graphText = useTexts('graph-library'); const setupText = useTexts('scene-setup');
   const [zoomShortcuts, setZoomShortcuts] = useState(readZoomShortcuts);
   const changeZoomShortcuts = (shortcuts: ZoomShortcuts) => { setZoomShortcuts(shortcuts); rememberZoomShortcuts(shortcuts); };
   const [libraryOpen, setLibraryOpen] = useState(false);
@@ -129,6 +135,15 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
     const keydown = (event: KeyboardEvent) => shortcuts.current(event, Boolean((event.target as HTMLElement).closest(TYPING)));
     window.addEventListener('keydown', keydown); return () => window.removeEventListener('keydown', keydown);
   }, []);
+  // The steps of a scene (page 71), over whichever editor is open. Everything done in them is one step in the history.
+  const [setup, setSetup] = useState<SetupTarget | null>(null); const visits = useRef(0); const stepsAlways = useStepsOn();
+  const { beginVisit, endVisit } = d;
+  const openSetup = (nodeKey: string, stageKey: string, fresh: boolean) => { beginVisit(fresh); setSetup({ nodeKey, stageKey, fresh, visit: visits.current += 1 }); };
+  /** A scene was just added: its steps open, unless one switched them off or it has none. */
+  const sceneAdded = (next: Definition, nodeKey: string, index = 0) => {
+    const stage = next.nodes.find(node => node.key === nodeKey)?.stages[index]; if (!stage || d.readOnly || !readStepsOn() || !hasSetup(settingKind(stage, next.startNodeKey === nodeKey && index === 0))) return;
+    openSetup(nodeKey, stage.key, true);
+  };
   const chord = useRef<{ key: string; at: number } | null>(null);
   const gamesHref = hostMenuHref(role);
   if (d.loadError) return <main className="editor-message"><p role="alert" className="error">{d.loadError}</p>{gamesHref && <p><a href={gamesHref}>{t('backToGames')}</a></p>}</main>;
@@ -165,6 +180,15 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
     const result = addSceneTo(definition, type); const wanted = { x: snap(base.x + COLUMN_STEP), y: snap(base.y) };
     d.change(result.definition, { ...d.positions, [result.key]: freeSpot(result.definition, { ...d.positions, [result.key]: wanted }, result.key, wanted) });
     setSelected([result.key]); if (view === 'look') setView('scene'); requestAnimationFrame(() => setFocus({ key: result.key, at: Date.now() }));
+    sceneAdded(result.definition, result.key);
+  };
+  const closeSetup = (nodeKey: string | null) => { endVisit(); setSetup(null);
+    // What opened the steps is often gone (the list of scenes to add): the keyboard goes on in the scene, or on the map.
+    requestAnimationFrame(() => { if (!document.activeElement || document.activeElement === document.body) document.querySelector<HTMLElement>('.calm-panel :is(textarea, input, button):not(:disabled), .flow-add')?.focus({ preventScroll: true }); });
+    if (nodeKey) { setSelected([nodeKey]); if (view === 'flow') setFocus({ key: nodeKey, at: Date.now() }); } };
+  const addAnotherScene = (nodeKey: string, index: number) => {
+    const next = addAnother(definition, d.positions, nodeKey, index); endVisit(); d.change(next.definition, next.positions); setSelected([next.nodeKey]);
+    openSetup(next.nodeKey, next.definition.nodes.find(node => node.key === next.nodeKey)!.stages[next.index]!.key, true);
   };
 
   const problems: ProblemRow[] = d.issues.map((issue, index) => {
@@ -204,6 +228,8 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
     ...(role ? [{ key: 'media', icon: 'image' as const, label: mediaText('library'), sub: b('mediaSub'), run: () => setLibraryOpen(true) },
       { key: 'graphs', icon: 'chart-column' as const, label: graphText('title'), sub: b('graphsSub'), run: () => setGraphsOpen(true) }] : []),
     { key: 'copy', icon: 'copy', label: b('copyExport'), sub: b('copyExportSub'), run: () => openPanel('export') },
+    // The steps of a new scene, on or off for the person at this browser.
+    ...(d.mayEdit ? [{ key: 'steps', icon: 'footprints' as const, label: setupText('always'), checked: stepsAlways, run: () => setStepsOn(!stepsAlways) }] : []),
     // View only: look through the game without changing anything by accident.
     ...(d.mayEdit ? [{ key: 'viewOnly', icon: 'eye' as const, label: b('viewOnly'), kbd: KEYS.view, checked: d.readOnly, run: () => d.setReadOnly(!d.readOnly) }] : []),
   ];
@@ -284,12 +310,13 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
       onLibrary={() => { setMusicOpen(false); setLibraryOpen(true); }} onClose={() => setMusicOpen(false)} />}
     {savePoints && <SavePointsPanel gameId={gameId} d={d} onClose={() => setSavePoints(false)} />}
     {inviting && <InvitePanel gameId={gameId} role={role} onClose={() => setInviting(false)} />}
+    {setup && <SetupWindow key={setup.visit} d={d} target={setup} phone={phone} inFlow={view === 'flow'} onAnother={addAnotherScene} onClose={closeSetup} />}
     {settings && <GameSettingsPanel readOnly={d.readOnly} definition={definition} problems={gameIssues.map(issue => ({ message: issue.message, path: issue.path ?? '' }))} onChange={(next, group) => d.change(next, undefined, group)} onLook={() => setView('look')} onMusic={tab => { setSettings(false); setMusicOpen(tab ?? true); }} start={settingsStart} onClose={() => { setSettings(false); setSettingsStart(undefined); }} />}
     {exporting && <ExportPanel text={JSON.stringify({ ...definition, editor: { positions: d.positions } }, null, 2)} outline={() => gameOutline(definition)} title={definition.title} scenes={definition.nodes.length} onCopyGame={d.can('game.copy') && allowed.make ? copyGame : null} onClose={() => setExporting(false)} />}
     <main className="editor-main" data-view={view}>
       <h1 className="visually-hidden">{t(VIEW_NAMES[view])}: {definition.title}</h1>
-      {view === 'flow' ? <FlowView zoomShortcuts={zoomShortcuts} toolsSlot={cornerSlot} summary={overview} d={d} selected={selected} setSelected={setSelected} focus={focus} live={live} onHelp={() => setHelping(true)} onOpenScene={key => { setSelected([key]); setView('scene'); }} onEndScreen={() => { setSettingsStart('awards'); openPanel('settings'); }} />
-        : view === 'scene' ? <SceneView commands={sceneCommands} d={d} selected={selected} setSelected={setSelected} peers={live.peers} onOpenFlow={key => { setSelected([key]); setView('flow'); }} /> : <LookView d={d} selected={selected} gameId={gameId} />}
+      {view === 'flow' ? <FlowView zoomShortcuts={zoomShortcuts} toolsSlot={cornerSlot} summary={overview} d={d} selected={selected} setSelected={setSelected} focus={focus} live={live} onHelp={() => setHelping(true)} onOpenScene={key => { setSelected([key]); setView('scene'); }} onAdded={sceneAdded} onEndScreen={() => { setSettingsStart('awards'); openPanel('settings'); }} />
+        : view === 'scene' ? <SceneView onAdded={sceneAdded} onSteps={(nodeKey, stageKey) => openSetup(nodeKey, stageKey, false)} commands={sceneCommands} d={d} selected={selected} setSelected={setSelected} peers={live.peers} onOpenFlow={key => { setSelected([key]); setView('flow'); }} /> : <LookView d={d} selected={selected} gameId={gameId} />}
       {/* Bottom left on the map: its tools (zoom, Tidy up, Tips); History is in the top bar. */}
       {phone ? <PhoneDock {...bar} /> : <div className="editor-corner" data-empty={view === 'flow' ? undefined : ''}><div className="corner-bar"><span className="corner-slot" ref={setCornerSlot} /></div></div>}
     </main>

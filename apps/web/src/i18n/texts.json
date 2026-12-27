@@ -48276,6 +48276,444 @@
     "scene-screens.summaryResults": {
       "en": "Results have their own look"
     },
+    "scene-setup.afterTeams": {
+      "en": "Comes after a Pick teams scene",
+      "nl": "Komt na een scène Teams kiezen",
+      "de": "Kommt nach einer Szene Teams wählen",
+      "ro": "Vine după o scenă Alege echipele"
+    },
+    "scene-setup.always": {
+      "en": "Always go through the steps",
+      "nl": "Altijd de stappen doorlopen",
+      "de": "Immer durch die Schritte gehen",
+      "ro": "Parcurge mereu pașii"
+    },
+    "scene-setup.another_challenge": {
+      "en": "Add another challenge",
+      "nl": "Nog een uitdaging",
+      "de": "Noch eine Challenge",
+      "ro": "Încă o provocare"
+    },
+    "scene-setup.another_question": {
+      "en": "Add another question",
+      "nl": "Nog een vraag",
+      "de": "Noch eine Frage",
+      "ro": "Încă o întrebare"
+    },
+    "scene-setup.another_round": {
+      "en": "Add another round",
+      "nl": "Nog een ronde",
+      "de": "Noch eine Runde",
+      "ro": "Încă o rundă"
+    },
+    "scene-setup.answerKind": {
+      "en": "Kind of answers",
+      "nl": "Soort antwoorden",
+      "de": "Art der Antworten",
+      "ro": "Felul răspunsurilor"
+    },
+    "scene-setup.answers": {
+      "en": "Answers",
+      "nl": "Antwoorden",
+      "de": "Antworten",
+      "ro": "Răspunsuri"
+    },
+    "scene-setup.atMost": {
+      "en": "At most, per player",
+      "nl": "Hoogstens, per speler",
+      "de": "Höchstens, pro Person",
+      "ro": "Cel mult, de jucător"
+    },
+    "scene-setup.back": {
+      "en": "Back",
+      "nl": "Terug",
+      "de": "Zurück",
+      "ro": "Înapoi"
+    },
+    "scene-setup.blindHint": {
+      "en": "They see their own lines at the end",
+      "nl": "Ze zien hun eigen lijnen pas aan het eind",
+      "de": "Ihre Linien sehen sie erst am Ende",
+      "ro": "Își văd liniile abia la final"
+    },
+    "scene-setup.categoriesHint": {
+      "en": "Like funniest or best teamwork",
+      "nl": "Zoals grappigste of beste samenwerking",
+      "de": "Etwa das Lustigste oder das beste Team",
+      "ro": "De exemplu cel mai amuzant"
+    },
+    "scene-setup.category": {
+      "en": "Category",
+      "nl": "Categorie",
+      "de": "Kategorie",
+      "ro": "Categorie"
+    },
+    "scene-setup.categoryNote": {
+      "en": "Each one goes to a winner. A tie? Then both get all the points.",
+      "nl": "Elke categorie heeft een winnaar. Gelijk? Dan krijgen beide alle punten.",
+      "de": "Jede geht an die Besten. Gleichstand? Dann bekommen beide alle Punkte.",
+      "ro": "Fiecare are un câștigător. Egalitate? Atunci amândoi primesc toate punctele."
+    },
+    "scene-setup.close": {
+      "en": "Close, and keep what is there",
+      "nl": "Sluiten en bewaren wat er staat",
+      "de": "Schließen und alles behalten",
+      "ro": "Închide și păstrează ce ai făcut"
+    },
+    "scene-setup.done": {
+      "en": "Done",
+      "nl": "Klaar",
+      "de": "Fertig",
+      "ro": "Gata"
+    },
+    "scene-setup.doodleHint": {
+      "en": "You draw the start",
+      "nl": "Jij tekent het begin",
+      "de": "Du zeichnest den Anfang",
+      "ro": "Tu desenezi începutul"
+    },
+    "scene-setup.explainFirst": {
+      "en": "So you can explain it first",
+      "nl": "Zodat je het eerst kunt uitleggen",
+      "de": "So kannst du es erst erklären",
+      "ro": "Ca să poți explica întâi"
+    },
+    "scene-setup.finishDoodle": {
+      "en": "Finish a doodle",
+      "nl": "Een krabbel afmaken",
+      "de": "Eine Kritzelei fertig zeichnen",
+      "ro": "Termină o mâzgăleală"
+    },
+    "scene-setup.forRight": {
+      "en": "Points for a right answer",
+      "nl": "Punten voor een goed antwoord",
+      "de": "Punkte für eine richtige Antwort",
+      "ro": "Puncte pentru un răspuns corect"
+    },
+    "scene-setup.how": {
+      "en": "How",
+      "nl": "Hoe",
+      "de": "Wie",
+      "ro": "Cum"
+    },
+    "scene-setup.howDraw": {
+      "en": "How do they draw?",
+      "nl": "Hoe tekenen ze?",
+      "de": "Wie zeichnen sie?",
+      "ro": "Cum desenează?"
+    },
+    "scene-setup.howJudge": {
+      "en": "How do you judge it?",
+      "nl": "Hoe beoordeel je het?",
+      "de": "Wie bewertest du es?",
+      "ro": "Cum îi notezi?"
+    },
+    "scene-setup.howLong": {
+      "en": "How long?",
+      "nl": "Hoelang?",
+      "de": "Wie lange?",
+      "ro": "Cât timp?"
+    },
+    "scene-setup.howMuch": {
+      "en": "How much can you give?",
+      "nl": "Hoeveel kun je geven?",
+      "de": "Wie viel kannst du geben?",
+      "ro": "Cât poți da?"
+    },
+    "scene-setup.judgeOn": {
+      "en": "What do you judge on?",
+      "nl": "Waarop beoordeel je?",
+      "de": "Was bewertest du?",
+      "ro": "Ce notezi?"
+    },
+    "scene-setup.justDraw": {
+      "en": "Just draw",
+      "nl": "Gewoon tekenen",
+      "de": "Einfach zeichnen",
+      "ro": "Desen liber"
+    },
+    "scene-setup.keepIt": {
+      "en": "Keep it?",
+      "nl": "Bewaren?",
+      "de": "Behalten?",
+      "ro": "O păstrezi?"
+    },
+    "scene-setup.keepText": {
+      "en": "You did not write anything in this scene yet.",
+      "nl": "Je hebt nog niets in deze scène geschreven.",
+      "de": "In dieser Szene steht noch nichts von dir.",
+      "ro": "Încă nu ai scris nimic în această scenă."
+    },
+    "scene-setup.longDraw": {
+      "en": "How long do they draw?",
+      "nl": "Hoelang tekenen ze?",
+      "de": "Wie lange zeichnen sie?",
+      "ro": "Cât timp desenează?"
+    },
+    "scene-setup.longGet": {
+      "en": "How long do they get?",
+      "nl": "Hoelang krijgen ze?",
+      "de": "Wie viel Zeit haben sie?",
+      "ro": "Cât timp au?"
+    },
+    "scene-setup.longMuch": {
+      "en": "How long, how much?",
+      "nl": "Hoelang, hoeveel?",
+      "de": "Wie lange, wie viel?",
+      "ro": "Cât timp, câte puncte?"
+    },
+    "scene-setup.longWrite": {
+      "en": "How long do they write?",
+      "nl": "Hoelang schrijven ze?",
+      "de": "Wie lange schreiben sie?",
+      "ro": "Cât timp scriu?"
+    },
+    "scene-setup.mostCategories": {
+      "en": "This is the most: {count} categories.",
+      "nl": "Dit is het maximum: {count} categorieën.",
+      "de": "Das ist das Maximum: {count} Kategorien.",
+      "ro": "Acesta e maximul: {count} categorii."
+    },
+    "scene-setup.next": {
+      "en": "Next",
+      "nl": "Volgende",
+      "de": "Weiter",
+      "ro": "Înainte"
+    },
+    "scene-setup.pictureWith": {
+      "en": "A picture with it?",
+      "nl": "Een plaatje erbij?",
+      "de": "Ein Bild dazu?",
+      "ro": "Și o imagine?"
+    },
+    "scene-setup.pictureWithIt": {
+      "en": "Picture with it",
+      "nl": "Plaatje erbij",
+      "de": "Bild dazu",
+      "ro": "Cu o imagine"
+    },
+    "scene-setup.placesGet": {
+      "en": "What do the places get?",
+      "nl": "Wat krijgen de plekken?",
+      "de": "Was bekommen die Plätze?",
+      "ro": "Ce primesc locurile?"
+    },
+    "scene-setup.placesHint": {
+      "en": "You tap who comes where",
+      "nl": "Jij tikt aan wie waar komt",
+      "de": "Du tippst an, wer wo landet",
+      "ro": "Tu alegi cine pe ce loc iese"
+    },
+    "scene-setup.playerHint": {
+      "en": "You type how many",
+      "nl": "Jij typt hoeveel",
+      "de": "Du tippst ein, wie viele",
+      "ro": "Tu scrii câte"
+    },
+    "scene-setup.ready_challenge": {
+      "en": "Your challenge is ready!",
+      "nl": "Je uitdaging is klaar!",
+      "de": "Deine Challenge ist fertig!",
+      "ro": "Provocarea ta e gata!"
+    },
+    "scene-setup.ready_question": {
+      "en": "Your question is ready!",
+      "nl": "Je vraag is klaar!",
+      "de": "Deine Frage ist fertig!",
+      "ro": "Întrebarea ta e gata!"
+    },
+    "scene-setup.ready_round": {
+      "en": "Your round is ready!",
+      "nl": "Je ronde is klaar!",
+      "de": "Deine Runde ist fertig!",
+      "ro": "Runda ta e gata!"
+    },
+    "scene-setup.ready_scene": {
+      "en": "Your scene is ready!",
+      "nl": "Je scène is klaar!",
+      "de": "Deine Szene ist fertig!",
+      "ro": "Scena ta e gata!"
+    },
+    "scene-setup.removeIt": {
+      "en": "Remove it",
+      "nl": "Weghalen",
+      "de": "Entfernen",
+      "ro": "Elimină"
+    },
+    "scene-setup.sameNext": {
+      "en": "The next one starts with the same time and points",
+      "nl": "De volgende begint met dezelfde tijd en punten",
+      "de": "Die nächste startet mit derselben Zeit und denselben Punkten",
+      "ro": "Următoarea începe cu același timp și aceleași puncte"
+    },
+    "scene-setup.shareOne": {
+      "en": "Or share one amount",
+      "nl": "Of verdeel één bedrag",
+      "de": "Oder eine Summe teilen",
+      "ro": "Sau împarte o sumă"
+    },
+    "scene-setup.share_equal": {
+      "en": "Same for all",
+      "nl": "Iedereen gelijk",
+      "de": "Alle gleich",
+      "ro": "La fel"
+    },
+    "scene-setup.share_even": {
+      "en": "Even",
+      "nl": "Gelijkmatig",
+      "de": "Gleichmäßig",
+      "ro": "Treptat"
+    },
+    "scene-setup.share_steep": {
+      "en": "Most for 1st",
+      "nl": "Meeste voor 1e",
+      "de": "Meist für 1.",
+      "ro": "Mai mult locul 1"
+    },
+    "scene-setup.skip": {
+      "en": "Skip",
+      "nl": "Overslaan",
+      "de": "Überspringen",
+      "ro": "Sari peste"
+    },
+    "scene-setup.specialHint": {
+      "en": "Like 2 against 2, or 1 against the rest",
+      "nl": "Zoals 2 tegen 2, of 1 tegen de rest",
+      "de": "Etwa 2 gegen 2 oder 1 gegen alle",
+      "ro": "De exemplu 2 contra 2 sau 1 contra restului"
+    },
+    "scene-setup.startWith": {
+      "en": "Or start with",
+      "nl": "Of begin met",
+      "de": "Oder beginne mit",
+      "ro": "Sau începe cu"
+    },
+    "scene-setup.stepOf": {
+      "en": "Step {number} of {count}.",
+      "nl": "Stap {number} van {count}.",
+      "de": "Schritt {number} von {count}.",
+      "ro": "Pasul {number} din {count}."
+    },
+    "scene-setup.steps": {
+      "en": "Steps",
+      "nl": "Stappen",
+      "de": "Schritte",
+      "ro": "Pași"
+    },
+    "scene-setup.timePoints": {
+      "en": "Time, points",
+      "nl": "Tijd, punten",
+      "de": "Zeit, Punkte",
+      "ro": "Timp, puncte"
+    },
+    "scene-setup.toMap": {
+      "en": "Back to the map",
+      "nl": "Terug naar de kaart",
+      "de": "Zurück zur Karte",
+      "ro": "Înapoi la hartă"
+    },
+    "scene-setup.toScene": {
+      "en": "To the scene",
+      "nl": "Naar de scène",
+      "de": "Zur Szene",
+      "ro": "La scenă"
+    },
+    "scene-setup.together": {
+      "en": "Together",
+      "nl": "Samen",
+      "de": "Zusammen",
+      "ro": "Împreună"
+    },
+    "scene-setup.trueFalse": {
+      "en": "True or false",
+      "nl": "Waar of niet",
+      "de": "Wahr oder falsch",
+      "ro": "Adevărat sau fals"
+    },
+    "scene-setup.tryIt": {
+      "en": "Try it",
+      "nl": "Probeer het",
+      "de": "Ausprobieren",
+      "ro": "Încearcă"
+    },
+    "scene-setup.videoWithIt": {
+      "en": "Video with it",
+      "nl": "Video erbij",
+      "de": "Video dazu",
+      "ro": "Cu un video"
+    },
+    "scene-setup.voteHint": {
+      "en": "Puts a vote right after this scene",
+      "nl": "Zet een stemming direct na deze scène",
+      "de": "Setzt direkt danach eine Abstimmung",
+      "ro": "Pune un vot imediat după această scenă"
+    },
+    "scene-setup.what": {
+      "en": "What",
+      "nl": "Wat",
+      "de": "Was",
+      "ro": "Ce"
+    },
+    "scene-setup.whatAnswer": {
+      "en": "What can they answer?",
+      "nl": "Wat kunnen ze antwoorden?",
+      "de": "Was können sie antworten?",
+      "ro": "Ce pot răspunde?"
+    },
+    "scene-setup.whatDo": {
+      "en": "What do they do?",
+      "nl": "Wat doen ze?",
+      "de": "Was tun sie?",
+      "ro": "Ce fac?"
+    },
+    "scene-setup.whatDraw": {
+      "en": "What do they draw?",
+      "nl": "Wat tekenen ze?",
+      "de": "Was zeichnen sie?",
+      "ro": "Ce desenează?"
+    },
+    "scene-setup.whatQuestion": {
+      "en": "What is the question?",
+      "nl": "Wat is de vraag?",
+      "de": "Wie lautet die Frage?",
+      "ro": "Care e întrebarea?"
+    },
+    "scene-setup.whatSend": {
+      "en": "What do they send?",
+      "nl": "Wat sturen ze?",
+      "de": "Was schicken sie?",
+      "ro": "Ce trimit?"
+    },
+    "scene-setup.who": {
+      "en": "Who",
+      "nl": "Wie",
+      "de": "Wer",
+      "ro": "Cine"
+    },
+    "scene-setup.whoPlays": {
+      "en": "Who plays?",
+      "nl": "Wie speelt?",
+      "de": "Wer spielt?",
+      "ro": "Cine joacă?"
+    },
+    "scene-setup.whoWins": {
+      "en": "Who wins?",
+      "nl": "Wie wint?",
+      "de": "Wer gewinnt?",
+      "ro": "Cine câștigă?"
+    },
+    "scene-setup.writeAbout": {
+      "en": "What do they write about?",
+      "nl": "Waar schrijven ze over?",
+      "de": "Worüber schreiben sie?",
+      "ro": "Despre ce scriu?"
+    },
+    "scene-setup.youtube": {
+      "en": "YouTube",
+      "nl": "YouTube",
+      "de": "YouTube",
+      "ro": "YouTube"
+    },
     "scene-song-clip.backdropTime": {
       "en": "Playlist position at 0:00 (seconds)",
       "nl": "Positie in afspeellijstnummer op 0:00 (seconden)",

@@ -1,0 +1,140 @@
+/*
+ * Setting up a scene step by step (canvas page 71): one window over the editor, the step on the left and the real shared
+ * screen on the right. The fields are those of the calm screen (settings/calm.css), larger.
+ */
+.walk-window { position: fixed; box-sizing: border-box; width: min(1320px, calc(100vw - 48px)); height: min(780px, calc(100dvh - 48px)); max-width: none; max-height: none; margin: auto; padding: 0; overflow: hidden; border: 0; border-radius: 24px; background: var(--ui-panel); color: var(--ui-text); font: var(--ui-text-body); box-shadow: 0 0 0 1px var(--ui-border), 0 40px 100px rgb(0 0 0 / .45); }
+.walk-window[open] { display: grid; grid-template-columns: minmax(400px, 504px) minmax(0, 1fr); animation: walk-in var(--ui-dur-pop) var(--ui-ease); }
+.walk-window::backdrop { background: light-dark(rgb(24 24 27 / .42), rgb(0 0 0 / .62)); }
+/* Only its opacity: the screen in it is measured while it opens. */
+@keyframes walk-in { from { opacity: 0; } }
+@keyframes walk-step { from { opacity: 0; transform: translateX(var(--ui-tab-shift)); } }
+.walk-window h2 { margin: 0; font: 750 2.125rem/1.18 var(--ui-font); letter-spacing: -.01em; color: var(--ui-text); text-wrap: balance; }
+.walk-window h2:focus { outline: none; }
+.walk-window :is(.walk-button, .walk-close, .walk-steps button, .walk-tile, .ui-switch):focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+
+.editor .walk-window .walk-left.calm.calm.calm { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.walk-steps { flex: none; display: flex; gap: 10px; margin: 0; padding: 28px 32px 0; list-style: none; }
+.walk-steps li { position: relative; flex: 1 1 0; min-width: 0; padding-top: 15px; }
+.walk-steps li::before { content: ''; position: absolute; inset: 0 0 auto; height: 6px; border-radius: 3px; background: var(--ui-soft); transition: background-color var(--ui-dur-tab) ease; }
+.walk-steps li[data-on]::before { background: var(--ui-accent); }
+.walk-window .walk-steps button { position: relative; display: flex; align-items: center; gap: 6px; min-height: 0; max-width: 100%; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--ui-muted); font: 600 .875rem/1.25 var(--ui-font); text-align: left; opacity: 1; cursor: default; }
+.walk-window .walk-steps button::after { content: ''; position: absolute; inset: -21px -5px -9px; }
+.walk-window .walk-steps button[aria-current] { color: var(--ui-text); }
+.walk-window .walk-steps button:not(:disabled, [aria-current]) { cursor: pointer; }
+.walk-window .walk-steps button:not(:disabled, [aria-current]):hover { color: var(--ui-text); }
+/* Six steps or more: their names stay whole. */
+.walk-steps:has(> :nth-child(6)) { gap: 8px; }
+.walk-steps:has(> :nth-child(6)) li { flex: 1 1 auto; }
+.walk-window .walk-steps:has(> :nth-child(6)) button { gap: 3px; font-size: .75rem; letter-spacing: -.01em; }
+.walk-steps button > svg { flex: none; stroke-width: 3; color: var(--ui-ok); }
+.walk-steps button > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.walk-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 43px 32px 16px; overflow-y: auto; scrollbar-width: thin; }
+.walk-body:first-child { padding-top: 28px; }
+.walk-hint { margin: 8px 0 0; color: var(--ui-muted); font: 500 .9375rem/1.4 var(--ui-font); }
+.walk-fields { display: flex; flex-direction: column; gap: 28px; margin-top: 25px; animation: walk-step var(--ui-dur-tab) var(--ui-ease) both; }
+.walk-always { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; margin-top: auto; padding-top: 24px; color: var(--ui-muted); font: 500 .875rem/1.35 var(--ui-font); cursor: pointer; }
+.walk-window .walk-always .ui-switch { flex: none; width: 44px; height: 26px; min-height: 0; margin: 0; }
+.walk-foot { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 32px 28px; }
+.walk-space { flex: 1; }
+.walk-window .walk-button { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 56px; margin: 0; padding: 6px 28px; border: 0; border-radius: 14px; background: var(--ui-soft); color: var(--ui-text); font: 700 1.125rem/1.2 var(--ui-font); white-space: nowrap; }
+.walk-window .walk-button.is-main { background: var(--ui-accent); color: var(--ui-on-accent); }
+.walk-window .walk-button:disabled { opacity: .45; }
+.walk-window .walk-close { position: absolute; top: 24px; right: 32px; display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 12px; background: var(--ui-soft); color: var(--ui-text); }
+.walk-close > svg { stroke-width: 2.1; }
+@media (hover: hover) {
+  .walk-window :is(.walk-button:not(.is-main), .walk-close, .walk-tile):hover:not(:disabled) { background: color-mix(in srgb, var(--ui-text) 7%, var(--ui-soft)); }
+  .walk-window .walk-button.is-main:hover:not(:disabled) { background: var(--ui-accent-hover); }
+}
+
+.walk-right { display: grid; place-items: center; min-width: 0; min-height: 0; padding: 78px 38px; background: var(--ui-bg); }
+.walk-screen { width: 100%; max-width: min(740px, calc((100dvh - 210px) * 16 / 9)); }
+.walk-screen .small-screen { border-radius: 16px; box-shadow: 0 0 0 1px var(--ui-border-strong), 0 20px 50px rgb(0 0 0 / .35); }
+
+/* When a scene is done. */
+.walk-window.is-done[open] { grid-template-columns: minmax(0, 1fr); }
+.walk-done { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; padding: 40px 32px 48px; overflow-y: auto; text-align: center; animation: walk-step var(--ui-dur-tab) var(--ui-ease) both; }
+.walk-done h2 { font-size: 2.625rem; }
+.walk-done .walk-screen { flex: none; max-width: min(720px, calc((100dvh - 440px) * 16 / 9)); margin: 34px 0 57px; }
+.walk-done-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.walk-done-note { margin: 34px 0 0; color: var(--ui-muted); font: 500 1rem/1.4 var(--ui-font); }
+
+/* Tiles for a picture, a video or a song. */
+.walk-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.walk-window .walk-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 118px; margin: 0; padding: 10px; border: 0; border-radius: 16px; background: var(--ui-soft); color: var(--ui-text); font: 650 1.0625rem/1.25 var(--ui-font); overflow-wrap: anywhere; }
+.walk-tile > svg { stroke-width: 1.8; }
+.walk-words + .walk-tiles { margin-top: -8px; }
+
+/* The fields of the calm screen, as large as a step has them. */
+.editor .walk-window .walk-left.calm.calm.calm.calm {
+  .calm-label { margin-bottom: 10px; font-size: 1.0625rem; }
+  .calm-input { min-height: 60px; padding: 10px 18px; border-radius: 14px; border-color: var(--ui-border-strong); font: 600 1.1875rem/1.75rem var(--ui-font); }
+  .calm-input.is-line { min-height: 60px; padding-block: 15px; }
+  .calm-input.is-tall { min-height: 120px; padding-block: 45px; font-size: 1.375rem; }
+  .calm-input:focus { border-color: var(--ui-accent); box-shadow: inset 0 0 0 1.5px var(--ui-accent); }
+  .calm-number { font-size: 1.0625rem; }
+  .calm-rows { gap: 11px; }
+  .calm-row { gap: 16px; min-height: 78px; padding: 8px 18px; border-radius: 16px; font: 700 1.1875rem/1.2 var(--ui-font); }
+  .calm-row > svg { width: 30px; height: 30px; stroke-width: 1.9; color: inherit; }
+  .calm-row[aria-checked="true"] { box-shadow: inset 0 0 0 2.5px var(--ui-accent); }
+  .calm-row[aria-checked="true"] > svg { color: inherit; }
+  .calm-row[role=checkbox] > svg:last-child:not(:first-child) { width: 24px; height: 24px; stroke-width: 2.6; color: var(--ui-accent); }
+  .calm-label + .calm-rows > .calm-row { min-height: 62px; }
+  .calm-label + .calm-rows > .calm-row:has(small) { min-height: 70px; }
+  .calm-row-text { gap: 4px; }
+  .calm-row-text small { font: 500 .9375rem/1.3 var(--ui-font); }
+  .calm-chip-line { gap: 10px; }
+  .calm-chip.calm-chip, .calm-label + .calm-chips .calm-chip.calm-chip { min-height: 64px; border-radius: 14px; font: 700 1.125rem/1.15 var(--ui-font); }
+  .calm-chip[aria-checked="true"] { color: var(--ui-accent-text); box-shadow: inset 0 0 0 2.5px var(--ui-accent); }
+  .calm-field + .calm-field:has(> .calm-number, > .visually-hidden) { margin-top: -16px; }
+  .calm-switch { min-height: 56px; font: 650 1.0625rem/1.3 var(--ui-font); }
+
+  .walk-track .calm-chip-line { gap: 0; padding: 4px; border-radius: 14px; background: var(--ui-bg); }
+  .walk-track .calm-chip.calm-chip { min-height: 44px; border-radius: 11px; background: none; color: var(--ui-muted); font: 650 .9375rem/1.15 var(--ui-font); }
+  .walk-track .calm-chip.calm-chip[aria-checked="true"] { background: var(--ui-soft); color: var(--ui-text); box-shadow: inset 0 0 0 1px var(--ui-border-strong); }
+  .walk-track + .calm-field { margin-top: -10px; }
+
+  .calm-lines { gap: 12px; }
+  .calm-line-row { gap: 12px; }
+  .calm-tile { width: 44px; height: 44px; border-radius: 12px; font-size: 1.25rem; }
+  .calm-tile.is-plain { width: 26px; font-size: 1.125rem; }
+  .calm-line-input, .calm-tick { height: 60px; }
+  .is-inside .calm-line-input { padding-right: 40px; }
+  .calm-tick { width: 60px; border-radius: 14px; }
+  .calm-tick > svg { width: 26px; height: 26px; stroke-width: 3.2; }
+  .calm-add { display: flex; align-items: center; justify-content: center; gap: 9px; height: 52px; border-radius: 14px; font: 600 1rem/1.2 var(--ui-font); }
+  .calm-add > svg { width: 24px; height: 24px; }
+  .calm-line-remove { width: 34px; }
+  .calm-line-remove > svg { width: 20px; height: 20px; }
+
+  .walk-extra { display: flex; flex-direction: column; gap: 12px; }
+  .calm-place-boxes { gap: 10px; }
+  .calm-place { max-width: none; }
+  .calm-place label { gap: 5px; height: 88px; border-radius: 15px; font-size: .875rem; }
+  .calm-place input { height: 32px; font-size: 1.5625rem; }
+  .calm-place-add { width: 56px; height: 88px; border-radius: 15px; }
+  .calm-place-add > svg { width: 24px; height: 24px; }
+
+  .walk-criteria { display: flex; flex-direction: column; gap: 10px; }
+  .walk-criteria .calm-lines { gap: 10px; }
+  .walk-criteria .calm-line-input, .walk-criteria .calm-amount { height: 58px; min-height: 58px; }
+  .walk-criteria .calm-amount { width: 84px; }
+  .walk-heads { display: flex; gap: 12px; color: var(--ui-muted); font: 600 .9375rem/1.2 var(--ui-font); }
+  .walk-heads > :first-child { flex: 1; } .walk-heads > :last-child { width: 84px; margin-right: 46px; text-align: center; }
+  .calm-note { font: 500 1rem/1.45 var(--ui-font); }
+  .walk-criteria > .calm-note { margin-top: 8px; }
+  .calm-picture-tools > button { min-height: 56px; border-radius: 14px; font-size: 1rem; }
+  .walk-doodle { padding: 12px; border-radius: 16px; background: var(--ui-soft); }
+}
+
+/* A narrow window and a phone (views phone-*): the screen on top, the step under it, one wide button. */
+@media (max-width: 900px) {
+  .walk-window { width: 100vw; height: 100dvh; border-radius: 0; }
+  .walk-window[open] { display: flex; flex-direction: column; }
+  .editor .walk-window .walk-left.calm.calm.calm { display: contents; }
+  .walk-steps { order: 1; padding: 24px 74px 0 16px; }
+  .walk-right { order: 2; flex: none; padding: 16px 16px 0; background: none; }
+  .walk-body, .walk-body:first-child { order: 3; padding: 22px 16px 12px; }
+  .walk-foot { order: 4; padding: 10px 16px max(16px, env(safe-area-inset-bottom)); }
+  .walk-window .walk-close { top: 10px; right: 14px; }
+}

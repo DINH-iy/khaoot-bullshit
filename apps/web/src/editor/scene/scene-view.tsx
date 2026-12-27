@@ -29,7 +29,9 @@ import { useToasts } from '../../ui/toasts.js';
 import type { Command } from '../shell/bar-model.js';
 import { NewMinigameSetUp } from '../minigame/card.js';
 import { CalmPanel, type CalmPage } from './settings/calm-panel.js';
-import { chooseWinner } from './settings/who-wins.js';
+import { settingChanges } from './settings/setting-changes.js';
+import { hasSetup } from './setup/steps.js';
+import { practiceOnly } from './try-alone.js';
 import type { SettingContext } from './settings/context.js';
 import type { SceneAction } from './settings/scene-actions.js';
 import { Dropdown } from '../../ui/dropdown.js';
@@ -107,7 +109,8 @@ export function sceneOrder(definition: Definition): { rows: Row[]; loose: Node[]
   return { rows, loose: definition.nodes.filter(node => !placed.has(node.key)) };
 }
 
-export function SceneView({ d, selected, setSelected, peers, onOpenFlow, commands }: { d: DraftState; selected: string[]; setSelected: (keys: string[]) => void; peers: EditorPeer[]; onOpenFlow: (key: string) => void;
+export function SceneView({ d, selected, setSelected, peers, onOpenFlow, commands, onAdded, onSteps }: { d: DraftState; selected: string[]; setSelected: (keys: string[]) => void; peers: EditorPeer[]; onOpenFlow: (key: string) => void;
+  /** A scene, or a part of one, was just added: its steps open. */ onAdded: (next: Definition, nodeKey: string, index?: number) => void; /** Goes through the steps of a scene again. */ onSteps: (nodeKey: string, stageKey: string) => void;
   /** The Scene editor's own entries for the command menu (Reset position, Reset layout), read when it opens. */
   commands?: { current: Command[] } }) {
   const b = useTexts('editor-bar'); const phone = useMatches(PHONE); const [listOpen, setListOpen] = useState(false); const compact = useMatches(TIMELINE_LAYOUT);
@@ -162,10 +165,6 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const panel = useTexts('scene-panel'); const screenTexts = useTexts('scene-screens');  const [replacing, setReplacing] = useState(false);
   const [canvasDevice, setCanvasDevice] = useState<'sharedScreen' | 'phone'>('sharedScreen');
   const [previewDevice, setPreviewDevice] = useState<'sharedScreen' | 'phone'>();
-  // A minigame is tried alone, in the practice preview (boards: “Try Tap race alone”). Any other scene opens on the test bench:
-  // the whole game, started at this question by itself once the bench's phones are in, so it looks and plays exactly as in the game.
-  // Where in the world? needs its places, maps and street views from the server, so it goes to the bench like a question.
-  const practiceOnly = (stage: Node["stages"][number] | undefined) => stage?.kind === 'minigame' && typeof stage['game'] === 'string' && stage['game'] !== 'where-in-the-world' && !Array.isArray(stage['draw']);
   const tryScene = () => {
     const stage = current.stages[index];
     if (!practiceOnly(stage) && d.can('game.rehearse')) { if (!d.busy && stage) d.tryOnBench(current.key, stage.key); return; }
@@ -445,9 +444,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   // The scene's own panel is open, not that of something picked on the canvas or on the line under it.
   const calm = !itemPanel && !revealing && !boardSpot && !chosenStep && Boolean(rawPart);
   const settingContext: SettingContext | null = rawPart ? { definition, node: current, index, stage: rawPart, kind: settingKind(rawPart, definition.startNodeKey === current.key && index === 0), readOnly: Boolean(readOnly), phone,
-    edit: (update, field = '') => onChange(updateStage(definition, current.key, index, update), `${current.key}:${index}:${field}`),
-    change: (next, group, added) => { if (!added?.length) { onChange(next, group); return; } const base = positions[current.key] ?? { x: 0, y: 0 }; const placed = { ...positions }; for (const key of added) placed[key] = freeSpot(next, placed, key, { x: base.x + COLUMN_STEP, y: base.y }); change(next, placed, group); },
-    setWinner: winner => { const next = chooseWinner(definition, positions, current.key, index, winner); change(next.definition, next.positions); const at = next.definition.nodes.find(node => node.key === current.key)?.stages.findIndex(stage => stage.key === rawPart.key) ?? 0; setPart(Math.max(0, at)); },
+    ...settingChanges(d, current.key, index, setPart),
     open: key => setCalmPage({ key }), media: { open: !readOnly && mediaDialog?.part === scenePart, editCurrent: mediaDialog?.editCurrent ?? false, show: (editCurrent = false) => editMedia(editCurrent), close: () => setMediaDialog(undefined), selected: selectedImage, select: selectImage,
       onCanvas: !readOnly && !phone && canvasDevice === 'sharedScreen' ? selectMedia : undefined },
     texts: { target: selectedText, select: selectText }, addTeams: configured => addTeamSetup(configured), toScene: key => setSelected([key]), toFlow: () => onOpenFlow(current.key), addPart: readOnly || isRoute(current) ? undefined : () => setAdding('part'), tryIt: () => tryRef.current() } : null;
@@ -478,12 +475,12 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
     const placed = { ...positions, [added.key]: point };
     for (const key of games) placed[key] = freeSpot(next, placed, key, { x: point.x + COLUMN_STEP, y: point.y });
     change(next, games.length ? grouped(placed, [added.key, ...games]) : placed);
-    setSelected([added.key]); setAdding(null);
+    setSelected([added.key]); setAdding(null); onAdded(next, added.key);
   };
   const addPart = ({ type, variant }: SceneChoice) => {
     const stage = { ...newStage(type, definition, variant), key: uniqueKey('part', current.stages.map(entry => entry.key)) };
-    change({ ...definition, nodes: definition.nodes.map(node => node.key === current.key ? { ...node, stages: [...node.stages, stage] } : node) });
-    setPart(current.stages.length); setAdding(null);
+    const next = { ...definition, nodes: definition.nodes.map(node => node.key === current.key ? { ...node, stages: [...node.stages, stage] } : node) };
+    change(next); setPart(current.stages.length); setAdding(null); onAdded(next, current.key, current.stages.length);
   };
   const addTeamSetup = (configured: Node['stages'][number]) => {
     const added = insertTeamsBefore(updateStage(definition, current.key, index, () => configured), current.key);
@@ -753,7 +750,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
         {...(ownStep ? { addText: customBoxes.length < MAX_SCENE_TEXT_BOXES ? addCustomText : undefined, addPicture: customImages.length < MAX_SLIDE_IMAGES ? () => setCustomPicture(true) : undefined } : {})} />
       : settingContext && <CalmPanel key={scenePart} context={settingContext} page={calmPage} setPage={setCalmPage} problems={problems.filter(issue => issue.stageIndex === null || issue.stageIndex === index)}
         general={list => list.map((issue, at) => <p key={at} className="calm-problem" role="alert"><Icon name="triangle-alert" size={16} /><span>{issue.message}</span></p>)}
-        actions={readOnly ? {} : { ...sceneRun }} disabled={{ start: definition.startNodeKey === current.key }} />}
+        actions={readOnly || !rawPart ? {} : { ...sceneRun, ...(hasSetup(settingContext.kind) ? { steps: () => onSteps(current.key, rawPart.key) } : {}) }} disabled={{ start: definition.startNodeKey === current.key }} />}
       {!readOnly && rawPart?.kind === 'minigame' && <NewMinigameSetUp key={`set-up:${current.key}`} definition={definition} nodeKey={current.key} index={index} onChange={onChange} />}
       {replacing && !readOnly && <ReplaceSceneDialog key={current.key} definition={definition} node={current} onChange={next => { change(next); setPart(0); }} onClose={() => setReplacing(false)} />}
       {prefabRequest > 0 && !readOnly && <SavePrefab key={prefabRequest} startOpen
