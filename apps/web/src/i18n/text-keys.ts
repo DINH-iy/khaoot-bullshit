@@ -7881,6 +7881,8 @@ export interface TextKeys {
     | "labelLost"
     | "labelNoFinish"
     | "labelNoWord"
+    | "labelNotFound"
+    | "labelOff"
     | "labelOthersOrder"
     | "labelOthersThought"
     | "labelOut"

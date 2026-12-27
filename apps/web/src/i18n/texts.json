@@ -39587,6 +39587,18 @@
       "de": "Kein Wort",
       "ro": "Fără cuvânt"
     },
+    "result-screen.labelNotFound": {
+      "en": "Not found",
+      "nl": "Niet geraden",
+      "de": "Nicht erraten",
+      "ro": "Neghicit"
+    },
+    "result-screen.labelOff": {
+      "en": "{value} off",
+      "nl": "{value} ernaast",
+      "de": "{value} daneben",
+      "ro": "{value} pe lângă"
+    },
     "result-screen.labelOthersOrder": {
       "en": "Had another order",
       "nl": "Hadden een andere volgorde",

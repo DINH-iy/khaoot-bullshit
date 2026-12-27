@@ -44,11 +44,11 @@ export function progressOf({ settings, stage }: Pick<Result, 'settings' | 'stage
   return cell === undefined ? 0 : raceProgress((settings as { course?: readonly string[] }).course ?? SPEED_RUN_COURSE, cell);
 }
 
-/** Speed run: who set off but had not reached the flag. The server's results only have who did; the last tile of the others is in their side. */
+/** Speed run and Hangman: who set off but was not done yet. The server's results only have who was; how far the others got is in their side. */
 function onTheWay(stage: Stage, answer: Answer): Entry[] {
-  if (answer.game !== 'speed-run') return [];
-  return (stage.minigame?.steps?.sides ?? []).filter(side => side.playerId && side.step > 0 && !answer.entries.some(entry => entry.playerId === side.playerId))
-    .map(side => ({ playerId: side.playerId, teamId: null, value: null, place: null }));
+  if (answer.game !== 'speed-run' && answer.game !== 'hangman') return [];
+  return (stage.minigame?.steps?.sides ?? []).filter(side => (side.playerId ?? side.teamId) && side.step > 0 && !answer.entries.some(entry => side.playerId ? entry.playerId === side.playerId : !entry.playerId && entry.teamId === side.teamId))
+    .map(side => ({ playerId: side.playerId, teamId: side.playerId ? null : side.teamId, value: null, place: null }));
 }
 
 export function resultOf(state: RoomSnapshot, stage: Stage, answer: Answer): Result {

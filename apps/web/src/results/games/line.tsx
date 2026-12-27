@@ -21,6 +21,8 @@ function Few({ entrants, spec }: { entrants: readonly Entrant[]; spec: LineSpec 
   const range = bar ? BAR : go ? { from: GO.few, to: 1372 } : { from: 68, to: 1372 }; const xOf = (value: number) => along(value, spec.scale, range.from, range.to);
   const people = entrants.map((entrant, rank) => { const spot = spec.spot(entrant); return { entrant, rank, x: spot === null ? TRACK.from + (GO.few - TRACK.from) * (early.indexOf(entrant) + 1.05) / (early.length + 1) : xOf(spot) }; }).sort((a, b) => a.x - b.x);
   const half = Math.min(130, sizes.gap / 2 + 30); const columns = spread(people.map(person => person.x), sizes.gap, 114, 1326); const target = go ? GO.few : xOf(spec.target); const dot = bar ? 557 : 605;
+  // From ten players a time (“4700 ms”) and its points do not fit beside each other.
+  const stacked = sizes.gap < 130 && entrants.some(entrant => entrant.milli && String(spec.label(entrant)).length > 5);
   return <>
     {bar ? <><span className="res-card" style={{ ...at(120, 560, 1200, 92), borderRadius: u(20), background: 'color-mix(in srgb, var(--t) 13%, transparent)' }} />
       <span className="res-bar" style={{ ...at(120, 560, target - 120, 92), borderRadius: `${u(20)} 0 0 ${u(20)}`, background: 'color-mix(in srgb, color-mix(in srgb, var(--g) 70%, var(--t)) 55%, transparent)' }} /></> : null}
@@ -32,7 +34,7 @@ function Few({ entrants, spec }: { entrants: readonly Entrant[]; spec: LineSpec 
         <circle cx={x} cy={dot} r={entrant.winner ? 12 : 8} style={entrant.winner ? { fill: 'var(--ac)' } : { fill: 'var(--t)', fillOpacity: .8 }} /></g>)}
     </Lines>
     {people.map(({ entrant, rank }, index) => { const out = spec.spot(entrant) === null; return <div key={entrant.key} className="res-hang res-in" style={{ ...at(columns[index]! - half, 190, half * 2, 244), ...when(arrival(rank, entrants.length)) }}>
-      <Person entrant={entrant} out={out} width={Math.max(96, sizes.gap - 8)} value={spec.label(entrant)} sizes={{ face: sizes.face, winner: sizes.winner, crown: sizes.winner * .42, name: sizes.name, value: sizes.value, pill: sizes.pill }} /></div>; })}
+      <Person entrant={entrant} out={out} stacked={stacked} width={Math.max(96, sizes.gap - 8)} value={spec.label(entrant)} sizes={{ face: sizes.face, winner: sizes.winner, crown: sizes.winner * .42, name: sizes.name, value: sizes.value, pill: sizes.pill }} /></div>; })}
     <div className={`res-target res-in${go ? ' is-go' : ''}`} style={{ ...at(Math.min(1376 - 260, Math.max(64 + 100, target)) - 260, 678, 520, 110), ...when(1.2) }}><b className="res-head" style={{ fontSize: f(70) }}>{spec.targetLabel}</b></div>
   </>;
 }

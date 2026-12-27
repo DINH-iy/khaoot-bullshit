@@ -118,10 +118,10 @@ function Picture({ result, label, title, perfect, state, playing }: { result: Re
       : <PilesResult list={pilesOf(entrants, (from, to, first) => <PileWord>{first && from === to ? t(to === 1 ? 'labelSip' : 'labelSips', { count: to }) : rangeText(from, to)}</PileWord>)} />;
     case 'hangman': {
       const gallows = (entrant: Entrant) => { const view = HangmanViewSchema.safeParse(sideOf(entrant)); const hanged = view.success ? view.data.hanged : entrant.entry.value === null; return { hanged, parts: view.success ? hangmanParts(view.data.wrong, view.data.lives) : entrant.entry.value ?? HANGMAN_PARTS }; };
-      const word = (entrant: Entrant) => entrant.entry.value === null && !gallows(entrant).hanged ? t('labelOut') : label(entrant);
+      const word = (entrant: Entrant) => entrant.entry.value === null && !gallows(entrant).hanged ? t('labelNotFound') : label(entrant);
       if (entrants.length <= FEW.rows) return <WorksResult entrants={entrants} label={word} hangman work={entrant => <GallowsPicture {...gallows(entrant)} />} />;
       const picture = (pile: readonly Entrant[], hanged: boolean) => <span style={{ display: 'grid', placeItems: 'center', width: u(62), height: u(78) }}><GallowsPicture parts={gallows(pile[0]!).parts} hanged={hanged} /></span>; const solved = entrants.filter(entrant => entrant.entry.value !== null); const out = entrants.filter(entrant => entrant.entry.value === null);
-      return <PilesResult top={250} list={[...pilesOf(solved, (from, to, _first, people) => <>{picture(people, false)}<PileWord>{rangeText(from, to)}</PileWord></>, out.length ? 5 : 6), ...(out.length ? [{ key: 'out', entrants: out, label: <>{picture(out, true)}<PileWord>{t('labelOut')}</PileWord></>, won: false, out: true }] : [])]} />; }
+      return <PilesResult top={250} list={[...pilesOf(solved, (from, to, _first, people) => <>{picture(people, false)}<PileWord>{rangeText(from, to)}</PileWord></>, out.length ? 5 : 6), ...(out.length ? [{ key: 'out', entrants: out, label: <>{picture(out, gallows(out[0]!).hanged)}<PileWord>{t(out.some(entrant => gallows(entrant).hanged) ? 'labelOut' : 'labelNotFound')}</PileWord></>, won: false, out: true }] : [])]} />; }
     case 'heads-or-tails': case 'majority': case 'undercover': return <Sides result={result} />;
     default: return lanes;
   }
