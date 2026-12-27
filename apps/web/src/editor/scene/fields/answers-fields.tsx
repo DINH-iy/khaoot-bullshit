@@ -71,7 +71,7 @@ export function WhoWroteFields({ definition, nodeKey, stage, edit }: { definitio
  * The library spreadsheet of answers a Who wrote this? scene comes with (board-less: a row under the sources): its name
  * and count, Choose (the media library, spreadsheets of answers only; upload one there) and Remove. Rooms start with it.
  */
-function AnswersSheetField({ id, change }: { id: string | undefined; change: (id: string | undefined) => void }) {
+export function AnswersSheetField({ id, change }: { id: string | undefined; change: (id: string | undefined) => void }) {
   const [item, setItem] = useState<LibraryItem | null>(); const [choosing, setChoosing] = useState(false);
   useEffect(() => {
     if (!id) { setItem(undefined); return; }

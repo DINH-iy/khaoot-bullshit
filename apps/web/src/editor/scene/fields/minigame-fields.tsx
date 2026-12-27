@@ -1,34 +1,19 @@
-import { StepperRow } from '../../../ui/stepper-row.js';
 import { SwitchRow } from '../../../ui/switch-row.js';
-import { BrickMapFields } from '../../../minigames/brick-rally/map-fields.js';
-import { BrickLivesField } from '../../../minigames/brick-rally/rule-fields.js';
-import { HangmanWordSchema, normalizeHangmanWord, UndercoverPairSchema, DEFAULT_REVEAL_EASING, RevealEasingSchema, DOT_COUNT_MAX, DOT_RANDOM_MIN, DOT_RANDOM_MAX, DOT_VIEW_MAX_SECONDS, DOT_VIEW_MIN_SECONDS, isMinigameKey, isSharedPrediction, isStepMinigame, MINIGAMES, minigameScoring, minigameTiebreak, parseMinigameSettings, placePoints, PlacesSchema, ROULETTE_BET_FLOOR, type MinigameKey, type MinigameSettings, type Places } from '@party/contracts';
-import { NumberChoiceFields } from './number-choice-fields.js';
-import { storedGraphs } from '../../graph-library/stored-graphs.js';
-import { SavedGraphSelect } from './saved-graph-select.js';
-import { DifficultyField } from './difficulty-field.js';
-import { GraphFields } from './graph-fields.js';
-import { SpeedRunCourseFields } from './speed-run-course.js';
+import { HangmanWordSchema, normalizeHangmanWord, UndercoverPairSchema, DEFAULT_REVEAL_EASING, RevealEasingSchema, isMinigameKey, isSharedPrediction, MINIGAMES, minigameScoring, minigameTiebreak, parseMinigameSettings, placePoints, PlacesSchema, ROULETTE_BET_FLOOR, type MinigameKey, type MinigameSettings, type Places } from '@party/contracts';
 import { PlacesFields } from './places-fields.js';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { updateStage, type Definition, type Node, type Stage } from '../../model.js';
 import { Segmented } from '../../controls/segmented.js';
-import { TogetherFields, TogetherPoints } from '../../../minigames/draw-together/editor-fields.js';
+import { TogetherPoints } from '../../../minigames/draw-together/editor-fields.js';
 import { translate, useTexts, type TextKeyOf } from '../../../i18n/texts.js';
 import { Dropdown } from '../../../ui/dropdown.js';
 const t = (key: TextKeyOf<'editor-fields'>, values?: Record<string, string | number>) => translate('editor-fields', key, values);
-import { InfoTip } from '../../controls/info-tip.js';
-import { MinigameDrawFields } from './minigame-draw-fields.js';
-import { GeoEditorFields } from '../../../minigames/where-in-the-world/editor-fields.js';
 import { GeoPointsFields } from '../../../minigames/where-in-the-world/editor-points.js';
 import { editorPlaces } from '../../../minigames/where-in-the-world/place-view.js';
 
-const rainbow = () => t('rainbow');
 type Change = (next: Definition, group?: string) => void;
 const toPoints = (milli: string) => String(Number(milli) / 1000);
 const toMilli = (text: string) => { const value = Math.round(Number(text)); return Number.isFinite(value) && value >= 0 ? String(Math.min(value, 999_999_999) * 1000) : '0'; };
-const seconds = (ms: number) => String(ms / 1000);
-const ms = (text: string, min: number, max: number) => Math.round(Math.min(max, Math.max(min, Number(text) || 0)) * 1000);
 
 /**
  * A minigame's settings (`part="settings"`) or its points (`part="points"`). Which
@@ -41,16 +26,13 @@ const EASING_SAMPLES: Record<typeof RevealEasingSchema.options[number], CSSPrope
   linear: curve('M2 14 L24 2'), instant: curve('M2 14 L2 2 L24 2'),
 };
 
-export function MinigameFields({ part, definition, node, index, onChange, inDraw = false }: {
-  part: 'settings' | 'points'; definition: Definition; node: Node; index: number; onChange: Change; inDraw?: boolean;
+export function MinigameFields({ part, definition, node, index, onChange }: {
+  part: 'points'; definition: Definition; node: Node; index: number; onChange: Change;
 }) {
-  const a = useTexts('animation-relay'); const panel = useTexts('scene-panel'); const difficulty = useTexts('difficulty');
-  const numberText = useTexts('minigame-number-settings');
-  const stage = node.stages[index]!; const game = String(stage['game'] ?? '');
+    const stage = node.stages[index]!; const game = String(stage['game'] ?? '');
   const edit = (change: (current: Stage) => Stage, field: string) => onChange(updateStage(definition, node.key, index, change), `${node.key}:${index}:${field}`);
   const known = isMinigameKey(game);
   // Played in teams: the round's own teams, or the game's (from a Pick teams scene).
-  const inTeams = minigameInTeams(definition, stage);
   const settings = known ? parseMinigameSettings(game, stage['settings']) : null;
   const setSettings = (next: MinigameSettings, field: string) => edit(current => ({ ...current, settings: next }), field);
   // Points by place: `places` (a list or a split total); older scenes keep `placementMilli` until changed here.
@@ -88,112 +70,7 @@ export function MinigameFields({ part, definition, node, index, onChange, inDraw
       onChange={tiebreak => edit(current => { const copy: Stage = { ...current }; if (tiebreak === 'shared') copy['tiebreak'] = 'shared'; else delete copy['tiebreak']; return copy; }, 'tiebreak')}
       choices={[{ value: 'faster', label: t('tieFaster') }, { value: 'shared', label: t('tieShared') }]} />}
   </> : null;
-  // A Flow draw's individual minigames are configured on stand-in stages.
-  const drawChoice = !inDraw && Array.isArray(stage['draw']) && <MinigameDrawFields definition={definition} node={node} index={index} onChange={onChange}
-    settingsFor={(standIn, onStage) => {
-      const virtual = { ...definition, nodes: definition.nodes.map(entry => entry.key === node.key ? { ...entry, stages: entry.stages.map((current, at) => at === index ? standIn : current) } : entry) } as Definition;
-      return <>
-        {standIn['game'] === 'draw-the-graph' && <SavedGraphSelect entries={storedGraphs(definition)} onPick={({ graph }) => {
-          onStage({ ...standIn, settings: { ...(standIn['settings'] as MinigameSettings<'draw-the-graph'> | undefined), graph } });
-        }} />}
-        <MinigameFields part="settings" inDraw definition={virtual} node={virtual.nodes.find(entry => entry.key === node.key)!} index={index}
-          onChange={next => { const changed = next.nodes.find(entry => entry.key === node.key)?.stages[index]; if (changed) onStage(changed); }} />
-      </>;
-    }} />;
-  if (!inDraw && Array.isArray(stage['draw'])) return <div className="minigame-fields">{drawChoice}</div>;
-  return <div className="minigame-fields">
-    {known && !settings && <p className="hint warn" role="alert">{t('misfit')} <button type="button" className="small-button" onClick={() => edit(current => { const copy = { ...current }; delete copy['settings']; return copy; }, 'reset')}>{t('standardSettings')}</button></p>}
-    {known && settings && <DifficultyField game={game} settings={settings} onSettings={setSettings} />}
-    {game === 'draw-the-graph' && settings && <GraphFields key={`${node.key}:${index}`} graph={(stage['settings'] as MinigameSettings<'draw-the-graph'> | undefined)?.graph}
-      onChange={graph => edit(current => ({ ...current, settings: { ...(current['settings'] as MinigameSettings<'draw-the-graph'> | undefined), graph } }), 'graph-data')} />}
-    {(game === 'count-the-dots' || game === 'draw-the-graph') && settings && <RevealEasingField settings={settings as MinigameSettings<'count-the-dots' | 'draw-the-graph'>} onChange={setSettings} />}
-    {game === 'cut-the-line' && settings && <NumberChoiceFields label={numberText('target')}
-      value={(settings as MinigameSettings<'cut-the-line'>).target} min={0} max={100} initial={37} range={[25, 75]}
-      onChange={target => setSettings(target ? { target } : {}, 'cut-target')} />}
-    {game === 'count-the-dots' && settings && (() => {
-      const dots = settings as MinigameSettings<'count-the-dots'>;
-      return <>
-        <NumberChoiceFields label={numberText('count')} value={dots.count} min={1} max={DOT_COUNT_MAX} initial={20} range={[DOT_RANDOM_MIN, DOT_RANDOM_MAX]}
-          onChange={count => setSettings({ ...dots, count }, 'dot-count')} />
-        <label className="choice"><input type="checkbox" checked={dots.allowOverlap ?? false}
-          onChange={event => setSettings({ ...dots, allowOverlap: event.currentTarget.checked }, 'dot-overlap')} />{numberText('overlap')}</label>
-        <label className="ed-inline">{t('dotViewTime')}
-          <span className="ed-unit"><input type="number" min={DOT_VIEW_MIN_SECONDS} max={DOT_VIEW_MAX_SECONDS} step={1}
-            value={dots.viewSeconds} onChange={event => {
-              const viewSeconds = event.currentTarget.valueAsNumber;
-              if (Number.isInteger(viewSeconds) && viewSeconds >= DOT_VIEW_MIN_SECONDS && viewSeconds <= DOT_VIEW_MAX_SECONDS) setSettings({ ...dots, viewSeconds }, 'dot-view-time');
-            }} />{t('sec')}</span>
-        </label>
-      </>;
-    })()}
-
-    {game === 'reaction' && settings && (() => { const value = settings as MinigameSettings<'reaction'>; return <div className="field-pair">
-      <label>{t('earliest')}<input type="number" min={1} max={10} step={0.5} value={seconds(value.minWaitMs)} onChange={event => setSettings({ ...value, minWaitMs: ms(event.target.value, 1, 10) }, 'min')} /></label>
-      <label>{t('latest')}<input type="number" min={1} max={15} step={0.5} value={seconds(value.maxWaitMs)} onChange={event => setSettings({ ...value, maxWaitMs: ms(event.target.value, 1, 15) }, 'max')} /></label>
-    </div>; })()}
-    {/* Board MinigameRule: one setting is a row, its name on the left and − value unit + on the right. */}
-    {game === 'tap-race' && settings && <StepperRow label={panel('raceLength')} unit={panel('sec')} min={3} max={60} value={(settings as MinigameSettings<'tap-race'>).seconds}
-      onChange={value => setSettings({ seconds: Math.round(Math.min(60, Math.max(3, value))) }, 'seconds')} />}
-    {game === 'brick-rally' && settings && <>
-      <BrickLivesField value={(settings as MinigameSettings<'brick-rally'>).lives}
-        onChange={lives => setSettings({ ...settings, lives } as MinigameSettings<'brick-rally'>, 'brick-lives')} />
-      <BrickMapFields card settings={settings as MinigameSettings<'brick-rally'>} onChange={value => setSettings(value, 'brick-map')} />
-    </>}
-    {game === 'speed-run' && settings && (() => { const value = settings as MinigameSettings<'speed-run'>;
-      // Only what is set is kept: the built-in course and straight arrows are the defaults.
-      const next = (course: string[] | undefined, scrambled: boolean, maze = value.maze === true) => ({ ...(course ? { course } : {}), ...(scrambled ? { scrambled: true } : {}), ...(maze ? { maze: true } : {}) });
-      return <>
-        <SwitchRow label={difficulty('maze')} hint={difficulty('mazeHint')} on={value.maze === true} onChange={on => setSettings(next(value.course, value.scrambled === true, on), 'maze')} />
-        {!value.maze && <SpeedRunCourseFields key={`${node.key}:${index}`} course={value.course} onChange={course => setSettings(next(course, value.scrambled === true), 'course')} />}
-        <SwitchRow label={panel('scrambledArrows')} hint={panel('scrambledArrowsHint')} on={value.scrambled === true} onChange={on => setSettings(next(value.course, on), 'scrambled')} />
-      </>; })()}
-    {game === 'stop-clock' && settings && (() => { const value = settings as MinigameSettings<'stop-clock'>; return <>
-      <StepperRow label={panel('clockTarget')} unit={panel('sec')} min={2} max={60} step={0.5} value={value.targetMs / 1000} onChange={next => setSettings({ ...value, targetMs: ms(String(next), 2, 60) }, 'target')} />
-      <StepperRow label={panel('clockGone')} unit={panel('sec')} min={0} max={60} step={0.5} value={value.visibleMs / 1000} onChange={next => setSettings({ ...value, visibleMs: ms(String(next), 0, 60) }, 'visible')} />
-    </>; })()}
-    {game === 'heads-or-tails' && settings && <Segmented label={t('coinFlip')} value={(settings as MinigameSettings<'heads-or-tails'>).flip ?? 'auto'}
-      choices={[{ value: 'auto', label: t('flipAuto') }, { value: 'host', label: t('flipHost') }]}
-      onChange={flip => setSettings(flip === 'host' ? { flip: 'host' } : {}, 'flip')} />}
-    {game === 'lucky-doors' && settings && (() => { const doors = (settings as MinigameSettings<'lucky-doors'>).doorsMilli; return <div className="door-list">
-      <Segmented label={t('behindDoor')} value={(settings as MinigameSettings<'lucky-doors'>).order ?? 'random'} choices={[{ value: 'random', label: t('shuffled') }, { value: 'fixed', label: t('asListed') }]}
-        onChange={order => setSettings({ ...(settings as MinigameSettings<'lucky-doors'>), ...(order === 'fixed' ? { order: 'fixed' } : { order: undefined }) } as MinigameSettings<'lucky-doors'>, 'order')} />
-      <p className="field-title">{t('doorPoints')}{t((settings as MinigameSettings<'lucky-doors'>).order === 'fixed' ? 'doorFixed' : 'doorShuffled')}</p>
-      {doors.map((door, position) => <div key={position} className="option-row"><label>{t('door', { number: position + 1 })}<input type="number" min={0} value={toPoints(door)} onChange={event => setSettings({ ...(settings as MinigameSettings<'lucky-doors'>), doorsMilli: doors.map((entry, at) => at === position ? toMilli(event.target.value) : entry) }, `door-${position}`)} /></label>
-        <button className="small-button" disabled={doors.length <= 2} aria-label={t('removeDoor', { number: position + 1 })} onClick={() => setSettings({ ...(settings as MinigameSettings<'lucky-doors'>), doorsMilli: doors.filter((_, at) => at !== position) }, 'doors')}>{t('remove')}</button></div>)}
-      <button className="small-button" disabled={doors.length >= 8} onClick={() => setSettings({ ...(settings as MinigameSettings<'lucky-doors'>), doorsMilli: [...doors, '0'] }, 'doors')}>{t('addDoor')}</button>
-    </div>; })()}
-
-    {game === 'perfect-circle' && settings && <label>{t('circleTime')}<input type="number" min={3} max={30} value={(settings as MinigameSettings<'perfect-circle'>).seconds}
-      onChange={event => setSettings({ seconds: Math.round(Math.min(30, Math.max(3, Number(event.target.value) || 3))) }, 'seconds')} /></label>}
-    {game === 'relay-drawing' && settings && (() => { const value = settings as MinigameSettings<'relay-drawing'>; return <>
-      <div className="field-pair">
-        <label>{t('perTurn')}<input type="number" min={5} max={60} value={value.secondsPerTurn} onChange={event => setSettings({ ...value, secondsPerTurn: Math.round(Math.min(60, Math.max(5, Number(event.target.value) || 5))) }, 'turn')} /></label>
-        <label>{t('toVote')}<input type="number" min={10} max={120} value={value.voteSeconds} onChange={event => setSettings({ ...value, voteSeconds: Math.round(Math.min(120, Math.max(10, Number(event.target.value) || 10))) }, 'vote')} /></label>
-      </div>
-      <label className="check"><input type="checkbox" checked={value.animation === true} onChange={event => setSettings({ ...value, animation: event.target.checked }, 'animation')} />{a('settings')}</label>
-      <p className="hint">{value.animation ? a('settingsHint') : t('relayHint')}</p></>; })()}
-    {game === 'draw-together' && settings && <TogetherFields settings={settings as MinigameSettings<'draw-together'>} onChange={setSettings} />}
-    {game === 'bus' && settings && (() => { const sips = (settings as MinigameSettings<'bus'>).sips; return <div className="door-list">
-      {/* Each team its own four cards, or one bus: the same cards for everyone, a card turning once every team has guessed it. */}
-      <Segmented label={t('busCards')} value={(settings as MinigameSettings<'bus'>).oneBus ? 'one' : 'each'}
-        onChange={cards => { const copy = { ...(settings as MinigameSettings<'bus'>) }; if (cards === 'one') copy.oneBus = true; else delete copy.oneBus; setSettings(copy, 'one-bus'); }}
-        choices={[{ value: 'each', label: t('busEach') }, { value: 'one', label: t('busOne') }]} />
-      <p className="hint">{(settings as MinigameSettings<'bus'>).oneBus ? t('busOneHint') : t('busEachHint')}</p>
-      <p className="field-title">{t('sips')}</p>
-      <div className="field-pair">{[t('redBlack'), t('higherLower'), t('insideOutside'), t('whichSuit')].map((round, position) => <label key={position}>{round}<input type="number" min={0} max={20} value={sips[position]}
-        onChange={event => setSettings({ ...(settings as MinigameSettings<'bus'>), sips: sips.map((entry, at) => at === position ? Math.round(Math.min(20, Math.max(0, Number(event.target.value) || 0))) : entry) }, `sips-${position}`)} /></label>)}</div>
-      <div className="check-row"><label className="choice"><input type="checkbox" aria-describedby="bus-rainbow-hint" checked={(settings as MinigameSettings<'bus'>).rainbow !== false} onChange={event => setSettings({ ...(settings as MinigameSettings<'bus'>), rainbow: event.target.checked }, 'rainbow')} />
-        {t('rainbowRule')}</label><span id="bus-rainbow-hint" hidden>{rainbow()}</span><InfoTip label={t('aboutRainbow')}>{rainbow()}</InfoTip></div>
-      <p className="hint">{t('busHint')}</p>
-    </div>; })()}
-    {game === 'where-in-the-world' && settings && <GeoEditorFields settings={settings as MinigameSettings<'where-in-the-world'>} compact={!inDraw}
-      onSettings={(next, field) => setSettings(next, field)} />}
-    {game === 'majority' && <p className="hint">{t('majorityHint')}</p>}
-    {game === 'undercover' && settings && <UndercoverFields settings={settings as MinigameSettings<'undercover'>} onChange={(next, field) => setSettings(next, field)} />}
-    {game === 'hangman' && settings && <HangmanFields settings={settings as MinigameSettings<'hangman'>} onChange={(next, field) => setSettings(next, field)} />}
-    {/* A step game in a team round: how the team decides each move, and the time for a team vote. */}
-    {known && isStepMinigame(game) && inTeams && <TeamDecideFields stage={stage} edit={edit} />}
-  </div>;
+  return null;
 }
 
 /** Whether this minigame is played in teams: the round's own teams, or the game's (from a Pick teams scene). */

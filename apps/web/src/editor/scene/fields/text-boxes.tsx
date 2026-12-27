@@ -1,5 +1,4 @@
-import { scenePlaceAwards, SOFT_QUESTION_LENGTH, TIMER_STYLES, TimerStyleSchema } from '@party/contracts';
-import { LengthCounter } from '../../controls/length-counter.js';
+import { scenePlaceAwards, TIMER_STYLES, TimerStyleSchema } from '@party/contracts';
 import { useScenePlaceAwards } from '../../../presentation/scene-place-awards.js';
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -21,14 +20,24 @@ import { resetSceneLayout } from '../layout-reset.js';
 import { naturalLines } from './text-box-handles.js';
 import { clearWordsSelection, setWordsSelection } from './words-selection.js';
 import { Icon } from '../../../presentation/icons.js';
-import { uniqueKey, withRemappedText, type Stage } from '../../model.js';
+import { uniqueKey, type Stage } from '../../model.js';
 import { hasSlideTimer, sceneTimerStyle, positionTextBox, sceneTextBoxes, sceneTextStyle, setSceneTextBoxes, updateBoxText, updateTextFormat, updateBoxLayout, type SceneContentTarget } from '../text-edits.js';
 
 const presets = ['blank', 'heading', 'instructions', 'points'] as const;
 type Preset = typeof presets[number];
 export const fontNames = { system: 'fSystem', rounded: 'fRounded', serif: 'fSerif', slab: 'fSlab', mono: 'fMono', condensed: 'fCondensed', playful: 'fPlayful', elegant: 'fElegant' } as const;
 
-const MORE_KEY = 'party.editor.textTools';
+export function TimerStyleField({ stage, edit }: { stage: Stage; edit: (change: (stage: Stage) => Stage, field: string) => void }) {
+  const lookText = useTexts('editor-look');
+  return <label>{lookText('timerStyle')}<Dropdown label={lookText('timerStyle')} value={sceneTimerStyle(stage) ?? ''}
+    options={[{ value: '', label: lookText('timerInherited') }, ...TIMER_STYLES.map(value => ({ value, label: lookText(TIMER_STYLE_LABELS[value]) }))]}
+    onChange={value => edit(current => {
+      const next = { ...current }; const style = TimerStyleSchema.safeParse(value).data;
+      if (style) next['sharedTimerStyle'] = style; else delete next['sharedTimerStyle'];
+      return next;
+    }, 'shared-timer-style')} /></label>;
+}
+
 export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, readOnly }: {
   stage: Stage;
   readOnly: boolean;
@@ -38,7 +47,6 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, readO
 }) {
   const t = useTexts('scene-text-boxes');
   const fields = useTexts('editor-inspector');
-  const lookText = useTexts('editor-look');
   const tools = useTexts('scene-canvas-tools');
   const canvasActions = useCanvasActions();
   const boxes = sceneTextBoxes(stage);
@@ -50,12 +58,10 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, readO
   const timerSelected = !readOnly && timerAvailable && selectedTarget === 'timer';
   const contentTarget = timerSelected ? 'timer' : target;
   const promptLabel = fields(stage.kind === 'info' ? 'lInfo' : stage.kind === 'scoreboard' || stage.kind === 'answers' || stage.kind === 'whowrote' || stage.kind === 'aboutplayer' || stage.kind === 'mostlikely' ? 'lScoreboard' : stage.kind === 'route' ? 'lRoute' : stage.kind === 'collect' && (stage['input'] as { kind?: string } | undefined)?.kind === 'choice' ? 'lQuiz' : 'lQuestion');
-  const primaryField = target === 'titleStyle' ? 'title' : 'prompt';
-  const textLabel = selected ? t('box', { number: boxes.indexOf(selected) + 1 }) : primaryField === 'title' ? fields('title') : promptLabel;
-  const textValue = selected ? (selected.source === 'places' ? pointsText : selected.text) : String(stage[primaryField] ?? '');
+  const textLabel = selected ? t('box', { number: boxes.indexOf(selected) + 1 }) : '';
+  const textValue = selected ? (selected.source === 'places' ? pointsText : selected.text) : '';
   const editText = (value: string, caret: number) => {
     if (selected) edit(current => updateBoxText(current, selected.key, value, caret), `textBox-${selected.key}-text`);
-    else edit(current => withRemappedText(current, { ...current, [primaryField]: value }, primaryField, caret), primaryField);
   };
   const format = selected ?? sceneTextStyle(stage, target === 'titleStyle' ? 'titleStyle' : 'promptStyle') ?? {};
   const defaultSize = target === 'titleStyle' ? 'heading' : 'body';
@@ -67,9 +73,6 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, readO
   ];
   const [removing, setRemoving] = useState<string>();
   const [formatting, setFormatting] = useState(false);
-  // Open when left open last time, and whenever something other than the main text is picked.
-  const [more, setMoreState] = useState(() => { try { return localStorage.getItem(MORE_KEY) === '1'; } catch { return false; } });
-  const setMore = (open: boolean) => { setMoreState(open); try { localStorage.setItem(MORE_KEY, open ? '1' : '0'); } catch { /* this visit only */ } };
   const index = selected ? boxes.indexOf(selected) : -1;
   const onFormat = (patch: SceneTextStyle | null) => edit(current => updateTextFormat(current, target, patch), `format-${target}`);
   const move = (direction: -1 | 1) => {
@@ -106,24 +109,10 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, readO
     edit(current => setSceneTextBoxes(current, [...boxes, { key, text: text[preset], size: sizes[preset], ...(preset === 'points' ? { source: 'places' as const } : {}) }]), 'textBoxes');
     onSelect(`box:${key}`);
   };
-  const moreOpen = more || contentTarget.startsWith('box:') || contentTarget === 'timer';
   return <div className="canvas-text-controls">
-    {timerSelected && <label>{lookText('timerStyle')}<Dropdown label={lookText('timerStyle')} value={sceneTimerStyle(stage) ?? ''}
-      options={[{ value: '', label: lookText('timerInherited') },
-        ...TIMER_STYLES.map(value => ({ value, label: lookText(TIMER_STYLE_LABELS[value]) }))]}
-      onChange={value => edit(current => {
-        const next = { ...current };
-        const style = TimerStyleSchema.safeParse(value).data;
-        if (style) next['sharedTimerStyle'] = style;
-        else delete next['sharedTimerStyle'];
-        return next;
-      }, 'shared-timer-style')} /></label>}
-    {!timerSelected && (selected || primaryField === 'title' || stage.kind !== 'minigame') && <label>{textLabel}<textarea key={target} data-placeholders="" rows={selected ? 2 : 3}
-      maxLength={primaryField === 'title' ? MAX_SCENE_TITLE_LENGTH : MAX_SCENE_TEXT_LENGTH} value={textValue} disabled={readOnly}
-      readOnly={selected?.source === 'places'} onChange={event => editText(event.currentTarget.value, event.currentTarget.selectionEnd)} />
-      {/* A quiz question: how long it is against what reads well on the screen. */}
-      {!selected && primaryField === 'prompt' && stage.kind === 'collect' && (stage['input'] as { kind?: string } | undefined)?.kind === 'choice'
-        && <LengthCounter value={textValue} soft={SOFT_QUESTION_LENGTH} />}</label>}
+    {timerSelected && <TimerStyleField stage={stage} edit={edit} />}
+    {!timerSelected && selected && <label>{textLabel}<textarea key={target} data-placeholders="" rows={2} maxLength={MAX_SCENE_TEXT_LENGTH} value={textValue} disabled={readOnly}
+      readOnly={selected.source === 'places'} onChange={event => editText(event.currentTarget.value, event.currentTarget.selectionEnd)} /></label>}
     {!readOnly && selected && <>
       <div className="canvas-text-tools canvas-text-order">
         <button type="button" className="small-button" disabled={index <= 0} onClick={() => move(-1)}>{t('up')}</button>
@@ -137,11 +126,6 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, readO
           onSelect('promptStyle');
         }} onCancel={() => setRemoving(undefined)} />}
     </>}
-    {/* The layout tools (board SceneCanvas): text boxes, where a box sits and how its text is set. Closed until asked for,
-        or until a box or the timer is picked on the canvas; it stays as you left it. */}
-    {!readOnly && <details className="canvas-more" open={moreOpen} onToggle={event => { const open = event.currentTarget.open; if (open !== moreOpen) setMore(open); }}>
-      <summary><span><strong>{t('moreTitle')}</strong><small>{t('moreSub')}</small></span></summary>
-      <div className="canvas-more-body">
     {!readOnly && <div className="canvas-text-tools">
       <Dropdown label={t('add')} placeholder={`+ ${t('add')}`} value="" onChange={value => add(value as Preset)}
         options={presets.map(value => ({ value, label: t(value) }))} disabled={boxes.length >= MAX_SCENE_TEXT_BOXES} />
@@ -192,8 +176,6 @@ export function SceneTextSettings({ stage, selectedTarget, onSelect, edit, readO
         options={SCENE_TEXT_OVERFLOWS.map(value => ({ value, label: t(value) }))} /></label>
       {hasTypography && <button type="button" className="small-button canvas-layout-wide" onClick={() => onFormat(typography)}>{t('resetBoxType')}</button>}
     </div>}
-      </div>
-    </details>}
   </div>;
 }
 

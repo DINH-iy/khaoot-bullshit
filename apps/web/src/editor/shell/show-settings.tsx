@@ -5,7 +5,7 @@ import { MediaLibraryDialog } from '../scene/fields/media-field.js';
 import { Segmented } from '../controls/segmented.js';
 import { layerOf } from '../look/layer.js';
 import { WheelTest } from './wheel-test.js';
-import { uniqueKey, updateStage, type Definition, type Node, type Stage } from '../model.js';
+import { uniqueKey, type Definition } from '../model.js';
 import { Section } from '../controls/section.js';
 import { Dropdown } from '../../ui/dropdown.js';
 import { Swatches } from '../controls/swatches.js';
@@ -17,9 +17,9 @@ import { SettingRow } from './room-start-settings.js';
 import { STAT_ICON, WheelDisc } from '../../room-extras/show-extras.js';
 
 type Change = (next: Definition, group?: string) => void;
-interface Wheel { key: string; title: string; entries: { key: string; label: string }[]; removePicked: boolean; spinSeconds: number; colors?: string[] }
-const wheelsOf = (definition: Definition) => (definition['wheels'] as Wheel[] | undefined) ?? [];
-const withWheels = (definition: Definition, wheels: Wheel[]): Definition => { const next = { ...definition }; if (wheels.length) next['wheels'] = wheels; else delete next['wheels']; return next; };
+export interface Wheel { key: string; title: string; entries: { key: string; label: string }[]; removePicked: boolean; spinSeconds: number; colors?: string[] }
+export const wheelsOf = (definition: Definition) => (definition['wheels'] as Wheel[] | undefined) ?? [];
+export const withWheels = (definition: Definition, wheels: Wheel[]): Definition => { const next = { ...definition }; if (wheels.length) next['wheels'] = wheels; else delete next['wheels']; return next; };
 
 /** Wheels of fortune for this game: entries, whether a picked entry leaves the wheel, and how long it spins. */
 export function WheelSettings({ definition, onChange, problems = [] }: { definition: Definition; onChange: Change; problems?: string[] }) {
@@ -103,71 +103,6 @@ function WheelFields({ definition, wheel, set, onRemove }: { definition: Definit
     </div>
     {testing && <WheelTest definition={definition} wheel={wheel} onClose={() => setTesting(false)} />}
   </>;
-}
-
-/**
- * A Wheel of fortune scene (board SceneTypeWheel): which of the game's wheels it spins, that wheel's slices (a row each:
- * grip, colour, name, remove; + Add slice) and a Test spin. The wheel itself lives in Game settings, so a change here
- * changes it for every scene that spins it; its name, colours and spin time are set there.
- */
-export function WheelOfScene({ definition, stage, onChange, onStage }: { definition: Definition; stage: Stage; onChange: Change; onStage: (change: (current: Stage) => Stage) => void }) {
-  const wheels = wheelsOf(definition); const key = (stage['spin'] as { wheel?: string } | undefined)?.wheel;
-  const wheel = wheels.find(entry => entry.key === key); const t = useTexts('editor-settings'); const panel = useTexts('scene-panel');
-  const [testing, setTesting] = useState(false); const [dragged, setDragged] = useState<number | null>(null); const focusNew = useRef(false);
-  if (!wheel) return <p className="hint warn">{t('wheelMissing')}</p>;
-  const set = (change: (current: Wheel) => Wheel, field: string) => onChange(withWheels(definition, wheels.map(entry => entry.key === wheel.key ? change(entry) : entry)), `wheel:${wheel.key}:${field}`);
-  const colors = wheel.colors ?? resolveTheme(layerOf(definition, { kind: 'game' }).theme).colors.answers;
-  const entries = wheel.entries;
-  const move = (from: number, to: number) => {
-    if (to < 0 || to >= entries.length || from === to) return;
-    set(current => { const next = [...current.entries]; const [entry] = next.splice(from, 1); next.splice(to, 0, entry!); return { ...current, entries: next }; }, 'entries');
-  };
-  return <fieldset className="wheel-scene-fields answer-rows"><legend className="visually-hidden">{t('theWheel')}</legend>
-    <label>{panel('whichWheel')}<Dropdown value={wheel.key} onChange={value => onStage(current => ({ ...current, spin: { ...(current['spin'] as object), wheel: value } }))}
-      options={wheels.map(entry => ({ value: entry.key, label: panel('wheelSlices', { wheel: entry.title || t('thisWheel'), count: entry.entries.length }) }))} /></label>
-    {/* How long the result stays in the corner (owner, 16 Dec 2026: set on the Wheel of fortune scene too, before the game). */}
-    <label>{t('wheelNote')}<Dropdown value={(stage['spin'] as { note?: string }).note ?? 'host'} onChange={note => onStage(current => {
-      const { note: _old, ...rest } = current['spin'] as { wheel: string; note?: string };
-      return { ...current, spin: note === 'host' ? rest : { ...rest, note } };
-    })} options={[{ value: 'host', label: t('wheelNoteHost') }, { value: 'round', label: t('wheelNoteRound') }, { value: 'once', label: t('wheelNoteOnce') }, { value: 'never', label: t('wheelNoteNever') }]} /></label>
-    <p className="field-title wheel-entries-head"><span>{panel('slices')}</span><span>{panel('editsEverywhere')}</span></p>
-    {entries.map((entry, position) => <div key={entry.key} className={`option-row answer-row team-row${dragged === position ? ' dragging' : ''}`}
-      onDragOver={event => { if (dragged !== null && dragged !== position) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; } }}
-      onDrop={event => { event.preventDefault(); if (dragged !== null) move(dragged, position); setDragged(null); }}>
-      <button type="button" className="answer-grip" draggable aria-label={panel('moveSlice', { number: position + 1 })}
-        onDragStart={event => { setDragged(position); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', String(position)); }} onDragEnd={() => setDragged(null)}
-        onKeyDown={event => { if (event.key === 'ArrowUp') { event.preventDefault(); move(position, position - 1); } else if (event.key === 'ArrowDown') { event.preventDefault(); move(position, position + 1); } }}><Icon name="grip" size={14} /></button>
-      <span className="team-dot" aria-hidden="true" style={{ background: colors[position % colors.length] }} />
-      <input data-placeholders="" aria-label={t('entryOf', { number: position + 1, wheel: wheel.title })} value={entry.label} maxLength={80}
-        ref={position === entries.length - 1 && focusNew.current ? node => { if (node) { focusNew.current = false; node.focus(); } } : undefined}
-        onChange={event => set(current => ({ ...current, entries: current.entries.map(item => item.key === entry.key ? { ...item, label: event.target.value } : item) }), `entry-${entry.key}`)} />
-      <button type="button" className="icon-button danger-icon" disabled={entries.length <= 2} aria-label={t('removeEntry', { number: position + 1, wheel: wheel.title })}
-        onClick={() => set(current => ({ ...current, entries: current.entries.filter(item => item.key !== entry.key) }), 'entries')}><Icon name="x" size={14} /></button>
-    </div>)}
-    <button type="button" className="small-button team-add" disabled={entries.length >= 40}
-      onClick={() => { focusNew.current = true; set(current => ({ ...current, entries: [...current.entries, { key: uniqueKey('entry', current.entries.map(item => item.key)), label: '' }] }), 'entries'); }}>
-      <Icon name="plus" size={14} />{panel('addSlice')}</button>
-    <p className="hint">{panel('wheelsLive')}</p>
-    <button type="button" className="small-button with-icon wheel-test-wide" onClick={() => setTesting(true)}><Icon name="play" size={14} />{panel('testSpin')}</button>
-    {testing && <WheelTest definition={definition} wheel={wheel} onClose={() => setTesting(false)} />}
-  </fieldset>;
-}
-
-/** On a scene: spin one of the game's wheels here, or stop showing the last result. */
-export function SpinFields({ definition, node, index, onChange }: { definition: Definition; node: Node; index: number; onChange: Change }) {
-  const wheels = wheelsOf(definition); const stage = node.stages[index]!; const spin = (stage['spin'] as { wheel?: string } | undefined)?.wheel ?? ''; const t = useTexts('editor-settings');
-  if (!wheels.length) return null;
-  const edit = (change: (current: Stage) => Stage) => onChange(updateStage(definition, node.key, index, change));
-  return <fieldset><legend>{t('wheelOfFortune')}</legend>
-    <label>{t('onThisScene')}<Dropdown value={spin} onChange={wheel => edit(current => { const copy = { ...current }; if (wheel) copy['spin'] = { wheel }; else delete copy['spin']; return copy; })}
-      options={[{ value: '', label: t('noWheel') }, ...wheels.map(wheel => ({ value: wheel.key, label: t('hostSpins', { wheel: wheel.title }) }))]} /></label>
-    {spin && <label>{t('wheelNote')}<Dropdown value={(stage['spin'] as { note?: string }).note ?? 'host'} onChange={note => edit(current => {
-      const { note: _old, ...rest } = current['spin'] as { wheel: string; note?: string };
-      return { ...current, spin: note === 'host' ? rest : { ...rest, note } };
-    })} options={[{ value: 'host', label: t('wheelNoteHost') }, { value: 'round', label: t('wheelNoteRound') }, { value: 'once', label: t('wheelNoteOnce') }, { value: 'never', label: t('wheelNoteNever') }]} /></label>}
-    <label className="choice"><input type="checkbox" checked={Boolean(stage['wheelClear'])} onChange={event => edit(current => { const copy = { ...current }; if (event.target.checked) copy['wheelClear'] = true; else delete copy['wheelClear']; return copy; })} />
-      {t('wheelClear')}</label>
-  </fieldset>;
 }
 
 // How each award is decided (as the server works it out), for the add-an-award popup.

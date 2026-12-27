@@ -1,5 +1,5 @@
 /* The editor's plain fields inside a setting's little window (canvas page 67), the same wherever the window was opened from, but not the dialogs opened from one: those keep their own look. */
-@scope (.editor .setup-popup) to (dialog) {
+@scope (.editor :is(.setup-popup, .calm-game)) to (dialog) {
   :scope:scope:scope { font: 500 14px/1.35 var(--ui-font); }
   :scope:scope:scope :is(.minigame-fields, .geo-editor, .geo-map-fields, .ed-choice, .graph-fields, .step-decide-fields) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
   :scope:scope:scope .ed-choice { gap: 9px; width: auto; }

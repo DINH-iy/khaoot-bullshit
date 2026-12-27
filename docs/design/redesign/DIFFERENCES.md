@@ -1496,3 +1496,23 @@ Compared on 27 Dec 2026 with the views of this part, side by side, and played th
 | Shield, frozen | A small shield at the face | The same, and a snowflake at who sits this one out | The others see why somebody is missing. |
 | Editor, *Surprise me* on | — | A square says so instead of the ten tiles | Its own power-up would not be used. |
 | Editor, *Your own* | One tile | Under it the name and what to do | They have to be typed somewhere. |
+
+## 73 The calm scene screen (step 11.11)
+
+Compared on 27 Dec 2026 with every view of the page, side by side, in dark and light, on a computer and a phone.
+
+| Where | The board | The app | Why |
+|---|---|---|---|
+| Scene list | Rows only | The same rows, with the steps of a scene as dots that unfold, the badge for teams, routes, folding and the narrow list | The owner keeps it (27 Dec 2026). |
+| New scenes | *Everybody votes* chosen, categories in a challenge, teams by chance | What the app has always started with: *Nobody* in a round, points per player up to 10 in a challenge, *Players choose* for teams | No standard changes. The boards show samples. |
+| Cutscene, *It goes on* | *By itself* | *After a clock*, with a line that the game waits at 0 | Only a Round scene goes on by itself. |
+| Minigame, *Time* | *No limit* | Not there | A minigame always has a time. |
+| Wheel, *After a spin* | Three choices | A fourth: *Don't keep showing it* | The app has it. |
+| Duel | A picture of the game | An icon | Duels have no pictures of their own. |
+| Draw in one scene, *It draws* | A choice | Only says that the host draws, or that it starts by itself after a while | There is nothing to choose in one scene. |
+| Quiz, *Points* | Only the points | Under them *No right answer* | The setting had to go somewhere. |
+| Everybody votes | The name | Under it *The Vote scene comes right after it* | It adds a scene, so it says so. |
+| More | Eight lines | Also *Wheel*, *What comes next* and *Add a part*; per kind what the boards leave out: the longest answer, strokes, steps and unit of a number, points for the next closest, rules of a duel, team sizes, what teams choose, words on the screen | Nothing may disappear. |
+| Minigames | A setting per line | The setting that matters most open, a map game's main ones as lines, all others behind More; *All settings* opens the big window | The same buttons as the window of page 67. |
+| Rows to type in | No × at the answers | The × shows when you point at a row; on a touch screen always, with arrows to move the row | Taking away and ordering must be possible without a mouse. |
+| Phone | Back, name, play and More on top | The same, under the editor's own bar and the row to go to another scene; *Screen / Phone* under the line | Undo, the menu and the next scene have to stay in reach. |

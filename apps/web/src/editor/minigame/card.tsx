@@ -12,7 +12,7 @@ import { wallCard } from './wall-cards.js';
 
 type Props = { definition: Definition; nodeKey: string; index: number; onChange: (next: Definition, group?: string) => void };
 
-function SetUpWindow({ definition, nodeKey, index, onChange, start, onClose }: Props & { start: 'wall' | 'set-up'; onClose: () => void }) {
+export function SetUpWindow({ definition, nodeKey, index, onChange, start, onClose }: Props & { start: 'wall' | 'set-up'; onClose: () => void }) {
   return <MinigameSetUp definition={definition} nodeKey={nodeKey} index={index} start={start} onClose={onClose}
     onApply={(next, graphs) => onChange(addStoredGraphs(updateStage(definition, nodeKey, index, () => next), graphs), `${nodeKey}:${index}:minigame-set-up`)} />;
 }

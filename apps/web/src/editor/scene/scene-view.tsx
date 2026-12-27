@@ -22,22 +22,23 @@ import { defaultSlideImagePlace, sceneSlideImages, setSlideImages } from './slid
 import { MediaLibraryDialog } from './fields/media-library.js';
 import { hasResultsPreview } from './moment-preview.js';
 import { RevealPanel } from './reveal-panel.js';
-import { TeamPhasePanel } from './steps/team-phase-panel.js';
 import { hasSetUp, type TeamPhase, type TeamRules } from './teams-preview.js';
-import { TeamPartContext } from './inspector.js';
 import { CanvasActionsContext, canvasItemName, type CanvasActions } from './canvas-actions.js';
 import { hasOwnLayout, resetItemLayout, resetSceneLayout, type CanvasItem } from './layout-reset.js';
 import { useToasts } from '../../ui/toasts.js';
 import type { Command } from '../shell/bar-model.js';
-import { StageFields, type PanelChoice } from './inspector.js';
-import { ActionMenu, ContextMenu } from '../controls/action-menu.js';
+import { NewMinigameSetUp } from '../minigame/card.js';
+import { CalmPanel, type CalmPage } from './settings/calm-panel.js';
+import { chooseWinner } from './settings/who-wins.js';
+import type { SettingContext } from './settings/context.js';
+import type { SceneAction } from './settings/scene-actions.js';
+import { settingKind } from './settings/setting-list.js';
+import { ContextMenu } from '../controls/action-menu.js';
 import { ReplaceSceneDialog } from './replace-scene.js';
 import { ConfirmDialog } from '../controls/confirm-dialog.js';
 import { ScenePalette, type SceneChoice } from '../controls/scene-palette.js';
 import { ScenePicker } from '../controls/scene-picker.js';
-import { SpinFields } from '../shell/show-settings.js';
-import { Section } from '../controls/section.js';
-import { followingScenes, playsInTeams, isWheelScene, addDrawGames, addScene, COLUMN_STEP, cardText, connect, deleteScene, duplicateScenes, freeSpot, insertOnEdge, insertTeamsBefore, isRoute, newStage, optionsOf, pasteScenes, prefabFrom, snap, uniqueKey, updateStage, type Definition, type Node, type SceneType } from '../model.js';
+import { followingScenes, playsInTeams, addDrawGames, addScene, COLUMN_STEP, cardText, connect, deleteScene, duplicateScenes, freeSpot, insertOnEdge, insertTeamsBefore, isRoute, newStage, optionsOf, pasteScenes, prefabFrom, snap, uniqueKey, updateStage, type Definition, type Node, type SceneType } from '../model.js';
 import { sceneMenuActions } from '../flow/scene-menu.js';
 import { copyScenesToClipboard, readSceneClipboard } from '../flow/scene-clipboard.js';
 import { SavePrefab } from '../flow/save-prefab.js';
@@ -51,7 +52,6 @@ import { withSquare } from '../quiz-board/board-edits.js';
 import { boardOf, useBoardLook } from '../quiz-board/preview.js';
 import { BoardSpotContext, type BoardSpot, type BoardSpots } from '../quiz-board/spot.js';
 import { SquarePanel } from '../quiz-board/square-fields.js';
-import { hasPhoneFields, PhoneFields, phoneTextKeys } from './fields/phone-fields.js';
 import { screenLook, screenView, screenWrite, withScreen, type ScreenChoice } from './scene-screens.js';
 import { PhoneDevicePicker } from '../../ui/phone-devices.js';
 import { StepStrip, stepName, type ScenePhase } from './steps/step-strip.js';
@@ -108,7 +108,7 @@ export function sceneOrder(definition: Definition): { rows: Row[]; loose: Node[]
 export function SceneView({ d, selected, setSelected, peers, onOpenFlow, commands }: { d: DraftState; selected: string[]; setSelected: (keys: string[]) => void; peers: EditorPeer[]; onOpenFlow: (key: string) => void;
   /** The Scene editor's own entries for the command menu (Reset position, Reset layout), read when it opens. */
   commands?: { current: Command[] } }) {
-  const b = useTexts('editor-bar'); const phone = useMatches(PHONE); const [listOpen, setListOpen] = useState(false);
+  const b = useTexts('editor-bar'); const phone = useMatches(PHONE); const [listOpen, setListOpen] = useState(false); const compact = useMatches(TIMELINE_LAYOUT);
   const definition = d.definition!; const { change, positions } = d; const readOnly = d.readOnly;
   const labels = useTexts('scene-presentation');
   const { rows, loose } = useMemo(() => sceneOrder(definition), [definition]);
@@ -157,8 +157,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       remove: () => setConfirming(true),
     });
   };
-  const panel = useTexts('scene-panel'); const screenTexts = useTexts('scene-screens'); const phoneTexts = useTexts('scene-phone');
-  const replacement = useTexts('replaceScene'); const [replacing, setReplacing] = useState(false);
+  const panel = useTexts('scene-panel'); const screenTexts = useTexts('scene-screens');  const [replacing, setReplacing] = useState(false);
   const [canvasDevice, setCanvasDevice] = useState<'sharedScreen' | 'phone'>('sharedScreen');
   const [previewDevice, setPreviewDevice] = useState<'sharedScreen' | 'phone'>();
   // A minigame is tried alone, in the practice preview (boards: “Try Tap race alone”). Any other scene opens on the test bench:
@@ -208,7 +207,8 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const selectedImage = pictureSelection?.part === scenePart ? pictureSelection.key : undefined;
   // The scene's own picture (its media): selected like the other items, with its own panel.
   const [mediaSelection, setMediaSelection] = useState<string>();
-  const panelTab = useState<PanelChoice>();
+  // The open page of the scene's panel. It stays open on the next scene that has it (owner, 15 Dec 2026: Points stays Points while you go through scenes).
+  const [calmPage, setCalmPage] = useState<CalmPage | null>(null);
   const selectedMedia = mediaSelection === scenePart;
   const selectMedia = () => {
     setTextSelection(current => current && { ...current, on: false });
@@ -244,9 +244,6 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const [example, setExample] = useState(false); const roomText = useTexts('room');
   // Game preview: the real game (a practice room of the draft) in place of the canvas's drawing (game-preview.tsx).
   const [live, setLive] = useState(false);
-  // Snap to grid folds to its icon while it is off; a grid that is on always shows its sizes.
-  const [gridFolded, setGridFolded] = useState(true); const gridOpen = grid !== 0 || !gridFolded;
-  const setGridOpen = (open: boolean) => setGridFolded(!open);
   const canvasItem: CanvasItem | undefined = selectedMedia ? 'media' : selectedImage ? `image:${selectedImage}` : selectedAnswer ? `answer:${selectedAnswer}` : canvasText;
   // The canvas always shows play (owner, 15 Dec 2026: the Intro and Results screens went with the steps before and after;
   // their look, background and graphic, is set in a step's panel).
@@ -321,11 +318,6 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const partStage = viewNode.stages[index];
   const editPart = (update: (stage: Node['stages'][number]) => Node['stages'][number], field: string) =>
     onChange(updateStage(definition, current.key, index, stage => writeView(stage, update(shownView(stage)))), `${current.key}:${index}:${field}`);
-  /** A change made by the panel on the screen shown (it edits the view of the scene). */
-  const viewChange = (next: Definition, group?: string) => {
-    const edited = (onScreen || ownStep) && rawPart ? next.nodes.find(node => node.key === current.key)?.stages[index] : undefined;
-    onChange(edited && rawPart ? { ...next, nodes: next.nodes.map(node => node.key !== current.key ? node : { ...node, stages: node.stages.map((stage, position) => position === index ? writeView(rawPart, edited) : stage) }) } : next, group);
-  };
   // The author's own step: Add text and Add a picture in its panel put them in the middle of its slide, selected.
   // The chosen step's heading and line, typed on the canvas (How it works has a heading only).
   // A game text typed on the canvas (look-text.tsx) becomes the game's own words; emptied, the standard one again.
@@ -353,10 +345,12 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
     selectImage(key); setCustomPicture(false);
   };
   // The Position menu: the item selected on the canvas, else the one last picked in the menu, else the first one.
-  const [placing, setPlacing] = useState(false); const placeButton = useRef<HTMLButtonElement>(null);
+  const [placing, setPlacing] = useState(false); const viewButton = useRef<HTMLButtonElement>(null); const [viewing, setViewing] = useState(false);
   const [menuItem, setMenuItem] = useState<{ part: string; item: CanvasItem }>();
   const placeables = partStage ? placeableItems(partStage) : [];
   const placeItem = [canvasItem, menuItem?.part === scenePart ? menuItem.item : undefined, placeables[0]].find(item => item && placeables.includes(item));
+  const canArrange = !readOnly && !phone && (!shownStep || Boolean(ownStep)) && canvasDevice === 'sharedScreen' && !live;
+  const canPlace = canArrange && !example && placeables.length > 0; const canLive = d.can('game.rehearse') && !phone && !shownStep;
   const pickPlaceItem = (item: CanvasItem) => {
     setMenuItem({ part: scenePart, item });
     if (item.startsWith('answer:')) selectAnswer(item.slice(7));
@@ -440,6 +434,18 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
     if (target.matches('textarea')) { frame.querySelector<HTMLElement>(':scope > .canvas-box-handle.move')?.focus(); return; }
     deselect(); target.blur();
   };
+  // The scene's own panel is open, not that of something picked on the canvas or on the line under it.
+  const calm = !itemPanel && !revealing && !boardSpot && !chosenStep && Boolean(rawPart);
+  const settingContext: SettingContext | null = rawPart ? { definition, node: current, index, stage: rawPart, kind: settingKind(rawPart, definition.startNodeKey === current.key && index === 0), readOnly: Boolean(readOnly), phone,
+    edit: (update, field = '') => onChange(updateStage(definition, current.key, index, update), `${current.key}:${index}:${field}`),
+    change: (next, group, added) => { if (!added?.length) { onChange(next, group); return; } const base = positions[current.key] ?? { x: 0, y: 0 }; const placed = { ...positions }; for (const key of added) placed[key] = freeSpot(next, placed, key, { x: base.x + COLUMN_STEP, y: base.y }); change(next, placed, group); },
+    setWinner: winner => { const next = chooseWinner(definition, positions, current.key, index, winner); change(next.definition, next.positions); const at = next.definition.nodes.find(node => node.key === current.key)?.stages.findIndex(stage => stage.key === rawPart.key) ?? 0; setPart(Math.max(0, at)); },
+    open: key => setCalmPage({ key }), media: { open: !readOnly && mediaDialog?.part === scenePart, editCurrent: mediaDialog?.editCurrent ?? false, show: (editCurrent = false) => editMedia(editCurrent), close: () => setMediaDialog(undefined), selected: selectedImage, select: selectImage,
+      onCanvas: !readOnly && !phone && canvasDevice === 'sharedScreen' ? selectMedia : undefined },
+    texts: { target: selectedText, select: selectText }, addTeams: configured => addTeamSetup(configured), toScene: key => setSelected([key]), toFlow: () => onOpenFlow(current.key), addPart: readOnly || isRoute(current) ? undefined : () => setAdding('part'), tryIt: () => tryRef.current() } : null;
+  // What is picked on the canvas opens the page it belongs to: a picture its picture, the timer the time, a text box the extra texts; the question and an answer the scene itself.
+  const pickedOnCanvas = `${canvasText ?? ''}|${selectedImage ?? ''}|${selectedAnswer ?? ''}|${selectedMedia}`; const lastPicked = useRef(pickedOnCanvas);
+  useEffect(() => { if (lastPicked.current === pickedOnCanvas) return; lastPicked.current = pickedOnCanvas; if (selectedImage || selectedMedia) setCalmPage({ key: 'picture' }); else if (canvasText === 'timer') setCalmPage({ key: 'time' }); else if (canvasText?.startsWith('box:')) setCalmPage(page => page?.key === 'texts' ? page : { key: 'texts', fromMore: true }); else if ((canvasText || selectedAnswer) && calmPage?.key !== 'texts') setCalmPage(null); }, [pickedOnCanvas]); // eslint-disable-line react-hooks/exhaustive-deps
   const editMedia = (editCurrent: boolean) => { if (!readOnly) setMediaDialog({ part: scenePart, editCurrent }); };
   const problemsFor = (key: string) => d.issues.filter(issue => issue.nodeKey === key).length;
   const onChange = (next: Definition, group?: string) => change(next, undefined, group);
@@ -553,6 +559,8 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
         <span className="scene-road-name">{stepName(stepTexts, step)}</span>
         <span className="scene-road-tag">{stepTexts(step.side === 'before' ? 'legendBefore' : 'legendAfter')}</span>
       </button></li>; };
+  const sceneRun: Partial<Record<SceneAction, () => void>> = { start: () => change({ ...definition, startNodeKey: current.key }), duplicate: () => { const result = duplicateScenes(definition, positions, [current.key]); change(result.definition, result.positions); setSelected(result.keys); },
+    save: () => setPrefabRequest(request => request + 1), replace: () => setReplacing(true), delete: () => setConfirming(true) };
   const row = (node: Node, depth: number, unconnected = false) => {
     const text = cardText(definition, node); const count = problemsFor(node.key);
     const inTeams = node.stages.some(stage => playsInTeams(definition, node.key, stage, following));
@@ -605,22 +613,21 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const currentTitle = (() => { const text = cardText(definition, current); return text.banner || text.title; })();
   const timelineDetail = cardText(definition, definition.nodes.find(node => node.key === (hoveredScene ?? focusedScene)) ?? current);
   const allFolded = routeIds.length > 0 && routeIds.every(id => folded.has(id));
-  const sceneTitle = (key: string) => { const node = definition.nodes.find(entry => entry.key === key); if (!node) return key; const text = cardText(definition, node); return text.banner || text.title; };
   const currentText = cardText(definition, current);
-  const cameFrom = definition.edges.filter(edge => edge.to === current.key).map(edge => sceneTitle(edge.from)); const next = definition.edges.find(edge => edge.from === current.key && !edge.option);
-  const leadsTo = next ? sceneTitle(next.to) : null;
   const orderKeys = [...rows.map(entry => entry.node.key), ...loose.map(node => node.key)]; const at = orderKeys.indexOf(current.key);
+  const addAfter = <button ref={addButton} type="button" className="scene-add-after with-icon small-button ui-press" title={t('addAfter')} aria-label={t('addAfter')}
+    disabled={readOnly} aria-expanded={adding === 'scene'} onClick={() => { setListOpen(false); setAdding(adding === 'scene' ? null : 'scene'); }}><Icon name="plus" size={17} /><span>{t('addAScene')}</span></button>;
   const listNav = <nav className="scene-list" aria-label={t('playOrder')} onPointerLeave={() => setHoveredScene(undefined)}>
       <div className="scene-list-head"><h2>{phone ? b('goToSceneTitle') : <>{t('scenes')} <span>{definition.nodes.length}</span></>}</h2>
         <button type="button" className="small-button icon-only scene-rail-toggle" aria-pressed={rail} aria-label={b(rail ? 'showList' : 'foldList')} title={b(rail ? 'showList' : 'foldList')} onClick={() => setRail(!rail)}><Icon name="panel-left" size={16} /></button>
         {routeIds.length > 0 && <button type="button" className="small-button icon-only" aria-label={t(allFolded ? 'unfoldAll' : 'foldAll')} title={t(allFolded ? 'unfoldAll' : 'foldAll')}
           onClick={() => setFolded(allFolded ? new Set() : new Set(routeIds))}><Icon name={allFolded ? 'chevrons-up-down' : 'chevrons-down-up'} size={16} /></button>}
-        <button ref={addButton} type="button" className="scene-add-after with-icon small-button" title={t('addAfter')} aria-label={t('addAfter')}
-          disabled={readOnly} aria-expanded={adding === 'scene'} onClick={() => { setListOpen(false); setAdding(adding === 'scene' ? null : 'scene'); }}><Icon name="plus" size={16} /><span>{t('addShort')}</span></button></div>
+        {compact && !phone && addAfter}</div>
       <ol className="scene-track">{listed}
         {loose.length > 0 && <li className="scene-unconnected-label"><h3>{t('notConnected')}</h3></li>}
         {loose.map(node => row(node, 0, true))}
       </ol>
+      {(!compact || phone) && addAfter}
       {roadTip && (() => { const node = definition.nodes.find(entry => entry.key === roadTip.key); const steps = node ? roadSteps(node) : []; if (!node || !steps.length) return null;
         const text = cardText(definition, node);
         return <div className="scene-road-tip" role="tooltip" style={{ left: roadTip.x, top: roadTip.y }}>
@@ -664,29 +671,26 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
         </div>
         {/* Which phone the preview shows, next to the toggle: only while the phone is shown. */}
         {canvasDevice === 'phone' && <PhoneDevicePicker className="canvas-device-picker" label={t('phoneModel')} />}
-        {/* Snap to grid: off, or a coarse, medium or fine grid (remembered in this browser). */}
-        {/* While off it folds to its icon (owner, 13 Dec 2026); the icon opens the sizes, and picking Off folds it again. */}
-        {!readOnly && !phone && (!shownStep || ownStep) && canvasDevice === 'sharedScreen' && !live && <div className="segmented canvas-grid" role="group" aria-label={tools('snapToGrid')} title={tools('snapToGridHint')} data-open={gridOpen || undefined}>
-          <button type="button" className="canvas-grid-toggle" aria-label={tools('snapToGrid')} aria-expanded={gridOpen} disabled={grid !== 0} onClick={() => setGridOpen(!gridOpen)}><Icon name="grid-3x3" size={15} /></button>
-          <div className="canvas-grid-options" inert={!gridOpen}><div>
-            {CANVAS_GRIDS.map(size => <button key={size} type="button" aria-pressed={grid === size} onClick={() => { setCanvasGrid(size); if (size === 0) setGridFolded(true); }}>
-              {tools(size === 0 ? 'gridOff' : size === 12 ? 'gridCoarse' : size === 24 ? 'gridMedium' : 'gridFine')}</button>)}
-          </div></div>
-        </div>}
-        {/* Position (owner, 13 Dec 2026): where each item sits, for every scene type; it stays open while items are picked on the canvas. */}
-        {!readOnly && !phone && (!shownStep || ownStep) && canvasDevice === 'sharedScreen' && !example && !live && partStage && placeableItems(partStage).length > 0 && <button ref={placeButton} type="button" className="canvas-position ui-press"
-          aria-expanded={placing} aria-haspopup="dialog" onClick={() => { if (!placing && placeItem && placeItem !== canvasItem) pickPlaceItem(placeItem); setPlacing(!placing); }}><Icon name="move" size={15} />{tools('position')}</button>}
+        {/* View (page 73): the grid, Position and the Game preview, together behind one button. */}
+        {!phone && (canArrange || canLive) && <button ref={viewButton} type="button" className="canvas-view ui-press" aria-haspopup="dialog" aria-expanded={viewing} data-on={live || (canArrange && grid !== 0) || undefined} onClick={() => setViewing(!viewing)}><Icon name="grid-3x3" size={16} />{tools('view')}<Icon name="chevron-down" size={14} /></button>}
+        {viewing && <FloatingMenu anchor={viewButton.current} onClose={() => setViewing(false)}><div className="canvas-view-menu" role="dialog" aria-label={tools('view')}>
+          {canArrange && <div className="canvas-grid" role="group" aria-label={tools('snapToGrid')} title={tools('snapToGridHint')}><b>{tools('snapToGrid')}</b><div className="segmented">
+            {CANVAS_GRIDS.map(size => <button key={size} type="button" aria-pressed={grid === size} onClick={() => setCanvasGrid(size)}>
+              {tools(size === 0 ? 'gridOff' : size === 12 ? 'gridCoarse' : size === 24 ? 'gridMedium' : 'gridFine')}</button>)}</div></div>}
+          {/* Position (owner, 13 Dec 2026): where each item sits, for every scene type; it stays open while items are picked on the canvas. */}
+          {canPlace && <button type="button" className="canvas-position ui-press" aria-haspopup="dialog" onClick={() => { if (placeItem && placeItem !== canvasItem) pickPlaceItem(placeItem); setViewing(false); setPlacing(true); }}><Icon name="move" size={17} />{tools('position')}</button>}
+          {canLive && <button type="button" className="canvas-live ui-press" aria-pressed={live} title={tools('gamePreviewHint')}
+            onClick={() => { setLive(!live); setViewing(false); if (!live) { setExample(false); setPlacing(false); } }}><Icon name="tv" size={17} />{tools('gamePreview')}{live && <Icon name="check" size={16} />}</button>}
+        </div></FloatingMenu>}
         {/* Beside the canvas (over the panel), so nothing on the slide is under it while items are dragged. */}
-        {placing && partStage && placeItem && <FloatingMenu anchor={placeButton.current} keepOpenIn={preview.current} beside={(preview.current?.getBoundingClientRect().right ?? 0) + 8} onClose={() => setPlacing(false)}>
+        {placing && partStage && placeItem && <FloatingMenu anchor={viewButton.current} keepOpenIn={preview.current} beside={(preview.current?.getBoundingClientRect().right ?? 0) + 8} onClose={() => setPlacing(false)}>
           <PlacementMenu stage={partStage} item={placeItem} select={pickPlaceItem}
             edit={editPart}
             measureText={key => measureTextPlacement(preview.current, key)} measureAnswer={key => measureAnswerPlacement(preview.current, key)} /></FloatingMenu>}
         {/* Example: what the placeholders turn into, in a made-up room. Only when the scene has any. */}
         {!live && !shownStep && (example || usesPlaceholders(definition, current.stages[index])) && <button type="button" className="canvas-example ui-press" aria-pressed={example} title={tools('exampleHint')}
           onClick={() => setExample(!example)}><Icon name="braces" size={15} />{tools('example')}</button>}
-        {d.can('game.rehearse') && !phone && !shownStep && <button type="button" className="canvas-example canvas-live ui-press" aria-pressed={live} title={tools('gamePreviewHint')}
-          onClick={() => { setLive(!live); if (!live) { setExample(false); setPlacing(false); } }}><Icon name="tv" size={15} />{tools('gamePreview')}</button>}
-        <button type="button" className="try-scene ui-press" aria-haspopup={practiceOnly(tryStage) || !d.can('game.rehearse') ? 'dialog' : undefined} disabled={d.busy} aria-label={!phone && tryStage?.kind === 'collect' ? panel('tryQuestion') : t('tryScene')} title={tools('tryHint')} onClick={tryScene}><Icon name="play" size={12} className="bar-filled" />{phone ? b('tryIt') : tryName}<kbd aria-hidden="true" data-key="T" /></button>
+        {!(phone && calm) && <button type="button" className="try-scene ui-press" aria-haspopup={practiceOnly(tryStage) || !d.can('game.rehearse') ? 'dialog' : undefined} disabled={d.busy} aria-label={!phone && tryStage?.kind === 'collect' ? panel('tryQuestion') : t('tryScene')} title={`${tryName} · ${tools('tryHint')}`} onClick={tryScene}><Icon name="play" size={12} className="bar-filled" />{b('tryIt')}<kbd aria-hidden="true" data-key="T" /></button>}
       </div>
       {/* One quiet line under the tools: how to move what is selected, the Example's room, a won:/lost: name that matches no scene. */}
       <div className="canvas-notes">
@@ -736,42 +740,19 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
         addText={onScreen && customBoxes.length < MAX_SCENE_TEXT_BOXES ? addCustomText : undefined} addPicture={onScreen && customImages.length < MAX_SLIDE_IMAGES ? () => setCustomPicture(true) : undefined}
         edit={(update, field = '') => onChange(updateStage(definition, current.key, index, update), `${current.key}:${index}:${field}`)} />
       : boardSpot && quizBoard && boardSpots ? <SquarePanel board={quizBoard} spots={boardSpots} colors={boardLook.colors} onChange={setBoard} />
-      : teamPhase && teamPhase !== 'make' && rawPart ? <TeamPhasePanel key={`${scenePart}:${teamPhase}`} definition={definition} node={current} stage={rawPart} phase={teamPhase}
-        sceneName={currentText.banner || currentText.title} readOnly={Boolean(readOnly)} edit={(next, field) => editStep(next, `teams-${field}`)} />
       : chosenStep && rawPart ? <StepPanel key={`${scenePart}:${stepId(chosenStep)}`} definition={definition} node={current} stage={rawPart} step={chosenStep} edit={editStep} readOnly={readOnly} phone={phone}
         remove={() => removeStep(chosenStep)} useElsewhere={() => setElsewhere(true)}
         {...(ownStep ? { addText: customBoxes.length < MAX_SCENE_TEXT_BOXES ? addCustomText : undefined, addPicture: customImages.length < MAX_SLIDE_IMAGES ? () => setCustomPicture(true) : undefined } : {})} />
-      : <>
-      <div className="inspector-head props-head"><h2 id="scene-props-heading" className={`panel-chip thumb-${currentText.kind}${currentText.input ? ` thumb-${currentText.input}` : ''}`}><Icon name={sceneIcon(currentText.kind, currentText.input)} size={13} />{currentText.label}</h2>
-        {current.stages.some(stage => playsInTeams(definition, current.key, stage, following)) && <span className="panel-chip panel-team"><Icon name="teams" size={13} />{translate('editor-flow', 'inTeams')}</span>}
-        <ActionMenu dots label={t('sceneActions')} actions={[...(definition.startNodeKey === current.key || readOnly ? [] : [{ label: t('startHere'), icon: 'flag-triangle-right' as const, onSelect: () => change({ ...definition, startNodeKey: current.key }) }]),
-          { label: t('changeLeads'), icon: 'split' as const, onSelect: () => onOpenFlow(current.key) }, ...(readOnly || isRoute(current) ? [] : [{ label: t('addPart'), icon: 'plus' as const, onSelect: () => setAdding('part') }]), ...(readOnly ? [] : [{ label: replacement('action'), icon: 'pencil' as const, onSelect: () => setReplacing(true) }, { label: t('deleteScene'), icon: 'trash-2' as const, danger: true, onSelect: () => setConfirming(true) }])]} /></div>
+      : settingContext && <CalmPanel key={scenePart} context={settingContext} page={calmPage} setPage={setCalmPage} problems={problems.filter(issue => issue.stageIndex === null || issue.stageIndex === index)}
+        general={list => list.map((issue, at) => <p key={at} className="calm-problem" role="alert"><Icon name="triangle-alert" size={16} /><span>{issue.message}</span></p>)}
+        actions={readOnly ? {} : { ...sceneRun }} disabled={{ start: definition.startNodeKey === current.key }} />}
+      {!readOnly && rawPart?.kind === 'minigame' && <NewMinigameSetUp key={`set-up:${current.key}`} definition={definition} nodeKey={current.key} index={index} onChange={onChange} />}
       {replacing && !readOnly && <ReplaceSceneDialog key={current.key} definition={definition} node={current} onChange={next => { change(next); setPart(0); }} onClose={() => setReplacing(false)} />}
       {prefabRequest > 0 && !readOnly && <SavePrefab key={prefabRequest} startOpen
         content={() => prefabFrom(definition, positions, [current.key])} defaultName={cardText(definition, current).title}
         onClose={() => setPrefabRequest(0)} />}
-      <div className="props-names"><p className="props-name">{currentText.banner || currentText.title}</p>
-        <p className="props-where">{cameFrom.length > 0 && <>{b('after')} <strong>{cameFrom.join(', ')}</strong> </>}{leadsTo && <>{b('then')} <strong>{leadsTo}</strong> </>}
-          <button type="button" className="props-flow ui-press" onClick={() => onOpenFlow(current.key)}><Icon name="workflow" size={12} />{b('showInFlow')}</button></p></div>
-      {definition.startNodeKey === current.key && <p className="start-note">{t('startsHere')}</p>}
-      {/* On a phone the part's problem is the amber line under the scene; the full list only when there is more to say. */}
-      {problems.length > (phone ? 1 : 0) && <Problems problems={problems} parts={current.stages.length} />}
-      <div className="scene-edit-fields">
-        <TeamPartContext.Provider value={teamPhase === 'make' ? 'make' : undefined}><fieldset className="view-lock" disabled={readOnly}><StageFields key={scenePart} problems={problems.filter(issue => issue.stageIndex === null || issue.stageIndex === index).length}
-          extra={<>{rawPart && hasPhoneFields(rawPart) && <Section key={'phone-' + scenePart} title={phoneTexts('section')} memory="Phone"
-              summary={phoneTexts(rawPart['phone'] || phoneTextKeys(rawPart).some(key => (rawPart['presentation'] as { texts?: Record<string, string> } | undefined)?.texts?.[key]) ? 'summaryOwn' : 'summaryNone')}>
-              <PhoneFields definition={definition} stage={rawPart} readOnly={readOnly}
-                edit={(update, field) => onChange(updateStage(definition, current.key, index, update), `${current.key}:${index}:${field}`)} /></Section>}
-            {!isWheelScene(current.stages[index]) && (definition['wheels'] as unknown[] | undefined)?.length ? <Section key={'spin-' + current.key} title={t('wheel')} memory="Wheel of fortune" summary={t((current.stages[index]?.['spin'] as { wheel?: string } | undefined)?.wheel ? 'spunHere' : 'notHere')}><SpinFields definition={definition} node={current} index={index} onChange={onChange} /></Section> : null}</>}
-          definition={viewDefinition} node={viewNode} index={index} onChange={viewChange}
-          textTarget={selectedText} selectText={selectText} selectedImage={selectedImage} selectImage={selectImage} readOnly={readOnly}
-          selectMedia={!readOnly && !phone && canvasDevice === 'sharedScreen' ? selectMedia : undefined} tabMemory={panelTab}
-          selectedAnswer={selectedAnswer}
-          addTeams={addTeamSetup} mediaOpen={!readOnly && mediaDialog?.part === scenePart} editCurrentMedia={mediaDialog?.editCurrent ?? false} openMedia={() => editMedia(false)} closeMedia={() => setMediaDialog(undefined)} /></fieldset></TeamPartContext.Provider>
-      </div>
       {confirming && <ConfirmDialog title={t('deleteAsk', { title: cardText(definition, current).title })} text={t('deleteText')} confirm={t('deleteConfirm')}
         onConfirm={() => { const kept = ungrouped(positions, [current.key]); delete kept[current.key]; setConfirming(false); change(deleteScene(definition, current.key), kept); setSelected([]); }} onCancel={() => setConfirming(false)} />}
-      </>}
     </aside>
     {elsewhere && chosenStep && <UseElsewhereDialog definition={definition} node={current} step={chosenStep} apply={keys => useStepElsewhere(chosenStep, keys)} onClose={() => setElsewhere(false)} />}
     {canvasMenu && <ContextMenu label={tools('canvasMenu')} at={canvasMenu.at} onClose={() => setCanvasMenu(undefined)} actions={[
@@ -809,10 +790,6 @@ function FloatingMenu({ anchor, onClose, children, above = false, keepOpenIn, be
   const left = Math.max(8, Math.min(beside ?? rect?.left ?? 8, maxLeft));
   if (above && rect) return createPortal(<div ref={box} className="floating-menu" style={{ bottom: window.innerHeight - rect.top + 6, left, maxHeight: `${Math.max(200, rect.top - 18)}px` }}>{children}</div>, anchor?.closest('.editor') ?? document.body);
   return createPortal(<div ref={box} className="floating-menu" style={{ top, left, maxHeight: `calc(100dvh - ${top + 12}px)` }}>{children}</div>, anchor?.closest('.editor') ?? document.body);
-}
-
-function Problems({ problems, parts }: { problems: DefinitionIssue[]; parts: number }) {
-  return <div role="alert" className="inspector-problems"><h3>{t('problemsHere')}</h3><ul>{problems.map((issue, position) => <li key={position}>{issue.stageIndex !== null && parts > 1 ? t('part', { number: issue.stageIndex + 1 }) : ''}{issue.message}</li>)}</ul></div>;
 }
 
 /** How many steps a scene shows before its question (title card, scores, How it works) and after its reveal. */

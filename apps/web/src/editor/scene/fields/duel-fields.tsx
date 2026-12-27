@@ -28,7 +28,7 @@ const duelChoices = (): CardChoice[] => [{ value: 'host', label: t('anyContest')
  * (any contest the host judges, or a head-to-head game on the two phones, with
  * its settings), the points for the winner and runner-up, and for each right bet.
  */
-export function DuelFields({ part, stage, onChange, addTeams }: { part: 'settings' | 'points' | 'contest' | 'matchup' | 'table' | 'card'; stage: Stage; onChange: (next: Stage, field: string) => void; addTeams?: (() => void) | undefined }) {
+export function DuelFields({ part, stage, onChange, addTeams }: { part: 'settings' | 'rules' | 'points' | 'contest' | 'matchup' | 'table' | 'card'; stage: Stage; onChange: (next: Stage, field: string) => void; addTeams?: (() => void) | undefined }) {
   const c = useTexts('creature-duel');
   const cd = useTexts('country-duel'); const terr = useTexts('territory');
   const pool = useTexts('hosted-pool');
@@ -58,8 +58,8 @@ export function DuelFields({ part, stage, onChange, addTeams }: { part: 'setting
     <label className="ed-inline">{t('perBet')}<input type="number" min={0} value={points(stage['betMilli'])} onChange={event => set({ betMilli: milli(event.target.value) }, 'bet')} /></label>
   </>;
   const contestChoice = <>
-    {part === 'contest' ? <button type="button" className="pool-contest-change" aria-haspopup="dialog"
-      onClick={() => setPicking(true)}>{t('changeDuelGame')}</button>
+    {part === 'contest' ? <button type="button" className="calm-card-change ui-press" aria-haspopup="dialog"
+      onClick={() => setPicking(true)}>{translate('scene-calm', 'change')}</button>
       : <button type="button" className="small-button" onClick={() => setPicking(true)}>{t('changeWon')}</button>}
     {picking && <ChoiceDialog title={t('howWon')} value={game ?? 'host'} choices={duelChoices()}
       onPick={next => { setPicking(false); if (next !== (game ?? 'host')) onChange(withDuelContest(stage, next), 'contest'); }} onClose={() => setPicking(false)} />}
@@ -116,7 +116,7 @@ export function DuelFields({ part, stage, onChange, addTeams }: { part: 'setting
     {readySwitch}
   </>;
   return <div className="duel-fields">
-    {matchup}
+    {part !== 'rules' && matchup}
     {game === 'creature-duel' && <Segmented label={c('teamSize')} inline
       value={String((contest as { settings?: { size?: number } }).settings?.size ?? 1)}
       choices={[{ value: '1', label: c('solo') }, { value: '3', label: c('team') }]}

@@ -23,11 +23,12 @@ export interface GuideChapter { id: string; pic: GuidePicName; icon: IconName; t
 // The places, as paths of targets.
 const menu = (row: string) => ['menu', `menu-${row}`] as const;
 const view = (name: 'flow' | 'scene' | 'look') => [`view-${name}`] as const;
-const sceneTab = (tab: string) => [...view('scene'), `[role="tab"][data-tab="${tab}"]`] as const;
+// A setting of the scene: its line in the panel, or More, which has the rest (canvas page 73).
+const sceneSetting = (key: string) => [...view('scene'), `.scene-props [data-setting="${key}"], .scene-props .calm-more`] as const;
 const settingsPart = (part: string) => [...menu('settings'), `[role="tab"][data-part="${part}"]`] as const;
 // On a phone a part is a page of its own: its ‹ back leads to the parts' rows.
 const lookPart = (part: string) => [...view('look'), '.look-back', `look-${part}`] as const;
-const musicTab = sceneTab('music');
+const musicTab = sceneSetting('music');
 const musicPage = menu('music');
 const flowAdd = [...view('flow'), 'flow-add'] as const;
 const upload = [...menu('media'), '.media-foot-upload, .media-drop-upload'] as const;
@@ -41,16 +42,16 @@ export const GUIDES: GuideChapter[] = [
     { id: 'saving', who: 'authors', icon: 'history', related: ['tour'], steps: [step(), step(['undo']), step(), step(menu('versions')), step()] },
   ] },
   { id: 'scenes', pic: 'answers', icon: 'quiz', topics: [
-    { id: 'question', who: 'authors', icon: 'quiz', related: ['picture', 'steps', 'placeholders'], steps: [step([...view('scene'), '.scene-list, .scene-switch-name']), step(undefined, 'scene'), step(undefined, 'answers'), step(sceneTab('content')), step(sceneTab('points'), undefined, 'collect'), step(sceneTab('play'), undefined, 'collect'), step()] },
-    { id: 'picture', who: 'authors', icon: 'image', related: ['library', 'youtube'], steps: [step(view('scene')), step(sceneTab('media')), step(), step(), step()] },
+    { id: 'question', who: 'authors', icon: 'quiz', related: ['picture', 'steps', 'placeholders'], steps: [step([...view('scene'), '.scene-list, .scene-switch-name']), step(undefined, 'scene'), step(undefined, 'answers'), step(sceneSetting('more')), step(sceneSetting('points'), undefined, 'collect'), step(sceneSetting('time'), undefined, 'collect'), step()] },
+    { id: 'picture', who: 'authors', icon: 'image', related: ['library', 'youtube'], steps: [step(view('scene')), step(sceneSetting('picture')), step(), step(), step()] },
     { id: 'steps', who: 'authors', icon: 'layers', related: ['question'], steps: [step(view('scene')), step([...view('scene'), '.step-strip'], undefined, 'collect'), step(), step(), step(), step()] },
     { id: 'placeholders', who: 'authors', icon: 'braces', related: ['question'], steps: [step(), step(), step(), step(), step(settingsPart('fields'))] },
-    { id: 'notes', who: 'authors', icon: 'file-text', related: ['translate'], steps: [step(sceneTab('notes')), step(), step(), step()] },
+    { id: 'notes', who: 'authors', icon: 'file-text', related: ['translate'], steps: [step(sceneSetting('notes')), step(), step(), step()] },
     { id: 'placesPack', who: 'authors', icon: 'globe', related: ['question'], steps: plain(4) },
   ] },
   { id: 'flowMap', pic: 'flow', icon: 'flow', topics: [
     { id: 'addConnect', who: 'authors', icon: 'workflow', related: ['routes', 'tidy'], steps: [step(view('flow')), step(flowAdd), step(undefined, 'flow'), step(), step()] },
-    { id: 'routes', who: 'authors', icon: 'route', related: ['addConnect', 'teams'], steps: [step(flowAdd), step(undefined, 'flow'), step(), step(sceneTab('deciding'), undefined, 'route')] },
+    { id: 'routes', who: 'authors', icon: 'route', related: ['addConnect', 'teams'], steps: [step(flowAdd), step(undefined, 'flow'), step(), step(sceneSetting('decides'), undefined, 'route')] },
     { id: 'tidy', who: 'authors', icon: 'layout-grid', related: ['addConnect'], steps: plain(4) },
     { id: 'teams', who: 'authors', icon: 'users', related: ['routes'], steps: [step(flowAdd), step(), step(), step()] },
   ] },
@@ -76,7 +77,7 @@ export const GUIDES: GuideChapter[] = [
   ] },
   { id: 'media', pic: 'library', icon: 'image', topics: [
     { id: 'library', who: 'authors', icon: 'image', related: ['picture', 'ownMusic', 'sets'], steps: [step(menu('media'), 'library'), step(upload), step(), step()] },
-    { id: 'youtube', who: 'authors', icon: 'clapperboard', related: ['picture'], steps: [step(sceneTab('media')), step(), step(), step()] },
+    { id: 'youtube', who: 'authors', icon: 'clapperboard', related: ['picture'], steps: [step(sceneSetting('picture')), step(), step(), step()] },
   ] },
   { id: 'rehearsePublish', pic: 'publish', icon: 'play', topics: [
     { id: 'rehearsing', who: 'authors', icon: 'play', related: ['publishing'], steps: [step(['rehearse'], 'publish'), step(), step(), step(), step()] },

@@ -26,7 +26,7 @@ const time = line('time', 'durationMs');
 const wins = top('wins', 'scoring.kind', 'scoring.maxAwardMilli', 'scoring.places', 'criteria');
 const judging = without('line', 'judging', 'which of the three ways the host gives the points: it decides what stands in the points');
 /** At the end of More in every scene. */
-const last = [more('wheel', 'spin.wheel', 'spin.note', 'wheelClear'), more('notes', 'hostNotes'), more('languages', 'translations'), without('more', 'next', 'the scenes after this one are arrows of the game, not fields of the scene')];
+const last = [more('wheel', 'spin.wheel', 'spin.note', 'wheelClear'), more('notes', 'hostNotes'), more('languages', 'translations'), without('more', 'next', 'the scenes after this one are arrows of the game, not fields of the scene'), without('more', 'part', 'adds a part of the scene that plays after this one')];
 /** A scene that is not a Round scene but starts a round itself, from before Round scenes: it can only be switched off. */
 const oldRound = more('oldRound', 'newRound');
 const plain = [music, phones, texts];
@@ -34,38 +34,38 @@ const plain = [music, phones, texts];
 export const SETTINGS: Record<SettingKind, readonly Setting[]> = {
   quiz: [top('question', 'prompt'), top('answers', 'input.options', 'scoring.correctChoiceKey'), picture.line, time, line('points', 'scoring.kind', 'scoring.awardMilli', 'scoring.places'),
     who, more('looks', 'input.layout', 'hideChips'), ...plain, countdown, ...last, oldRound],
-  writing: [top('question', 'prompt'), wins, judging, picture.line, time, who, more('length', 'input.maxLength'), more('looks', 'hideChips'), ...plain, countdown, ...last, oldRound],
+  writing: [top('question', 'prompt'), wins, judging, picture.line, time, without('more', 'ideas', 'first lines for a writing round; choosing one fills in the question'), who, more('length', 'input.maxLength'), more('looks', 'hideChips'), ...plain, countdown, ...last, oldRound],
   upload: [top('question', 'prompt'), top('sends', 'input.accept'), wins, judging, time, picture.more, who, more('looks', 'resultCards', 'hideChips'), ...plain, countdown, ...last, oldRound],
   drawing: [top('question', 'prompt'), wins, judging, line('how', 'input.blind', 'input.start'), time, picture.more, who, more('strokes', 'input.maxStrokes'), more('looks', 'resultCards', 'hideChips'), ...plain, countdown, ...last, oldRound],
   order: [top('question', 'prompt'), top('order', 'input.items', 'scoring.correctOrder'), picture.line, time, line('points', 'scoring.awardMilli', 'scoring.places'), who, more('looks', 'hideChips'), ...plain, countdown, ...last, oldRound],
-  number: [top('question', 'prompt'), top('number', 'scoring.answer', 'input.min', 'input.max', 'input.step', 'input.unit'), picture.line, time, line('points', 'scoring.kind', 'scoring.awardMilli'),
-    more('places', 'scoring.places'), who, more('looks', 'hideChips'), ...plain, countdown, ...last, oldRound],
+  number: [top('question', 'prompt'), top('number', 'scoring.answer', 'input.min', 'input.max'), picture.line, time, line('points', 'scoring.kind', 'scoring.awardMilli'),
+    more('slider', 'input.step', 'input.unit'), more('places', 'scoring.places'), who, more('looks', 'hideChips'), ...plain, countdown, ...last, oldRound],
   challenge: [top('question', 'prompt'), top('points', 'maxAwardMilli', 'places', 'criteria'), judging, line('play', ...WHO), line('time', 'durationMs', 'clockStart'), picture.more, more('looks', 'hideChips'), ...plain, ...last, oldRound],
   vote: [top('source', 'source'), top('votes', 'voteMode', 'voteLimit'), time, line('points', 'awardPerVoteMilli', 'places'), more('question', 'prompt'), picture.slide, who, more('looks', 'resultCards', 'hideChips'), ...plain, ...last, oldRound],
   whowrote: [top('sources', 'sources', 'beforeGame'), time, line('points', 'awardMilli', 'foolMilli'), more('question', 'prompt'), more('file', 'answersFile'), picture.slide, music, texts, ...last, oldRound],
   aboutplayer: [top('sources', 'sources', 'beforeGame'), top('choices', 'choices'), time, line('points', 'awardMilli', 'knownMilli'), more('question', 'prompt'), more('file', 'answersFile'), picture.slide, music, texts, ...last, oldRound],
-  mostlikely: [top('statements', 'statements', 'sources'), top('shuffle', 'shuffle'), time, line('points', 'awardMilli'), more('question', 'prompt'), picture.slide, music, texts, ...last, oldRound],
-  minigame: [top('game', 'game'), top('gameSettings', 'settings'), line('time', 'durationMs', 'countdownSeconds', 'ready'), line('points', 'places', 'placementMilli', 'scoring', 'tiebreak', 'teamResult'), line('play', ...WHO),
-    more('title', 'prompt'), picture.slide, more('decide', 'decide', 'voteSeconds'), music, texts, ...last, oldRound],
-  map: [top('game', 'game'), top('gameSettings', 'settings'), line('time', 'durationMs', 'countdownSeconds', 'ready'), line('points', 'places', 'placementMilli', 'scoring', 'tiebreak', 'teamResult'),
-    more('title', 'prompt'), who, picture.slide, more('decide', 'decide', 'voteSeconds'), music, texts, ...last, oldRound],
-  draw: [top('games', 'draw', 'game', 'settings', 'durationMs', 'countdownSeconds', 'ready'), without('line', 'draws', 'the host draws, or the draw starts by itself after a while: there is nothing to choose'),
-    line('points', 'places', 'placementMilli', 'scoring', 'tiebreak', 'teamResult'), more('title', 'prompt'), who, more('decide', 'decide', 'voteSeconds'), picture.slide, music, texts, ...last, oldRound],
+  mostlikely: [top('statements', 'statements'), top('shuffle', 'shuffle'), time, line('points', 'awardMilli'), more('question', 'prompt'), more('fromPlayers', 'sources'), picture.slide, music, texts, ...last, oldRound],
+  minigame: [top('game', 'game'), top('gameSettings', 'settings'), line('time', 'durationMs'), line('points', 'places', 'placementMilli', 'scoring', 'tiebreak', 'teamResult'), line('play', ...WHO),
+    more('title', 'prompt'), picture.slide, more('decide', 'decide', 'voteSeconds'), music, texts, more('countdown', 'countdownSeconds', 'ready'), ...last, oldRound],
+  map: [top('game', 'game'), top('gameSettings', 'settings'), line('time', 'durationMs'), line('points', 'places', 'placementMilli', 'scoring', 'tiebreak', 'teamResult'),
+    more('title', 'prompt'), who, picture.slide, more('decide', 'decide', 'voteSeconds'), music, texts, more('countdown', 'countdownSeconds', 'ready'), ...last, oldRound],
+  draw: [top('games', 'draw', 'game', 'settings', 'durationMs'), without('line', 'draws', 'the host draws, or the draw starts by itself after a while: there is nothing to choose'),
+    line('points', 'places', 'placementMilli', 'scoring', 'tiebreak', 'teamResult'), more('title', 'prompt'), who, more('decide', 'decide', 'voteSeconds'), picture.slide, music, texts, more('countdown', 'countdownSeconds', 'ready'), ...last, oldRound],
   'draw-routes': [top('games', 'options'), line('draws', 'durationMs'), more('title', 'prompt'), picture.slide, music, texts, ...last, oldRound],
-  duel: [top('contest', 'contest.kind', 'contest.game'), line('battlers', 'pick'), time, line('points', 'places', 'betMilli'), more('question', 'prompt'), more('contestSettings', 'contest.settings', 'matchSeconds', 'ready'), picture.slide, music, texts, ...last, oldRound],
+  duel: [top('contest', 'contest.kind', 'contest.game'), top('battlers', 'pick'), time, line('points', 'places', 'betMilli'), more('question', 'prompt'), more('contestSettings', 'contest.settings', 'matchSeconds', 'ready'), picture.slide, music, texts, ...last, oldRound],
   wheel: [top('slices', 'spin.wheel'), line('afterSpin', 'spin.note'), more('title', 'title'), more('text', 'prompt'), without('more', 'wheelLook', 'how long it spins and its colours belong to the wheel of the game'), picture.more, ...plain,
     ...last.filter(setting => setting.key !== 'wheel')],
   quizboard: [top('fill', 'board.categories'), line('rowPoints', 'board.rows'), line('answering', 'board.answering'), line('play', ...WHO), line('answerTime', 'board.answerSeconds'), line('powers', 'board.surprise'), line('lastQuestion', 'board.last'),
     more('title', 'prompt'), music, ...last, oldRound],
   intro: [top('title', 'title'), top('text', 'prompt'), picture.line, line('music', 'music'), more('goesOn', 'durationMs'), more('looks', 'graphic'), phones, texts, ...last],
-  info: [top('title', 'title'), top('text', 'prompt'), top('picture', ...MEDIA), line('goesOn', 'durationMs'), line('music', 'music'), more('looks', 'graphic'), phones, texts, ...last],
+  info: [top('title', 'title'), top('text', 'prompt'), top('picture', ...MEDIA), top('goesOn', 'durationMs'), line('music', 'music'), more('looks', 'graphic'), phones, texts, ...last],
   round: [top('name', 'newRound.name'), top('roundShows', 'newRound.number', 'newRound.final'), line('entrance', 'newRound.graphic'), line('goesOn', 'durationMs', 'newRound.auto'),
     more('title', 'title'), more('text', 'prompt'), more('ownDesign', 'newRound.style', 'newRound.backdrop'), more('roundChip', 'newRound.chip'), picture.more, ...plain, ...last],
-  scoreboard: [top('scores', 'show'), top('title', 'prompt'), more('scorePoints', 'round'), picture.slide, music, texts, ...last, oldRound],
+  scoreboard: [top('scores', 'show'), line('title', 'prompt'), more('scorePoints', 'round'), picture.slide, music, texts, ...last, oldRound],
   points: [without('top', 'nothing', 'it shows what everybody just won'), more('title', 'prompt'), more('scorePoints', 'round', 'show'), picture.slide, music, texts, ...last, oldRound],
   answers: [top('sources', 'sources'), top('layout', 'layout'), top('names', 'names'), more('title', 'prompt'), picture.slide, music, texts, ...last, oldRound],
   route: [top('question', 'prompt'), top('options', 'options'), line('decides', 'decide.method'), time, line('tie', 'decide.tie', 'defaultOptionKey'), more('noVotes', 'decide.noVotes'), more('counts', 'decide.counts'), picture.slide, music, texts, ...last, oldRound],
-  teams: [top('teams', 'form.split', 'form.names'), top('made', 'form.formation'), top('follow', 'follow'), line('captains', 'captains', 'form.captainPick'), more('title', 'prompt'), more('teamsChoose', 'form.colors', 'form.naming'),
+  teams: [top('teams', 'form.names'), top('made', 'form.formation'), top('follow', 'follow'), line('captains', 'captains', 'form.captainPick'), more('sizes', 'form.split'), more('title', 'prompt'), more('teamsChoose', 'form.colors', 'form.naming'),
     more('carryover', 'carryover'), more('teamWords', 'teamScreen'), picture.slide, music, texts, ...last, oldRound],
   'end-teams': [without('top', 'nothing', 'from here everybody plays alone again'), more('title', 'title'), more('text', 'prompt'), more('goesOn', 'durationMs'), more('looks', 'graphic'), picture.more, ...plain, ...last],
 };

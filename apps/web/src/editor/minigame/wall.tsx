@@ -36,8 +36,8 @@ function Card({ card, chosen, middle, onPick }: { card: WallCard; chosen: boolea
  * The wall of minigames (canvas page 67): a picture per minigame and per map game, in groups on one page. A chip jumps to
  * its group; Search looks in names and descriptions. `place`: where it was scrolled to, so *Another game* comes back there.
  */
-export function MinigameWall({ value, titleId, place, onPick, onClose }: { value?: string | undefined; titleId: string; place?: RefObject<number>; onPick: (key: string) => void; onClose: () => void }) {
-  const t = useTexts('minigame-wall'); const [query, setQuery] = useState(''); const groups = useMemo(wallGroups, [t]); const shown = useMemo(() => foundCards(groups, query), [groups, query]);
+export function MinigameWall({ value, titleId, place, without, onPick, onClose }: { /** Games that cannot be chosen now, such as one that is in this draw already. */ without?: ((key: string) => boolean) | undefined; value?: string | undefined; titleId: string; place?: RefObject<number>; onPick: (key: string) => void; onClose: () => void }) {
+  const t = useTexts('minigame-wall'); const [query, setQuery] = useState(''); const groups = useMemo(() => wallGroups().map(group => ({ ...group, cards: group.cards.filter(card => !without?.(card.key)) })).filter(group => group.cards.length), [t]); const shown = useMemo(() => foundCards(groups, query), [groups, query]);
   const list = useRef<HTMLDivElement>(null); const search = useRef<HTMLInputElement>(null); const [at, setAt] = useState('all'); const [middle, setMiddle] = useState<string | null>(null);
   useLayoutEffect(() => {
     const area = list.current!; const chosen = area.querySelector<HTMLElement>('[aria-pressed="true"]');
@@ -90,9 +90,9 @@ export function MinigameWall({ value, titleId, place, onPick, onClose }: { value
 }
 
 /** The wall in a window of its own: where a minigame is chosen for a new scene (the Add scene picker and Add a part). */
-export function MinigameWallDialog({ onPick, onClose }: { onPick: (key: string) => void; onClose: () => void }) {
+export function MinigameWallDialog({ onPick, onClose, without }: { without?: ((key: string) => boolean) | undefined; onPick: (key: string) => void; onClose: () => void }) {
   const box = useModal(); const title = useId();
   return <dialog ref={box} className="setup-window is-wall" aria-labelledby={title} onPointerDown={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()} onCancel={event => { event.preventDefault(); event.stopPropagation(); onClose(); }}
     onClick={event => { event.stopPropagation(); if (event.target === event.currentTarget) onClose(); }}>
-    <MinigameWall titleId={title} onPick={onPick} onClose={onClose} /></dialog>;
+    <MinigameWall titleId={title} without={without} onPick={onPick} onClose={onClose} /></dialog>;
 }

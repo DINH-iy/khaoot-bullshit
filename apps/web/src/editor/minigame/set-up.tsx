@@ -38,7 +38,7 @@ type Props = { definition: Definition; nodeKey: string; index: number; onApply: 
  * Choosing and setting up a minigame (canvas page 67): the wall of pictures, and one window with the real shared screen and
  * phone and a button per setting. Everything happens on a draft: Cancel throws it away, Done is one step in the history.
  */
-export function MinigameSetUp({ definition, nodeKey, index, start, onApply, onClose }: Props & { start: 'wall' | 'set-up' }) {
+export function MinigameSetUp({ definition, nodeKey, index, start, onApply, onClose, inDraw }: Props & { start: 'wall' | 'set-up'; /** One game of a *Minigame draw*: the text, the points and the teams are the scene's, and `inDraw` says which games are not free. */ inDraw?: ((key: string) => boolean) | undefined }) {
   const t = useTexts('minigame-set-up'); const graphText = useTexts('draw-the-graph'); const language = useLanguage(); const title = useId(); const box = useModal(); const [host] = useState(() => document.querySelector('.editor') ?? document.body);
   const [initial] = useState(() => definition.nodes.find(node => node.key === nodeKey)!.stages[index]!); const [draft, setDraft] = useState(initial); const [added, setAdded] = useState<GraphImport[]>([]);
   const [view, setView] = useState<View>(start === 'wall' || !chosenCard(initial) ? 'wall' : 'set-up'); const [seen, setSeen] = useState(view === 'set-up'); const [trying, setTrying] = useState(false); const place = useRef(0);
@@ -55,14 +55,14 @@ export function MinigameSetUp({ definition, nodeKey, index, start, onApply, onCl
   const setGraph = ({ graph, question }: GraphImport) => setDraft(current => ({ ...current, settings: { ...(current['settings'] as MinigameSettings<'draw-the-graph'> | undefined), graph }, ...(question && isDefaultGraphQuestion(current.prompt) ? { prompt: question } : {}) }));
   const saved = game === 'draw-the-graph' ? [...storedGraphs(definition), ...added] : [];
   const buttons = parsed && view === 'set-up' ? setUpButtons({ definition: draftDefinition, nodeKey, index, stage: draft, settings: parsed, edit: change => setDraft(change),
-    graphSource: <><button type="button" className="setup-action ui-press" aria-haspopup="dialog" onClick={() => setView('import')}><Icon name="chart-column" size={18} />{graphText('importData')}</button><SavedGraphSelect entries={saved} onPick={setGraph} /></> }) : [];
+    graphSource: <><button type="button" className="setup-action ui-press" aria-haspopup="dialog" onClick={() => setView('import')}><Icon name="chart-column" size={18} />{graphText('importData')}</button><SavedGraphSelect entries={saved} onPick={setGraph} /></> }).filter(button => !inDraw || !['text', 'points', 'teams'].includes(button.key)) : [];
   const card = chosenCard(draft); const about = useMemo(() => card ? wallCard(card) : null, [card, language]);
 
   // On the editor itself, not in the panel it was opened from: a panel's own look for its fields stays out of it.
   return createPortal(<dialog ref={box} className={`setup-window ${view === 'wall' ? 'is-wall' : 'is-set-up'}`} aria-labelledby={title} data-game={known ? game : undefined}
     onCancel={event => { if (event.target !== event.currentTarget) return; event.preventDefault(); event.stopPropagation(); if (closeSetting.current) closeSetting.current(); else leave(); }}
     onKeyDown={event => event.stopPropagation()} onClick={event => { event.stopPropagation(); if (event.target === event.currentTarget && view === 'wall') leave(); }}>
-    {view === 'wall' && <MinigameWall value={card} titleId={title} place={place} onPick={pick} onClose={leave} />}
+    {view === 'wall' && <MinigameWall value={card} titleId={title} place={place} without={inDraw} onPick={pick} onClose={leave} />}
     {view === 'import' && <div className="setup-import"><header className="setup-head"><button type="button" className="setup-back ui-press" aria-label={t('back')} title={t('back')} onClick={leave}><Icon name="chevron-left" size={20} /></button><h2 id={title}>{graphText('importData')}</h2></header>
       <div className="setup-import-body"><GraphDataImport definition={draftDefinition} pending={added} gameId={new URLSearchParams(location.search).get('edit') ?? undefined} destination="scene"
         onImport={(picked, others) => { if (picked) setGraph(picked); setAdded(current => [...current, ...others]); setView('set-up'); }} /></div></div>}

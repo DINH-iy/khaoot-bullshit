@@ -11322,6 +11322,12 @@
       "de": "Über die Regenbogenregel",
       "ro": "Despre regula curcubeului"
     },
+    "editor-fields.addAScene": {
+      "en": "Add a scene",
+      "nl": "Scène toevoegen",
+      "de": "Szene hinzufügen",
+      "ro": "Adaugă o scenă"
+    },
     "editor-fields.addAfter": {
       "en": "Add after this",
       "nl": "Hierna toevoegen",
@@ -13546,10 +13552,16 @@
       "ro": "Mărește pe selecție"
     },
     "editor-guess-number.answer": {
-      "en": "Right number",
-      "nl": "Right number",
-      "de": "Right number",
-      "ro": "Right number"
+      "en": "The right number",
+      "nl": "Het juiste getal",
+      "de": "Die richtige Zahl",
+      "ro": "Numărul corect"
+    },
+    "editor-guess-number.from": {
+      "en": "From",
+      "nl": "Van",
+      "de": "Von",
+      "ro": "De la"
     },
     "editor-guess-number.highest": {
       "en": "Highest",
@@ -13592,6 +13604,12 @@
       "nl": "Steps of",
       "de": "Steps of",
       "ro": "Steps of"
+    },
+    "editor-guess-number.to": {
+      "en": "To",
+      "nl": "Tot",
+      "de": "Bis",
+      "ro": "Până la"
     },
     "editor-guess-number.unit": {
       "en": "Unit",
@@ -26229,7 +26247,10 @@
       "en": "Mix a scene: the mixer"
     },
     "guides.mixer1": {
-      "en": "Open the scene’s Music tab and press Mixer…."
+      "en": "Open Music in the scene’s settings (often behind More) and press Mixer….",
+      "nl": "Open Muziek in de instellingen van de scène (vaak achter Meer) en druk op Mixer….",
+      "de": "Öffne Musik in den Einstellungen der Szene (oft hinter Mehr) und drücke Mixer….",
+      "ro": "Deschide Muzică în setările scenei (adesea la Mai mult) și apasă Mixer…."
     },
     "guides.mixer2": {
       "en": "Each track is a lane: the playlist, the scene’s song and your sound tracks."
@@ -26262,7 +26283,10 @@
       "en": "Pick off, a built-in sound, your own file, or one at random from a folder."
     },
     "guides.moments5": {
-      "en": "A scene can have its own: its Music tab → Moment sounds."
+      "en": "A scene can have its own: Music in its settings → Moment sounds.",
+      "nl": "Een scène kan zijn eigen geluiden hebben: Muziek in de instellingen → Momentgeluiden.",
+      "de": "Eine Szene kann eigene haben: Musik in ihren Einstellungen → Momentklänge.",
+      "ro": "O scenă poate avea sunetele ei: Muzică în setările ei → Sunete de moment."
     },
     "guides.moments6": {
       "en": "Before the scoreboard and Before the end screen stay silent until you choose a sound."
@@ -26277,7 +26301,10 @@
       "en": "Host notes and translations"
     },
     "guides.notes1": {
-      "en": "Open the scene’s Notes tab."
+      "en": "Press More in the scene’s panel, then Notes for you.",
+      "nl": "Druk op Meer in het paneel van de scène en dan op Notities voor jou.",
+      "de": "Drücke im Bereich der Szene auf Mehr, dann auf Notizen für dich.",
+      "ro": "Apasă Mai mult în panoul scenei, apoi Notițe pentru tine."
     },
     "guides.notes2": {
       "en": "Host notes show on the host’s screen during rehearsal and play."
@@ -26328,7 +26355,10 @@
       "en": "Open the scene in the Scene editor."
     },
     "guides.ownSong2": {
-      "en": "Open its Music tab."
+      "en": "Press More, then Music.",
+      "nl": "Druk op Meer en dan op Muziek.",
+      "de": "Drücke auf Mehr, dann auf Musik.",
+      "ro": "Apasă Mai mult, apoi Muzică."
     },
     "guides.ownSong3": {
       "en": "Pick “Its own song”."
@@ -26355,7 +26385,10 @@
       "en": "Open the scene in the Scene editor."
     },
     "guides.picture2": {
-      "en": "Open its Media tab."
+      "en": "Press Picture in its panel.",
+      "nl": "Druk op Foto in het paneel.",
+      "de": "Drücke im Bereich auf Bild.",
+      "ro": "Apasă Poză în panou."
     },
     "guides.picture3": {
       "en": "Choose a picture, video or song from the media library, or upload one there."
@@ -26463,7 +26496,10 @@
       "en": "Type the answers and mark the right one with “Correct?”."
     },
     "guides.question4": {
-      "en": "The first tab has the rest: how the answers show, what phones show, intro and results screens."
+      "en": "More has the rest: how it looks, music, what phones show, notes and languages.",
+      "nl": "Achter Meer staat de rest: hoe het eruitziet, muziek, wat telefoons tonen, notities en talen.",
+      "de": "Hinter Mehr steht der Rest: Aussehen, Musik, was Handys zeigen, Notizen und Sprachen.",
+      "ro": "La Mai mult e restul: aspectul, muzica, ce arată telefoanele, notițele și limbile."
     },
     "guides.question5": {
       "en": "Points sets what a right answer is worth, and extra points for the fastest."
@@ -26481,7 +26517,10 @@
       "en": "Open the scene in the Scene editor."
     },
     "guides.quieter2": {
-      "en": "Open its Music tab."
+      "en": "Press More, then Music.",
+      "nl": "Druk op Meer en dan op Muziek.",
+      "de": "Drücke auf Mehr, dann auf Musik.",
+      "ro": "Apasă Mai mult, apoi Muzică."
     },
     "guides.quieter3": {
       "en": "Pick Quieter: the playlist plays at 30% under this scene."
@@ -26529,7 +26568,10 @@
       "en": "Routes can join again: connect their last scenes to the same next scene."
     },
     "guides.routes4": {
-      "en": "Its Deciding tab sets who picks: everyone, the captains, the host or chance."
+      "en": "Who decides sets who picks: everyone, the captains, the host or chance.",
+      "nl": "Wie beslist bepaalt wie er kiest: iedereen, de aanvoerders, de host of het toeval.",
+      "de": "Wer entscheidet legt fest, wer wählt: alle, die Kapitäne, der Host oder der Zufall.",
+      "ro": "Cine decide stabilește cine alege: toți, căpitanii, gazda sau norocul."
     },
     "guides.runGame": {
       "en": "Run the game with Next"
@@ -26766,7 +26808,10 @@
       "en": "Show a YouTube video"
     },
     "guides.youtube1": {
-      "en": "Open the scene’s Media tab."
+      "en": "Open the scene and press Picture.",
+      "nl": "Open de scène en druk op Foto.",
+      "de": "Öffne die Szene und drücke auf Bild.",
+      "ro": "Deschide scena și apasă Poză."
     },
     "guides.youtube2": {
       "en": "Choose Add media → Add YouTube video and paste the link."
@@ -33612,10 +33657,10 @@
       "ro": "Înapoi"
     },
     "minigame-set-up.behindDoors": {
-      "en": "What is behind the doors",
-      "nl": "Wat zit er achter de deuren",
-      "de": "Was ist hinter den Türen",
-      "ro": "Ce este în spatele ușilor"
+      "en": "Behind the doors",
+      "nl": "Achter de deuren",
+      "de": "Hinter den Türen",
+      "ro": "În spatele ușilor"
     },
     "minigame-set-up.bricksN": {
       "en": "{count} bricks",
@@ -38484,10 +38529,10 @@
       "ro": "Pe telefon. Poți încă schimba ce e corect"
     },
     "quiz-board-editor.fillBoard": {
-      "en": "Fill in the whole board",
-      "nl": "Het hele bord invullen",
-      "de": "Die ganze Tafel ausfüllen",
-      "ro": "Completează toată tabla"
+      "en": "Fill in the board",
+      "nl": "Bord invullen",
+      "de": "Tafel ausfüllen",
+      "ro": "Completează tabla"
     },
     "quiz-board-editor.found": {
       "en": "What was found",
@@ -38694,10 +38739,10 @@
       "ro": "Doar gazda vede răspunsul"
     },
     "quiz-board-editor.orClick": {
-      "en": "or click a square on the screen",
-      "nl": "of klik op een vakje op het scherm",
-      "de": "oder klicke auf ein Feld auf dem Bildschirm",
-      "ro": "sau apasă pe o căsuță de pe ecran"
+      "en": "or click a square",
+      "nl": "of klik op een vakje",
+      "de": "oder klicke auf ein Feld",
+      "ro": "sau apasă pe o căsuță"
     },
     "quiz-board-editor.ownExample": {
       "en": "Sing it!",
@@ -44855,6 +44900,1548 @@
       "de": "Abstimmungsart",
       "ro": "Tipul votului"
     },
+    "scene-calm.action_delete": {
+      "en": "Delete",
+      "nl": "Verwijderen",
+      "de": "Löschen",
+      "ro": "Șterge"
+    },
+    "scene-calm.action_duplicate": {
+      "en": "Duplicate",
+      "nl": "Dupliceren",
+      "de": "Duplizieren",
+      "ro": "Duplică"
+    },
+    "scene-calm.action_replace": {
+      "en": "Change the kind of scene",
+      "nl": "Soort scène wijzigen",
+      "de": "Art der Szene ändern",
+      "ro": "Schimbă tipul scenei"
+    },
+    "scene-calm.action_save": {
+      "en": "Save to use again",
+      "nl": "Bewaren voor later",
+      "de": "Zum Wiederverwenden speichern",
+      "ro": "Salvează pentru altă dată"
+    },
+    "scene-calm.action_start": {
+      "en": "Start the game here",
+      "nl": "Het spel hier starten",
+      "de": "Spiel hier starten",
+      "ro": "Începe jocul aici"
+    },
+    "scene-calm.action_steps": {
+      "en": "Go through the steps again",
+      "nl": "De stappen opnieuw doorlopen",
+      "de": "Schritte noch einmal durchgehen",
+      "ro": "Parcurge pașii din nou"
+    },
+    "scene-calm.addItem": {
+      "en": "Add a row",
+      "nl": "Rij toevoegen",
+      "de": "Zeile hinzufügen",
+      "ro": "Adaugă un rând"
+    },
+    "scene-calm.addMedia": {
+      "en": "Add a picture, video or song",
+      "nl": "Foto, video of liedje toevoegen",
+      "de": "Bild, Video oder Lied hinzufügen",
+      "ro": "Adaugă o poză, un video sau o melodie"
+    },
+    "scene-calm.addPicture": {
+      "en": "Add a picture",
+      "nl": "Foto toevoegen",
+      "de": "Bild hinzufügen",
+      "ro": "Adaugă o poză"
+    },
+    "scene-calm.addStatement": {
+      "en": "Add a line",
+      "nl": "Zin toevoegen",
+      "de": "Zeile hinzufügen",
+      "ro": "Adaugă un rând"
+    },
+    "scene-calm.after": {
+      "en": "After",
+      "nl": "Na",
+      "de": "Nach",
+      "ro": "După"
+    },
+    "scene-calm.afterSeconds": {
+      "en": "After {count} s",
+      "nl": "Na {count} s",
+      "de": "Nach {count} s",
+      "ro": "După {count} s"
+    },
+    "scene-calm.afterSpin": {
+      "en": "After a spin",
+      "nl": "Na een draai",
+      "de": "Nach dem Drehen",
+      "ro": "După învârtire"
+    },
+    "scene-calm.allSettings": {
+      "en": "All settings",
+      "nl": "Alle instellingen",
+      "de": "Alle Einstellungen",
+      "ro": "Toate setările"
+    },
+    "scene-calm.allTogether": {
+      "en": "All together",
+      "nl": "Allemaal tegelijk",
+      "de": "Alle zusammen",
+      "ro": "Toate odată"
+    },
+    "scene-calm.always": {
+      "en": "Always",
+      "nl": "Altijd",
+      "de": "Immer",
+      "ro": "Mereu"
+    },
+    "scene-calm.answering": {
+      "en": "Answering",
+      "nl": "Antwoorden",
+      "de": "Antworten",
+      "ro": "Răspuns"
+    },
+    "scene-calm.answersFile": {
+      "en": "A file",
+      "nl": "Een bestand",
+      "de": "Eine Datei",
+      "ro": "Un fișier"
+    },
+    "scene-calm.answersFrom": {
+      "en": "Answers from",
+      "nl": "Antwoorden uit",
+      "de": "Antworten aus",
+      "ro": "Răspunsuri din"
+    },
+    "scene-calm.answersToPick": {
+      "en": "Answers to pick from",
+      "nl": "Antwoorden om uit te kiezen",
+      "de": "Antworten zur Auswahl",
+      "ro": "Răspunsuri din care aleg"
+    },
+    "scene-calm.asGame": {
+      "en": "As the game",
+      "nl": "Zoals het spel",
+      "de": "Wie das Spiel",
+      "ro": "Ca în joc"
+    },
+    "scene-calm.back": {
+      "en": "Back",
+      "nl": "Terug",
+      "de": "Zurück",
+      "ro": "Înapoi"
+    },
+    "scene-calm.beforeGame": {
+      "en": "Before the game",
+      "nl": "Voor het spel",
+      "de": "Vor dem Spiel",
+      "ro": "Înainte de joc"
+    },
+    "scene-calm.bet": {
+      "en": "{points}, right bet {other}",
+      "nl": "{points}, goede gok {other}",
+      "de": "{points}, richtiger Tipp {other}",
+      "ro": "{points}, pariu corect {other}"
+    },
+    "scene-calm.betTime": {
+      "en": "Time to bet",
+      "nl": "Tijd om te gokken",
+      "de": "Zeit zum Tippen",
+      "ro": "Timp de pariat"
+    },
+    "scene-calm.blind": {
+      "en": "Blind",
+      "nl": "Blind",
+      "de": "Blind",
+      "ro": "Pe nevăzute"
+    },
+    "scene-calm.blindDoodle": {
+      "en": "Blind, from a doodle",
+      "nl": "Blind, vanaf een krabbel",
+      "de": "Blind, aus einem Gekritzel",
+      "ro": "Pe nevăzute, de la o mâzgălitură"
+    },
+    "scene-calm.both": {
+      "en": "Both",
+      "nl": "Beide",
+      "de": "Beide",
+      "ro": "Ambele"
+    },
+    "scene-calm.byItself": {
+      "en": "By itself",
+      "nl": "Vanzelf",
+      "de": "Von selbst",
+      "ro": "Singur"
+    },
+    "scene-calm.captains": {
+      "en": "Captains",
+      "nl": "Aanvoerders",
+      "de": "Kapitäne",
+      "ro": "Căpitani"
+    },
+    "scene-calm.captainsVote": {
+      "en": "Captains vote",
+      "nl": "Aanvoerders stemmen",
+      "de": "Kapitäne stimmen ab",
+      "ro": "Votează căpitanii"
+    },
+    "scene-calm.chance": {
+      "en": "Chance",
+      "nl": "Het lot",
+      "de": "Zufall",
+      "ro": "Șansa"
+    },
+    "scene-calm.change": {
+      "en": "Change",
+      "nl": "Wijzigen",
+      "de": "Ändern",
+      "ro": "Schimbă"
+    },
+    "scene-calm.changed": {
+      "en": "Not the standard",
+      "nl": "Niet standaard",
+      "de": "Nicht Standard",
+      "ro": "Nu e standard"
+    },
+    "scene-calm.chipsHidden": {
+      "en": "{count} labels hidden",
+      "nl": "{count} labels verborgen",
+      "de": "{count} Schilder versteckt",
+      "ro": "{count} etichete ascunse"
+    },
+    "scene-calm.choose": {
+      "en": "Choose",
+      "nl": "Kiezen",
+      "de": "Wählen",
+      "ro": "Alege"
+    },
+    "scene-calm.chosen": {
+      "en": "Chosen",
+      "nl": "Gekozen",
+      "de": "Gewählt",
+      "ro": "Ales"
+    },
+    "scene-calm.clockOf": {
+      "en": "Clock of {count} s",
+      "nl": "Klok van {count} s",
+      "de": "Uhr mit {count} s",
+      "ro": "Ceas de {count} s"
+    },
+    "scene-calm.clockStarts": {
+      "en": "The clock starts",
+      "nl": "De klok start",
+      "de": "Die Uhr startet",
+      "ro": "Ceasul pornește"
+    },
+    "scene-calm.clockWaits": {
+      "en": "Everybody sees the clock. At 0 the game waits for your Next.",
+      "nl": "Iedereen ziet de klok. Bij 0 wacht het spel op jouw Volgende.",
+      "de": "Alle sehen die Uhr. Bei 0 wartet das Spiel auf dein Weiter.",
+      "ro": "Toți văd ceasul. La 0 jocul așteaptă să apeși Următorul."
+    },
+    "scene-calm.closest": {
+      "en": "{points} for the closest",
+      "nl": "{points} voor de dichtste",
+      "de": "{points} für die nächste Zahl",
+      "ro": "{points} pentru cel mai apropiat"
+    },
+    "scene-calm.closestGuess": {
+      "en": "The closest guess",
+      "nl": "De dichtste gok",
+      "de": "Der nächste Tipp",
+      "ro": "Cel mai apropiat număr"
+    },
+    "scene-calm.countdown": {
+      "en": "3-2-1 before it",
+      "nl": "3-2-1 ervoor",
+      "de": "3-2-1 davor",
+      "ro": "3-2-1 înainte"
+    },
+    "scene-calm.crop": {
+      "en": "Crop",
+      "nl": "Bijsnijden",
+      "de": "Zuschneiden",
+      "ro": "Decupează"
+    },
+    "scene-calm.delete": {
+      "en": "Delete",
+      "nl": "Verwijderen",
+      "de": "Löschen",
+      "ro": "Șterge"
+    },
+    "scene-calm.design": {
+      "en": "Design",
+      "nl": "Ontwerp",
+      "de": "Gestaltung",
+      "ro": "Design"
+    },
+    "scene-calm.doodle": {
+      "en": "From a doodle",
+      "nl": "Vanaf een krabbel",
+      "de": "Aus einem Gekritzel",
+      "ro": "Pornind de la o mâzgălitură"
+    },
+    "scene-calm.drawsSelf": {
+      "en": "You press Draw in the room. If you wait too long, it draws by itself.",
+      "nl": "Jij drukt in de kamer op Loten. Wacht je te lang, dan loot het vanzelf.",
+      "de": "Du drückst im Raum auf Auslosen. Wartest du zu lange, passiert es von selbst.",
+      "ro": "Apeși pe Trage în cameră. Dacă aștepți prea mult, se trage singur."
+    },
+    "scene-calm.duel": {
+      "en": "Duel",
+      "nl": "Duel",
+      "de": "Duell",
+      "ro": "Duel"
+    },
+    "scene-calm.duelPlaces": {
+      "en": "The duel",
+      "nl": "Het duel",
+      "de": "Das Duell",
+      "ro": "Duelul"
+    },
+    "scene-calm.entrance": {
+      "en": "Entrance",
+      "nl": "Entree",
+      "de": "Auftritt",
+      "ro": "Intrare"
+    },
+    "scene-calm.everyVote": {
+      "en": "Points for every vote",
+      "nl": "Punten per stem",
+      "de": "Punkte pro Stimme",
+      "ro": "Puncte pentru fiecare vot"
+    },
+    "scene-calm.everybody": {
+      "en": "Everybody",
+      "nl": "Iedereen",
+      "de": "Alle",
+      "ro": "Toți"
+    },
+    "scene-calm.everybodyAnswers": {
+      "en": "Everybody",
+      "nl": "Iedereen",
+      "de": "Alle",
+      "ro": "Toți"
+    },
+    "scene-calm.everybodyVotes": {
+      "en": "Everybody votes",
+      "nl": "Iedereen stemt",
+      "de": "Alle stimmen ab",
+      "ro": "Votează toți"
+    },
+    "scene-calm.extraClosest": {
+      "en": "Extra for the closest",
+      "nl": "Extra voor de dichtste",
+      "de": "Extra für die Nächsten",
+      "ro": "Bonus pentru cei mai apropiați"
+    },
+    "scene-calm.extraFastest": {
+      "en": "Extra for the fastest",
+      "nl": "Extra voor de snelsten",
+      "de": "Extra für die Schnellsten",
+      "ro": "Bonus pentru cei mai rapizi"
+    },
+    "scene-calm.extraTexts": {
+      "en": "Extra texts",
+      "nl": "Extra teksten",
+      "de": "Weitere Texte",
+      "ro": "Texte în plus"
+    },
+    "scene-calm.extraVotes": {
+      "en": "Extra for the most votes",
+      "nl": "Extra voor de meeste stemmen",
+      "de": "Extra für die meisten Stimmen",
+      "ro": "Bonus pentru cele mai multe voturi"
+    },
+    "scene-calm.fastest": {
+      "en": "{points}, fastest +{extra}",
+      "nl": "{points}, snelste +{extra}",
+      "de": "{points}, Schnellste +{extra}",
+      "ro": "{points}, cel mai rapid +{extra}"
+    },
+    "scene-calm.fillLast": {
+      "en": "Fill in the last question",
+      "nl": "De laatste vraag invullen",
+      "de": "Letzte Frage ausfüllen",
+      "ro": "Completează ultima întrebare"
+    },
+    "scene-calm.firstToBuzz": {
+      "en": "First to buzz",
+      "nl": "Eerste die drukt",
+      "de": "Wer zuerst drückt",
+      "ro": "Primul care apasă"
+    },
+    "scene-calm.fooling": {
+      "en": "{points}, fooling {other}",
+      "nl": "{points}, foppen {other}",
+      "de": "{points}, täuschen {other}",
+      "ro": "{points}, păcălit {other}"
+    },
+    "scene-calm.forFooling": {
+      "en": "For the writer, per player fooled",
+      "nl": "Voor de schrijver, per gefopte speler",
+      "de": "Für den Text, pro getäuschter Person",
+      "ro": "Pentru autor, de jucător păcălit"
+    },
+    "scene-calm.forKnown": {
+      "en": "For the player it is about, per right answer",
+      "nl": "Voor de speler over wie het gaat, per goed antwoord",
+      "de": "Für die Person, um die es geht, pro richtiger Antwort",
+      "ro": "Pentru jucătorul în cauză, de răspuns corect"
+    },
+    "scene-calm.fromPlayers": {
+      "en": "Also from players",
+      "nl": "Ook van spelers",
+      "de": "Auch von Spielern",
+      "ro": "Și de la jucători"
+    },
+    "scene-calm.fromTo": {
+      "en": "{from} to {to}",
+      "nl": "{from} tot {to}",
+      "de": "{from} bis {to}",
+      "ro": "{from} până la {to}"
+    },
+    "scene-calm.gameScenes": {
+      "en": "Every game has its own scene",
+      "nl": "Elk spel heeft een eigen scène",
+      "de": "Jedes Spiel hat eine eigene Szene",
+      "ro": "Fiecare joc are scena lui"
+    },
+    "scene-calm.gamesInIt": {
+      "en": "Games in it",
+      "nl": "Spellen erin",
+      "de": "Spiele darin",
+      "ro": "Jocuri incluse"
+    },
+    "scene-calm.goesOn": {
+      "en": "Goes on",
+      "nl": "Gaat verder",
+      "de": "Geht weiter",
+      "ro": "Continuă"
+    },
+    "scene-calm.guessedElsewhere": {
+      "en": "Another scene guesses these answers, so this round gives no points.",
+      "nl": "Een andere scène laat deze antwoorden raden, dus deze ronde geeft geen punten.",
+      "de": "Eine andere Szene lässt diese Antworten raten, darum gibt diese Runde keine Punkte.",
+      "ro": "Altă scenă ghicește aceste răspunsuri, așa că runda nu dă puncte."
+    },
+    "scene-calm.hasProblem": {
+      "en": "Something is missing here",
+      "nl": "Hier ontbreekt iets",
+      "de": "Hier fehlt etwas",
+      "ro": "Aici lipsește ceva"
+    },
+    "scene-calm.howTheyDraw": {
+      "en": "How they draw",
+      "nl": "Hoe ze tekenen",
+      "de": "Wie sie zeichnen",
+      "ro": "Cum desenează"
+    },
+    "scene-calm.ideas": {
+      "en": "Ideas",
+      "nl": "Ideeën",
+      "de": "Ideen",
+      "ro": "Idei"
+    },
+    "scene-calm.inSettings": {
+      "en": "In the game's settings",
+      "nl": "Bij de spelinstellingen",
+      "de": "In den Spieleinstellungen",
+      "ro": "În setările jocului"
+    },
+    "scene-calm.itDraws": {
+      "en": "It draws",
+      "nl": "Er wordt geloot",
+      "de": "Ausgelost wird",
+      "ro": "Se trage"
+    },
+    "scene-calm.itGoesOn": {
+      "en": "It goes on",
+      "nl": "Het gaat verder",
+      "de": "Es geht weiter",
+      "ro": "Merge mai departe"
+    },
+    "scene-calm.itShows": {
+      "en": "It shows",
+      "nl": "Het toont",
+      "de": "Es zeigt",
+      "ro": "Arată"
+    },
+    "scene-calm.judgeCategories": {
+      "en": "Categories",
+      "nl": "Categorieën",
+      "de": "Kategorien",
+      "ro": "Categorii"
+    },
+    "scene-calm.judgePlaces": {
+      "en": "1st, 2nd, 3rd place",
+      "nl": "1e, 2e, 3e plaats",
+      "de": "1., 2., 3. Platz",
+      "ro": "Locul 1, 2, 3"
+    },
+    "scene-calm.judgePlayer": {
+      "en": "Points per player",
+      "nl": "Punten per speler",
+      "de": "Punkte pro Person",
+      "ro": "Puncte de jucător"
+    },
+    "scene-calm.judging": {
+      "en": "Judging",
+      "nl": "Jureren",
+      "de": "Bewertung",
+      "ro": "Jurizare"
+    },
+    "scene-calm.kind_aboutplayer": {
+      "en": "Quiz about a player",
+      "nl": "Quiz over een speler",
+      "de": "Quiz über jemanden",
+      "ro": "Quiz despre un jucător"
+    },
+    "scene-calm.kind_answers": {
+      "en": "Show answers",
+      "nl": "Antwoorden tonen",
+      "de": "Antworten zeigen",
+      "ro": "Arată răspunsurile"
+    },
+    "scene-calm.kind_challenge": {
+      "en": "Challenge",
+      "nl": "Uitdaging",
+      "de": "Challenge",
+      "ro": "Provocare"
+    },
+    "scene-calm.kind_draw": {
+      "en": "Minigame draw",
+      "nl": "Minigame-loting",
+      "de": "Minispiel-Auslosung",
+      "ro": "Tragere de minijoc"
+    },
+    "scene-calm.kind_draw-routes": {
+      "en": "Draw with routes",
+      "nl": "Loting met routes",
+      "de": "Auslosung mit Wegen",
+      "ro": "Tragere cu trasee"
+    },
+    "scene-calm.kind_drawing": {
+      "en": "Drawing",
+      "nl": "Tekenen",
+      "de": "Zeichnen",
+      "ro": "Desen"
+    },
+    "scene-calm.kind_duel": {
+      "en": "Duel",
+      "nl": "Duel",
+      "de": "Duell",
+      "ro": "Duel"
+    },
+    "scene-calm.kind_end-teams": {
+      "en": "End teams",
+      "nl": "Teams stoppen",
+      "de": "Teams auflösen",
+      "ro": "Încheie echipele"
+    },
+    "scene-calm.kind_info": {
+      "en": "Cutscene",
+      "nl": "Tussenscène",
+      "de": "Zwischenszene",
+      "ro": "Scenă de legătură"
+    },
+    "scene-calm.kind_intro": {
+      "en": "Intro",
+      "nl": "Intro",
+      "de": "Intro",
+      "ro": "Intro"
+    },
+    "scene-calm.kind_map": {
+      "en": "Map game",
+      "nl": "Kaartspel",
+      "de": "Kartenspiel",
+      "ro": "Joc pe hartă"
+    },
+    "scene-calm.kind_minigame": {
+      "en": "Minigame",
+      "nl": "Minigame",
+      "de": "Minispiel",
+      "ro": "Minijoc"
+    },
+    "scene-calm.kind_mostlikely": {
+      "en": "Most likely to…",
+      "nl": "Wie zou het eerst…",
+      "de": "Wer würde am ehesten…",
+      "ro": "Cine ar fi cel mai probabil să…"
+    },
+    "scene-calm.kind_number": {
+      "en": "Guess the number",
+      "nl": "Raad het getal",
+      "de": "Zahl raten",
+      "ro": "Ghicește numărul"
+    },
+    "scene-calm.kind_order": {
+      "en": "Put in order",
+      "nl": "Op volgorde",
+      "de": "Ordnen",
+      "ro": "Pune în ordine"
+    },
+    "scene-calm.kind_points": {
+      "en": "Points this round",
+      "nl": "Punten deze ronde",
+      "de": "Punkte dieser Runde",
+      "ro": "Puncte în runda asta"
+    },
+    "scene-calm.kind_quiz": {
+      "en": "Quiz",
+      "nl": "Quiz",
+      "de": "Quiz",
+      "ro": "Quiz"
+    },
+    "scene-calm.kind_quizboard": {
+      "en": "Quiz board",
+      "nl": "Quizbord",
+      "de": "Quizwand",
+      "ro": "Panou quiz"
+    },
+    "scene-calm.kind_round": {
+      "en": "Round",
+      "nl": "Ronde",
+      "de": "Runde",
+      "ro": "Rundă"
+    },
+    "scene-calm.kind_route": {
+      "en": "Party choice",
+      "nl": "Groepskeuze",
+      "de": "Gruppenwahl",
+      "ro": "Alegerea grupului"
+    },
+    "scene-calm.kind_scoreboard": {
+      "en": "Scoreboard",
+      "nl": "Scorebord",
+      "de": "Punktestand",
+      "ro": "Clasament"
+    },
+    "scene-calm.kind_teams": {
+      "en": "Pick teams",
+      "nl": "Teams kiezen",
+      "de": "Teams bilden",
+      "ro": "Alege echipele"
+    },
+    "scene-calm.kind_upload": {
+      "en": "Pictures or videos",
+      "nl": "Foto's of video's",
+      "de": "Fotos oder Videos",
+      "ro": "Poze sau videoclipuri"
+    },
+    "scene-calm.kind_vote": {
+      "en": "Vote",
+      "nl": "Stemmen",
+      "de": "Abstimmung",
+      "ro": "Vot"
+    },
+    "scene-calm.kind_wheel": {
+      "en": "Wheel",
+      "nl": "Rad",
+      "de": "Glücksrad",
+      "ro": "Roată"
+    },
+    "scene-calm.kind_whowrote": {
+      "en": "Who wrote this?",
+      "nl": "Wie schreef dit?",
+      "de": "Wer hat das geschrieben?",
+      "ro": "Cine a scris asta?"
+    },
+    "scene-calm.kind_writing": {
+      "en": "Writing",
+      "nl": "Schrijven",
+      "de": "Schreiben",
+      "ro": "Scris"
+    },
+    "scene-calm.known": {
+      "en": "{points}, known {other}",
+      "nl": "{points}, gekend {other}",
+      "de": "{points}, erkannt {other}",
+      "ro": "{points}, recunoscut {other}"
+    },
+    "scene-calm.languages": {
+      "en": "Languages",
+      "nl": "Talen",
+      "de": "Sprachen",
+      "ro": "Limbi"
+    },
+    "scene-calm.lastRound": {
+      "en": "The last round",
+      "nl": "De laatste ronde",
+      "de": "Die letzte Runde",
+      "ro": "Ultima rundă"
+    },
+    "scene-calm.letters": {
+      "en": "{count} letters",
+      "nl": "{count} letters",
+      "de": "{count} Zeichen",
+      "ro": "{count} litere"
+    },
+    "scene-calm.longest": {
+      "en": "Longest answer",
+      "nl": "Langste antwoord",
+      "de": "Längste Antwort",
+      "ro": "Cel mai lung răspuns"
+    },
+    "scene-calm.looks": {
+      "en": "How it looks",
+      "nl": "Hoe het eruitziet",
+      "de": "Aussehen",
+      "ro": "Cum arată"
+    },
+    "scene-calm.made": {
+      "en": "Made",
+      "nl": "Gemaakt",
+      "de": "Gebildet",
+      "ro": "Făcute"
+    },
+    "scene-calm.madeChance": {
+      "en": "By chance",
+      "nl": "Door het lot",
+      "de": "Per Zufall",
+      "ro": "La întâmplare"
+    },
+    "scene-calm.madeFair": {
+      "en": "Fair teams",
+      "nl": "Eerlijke teams",
+      "de": "Faire Teams",
+      "ro": "Echipe egale"
+    },
+    "scene-calm.madePlayers": {
+      "en": "Players choose",
+      "nl": "Spelers kiezen",
+      "de": "Alle wählen selbst",
+      "ro": "Aleg jucătorii"
+    },
+    "scene-calm.madeYou": {
+      "en": "You make them",
+      "nl": "Jij maakt ze",
+      "de": "Du bildest sie",
+      "ro": "Le faci tu"
+    },
+    "scene-calm.min": {
+      "en": "{count} min",
+      "nl": "{count} min",
+      "de": "{count} min",
+      "ro": "{count} min"
+    },
+    "scene-calm.mixThem": {
+      "en": "Mix them up",
+      "nl": "Door elkaar",
+      "de": "Mischen",
+      "ro": "Amestecă-le"
+    },
+    "scene-calm.more": {
+      "en": "More",
+      "nl": "Meer",
+      "de": "Mehr",
+      "ro": "Mai mult"
+    },
+    "scene-calm.mostPlayer": {
+      "en": "Most points for one player",
+      "nl": "Meeste punten voor één speler",
+      "de": "Höchstens Punkte pro Person",
+      "ro": "Cele mai multe puncte pentru un jucător"
+    },
+    "scene-calm.moveDown": {
+      "en": "Move {number} down",
+      "nl": "{number} omlaag",
+      "de": "{number} nach unten",
+      "ro": "Mută {number} în jos"
+    },
+    "scene-calm.moveRow": {
+      "en": "Move row {number}",
+      "nl": "Rij {number} verplaatsen",
+      "de": "Zeile {number} verschieben",
+      "ro": "Mută rândul {number}"
+    },
+    "scene-calm.moveUp": {
+      "en": "Move {number} up",
+      "nl": "{number} omhoog",
+      "de": "{number} nach oben",
+      "ro": "Mută {number} în sus"
+    },
+    "scene-calm.music": {
+      "en": "Music",
+      "nl": "Muziek",
+      "de": "Musik",
+      "ro": "Muzică"
+    },
+    "scene-calm.name": {
+      "en": "Name",
+      "nl": "Naam",
+      "de": "Name",
+      "ro": "Nume"
+    },
+    "scene-calm.never": {
+      "en": "Never",
+      "nl": "Nooit",
+      "de": "Nie",
+      "ro": "Niciodată"
+    },
+    "scene-calm.next": {
+      "en": "What comes next",
+      "nl": "Wat hierna komt",
+      "de": "Was danach kommt",
+      "ro": "Ce urmează"
+    },
+    "scene-calm.nextInTeams": {
+      "en": "Next scenes in these teams",
+      "nl": "Volgende scènes in deze teams",
+      "de": "Nächste Szenen in diesen Teams",
+      "ro": "Scenele următoare în aceste echipe"
+    },
+    "scene-calm.no": {
+      "en": "No",
+      "nl": "Nee",
+      "de": "Nein",
+      "ro": "Nu"
+    },
+    "scene-calm.noCaptains": {
+      "en": "No captains",
+      "nl": "Geen aanvoerders",
+      "de": "Keine Kapitäne",
+      "ro": "Fără căpitani"
+    },
+    "scene-calm.noLimit": {
+      "en": "No limit",
+      "nl": "Geen limiet",
+      "de": "Ohne Limit",
+      "ro": "Fără limită"
+    },
+    "scene-calm.noPoints": {
+      "en": "None",
+      "nl": "Geen",
+      "de": "Keine",
+      "ro": "Niciunul"
+    },
+    "scene-calm.noRight": {
+      "en": "No right answer",
+      "nl": "Geen goed antwoord",
+      "de": "Keine richtige Antwort",
+      "ro": "Fără răspuns corect"
+    },
+    "scene-calm.noRightHint": {
+      "en": "Just to see what everybody thinks",
+      "nl": "Gewoon om te zien wat iedereen vindt",
+      "de": "Nur um zu sehen, was alle denken",
+      "ro": "Doar ca să vezi ce crede fiecare"
+    },
+    "scene-calm.noRounds": {
+      "en": "There is no round before this one that makes answers yet.",
+      "nl": "Er is nog geen ronde hiervoor die antwoorden oplevert.",
+      "de": "Davor gibt es noch keine Runde mit Antworten.",
+      "ro": "Încă nu există înainte o rundă cu răspunsuri."
+    },
+    "scene-calm.nobody": {
+      "en": "Nobody, just for fun",
+      "nl": "Niemand, gewoon voor de lol",
+      "de": "Niemand, nur zum Spaß",
+      "ro": "Nimeni, doar de distracție"
+    },
+    "scene-calm.none": {
+      "en": "None",
+      "nl": "Geen",
+      "de": "Keine",
+      "ro": "Niciunul"
+    },
+    "scene-calm.normal": {
+      "en": "Normal",
+      "nl": "Gewoon",
+      "de": "Normal",
+      "ro": "Normal"
+    },
+    "scene-calm.notYet": {
+      "en": "No scene",
+      "nl": "Geen scène",
+      "de": "Keine Szene",
+      "ro": "Nicio scenă"
+    },
+    "scene-calm.noteHost": {
+      "en": "Until you clear it",
+      "nl": "Tot jij het weghaalt",
+      "de": "Bis du es entfernst",
+      "ro": "Până îl ștergi"
+    },
+    "scene-calm.noteNever": {
+      "en": "Don't keep showing it",
+      "nl": "Niet blijven tonen",
+      "de": "Nicht weiter zeigen",
+      "ro": "Nu-l mai arăta"
+    },
+    "scene-calm.noteOnce": {
+      "en": "Only in this scene",
+      "nl": "Alleen in deze scène",
+      "de": "Nur in dieser Szene",
+      "ro": "Doar în scena asta"
+    },
+    "scene-calm.noteRound": {
+      "en": "Until the next round",
+      "nl": "Tot de volgende ronde",
+      "de": "Bis zur nächsten Runde",
+      "ro": "Până la runda următoare"
+    },
+    "scene-calm.notes": {
+      "en": "Notes for you",
+      "nl": "Notities voor jou",
+      "de": "Notizen für dich",
+      "ro": "Notițe pentru tine"
+    },
+    "scene-calm.nothing": {
+      "en": "Nothing",
+      "nl": "Niets",
+      "de": "Nichts",
+      "ro": "Nimic"
+    },
+    "scene-calm.nothingEnd": {
+      "en": "Nothing to fill in. From here everybody plays alone again.",
+      "nl": "Niets in te vullen. Vanaf hier speelt iedereen weer alleen.",
+      "de": "Nichts auszufüllen. Ab hier spielen alle wieder allein.",
+      "ro": "Nimic de completat. De aici fiecare joacă iar singur."
+    },
+    "scene-calm.nothingPoints": {
+      "en": "Nothing to fill in. It shows what everybody just won.",
+      "nl": "Niets in te vullen. Het toont wat iedereen net won.",
+      "de": "Nichts auszufüllen. Es zeigt, was alle gerade gewonnen haben.",
+      "ro": "Nimic de completat. Arată ce a câștigat fiecare."
+    },
+    "scene-calm.off": {
+      "en": "Off",
+      "nl": "Uit",
+      "de": "Aus",
+      "ro": "Oprit"
+    },
+    "scene-calm.on": {
+      "en": "On",
+      "nl": "Aan",
+      "de": "An",
+      "ro": "Pornit"
+    },
+    "scene-calm.onPhones": {
+      "en": "On the phones",
+      "nl": "Op de telefoons",
+      "de": "Auf den Handys",
+      "ro": "Pe telefoane"
+    },
+    "scene-calm.onTheWheel": {
+      "en": "On the wheel",
+      "nl": "Op het rad",
+      "de": "Auf dem Rad",
+      "ro": "Pe roată"
+    },
+    "scene-calm.oneByOne": {
+      "en": "One by one",
+      "nl": "Eén voor één",
+      "de": "Nacheinander",
+      "ro": "Pe rând"
+    },
+    "scene-calm.oneLanguage": {
+      "en": "As written",
+      "nl": "Zoals geschreven",
+      "de": "Wie geschrieben",
+      "ro": "Cum e scris"
+    },
+    "scene-calm.onlyName": {
+      "en": "Only the name",
+      "nl": "Alleen de naam",
+      "de": "Nur der Name",
+      "ro": "Doar numele"
+    },
+    "scene-calm.other": {
+      "en": "Other",
+      "nl": "Anders",
+      "de": "Andere",
+      "ro": "Altul"
+    },
+    "scene-calm.own": {
+      "en": "Your own",
+      "nl": "Van jezelf",
+      "de": "Eigene",
+      "ro": "Ale tale"
+    },
+    "scene-calm.ownRules": {
+      "en": "Your own",
+      "nl": "Van jezelf",
+      "de": "Eigene",
+      "ro": "Ale tale"
+    },
+    "scene-calm.ownSizes": {
+      "en": "My own sizes",
+      "nl": "Eigen groottes",
+      "de": "Eigene Größen",
+      "ro": "Mărimi proprii"
+    },
+    "scene-calm.ownSong": {
+      "en": "Its own song",
+      "nl": "Eigen liedje",
+      "de": "Eigenes Lied",
+      "ro": "Melodia ei"
+    },
+    "scene-calm.ownWords": {
+      "en": "Your own words",
+      "nl": "Eigen woorden",
+      "de": "Eigene Worte",
+      "ro": "Cuvintele tale"
+    },
+    "scene-calm.perVote": {
+      "en": "{points} for every vote",
+      "nl": "{points} per stem",
+      "de": "{points} pro Stimme",
+      "ro": "{points} pentru fiecare vot"
+    },
+    "scene-calm.perVoteExtra": {
+      "en": "{points} a vote, most +{extra}",
+      "nl": "{points} per stem, meeste +{extra}",
+      "de": "{points} pro Stimme, meiste +{extra}",
+      "ro": "{points} de vot, cele mai multe +{extra}"
+    },
+    "scene-calm.picture": {
+      "en": "Picture",
+      "nl": "Foto",
+      "de": "Bild",
+      "ro": "Poză"
+    },
+    "scene-calm.playGame": {
+      "en": "As the whole game",
+      "nl": "Zoals het hele spel",
+      "de": "Wie das ganze Spiel",
+      "ro": "Ca în tot jocul"
+    },
+    "scene-calm.playReform": {
+      "en": "New teams from here on",
+      "nl": "Nieuwe teams vanaf hier",
+      "de": "Neue Teams ab hier",
+      "ro": "Echipe noi de aici"
+    },
+    "scene-calm.playSolo": {
+      "en": "Everybody alone",
+      "nl": "Iedereen alleen",
+      "de": "Alle allein",
+      "ro": "Fiecare singur"
+    },
+    "scene-calm.playSpecial": {
+      "en": "Special teams, just for this",
+      "nl": "Speciale teams, alleen hiervoor",
+      "de": "Eigene Teams, nur hierfür",
+      "ro": "Echipe speciale, doar pentru asta"
+    },
+    "scene-calm.playTeams": {
+      "en": "The teams of the game",
+      "nl": "De teams van het spel",
+      "de": "Die Teams des Spiels",
+      "ro": "Echipele jocului"
+    },
+    "scene-calm.playTeamsAlways": {
+      "en": "The last teams, always",
+      "nl": "Altijd de laatste teams",
+      "de": "Immer die letzten Teams",
+      "ro": "Mereu ultimele echipe"
+    },
+    "scene-calm.players": {
+      "en": "Players",
+      "nl": "Spelers",
+      "de": "Personen",
+      "ro": "Jucători"
+    },
+    "scene-calm.playlist": {
+      "en": "Playlist",
+      "nl": "Afspeellijst",
+      "de": "Playlist",
+      "ro": "Playlist"
+    },
+    "scene-calm.points": {
+      "en": "Points",
+      "nl": "Punten",
+      "de": "Punkte",
+      "ro": "Puncte"
+    },
+    "scene-calm.pointsPerRow": {
+      "en": "Points per row",
+      "nl": "Punten per rij",
+      "de": "Punkte pro Zeile",
+      "ro": "Puncte pe rând"
+    },
+    "scene-calm.question": {
+      "en": "Question",
+      "nl": "Vraag",
+      "de": "Frage",
+      "ro": "Întrebare"
+    },
+    "scene-calm.quieter": {
+      "en": "Quieter",
+      "nl": "Zachter",
+      "de": "Leiser",
+      "ro": "Mai încet"
+    },
+    "scene-calm.removeCategory": {
+      "en": "Remove category {number}",
+      "nl": "Categorie {number} verwijderen",
+      "de": "Kategorie {number} entfernen",
+      "ro": "Șterge categoria {number}"
+    },
+    "scene-calm.removeStatement": {
+      "en": "Remove line {number}",
+      "nl": "Zin {number} verwijderen",
+      "de": "Zeile {number} entfernen",
+      "ro": "Șterge rândul {number}"
+    },
+    "scene-calm.removeVote": {
+      "en": "Take it away",
+      "nl": "Weghalen",
+      "de": "Entfernen",
+      "ro": "Scoate"
+    },
+    "scene-calm.removeVoteAsk": {
+      "en": "Take the Vote scene away?",
+      "nl": "De stemscène weghalen?",
+      "de": "Abstimmung entfernen?",
+      "ro": "Scoți scena de vot?"
+    },
+    "scene-calm.removeVoteText": {
+      "en": "The Vote scene of this round goes too. You can undo this.",
+      "nl": "De stemscène van deze ronde gaat ook weg. Je kunt dit ongedaan maken.",
+      "de": "Die Abstimmung dieser Runde verschwindet auch. Du kannst das rückgängig machen.",
+      "ro": "Dispare și scena de vot a acestei runde. Poți anula."
+    },
+    "scene-calm.rightAnswer": {
+      "en": "Right answer",
+      "nl": "Goed antwoord",
+      "de": "Richtige Antwort",
+      "ro": "Răspuns corect"
+    },
+    "scene-calm.rightAway": {
+      "en": "Right away",
+      "nl": "Meteen",
+      "de": "Sofort",
+      "ro": "Imediat"
+    },
+    "scene-calm.rightBet": {
+      "en": "Right bet",
+      "nl": "Goede gok",
+      "de": "Richtiger Tipp",
+      "ro": "Pariu corect"
+    },
+    "scene-calm.rightOrder": {
+      "en": "Everything in the right place",
+      "nl": "Alles op de juiste plek",
+      "de": "Alles am richtigen Platz",
+      "ro": "Totul la locul lui"
+    },
+    "scene-calm.rightOrderList": {
+      "en": "The right order",
+      "nl": "De juiste volgorde",
+      "de": "Die richtige Reihenfolge",
+      "ro": "Ordinea corectă"
+    },
+    "scene-calm.roundNumber": {
+      "en": "Round {number}, with the name",
+      "nl": "Ronde {number}, met de naam",
+      "de": "Runde {number}, mit dem Namen",
+      "ro": "Runda {number}, cu numele"
+    },
+    "scene-calm.rules": {
+      "en": "Rules of the duel",
+      "nl": "Regels van het duel",
+      "de": "Regeln des Duells",
+      "ro": "Regulile duelului"
+    },
+    "scene-calm.sameSize": {
+      "en": "Same size",
+      "nl": "Even groot",
+      "de": "Gleich groß",
+      "ro": "La fel de mari"
+    },
+    "scene-calm.sceneActions": {
+      "en": "Scene actions",
+      "nl": "Scène-acties",
+      "de": "Szenen-Aktionen",
+      "ro": "Acțiuni pentru scenă"
+    },
+    "scene-calm.sceneN": {
+      "en": "Scene {number}",
+      "nl": "Scène {number}",
+      "de": "Szene {number}",
+      "ro": "Scena {number}"
+    },
+    "scene-calm.sec": {
+      "en": "{count} s",
+      "nl": "{count} s",
+      "de": "{count} s",
+      "ro": "{count} s"
+    },
+    "scene-calm.shareTotal": {
+      "en": "Share out a total",
+      "nl": "Een totaal verdelen",
+      "de": "Eine Summe aufteilen",
+      "ro": "Împarte un total"
+    },
+    "scene-calm.shareTotalHint": {
+      "en": "The app splits one amount over the places",
+      "nl": "De app verdeelt één bedrag over de plaatsen",
+      "de": "Die App teilt eine Summe auf die Plätze auf",
+      "ro": "Aplicația împarte o sumă pe locuri"
+    },
+    "scene-calm.shortSolo": {
+      "en": "Solo",
+      "nl": "Alleen",
+      "de": "Allein",
+      "ro": "Singur"
+    },
+    "scene-calm.shortSpecial": {
+      "en": "Special teams",
+      "nl": "Speciale teams",
+      "de": "Eigene Teams",
+      "ro": "Echipe speciale"
+    },
+    "scene-calm.shortTeams": {
+      "en": "Teams",
+      "nl": "Teams",
+      "de": "Teams",
+      "ro": "Echipe"
+    },
+    "scene-calm.showThem": {
+      "en": "Show them",
+      "nl": "Toon ze",
+      "de": "Zeige sie",
+      "ro": "Arată-le"
+    },
+    "scene-calm.silence": {
+      "en": "Silence",
+      "nl": "Stilte",
+      "de": "Stille",
+      "ro": "Liniște"
+    },
+    "scene-calm.slidePictures": {
+      "en": "Pictures on the slide: {count}",
+      "nl": "Foto's op de dia: {count}",
+      "de": "Bilder auf der Folie: {count}",
+      "ro": "Poze pe ecran: {count}"
+    },
+    "scene-calm.song": {
+      "en": "Song",
+      "nl": "Liedje",
+      "de": "Lied",
+      "ro": "Melodie"
+    },
+    "scene-calm.standard": {
+      "en": "Standard",
+      "nl": "Standaard",
+      "de": "Standard",
+      "ro": "Standard"
+    },
+    "scene-calm.statement": {
+      "en": "Line {number}",
+      "nl": "Zin {number}",
+      "de": "Zeile {number}",
+      "ro": "Rândul {number}"
+    },
+    "scene-calm.stepsUnit": {
+      "en": "Steps and unit",
+      "nl": "Stappen en eenheid",
+      "de": "Schritte und Einheit",
+      "ro": "Pași și unitate"
+    },
+    "scene-calm.strokes": {
+      "en": "Most strokes",
+      "nl": "Meeste streken",
+      "de": "Höchstens Striche",
+      "ro": "Câte linii cel mult"
+    },
+    "scene-calm.team": {
+      "en": "Team",
+      "nl": "Team",
+      "de": "Team",
+      "ro": "Echipa"
+    },
+    "scene-calm.teamDecides": {
+      "en": "How a team decides",
+      "nl": "Hoe een team beslist",
+      "de": "Wie ein Team entscheidet",
+      "ro": "Cum decide o echipă"
+    },
+    "scene-calm.teamSizes": {
+      "en": "Team sizes",
+      "nl": "Teamgrootte",
+      "de": "Teamgrößen",
+      "ro": "Mărimea echipelor"
+    },
+    "scene-calm.teamVotes": {
+      "en": "The team votes",
+      "nl": "Het team stemt",
+      "de": "Das Team stimmt ab",
+      "ro": "Votează echipa"
+    },
+    "scene-calm.teams": {
+      "en": "Teams",
+      "nl": "Teams",
+      "de": "Teams",
+      "ro": "Echipe"
+    },
+    "scene-calm.teamsChoose": {
+      "en": "Teams choose themselves",
+      "nl": "Teams kiezen zelf",
+      "de": "Teams wählen selbst",
+      "ro": "Echipele aleg singure"
+    },
+    "scene-calm.text": {
+      "en": "Text",
+      "nl": "Tekst",
+      "de": "Text",
+      "ro": "Text"
+    },
+    "scene-calm.theMap": {
+      "en": "The map",
+      "nl": "De kaart",
+      "de": "Die Karte",
+      "ro": "Harta"
+    },
+    "scene-calm.theirColour": {
+      "en": "Their colour",
+      "nl": "Hun kleur",
+      "de": "Ihre Farbe",
+      "ro": "Culoarea lor"
+    },
+    "scene-calm.theirName": {
+      "en": "Their name",
+      "nl": "Hun naam",
+      "de": "Ihren Namen",
+      "ro": "Numele lor"
+    },
+    "scene-calm.theyCanChoose": {
+      "en": "They can choose",
+      "nl": "Ze kunnen kiezen",
+      "de": "Zur Auswahl",
+      "ro": "Pot alege"
+    },
+    "scene-calm.theyCanSend": {
+      "en": "They can send",
+      "nl": "Ze kunnen sturen",
+      "de": "Sie können senden",
+      "ro": "Pot trimite"
+    },
+    "scene-calm.theySee": {
+      "en": "They see",
+      "nl": "Ze zien",
+      "de": "Sie sehen",
+      "ro": "Văd"
+    },
+    "scene-calm.theyVoteOn": {
+      "en": "They vote on",
+      "nl": "Ze stemmen op",
+      "de": "Sie stimmen ab über",
+      "ro": "Votează pentru"
+    },
+    "scene-calm.tie": {
+      "en": "A tie",
+      "nl": "Gelijkspel",
+      "de": "Gleichstand",
+      "ro": "Egalitate"
+    },
+    "scene-calm.time": {
+      "en": "Time",
+      "nl": "Tijd",
+      "de": "Zeit",
+      "ro": "Timp"
+    },
+    "scene-calm.title": {
+      "en": "Title",
+      "nl": "Titel",
+      "de": "Titel",
+      "ro": "Titlu"
+    },
+    "scene-calm.toItsScene": {
+      "en": "Open the scene of {game}",
+      "nl": "Open de scène van {game}",
+      "de": "Szene von {game} öffnen",
+      "ro": "Deschide scena jocului {game}"
+    },
+    "scene-calm.trim": {
+      "en": "Trim",
+      "nl": "Inkorten",
+      "de": "Kürzen",
+      "ro": "Scurtează"
+    },
+    "scene-calm.twoRandom": {
+      "en": "Two at random",
+      "nl": "Twee door het lot",
+      "de": "Zwei per Zufall",
+      "ro": "Doi la întâmplare"
+    },
+    "scene-calm.unit": {
+      "en": "s",
+      "nl": "s",
+      "de": "s",
+      "ro": "s"
+    },
+    "scene-calm.video": {
+      "en": "Video",
+      "nl": "Video",
+      "de": "Video",
+      "ro": "Video"
+    },
+    "scene-calm.voteIsNext": {
+      "en": "The Vote scene comes right after it",
+      "nl": "De stemscène komt er meteen na",
+      "de": "Die Abstimmung kommt direkt danach",
+      "ro": "Scena de vot vine imediat după"
+    },
+    "scene-calm.voteMore": {
+      "en": "More",
+      "nl": "Meer",
+      "de": "Mehrere",
+      "ro": "Mai multe"
+    },
+    "scene-calm.voteOne": {
+      "en": "One",
+      "nl": "Eén",
+      "de": "Eine",
+      "ro": "Unul"
+    },
+    "scene-calm.voteTop": {
+      "en": "Top {count}",
+      "nl": "Top {count}",
+      "de": "Top {count}",
+      "ro": "Top {count}"
+    },
+    "scene-calm.votesEach": {
+      "en": "Votes each",
+      "nl": "Stemmen per persoon",
+      "de": "Stimmen pro Person",
+      "ro": "Voturi de fiecare"
+    },
+    "scene-calm.whatTheyDo": {
+      "en": "What they do",
+      "nl": "Wat ze doen",
+      "de": "Was sie tun",
+      "ro": "Ce fac"
+    },
+    "scene-calm.wheel": {
+      "en": "Wheel",
+      "nl": "Rad",
+      "de": "Glücksrad",
+      "ro": "Roată"
+    },
+    "scene-calm.wheelLook": {
+      "en": "Spinning and colours",
+      "nl": "Draaien en kleuren",
+      "de": "Drehen und Farben",
+      "ro": "Învârtire și culori"
+    },
+    "scene-calm.whenStart": {
+      "en": "When you press Start",
+      "nl": "Als je op Start drukt",
+      "de": "Wenn du Start drückst",
+      "ro": "Când apeși Start"
+    },
+    "scene-calm.whenYouNext": {
+      "en": "When you press Next",
+      "nl": "Als je op Volgende drukt",
+      "de": "Wenn du Weiter drückst",
+      "ro": "Când apeși Următorul"
+    },
+    "scene-calm.whenYouPress": {
+      "en": "When you press it",
+      "nl": "Als jij erop drukt",
+      "de": "Wenn du drückst",
+      "ro": "Când apeși"
+    },
+    "scene-calm.whoBattles": {
+      "en": "Who battles",
+      "nl": "Wie strijden",
+      "de": "Wer kämpft",
+      "ro": "Cine se luptă"
+    },
+    "scene-calm.whoGetsPoints": {
+      "en": "Who gets the points",
+      "nl": "Wie krijgt de punten",
+      "de": "Wer bekommt die Punkte",
+      "ro": "Cine primește punctele"
+    },
+    "scene-calm.whoIsLikely": {
+      "en": "Who is most likely to…",
+      "nl": "Wie zou het eerst…",
+      "de": "Wer würde am ehesten…",
+      "ro": "Cine e cel mai probabil să…"
+    },
+    "scene-calm.whoPlays": {
+      "en": "Who plays",
+      "nl": "Wie speelt",
+      "de": "Wer spielt",
+      "ro": "Cine joacă"
+    },
+    "scene-calm.whoWins": {
+      "en": "Who wins",
+      "nl": "Wie wint",
+      "de": "Wer gewinnt",
+      "ro": "Cine câștigă"
+    },
+    "scene-calm.whoWroteIt": {
+      "en": "Who wrote it",
+      "nl": "Wie het schreef",
+      "de": "Wer es schrieb",
+      "ro": "Cine a scris"
+    },
+    "scene-calm.whoseScores": {
+      "en": "Whose scores",
+      "nl": "Wiens scores",
+      "de": "Wessen Punkte",
+      "ro": "Ale cui scoruri"
+    },
+    "scene-calm.withClock": {
+      "en": "After a clock",
+      "nl": "Na een klok",
+      "de": "Nach einer Uhr",
+      "ro": "După un ceas"
+    },
+    "scene-calm.wordsOnScreen": {
+      "en": "Words on the screen",
+      "nl": "Woorden op het scherm",
+      "de": "Worte auf dem Bildschirm",
+      "ro": "Cuvinte pe ecran"
+    },
+    "scene-calm.yes": {
+      "en": "Yes",
+      "nl": "Ja",
+      "de": "Ja",
+      "ro": "Da"
+    },
+    "scene-calm.youGive": {
+      "en": "You give the points",
+      "nl": "Jij geeft de punten",
+      "de": "Du vergibst die Punkte",
+      "ro": "Tu dai punctele"
+    },
+    "scene-calm.youJudgeOn": {
+      "en": "You judge on",
+      "nl": "Je beoordeelt",
+      "de": "Du bewertest",
+      "ro": "Jurizezi după"
+    },
+    "scene-calm.youPick": {
+      "en": "You pick",
+      "nl": "Jij kiest",
+      "de": "Du wählst",
+      "ro": "Alegi tu"
+    },
+    "scene-calm.youPickThem": {
+      "en": "You pick them",
+      "nl": "Jij kiest ze",
+      "de": "Du wählst sie",
+      "ro": "Îi alegi tu"
+    },
+    "scene-calm.youShowIt": {
+      "en": "You show it",
+      "nl": "Jij toont het",
+      "de": "Du zeigst es",
+      "ro": "Arăți tu"
+    },
+    "scene-calm.youStart": {
+      "en": "{time}, you start",
+      "nl": "{time}, jij start",
+      "de": "{time}, du startest",
+      "ro": "{time}, pornești tu"
+    },
     "scene-canvas-tools.alignCenter": {
       "en": "Align centre",
       "nl": "Align centre",
@@ -45223,6 +46810,12 @@
     },
     "scene-canvas-tools.tryHint": {
       "en": "Opens the test bench in a new tab: this scene with the host's screen and several phones side by side. Game preview shows the same practice room here, on the canvas."
+    },
+    "scene-canvas-tools.view": {
+      "en": "View",
+      "nl": "Weergave",
+      "de": "Ansicht",
+      "ro": "Vizualizare"
     },
     "scene-chips.add": {
       "en": "Add"

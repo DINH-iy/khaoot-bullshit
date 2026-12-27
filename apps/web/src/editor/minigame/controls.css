@@ -1,6 +1,6 @@
 /* The pictured controls of the set-up window (canvas page 67). */
-.setup-window .setup-label { margin: 0 0 12px; font: 600 14px/1.3 var(--ui-font); color: var(--ui-text); }
-.setup-window .setup-hint { margin: 12px 0 0; color: var(--ui-muted); font: 400 13px/1.4 var(--ui-font); }
+:is(.setup-window, .editor .calm.calm.calm .calm-game) .setup-label { margin: 0 0 12px; font: 600 14px/1.3 var(--ui-font); color: var(--ui-text); }
+:is(.setup-window, .editor .calm.calm.calm .calm-game) .setup-hint { margin: 12px 0 0; color: var(--ui-muted); font: 400 13px/1.4 var(--ui-font); }
 .setup-tiles { display: flex; flex-wrap: wrap; gap: 12px; }
 .setup-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 96px; margin: 0; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--ui-muted); font: 600 13px/1.2 var(--ui-font); text-align: center; box-shadow: none; }
 .setup-tile[aria-pressed="true"] { color: var(--ui-text); }
@@ -15,7 +15,7 @@
 .setup-range output { flex: none; min-width: 38px; } .setup-range output:last-child { text-align: right; }
 .setup-range-line { position: relative; flex: 1; height: 44px; }
 .setup-range-line::before { content: ''; position: absolute; left: 0; right: 0; top: 20px; height: 5px; border-radius: 3px; background: linear-gradient(to right, var(--ui-border-strong) var(--from), var(--ui-accent) var(--from), var(--ui-accent) var(--to), var(--ui-border-strong) var(--to)); }
-.setup-window .setup-range-line input { position: absolute; inset: 0; width: 100%; height: 44px; margin: 0; padding: 0; border: 0; background: none; appearance: none; pointer-events: none; box-shadow: none; outline: none; }
+:is(.setup-window, .editor .calm.calm.calm .calm-game) .setup-range-line input { position: absolute; inset: 0; width: 100%; height: 44px; margin: 0; padding: 0; border: 0; background: none; appearance: none; pointer-events: none; box-shadow: none; outline: none; }
 .setup-range-line input::-webkit-slider-runnable-track { height: 44px; background: none; }
 .setup-range-line input::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; margin-top: 11px; border: 3px solid var(--ui-accent); border-radius: 50%; background: #fff; pointer-events: auto; cursor: grab; }
 .setup-range-line input::-moz-range-track { background: none; }
@@ -32,12 +32,12 @@
 
 .setup-doors { display: flex; padding-top: 10px; flex-wrap: wrap; gap: 12px; }
 .setup-door { position: relative; display: grid; place-items: center; box-sizing: border-box; width: 66px; height: 92px; border: 3px solid #3d908d; border-radius: 10px 10px 3px 3px; background: #0f6f6c; color: #fff; }
-.setup-window .setup-door input { box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 7px 7px 0 0; background: none; color: #fff; font: 700 24px/1 "Roboto Slab", serif; text-align: center; appearance: textfield; box-shadow: none; }
+:is(.setup-window, .editor .calm.calm.calm .calm-game) .setup-door input { box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 7px 7px 0 0; background: none; color: #fff; font: 700 24px/1 "Roboto Slab", serif; text-align: center; appearance: textfield; box-shadow: none; }
 .setup-door input::-webkit-inner-spin-button { appearance: none; }
 .setup-door:focus-within { box-shadow: 0 0 0 3px var(--ui-accent); }
-.setup-window .setup-door-remove { min-height: 0; margin: 0; position: absolute; right: -10px; top: -10px; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: var(--ui-soft); color: var(--ui-text); box-shadow: 0 0 0 2px var(--ui-panel); }
+:is(.setup-window, .editor .calm.calm.calm .calm-game) .setup-door-remove { min-height: 0; margin: 0; position: absolute; right: -10px; top: -10px; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: var(--ui-soft); color: var(--ui-text); box-shadow: 0 0 0 2px var(--ui-panel); }
 .setup-door-remove::after { content: ''; position: absolute; inset: -9px; }
-.setup-window .setup-door.is-new { margin: 0; padding: 0; border: 2px dashed var(--ui-border-strong); background: none; color: var(--ui-muted); }
+:is(.setup-window, .editor .calm.calm.calm .calm-game) .setup-door.is-new { margin: 0; padding: 0; border: 2px dashed var(--ui-border-strong); background: none; color: var(--ui-muted); }
 
 .setup-podium { display: flex; align-items: flex-end; gap: 6px; margin-bottom: 14px; }
 .setup-podium span { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 62px; } .setup-podium b { font: 700 18px/1 var(--ui-font); }

@@ -9,7 +9,7 @@ import type { Stage } from '../model.js';
 import './minigame-configuration.css';
 import './pool-configuration.css';
 
-type Props = { stage: Stage; onChange: (stage: Stage, field: string) => void; addTeams?: ((stage: Stage) => void) | undefined };
+type Props = { stage: Stage; onChange: (stage: Stage, field: string) => void; addTeams?: ((stage: Stage) => void) | undefined; /** Only its own button: the game itself is changed elsewhere. */ only?: boolean };
 
 export function PoolConfiguration(props: Props) {
   const t = useTexts('configure-pool');
@@ -18,7 +18,7 @@ export function PoolConfiguration(props: Props) {
     <button type="button" className="pool-configure" aria-haspopup="dialog" onClick={() => setOpen(true)}>
       <Icon name="settings" size={18} /> {t('configure')}
     </button>
-    <DuelFields part="contest" stage={props.stage} onChange={props.onChange} />
+    {!props.only && <DuelFields part="contest" stage={props.stage} onChange={props.onChange} />}
     {open && <PoolDialog {...props} close={() => setOpen(false)} />}
   </div>;
 }
