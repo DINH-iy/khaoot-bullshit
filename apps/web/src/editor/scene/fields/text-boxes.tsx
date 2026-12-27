@@ -3,12 +3,12 @@ import { useScenePlaceAwards } from '../../../presentation/scene-place-awards.js
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { MAX_ANSWER_LABEL_LENGTH, MAX_SCENE_TEXT_BOXES, MAX_SCENE_TEXT_LENGTH, MAX_SCENE_TEXT_LINES, MAX_SCENE_TITLE_LENGTH, SCENE_TEXT_GRID_COLUMNS, SCENE_TEXT_ALIGNMENTS, SCENE_TEXT_VERTICAL_ALIGNMENTS, SCENE_TEXT_SIZES, SCENE_TEXT_FONTS, SCENE_TEXT_OVERFLOWS, SCENE_TEXT_WRAPS, type SceneCharacterStyle, type SceneTextBoxLayout, type SceneTextMark, type SceneTextStyle } from '@party/contracts';
-import { useTexts } from '../../../i18n/texts.js';
+import { translate, useTexts } from '../../../i18n/texts.js';
 import { lastTextBoxRow, placeTextBoxes } from '../../../presentation/scene-text-layout.js';
 import { PlaceholderFieldsContext, SceneTextContent, sceneTextProps } from '../../../presentation/scene-text.js';
 import { placeholderRanges } from '@party/contracts';
 import { ContextMenu } from '../../controls/action-menu.js';
-import { placeholderActions } from '../../controls/placeholder-menu.js';
+import { openFillMenu } from '../../controls/fill-menu/store.js';
 import { ColorPicker } from '../../../ui/color-picker.js';
 import { Dropdown } from '../../../ui/dropdown.js';
 import { NumberSetting } from '../../controls/number-setting.js';
@@ -361,7 +361,7 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
       { label: t('paste'), icon: 'clipboard-paste', onSelect: () => { const target = field.current; void navigator.clipboard?.readText().then(text => {
         if (!target || !text) return; target.focus(); target.setRangeText(answer ? text.replace(/[\r\n]/g, ' ') : text, target.selectionStart, target.selectionEnd, 'end');
         target.dispatchEvent(new Event('input', { bubbles: true })); }).catch(() => undefined); } },
-      ...placeholderActions(field.current).map((action, index) => index === 0 ? { ...action, separated: true } : action)]} />}
+      { label: translate('placeholders', 'insertMenu'), icon: 'braces', separated: true, onSelect: () => openFillMenu(field.current) }]} />}
     {selection && portal && !boxKey && createPortal(<div ref={tools} className="canvas-object-toolbar canvas-selection-tools" role="group"
       aria-label={t('selection')} style={{ left, ...toolbarPosition }}
       onKeyDown={event => {

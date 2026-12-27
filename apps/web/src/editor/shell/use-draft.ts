@@ -1,3 +1,4 @@
+import { currentStep } from './history-step.js';
 import { forgetEditedGame, rememberEditedGame } from '../../owner/last-game.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DraftSchema, type DefinitionIssue, type Draft } from '@party/contracts';
@@ -44,7 +45,7 @@ export function useDraft(gameId: string, historyIdentity: string | undefined) {
   const server = useRef<Doc | undefined>(undefined);
   const latest = useRef<{ definition?: Definition; positions: Positions }>({ positions: {} });
   latest.current = { ...(definition ? { definition } : {}), positions };
-  const lastRecord = useRef<{ at: number; group: string }>({ at: 0, group: '' });
+  const lastRecord = useRef<{ at: number; group: string; step?: number }>({ at: 0, group: '' });
   // While somebody goes through the steps of a scene, everything they change is one undo step. `joined`: that step is there already.
   const visit = useRef<{ joined: boolean } | null>(null);
   /** From now on every change is part of one undo step; with `join` the change made last (adding the scene) is too. */
@@ -150,13 +151,13 @@ export function useDraft(gameId: string, historyIdentity: string | undefined) {
     // `before`: card positions from before a drag, since the screen already shows the dragged ones.
     const from = { definition: current.definition, positions: before ?? current.positions }; // A scene added along with another (a Pick teams scene's End teams) gets a spot too.
     const to = { definition: next, positions: placeUnplaced(next, nextPositions ?? current.positions) };
-    const visiting = visit.current; const grouped = visiting ? visiting.joined : Boolean(group) && group === lastRecord.current.group && now - lastRecord.current.at < 1200;
+    const visiting = visit.current; const grouped = visiting ? visiting.joined : Boolean(group) && group === lastRecord.current.group && lastRecord.current.step === currentStep() && now - lastRecord.current.at < 1200;
     if (visiting) visiting.joined = true;
     setHistory(previous => {
       if (grouped && previous.undo.length) { const last = previous.undo.at(-1)!; const first = visiting ? rebased(last, from) : last.before; return { undo: [...previous.undo.slice(0, -1), { before: first, after: to, label: describeStep(first as Required<Snapshot>, to as Required<Snapshot>), at: now }], redo: [] }; }
       return { undo: [...previous.undo.slice(-HISTORY_LIMIT + 1), { before: from, after: to, label: describeStep(from as Required<Snapshot>, to as Required<Snapshot>), at: now }], redo: [] };
     });
-    lastRecord.current = { at: now, group };
+    lastRecord.current = { at: now, group, step: currentStep() };
     show(to); schedule();
   }, [schedule]);
   /**

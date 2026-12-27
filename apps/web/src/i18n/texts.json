@@ -25644,19 +25644,19 @@
       "en": "Names and numbers that fill in by themselves"
     },
     "guides.placeholders1": {
-      "en": "Type { in any scene text or answer: a list of placeholders opens."
+      "en": "Type { in any scene text or answer: a menu of what the room can fill in opens."
     },
     "guides.placeholders2": {
-      "en": "Pick one, such as {player}, {leader} or {dice}. The room fills it in when the scene opens."
+      "en": "Pick one, such as Random player, First place or Roll a dice. The room fills it in when the scene opens. Keep typing to find one by its name."
     },
     "guides.placeholders3": {
-      "en": "The { } button in a text’s toolbar lists them too, in four groups."
+      "en": "The { } button in a text’s toolbar opens the same menu."
     },
     "guides.placeholders4": {
       "en": "Example, in the canvas tools, shows the scene filled in by a made-up room."
     },
     "guides.placeholders5": {
-      "en": "Your own lists go in Game settings → Fields: {fruits} then picks one of them at random."
+      "en": "Your own lists go in Game settings → Fields: with a list called fruits, {fruits} picks one of them at random."
     },
     "guides.placesPack": {
       "en": "Places from a pack",
@@ -35789,14 +35789,20 @@
       "de": "Sprache auf diesem Handy",
       "ro": "Limba pe acest telefon"
     },
+    "placeholders.addWord": {
+      "en": "Add a word",
+      "nl": "Woord erbij",
+      "de": "Wort dazu",
+      "ro": "Adaugă un cuvânt"
+    },
     "placeholders.captain": {
-      "en": "Captain of that team"
+      "en": "Captain of that team",
+      "nl": "Aanvoerder van dat team",
+      "de": "Kapitän dieses Teams",
+      "ro": "Căpitanul acelei echipe"
     },
     "placeholders.chainCount": {
       "en": "How many names contain “an”"
-    },
-    "placeholders.chainField": {
-      "en": "Two of a field, as a list"
     },
     "placeholders.chainList": {
       "en": "Players starting with A, as a list"
@@ -35816,95 +35822,251 @@
     "placeholders.chainWon": {
       "en": "Who won the previous round"
     },
-    "placeholders.chance": {
-      "en": "Chance"
-    },
     "placeholders.dice": {
-      "en": "A dice roll (1–6)"
+      "en": "Roll a dice",
+      "nl": "Gooi een dobbelsteen",
+      "de": "Würfeln",
+      "ro": "Aruncă un zar"
+    },
+    "placeholders.diceRange": {
+      "en": "1 to 6",
+      "nl": "1 tot 6",
+      "de": "1 bis 6",
+      "ro": "1 la 6"
     },
     "placeholders.everyoneA": {
       "en": "Everyone whose name starts with A"
     },
-    "placeholders.field": {
-      "en": "One of “{name}”"
+    "placeholders.first": {
+      "en": "First place",
+      "nl": "Eerste plaats",
+      "de": "Erster Platz",
+      "ro": "Primul loc"
     },
-    "placeholders.gameFields": {
-      "en": "This game's fields"
+    "placeholders.from": {
+      "en": "From",
+      "nl": "Van",
+      "de": "Von",
+      "ro": "De la"
+    },
+    "placeholders.howMany": {
+      "en": "{name}: how many",
+      "nl": "{name}: hoeveel",
+      "de": "{name}: wie viele",
+      "ro": "{name}: câte"
     },
     "placeholders.insert": {
-      "en": "Insert a placeholder"
+      "en": "Filled in by the room",
+      "nl": "Ingevuld door de kamer",
+      "de": "Vom Raum ausgefüllt",
+      "ro": "Completat de cameră"
     },
     "placeholders.insertHint": {
-      "en": "Insert a placeholder: a random player, a team, the leader, a dice roll… The room fills it in when the scene opens."
+      "en": "Filled in by the room: a random player, a team, who is first, a dice…",
+      "nl": "Ingevuld door de kamer: een willekeurige speler, een team, wie eerste staat, een dobbelsteen…",
+      "de": "Vom Raum ausgefüllt: ein zufälliger Spieler, ein Team, wer vorne liegt, ein Würfel…",
+      "ro": "Completat de cameră: un jucător la întâmplare, o echipă, cine e primul, un zar…"
+    },
+    "placeholders.insertMenu": {
+      "en": "Filled in by the room…",
+      "nl": "Ingevuld door de kamer…",
+      "de": "Vom Raum ausgefüllt…",
+      "ro": "Completat de cameră…"
     },
     "placeholders.last": {
-      "en": "Player in last place"
+      "en": "Last place",
+      "nl": "Laatste plaats",
+      "de": "Letzter Platz",
+      "ro": "Ultimul loc"
     },
-    "placeholders.lastTeam": {
-      "en": "Team in last place"
-    },
-    "placeholders.leader": {
-      "en": "Player in first place"
-    },
-    "placeholders.leaderTeam": {
-      "en": "Team in first place"
-    },
-    "placeholders.lists": {
-      "en": "Lists & filters"
+    "placeholders.less": {
+      "en": "{name}: one less",
+      "nl": "{name}: een minder",
+      "de": "{name}: eins weniger",
+      "ro": "{name}: unul mai puțin"
     },
     "placeholders.loser": {
-      "en": "Worst of the last round"
+      "en": "Worst of the last round",
+      "nl": "Slechtste van de vorige ronde",
+      "de": "Schlechteste der letzten Runde",
+      "ro": "Cel mai slab din ultima rundă"
     },
     "placeholders.me": {
-      "en": "Each player’s own name"
+      "en": "Everybody’s own name",
+      "nl": "Ieders eigen naam",
+      "de": "Der eigene Name",
+      "ro": "Numele fiecăruia"
+    },
+    "placeholders.more": {
+      "en": "{name}: one more",
+      "nl": "{name}: een meer",
+      "de": "{name}: eins mehr",
+      "ro": "{name}: unul în plus"
     },
     "placeholders.myTeam": {
-      "en": "Each player’s own team"
+      "en": "Everybody’s own team",
+      "nl": "Ieders eigen team",
+      "de": "Das eigene Team",
+      "ro": "Echipa fiecăruia"
+    },
+    "placeholders.newList": {
+      "en": "New list",
+      "nl": "Nieuwe lijst",
+      "de": "Neue Liste",
+      "ro": "Listă nouă"
+    },
+    "placeholders.noList1": {
+      "en": "apple",
+      "nl": "appel",
+      "de": "Apfel",
+      "ro": "măr"
+    },
+    "placeholders.noList2": {
+      "en": "banana",
+      "nl": "banaan",
+      "de": "Banane",
+      "ro": "banană"
+    },
+    "placeholders.noLists": {
+      "en": "Make your own list, and one comes up by chance",
+      "nl": "Maak je eigen lijst, en er komt er toevallig één uit",
+      "de": "Mach deine eigene Liste, und eins davon kommt zufällig",
+      "ro": "Fă-ți propria listă, iar unul iese la întâmplare"
+    },
+    "placeholders.noRoom": {
+      "en": "No room left in this text",
+      "nl": "Geen plek meer in deze tekst",
+      "de": "Kein Platz mehr in diesem Text",
+      "ro": "Nu mai e loc în acest text"
     },
     "placeholders.number": {
-      "en": "A number from … to …"
+      "en": "A number",
+      "nl": "Een getal",
+      "de": "Eine Zahl",
+      "ro": "Un număr"
     },
-    "placeholders.people": {
-      "en": "People, at random"
+    "placeholders.numberTo": {
+      "en": "to",
+      "nl": "tot",
+      "de": "bis",
+      "ro": "la"
+    },
+    "placeholders.onPhone": {
+      "en": "on their phone",
+      "nl": "op hun telefoon",
+      "de": "auf dem Handy",
+      "ro": "pe telefonul lor"
     },
     "placeholders.pick": {
-      "en": "One of these, at random"
+      "en": "One of these",
+      "nl": "Een van deze",
+      "de": "Eins davon",
+      "ro": "Unul dintre acestea"
     },
     "placeholders.place": {
-      "en": "Player in place …"
+      "en": "Place",
+      "nl": "Plaats",
+      "de": "Platz",
+      "ro": "Locul"
     },
     "placeholders.player": {
-      "en": "A random player"
+      "en": "Random player",
+      "nl": "Willekeurige speler",
+      "de": "Zufälliger Spieler",
+      "ro": "Jucător la întâmplare"
     },
     "placeholders.player2": {
-      "en": "Another random player"
+      "en": "Another player",
+      "nl": "Een andere speler",
+      "de": "Ein anderer Spieler",
+      "ro": "Alt jucător"
     },
     "placeholders.playerA": {
       "en": "A player whose name starts with A"
     },
     "placeholders.players": {
-      "en": "Number of players"
+      "en": "How many play",
+      "nl": "Hoeveel er meedoen",
+      "de": "Wie viele mitspielen",
+      "ro": "Câți joacă"
     },
-    "placeholders.room": {
-      "en": "About the room"
+    "placeholders.removeWord": {
+      "en": "Remove {word}",
+      "nl": "{word} weghalen",
+      "de": "{word} entfernen",
+      "ro": "Șterge {word}"
     },
     "placeholders.round": {
-      "en": "Round number"
+      "en": "Round number",
+      "nl": "Nummer van de ronde",
+      "de": "Nummer der Runde",
+      "ro": "Numărul rundei"
     },
     "placeholders.roundName": {
-      "en": "Round name"
+      "en": "Name of the round",
+      "nl": "Naam van de ronde",
+      "de": "Name der Runde",
+      "ro": "Numele rundei"
     },
-    "placeholders.scores": {
-      "en": "From the scores"
+    "placeholders.scopePlayer": {
+      "en": "Player",
+      "nl": "Speler",
+      "de": "Spieler",
+      "ro": "Jucător"
+    },
+    "placeholders.scopeTeam": {
+      "en": "Team",
+      "nl": "Team",
+      "de": "Team",
+      "ro": "Echipă"
+    },
+    "placeholders.tabChance": {
+      "en": "Chance",
+      "nl": "Toeval",
+      "de": "Zufall",
+      "ro": "Noroc"
+    },
+    "placeholders.tabCustom": {
+      "en": "Custom",
+      "nl": "Zelf",
+      "de": "Eigenes",
+      "ro": "Propriu"
+    },
+    "placeholders.tabLists": {
+      "en": "My lists",
+      "nl": "Mijn lijsten",
+      "de": "Listen",
+      "ro": "Listele mele"
+    },
+    "placeholders.tabPeople": {
+      "en": "People",
+      "nl": "Mensen",
+      "de": "Leute",
+      "ro": "Oameni"
+    },
+    "placeholders.tabRound": {
+      "en": "Round",
+      "nl": "Ronde",
+      "de": "Runde",
+      "ro": "Rundă"
+    },
+    "placeholders.tabScores": {
+      "en": "Scores",
+      "nl": "Scores",
+      "de": "Punkte",
+      "ro": "Scor"
     },
     "placeholders.team": {
-      "en": "A random team"
+      "en": "Random team",
+      "nl": "Willekeurig team",
+      "de": "Zufälliges Team",
+      "ro": "Echipă la întâmplare"
     },
     "placeholders.team2": {
-      "en": "Another random team"
-    },
-    "placeholders.teamPlace": {
-      "en": "Team in place …"
+      "en": "Another team",
+      "nl": "Een ander team",
+      "de": "Ein anderes Team",
+      "ro": "Altă echipă"
     },
     "placeholders.unknownGame": {
       "en": "No scene is called {names}: won and lost there show “—”. Use the scene’s question or title, or last."
@@ -35912,8 +36074,47 @@
     "placeholders.unknownGameShort": {
       "en": "No scene called {names}"
     },
+    "placeholders.until": {
+      "en": "To",
+      "nl": "Tot",
+      "de": "Bis",
+      "ro": "Până la"
+    },
+    "placeholders.whichPlace": {
+      "en": "{name}: which one",
+      "nl": "{name}: welke",
+      "de": "{name}: welcher",
+      "ro": "{name}: care"
+    },
     "placeholders.winner": {
-      "en": "Best of the last round"
+      "en": "Best of the last round",
+      "nl": "Beste van de vorige ronde",
+      "de": "Beste der letzten Runde",
+      "ro": "Cel mai bun din ultima rundă"
+    },
+    "placeholders.word1": {
+      "en": "sing",
+      "nl": "zingen",
+      "de": "singen",
+      "ro": "cântă"
+    },
+    "placeholders.word2": {
+      "en": "dance",
+      "nl": "dansen",
+      "de": "tanzen",
+      "ro": "dansează"
+    },
+    "placeholders.word3": {
+      "en": "mime",
+      "nl": "uitbeelden",
+      "de": "vorspielen",
+      "ro": "mimează"
+    },
+    "placeholders.wordNumber": {
+      "en": "Word {number}",
+      "nl": "Woord {number}",
+      "de": "Wort {number}",
+      "ro": "Cuvântul {number}"
     },
     "play.acceptedByYou": {
       "en": "counted as correct by you",

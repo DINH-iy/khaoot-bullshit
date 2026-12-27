@@ -4,6 +4,10 @@
 // The last group has a Lucide name on purpose: the board's drawing replaces Lucide's wherever that name is used.
 // `pennant` is the boards' flag and `admin` their shield (the Lucide `flag` stays for game covers).
 export const BOARD_ICONS = {
+  // Page 75, Filled in by the room: its own list, and Lucide's cup and star (the boards before it draw those differently).
+  'list-boxes': 'M3 4h6v6H3z M3 14h6v6H3z M14 5h7 M14 9h5 M14 15h7 M14 19h5',
+  'trophy-outline': 'M6 9H4.5a2.5 2.5 0 0 1 0-5H6 M18 9h1.5a2.5 2.5 0 0 0 0-5H18 M4 22h16 M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22 M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22 M18 2H6v7a6 6 0 0 0 12 0V2Z',
+  'star-outline': 'M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z',
   quiz: 'M4 5h7v6H4z M13 5h7v6h-7z M4 13h7v6H4z M13 13h7v6h-7z',
   pen: 'M4 20h4L19 9l-4-4L4 16z',
   photo: 'M4 7h4l2-2h4l2 2h4v12H4z M12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',

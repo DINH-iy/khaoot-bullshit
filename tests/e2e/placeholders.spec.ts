@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { closeRoundsByHand } from './helpers.js';
 
@@ -75,31 +76,37 @@ test('the editor tints placeholders and suggests them while typing {', async ({ 
   const question = canvas.locator('textarea.canvas-prompt');
   await question.click(); await question.press('End');
   await question.pressSequentially(' with {le');
-  const list = page.getByRole('listbox', { name: 'Insert a placeholder' });
-  await expect(list.getByRole('option', { name: /\{leader\}/ })).toBeVisible();
-  await expect(list.getByRole('option', { name: /\{player\}/ })).toHaveCount(0);
+  const menu = page.getByRole('dialog', { name: 'Filled in by the room' });
+  await expect(menu.getByRole('button', { name: /First place.*\{leader\}/ })).toBeVisible();
+  await expect(menu.getByRole('button', { name: /\{player\}/ })).toHaveCount(0);
   await page.screenshot({ path: test.info().outputPath('editor-suggest.png') });
   await question.press('Enter');
-  await expect(list).toHaveCount(0);
+  await expect(menu).toHaveCount(0);
   await expect(question).toHaveValue('What does {player} drink? with {leader}');
   // Still tinted while written in.
   await expect(canvas.locator('.placeholder-token', { hasText: '{leader}' })).toBeVisible();
   await page.locator('.scene-stage').screenshot({ path: test.info().outputPath('editor-live.png') });
 
-  // The { } button in the text's toolbar: four groups, each a submenu.
-  await page.getByRole('button', { name: 'Insert a placeholder' }).first().click();
-  await page.getByRole('menuitem', { name: 'From the scores' }).hover();
-  await expect(page.getByRole('menu', { name: 'From the scores' }).getByRole('menuitem', { name: /Player in place/ })).toBeVisible();
-  await page.getByRole('menuitem', { name: 'Chance' }).click();
-  await expect(page.getByRole('menuitem', { name: /\{dice\}/ })).toBeVisible();
+  // The { } button in the text's toolbar opens the same menu, with its tabs; the cursor stays in the text.
+  await page.getByRole('button', { name: 'Filled in by the room' }).click();
+  await expect(menu.getByRole('tab')).toHaveCount(6);
+  await menu.getByRole('tab', { name: 'Scores' }).click();
+  await menu.getByRole('button', { name: 'Place: one more' }).click();
+  await expect(menu.getByRole('button', { name: /\{place:3\}/ })).toBeVisible();
+  await expect(question).toHaveValue('What does {player} drink? with {leader}'); await expect(question).toBeFocused();
   await page.waitForTimeout(400);
   await page.screenshot({ path: test.info().outputPath('editor-menu.png') });
-  await page.getByRole('menuitem', { name: /\{dice\}/ }).click();
+  // Nothing in it is cut off or scrolls sideways, and it is inside the window.
+  expect(await menu.evaluate(element => { const box = element.getBoundingClientRect(); const body = element.querySelector('.fill-body')!;
+    return box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight && body.scrollWidth <= body.clientWidth; })).toBe(true);
+  expect((await new AxeBuilder({ page }).include('.fill-menu').analyze()).violations.map(entry => entry.id)).toEqual([]);
+  await question.press('ArrowRight'); await question.press('ArrowRight');
+  await menu.getByRole('button', { name: /Roll a dice/ }).click();
   await expect(question).toHaveValue(/\{dice\}/);
 
   // The game's own field is suggested and tinted like the others.
   await question.press('End'); await question.pressSequentially(' {fr');
-  await expect(list.getByRole('option', { name: /\{fruits\}/ })).toBeVisible();
+  await expect(menu.getByRole('button', { name: /Fruits.*\{fruits\}/ })).toBeVisible();
   await question.press('Enter');
   await expect(canvas.locator('.placeholder-token', { hasText: '{fruits}' })).toBeVisible();
 

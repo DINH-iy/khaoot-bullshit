@@ -1623,3 +1623,15 @@ Whose flag, Whose shape, Neighbours, Draw the border, Hot and cold and Paint it.
 | Draw together, the end screen | As it is | The scene's own title moved to the small line at the top | It pushed the drawings over the title. |
 | The vote, a phone with more drawings than fit | Not drawn | They scroll, the button stays | |
 | A slide the maker laid out (text boxes, moved pictures) | Not drawn | These rounds use the new screens there too | The old ones also filled the whole screen; a clock the maker placed stays where it is. |
+
+## 75 Filled in by the room, part 1: the menu (27 Dec 2026)
+
+| Where | On the board | Built | Why |
+| --- | --- | --- | --- |
+| Names, teams, faces, the round | Mila, Sam, Jets, Sharks, Music Mayhem | Bo, Cleo, Red, Blue, Music | The made-up room that *Example* already uses, as the build spec asks. |
+| `{pl` | Four rows | The same four first, then *First place*, *Last place* and those for teams | Their names have the letters too; the spec searches in the words. |
+| A row for teams in that list | Not drawn | *Team* in grey behind the name | *First place* is there twice. |
+| − at 1, + at the most a list has | As strong as + | Fainter | It does nothing there. |
+| Custom | Players, filters, how many | The nine examples as rows, until part 2 | Nothing may be lost in between. |
+| A text that is full | Not drawn | *No room left in this text*, and nothing is put in | Half a placeholder would be ordinary text. |
+| In the text | A chip with space around the letters | The soft chip as it was | The letters may not move while you write. |

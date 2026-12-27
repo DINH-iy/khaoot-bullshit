@@ -47,7 +47,8 @@ import './history.css';
 import '../controls/menus.css';
 import '../flow/flow.css';
 import { gameOutline } from './game-outline.js';
-import { PlaceholderSuggestions, useGameFields } from '../controls/placeholder-menu.js';
+import { FillMenu } from '../controls/fill-menu/fill-menu.js';
+import { backToText, useFillGame } from '../controls/fill-menu/store.js';
 import { fieldsOf } from './field-settings.js';
 import { PlaceholderFieldsContext } from '../../presentation/scene-text.js';
 import '../scene/scene.css';
@@ -77,7 +78,7 @@ function EditorPage({ gameId }: { gameId: string }) {
   // No separate bar above the editor: its own "p." menu opens the other places, so it keeps one header.
   // The Simple editor for people the owner switched it on for (Admin, People); the owner can look at it with ?simple=1.
   const simple = check?.simpleEditor === true || (role === 'owner' && new URLSearchParams(location.search).get('simple') === '1');
-  return <div className="editor-page"><EditorBody key={gameId} gameId={gameId} role={role} allowed={allowed} historyIdentity={historyIdentity} simple={simple} /><FieldLimit /><PlaceholderSuggestions /></div>;
+  return <div className="editor-page"><EditorBody key={gameId} gameId={gameId} role={role} allowed={allowed} historyIdentity={historyIdentity} simple={simple} /><FieldLimit /><FillMenu /></div>;
 }
 
 /** Both editors over one draft: the Flow editor (the map) and the Scene editor (slide by slide). */
@@ -87,8 +88,8 @@ const VIEW_KEYS: Record<string, View> = { f: 'flow', s: 'scene', l: 'look' };
 const ADD_KEYS: Record<string, SceneType> = { q: 'quiz', v: 'vote', m: 'minigame' };
 function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId: string; role: HostRole | null; allowed: Allowed; historyIdentity: string | undefined; simple: boolean }) {
   const d = useDraft(gameId, historyIdentity); const t = useTexts('editor-shell'); const b = useTexts('editor-bar');
-  // The game's own placeholder fields: tinted in texts, offered in the { } menu and the suggestions.
-  const fieldNames = (d.definition ? fieldsOf(d.definition) : []).map(field => field.name); useGameFields(fieldNames);
+  // The game's own placeholder fields: tinted in texts, and My lists in the menu Filled in by the room.
+  const gameFields = d.definition ? fieldsOf(d.definition) : []; const fieldNames = gameFields.map(field => field.name);
   const mediaText = useTexts('editor-media'); const graphText = useTexts('graph-library'); const setupText = useTexts('scene-setup');
   const [zoomShortcuts, setZoomShortcuts] = useState(readZoomShortcuts);
   const changeZoomShortcuts = (shortcuts: ZoomShortcuts) => { setZoomShortcuts(shortcuts); rememberZoomShortcuts(shortcuts); };
@@ -98,7 +99,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   const openAudioLibrary = useCallback((pick: (item: LibraryItem) => void) => setAudioPick({ pick }), []);
   const [graphsOpen, setGraphsOpen] = useState(false);
   const [musicOpen, setMusicOpen] = useState<false | true | 'moments'>(false);
-  const [settingsStart, setSettingsStart] = useState<'awards'>();
+  const [settingsStart, setSettingsStart] = useState<'awards' | 'fields'>(); const [settingsVisit, setSettingsVisit] = useState(0);
   const phone = useMatches(PHONE);
   // The bottom-left bar: the map puts its zoom, Tidy up and Tips in this slot, before History.
   const [cornerSlot, setCornerSlot] = useState<HTMLElement | null>(null);
@@ -124,6 +125,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   useEffect(() => { if (!d.definition || checked.current) return; checked.current = true; const keys = new Set(d.definition.nodes.map(node => node.key)); setSelected(current => current.filter(key => keys.has(key))); }, [d.definition]);
   useEffect(() => { rememberPlace(gameId, { view, selected, panel: settings ? 'settings' : inviting ? 'invite' : exporting ? 'export' : savePoints ? 'savePoints' : null }); }, [gameId, view, selected, settings, inviting, exporting, savePoints]);
   const openPanel = (next: 'settings' | 'invite' | 'export' | 'savePoints') => { setSettings(next === 'settings'); setInviting(next === 'invite'); setExporting(next === 'export'); setSavePoints(next === 'savePoints'); };
+  useFillGame(gameFields, simple || d.readOnly ? null : () => { setSettingsStart('fields'); setSettingsVisit(visit => visit + 1); openPanel('settings'); });
   // What others see of you: the scenes you have selected (in the Scene editor, the one you are on).
   const first = useMemo(() => d.definition ? sceneOrder(d.definition).rows[0]?.node.key : undefined, [d.definition]);
   const working = useMemo(() => view === 'scene' ? [selected[0] ?? first].filter(key => key !== undefined) : selected, [view, selected, first]);
@@ -316,7 +318,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
     {savePoints && <SavePointsPanel gameId={gameId} d={d} onClose={() => setSavePoints(false)} />}
     {inviting && <InvitePanel gameId={gameId} role={role} onClose={() => setInviting(false)} />}
     {setup && <SetupWindow key={setup.visit} d={d} target={setup} phone={phone} inFlow={view === 'flow'} onAnother={addAnotherScene} onNext={setUpNext} onOpen={key => { closeSetup(null); setSelected([key]); setView('scene'); }} onClose={closeSetup} />}
-    {settings && <GameSettingsPanel readOnly={d.readOnly} definition={definition} problems={gameIssues.map(issue => ({ message: issue.message, path: issue.path ?? '' }))} onChange={(next, group) => d.change(next, undefined, group)} onLook={() => setView('look')} onMusic={tab => { setSettings(false); setMusicOpen(tab ?? true); }} start={settingsStart} onClose={() => { setSettings(false); setSettingsStart(undefined); }} />}
+    {settings && <GameSettingsPanel key={settingsVisit} readOnly={d.readOnly} definition={definition} problems={gameIssues.map(issue => ({ message: issue.message, path: issue.path ?? '' }))} onChange={(next, group) => d.change(next, undefined, group)} onLook={() => setView('look')} onMusic={tab => { setSettings(false); setMusicOpen(tab ?? true); }} start={settingsStart} onClose={() => { setSettings(false); setSettingsStart(undefined); backToText(); }} />}
     {exporting && <ExportPanel text={JSON.stringify({ ...definition, editor: { positions: d.positions } }, null, 2)} outline={() => gameOutline(definition)} title={definition.title} scenes={definition.nodes.length} onCopyGame={d.can('game.copy') && allowed.make ? copyGame : null} onClose={() => setExporting(false)} />}
     <main className="editor-main" data-view={view}>
       <h1 className="visually-hidden">{t(VIEW_NAMES[view])}: {definition.title}</h1>
