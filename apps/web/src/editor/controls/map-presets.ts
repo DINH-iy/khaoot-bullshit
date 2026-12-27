@@ -20,6 +20,8 @@ const NAME_KEYS: Record<MapPreset, ['presetStreet' | 'presetFlag' | 'presetShape
 export const mapPresetName = (preset: MapPreset) => translate('where-in-the-world', NAME_KEYS[preset][0]);
 export const mapPresetHint = (preset: MapPreset) => translate('where-in-the-world', NAME_KEYS[preset][1]);
 
+/** What a new Where in the world? scene starts from: one place, asked by its name. */
+export const mapStartSettings = (): GeoSettings => ({ answer: { ...structuredClone(GEO_DEFAULT_SETTINGS.answer), name: 'Queenstown' }, clue: 'name' });
 /** The settings a preset starts from: drawn live from the right pack, so every room gets its own places. */
 export function mapPresetSettings(preset: MapPreset): GeoSettings {
   const base: GeoSettings = structuredClone(GEO_DEFAULT_SETTINGS);

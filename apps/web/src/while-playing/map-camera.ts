@@ -41,6 +41,13 @@ export function globeZoom(seen: number, height: number, lat: number): number {
 /** The whole globe on a phone (canvas page 68): from edge to edge. The same for every place, so it says nothing. */
 export const phoneGlobeZoom = ({ width, height }: Size, lat: number) => globeZoom(Math.min(width * .52, height * .42), height, lat);
 
+/** The same globe under a question with a picture that ends at `above`: as large as fits between it and the button at the bottom, which it may slip behind a little. */
+export function phoneGlobe(size: Size, lat: number, above: number): { zoom: number; /** Room kept free above it. */ top: number } {
+  if (!above) return { zoom: phoneGlobeZoom(size, lat), top: 0 };
+  const gap = 12; const radius = Math.max(size.width * .3, Math.min(size.width * .52, (size.height - above - gap - 40) / 2));
+  return { zoom: globeZoom(radius, size.height, lat), top: Math.max(0, Math.round(2 * (above + gap + radius) - size.height)) };
+}
+
 /** The slow turn of the globe: about four minutes for once around, eastward. */
 export const TURN_DEGREES_PER_S = 1.5;
 export const turned = (start: GeoPoint, seconds: number): GeoPoint => ({ lat: start.lat, lon: wrap(start.lon + seconds * TURN_DEGREES_PER_S) });
@@ -56,6 +63,12 @@ export function flatAt(at: GeoPoint, zoom: number, size: Size, spot: { x: number
 /** The whole world across the screen, a little higher than its middle: nobody lives at the South Pole. */
 export const wholeWorld = (size: Size): MapCamera => ({ center: { lat: 25, lon: 10 }, zoom: Math.log2(Math.max(size.width, size.height) / TILE) });
 
+/** What a phone shows of two neighbours (Draw the border): both whole; beside one as large as Russia the smaller one with a good part of the other all around it, so where the picture ends says nothing about the border. */
+export function pairBox(outline: GeoOutline, [low, high]: readonly [GeoPoint, GeoPoint]): GeoBox {
+  const both = mainland(outline); if (both.east - both.west <= 60) return both;
+  const wide = (high.lon - low.lon) * .35; const tall = (high.lat - low.lat) * .35;
+  return { west: Math.max(both.west, low.lon - wide), east: Math.min(both.east, high.lon + wide), south: Math.max(both.south, low.lat - tall), north: Math.min(both.north, high.lat + tall) };
+}
 export interface GeoBox { west: number; south: number; east: number; north: number }
 /** A flat map with the whole box under the question. */
 export function flatBox(box: GeoBox, size: Size, most: number): MapCamera {

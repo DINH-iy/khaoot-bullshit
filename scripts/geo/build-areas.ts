@@ -17,6 +17,7 @@ import { countryAtPoint, decodeCountries, type CountryTopology } from '../../pac
 import { COUNTRY_DATA } from '../../packages/contracts/src/geo/countries-data.js';
 import { outlineContains, type GeoOutline } from '../../packages/contracts/src/minigames/where-in-the-world/geo.js';
 import type { PackPlace, PlaceNames } from '../../packages/contracts/src/geo/packs.js';
+import { askedNames } from './area-asked.js';
 import { simplifyOutline, outlineArea } from '../../apps/server/src/geo/import/simplify.js';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
@@ -91,7 +92,8 @@ const places: PackPlace[] = []; const outlines: Record<string, GeoOutline> = {};
 const add = (id: string, names: PlaceNames, outline: GeoOutline, level: 1 | 2 | 3) => {
   const simple = simplifyOutline(outline, POINTS); if (!simple) return;
   const at = labelPoint(simple);
-  places.push({ id, names, at: [round(at.lat), round(at.lon)], country: countryNear(at), level, kind: 'area' });
+  const asked = askedNames(id, names);
+  places.push({ id, names, at: [round(at.lat), round(at.lon)], country: countryNear(at), level, kind: 'area', ...(asked ? { asked } : {}) });
   outlines[id] = simple;
 };
 

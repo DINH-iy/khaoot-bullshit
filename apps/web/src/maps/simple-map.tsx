@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { flightPath, geoCircle, type GeoOutline, type GeoPoint } from '@party/contracts';
+import { Avatar } from '../players/avatar.js';
 import { graticule, type MapShapes } from './countries.js';
 import { lineSoFar } from './gl-paths.js';
 import { groupPins, groupSize } from './clusters.js';
@@ -204,8 +205,8 @@ export function SimpleMap(props: RendererProps) {
       </g>)}
     </svg>
     {screenPins.filter(({ pin }) => !grouped.has(pin.id)).map(({ pin, x, y }) => <div key={pin.id} data-pin={pin.id} className="geo-pin-anchor geo-simple-at" style={{ left: x, top: y }}>
-      <span className={`geo-pin${pin.own ? ' is-own' : ''}${pin.ring ? ' is-ring' : ''}`} style={{ '--geo-pin-color': pin.color, '--geo-drop': String(pin.drop ?? 1), '--geo-pin-scale': String(pin.scale ?? 1) } as React.CSSProperties}>
-        <span className="geo-pin-body"><span className="geo-pin-label">{pin.label}</span></span>{pin.name && <span className="geo-pin-name">{pin.name}</span>}</span></div>)}
+      <span className={`geo-pin${pin.look ? ' has-face' : ''}${pin.own ? ' is-own' : ''}${pin.ring ? ' is-ring' : ''}`} style={{ '--geo-pin-color': pin.color, '--geo-drop': String(pin.drop ?? 1), '--geo-pin-scale': String(pin.scale ?? 1) } as React.CSSProperties}>
+        <span className="geo-pin-body"><span className="geo-pin-label">{pin.look ? <Avatar look={pin.look} size={64} /> : pin.label}</span></span>{pin.name && <span className="geo-pin-name">{pin.name}</span>}</span></div>)}
     {groups.filter(group => group.ids.length > 1).map(group => <div key={group.ids.join('|')} className="geo-group-anchor geo-simple-at" style={{ left: group.x, top: group.y }}>
       <span className="geo-group" style={{ '--geo-group-size': `${groupSize(group.ids.length, big)}px`, '--geo-drop': String(Math.min(...group.ids.map(id => pins.find(pin => pin.id === id)?.drop ?? 1))) } as React.CSSProperties}>{group.ids.length}</span></div>)}
     {shownFlag && (() => { const at = project(shownFlag.at); return <div className={`geo-flag-anchor geo-simple-at${props.onFlagMove ? ' is-draggable' : ''}`} style={{ left: at.x, top: at.y }}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { PageSkeleton } from '../ui/skeleton.js';
 import { DidNotLoadPage } from '../ui/did-not-load.js';
 import { HostMenuSchema, type HostMenu } from '@party/contracts';
+import { currentTheme } from '../theme.js';
 import { newId, roomApi } from '../room/api.js';
 import { MyGames } from './my-games.js';
 import { GameGrid, OpenRooms } from './host-games.js';
@@ -84,7 +85,7 @@ export function HostMenu() {
   const openBuiltIn = host ? (key: string) => open(roomApi('/api/host/rooms', { gameKey: key, ...request })) : null;
   const openMine = host ? (gameId: string) => open(roomApi('/api/host/rooms', { gameId, sessionId: newId(), commandId: newId() })) : null;
   return <><OwnerNav current={games ? 'games' : 'host'} role={menu.role} permissions={menu.permissions} name={menu.name} title={games ? t('yourGames') : t(host ? 'heroHost' : 'heroEditor')}
-    items={may('rooms.rehearse') ? [{ label: t('minigameTryout'), icon: 'gamepad-2', disabled: busy, run: () => open(roomApi('/api/host/minigame-tryout', tryoutRequest), 'bench') }] : []} />
+    items={may('rooms.rehearse') ? [{ label: t('minigameTryout'), icon: 'gamepad-2', disabled: busy, run: () => open(roomApi('/api/host/minigame-tryout', { ...tryoutRequest, paperTone: currentTheme() }), 'bench') }] : []} />
   <main className={`host-page${games ? ' games' : ''}`}>
     {/* Canvas pages 12–14: Host (open rooms, then Choose a game as cards with a panel) and Your games (#my-games: new, import,
         publish, share, remove), the only page for editors who do not host. The places are in the owner bar. */}

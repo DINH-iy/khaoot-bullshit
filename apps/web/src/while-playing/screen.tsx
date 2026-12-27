@@ -1,4 +1,4 @@
-import type { MinigameKey, RoomSnapshot } from '@party/contracts';
+import { isMapGameName, type MinigameKey, type RoomSnapshot } from '@party/contracts';
 import { useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { People, Pic, type Waiting } from '../before-results/parts.js';
 import { useFit } from '../how-it-works/fit.js';
@@ -15,6 +15,7 @@ import { captainRound, hidesChip, progressText, ScoreChips, withRound } from '..
 import { FEW, gamePlay, type PlayProps } from './games.js';
 import { PlayClock, PlayersTop, topEnd, topWidth } from './head.js';
 import { isMapRound, MapLayer } from './map-layer.js';
+import { useNumberStep } from '../minigames/where-in-the-world/number-moment.js';
 import { mapIcon, mapQuestion, TogetherPlay } from './maps.js';
 import { Ask } from './parts.js';
 import { besideOf, roundKind, RoundPicture } from './rounds.js';
@@ -33,11 +34,13 @@ const NO_CLOCK: readonly MinigameKey[] = ['reaction', 'stop-clock'];
 const CENTRE = [64, 84, 1312, 101] as const;
 
 function useShown({ state, stage, offset, goAt = null, taps = [] }: Props, people: Waiting[]): Shown | null {
-  const own = stage.prompt.trim(); const { minigame } = stage;
+  const { minigame } = stage; const number = useNumberStep(stage, offset);
+  // A map scene that still has its game's name as the question has none of its own.
+  const own = isMapRound(stage) && isMapGameName(stage.prompt) ? '' : stage.prompt.trim();
   if (minigame) {
     const game = minigame.game as MinigameKey; const { tint, name } = howItWorks(game, minigame.settings as Record<string, unknown>, false); const icon = GAME_COVERS[game].icon; const map = game === 'where-in-the-world'; const clock = !NO_CLOCK.includes(game);
     const title = map ? name : gameName(game); const asks = own && own.toLocaleLowerCase() !== title.toLocaleLowerCase() ? own : '';
-    if (map || (game === 'draw-together' && minigame.together)) { const words = map ? mapQuestion(stage, state) : t('drawPart'); const line = map && words === own ? title : asks || title;
+    if (map || (game === 'draw-together' && minigame.together)) { const words = map ? mapQuestion(stage, state, number) : t('drawPart'); const line = map && words === own ? title : asks || title;
       return { icon: map ? mapIcon(stage) : icon, tint, clock, top: true, name: withRound(stage, line), words, body: <><Ask text={words} box={[64, map ? 100 : 104, 1312, 96]} size={60} />{!map && <TogetherPlay view={minigame.together!} people={people} />}</> }; }
     const play = gamePlay({ state, stage, people, offset, goAt, taps }, asks); if (!play) return null; const usesOwn = play.title === asks; const stand = play.people; const many = Boolean(stand && !people[0]?.entrant.team && people.length > FEW); const aside = game === 'red-or-black-roulette'; const size = many && !aside ? 70 : play.size ?? 84;
     const team = Boolean(people[0]?.entrant.team); const solo = people.length === 1 && !team; const box = solo && stand && !aside ? { ...stand, face: 150 } : stand;
@@ -69,7 +72,7 @@ export function PlayScreen(props: Props) {
         {top && <PlayersTop people={bettors} right={right} counted={counted} />}
         {clock && <PlayClock stage={stage} remaining={remaining ?? stage.clockWaitMs ?? null} timerRef={timerRef} />}
         {shown.body}{shown.under && <div className="play-under">{shown.under}</div>}
-        {(chip || captains || tools) && <div className="res-row-in play-foot" style={{ ...at(64, 762, 1312, 40), gap: u(18), justifyContent: 'center' }}>{chip && <ScoreChips chip={stage.scoreChip!} />}{captains && <p className="q-captains-hint"><Icon name="crown" size={16} />{text('answer.captainsOnly')}</p>}{tools}</div>}
+        {(chip || captains || tools) && <div className="res-row-in play-foot" style={{ ...at(64, 750, 1312, 36), gap: u(18), justifyContent: 'center' }}>{chip && <ScoreChips chip={stage.scoreChip!} />}{captains && <p className="q-captains-hint"><Icon name="crown" size={16} />{text('answer.captainsOnly')}</p>}{tools}</div>}
       </div>
       {paused && <div className="res-column play-paused" style={at(420, 270, 600, 270)} role="status"><span className="be-prize" style={{ width: u(150), height: u(150), borderRadius: '50%' }}><Pic name="pause" size={80} /></span><b className="res-head" style={{ marginTop: u(22), fontSize: u(84) }}>{t('moment')}</b></div>}
     </div>

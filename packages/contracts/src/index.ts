@@ -19,6 +19,7 @@ export * from './minigames/shared/number-choice.js';
 export * from './minigames/cut-the-line/target.js';
 export * from './minigames/where-in-the-world/geo.js';
 export * from './minigames/where-in-the-world/modes.js';
+export * from './minigames/where-in-the-world/standard-question.js';
 export * from './geo/topology.js';
 export * from './geo/countries.js';
 export * from './geo/packs.js';

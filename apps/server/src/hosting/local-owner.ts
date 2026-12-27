@@ -1,8 +1,9 @@
 import { gameFacts } from './game-facts.js';
 import { recordAction } from '../admin/actions.js';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import type { Draft } from '@party/contracts';
-import { ClaimRoomSchema, GameActivitySchema, GameIdSchema, HostAccessSchema, HostGameSchema, HostMenuSchema, HostRoomSchema, MAX_DRAFT_BYTES, RestartRoomSchema, formatRoomCode } from '@party/contracts';
+import type { Draft, PaperTone } from '@party/contracts';
+import { z } from 'zod';
+import { ClaimRoomSchema, GameActivitySchema, GameIdSchema, HostAccessSchema, HostGameSchema, HostMenuSchema, HostRoomSchema, MAX_DRAFT_BYTES, PAPER_TONES, RestartRoomSchema, formatRoomCode } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { contentHash } from '../game/definition.js';
@@ -27,6 +28,8 @@ import { ownerCreator as sharedOwnerCreator } from './owner-creator.js';
 // hosts built-in games from the browser (owner access: ./owner-access.ts). The
 // rooms it creates carry LOCAL_REHEARSAL grants that production rejects anyway.
 const HOST_ACCESS_MS = 8 * 60 * 60 * 1000;
+/** Opening the tryout: light or dark is how the app looks to whoever opens it. */
+const TryoutSchema = RestartRoomSchema.extend({ paperTone: z.enum(PAPER_TONES).optional() });
 
 export function registerLocalHosting(app: FastifyInstance, client: PrismaClient, config: Config, owner: OwnerAccess, live?: EditorLive) {
   const { fail, claimGuard, claimFailed, isOwner, localToken, requireOwner, requireEditor, requirePermission } = owner;
@@ -49,7 +52,7 @@ export function registerLocalHosting(app: FastifyInstance, client: PrismaClient,
   }
 
   /** Opens a room as the owner's host. Deterministic per request, so a retried click returns the same room and access. */
-  async function openRoom(roomSecret: string, creatorId: string, gameVersionId: string, sessionId: string, commandId: string, tryout = false) {
+  async function openRoom(roomSecret: string, creatorId: string, gameVersionId: string, sessionId: string, commandId: string, tryout: { paperTone?: PaperTone | undefined } | null = null) {
       const token = joinToken(roomSecret, sessionId, `owner:${commandId}`);
       await service.execute({ role: 'host', creatorId: creatorId }, { formatVersion: 1, type: 'session.create', sessionId, commandId, expectedRevision: 0, mode: 'REHEARSAL', gameVersionId });
       const expiresAt = await client.$transaction(async tx => {
@@ -59,7 +62,7 @@ export function registerLocalHosting(app: FastifyInstance, client: PrismaClient,
         const expires = new Date(Date.now() + HOST_ACCESS_MS);
         const session = tryout ? await tx.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { state: true } }) : null;
         await tx.gameSession.update({ where: { id: sessionId }, data: { roomCode: makeRoomCode(),
-          ...(session ? { state: { ...readRoomState(session.state), tryout: true, testBench: true } } : {}) } });
+          ...(session ? { state: { ...readRoomState(session.state), tryout: true, testBench: true, ...(tryout?.paperTone ? { paperTone: tryout.paperTone } : {}) } } : {}) } });
         await tx.roomCredential.create({ data: { sessionId, role: 'HOST', source: 'LOCAL_REHEARSAL', tokenHash: tokenHash(token), expiresAt: expires } });
         return expires;
       });
@@ -132,11 +135,11 @@ export function registerLocalHosting(app: FastifyInstance, client: PrismaClient,
   app.post('/api/host/minigame-tryout', async (request, reply) => {
     try {
       const settings = await requirePermission(request, 'rooms.rehearse');
-      const parsed = RestartRoomSchema.safeParse(request.body); roomAssert(parsed.success, 'INVALID_COMMAND');
-      const { sessionId, commandId } = parsed.data;
+      const parsed = TryoutSchema.safeParse(request.body); roomAssert(parsed.success, 'INVALID_COMMAND');
+      const { sessionId, commandId, paperTone } = parsed.data;
       const creator = await ownerCreator();
       const versionId = await versionFor(creator.id, { definition: minigameTryout });
-      const expiresAt = await openRoom(settings.roomSecret, creator.id, versionId, sessionId, commandId, true);
+      const expiresAt = await openRoom(settings.roomSecret, creator.id, versionId, sessionId, commandId, { paperTone });
       reply.header('set-cookie', roomCookie(config, sessionId, joinToken(settings.roomSecret, sessionId, `owner:${commandId}`), expiresAt));
       return { ok: true, data: { sessionId } };
     } catch (error) { return fail(reply, error); }

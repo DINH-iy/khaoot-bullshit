@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type CSSProperties } from 'react';
 import type { GameLanguage, GeoCount } from '@party/contracts';
 import { useTexts } from '../../i18n/texts.js';
 import { countRange, formatCount, roundSize, shortCount } from './count.js';
@@ -20,13 +20,14 @@ export function NumberSheet({ count, view, question, value, onChange, disabled, 
   const fill = ((position - min) / (max - min)) * 100;
   const ticks = log ? Array.from({ length: Math.round(max - min) + 1 }, (_, index) => 10 ** (min + index)).filter((_, index, all) => all.length <= 6 || index % 2 === 0)
     : view.scale === 'degrees' ? [-40, -20, 0, 20, 40] : [0, 360, 720, 1080, 1439];
+  const shown = formatCount(value, view.scale, count.ask, language);
   const live = count.ask === 'temperature' || count.ask === 'time' || count.ask === 'bikes';
   const kicker = count.ask === 'own' ? g('numKickerOwn') : view.source ? g(live ? 'numKickerLive' : 'numKicker', { source: view.source }) : null;
   const hint = view.scale === 'degrees' ? g('numHintDegrees') : view.scale === 'clock' ? g('numHintClock') : g(view.step === 10 ? 'numHint10' : 'numHint2');
   const read = (raw: number) => log ? roundSize(10 ** raw, view.step) : view.scale === 'clock' ? Math.round(raw / 15) * 15 % 1440 : Math.round(raw);
   return <div className="geo-number" role="group" aria-labelledby={`${id}-q`}>
     <strong id={`${id}-q`} className="visually-hidden">{g('numStep', { n: 2, count: 2 })}: {question}</strong>
-    <output className="geo-number-big" htmlFor={id} aria-live="polite">{formatCount(value, view.scale, count.ask, language)}</output>
+    <output className="geo-number-big" style={{ '--chars': shown.length } as CSSProperties} htmlFor={id} aria-live="polite">{shown}</output>
     <div className="geo-number-track" style={{ '--fill': `${fill}%` } as React.CSSProperties}>
       <input id={id} type="range" min={min} max={max} step={log ? 0.01 : 1} value={position} disabled={disabled} aria-label={question}
         aria-valuetext={formatCount(value, view.scale, count.ask, language)} onChange={event => onChange(read(Number(event.target.value)))} />

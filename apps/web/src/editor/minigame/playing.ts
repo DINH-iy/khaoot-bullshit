@@ -1,4 +1,4 @@
-import { ANGLE_TARGETS, chooseCutTarget, CLAP_END_MS, countryInfo, createDotPattern, DEFAULT_TEAM_NAMES, defaultTeamColor, geoRounds, geoScaleOf, HANGMAN_ALPHABET, hangmanPattern, hangmanView, hangmanWordsFor, mazeCourse, MINIGAMES, minigameScoring, parseMinigameSettings, SAMPLE_GRAPH, SceneMediaSchema, sceneMediaUrl, SPEED_RUN_COURSE, SPEED_RUN_START, raceOptions,
+import { ANGLE_TARGETS, chooseCutTarget, CLAP_END_MS, countryInfo, createDotPattern, DEFAULT_TEAM_NAMES, defaultTeamColor, geoRounds, geoScaleOf, HANGMAN_ALPHABET, hangmanPattern, hangmanView, hangmanWordsFor, isMapGameName, mazeCourse, MINIGAMES, minigameScoring, parseMinigameSettings, SAMPLE_GRAPH, SceneMediaSchema, sceneMediaUrl, SPEED_RUN_COURSE, SPEED_RUN_START, raceOptions,
   type GeoRound, type GeoSettings, type MinigameKey, type MinigameSettings, type PlacePackKey, type RoomSnapshot } from '@party/contracts';
 import { translate } from '../../i18n/texts.js';
 import { stillOf } from '../../minigames/where-in-the-world/editor-places.js';
@@ -37,9 +37,12 @@ export function samplePlace(settings: GeoSettings): { round: GeoRound | null; co
 }
 
 /** What a screen gets of a map round (the server's playView and views): the flag, the two countries, the number asked. */
-function mapPart(settings: GeoSettings): { minigame: Patch; stage: Patch } {
+function mapPart(settings: GeoSettings, prompt: string, picture: boolean): { minigame: Patch; stage: Patch } {
   const place = samplePlace(settings); const play = settings.play ?? 'pin'; const code = place.code || 'DEU'; const minigame: Patch = {}; const stage: Patch = {};
-  const named = settings.clue === 'name' || play === 'paint' || play === 'compass' || Boolean(settings.count && settings.draw?.live);
+  const still = settings.clue !== 'name' && settings.clue !== 'text' && play === 'pin' && place.round ? stillOf(place.round) : null;
+  // Nothing to go on: the place is asked by its name (the server's clueName).
+  const bare = play === 'pin' && settings.clue !== 'street' && !still && !picture && isMapGameName(prompt);
+  const named = bare || (settings.clue === 'name' && geoRounds(settings).length > 1) || play === 'paint' || play === 'compass' || Boolean(settings.count && settings.draw?.live);
   if (named && place.name) minigame['geoClue'] = { name: place.name, ...(place.names ? { names: place.names } : {}) };
   if (play === 'flag' || play === 'neighbours') minigame['geoFlag'] = flag(code);
   if (play === 'neighbours') minigame['geoCountry'] = code;
@@ -49,7 +52,6 @@ function mapPart(settings: GeoSettings): { minigame: Patch; stage: Patch } {
   const count = settings.draw?.live ? settings.draw.count : geoRounds(settings).length; if (count > 1) minigame['geoPlace'] = { index: 0, count };
   if (settings.showArea && place.round && place.round.answer.kind !== 'spot') minigame['geoArea'] = place.round.answer;
   if (settings.clue === 'text' && place.round?.text) stage['prompt'] = place.round.text;
-  const still = settings.clue !== 'name' && settings.clue !== 'text' && play === 'pin' && place.round ? stillOf(place.round) : null;
   if (still) stage['media'] = { id: place.round!.picture?.id ?? 'still', kind: 'image', url: still, alt: '' };
   return { minigame, stage };
 }
@@ -102,7 +104,7 @@ export function playingRoom({ definition, nodeKey, stage: scene, role, startedAt
       minigame['undercover'] = { view: { round: 1, order: ids, out: [], phase: 'clues', speakerId: ids[0], voters: [], guesserId: null, last: null, winner: null, tooFew: false, turnEndsAt: null, voteEndsAt: null, guessEndsAt: null }, ...(role === 'player' ? { own: { word: pair[0], vote: null } } : {}) }; break; }
     case 'relay-drawing': { const value = settings as MinigameSettings<'relay-drawing'>; const relay = minigame['relay'] as { teams: Patch[] };
       minigame['relay'] = { ...relay, turns: 2, voteAt: null, ...(value.animation ? { animation: { prompt: 0, targetTeamId: null } } : {}), teams: relay.teams.map((team, index) => ({ ...team, name: (stage['teams'] as { teams: { name: string }[] }).teams[index]?.name ?? team['name'], parts: [] })) }; break; }
-    case 'where-in-the-world': { const geo = settings as GeoSettings; const part = mapPart(geo); Object.assign(minigame, part.minigame, { settings: publicMap(geo) }, geo.play === 'shape' && shape ? { geoShape: shape } : {}); Object.assign(stage, part.stage); break; }
+    case 'where-in-the-world': { const geo = settings as GeoSettings; const part = mapPart(geo, scene.prompt ?? '', Boolean(scene['media'])); Object.assign(minigame, part.minigame, { settings: publicMap(geo) }, geo.play === 'shape' && shape ? { geoShape: shape } : {}); Object.assign(stage, part.stage); break; }
     default: break;
   }
   Object.assign(state, { role, selfPlayerId: role === 'player' ? ids[0] : null, settings: { showScores: true, chat: false, reactions: true } });

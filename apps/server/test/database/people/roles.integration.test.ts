@@ -25,6 +25,14 @@ async function person(roleId: string | null) {
 }
 const newGame = async (cookie = owner) => { const gameId = randomUUID(); expect((await call('POST', '/api/host/games', { gameId, title: `Roles ${gameId.slice(0, 6)}`, startFrom: null }, cookie)).statusCode).toBe(200); return gameId; };
 
+it('the tryout opens light or dark as the app of whoever opens it', async () => {
+  for (const paperTone of ['light', 'dark']) {
+    const sessionId = randomUUID(); expect((await call('POST', '/api/host/minigame-tryout', { sessionId, commandId: randomUUID(), paperTone })).statusCode).toBe(200);
+    expect((await db.client.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { state: true } })).state).toMatchObject({ tryout: true, paperTone });
+  }
+  expect((await call('POST', '/api/host/minigame-tryout', { sessionId: randomUUID(), commandId: randomUUID(), paperTone: 'pink' })).json().error.code).toBe('INVALID_COMMAND');
+});
+
 describe('roles: the owner’s own roles decide what people may do', () => {
   it('a role’s app permissions decide making games, the media library and hosting; changes apply at once', async () => {
     const roles = (await call('GET', '/api/host/roles')).json().data.roles as { id: string; name: string; builtIn: boolean; permissions: string[] }[];

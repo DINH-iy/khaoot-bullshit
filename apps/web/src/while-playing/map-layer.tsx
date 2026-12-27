@@ -1,4 +1,4 @@
-import { COUNTRIES, geoCreditLine, geoNoBorders, type GeoPoint, type RoomSnapshot, type MinigameSettings } from '@party/contracts';
+import { COUNTRIES, geoCreditLine, geoNoBorders, type RoomSnapshot, type MinigameSettings } from '@party/contracts';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Label, Pic } from '../before-results/parts.js';
 import { asGameLanguage } from '../i18n/game-language.js';
@@ -14,6 +14,7 @@ import type { MinigameLive } from '../minigames/shared/minigame-stage.js';
 import { Avatar } from '../players/avatar.js';
 import type { Stage } from '../results/model.js';
 import { u } from '../results/parts.js';
+import { Spots, type SpotRoom } from './map-spots.js';
 import { boardScale, flatAt, flatBox, globeView, GLOBES, lastView, mainland, rememberView, secondsTurned, shapeBox, turned, wholeWorld, type Size } from './map-camera.js';
 import { playText as t } from './words.js';
 import './while-playing.css';
@@ -113,7 +114,7 @@ function LiveMap({ stage, remaining, held, players, probes }: { stage: Stage; re
       fog={play === 'pin' && look.see === 'fog' ? { clears: [], km: look.fogKm, lift: look.fogLifts ? fogLift(minigame.startsAt, stage.deadlineAt, remaining) : 0, onGlobe: look.fogLines } : null}
       help={play === 'pin' || (play === 'compass' && look.see === 'blind') ? mapHelp(look, { scale: false, compassOnly: play === 'compass' && settings.rules?.compassOnly }) : null} />}
     {api && play === 'hot-cold' && probes?.stageRunId === stage.id && <Taps api={api} players={players} taps={probes.taps} />}
-    {api && size && <Spots api={api} size={size} at={play === 'compass' && start ? [start.at] : names.flatMap(entry => labelOf(entry) ?? [])}>{(index, place) => play === 'compass'
+    {api && size && <Spots api={api} size={size} room={spotRoom(size)} at={play === 'compass' && start ? [start.at] : names.flatMap(entry => labelOf(entry) ?? [])}>{(index, place) => play === 'compass'
       ? <span className="play-dial" style={{ left: place.x, top: place.y }}><svg viewBox="-170 -170 340 340" aria-hidden="true"><circle r="150" /><path d="M0 -26V-128M-26 -102L0 -132L26 -102" /><circle className="is-here" r="18" /></svg><b className="play-name"><Label text={start!.names?.[language] ?? start!.name} width={540} height={46} size={34} /></b></span>
       : <b className="play-name" style={{ left: place.x, top: place.y }}><Label text={nameOf(names[index]!, language)} width={440} height={52} size={41} /></b>}</Spots>}
   </div>;
@@ -132,11 +133,5 @@ function Taps({ api, players, taps }: { api: MapApi; players: Props['players']; 
 /** Draw the border: every border except the one that is asked. Its two countries are one shape in one colour. */
 const askedColours = (pair: ReturnType<typeof useBorder>) => { const { names, borders } = askedMap(pair); return { names, borders }; };
 
-/** Things that lie on a spot of the map, kept inside the free part of the screen and off each other. */
-function Spots({ api, size, at, children }: { api: MapApi; size: Size; at: GeoPoint[]; children: (index: number, place: { x: number; y: number }) => ReactNode }) {
-  const [, moved] = useState(0); useEffect(() => { moved(count => count + 1); return api.onMove(() => moved(count => count + 1)); }, [api]);
-  const s = boardScale(size); const inside = (value: number, from: number, to: number) => Math.max(from, Math.min(to, value));
-  const places = at.map(point => { const { x, y } = api.project(point); return { x: at.length > 1 ? inside(x, 200 * s, size.width - 200 * s) : x, y: at.length > 1 ? inside(y, 270 * s, size.height - 80 * s) : y }; });
-  if (places.length === 2 && Math.abs(places[0]!.y - places[1]!.y) < 76 * s && Math.abs(places[0]!.x - places[1]!.x) < 340 * s) { const [a, b] = places as [typeof places[0], typeof places[0]]; const middle = inside((a!.y + b!.y) / 2, 310 * s, size.height - 120 * s); const up = a!.y <= b!.y ? -1 : 1; a!.y = middle + up * 40 * s; b!.y = middle - up * 40 * s; }
-  return <>{places.map((place, index) => <span key={index}>{children(index, place)}</span>)}</>;
-}
+/** The screen's own room for them: under the question, above the bottom edge. */
+const spotRoom = (size: Size): SpotRoom => { const s = boardScale(size); return { left: 200 * s, right: 200 * s, top: 270 * s, bottom: 80 * s, apart: { x: 340 * s, y: 76 * s } }; };

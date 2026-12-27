@@ -56,6 +56,15 @@ export function placeSummary(place: PackPlace, language: GameLanguage = 'en'): P
     ...(place.people ? { people: place.people } : {}), ...(place.metres ? { metres: place.metres } : {}), ...(place.seats ? { seats: place.seats } : {}), ...(place.km2 ? { km2: place.km2 } : {}) };
 }
 
+let areasByName: Map<string, PackPlace> | null = null;
+/** How Paint it asks for an area of the Areas pack (“the Sahara”), by the area's own name; an area of the maker's own as it is. */
+export function askedAreaName(answer: Pick<GeoAnswer, 'name' | 'names'>): { name: string; names?: GeoAnswer['names'] } {
+  areasByName ??= new Map(packFile('areas').places.map(place => [place.names.en, place])); const place = areasByName.get(answer.name ?? '');
+  if (!place?.asked) return { name: answer.name ?? '', ...(answer.names ? { names: answer.names } : {}) };
+  const own = (language: GameLanguage) => place.asked![language] ?? answer.names?.[language] ?? place.names[language] ?? place.names.en;
+  return { name: own('en'), names: Object.fromEntries(LANGUAGES.map(language => [language, own(language)])) };
+}
+
 const LANGUAGES: GameLanguage[] = ['en', 'nl', 'de', 'ro'];
 /**
  * A pack place as a round's answer: a spot (a city, a landmark… with “Kyoto, Japan” as its name in every language), or

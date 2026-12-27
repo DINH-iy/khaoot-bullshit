@@ -42,7 +42,7 @@ export function GeoPhoneResult({ state, stage, answer, awardMilli, label }: { st
   return <div className="geo-phone geo-phone-result" role="region" aria-label={label}>
     <GameMap view={(stage.minigame?.settings['view'] as 'globe' | 'flat' | undefined) ?? 'globe'} label={g('screenMapLabel')} pinSize={[40, 44]} interactive
       area={isArea ? target.outline : null} flag={target && !isArea ? { at: target.at, scale: 1 } : null}
-      pins={own?.pin ? [{ id: 'own', at: own.pin, color: me.color, label: me.label }] : []}
+      pins={own?.pin ? [{ id: 'own', at: own.pin, color: me.color, label: me.label, look: me.look }] : []}
       paths={own?.pin && measured && !measured.inside ? [{ id: 'own', from: own.pin, to: measured.to, color: me.color, progress: 1, opacity: 0.95 }] : []}
       onReady={fit}>
       <GeoClue stage={stage} state={state}>{target?.name ?? null}</GeoClue>

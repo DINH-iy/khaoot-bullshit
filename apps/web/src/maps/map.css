@@ -48,6 +48,10 @@
   border-radius: 50% 50% 50% 0; rotate: -45deg; background: var(--geo-pin-color, var(--r-accent)); color: #fff; font-weight: 800; font-size: calc(var(--size) * .42);
   box-shadow: 0 0 0 2px var(--r-bg1, #0E0E13), 0 6px 14px rgb(0 0 0 / .45); }
 .geo-pin-label { rotate: 45deg; }
+/* A player's own pin (canvas page 74): their face on the style's background, in a drop of its text colour. */
+.geo-pin.has-face .geo-pin-body { background: var(--r-text, #F4F4F6); box-shadow: 0 6px 10px rgb(0 0 0 / .4); }
+.geo-pin.has-face .geo-pin-label { display: grid; place-items: center; width: 86%; height: 86%; border-radius: 50%; background: var(--r-bg1, #0E0E13); }
+.geo-pin.has-face .geo-pin-label > * { width: 88%; height: 88%; }
 /* A teammate's name under their pin (page 48, board 08). */
 .geo-pin-name { position: absolute; left: 50%; top: calc(100% + 6px); translate: -50% 0; padding: 4px 9px; border-radius: 8px; background: rgb(14 14 19 / .88);
   color: #fff; font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap; box-shadow: 0 4px 10px rgb(0 0 0 / .35); }

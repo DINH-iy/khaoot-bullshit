@@ -169,7 +169,7 @@ function PaintPhone(props: PlayProps) {
   useEffect(() => { if (own && !sentOpen) setChanging(false); }, [own?.open]);
   const api = useRef<MapApi | null>(null);
   const latest = useRef(dots); latest.current = dots;
-  const name = stage.minigame?.geoClue?.name ?? '';
+  const language = asGameLanguage(useLanguage()) ?? 'en'; const clue = stage.minigame?.geoClue; const name = clue?.names?.[language] ?? clue?.name ?? '';
   const sendDraft = (next: Dot[]) => onResult({ value: 0, geo: { paint: next }, open: true });
 
   const paintAt = (x: number, y: number) => {

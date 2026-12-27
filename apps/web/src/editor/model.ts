@@ -1,4 +1,4 @@
-import { MAP_GAME, MAP_PRESETS, mapPresetHint, mapPresetKey, mapPresetName, mapPresetOf, mapPresetSettings } from './controls/map-presets.js';
+import { MAP_GAME, MAP_PRESETS, mapPresetHint, mapPresetKey, mapPresetName, mapPresetOf, mapPresetSettings, mapStartSettings } from './controls/map-presets.js';
 import type { IconName } from '../presentation/icon-paths.js';
 import { filled, newBoard } from './quiz-board/board-edits.js';
 import { choiceLayout, QuizBoardSchema, HEAD_TO_HEAD_KEYS, isHeadToHeadKey, isMinigameKey, MINIGAME_KEYS, MINIGAMES, TEAM_MINIGAMES, TEAM_ONLY_MINIGAMES, type SceneTextStyle, type EditorLayout, type MinigameKey, type PrefabContent } from '@party/contracts';
@@ -186,6 +186,8 @@ function teamGamePlay(game: MinigameKey, definition: Definition): unknown {
 /** A minigame scene for one game, with its own timer; a team game plays in teams (teamGamePlay). */
 export function minigameStage(game: MinigameKey, definition: Definition): Stage {
   const stage: Stage = { key: 'main', kind: 'minigame', prompt: minigamePrompt(game), game, durationMs: MINIGAMES[game].defaultSeconds * 1000 };
+  // A place is asked by its name until the maker chooses something else for players to see.
+  if (game === MAP_GAME) stage['settings'] = mapStartSettings();
   const play = teamGamePlay(game, definition); if (play) stage['play'] = play;
   return stage;
 }
@@ -199,6 +201,7 @@ export function withMinigame(stage: Stage, game: MinigameKey, definition: Defini
   const copy: Stage = { ...stage, game, durationMs: MINIGAMES[game].defaultSeconds * 1000 }; delete copy['settings'];
   // How points are given and the tie rule belong to the old game (its distances and units).
   delete copy['scoring']; delete copy['tiebreak'];
+  if (game === MAP_GAME) copy['settings'] = mapStartSettings();
   // The old game's standard title in any language counts as untouched.
   if (!stage.prompt || (old === 'draw-the-graph' ? isDefaultGraphQuestion(stage.prompt)
     : isMinigameKey(old) && LANGS.some(language => stage.prompt === `${translate('editor-catalog', old, undefined, language)}!`))) copy.prompt = minigamePrompt(game);

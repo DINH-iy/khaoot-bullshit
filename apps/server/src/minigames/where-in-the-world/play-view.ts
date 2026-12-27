@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
-import { COMPASS_ARROW_AWAY, decodeCountries, geoBearing, geoScaleOf, shapePath, shapeTurn, type CountryTopology, type GeoSettings } from '@party/contracts';
+import { COMPASS_ARROW_AWAY, decodeCountries, geoBearing, geoScaleOf, shapePath, shapeTurn, isMapGameName, type CountryTopology, type GeoSettings } from '@party/contracts';
 import topology from '@party/contracts/data/countries.topo.json' with { type: 'json' };
+import { askedAreaName } from '../../geo/packs.js';
 import { flagExists } from './flags.js';
 
 /**
@@ -45,4 +46,18 @@ export function playView(settings: GeoSettings, stageRunId: string) {
     ...(settings.secret?.numberSource ? { source: settings.secret.numberSource } : {}),
     ...(settings.secret?.number === undefined ? { missing: true as const } : {}) } } : {};
   return { ...flag, ...shape, ...border, ...country, ...arrow, ...count };
+}
+
+/**
+ * The name of the place asked for, when that is the question (never where it is the answer: a flag, a shape, hot and cold, a
+ * border). A pin round with nothing to go on (no picture, no street, no text of the maker's) asks for its place by name too:
+ * the game's name is no question. A maker's own text stays, and the name is not sent with it: it may be what it asks for.
+ */
+export function clueName(settings: GeoSettings, { prompt, several, picture, photo }: { prompt: string; /** One of several places. */ several: boolean; picture: boolean; /** A player's own photo, which is always the clue. */ photo: boolean }): { name: string; names?: GeoSettings['answer']['names'] } | null {
+  const { play = 'pin', answer, clue, shown } = settings; const plain = { name: answer.name ?? '', ...(answer.names ? { names: answer.names } : {}) };
+  if (play === 'paint') return askedAreaName(answer);
+  if (play === 'neighbours' || play === 'compass') return plain;
+  if (play !== 'pin') return null;
+  if (clue === 'name' && several) return plain;
+  return !photo && !picture && !shown?.street && answer.name && isMapGameName(prompt) ? plain : null;
 }

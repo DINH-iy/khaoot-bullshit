@@ -16,6 +16,7 @@ import { fogLift, geoMapView, mapHelp, mapNames } from './map-view.js';
 import type { MinigameLive } from '../shared/minigame-stage.js';
 import { NumberSheet, startCount } from './number-step.js';
 import { countQuestion } from './count.js';
+import { useNumberStep } from './number-moment.js';
 import { COMPASS_KEYS } from './compass.js';
 import { questionSize, useWorldZoom, WORLD_AT } from './play-frame.js';
 import { useClueRoom } from './clue-room.js';
@@ -40,9 +41,12 @@ export function GeoPhone({ state, stage, offset = 0, disabled, canPlay, onResult
   const start = settings.play === 'compass' ? settings.start : undefined;
   // Where & how many (board 31): after the pin, the number. The pin stays open until the number is locked in too.
   const countView = settings.count && stage.minigame?.geoCount && !stage.minigame.geoCount.missing ? stage.minigame.geoCount : null;
-  const [numberStep, setNumberStep] = useState(false);
+  const numberNow = useNumberStep(stage, offset); const noClock = !stage.deadlineAt && stage.pausedRemainingMs == null;
+  const [numberStep, setNumberStep] = useState(numberNow && Boolean(own?.pin));
   const [number, setNumber] = useState<number | null>(own?.geo?.number ?? null);
   const [pin, setPin] = useState<GeoPoint | null>(sent ?? null);
+  // Halfway through the time the number is asked, on every phone and the shared screen at once; a pin that comes later goes on by itself.
+  useEffect(() => { if (numberNow && !noClock && pin) setNumberStep(true); }, [numberNow, noClock]); // eslint-disable-line react-hooks/exhaustive-deps
   // Locked in when the server has this phone's pin without the open mark, until Move my pin opens it again.
   const [moving, setMoving] = useState(false);
   // Lock in pressed on this phone: locked at once, also while the connection is gone and the pin waits here (board 12).
@@ -131,15 +135,15 @@ export function GeoPhone({ state, stage, offset = 0, disabled, canPlay, onResult
   const walk = settings.street?.walk !== false;
 
   return <div ref={box} className={`geo-phone geo-play${found.street ? ' has-street' : ''}`}>
-    {world !== null && <GameMap view={view} label={g('mapLabel')} pinSize={[44, 44]} area={area} see={look.see} names={names} fog={fog} help={help}
+    {world !== null && <GameMap view={view} label={g('mapLabel')} pinSize={[56, 56]} area={area} see={look.see} names={names} fog={fog} help={help}
       initial={start ? { center: start.at, zoom: 3 } : { center: WORLD_AT, zoom: world }} interactive={!locked}
       {...(start ? { flag: { at: start.at, scale: 0.7 }, rings: { center: start.at, opacity: 0.55, km: [500, 1000, 2000], color: '#ffffff' },
         tags: [{ id: 'start', at: start.at, text: startName, opacity: 1 }],
         paths: tip ? [{ id: 'arrow', from: start.at, to: tip, color: '#F5A524', progress: 1, opacity: pin ? 1 : 0.6, arrow: true, width: 6 }] : [] } : {})}
-      pins={[...mates.map(mate => ({ id: mate.playerId, at: mate.pin, color: mate.person.color, label: mate.person.label, name: mate.person.name, scale: 0.8 })),
+      pins={[...mates.map(mate => ({ id: mate.playerId, at: mate.pin, color: mate.person.color, label: mate.person.label, look: mate.person.look, name: mate.person.name, scale: 0.8 })),
         ...pointing.map(item => ({ id: `point:${item.playerId}`, at: item.at, color: playerPin(state, item.playerId).color, label: '', ring: true })),
         ...(ownPoint ? [{ id: 'point:own', at: ownPoint.at, color: me.color, label: '', ring: true }] : []),
-        ...(tip ? [{ id: 'own', at: tip, color: me.color, label: me.label, own: !locked }] : [])]} dragPin={open && !locked && !asking ? 'own' : null}
+        ...(tip ? [{ id: 'own', at: tip, color: me.color, label: me.label, look: me.look, own: !locked }] : [])]} dragPin={open && !locked && !asking ? 'own' : null}
       onTap={at => { if (!open || locked || asking) return; if (look.see === 'fog') setClears(current => [...current, at].slice(-999)); drop(at); }} onPinMove={at => drop(at)}
       {...(team && open && !locked ? { onHold: point } : {})}
       onReady={ready => { api.current = ready; ready.onZoom(setZoom); }} onDetail={setDetail}>
@@ -197,6 +201,7 @@ export function GeoPhone({ state, stage, offset = 0, disabled, canPlay, onResult
               if (!pin) return; const lockedAt = new Date(Date.now() + offset).toISOString(); const guess = number ?? startCount(settings.count!, countView);
               setNumber(guess); onResult({ value: 0, pin, lockedAt, geo: { number: guess }, ...taps }); setMoving(false); setLockedHere(lockedAt); setNumberStep(false); }}>
               {g('lockIn')}</button></div>
+          : countView && pin && !numberNow && !noClock ? <p className="geo-lock geo-lock-quiet" role="status">{g('numSoon')}</p>
           : <button type="button" className="geo-lock" disabled={!pin || !open} onClick={() => {
             if (!pin) return;
             if (countView) { setNumberStep(true); return; }
@@ -219,7 +224,7 @@ export function GeoClue({ stage, state, street = null, question, how, playing = 
   return <>
     <div ref={room} className="geo-clue">
       {picture && <button type="button" className="geo-clue-picture" aria-label={g('seePicture')} onClick={() => setBig(true)}><img src={picture.url} alt="" /></button>}
-      <span className="geo-clue-text"><strong style={playing ? questionSize(asked) : undefined}>{asked}</strong>{(line || place) && <span>{[place, line].filter(Boolean).join(' · ')}</span>}{quiet && <span className="visually-hidden">{quiet}</span>}</span>
+      <span className="geo-clue-text"><strong style={playing ? questionSize(asked) : undefined}>{asked}</strong>{playing ? [place, line].map((text, at) => text && <span key={at} className="geo-clue-line" style={typeof text === 'string' ? { '--chars': text.length } as React.CSSProperties : undefined}>{text}</span>) : (line || place) && <span>{[place, line].filter(Boolean).join(' · ')}</span>}{quiet && <span className="visually-hidden">{quiet}</span>}</span>
     </div>
     {big && picture && <button type="button" className="geo-picture-big" aria-label={g('closePicture')} onClick={() => setBig(false)}><img src={picture.url} alt={picture.alt ?? ''} /></button>}
   </>;

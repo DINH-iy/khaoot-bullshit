@@ -31013,6 +31013,60 @@
     "minigame-kit.getReady": {
       "en": "Get ready…"
     },
+    "minigame-kit.how.where-in-the-world.border": {
+      "en": "You see two neighbouring countries without the border between them. Draw that border with your finger. The closer your line is to the real one, the more points.",
+      "nl": "Je ziet twee buurlanden zonder de grens ertussen. Teken die grens met je vinger. Hoe dichter je lijn bij de echte ligt, hoe meer punten.",
+      "de": "Ihr seht zwei Nachbarländer ohne die Grenze dazwischen. Zeichnet diese Grenze mit dem Finger. Je näher eure Linie an der echten ist, desto mehr Punkte.",
+      "ro": "Vedeți două țări vecine fără granița dintre ele. Desenați granița cu degetul. Cu cât linia e mai aproape de cea reală, cu atât mai multe puncte."
+    },
+    "minigame-kit.how.where-in-the-world.compass": {
+      "en": "You get two cities, but only one is on the map. Drag the arrow from that city to where you think the other one is. The tip of the arrow counts: the closer, the more points.",
+      "nl": "Je krijgt twee steden, maar er staat er maar één op de kaart. Sleep de pijl van die stad naar waar je denkt dat de andere ligt. De punt van de pijl telt: hoe dichterbij, hoe meer punten.",
+      "de": "Ihr bekommt zwei Städte, aber nur eine ist auf der Karte. Zieht den Pfeil von dieser Stadt dorthin, wo ihr die andere vermutet. Die Pfeilspitze zählt: je näher, desto mehr Punkte.",
+      "ro": "Primiți două orașe, dar numai unul e pe hartă. Trageți săgeata de la acel oraș până unde credeți că e celălalt. Contează vârful săgeții: cu cât mai aproape, cu atât mai multe puncte."
+    },
+    "minigame-kit.how.where-in-the-world.count": {
+      "en": "First drop your pin where you think the place is. Halfway through the time comes the second question: guess the number that belongs to it. Both count.",
+      "nl": "Zet eerst je speld waar je denkt dat de plek is. Halverwege de tijd komt de tweede vraag: raad het getal dat erbij hoort. Beide tellen mee.",
+      "de": "Setzt zuerst eure Nadel dorthin, wo ihr den Ort vermutet. Nach der halben Zeit kommt die zweite Frage: Schätzt die Zahl, die dazugehört. Beides zählt.",
+      "ro": "Mai întâi puneți acul unde credeți că este locul. La jumătatea timpului vine a doua întrebare: ghiciți numărul care îi corespunde. Contează amândouă."
+    },
+    "minigame-kit.how.where-in-the-world.flag": {
+      "en": "You see a flag. Tap the country it belongs to on the map, and lock it in.",
+      "nl": "Je ziet een vlag. Tik op de kaart op het land waar die bij hoort en zet je antwoord vast.",
+      "de": "Ihr seht eine Flagge. Tippt auf der Karte auf das Land, zu dem sie gehört, und legt euch fest.",
+      "ro": "Vedeți un steag. Atingeți pe hartă țara căreia îi aparține și confirmați răspunsul."
+    },
+    "minigame-kit.how.where-in-the-world.hot-cold": {
+      "en": "There is a secret place on the map. Every tap tells you whether you are cold, warm or hot. Find it in as few taps as you can.",
+      "nl": "Er is een geheime plek op de kaart. Elke tik vertelt je of je koud, warm of heet bent. Vind de plek in zo min mogelijk tikken.",
+      "de": "Auf der Karte ist ein geheimer Ort. Jeder Tipp sagt euch, ob es kalt, warm oder heiß ist. Findet ihn mit so wenigen Tipps wie möglich.",
+      "ro": "Pe hartă e un loc secret. Fiecare atingere vă spune dacă e rece, cald sau fierbinte. Găsiți-l din cât mai puține atingeri."
+    },
+    "minigame-kit.how.where-in-the-world.neighbours": {
+      "en": "You get the name of a country. Find it on the map yourself, then tap every country that touches it. Press the button when you think you have them all.",
+      "nl": "Je krijgt de naam van een land. Zoek het zelf op de kaart en tik elk land aan dat eraan grenst. Druk op de knop als je denkt dat je ze allemaal hebt.",
+      "de": "Ihr bekommt den Namen eines Landes. Findet es selbst auf der Karte und tippt dann jedes Land an, das daran grenzt. Drückt auf den Knopf, wenn ihr glaubt, alle zu haben.",
+      "ro": "Primiți numele unei țări. Găsiți-o singuri pe hartă, apoi atingeți fiecare țară cu care se învecinează. Apăsați butonul când credeți că le aveți pe toate."
+    },
+    "minigame-kit.how.where-in-the-world.paint": {
+      "en": "You get the name of an area. Colour it in on the map with your finger: cover all of it, and as little as you can around it.",
+      "nl": "Je krijgt de naam van een gebied. Kleur het met je vinger in op de kaart: bedek alles, en zo min mogelijk eromheen.",
+      "de": "Ihr bekommt den Namen eines Gebiets. Malt es mit dem Finger auf der Karte aus: alles davon, und so wenig wie möglich drum herum.",
+      "ro": "Primiți numele unei regiuni. Colorați-o cu degetul pe hartă: acoperiți-o toată și cât mai puțin în jurul ei."
+    },
+    "minigame-kit.how.where-in-the-world.shape": {
+      "en": "You see the outline of a country. Tap that country on the map, and lock it in.",
+      "nl": "Je ziet de omtrek van een land. Tik dat land aan op de kaart en zet je antwoord vast.",
+      "de": "Ihr seht den Umriss eines Landes. Tippt dieses Land auf der Karte an und legt euch fest.",
+      "ro": "Vedeți conturul unei țări. Atingeți țara aceea pe hartă și confirmați răspunsul."
+    },
+    "minigame-kit.how.where-in-the-world.street": {
+      "en": "You stand in a real street somewhere in the world. Look around for clues, go to the map and drop your pin where you think you are. The closer you are, the more points.",
+      "nl": "Je staat in een echte straat ergens op de wereld. Kijk rond naar aanwijzingen, ga naar de kaart en zet je speld waar je denkt te zijn. Hoe dichterbij, hoe meer punten.",
+      "de": "Ihr steht in einer echten Straße irgendwo auf der Welt. Sucht nach Hinweisen, geht zur Karte und setzt eure Nadel dorthin, wo ihr zu sein glaubt. Je näher, desto mehr Punkte.",
+      "ro": "Sunteți pe o stradă reală, undeva în lume. Căutați indicii, mergeți la hartă și puneți acul unde credeți că sunteți. Cu cât mai aproape, cu atât mai multe puncte."
+    },
     "minigame-kit.howTerritory.battle": {
       "en": "Is it another team’s country? Then both teams answer questions about it, and the winner gets the country.",
       "nl": "Is het land van een ander team? Dan beantwoorden beide teams er vragen over, en de winnaar krijgt het land.",
@@ -33127,6 +33181,12 @@
       "nl": "Vul de getallen in",
       "de": "Trage die Zahlen ein",
       "ro": "Completează numerele"
+    },
+    "minigame-set-up.needPictures": {
+      "en": "Picture missing",
+      "nl": "Foto ontbreekt",
+      "de": "Bild fehlt",
+      "ro": "Lipsește poza"
     },
     "minigame-set-up.needStart": {
       "en": "Choose a place",
@@ -52250,9 +52310,9 @@
     },
     "social.upToPoints": {
       "en": "Up to {points} points",
-      "nl": "Up to {points} points",
-      "de": "Up to {points} points",
-      "ro": "Up to {points} points"
+      "nl": "Tot {points} punten",
+      "de": "Bis zu {points} Punkte",
+      "ro": "Până la {points} puncte"
     },
     "social.voteHint": {
       "en": "Votes are secret. You can’t vote for your own.",
@@ -55662,6 +55722,12 @@
       "de": "Weiter: die Zahl",
       "ro": "Mai departe: numărul"
     },
+    "where-in-the-world.numSoon": {
+      "en": "The number comes next",
+      "nl": "Zo meteen het getal",
+      "de": "Gleich kommt die Zahl",
+      "ro": "Urmează numărul"
+    },
     "where-in-the-world.numStep": {
       "en": "{n} of {count}",
       "nl": "{n} van {count}",
@@ -56384,6 +56450,12 @@
       "nl": "Pakket",
       "de": "Paket",
       "ro": "Pachet"
+    },
+    "where-in-the-world.plPack_areas": {
+      "en": "Areas",
+      "nl": "Gebieden",
+      "de": "Gebiete",
+      "ro": "Regiuni"
     },
     "where-in-the-world.plPack_capitals": {
       "en": "Capitals",

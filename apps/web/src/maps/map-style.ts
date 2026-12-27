@@ -59,7 +59,8 @@ export function mapStyle({ config, colours, language, shapes, globe }: StyleInpu
   // OpenStreetMap's layers draw nothing until their tiles come (they are only asked for from DETAIL_ZOOM, game-map).
   const osm = (layer: Record<string, unknown>) => detail ? [{ ...layer, source: 'osm' }] : [];
   return {
-    version: 8,
+    // A style's colours are there at once: MapLibre would fade every change in from the last map's.
+    version: 8, transition: { duration: 0, delay: 0 },
     projection: { type: globe ? 'globe' : 'mercator' },
     // Fonts for the names; without them (offline) the map simply shows no names.
     glyphs: config?.glyphs ?? 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',

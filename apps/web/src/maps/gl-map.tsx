@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { geoCircle, type GeoPoint } from '@party/contracts';
 import { loadMapConfig, loadMapLibrary, type MapLibre } from './load-map.js';
+import { Avatar } from '../players/avatar.js';
 import { giveBack, makeMap, takeMap, type PooledMap } from './map-pool.js';
 import { countryLabels } from './countries.js';
 import { splitAtDateLine } from './date-line.js';
@@ -52,7 +54,12 @@ export function GlMap(props: RendererProps) {
       try { entry = takeMap() ?? makeMap(lib, { config, colours: latest.current.colours, language: latest.current.language, shapes: latest.current.shapes.hi, globe: latest.current.view === 'globe' }); }
       catch { latest.current.onFallback(); return; } // no WebGL after all
       const map = entry.map; const used = entry; created = map;
+      used.element.style.visibility = 'hidden';
       host.current.appendChild(used.element); map.resize();
+      // MapLibre makes a map without a size 400 × 300 (a phone's round changing over) and does not always notice when it gets
+      // one: it would stay a small picture in the corner.
+      const fit = new ResizeObserver(() => { const { clientWidth: width, clientHeight: height } = used.element; const canvas = map.getCanvas(); if (width && height && (canvas.clientWidth !== width || canvas.clientHeight !== height)) map.resize(); });
+      fit.observe(used.element); offs.push(() => fit.disconnect());
       map.jumpTo({ center: lngLat(start.center), zoom: start.zoom, bearing: start.bearing ?? 0 });
       // The detail a used map already has (or gave up on) stays; one still on its way is asked for again.
       if (used.detail === 'shown' || used.detail === 'none') setDetail(used.detail);
@@ -62,7 +69,9 @@ export function GlMap(props: RendererProps) {
         if (stopped) return;
         if (!map.getSource('area')) addLayers(map); else clearOwn(map);
         if (used.language !== latest.current.language) { source(map, 'country-names').setData(countryLabels(latest.current.language, latest.current.shapes.hi.shapes) as never); used.language = latest.current.language; }
-        layers(map); setReady({ map, lib }); globe();
+        dress(map, latest.current.colours, latest.current.view); layers(map); setReady({ map, lib }); globe();
+        // A map made ahead has other colours: it is only seen once it is drawn in these.
+        const shown = () => { used.element.style.visibility = ''; }; map.once('render', shown); offs.push(shown); map.triggerRepaint();
       };
       on('webglcontextlost', () => { if (!stopped) latest.current.onFallback(); });
       // The detail: asked for once the map is close enough; shown when its first tile comes; given up if tiles keep failing.
@@ -105,10 +114,7 @@ export function GlMap(props: RendererProps) {
   // The Globe / Flat map switch: one setting, the pins stay put. On the globe the sea behind the map shows (a soft gradient).
   useEffect(() => {
     if (!ready) return;
-    ready.map.setProjection({ type: view === 'globe' ? 'globe' : 'mercator' });
-    // The flat map goes on past the date line (a close view of New Zealand would otherwise end there in nothing).
-    ready.map.setRenderWorldCopies(view !== 'globe');
-    ready.map.setPaintProperty('sea', 'background-opacity', view === 'globe' ? 0 : 1);
+    shape(ready.map, view);
     latest.current.onGlobe(view === 'globe' && ready.map.getZoom() < 7 ? globeOnScreen(ready.map) : null);
   }, [ready, view]);
   useEffect(() => { if (ready) layers(ready.map); }, [ready, props.see, props.names, Boolean(props.borders)]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -124,8 +130,7 @@ export function GlMap(props: RendererProps) {
   const colourKey = JSON.stringify(colours);
   useEffect(() => {
     if (!ready) return;
-    for (const [layer, paint] of Object.entries(paintFor(colours))) if (ready.map.getLayer(layer)) for (const [property, value] of Object.entries(paint)) ready.map.setPaintProperty(layer, property as never, value as never);
-    for (const layer of ['area-glow', 'area-fill', 'area-line']) ready.map.setPaintProperty(layer, layer.endsWith('fill') ? 'fill-color' : 'line-color', colours.hit);
+    dress(ready.map, colours, latest.current.view);
   }, [ready, colourKey]);
   const padKey = JSON.stringify(props.viewPadding ?? null);
   useEffect(() => {
@@ -174,7 +179,7 @@ export function GlMap(props: RendererProps) {
 
   const groups = useGroups(ready, pins, props.cluster, (props.pinSize ?? [28, 40])[0] * 0.9);
   const grouped = new Set(groups.filter(group => group.ids.length > 1).flatMap(group => group.ids));
-  const pinMove = usePins(ready, pins.filter(pin => !grouped.has(pin.id)), props.dragPin ?? null);
+  const { move: pinMove, faces } = usePins(ready, pins.filter(pin => !grouped.has(pin.id)), props.dragPin ?? null);
   pinMove.current = props.onPinMove ?? null;
   useGroupMarkers(ready, groups.filter(group => group.ids.length > 1), pins, (props.pinSize ?? [28, 40])[1] >= 40 && !pins.some(pin => pin.own));
   const flagMove = useFlag(ready, flag, Boolean(props.onFlagMove));
@@ -199,7 +204,19 @@ export function GlMap(props: RendererProps) {
   const lineKey = lines.map(line => { const end = line.points.at(-1); return `${line.id}:${line.points.length}:${end?.join() ?? ''}:${line.points[0]?.join() ?? ''}:${line.color}:${line.width ?? 3}:${(line.opacity ?? 1).toFixed(2)}:${(line.progress ?? 1).toFixed(3)}`; }).join('|');
   usePaths(ready?.map ?? null, paths, lines, `${pathKey}#${lineKey}`);
 
-  return <div ref={host} className="geo-map-canvas" role="application" aria-label={props.label} />;
+  return <div ref={host} className="geo-map-canvas" role="application" aria-label={props.label}>{pins.map(pin => { const face = pin.look && faces.get(pin.id); return face ? createPortal(<Avatar look={pin.look!} size={64} />, face, pin.id) : null; })}</div>;
+}
+
+/** Globe or flat. The flat map goes on past the date line (a close view of New Zealand would otherwise end there in nothing). */
+function shape(map: MapLibreMap, view: RendererProps['view']) {
+  map.setProjection({ type: view === 'globe' ? 'globe' : 'mercator' }); map.setRenderWorldCopies(view !== 'globe');
+  map.setPaintProperty('sea', 'background-opacity', view === 'globe' ? 0 : 1);
+}
+/** Every colour of the style, at once (map-style.ts turns MapLibre's fading off). */
+function dress(map: MapLibreMap, colours: RendererProps['colours'], view: RendererProps['view']) {
+  for (const [layer, paint] of Object.entries(paintFor(colours))) if (map.getLayer(layer)) for (const [property, value] of Object.entries(paint)) map.setPaintProperty(layer, property as never, value as never);
+  for (const layer of ['area-glow', 'area-fill', 'area-line']) if (map.getLayer(layer)) map.setPaintProperty(layer, layer.endsWith('fill') ? 'fill-color' : 'line-color', colours.hit);
+  shape(map, view);
 }
 
 const source = (map: MapLibreMap, id: string) => map.getSource(id) as GeoJSONSource;
@@ -256,9 +273,9 @@ function useGroups(ready: Ready | null, pins: MapPin[], cluster: RendererProps['
 }
 const sameGroups = (a: PinGroup[], b: PinGroup[]) => a.length === b.length && a.every((group, index) => group.ids.join() === b[index]!.ids.join());
 
-/** One HTML marker per pin (a teardrop with the player's initial), moved and restyled in place, never recreated. */
+/** One HTML marker per pin, moved and restyled in place, never recreated. `faces`: where a player's face goes in each. */
 function usePins(ready: Ready | null, pins: MapPin[], dragPin: string | true | null) {
-  const markers = useRef(new Map<string, Marker>());
+  const markers = useRef(new Map<string, Marker>()); const [faces, setFaces] = useState<ReadonlyMap<string, Element>>(new Map());
   const latestMove = useRef<((at: GeoPoint, id: string) => void) | null>(null);
   // The pins being dragged keep where the finger puts them until let go.
   const dragging = useRef(new Set<string>());
@@ -284,15 +301,18 @@ function usePins(ready: Ready | null, pins: MapPin[], dragPin: string | true | n
       shape.style.setProperty('--geo-pin-color', pin.color);
       shape.style.setProperty('--geo-drop', String(pin.drop ?? 1));
       shape.classList.toggle('is-own', Boolean(pin.own));
-      shape.querySelector('.geo-pin-label')!.textContent = pin.label;
+      shape.classList.toggle('has-face', Boolean(pin.look));
+      const label = shape.querySelector('.geo-pin-label')!; if (!pin.look && label.textContent !== pin.label) label.textContent = pin.label;
       shape.style.setProperty('--geo-pin-scale', String(pin.scale ?? 1));
       shape.classList.toggle('is-ring', Boolean(pin.ring));
       const name = shape.querySelector<HTMLElement>('.geo-pin-name')!; name.textContent = pin.name ?? ''; name.hidden = !pin.name;
     }
     for (const [id, marker] of markers.current) if (!seen.has(id)) { marker.remove(); markers.current.delete(id); }
   });
+  const faceKey = ready ? pins.filter(pin => pin.look).map(pin => pin.id).join('|') : '';
+  useEffect(() => { setFaces(new Map([...markers.current].map(([id, marker]) => [id, marker.getElement().querySelector('.geo-pin-label')!]))); }, [ready, faceKey]);
   useEffect(() => () => { for (const marker of markers.current.values()) marker.remove(); markers.current.clear(); }, [ready]);
-  return latestMove;
+  return { move: latestMove, faces };
 }
 
 /** A circle with a number for each group of pins (board WD “Reveal: everyone”). */

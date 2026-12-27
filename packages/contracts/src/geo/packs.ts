@@ -25,6 +25,8 @@ export type PlaceNames = { en: string } & Partial<Record<Exclude<GameLanguage, '
 export interface PackPlace {
   id: string; names: PlaceNames; at: [number, number]; country: string; level: 1 | 2 | 3;
   kind: PlaceKind;
+  /** An area's name as a question says it, where that is not just the name: “(Paint) the Sahara”, per language. */
+  asked?: Partial<PlaceNames>;
   people?: number; metres?: number; seats?: number; km2?: number;
 }
 export interface PlacePackFile { key: string; checked: string; source: PackSource; places: PackPlace[] }

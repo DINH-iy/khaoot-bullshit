@@ -20,14 +20,14 @@ type Settings = Partial<MinigameSettings<'where-in-the-world'>>;
 /** Every map game's own mark. */
 export const mapIcon = (stage: Stage): IconName => { const { play = 'pin', count } = (stage.minigame!.settings ?? {}) as Settings; return count ? 'list-ordered' : play === 'pin' ? streetOf(stage).street ? 'camera' : 'map-pin' : ({ flag: 'flag', shape: 'shapes', compass: 'compass', neighbours: 'map', border: 'pencil', 'hot-cold': 'flame', paint: 'brush' } as const)[play]; };
 /** The question over the map. */
-export function mapQuestion(stage: Stage, state: RoomSnapshot): string {
+export function mapQuestion(stage: Stage, state: RoomSnapshot, /** Where and how many: the number is asked now. */ number = false): string {
   const { geoClue, geoCountry, geoCount, settings } = stage.minigame!; const { play = 'pin', count, start } = (settings ?? {}) as Settings; const lang = language(); const name = geoClue ? geoClue.names?.[lang] ?? geoClue.name : '';
   switch (play) {
     case 'flag': return t('flag'); case 'shape': return t('shape'); case 'hot-cold': return t('hotCold'); case 'border': return t('border'); case 'paint': return t('paint', { name });
     case 'neighbours': return t('neighbours', { country: geoCountry ? countryName(geoCountry, lang) : '' });
     case 'compass': return translate('where-in-the-world', 'screenCompassQ', { from: start ? start.names?.[lang] ?? start.name : '', to: name });
-    default: if (count && geoCount) return countQuestion(count, geoCount.question, name, lang);
-      return geoClue || stage.minigame!.geoOwn || stage.minigame!.geoBy ? geoQuestion(stage, lang, state) : stage.prompt.trim() || t('street');
+    default: if (number && count && geoCount) return countQuestion(count, geoCount.question, name, lang);
+      return geoQuestion(stage, lang, state);
   }
 }
 const CARD = [64, 218, 1312, 530] as const;

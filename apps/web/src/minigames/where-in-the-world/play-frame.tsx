@@ -11,7 +11,7 @@ import type { Result } from '../shared/countdown.js';
 import type { MinigameLive } from '../shared/minigame-stage.js';
 import { geoPlaceLine, playerPin } from './people.js';
 import { useClueRoom } from './clue-room.js';
-import { phoneGlobeZoom } from '../../while-playing/map-camera.js';
+import { phoneGlobe, phoneGlobeZoom } from '../../while-playing/map-camera.js';
 
 // The parts every phone of the other map games shares: what the server has, the map with the clue on top and the action
 // at the bottom, and the locked-in row.
@@ -49,16 +49,18 @@ export const questionSize = (text: string) => ({ '--size': text.length <= 24 ? 3
 
 /** The phone's frame (canvas page 68): the map edge to edge, the question and its picture on it, the action at the bottom. `line` says something about this moment; `how` only for screen readers. */
 export function PlayFrame({ stage, picture, question, under, line, how, hint, children, action, map }: { stage: Stage; picture?: ReactNode; question: string; /** Belongs to the question (Draw the border's two countries). */ under?: ReactNode; line?: string | null | undefined; how?: string | null | undefined; hint?: string | null | undefined; children?: ReactNode; action: ReactNode; map: Omit<React.ComponentProps<typeof GameMap>, 'view' | 'label' | 'children'> }) {
-  const g = useTexts('where-in-the-world'); const place = geoPlaceLine(stage); const room = useClueRoom(); const [box, zoom] = useWorldZoom();
+  const g = useTexts('where-in-the-world'); const place = geoPlaceLine(stage); const room = useClueRoom(); const box = useRef<HTMLDivElement>(null); const words = useRef<HTMLDivElement>(null); const [view, setView] = useState<ReturnType<typeof phoneGlobe> | null>(null);
+  // Measured once, before the first picture: the globe goes under the question and its flag or outline, free of both.
+  useLayoutEffect(() => { const element = box.current!; const { clientWidth: width, clientHeight: height } = element; const beside = width > height; setView(phoneGlobe({ width: width || 390, height: height || 700 }, WORLD_AT.lat, picture && !beside ? words.current!.offsetHeight : 0)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const clue = <>{picture}
+    <span className="geo-clue-text"><strong style={questionSize(question)}>{question}</strong>{under}{[place, line].map(text => text && <span key={text} className="geo-clue-line" style={{ '--chars': text.length } as CSSProperties}>{text}</span>)}{how && <span className="visually-hidden">{how}</span>}</span></>;
   // No borders (an extra challenge): only the coastlines while playing.
   const settings = stage.minigame?.settings as Partial<MinigameSettings<'where-in-the-world'>> | undefined;
   return <div ref={box} className="geo-phone geo-play">
-    {zoom !== null && <GameMap view="globe" label={g('mapLabel')} pinSize={[34, 38]} initial={{ center: WORLD_AT, zoom }} {...map}
+    {!view && <div ref={words} className="geo-clue">{clue}</div>}
+    {view && <GameMap view="globe" label={g('mapLabel')} pinSize={[34, 38]} initial={{ center: WORLD_AT, zoom: view.zoom }} {...(view.top ? { viewPadding: { top: view.top, right: 0, bottom: 0, left: 0 } } : {})} {...map}
       {...(geoNoBorders(settings?.play, settings?.map) ? { see: 'coast' as const } : {})}>
-      <div ref={room} className="geo-clue">
-        {picture}
-        <span className="geo-clue-text"><strong style={questionSize(question)}>{question}</strong>{under}{(line || place) && <span>{[place, line].filter(Boolean).join(' · ')}</span>}{how && <span className="visually-hidden">{how}</span>}</span>
-      </div>
+      <div ref={room} className="geo-clue">{clue}</div>
       {hint && <p className="geo-hint is-long" role="status"><Icon name="hand" />{hint}</p>}
       {children}
       <div className="geo-action">{action}</div>

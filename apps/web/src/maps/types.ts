@@ -1,12 +1,14 @@
 import type { CSSProperties, ReactNode } from 'react';
-import type { GameLanguage, GeoMapKind, GeoOutline, GeoPoint } from '@party/contracts';
+import type { GameLanguage, GeoMapKind, GeoOutline, GeoPoint, PlayerLook } from '@party/contracts';
 import type { MapColours } from '../presentation/map-colours.js';
 import type { MapShapes } from './countries.js';
 
-/** A player's pin: a teardrop in their colour with their initial. */
+/** A pin: a player's face in it (`look`), or a teardrop in a colour with a letter or number. */
 export interface MapPin { id: string; at: GeoPoint; color: string; label: string; /** 0–1 while it drops in. */ drop?: number; own?: boolean;
   /** Its size against the map's pin size (a team's best pin big, the rest of the team small; page 48, board 09). */
   scale?: number;
+  /** Whose pin it is: their own face, instead of `label`. */
+  look?: PlayerLook;
   /** A name under the pin (teammates' pins, board 08). */
   name?: string;
   /** Not a pin but a ring on the spot: a teammate pointing there (board 08). */

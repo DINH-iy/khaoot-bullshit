@@ -32,7 +32,7 @@ import { wheelView } from './show/wheel.js';
 import { sharedFinaleSlides } from './show/finale.js';
 import { minigameOutcome } from '../minigames/shared/outcome.js';
 import { allStages, locateRunStage, locateStage } from './graph.js';
-import { playView } from '../minigames/where-in-the-world/play-view.js';
+import { clueName, playView } from '../minigames/where-in-the-world/play-view.js';
 import { territoryView } from './territory/territory.js';
 import { mapillaryTokenForRooms } from '../site/mapillary-key.js';
 import { lobbyPhotos, photosScene, roomPhotos } from '../minigames/where-in-the-world/room-photos.js';
@@ -267,11 +267,9 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         return value.success && value.data.kind === 'minigame' && value.data.pin ? [{ playerId: row.playerId, pin: value.data.pin, locked: !value.data.open }] : [];
       }) : null;
       const geoArea = geoSettings?.showArea && geoSettings.answer.kind !== 'spot' && !revealed && !geoSettings.play ? geoSettings.answer : null;
-      // The other map games (page 44): the place's name is the question in Neighbours, Paint it and Which way?; never in
-      // Whose flag?, Whose shape? or Hot & cold (it is the answer). Their own clue: the flag (by the run's address), the
-      // outline (without where it is), the country next door to tap, the number's question.
-      const geoNamed = geoSettings?.play === 'neighbours' || geoSettings?.play === 'paint' || geoSettings?.play === 'compass';
-      const geoHidden = geoSettings?.play === 'flag' || geoSettings?.play === 'shape' || geoSettings?.play === 'hot-cold' || geoSettings?.play === 'border';
+      // The place's name where that is the question (play-view.ts), and the other map games' own clue: the flag (by the run's
+      // address), the outline (without where it is), the country next door to tap, the number's question.
+      const geoClue = geoSettings && !geoWaiting && stageEntry?.kind === 'minigame' ? clueName(geoSettings, { prompt: stageEntry.prompt, several: Boolean(geoPlace), picture: stageEntry.media?.kind === 'image', photo: Boolean(geoPhoto) }) : null;
       const geoPlayView = geoSettings && current && !geoWaiting ? playView(geoSettings, current.id) : {};
       const minigame = rules ? { game: rules.game, settings: rules.game === 'draw-the-graph' ? revealSettings
         : rules.game === 'count-the-dots' ? { viewSeconds: (rules.settings as MinigameSettings<'count-the-dots'>).viewSeconds, ...revealSettings }
@@ -297,7 +295,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         // Several places: which one this is; the place's name when the name is the clue; the host's next place (places.ts).
         ...(geoPlace ? { geoPlace: { index: geoPlace.index, count: geoPlace.count } } : {}),
         ...geoPlayView,
-        ...(geoSettings && !geoWaiting && (geoNamed ? true : geoSettings.clue === 'name' && geoPlace && !geoHidden) ? { geoClue: { name: geoSettings.answer.name ?? '', ...(geoSettings.answer.names ? { names: geoSettings.answer.names } : {}) } } : {}),
+        ...(geoClue ? { geoClue } : {}),
         ...(geoNext ? { geoNext } : {}),
         ...(geoPlaces ? { geoPlaces } : {}),
         ...(geoJoin ? { geoJoin } : {}),

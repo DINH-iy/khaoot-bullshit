@@ -44,7 +44,7 @@
 .room .geo-play .geo-tools button.geo-move { flex: 0 0 auto; width: auto; height: 48px; margin: 0 calc(50% - 90px); padding: 0 16px; } .geo-play .geo-move .app-icon { width: 20px; height: 20px; } .geo-play .geo-tools:not(:has(> :nth-child(2))) .geo-move { margin: 0; }
 /* The number of Where and how many. */
 .geo-play .geo-number { gap: 10px; padding: calc(18 * var(--pu, 1px)) calc(24 * var(--pu, 1px)); border-radius: var(--play-round, 18px); background: var(--geo-panel); box-shadow: none; text-align: center; }
-.geo-play .geo-number-big { color: var(--r-text); font-family: var(--r-heading-font, inherit); font-size: calc(56 * var(--ph, 1px)); font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.geo-play .geo-number-big { color: var(--r-text); font-family: var(--r-heading-font, inherit); font-size: min(calc(56 * var(--ph, 1px)), calc(310 * var(--pu, 1px) / var(--chars, 9) * 1.6)); font-weight: 700; line-height: 1.05; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .geo-play .geo-number-kicker { justify-content: center; }
 .geo-play .geo-number-track input { height: 50px; } .geo-play .geo-number-track input::-webkit-slider-runnable-track { height: 16px; border-radius: 8px; } .geo-play .geo-number-track input::-moz-range-track { height: 16px; border-radius: 8px; }
 .geo-play .geo-number-track input::-webkit-slider-thumb { width: 50px; height: 50px; margin-top: -17px; border: 0; } .geo-play .geo-number-track input::-moz-range-thumb { width: 50px; height: 50px; border: 0; }
@@ -62,10 +62,16 @@
   .room:not(.phone-screen) .geo-play .geo-clue { right: auto; bottom: 0; width: 38%; padding: 10px 16px; justify-content: flex-start; } .room:not(.phone-screen) .geo-play .geo-clue::before { inset: 0 -40px 0 0; background: linear-gradient(90deg, var(--r-bg1) 45%, transparent); }
   .room:not(.phone-screen) .geo-play > .geo-map { --geo-clue-extra: -74px !important; }
   .room:not(.phone-screen) .geo-play .geo-action { right: auto; width: calc(38% - 16px); bottom: calc(12px + var(--geo-safe, 0px)); }
-  .room:not(.phone-screen) .geo-play .geo-action:has(.geo-number-sheet, .geo-locked) { width: 50%; }
+  .room:not(.phone-screen) .geo-play .geo-action:has(.geo-locked) { width: 50%; } .room:not(.phone-screen) .geo-play .geo-action:has(.geo-number-sheet) { left: 41%; right: 16px; width: auto; }
   .room:not(.phone-screen) .geo-play .geo-zoom { bottom: 16px; }
   .room:not(.phone-screen) .geo-play :is(.geo-tools, .geo-hot-word, .geo-readout, .geo-street-hint) { left: 66%; bottom: 14px; max-width: 56%; } .room:not(.phone-screen) .geo-play :is(.geo-picks, .geo-country, .geo-pointing, .geo-street-thumb) { left: 42% !important; right: 76px; bottom: 14px; }
   .room:not(.phone-screen) .geo-play .geo-notice { left: 42%; } .room:not(.phone-screen) .geo-play .geo-clue { gap: 8px; } .room:not(.phone-screen) .geo-play .geo-clue-text strong { font-size: calc(var(--size, 36) * .74px); }
-  .room:not(.phone-screen) .geo-play .geo-clue-picture { width: 108px; height: 72px; } .room:not(.phone-screen) .geo-play .geo-clue-shape { width: 92px; height: 84px; }
+  /* A long question leaves less room above the button: the flag gets smaller, never behind it. */
+  .room:not(.phone-screen) .geo-play .geo-clue:has(.geo-clue-picture) { bottom: 72px; } .room:not(.phone-screen) .geo-play .geo-clue-picture { flex: 0 1 72px; width: auto; height: auto; min-height: 34px; aspect-ratio: 3 / 2; } .room:not(.phone-screen) .geo-play .geo-clue-shape { flex-basis: 84px; aspect-ratio: 1; }
 }
 .room .geo-play .geo-number-track input { border: 0; padding: 0; background: none; box-shadow: none; }
+/* The two countries of Draw the border, by name on the map: under the finger's drawing, never in its way. */
+.geo-map-name { position: absolute; z-index: 1; padding: 5px 13px; border-radius: 999px; transform: translate(-50%, -50%); background: var(--geo-panel); color: var(--r-text); font-size: calc(17 * var(--ph, 1px)); font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; }
+/* What says something about this moment: on one line, a little smaller where the language needs more words. */
+.geo-play .geo-clue-text > .geo-clue-line.geo-clue-line { font-size: min(max(14px, calc(16 * var(--ph, 1px))), calc(358 * var(--pu, 1px) / var(--chars, 40) * 1.96)); white-space: nowrap; }
+@media (orientation: landscape) and (max-height: 520px) { .room:not(.phone-screen) .geo-play .geo-clue-text > .geo-clue-line.geo-clue-line { font-size: 14px; white-space: normal; } }

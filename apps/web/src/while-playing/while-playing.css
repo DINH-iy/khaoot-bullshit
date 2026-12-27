@@ -20,6 +20,9 @@
 .play .be-cut > * { color: var(--ac); rotate: 90deg; }
 .play-accent { flex: none; color: var(--ac); }
 .play-foot > * { margin: 0; }
+.room .play-foot .q-challenge-strip.q-score-strip { margin: 0; }
+/* What the round pays: room on both sides of the words, and 24 of the board's pixels free under it. */
+.room .play-foot .q-challenge-strip.q-score-strip > li { height: calc(36 * var(--qu)); padding: 0 calc(22 * var(--qu)); }
 
 /* ── The big things ── */
 .play-light { position: relative; display: grid; place-items: center; border-radius: 50%; background: var(--bad); color: var(--bg1); }
@@ -64,7 +67,7 @@
 .has-map .play-foot > * { pointer-events: auto; }
 .play-flag { position: absolute; left: calc(50% - 656 * var(--qu)); top: calc(50% - 145 * var(--qu)); display: grid; place-items: center; width: calc(600 * var(--qu)); height: calc(400 * var(--qu)); }
 .play-flag > img { display: block; border-radius: calc(18 * var(--qu)); box-shadow: 0 calc(24 * var(--qu)) calc(60 * var(--qu)) rgb(0 0 0 / .45); }
-.play-shape { position: absolute; left: calc(50% - 450 * var(--qu)); top: calc(50% - 190 * var(--qu)); width: calc(900 * var(--qu)); height: calc(560 * var(--qu)); overflow: visible; filter: drop-shadow(0 calc(18 * var(--qu)) calc(40 * var(--qu)) rgb(0 0 0 / .4)); }
+.play-shape { position: absolute; left: calc(50% - 450 * var(--qu)); top: calc(50% - 190 * var(--qu)); width: calc(900 * var(--qu)); height: calc(524 * var(--qu)); overflow: visible; filter: drop-shadow(0 calc(18 * var(--qu)) calc(40 * var(--qu)) rgb(0 0 0 / .4)); }
 .play-shape path { fill: var(--ac); }
 .is-asking .play-shape { left: calc(50% - 640 * var(--qu)); width: calc(740 * var(--qu)); }
 .play-name { position: absolute; width: max-content; box-sizing: border-box; padding: calc(10 * var(--qu)) calc(28 * var(--qu)); border-radius: calc(40 * var(--qu)); background: var(--bg1); color: var(--t); box-shadow: 0 calc(10 * var(--qu)) calc(30 * var(--qu)) rgb(0 0 0 / .35); font-family: var(--fh); font-weight: 700; white-space: nowrap; transform: translate(-50%, -50%); pointer-events: none; }
@@ -75,11 +78,11 @@
 .play-dial circle.is-here { fill: var(--t); stroke: none; }
 .play-dial path { stroke: var(--ac); stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; transform-origin: 0 0; }
 .play-dial .play-name { left: 0; top: calc(210 * var(--qu)); }
-.play-heat { position: absolute; left: calc(50% - 300 * var(--qu)); top: calc(50% + 311 * var(--qu)); box-sizing: border-box; display: flex; align-items: center; gap: calc(18 * var(--qu)); width: calc(600 * var(--qu)); height: calc(54 * var(--qu)); padding: 0 calc(26 * var(--qu)); border-radius: calc(27 * var(--qu)); background: var(--bg1); color: var(--t); font-size: calc(26 * var(--rf)); font-weight: 700; }
+.play-heat { position: absolute; left: calc(50% - 300 * var(--qu)); top: calc(50% + 278 * var(--qu)); box-sizing: border-box; display: flex; align-items: center; gap: calc(18 * var(--qu)); width: calc(600 * var(--qu)); height: calc(54 * var(--qu)); padding: 0 calc(26 * var(--qu)); border-radius: calc(27 * var(--qu)); background: var(--bg1); color: var(--t); font-size: calc(26 * var(--rf)); font-weight: 700; }
 .play-heat > i { flex: 1; height: calc(20 * var(--qu)); border-radius: 99px; background: linear-gradient(90deg, #4c9be8, #f2c230, #f0503a); }
 .play-brush { position: absolute; left: calc(50% + 335 * var(--qu)); top: calc(50% + 80 * var(--qu)); display: grid; place-items: center; width: calc(150 * var(--qu)); height: calc(150 * var(--qu)); border-radius: 50%; background: var(--ac); color: var(--ai); }
 /* Neighbours: the flag and name of the country, low on the screen; where it is, nobody says. */
-.play-country { left: 50%; top: calc(50% + 330 * var(--qu)); display: flex; align-items: center; gap: calc(20 * var(--qu)); padding-left: calc(20 * var(--qu)); }
+.play-country { left: 50%; top: calc(50% + 296 * var(--qu)); display: flex; align-items: center; gap: calc(20 * var(--qu)); padding-left: calc(20 * var(--qu)); }
 .play-country > img { height: calc(48 * var(--qu)); max-width: calc(96 * var(--qu)); border-radius: calc(6 * var(--qu)); }
 .is-asking .play-country { left: calc(50% - 330 * var(--qu)); }
 /* Hot and cold: a face where somebody tapped last. */

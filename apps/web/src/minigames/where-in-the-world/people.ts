@@ -1,4 +1,4 @@
-import { defaultLook, formatKm, LOOK_COLORS, type GeoAnswer, type GeoCredit, type RoomSnapshot } from '@party/contracts';
+import { defaultLook, formatKm, isMapGameName, LOOK_COLORS, type GeoAnswer, type GeoCredit, type RoomSnapshot } from '@party/contracts';
 import { translate } from '../../i18n/texts.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -38,7 +38,8 @@ export function geoQuestion(stage: Stage, language: string, state?: RoomSnapshot
   if (stage.minigame?.geoOwn) return translate('where-in-the-world', 'photoYours');
   if (stage.minigame?.geoBy && state) return translate('where-in-the-world', 'photoWhere', { name: playerPin(state, stage.minigame.geoBy).name });
   const clue = stage.minigame?.geoClue;
-  if (!clue) return stage.prompt ?? '';
+  // The game's name is no question.
+  if (!clue) return isMapGameName(stage.prompt) ? translate('while-playing', 'street') : stage.prompt;
   return translate('where-in-the-world', 'whereIs', { name: clue.names?.[language as 'en'] ?? clue.name });
 }
 /** A street a screen can show: Mapillary's (with its token) or a Google street's pictures (owner, 24 Dec 2026). */

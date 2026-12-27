@@ -148,7 +148,7 @@ export function setUpButtons(context: SetUpContext): SetUpButton[] {
       button('cards', 'layers', t(value.oneBus ? 'oneBus' : 'ownCards'), <Tiles label={f('busCards')} value={value.oneBus ? 'one' : 'each'} tiles={[{ value: 'each', label: t('ownCards'), icon: 'users', hint: f('busEachHint') }, { value: 'one', label: t('oneBus'), icon: 'bus', hint: f('busOneHint') }]} onChange={cards => { const { oneBus: _one, ...rest } = value; set(cards === 'one' ? { ...rest, oneBus: true } : rest, 'one-bus'); }} />),
       button('sips', 'beer', value.sips.join(', '), <><div className="setup-rows">{rounds.map(([, name], at) => <StepperRow key={name} label={f(name)} min={0} max={20} value={value.sips[at]!} onChange={next => set({ ...value, sips: value.sips.map((entry, position) => position === at ? Math.round(clamp(next, 0, 20)) : entry) }, `sips-${at}`)} />)}</div><p className="setup-hint">{f('busHint')}</p></>),
       button('rainbow', 'sparkles', onOff(value.rainbow !== false), <SwitchRow label={f('rainbowRule')} hint={f('rainbow')} on={value.rainbow !== false} onChange={rainbow => set({ ...value, rainbow }, 'rainbow')} />), ...last('tx')]; }
-    case 'where-in-the-world': return mapButtons(context.settings as GeoSettings, set, button, last, { difficulty, levelName, text });
+    case 'where-in-the-world': return mapButtons(context.settings as GeoSettings, set, button, last, { difficulty, levelName, text, picture: Boolean(stage['media']) });
   } })();
 
   const add = (key: string | undefined, extra: ReactNode, first = false) => { const at = list.findIndex(entry => entry.key === key); if (at >= 0) list[at] = { ...list[at]!, body: first ? <>{extra}{list[at]!.body}</> : <>{list[at]!.body}{extra}</> }; };
@@ -161,14 +161,14 @@ export function setUpButtons(context: SetUpContext): SetUpButton[] {
 }
 
 /** The ten map games: one game with the same settings, shown by how it is played. */
-function mapButtons(settings: GeoSettings, set: (settings: MinigameSettings, field: string) => void, button: (key: string, icon: IconName, value: string, body: ReactNode, missing?: string) => SetUpButton, last: (keys: string) => SetUpButton[], parts: { difficulty: ReactNode; levelName: string; text: ReactNode }): SetUpButton[] {
+function mapButtons(settings: GeoSettings, set: (settings: MinigameSettings, field: string) => void, button: (key: string, icon: IconName, value: string, body: ReactNode, missing?: string) => SetUpButton, last: (keys: string) => SetUpButton[], parts: { difficulty: ReactNode; levelName: string; text: ReactNode; /** The scene has a picture of its own. */ picture: boolean }): SetUpButton[] {
   const change = (next: GeoSettings, field: string) => set(next, field); const preset = mapPresetOf(mapPresetFor(settings)) ?? 'pin'; const { rules } = settings; const { difficulty } = parts;
   const rounds = settings.draw?.live ? [] : geoRounds(settings); const count = settings.draw?.live ? settings.draw.count : rounds.length; const clue = settings.clue ?? 'photo'; const kind = settings.answer.kind;
   const field = (only: Parameters<typeof GeoEditorFields>[0]['only']) => <GeoEditorFields only={only!} settings={settings} onSettings={change} />;
   const rule = (...only: NonNullable<Parameters<typeof GeoPlayRules>[0]['only']>) => <GeoPlayRules only={only} settings={settings} onSettings={change} />;
   const map = <GeoMapFields settings={settings} onSettings={change} />;
   const needsCode = ['flag', 'shape', 'neighbours', 'border'].includes(preset) && rounds.some(round => !round.country && round.answer.kind !== 'country');
-  const missing = clue === 'street' && rounds.some(round => !round.street) ? t('needStreets') : settings.count?.ask === 'own' && rounds.some(round => round.number === undefined) ? t('needNumbers') : needsCode ? t('needCountries') : undefined;
+  const missing = clue === 'street' && rounds.some(round => !round.street) ? t('needStreets') : clue === 'photo' && preset === 'pin' && !settings.players && (settings.draw?.live || rounds.some(round => !round.picture)) && !parts.picture ? t('needPictures') : settings.count?.ask === 'own' && rounds.some(round => round.number === undefined) ? t('needNumbers') : needsCode ? t('needCountries') : undefined;
   // What the places have next to the table's own buttons (the clue, what they look for, also ask, the text): under More.
   const more = (...inside: ReactNode[]) => <Extra title={t('more')}>{inside.map((part, at) => <div key={at}>{part}</div>)}{parts.text}</Extra>;
   const where = (key: string, icon: IconName, inside: ReactNode) => button(key, icon, settings.draw?.live ? t('drawnLive', { count }) : settings.players && !settings.places?.length ? g('plPlayersCard') : t(count === 1 ? 'placeOne' : 'placesN', { count }), <>{field(['places'])}{inside}</>, missing);
