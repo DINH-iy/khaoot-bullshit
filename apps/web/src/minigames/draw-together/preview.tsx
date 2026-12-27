@@ -5,7 +5,7 @@ import { MinigamePhoneHead } from '../shared/frame/phone-frame.js';
 import { createTogetherLines } from './live-lines.js';
 import { TogetherPhone } from './phone.js';
 import { sampleTogether } from './sample-view.js';
-import { TogetherScreen } from './screen.js';
+import { PlayScreen } from '../../while-playing/screen.js';
 import './preview.css';
 
 const nothing = () => undefined;
@@ -24,8 +24,8 @@ export function TogetherPreview({ settings, moment, screen }: { settings: DrawTo
     if (moment === 'draw') for (const part of view.teams[0]!.parts) store.set({ stageRunId: stage.id, turn: view.turn, paper: part.paper, part: part.part }, film[1 % film.length]!.slice(0, settings.moving ? 3 : 1).map(drawing => drawing.strokes.map(stroke => [stroke])));
     return store; });
   const left = moment === 'pick' ? 18_000 : Math.round(settings.drawSeconds * 600); const team = stage.teams!.teams[0]!;
-  const body = <div className="room-grid"><div className="room-main"><section className="stage-card kind-minigame"><div className="answers-slot"><div>
-    {screen ? <TogetherScreen state={room} stage={stage} view={view} offset={0} remaining={left} />
+  const body = <div className="room-grid"><div className="room-main"><section className="stage-card kind-minigame"><div className="answers-slot"><div className={screen ? 'results-slot' : undefined}>
+    {screen ? <PlayScreen state={room} stage={stage} offset={0} remaining={left} live={null} />
       : <TogetherPhone state={room} stage={stage} view={view} offset={0} remaining={left} disabled={false} act={nothing} live={{ lines, send: nothing, sync: async () => null, connected: true }} />}
   </div></div></section></div></div>;
   return screen ? body : <PhoneControlsContext.Provider value={previewControls(true)}>

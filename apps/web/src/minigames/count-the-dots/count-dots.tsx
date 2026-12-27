@@ -51,16 +51,3 @@ export function DotPhone({ pattern, guessAt, offset, disabled, onResult }: { pat
     <DotGuessForm disabled={disabled} onResult={onResult} />
   </div>;
 }
-
-export function DotPhoneResult({ count, guess, points, label }: { count: number; guess?: number | undefined; points?: string | undefined; label: string }) {
-  const t = useTexts('controls');
-  const difference = guess === undefined ? undefined : Math.abs(count - guess);
-  return <div className="dot-result" role="region" aria-label={label}>
-    <dl>
-      <div><dt>{t('dotActual')}</dt><dd>{count}</dd></div>
-      <div><dt>{t('dotYours')}</dt><dd>{guess ?? '—'}</dd></div>
-    </dl>
-    <p role="status">{difference === undefined ? t('dotNoGuess') : difference === 0 ? t('dotExact') : t('dotOff', { value: difference })}
-      {points && <strong>{t('dotPoints', { points })}</strong>}</p>
-  </div>;
-}

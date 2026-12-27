@@ -45,3 +45,18 @@ export function choiceTiles(count: number): Tiles & { ask: { top: number; height
 export const besidePicture = (count: number, left = 624): Tiles => answerTiles(count, { x: left, y: 220, width: 1376 - left, height: 528 }, { gap: count > 6 ? 14 : 20, columns: count > 6 ? 2 : 1, mark: 35, label: count > 6 ? 36 : 48 });
 /** Under a song. */
 export const underMusic = (count: number): Tiles => answerTiles(count, { x: 64, y: 444, width: 1312, height: 306 }, { columns: count === 3 ? 3 : count <= 4 ? 2 : count <= 6 ? 3 : 4, mark: 39, label: count > 6 ? 40 : 54 });
+
+/** The drawings of a vote: two half the screen each with their team left under them, three or four beside each other, more in rows. */
+export function voteSheets(count: number): { sheets: Place[]; /** Under a drawing: how high, and its letters and tile. */ under: number; letters: number; left: boolean } {
+  if (count === 2) return { sheets: [64, 732].map(x => ({ x, y: 220, width: 644, height: 430 })), under: 94, letters: 34, left: true };
+  const across = count <= 4 ? Math.max(1, count) : count <= 6 ? 3 : count <= 8 ? 4 : Math.ceil(count / Math.ceil(count / 6)); const rows = Math.ceil(count / across); const gap = rows > 1 ? 18 : 24;
+  const width = Math.min(644, (1312 - gap * (across - 1)) / across); const under = rows > 2 ? 44 : rows > 1 ? 58 : 110; const top = rows > 1 ? 208 : 250;
+  const height = rows > 1 ? (764 - top - gap * (rows - 1)) / rows - under : count === 4 ? 330 : Math.min(400, width);
+  return { under, letters: rows > 2 ? 22 : rows > 1 ? 28 : 32, left: false, sheets: Array.from({ length: count }, (_, index) => { const row = Math.floor(index / across); const inRow = Math.min(across, count - row * across);
+    return { x: 720 - (inRow * width + (inRow - 1) * gap) / 2 + index % across * (width + gap), y: top + row * (height + under + gap), width, height }; }) };
+}
+/** Fields beside each other between two heights, in rows when there are many: the teams of Draw together, the sides of one bus. */
+export function fieldPlaces(count: number, top: number, bottom: number, across: number, gap = 24): Place[] {
+  const rows = Math.max(1, Math.ceil(count / across)); const inRow = Math.ceil(count / rows); const width = (1312 - gap * (inRow - 1)) / inRow; const height = (bottom - top - gap * (rows - 1)) / rows;
+  return Array.from({ length: count }, (_, index) => { const row = Math.floor(index / inRow); const here = Math.min(inRow, count - row * inRow); return { x: 720 - (here * width + (here - 1) * gap) / 2 + index % inRow * (width + gap), y: top + row * (height + gap), width, height }; });
+}

@@ -3,10 +3,9 @@ import type { GeoPoint, RoomSnapshot } from '@party/contracts';
 import { GameMap, type MapApi } from '../../maps/game-map.js';
 import { questionSize } from '../../minigames/where-in-the-world/play-frame.js';
 import { PlaceCard } from '../../room/place-card.js';
-import { ResultPoints } from '../../room/reveal-stage.js';
 import type { Stage } from '../model.js';
 import { fitMost, NO_PADDING, onScreen, type Box, type MapView, type Size, type Spot } from './map-fit.js';
-import '../../minigames/shared/phone-result.css';
+import { PhoneResultCard } from '../phone-card.js';
 import './phone-map.css';
 
 /** What must be seen of the map: the answer (`keep`) and your own pin beside it, when both fit. */
@@ -35,13 +34,8 @@ export function PhoneMapResult({ state, stage, label, title, place, earned, fact
     <div ref={words} className="geo-clue"><span className="geo-clue-text"><strong style={questionSize(title)}>{title}</strong></span></div>
     <div ref={card} className="geo-action pm-foot">
       {said && <p className="pm-said">{said}</p>}
-      <div className={`pm-card${place === null ? '' : ' has-medal'}`}>
-        {place !== null && <span className={`mg-medal${place <= 3 ? ` is-${place}` : ''}`} aria-hidden="true">{place}</span>}
-        <div className="pm-middle">{earned === 0n ? <b className="r-verdict-points is-none">0</b> : <ResultPoints earned={earned} />}
-          <p className="pm-fact" role="status">{fact}</p></div>
-        {/* Your place in the game (not in the arcade, which has its own standing); nothing when the room hides scores. */}
-        {!state.arcade && <PlaceCard state={state} stage={stage} trophy />}
-      </div>
+      {/* Your place in the game (not in the arcade, which has its own standing); nothing when the room hides scores. */}
+      <PhoneResultCard place={place} earned={earned} fact={fact} foot={!state.arcade && <PlaceCard state={state} stage={stage} trophy />} />
     </div>
   </div>;
 }

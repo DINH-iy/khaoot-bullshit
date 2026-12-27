@@ -4,7 +4,7 @@ import { useTexts } from '../../i18n/texts.js';
 import { Avatar } from '../../players/avatar.js';
 import { Icon, type IconName } from '../../presentation/icons.js';
 import type { HostStep } from '../../room/host/host-room.js';
-import { drawerOf, lookOf, TeamLetter } from './phone.js';
+import { drawerOf, lookOf, TeamLetter } from './phone-parts.js';
 import { drawingOf, guessOf, say, settingsOf, whose, type Stage } from './words.js';
 import './host.css';
 

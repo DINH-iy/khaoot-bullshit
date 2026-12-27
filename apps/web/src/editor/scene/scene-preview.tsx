@@ -455,7 +455,7 @@ function PlainScenePreview({ definition, node, index, device, canvas, interactiv
           if (!replaying) unlockSound();
           setReplaying(replaying > 0 ? 0 : Date.now());
         }}><Icon name={replaying ? 'square' : 'rotate-ccw'} size={14} />{labels(replaying ? 'stopAnimation' : 'playAnimation')}</button>}
-      <div ref={slideRef} onClickCapture={pickChip} className={`tv-screen room room-display ${classes}${together ? ' q-screen kit-screen' : ''}`} data-timer-placed={interactive && timerPlacement ? true : undefined} data-question={questionStage || undefined} data-teams={teamsStage || undefined} data-minigame={device === 'sharedScreen' && minigameReady ? '' : undefined} data-scores={(scoresStage && !scoresLanes) || undefined}
+      <div ref={slideRef} onClickCapture={pickChip} className={`tv-screen room room-display ${classes}${together ? ' q-screen res-on play-on beside-none kit-screen' : ''}`} data-timer-placed={interactive && timerPlacement ? true : undefined} data-question={questionStage || undefined} data-teams={teamsStage || undefined} data-minigame={device === 'sharedScreen' && minigameReady ? '' : undefined} data-scores={(scoresStage && !scoresLanes) || undefined}
         data-slide={challengeStage || (device === 'sharedScreen' && !interactive && stage.kind === 'info' && !roundGraphic) ? '' : undefined} style={style}
         onPointerDown={canvas && !canvas.readOnly ? event => {
           if (!(event.target as HTMLElement).closest('.scene-slide-image')) canvas.selectImage();

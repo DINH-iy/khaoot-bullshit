@@ -3,7 +3,7 @@ import { HopFace, TeamTile, type Waiting } from '../before-results/parts.js';
 import { asGameLanguage } from '../i18n/game-language.js';
 import { currentLanguage } from '../i18n/language.js';
 import { translate } from '../i18n/texts.js';
-import { drawerOf } from '../minigames/draw-together/phone.js';
+import { drawerOf } from '../minigames/draw-together/phone-parts.js';
 import type { IconName } from '../presentation/icons.js';
 import { geoQuestion, streetOf } from '../minigames/where-in-the-world/people.js';
 import { countryName } from '../minigames/where-in-the-world/play-frame.js';

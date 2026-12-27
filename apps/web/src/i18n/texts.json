@@ -5475,14 +5475,8 @@
       "de": "{suit} {rank}",
       "ro": "{rank} de {suit}"
     },
-    "bus-controls.cardAsk": {
-      "en": "Card {number}: {question}"
-    },
     "bus-controls.cardOf": {
       "en": "Card {number} of 4"
-    },
-    "bus-controls.chose": {
-      "en": "chose {choice}"
     },
     "bus-controls.clubs": {
       "en": "Clubs",
@@ -5495,9 +5489,6 @@
       "nl": "Goed",
       "de": "Richtig",
       "ro": "Corect"
-    },
-    "bus-controls.deciding": {
-      "en": "deciding…"
     },
     "bus-controls.diamonds": {
       "en": "Diamonds",
@@ -6756,12 +6747,6 @@
       "de": "Türen",
       "ro": "Uși"
     },
-    "controls.dotActual": {
-      "en": "Actual count",
-      "nl": "Echt aantal",
-      "de": "Anzahl",
-      "ro": "Numărul real"
-    },
     "controls.dotExact": {
       "en": "Exact guess",
       "nl": "Precies goed",
@@ -6798,11 +6783,11 @@
       "de": "Punktemuster",
       "ro": "Model de puncte"
     },
-    "controls.dotPoints": {
-      "en": "+{points} pts",
-      "nl": "+{points} pt",
-      "de": "+{points} Pkt.",
-      "ro": "+{points} pct."
+    "controls.dotSaid": {
+      "en": "You said {count}",
+      "nl": "Jij zei {count}",
+      "de": "Du hast {count} gesagt",
+      "ro": "Ai spus {count}"
     },
     "controls.dotSaved": {
       "en": "Guess saved: {guess}",
@@ -6828,11 +6813,11 @@
       "de": "Schau auf den gemeinsamen Bildschirm.",
       "ro": "Privește ecranul comun."
     },
-    "controls.dotYours": {
-      "en": "Your guess",
-      "nl": "Jouw schatting",
-      "de": "Dein Tipp",
-      "ro": "Estimarea ta"
+    "controls.dotWere": {
+      "en": "There were {count}",
+      "nl": "Het waren er {count}",
+      "de": "Es waren {count}",
+      "ro": "Au fost {count}"
     },
     "controls.drawingOf": {
       "en": "Drawing of {name}",
@@ -7032,11 +7017,29 @@
       "de": "{value} Stimme",
       "ro": "{value} vot"
     },
+    "controls.voteFor": {
+      "en": "Vote for {name}",
+      "nl": "Stem op {name}",
+      "de": "Stimme für {name}",
+      "ro": "Votează {name}"
+    },
     "controls.voteMany": {
       "en": "{value} votes",
       "nl": "{value} stemmen",
       "de": "{value} Stimmen",
       "ro": "{value} voturi"
+    },
+    "controls.voteTap": {
+      "en": "Tap a drawing",
+      "nl": "Tik op een tekening",
+      "de": "Tippe ein Bild an",
+      "ro": "Atinge un desen"
+    },
+    "controls.voteWhich": {
+      "en": "Which is best?",
+      "nl": "Welke is de beste?",
+      "de": "Welches ist das beste?",
+      "ro": "Care e cel mai bun?"
     },
     "controls.voted": {
       "en": "Voted · {count}/{total}",
@@ -7999,7 +8002,7 @@
       "ro": "{count} din {total} au scris un răspuns"
     },
     "draw-together.hostDeciding": {
-      "en": "The host is deciding",
+      "en": "The host decides",
       "nl": "De host beslist",
       "de": "Der Host entscheidet",
       "ro": "Gazda decide"
@@ -8105,6 +8108,12 @@
       "nl": "Klopt dat?",
       "de": "Stimmt das?",
       "ro": "E corect?"
+    },
+    "draw-together.itWas": {
+      "en": "It was",
+      "nl": "Het was",
+      "de": "Es war",
+      "ro": "Era"
     },
     "draw-together.linesUp": {
       "en": "lines up",
@@ -8352,6 +8361,12 @@
       "de": "Die am besten passenden Linien",
       "ro": "Cele mai bine unite linii"
     },
+    "draw-together.quote": {
+      "en": "“{text}”",
+      "nl": "‘{text}’",
+      "de": "„{text}“",
+      "ro": "„{text}”"
+    },
     "draw-together.ready": {
       "en": "Ready",
       "nl": "Klaar",
@@ -8364,23 +8379,11 @@
       "de": "{name} sagte",
       "ro": "{name} a spus"
     },
-    "draw-together.say": {
-      "en": "{name} say",
-      "nl": "{name} zegt",
-      "de": "{name} sagt",
-      "ro": "{name} spune"
-    },
     "draw-together.sceneOf": {
       "en": "Scene {n} of {total}",
       "nl": "Scène {n} van {total}",
       "de": "Szene {n} von {total}",
       "ro": "Scena {n} din {total}"
-    },
-    "draw-together.sceneOfLow": {
-      "en": "scene {n} of {total}",
-      "nl": "scène {n} van {total}",
-      "de": "Szene {n} von {total}",
-      "ro": "scena {n} din {total}"
     },
     "draw-together.sceneReady": {
       "en": "Scene {n} is ready!",
@@ -8545,10 +8548,10 @@
       "ro": "Corect!"
     },
     "draw-together.stampNot": {
-      "en": "Not it!",
-      "nl": "Fout!",
-      "de": "Falsch!",
-      "ro": "Greșit!"
+      "en": "Not quite",
+      "nl": "Net niet",
+      "de": "Nicht ganz",
+      "ro": "Nu chiar"
     },
     "draw-together.stop": {
       "en": "Stop",
@@ -8557,19 +8560,13 @@
       "ro": "Oprește"
     },
     "draw-together.teamDeciding": {
-      "en": "{name} are deciding",
+      "en": "It’s up to {name}",
       "nl": "{name} beslist",
       "de": "{name} entscheidet",
       "ro": "{name} decide"
     },
-    "draw-together.teamGuess": {
-      "en": "Your team’s guess",
-      "nl": "Jullie antwoord",
-      "de": "Euer Tipp",
-      "ro": "Răspunsul echipei"
-    },
     "draw-together.teamOnly": {
-      "en": "Only your team sees these",
+      "en": "Only your team sees this",
       "nl": "Alleen je team ziet dit",
       "de": "Nur dein Team sieht das",
       "ro": "Doar echipa ta vede asta"
@@ -8597,24 +8594,6 @@
       "nl": "Ze raadden het niet",
       "de": "Nicht erraten",
       "ro": "Nu au ghicit"
-    },
-    "draw-together.tvDraw": {
-      "en": "One paper, everyone draws",
-      "nl": "Eén vel, iedereen tekent",
-      "de": "Ein Blatt, alle zeichnen",
-      "ro": "O foaie, toți desenează"
-    },
-    "draw-together.tvEach": {
-      "en": "Everyone draws a scene",
-      "nl": "Iedereen tekent een scène",
-      "de": "Jeder zeichnet eine Szene",
-      "ro": "Fiecare desenează o scenă"
-    },
-    "draw-together.tvPick": {
-      "en": "Pick an idea on your phone",
-      "nl": "Kies een idee op je telefoon",
-      "de": "Wählt eine Idee am Handy",
-      "ro": "Alegeți o idee pe telefon"
     },
     "draw-together.undo": {
       "en": "Undo",
@@ -8658,6 +8637,12 @@
       "de": "Ja, ich",
       "ro": "Da, eu"
     },
+    "draw-together.yesRight": {
+      "en": "Yes!",
+      "nl": "Ja!",
+      "de": "Ja!",
+      "ro": "Da!"
+    },
     "draw-together.you": {
       "en": "You",
       "nl": "Jij",
@@ -8665,16 +8650,16 @@
       "ro": "Tu"
     },
     "draw-together.youClose": {
-      "en": "So close!",
-      "nl": "Bijna goed!",
-      "de": "Ganz knapp!",
-      "ro": "Foarte aproape!"
+      "en": "Your team was close",
+      "nl": "Je team zat er dichtbij",
+      "de": "Dein Team war nah dran",
+      "ro": "Echipa ta a fost aproape"
     },
     "draw-together.youGot": {
-      "en": "You got it!",
-      "nl": "Geraden!",
-      "de": "Erraten!",
-      "ro": "Ați ghicit!"
+      "en": "Your team got it",
+      "nl": "Je team had het goed",
+      "de": "Dein Team hat es erraten",
+      "ro": "Echipa ta a ghicit"
     },
     "draw-together.youNot": {
       "en": "Not this time",
@@ -24192,10 +24177,10 @@
       "ro": "{count} puncte"
     },
     "game-texts.minigame.voteBest": {
-      "en": "Vote for the best drawing",
-      "nl": "Stem op de beste tekening",
-      "de": "Stimme für die beste Zeichnung",
-      "ro": "Votează cel mai bun desen"
+      "en": "Which drawing is best?",
+      "nl": "Welke tekening is de beste?",
+      "de": "Welches Bild ist das beste?",
+      "ro": "Care desen e cel mai bun?"
     },
     "game-texts.minigame.wait": {
       "en": "Wait for it…",

@@ -18,8 +18,8 @@ import { formatPoints } from '../../room/results.js';
 import type { Result } from './countdown.js';
 import { RelayDrawing } from '../relay-drawing/relay-drawing.js';
 import { UndercoverTable, type UndercoverAct } from '../undercover/undercover.js';
-import { TogetherPhone, type TogetherAct } from '../draw-together/phone.js';
-import { TogetherScreen } from '../draw-together/screen.js';
+import { TogetherPhone } from '../draw-together/phone.js';
+import type { TogetherAct } from '../draw-together/phone-parts.js';
 import type { TogetherLive } from '../draw-together/live-lines.js';
 import { StepPhone, StepScreen, type SendMove } from './steps/step-game.js';
 import { useServerNow } from './clock.js';
@@ -95,9 +95,9 @@ export function MinigameStage({ state, stage, offset, canPlay, disabled, onResul
   const settings = minigame.settings as MinigameSettings;
   // Draw together: its own screens, step by step (page 54).
   if (minigame.game === 'draw-together') { if (!minigame.together) return null;
-    if (state.view.status === 'PAUSED') return <p className="mg-paused" role="status">{t('phase.paused')}</p>;
-    return state.role === 'player' && live.together ? <TogetherPhone state={state} stage={stage} view={minigame.together} offset={offset} remaining={remaining} disabled={disabled} act={(action, extra) => onTogether?.(action, extra)} live={live.together} />
-      : <TogetherScreen state={state} stage={stage} view={minigame.together} offset={offset} remaining={remaining} />; }
+    // The shared screen has it in while-playing/together.tsx.
+    if (state.role !== 'player' || !live.together) return null; if (state.view.status === 'PAUSED') return <p className="mg-paused" role="status">{t('phase.paused')}</p>;
+    return <TogetherPhone state={state} stage={stage} view={minigame.together} offset={offset} remaining={remaining} disabled={disabled} act={(action, extra) => onTogether?.(action, extra)} live={live.together} />; }
   if (minigame.game === 'relay-drawing') return state.view.status === 'PAUSED' ? <p className="mg-paused" role="status">{t('phase.paused')}</p>
     : <RelayDrawing state={state} stage={stage} offset={offset} canPlay={canPlay} disabled={disabled} onVote={(teamId, value = 0) => send({ value, teamId })} onPart={onPart} live={live} />;
   // Undercover / Mr. White: one table for everyone, each phone with its own secret word.

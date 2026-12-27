@@ -1606,3 +1606,20 @@ Whose flag, Whose shape, Neighbours, Draw the border, Hot and cold and Paint it.
 | Paint it, how much was right | *86% right* for 860 points | The part that was right less what was painted outside it | It is what the points count; the share alone could put a lower number above a higher one. |
 | Draw the border, phone | *So close!* | That when the line scores about 60% or more, else *This is the border* | It is not true for every line. |
 | No answer, one neighbour only, nobody found it | Not drawn | *Nobody tapped a country*, *Mila found it*, *Nobody found Nairobi* | One fact, like the other results. |
+
+## 74 The last old screens, part 4: the vote, Draw together, one bus and Count the Dots (27 Dec 2026)
+
+| Where | On the board | Built | Why |
+| --- | --- | --- | --- |
+| Every drawing | Wide | On a wide white sheet, the drawing itself square in the middle | Phones draw on a square paper; stretching or cutting would change the drawing. |
+| Under the vote, one bus and the picking | Up to the bottom | A little shorter when the round shows its points note there | The note may not lie over a team. |
+| One bus, the title | *Between them, or outside?* | *Inside or outside?* | Asked: the same question as the other version of the bus. |
+| One bus, a phone that is done | Not drawn | Its small cards and sips, as in the other version of the bus | Asked: the phone stays the same as the other version. |
+| Draw together, who guesses | Moving faces | Also a tick on who sent a guess | The other games do this too. |
+| Draw together, who decides | *The Jets decide* | *It’s up to Jets* | It must also be right for a team called Blue. |
+| Draw together, the drawing on phones | Wide and low | Higher when the phone has room | The square drawing is larger that way. |
+| Draw together, the medal and place on a phone's answer | One player's | The team's place in this round, and its place with these points counted | The points of this round are added to the scores only at the end. |
+| Draw together, phone: your part, the next scene and drawing | Not drawn | As they were | They are not on the board. |
+| Draw together, the end screen | As it is | The scene's own title moved to the small line at the top | It pushed the drawings over the title. |
+| The vote, a phone with more drawings than fit | Not drawn | They scroll, the button stays | |
+| A slide the maker laid out (text boxes, moved pictures) | Not drawn | These rounds use the new screens there too | The old ones also filled the whole screen; a clock the maker placed stays where it is. |

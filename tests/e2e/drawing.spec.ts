@@ -69,12 +69,11 @@ test('players draw blind and vote, draw the roundest circle, and pass the pencil
   await ada.getByRole('button', { name: /^Vote for \d+$/ }).click();
   await host.getByRole('button', { name: 'Close answers' }).click();
   await host.getByRole('button', { name: 'Reveal results' }).click();
-  // A revealed vote on pictures opens on its winner (page 41).
-  await expect(host.getByRole('region', { name: 'Most votes' }).getByRole('img', { name: /Drawn by (Ada|Bo)/ })).toBeVisible();
+  // The result has everybody's drawing with who made it.
+  await expect(host.getByRole('img', { name: /^Drawn by (Ada|Bo)$/ }).first()).toBeVisible();
 
-  // Next goes from the winner to the wall; the next Next moves on.
+  // From the winner to everybody's drawings, then on.
   await host.getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(host.getByRole('region', { name: 'Most votes' })).toHaveCount(0);
   // The doodle to finish is skipped; then the roundest circle.
   await host.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(ada.locator('.drawing-surface path')).not.toHaveCount(0); // the doodle is under the pad
@@ -100,8 +99,8 @@ test('players draw blind and vote, draw the roundest circle, and pass the pencil
   await startMinigame(host);
   for (const phone of phones) await expect(phone.getByText('Your turn! Add to the drawing')).toBeVisible({ timeout: 10_000 });
   await draw(ada, [[0.1, 0.9], [0.9, 0.9], [0.5, 0.2], [0.1, 0.9]]);
-  // Live: the shared screen shows Ada's stroke before her turn is sent.
-  await expect(host.locator('.mg-relay-screen .drawing-view path')).toHaveCount(1);
+  // The shared screen says who draws; the drawings come with the vote.
+  await expect(host.getByText('Ada draws').first()).toBeVisible();
   await ada.getByRole('button', { name: 'Send my drawing' }).click();
   // Bo draws with the keyboard: pen down, move, pen up.
   const pad = bo.getByRole('application', { name: "Your team's drawing, your turn" });
@@ -110,10 +109,10 @@ test('players draw blind and vote, draw the roundest circle, and pass the pencil
   for (let step = 0; step < 4; step++) await bo.keyboard.press('Shift+ArrowDown');
   await bo.keyboard.press('Enter');
   await expect(bo.locator('.drawing-surface path')).toHaveCount(1);
-  await expect(host.locator('.mg-relay-screen .drawing-view path')).toHaveCount(2);
   // Bo's strokes are sent by themselves when the turn ends; then both vote.
-  for (const phone of phones) await expect(phone.getByRole('group', { name: 'Vote for the best drawing' })).toBeVisible({ timeout: 25_000 });
-  for (const phone of phones) { await phone.getByRole('radio').first().check(); await phone.getByRole('button', { name: 'Save vote' }).click(); await expect(phone.getByText('Your vote is in!')).toBeVisible(); }
+  for (const phone of phones) await expect(phone.getByRole('radiogroup', { name: 'Which is best?' })).toBeVisible({ timeout: 25_000 });
+  await expect(host.getByRole('heading', { name: 'Which drawing is best?' }).first()).toBeVisible(); await expect(host.locator('.play-sheet .drawing-view path')).toHaveCount(2);
+  for (const phone of phones) { await phone.getByRole('radio').first().click(); await phone.getByRole('button', { name: /^Vote for / }).click(); await expect(phone.getByText('Your vote is in!')).toBeVisible(); }
   await host.getByRole('button', { name: 'Close answers' }).click();
   await host.getByRole('button', { name: 'Reveal results' }).click();
   // Each team's picture in a frame of its own (page 60), and what every member got in the ranking.

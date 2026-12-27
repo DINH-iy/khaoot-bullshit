@@ -1,0 +1,16 @@
+/* Count the Dots on a phone, the result (canvas page 74): your guess and the real number on one line. */
+.dot-line { position: relative; width: 100%; height: calc(190 * var(--pu, 1px)); }
+.dot-line > * { position: absolute; }
+.dot-line-bar { left: 0; right: 0; top: calc(100 * var(--pu, 1px)); height: calc(12 * var(--pu, 1px)); border-radius: 99px; background: color-mix(in srgb, var(--r-text) 22%, transparent); }
+.dot-line-own { top: calc(96 * var(--pu, 1px)); width: calc(20 * var(--pu, 1px)); height: calc(20 * var(--pu, 1px)); margin-left: calc(-10 * var(--pu, 1px)); border-radius: 50%; background: var(--r-text); }
+.dot-line-real { top: calc(74 * var(--pu, 1px)); height: calc(64 * var(--pu, 1px)); width: calc(8 * var(--pu, 1px)); margin-left: calc(-4 * var(--pu, 1px)); background: radial-gradient(circle closest-side, var(--r-accent) 92%, transparent) 0 0 / 100% calc(14 * var(--pu, 1px)); }
+.dot-line-face { top: calc(4 * var(--pu, 1px)); transform: translateX(-50%); } .dot-line-face .avatar { width: calc(76 * var(--pu, 1px)); height: calc(76 * var(--pu, 1px)); }
+.dot-line > :is(b, strong) { top: calc(150 * var(--pu, 1px)); transform: translateX(-50%); font-family: var(--r-heading-font, inherit); font-size: calc(28 * var(--ph, 1px)); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.dot-line > b { color: var(--r-muted); } .room .dot-line > strong { top: calc(145 * var(--pu, 1px)); color: var(--r-accent); font-size: calc(36 * var(--ph, 1px)); }
+.room .dot-told > .pm-card { flex: none; }
+@media (max-height: 700px) { .dot-line { zoom: .8; } }
+/* On its side: the title and the card on the left, the line beside them. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .room.room-player.kit-phone:not(.phone-screen) .dot-told.mg-field:has(> .mg-field-area) { grid-template: auto auto / minmax(0, 1fr) minmax(0, 1fr); align-content: center; }
+  .room.room-player.kit-phone:not(.phone-screen) .dot-told.mg-field > .play-title-box { grid-row: 1; } .room.room-player.kit-phone:not(.phone-screen) .dot-told.mg-field > .pm-card { grid-row: 2; margin: 0; }
+}

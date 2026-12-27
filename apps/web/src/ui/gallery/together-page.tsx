@@ -4,7 +4,8 @@ import { LookContext, themeClass, themeStyle, useBuiltLook } from '../../present
 import { PhoneControlsContext, previewControls, TeamMark } from '../../room-extras/phone-line.js';
 import { MinigamePhoneHead } from '../../minigames/shared/frame/phone-frame.js';
 import { TogetherPhone } from '../../minigames/draw-together/phone.js';
-import { TogetherEnd, TogetherScreen } from '../../minigames/draw-together/screen.js';
+import { TogetherEnd } from '../../minigames/draw-together/screen.js';
+import { PlayScreen } from '../../while-playing/screen.js';
 import { createTogetherLines } from '../../minigames/draw-together/live-lines.js';
 import { sampleTogether, type SampleOptions } from '../../minigames/draw-together/sample-view.js';
 import { ScreenLetterbox } from '../../room/screen-letterbox.js';
@@ -46,8 +47,8 @@ export function TogetherPage({ params }: { params: URLSearchParams }) {
       store.set({ stageRunId: stage.id, turn: view.turn, paper: part.paper, part: part.part }, film[1]!.slice(0, sample.settings.moving ? 3 : 1).map(drawing => drawing.strokes.map(stroke => [stroke]))); }
     return store; });
   const left = entry.left ?? null; const team = stage.teams!.teams[0]!;
-  if (entry.as === 'screen') return <LookContext.Provider value={look}><ScreenLetterbox lookClass={themeClass(theme)} lookStyle={themeStyle(theme)}><main className={`room room-display q-screen kit-screen ${themeClass(theme)}`} style={themeStyle(theme)}>
-    <div className="room-grid"><div className="room-main"><section className="stage-card kind-minigame"><div className="answers-slot"><div>{entry.phase === 'end' ? <TogetherEnd state={state as RoomSnapshot} stage={stage} view={view} /> : <TogetherScreen state={state as RoomSnapshot} stage={stage} view={view} offset={0} remaining={left} />}</div></div></section></div></div></main></ScreenLetterbox></LookContext.Provider>;
+  if (entry.as === 'screen') return <LookContext.Provider value={look}><ScreenLetterbox lookClass={themeClass(theme)} lookStyle={themeStyle(theme)}><main className={`room room-display q-screen kit-screen ${entry.phase === 'end' ? '' : 'res-on play-on beside-none '}${themeClass(theme)}`} style={themeStyle(theme)}>
+    <div className="room-grid"><div className="room-main"><section className="stage-card kind-minigame"><div className="answers-slot"><div className={entry.phase === 'end' ? undefined : 'results-slot'}>{entry.phase === 'end' ? <TogetherEnd state={state as RoomSnapshot} stage={stage} view={view} /> : <PlayScreen state={state as RoomSnapshot} stage={stage} offset={0} remaining={left} live={null} />}</div></div></section></div></div></main></ScreenLetterbox></LookContext.Provider>;
   return <LookContext.Provider value={look}><PhoneControlsContext.Provider value={previewControls(true)}><main className={`room room-player q-phone kit-phone ${themeClass(theme)}`} style={themeStyle(theme)}>
     <MinigamePhoneHead stage={stage} moment="play" remaining={left} team={{ mark: <TeamMark team={team} />, sub: team.name, crown: false, color: team.color }} preview />
     <div className="room-grid"><div className="room-main"><section className="stage-card kind-minigame"><div className="answers-slot"><div>

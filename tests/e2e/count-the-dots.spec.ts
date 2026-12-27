@@ -134,7 +134,7 @@ test('Count the Dots shows one pattern on both displays and accepts a guess whil
     await expect(board(display)).toBeInViewport({ ratio: 1 });
     await expect(guess).toBeEnabled();
     await expect(guess).toHaveAttribute('inputmode', 'numeric');
-    const positions = (page: typeof host) => board(page).locator('span[aria-hidden="true"]').evaluateAll(dots => dots.map(dot => dot.getAttribute('style')));
+    const positions = (page: typeof host) => board(page).locator('circle').evaluateAll(dots => dots.map(dot => `${dot.getAttribute('cx')}:${dot.getAttribute('cy')}`));
     const dots = await positions(host);
     expect(dots).toHaveLength(100);
     expect(await positions(display)).toEqual(dots);
@@ -175,10 +175,9 @@ test('Count the Dots shows one pattern on both displays and accepts a guess whil
     }
     await expect(display.locator('.res ol > li').first()).toContainText(String(dots.length - 1));
     const phoneResult = phone.getByRole('region', { name: 'Results', exact: true });
-    await expect(phoneResult.getByText('Actual count', { exact: true })).toBeVisible();
-    await expect(phoneResult.getByText(String(dots.length), { exact: true })).toBeVisible();
-    await expect(phoneResult.getByRole('status')).toContainText('1 off');
+    await expect(phoneResult.getByText(`There were ${dots.length}`, { exact: true })).toBeVisible();
     await expect(phoneResult.getByText('Points this round', { exact: true })).toHaveCount(0);
+    await expect(phoneResult.getByRole('status')).toHaveText(`You said ${dots.length - 1}`);
     await expect(board(phone)).toHaveCount(0);
   } finally {
     await mobile.close();

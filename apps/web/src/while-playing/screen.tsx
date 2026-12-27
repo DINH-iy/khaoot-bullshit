@@ -1,8 +1,9 @@
-import { isMapGameName, type MinigameKey, type RoomSnapshot } from '@party/contracts';
+import { isMapGameName, type MinigameKey, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
 import { useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { People, Pic, type Waiting } from '../before-results/parts.js';
 import { useFit } from '../how-it-works/fit.js';
 import type { MinigameLive } from '../minigames/shared/minigame-stage.js';
+import { roundQuestion } from '../minigames/bus/cards.js';
 import { howItWorks } from '../minigames/shared/frame/how-steps.js';
 import { translate } from '../i18n/texts.js';
 import { GAME_COVERS } from '../presentation/game-covers.js';
@@ -12,34 +13,44 @@ import { useLook, useText } from '../presentation/look.js';
 import { at, u } from '../results/parts.js';
 import type { Stage } from '../results/model.js';
 import { captainRound, hidesChip, progressText, ScoreChips, withRound } from '../room/question-stage.js';
-import { FEW, gamePlay, type PlayProps } from './games.js';
+import { busStep, FEW, gamePlay, minigameVotes, type PlayProps } from './games.js';
 import { PlayClock, PlayersTop, topEnd, topWidth } from './head.js';
 import { isMapRound, MapLayer } from './map-layer.js';
 import { useNumberStep } from '../minigames/where-in-the-world/number-moment.js';
 import { mapIcon, mapQuestion, TogetherPlay } from './maps.js';
+import { OneBus, turnedCards } from './one-bus.js';
 import { Ask } from './parts.js';
+import { PencilVote, voters } from './pencil-vote.js';
 import { besideOf, roundKind, RoundPicture } from './rounds.js';
 import { namesDone, playingPeople } from './status.js';
+import { togetherShow } from './together.js';
 import { playText as t } from './words.js';
 import './while-playing.css';
 
 // The shared screen while people play (canvas page 64): the game's name, everybody busy or done, the time, and one big thing.
 
 interface Props { state: RoomSnapshot; stage: Stage; offset: number; remaining: number | null; timerRef?: RefObject<HTMLDivElement | null> | undefined;
-  goAt?: string | null; taps?: PlayProps['taps']; /** The round's own live map, street or shape. */ live?: ReactNode; probes?: MinigameLive['probes']; /** The scene has its own place for the time or the points. */ captains?: boolean; /** The host's own buttons in this round, on the host's screen only. */ tools?: ReactNode }
-interface Shown { icon: IconName; name: string; tint: number; words: string; clock: boolean; /** Small at the top. */ top: boolean; body: ReactNode; under?: ReactNode; many?: boolean }
+  goAt?: string | null; taps?: PlayProps['taps']; /** The round's own live map, street or shape. */ live?: ReactNode; probes?: MinigameLive['probes']; /** What a team is still drawing (Pass the pencil). */ strokes?: MinigameLive['strokes']; /** The scene has its own place for the time or the points. */ captains?: boolean; /** The host's own buttons in this round, on the host's screen only. */ tools?: ReactNode }
+interface Shown { icon: IconName; name: string; tint: number; words: string; clock: boolean; /** Small at the top. */ top: boolean; body: ReactNode; under?: ReactNode; many?: boolean; /** Who stands at the top, when it is not everybody in the round. */ people?: Waiting[] }
 
 /** The time of games where knowing it is the game is not shown. */
 const NO_CLOCK: readonly MinigameKey[] = ['reaction', 'stop-clock'];
 const CENTRE = [64, 84, 1312, 101] as const;
+const Title = ({ text, top, size }: { text: string; top: number; size: number }) => <h2 className="res-title" data-fit="title" style={{ top: u(top), '--size': size } as CSSProperties}>{text}</h2>;
 
-function useShown({ state, stage, offset, goAt = null, taps = [] }: Props, people: Waiting[]): Shown | null {
-  const { minigame } = stage; const number = useNumberStep(stage, offset);
+function useShown({ state, stage, offset, goAt = null, taps = [], strokes }: Props, people: Waiting[]): Shown | null {
+  const text = useText(); const { minigame } = stage; const number = useNumberStep(stage, offset);
   // A map scene that still has its game's name as the question has none of its own.
   const own = isMapRound(stage) && isMapGameName(stage.prompt) ? '' : stage.prompt.trim();
   if (minigame) {
     const game = minigame.game as MinigameKey; const { tint, name } = howItWorks(game, minigame.settings as Record<string, unknown>, false); const icon = GAME_COVERS[game].icon; const map = game === 'where-in-the-world'; const clock = !NO_CLOCK.includes(game);
     const title = map ? name : gameName(game); const asks = own && own.toLocaleLowerCase() !== title.toLocaleLowerCase() ? own : '';
+    const base = { icon, tint, name: withRound(stage, asks || title) };
+    const show = minigame.together && togetherShow({ state, stage, view: minigame.together, offset }); if (show) return { ...base, clock: show.clock, top: false, words: show.words, body: <>{show.title && <Title text={show.title} top={92} size={72} />}{show.body}</> };
+    if (minigame.relay && people[0]?.entrant.team && minigameVotes(stage, offset)) { const words = (minigame.settings as { animation?: boolean }).animation ? translate('animation-relay', 'guess') : text('minigame.voteBest');
+      return { ...base, clock, top: true, words, people: voters(stage, people), body: <><Title text={words} top={110} size={68} /><PencilVote state={state} stage={stage} people={people} strokes={strokes} /></> }; }
+    if (game === 'bus' && (minigame.settings as Partial<MinigameSettings<'bus'>>).oneBus) { const now = minigame.steps?.sides.some(side => side.options) ? busStep(stage) : 4; const words = roundQuestion(now, turnedCards(stage), minigame.settings as MinigameSettings<'bus'>);
+      return { ...base, clock, top: false, words, body: <><Title text={words} top={92} size={72} /><OneBus state={state} stage={stage} now={now} /></> }; }
     if (map || (game === 'draw-together' && minigame.together)) { const words = map ? mapQuestion(stage, state, number) : t('drawPart'); const line = map && words === own ? title : asks || title;
       return { icon: map ? mapIcon(stage) : icon, tint, clock, top: true, name: withRound(stage, line), words, body: <><Ask text={words} box={[64, map ? 100 : 104, 1312, 96]} size={60} />{!map && <TogetherPlay view={minigame.together!} people={people} />}</> }; }
     const play = gamePlay({ state, stage, people, offset, goAt, taps }, asks); if (!play) return null; const usesOwn = play.title === asks; const stand = play.people; const many = Boolean(stand && !people[0]?.entrant.team && people.length > FEW); const aside = game === 'red-or-black-roulette'; const size = many && !aside ? 70 : play.size ?? 84;
@@ -56,10 +67,10 @@ function useShown({ state, stage, offset, goAt = null, taps = [] }: Props, peopl
 
 export function PlayScreen(props: Props) {
   const { state, stage, remaining, timerRef, captains, tools } = props; const root = useRef<HTMLElement>(null); const { theme } = useLook(); const text = useText();
-  const known = playingPeople(state, stage); const people = namesDone(stage) ? known : known.map(({ entrant, out }) => ({ entrant, out })); const shown = useShown(props, people); const paused = state.view.status === 'PAUSED';
+  const known = playingPeople(state, stage); const round = namesDone(stage) ? known : known.map(({ entrant, out }) => ({ entrant, out })); const shown = useShown(props, round); const people = shown?.people ?? round; const paused = state.view.status === 'PAUSED';
   useFit(root, `${stage.id}|${shown?.words ?? ''}|${shown?.name ?? ''}|${people.length}|${theme.font ?? ''}`);
   if (!shown) return null;
-  const clock = shown.clock && stage.status === 'ACTIVE' && (remaining !== null || Boolean(stage.clockWaitMs)); const right = topEnd(shown.clock && Boolean(stage.timerMs || clock));
+  const clock = shown.clock && !stage.timerPlacement && stage.status === 'ACTIVE' && (remaining !== null || Boolean(stage.clockWaitMs)); const right = topEnd(shown.clock && Boolean(stage.timerMs || clock));
   // Who has bet is not said by name here: only how many, like Who wrote this?.
   const counted = !namesDone(stage) ? { done: stage.submittedCount, total: stage.eligibleCount } : null; const hidden = hidesChip(stage, 'teams') && Boolean(people[0]?.entrant.team); const top = shown.top && !hidden;
   const bettors = stage.duel?.duelistIds ? people.filter(who => !stage.duel!.duelistIds!.includes(who.entrant.key)) : people;

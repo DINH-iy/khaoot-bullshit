@@ -9,7 +9,7 @@ import { useText } from '../../presentation/look.js';
 import { ResultFacts, type ResultFact } from './result-facts.js';
 import { CutResult } from '../cut-the-line/cut-result.js';
 import { AngleComparison } from '../match-the-angle/match-angle.js';
-import { DotPhoneResult } from '../count-the-dots/count-dots.js';
+import { DotPhoneResult } from '../count-the-dots/dot-result.js';
 import { GraphChart } from '../draw-the-graph/graph-chart.js';
 import { CoinFace, CoinReveal } from '../heads-or-tails/coin.js';
 import { betSummary, RouletteReveal } from '../red-or-black-roulette/roulette.js';
@@ -29,7 +29,7 @@ import { GeoPlayResult } from '../where-in-the-world/phone-result-modes.js';
 import { Icon } from '../../presentation/icons.js';
 import { Avatar } from '../../players/avatar.js';
 import { PlaceCard } from '../../room/place-card.js';
-import { TogetherPhoneResult } from '../draw-together/phone-end.js';
+import { TogetherPhoneResult } from '../draw-together/phone-answer.js';
 import { ResultPoints } from '../../room/reveal-stage.js';
 import './phone-result.css';
 import './frame/frame.css';
@@ -40,8 +40,13 @@ type Answer = Extract<Reveal['answer'], { kind: 'minigame' }>;
 export function MinigamePhoneResult({ stage, state, answer, reveal, label, offset }: {
   stage: Stage; state: RoomSnapshot; answer: Answer; reveal: Reveal; label: string; offset: number;
 }) {
-  if (stage.minigame?.together) return <TogetherPhoneResult state={state} stage={stage} view={stage.minigame.together} offset={offset} awardMilli={reveal.awards.find(award => award.playerId === state.selfPlayerId)?.amountMilli} />;
+  if (stage.minigame?.together) return <TogetherPhoneResult state={state} stage={stage} view={stage.minigame.together} offset={offset} place={ownPlace(state, stage, answer)} awardMilli={reveal.awards.find(award => award.playerId === state.selfPlayerId)?.amountMilli} />;
   return <PhoneResult stage={stage} state={state} answer={answer} reveal={reveal} label={label} offset={offset} />;
+}
+/** The place of this phone's team, or its own. */
+function ownPlace(state: RoomSnapshot, stage: Stage, answer: Answer): number | null {
+  const team = stage.teams?.teams.find(entry => entry.memberIds.includes(state.selfPlayerId ?? ''));
+  return (team && answer.entries.find(entry => !entry.playerId && entry.teamId === team.teamId)?.place) ?? answer.entries.find(entry => entry.playerId !== null && entry.playerId === state.selfPlayerId)?.place ?? null;
 }
 function PhoneResult({ stage, state, answer, reveal, label, offset }: { stage: Stage; state: RoomSnapshot; answer: Answer; reveal: Reveal; label: string; offset: number }) {
   const t = useTexts('minigame-phone-results'); const kit = useTexts('minigame-kit'); const coinText = useTexts('coin');
@@ -81,9 +86,9 @@ function PhoneResult({ stage, state, answer, reveal, label, offset }: { stage: S
   if (game === 'where-in-the-world' && arcadePlaces) return <ArcadeMapReveal state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} />;
   if (game === 'where-in-the-world') return <GeoPhoneResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} place={place ?? null} label={label} />;
   if (answer.dotCount !== undefined) {
-    const result = <><DotPhoneResult count={answer.dotCount} guess={own?.dotGuess} points={points} label={text('results.title')} />{everyone}</>;
-    return <div className="mg-result-page">{answer.dotReveal ? <DotReveal pattern={answer.dotReveal.pattern} startedAt={answer.dotReveal.startedAt} offset={offset}
-      easing={RevealEasingSchema.safeParse(stage.minigame?.settings['revealEasing']).data ?? DEFAULT_REVEAL_EASING}>{result}</DotReveal> : result}<PlaceCard state={state} stage={stage} /></div>;
+    const result = <><DotPhoneResult state={state} stage={stage} count={answer.dotCount} guess={own?.dotGuess} place={place ?? null} earned={BigInt(award?.amountMilli ?? 0)} label={text('results.title')} />{everyone}</>;
+    return answer.dotReveal ? <DotReveal pattern={answer.dotReveal.pattern} startedAt={answer.dotReveal.startedAt} offset={offset}
+      easing={RevealEasingSchema.safeParse(stage.minigame?.settings['revealEasing']).data ?? DEFAULT_REVEAL_EASING}>{result}</DotReveal> : result;
   }
 
   let facts: ResultFact[] = [];

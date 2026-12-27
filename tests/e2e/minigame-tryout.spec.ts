@@ -137,7 +137,7 @@ test('every hosted minigame opens and reveals a compact phone result in the benc
     'stop-clock': '.mg-stop-clock', 'lucky-doors': '.door-picks', 'perfect-circle': '.drawing-pad', 'cut-the-line': '.mg-cut-line',
     'match-the-angle': '.mg-match-angle', 'count-the-dots': '.mg-dot-form', 'draw-the-graph': '.graph-phone',
     'heads-or-tails': '.mg-coin-phone .play-pair', 'red-or-black-roulette': '.roulette-table',
-    'relay-drawing': '.mg-relay', 'brick-rally': '.brick-rally', bus: '.bus-picks', majority: '.step-majority .play-pair', hangman: '.hangman-keys', 'draw-together': '.dt-phone',
+    'relay-drawing': '.mg-relay', 'brick-rally': '.brick-rally', bus: '.bus-picks', majority: '.step-majority .play-pair', hangman: '.hangman-keys', 'draw-together': '.dt-step, .dt-phone',
     // Two bench phones are too few for Undercover: it says so (the three-phone game is tested below).
     undercover: '.uc-few', 'where-in-the-world': '.geo-phone:not(.geo-phone-result)',
   };
@@ -183,7 +183,7 @@ test('every hosted minigame opens and reveals a compact phone result in the benc
     if (game === 'draw-together') continue;
     await host.getByRole('button', { name: 'Close answers', exact: true }).click();
     await expect(active).toHaveCount(0);
-    const result = phone.locator('.mg-personal-result, .dot-result, .geo-phone-result');
+    const result = phone.locator('.mg-personal-result, .dot-told, .geo-phone-result');
     await expect(result).toBeVisible();
     expect(await result.evaluate(overflow), `${game} result`).toEqual({ horizontal: 0, underMenu: 0 });
     await expect(phone.locator('.res-phone')).toHaveCount(0);

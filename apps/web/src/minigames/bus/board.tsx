@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { BUS_RAINBOW, BusViewSchema, busRainbowOpen, SUITS, type BusGuess, type MinigameSettings, type PlayingCard } from '@party/contracts';
 import { translate, useTexts, type TextKeyOf, hasText } from '../../i18n/texts.js';
+import { cardName, rankText, roundQuestion, SUIT } from './cards.js';
 import './bus.css';
 import { currentLanguage } from '../../i18n/language.js';
 import type { StepControlProps, StepRenderer, StepScreenProps } from '../shared/steps/step-game.js';
@@ -8,16 +9,7 @@ import { SideFace } from '../shared/steps/side-face.js';
 import { PhoneTitle, TileWord } from '../shared/frame/phone-title.js';
 import { Icon } from '../../presentation/icons.js';
 
-// Suits as playing-card symbols (text presentation, never emoji), red or black.
-const SUIT = { hearts: '♥︎', diamonds: '♦︎', clubs: '♣︎', spades: '♠︎' } as const;
-const RANK: Record<number, string> = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
-const RANK_NAME = { 11: 'jack', 12: 'queen', 13: 'king', 14: 'ace' } as const;
 const b = (key: TextKeyOf<'bus-controls'>, values?: Record<string, string | number>) => translate('bus-controls', key, values);
-const cardName = (card: PlayingCard | undefined) => {
-  if (!card) return b('down');
-  const rank = RANK_NAME[card.rank as keyof typeof RANK_NAME];
-  return b('card', { rank: rank ? b(rank) : card.rank, suit: b(card.suit) });
-};
 const busView = (view: unknown) => { const parsed = BusViewSchema.safeParse(view); return parsed.success ? parsed.data : { cards: [], guesses: [], right: [], sips: 0 }; };
 const sipText = (count: number) => b(count === 1 ? 'sip' : 'sips', { count });
 
@@ -27,13 +19,12 @@ function Card({ card, right }: { card: PlayingCard | undefined; right: boolean |
   if (!card) return <span className="bus-card down" role="img" aria-label={t('down')} />;
   const red = card.suit === 'hearts' || card.suit === 'diamonds';
   return <span className={`bus-card${red ? ' red' : ''}${right === false ? ' wrong' : ''}`} role="img" aria-label={`${cardName(card)}${right === undefined ? '' : `, ${t(right ? 'correct' : 'wrong')}`}`}>
-    <span className="bus-rank" aria-hidden="true">{RANK[card.rank] ?? card.rank}</span><span className="bus-suit" aria-hidden="true">{SUIT[card.suit]}</span>
+    <span className="bus-rank" aria-hidden="true">{rankText(card.rank)}</span><span className="bus-suit" aria-hidden="true">{SUIT[card.suit]}</span>
     {right !== undefined && <span className={`bus-mark ${right ? 'right' : 'wrong'}`} aria-hidden="true">{right ? '✓' : '✗'}</span>}
   </span>;
 }
 
-const short = (card: PlayingCard) => `${RANK[card.rank] ?? card.rank}${SUIT[card.suit]}`;
-const rankText = (rank: number) => RANK[rank] ?? String(rank);
+const short = (card: PlayingCard) => `${rankText(card.rank)}${SUIT[card.suit]}`;
 const or = (values: string[]) => new Intl.ListFormat(currentLanguage(), { type: 'disjunction' }).format(values);
 const isRed = (suit: PlayingCard['suit']) => suit === 'hearts' || suit === 'diamonds';
 
@@ -59,12 +50,12 @@ function BusPlay({ options, view, settings, step, team, note, disabled, onChoose
   const rules = settings as MinigameSettings<'bus'>; const { cards, right, guesses } = busView(view);
   const rainbow = options.includes(BUS_RAINBOW); const sips = sipText(rules.sips[step] ?? 0);
   const last = right.length - 1;
-  const button = (option: string, className: string, content: ReactNode, label?: string) => <button key={option} type="button" className={`play-tile bus-pick ${className}`}
+  // One bus for everyone: this side guessed the card and waits until every side has (the card turns then).
+  const waiting = options.length === 0 && rules.oneBus === true;
+  const button = (option: string, className: string, content: ReactNode, label?: string) => <button key={option} type="button" className={`play-tile bus-pick ${className}${waiting && guesses[step] === option ? ' is-chosen' : ''}`}
     disabled={disabled || !options.includes(option)} aria-label={label} onClick={() => onChoose(option)}>{content}</button>;
   const ranges = step === 2 && cards.length >= 2 ? between(cards) : null;
   const missing = rainbow ? SUITS.find(suit => !cards.slice(0, 3).some(card => card.suit === suit)) : undefined;
-  // One bus for everyone: this side guessed the card and waits until every side has (the card turns then).
-  const waiting = options.length === 0 && (settings as MinigameSettings<'bus'>).oneBus === true;
   return <div className="mg-field bus-field">
     <div className="bus-progress" aria-hidden="true">{[0, 1, 2, 3].map(at => <span key={at} className={at < right.length ? right[at] ? 'is-right' : 'is-wrong' : at === step ? 'is-now' : ''} />)}</div>
     <div className="bus-ask">
@@ -86,23 +77,6 @@ function BusPlay({ options, view, settings, step, team, note, disabled, onChoose
   </div>;
 }
 
-/** Board MgTv_bus with one bus for everyone: the shared cards big, what each card asks under it, and a chip per side with its pick for this card. */
-function OneBus({ state, sides }: StepScreenProps) {
-  const views = sides.map(side => busView(side.view)); const turned = views.reduce((most, view) => view.cards.length > most.length ? view.cards : most, [] as PlayingCard[]);
-  const now = Math.min(turned.length, 3); const done = sides.every(side => !side.options);
-  const asks = [b('roundOne'), b('roundTwo'), b('roundThree'), b('roundFour')];
-  return <div className="bus-one mg-tv-fill">
-    <p className="mg-tv-title">{done ? b('busDone') : b('cardAsk', { number: now + 1, question: ask(now, turned) })}</p>
-    <div className="bus-one-cards">{asks.map((question, at) => <div key={at} className={`bus-one-slot${at === now && !done ? ' is-now' : ''}`}>
-      {at <= now || done ? <Card card={turned[at]} right={undefined} /> : <span className="bus-card empty" aria-hidden="true" />}<span className="bus-one-ask">{question}</span></div>)}</div>
-    <ul className="bus-one-sides">{sides.map((side, index) => { const view = views[index]!; const guess = view.guesses[now];
-      return <li key={side.teamId ?? side.playerId}><SideFace state={state} side={side} size={34} /><span className="bus-one-name">{side.name}</span>
-        {done || guess === undefined ? (done ? <span className="bus-one-sips">{sipText(view.sips)}</span> : <span className="bus-one-wait">{b('deciding')}</span>)
-          : <span className="bus-one-chose">✓ {b('chose', { choice: guess === BUS_RAINBOW ? b('callRainbow') : b(guess as TextKeyOf<'bus-controls'>) })}</span>}
-        {!done && view.sips > 0 && <span className="bus-one-sips">{sipText(view.sips)}</span>}</li>; })}</ul>
-  </div>;
-}
-
 /** Board MgTv_bus, a row of cards per side (owner's decision, 14 Dec): its face and name, its four cards, its sips and where it is. */
 function Screen({ state, sides }: StepScreenProps) {
   // One or two sides in rows; more as tiles in a grid (2 × 2, 3 × 2, 3 × 3, 4 × 3…) sized to the screen, which cannot scroll.
@@ -117,14 +91,8 @@ function Screen({ state, sides }: StepScreenProps) {
 }
 
 export const bus: StepRenderer = {
-  question: (view, step, settings) => {
-    const { cards } = busView(view);
-    if (step === 0) return b('roundOne');
-    // The cards above show which card the question is about, so the question stays short.
-    if (step === 1) return b('roundTwo');
-    if (step === 2) return b('roundThree');
-    return b(busRainbowOpen(cards, settings as MinigameSettings<'bus'>) ? 'roundFourRainbow' : 'roundFour');
-  },
+  // The cards above show which card the question is about, so the question stays short.
+  question: (view, step, settings) => roundQuestion(step, busView(view).cards, settings as MinigameSettings<'bus'>),
   label: option => {
     const key = option as BusGuess;
     if (key === BUS_RAINBOW) return <><span className="bus-rainbow-mark" aria-hidden="true">🌈</span> {b('callRainbow')}</>;
@@ -153,6 +121,6 @@ export const bus: StepRenderer = {
   },
   controls: props => <BusPlay {...props} />,
   controlsShowBoard: true,
-  screen: props => (props.settings as MinigameSettings<'bus'>).oneBus ? <OneBus {...props} /> : <Screen {...props} />,
+  screen: props => <Screen {...props} />,
 };
 

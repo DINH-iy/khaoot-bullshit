@@ -43,10 +43,10 @@ test('Draw together: two teams draw in secret, guess, the host decides, and the 
   // Each drawing: the other team guesses, the host decides, the answer comes.
   for (const last of [false, true]) {
     if (!last) { await expect(main).toContainText(/Show the drawings/); await main.click(); }
-    await screen.locator('.dt-strip, .dt-sheet').first().waitFor(); await expect(screen.getByText('What is this?')).toBeVisible();
-    await expect.poll(async () => (await Promise.all(phones.map(phone => phone.locator('.dt-phone input').count()))).filter(Boolean).length).toBe(2);
-    const guessers: Page[] = []; for (const phone of phones) if (await phone.locator('.dt-phone input').count()) guessers.push(phone);
-    for (const [at, phone] of guessers.entries()) { await phone.locator('.dt-phone input').fill(['A bus trip', 'A long walk'][at]!); await phone.getByRole('button', { name: 'Send' }).click(); }
+    await screen.locator('.play-sheet .dt-paper').first().waitFor(); await expect(screen.getByRole('heading', { name: 'What is this?' })).toBeVisible();
+    await expect.poll(async () => (await Promise.all(phones.map(phone => phone.locator('.dt-input input').count()))).filter(Boolean).length).toBe(2);
+    const guessers: Page[] = []; for (const phone of phones) if (await phone.locator('.dt-input input').count()) guessers.push(phone);
+    for (const [at, phone] of guessers.entries()) { await phone.locator('.dt-input input').fill(['A bus trip', 'A long walk'][at]!); await phone.getByRole('button', { name: 'Send' }).click(); }
     for (const phone of guessers) await phone.locator('.dt-guesses > button').first().click();
     await expect(main).toContainText('Show the answer'); await expect(main).toBeDisabled(); await expect(host.locator('.dth-verdicts')).toBeVisible();
     await host.keyboard.press(last ? '3' : '1'); await expect(main).toBeEnabled(); await main.click();

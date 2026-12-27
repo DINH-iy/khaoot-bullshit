@@ -70,7 +70,7 @@ function Dots({ stage, offset }: PlayProps) {
 }
 
 /* ── Drive the bus: the card everybody is at, or the first one somebody still has to guess ── */
-const busStep = (stage: Stage) => { const sides = stage.minigame?.steps?.sides ?? []; const busy = sides.filter(side => side.options?.length); return Math.min(3, ...(busy.length ? busy : sides).map(side => busy.length ? side.step : BusViewSchema.safeParse(side.view).data?.cards.length ?? 0)); };
+export const busStep = (stage: Stage) => { const sides = stage.minigame?.steps?.sides ?? []; const busy = sides.filter(side => side.options?.length); return Math.min(3, ...(busy.length ? busy : sides).map(side => busy.length ? side.step : BusViewSchema.safeParse(side.view).data?.cards.length ?? 0)); };
 const Bus = ({ stage }: PlayProps) => { const now = busStep(stage); return <div className="res-faces" style={{ ...at(64, 220, 1312, 290), gap: u(40) }}>{[0, 1, 2, 3].map(index => <span key={index} className={index === now ? 'be-sway' : undefined} style={{ opacity: index === now ? 1 : .4 }}>
   <span className="be-back play-back" style={{ width: u(190), height: u(250) }}><b className="res-head" style={{ fontSize: f(110) }}>?</b></span></span>)}</div>; };
 
@@ -119,7 +119,7 @@ export function gamePlay(props: PlayProps, own: string): GamePlay | null {
     case 'draw-the-graph': return { title: own || t('graph'), middle: <Graph {...props} />, people: LOW };
     case 'heads-or-tails': return { title: t('coin'), middle: <Coin {...props} />, people: SIDES };
     case 'red-or-black-roulette': return { title: t('roulette'), middle: <Roulette {...props} />, people: { box: [760, 214, 600, 520], face: 160, name: 30 } };
-    case 'relay-drawing': return props.people[0]?.entrant.team && !minigameVotes(stage, props.offset) ? { title: own || t('relay'), size: 68, middle: <Relay {...props} />, people: null } : null;
+    case 'relay-drawing': return props.people[0]?.entrant.team ? { title: own || t('relay'), size: 68, middle: <Relay {...props} />, people: null } : null;
     case 'bus': return { title: step(), middle: <Bus {...props} />, people: DOORS };
     case 'majority': return { title: t('majority'), middle: <Majority {...props} />, people: SIDES };
     case 'hangman': return { title: t('hangman'), middle: <Hangman {...props} />, people: { box: [64, 500, 1312, 250], face: 150 } };

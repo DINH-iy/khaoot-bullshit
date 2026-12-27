@@ -1,0 +1,58 @@
+/* Draw together on the phone beside the drawing (canvas page 74): sizes are the board's, 390 wide, times --pu; letters times --ph. */
+.room .dt-step > * { flex: none; }
+.room .dt-step :where(p, ul, b) { margin: 0; }
+/* The drawing on a white sheet as wide as the phone; the paper itself is square. */
+.room .dt-view { flex: 1 1 calc(239 * var(--pu, 1px)); position: relative; min-height: calc(110 * var(--pu, 1px)); max-height: calc(358 * var(--pu, 1px)); overflow: hidden; border-radius: var(--play-round, 18px); background: #fff; }
+.room .dt-view.is-low { flex-basis: calc(150 * var(--pu, 1px)); max-height: calc(200 * var(--pu, 1px)); }
+.dt-view > .dt-film { position: absolute; inset: 0; width: auto; max-width: none; aspect-ratio: auto; } .dt-view .dt-paper { border-radius: 0; }
+/* One of a few: an idea, or a teammate's guess. */
+.room .dt-step > :is(.dt-ideas, .dt-guesses, .dt-verdicts) { flex: 1 1 auto; align-items: stretch; }
+.room .dt-step > .dt-ideas { gap: calc(20 * var(--pu, 1px)); }
+.room .dt-choice { flex: 1 1 calc(150 * var(--pu, 1px)); display: flex; align-items: center; gap: calc(10 * var(--pu, 1px)); width: 100%; min-height: calc(66 * var(--pu, 1px)); max-height: calc(150 * var(--pu, 1px)); margin: 0; padding: 6px calc(22 * var(--pu, 1px)); border: 0; border-radius: var(--play-round, 18px); background: var(--r-surface); color: var(--r-text); box-shadow: none; text-align: left; }
+.room .dt-choice > b { flex: 1; min-width: 0; font-family: var(--r-heading-font, inherit); font-size: calc(var(--letters) * var(--ph, 1px)); font-weight: 700; line-height: 1.12; text-wrap: balance; overflow-wrap: break-word; }
+.room .dt-choice[aria-checked=true] { background: color-mix(in srgb, var(--r-accent) 24%, var(--r-surface)); box-shadow: inset 0 0 0 calc(6 * var(--pu, 1px)) var(--r-accent); }
+.room .dt-choice:disabled { opacity: 1; }
+.room .dt-step > .dt-guesses { justify-content: safe center; gap: calc(12 * var(--pu, 1px)); overflow-y: auto; scrollbar-width: none; }
+.room .dt-guesses > .dt-choice { flex: 0 1 auto; min-height: calc(76 * var(--pu, 1px)); }
+.room .dt-only { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: calc(40 * var(--pu, 1px)); font-size: max(14px, calc(19 * var(--ph, 1px))); }
+/* Write: one field, your team's guesses under it, and Send. */
+.room .dt-input { display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: calc(104 * var(--pu, 1px)); padding: 0 calc(22 * var(--pu, 1px)); border-radius: var(--play-round, 18px); background: var(--r-surface); box-shadow: inset 0 0 0 calc(4 * var(--pu, 1px)) color-mix(in srgb, var(--r-text) 22%, transparent); }
+.room .dt-input:focus-within { box-shadow: inset 0 0 0 calc(4 * var(--pu, 1px)) var(--r-accent); }
+.room .dt-input input:not([type=radio]):not([type=checkbox]) { width: 100%; min-height: calc(64 * var(--pu, 1px)); margin: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--r-text); caret-color: var(--r-accent); box-shadow: none; font-size: max(16px, calc(27 * var(--ph, 1px))); font-weight: 700; }
+.room .dt-input.is-sent { text-align: left; } .dt-input.is-sent > b { flex: 1; min-width: 0; font-size: calc(25 * var(--ph, 1px)); line-height: 1.15; overflow-wrap: anywhere; }
+.room .dt-mates { flex: 0 1 auto; display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 0; overflow-y: auto; scrollbar-width: none; list-style: none; } .dt-mates:empty { display: none; }
+.dt-mates > li { flex: none; display: flex; align-items: center; gap: 12px; margin: 0; } .dt-mates .avatar { flex: none; }
+.dt-mates b { min-width: 0; padding: calc(13 * var(--pu, 1px)) calc(20 * var(--pu, 1px)); border-radius: min(20px, var(--r-radius, 20px)); background: var(--r-surface); font-size: calc(21 * var(--ph, 1px)); font-weight: 700; line-height: 1.15; text-align: left; overflow-wrap: anywhere; }
+.room .dt-step > :is(.mg-field-action, .play-second) { margin-top: auto; }
+/* What a team said, and whether it is right. */
+.dt-said { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(10 * var(--pu, 1px)); box-sizing: border-box; min-height: calc(140 * var(--pu, 1px)); padding: calc(14 * var(--pu, 1px)) calc(20 * var(--pu, 1px)); border-radius: var(--play-round, 18px); background: var(--r-surface); }
+.dt-said > span { display: flex; align-items: center; gap: 12px; max-width: 100%; font-size: calc(22 * var(--ph, 1px)); font-weight: 700; } .dt-said .q-team-badge { width: calc(33 * var(--pu, 1px)); height: calc(33 * var(--pu, 1px)); font-size: calc(19 * var(--pu, 1px)); }
+.dt-said > b { max-width: 100%; font-family: var(--r-heading-font, inherit); font-size: calc(var(--letters, 32) * var(--ph, 1px)); font-weight: 700; line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere; }
+.dt-was { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--r-accent); font-size: calc(21 * var(--ph, 1px)); line-height: 1.2; } .dt-was .app-icon { flex: none; } .dt-was > b { min-width: 0; font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; }
+.room .dt-verdicts > .play-tile { flex: 1 1 calc(60 * var(--pu, 1px)); display: flex; align-items: center; justify-content: center; gap: calc(18 * var(--pu, 1px)); width: 100%; min-height: calc(56 * var(--pu, 1px)); max-height: calc(128 * var(--pu, 1px)); }
+.dt-verdicts .play-word { font-size: calc(42 * var(--ph, 1px)); } .dt-verdicts .dt-votes { padding-left: 0; } .dt-verdicts .dt-votes:empty { display: none; }
+.room .play-tile:is(.is-ok, .is-close, .is-bad):is(.dt-bet, .dt-verdicts > *) { box-shadow: none; } .room .dt-step .play-tile:is(.is-ok, .is-close, .is-bad).is-chosen { box-shadow: 0 0 0 calc(4 * var(--pu, 1px)) var(--r-bg1), 0 0 0 calc(9 * var(--pu, 1px)) var(--r-text); }
+.room .dt-step :is(.play-tile, .dt-verdict).is-ok { background: var(--r-ok); color: var(--r-bg1); } .room .dt-step :is(.play-tile, .dt-verdict).is-close { background: #f2b705; color: #1c1626; } .room .dt-step :is(.play-tile, .dt-verdict).is-bad { background: var(--r-bad); color: var(--r-bg1); }
+.dt-step .play-tile > .app-icon { flex: none; stroke-width: 3; }
+.room .dt-step > .dt-bets { display: grid; grid-template-columns: 1fr 1fr; gap: calc(14 * var(--pu, 1px)); } .room .dt-bet { min-height: calc(150 * var(--pu, 1px)); }
+.dt-room { flex: 0 1 calc(80 * var(--pu, 1px)) !important; }
+/* The answer: the stamp hangs over the edge of the drawing. */
+.room .dt-step > .dt-stamped { flex: 1 1 calc(239 * var(--pu, 1px)); position: relative; display: flex; flex-direction: column; min-height: calc(110 * var(--pu, 1px)); max-height: calc(320 * var(--pu, 1px)); margin-bottom: calc(24 * var(--pu, 1px)); } .room .dt-stamped > .dt-view { flex: 1 1 0; min-height: 0; }
+.dt-verdict { position: absolute; right: calc(14 * var(--pu, 1px)); bottom: calc(-26 * var(--pu, 1px)); display: grid; place-items: center; min-width: calc(150 * var(--pu, 1px)); height: calc(64 * var(--pu, 1px)); padding: 0 calc(22 * var(--pu, 1px)); border-radius: min(18px, var(--r-radius, 18px)); box-shadow: 0 0 0 calc(6 * var(--pu, 1px)) var(--r-bg1); transform: rotate(-5deg); font-family: var(--r-heading-font, inherit); font-size: calc(34 * var(--ph, 1px)); font-weight: 700; line-height: 1; white-space: nowrap; }
+.room .dt-told > .pm-card { margin-top: auto; } .room .dt-told > .pm-card.has-medal { margin-top: calc(42 * var(--pu, 1px)); }
+@media (max-height: 700px) { .room .dt-step { gap: calc(12 * var(--pu, 1px)); padding-top: calc(8 * var(--pu, 1px)); } .room .dt-input { min-height: calc(72 * var(--pu, 1px)); } .dt-said { min-height: 0; } .room .dt-step > .dt-verdicts { gap: calc(10 * var(--pu, 1px)); } }
+/* On its side: the drawing (or what must be chosen from) as high as there is room, everything else beside it. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .room.room-player.kit-phone:not(.phone-screen) .dt-step.mg-field { flex: 1 1 0; display: grid; grid-template: repeat(6, auto) minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr); align-content: start; gap: 10px 20px; min-height: 0; padding-top: 8px; } .room.room-player.kit-phone:not(.phone-screen) .dt-step.mg-field:has(> :is(.dt-view, .dt-stamped)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .room.room-player.kit-phone:not(.phone-screen) .dt-step.mg-field > * { grid-column: 1; margin-top: 0; min-height: 0; } .room.room-player.kit-phone:not(.phone-screen) .dt-step.mg-field:has(> :is(.dt-view, .dt-stamped)) > :not(.dt-view, .dt-stamped) { grid-column: 2; grid-row: auto; margin-top: 0; } .room.room-player.kit-phone:not(.phone-screen) .dt-step.mg-field > :is(.mg-field-action, .play-second) { min-height: 48px; }
+  /* Its height is the room's: no height of its own, so it never makes the page longer. */
+  .room.room-player.kit-phone:not(.phone-screen) .dt-step.mg-field > :is(.dt-view, .dt-stamped) { grid-area: 1 / 1 / -1 / 2; height: 0; min-height: 100%; max-height: none; margin: 0; } .room.room-player.kit-phone:not(.phone-screen) .dt-stamped > .dt-view { max-height: none; } .room.room-player.kit-phone:not(.phone-screen) .dt-stamped > .dt-verdict { bottom: 12px; }
+  .room.room-player.kit-phone:not(.phone-screen) .dt-step.mg-field > :is(.dt-ideas, .dt-verdicts) { grid-area: 1 / 2 / -1 / 3; box-sizing: border-box; height: 0; min-height: 100%; gap: 10px; padding: 5px; } .room.room-player.kit-phone:not(.phone-screen) :is(.dt-ideas > .dt-choice, .dt-verdicts > .play-tile) { flex: 1 1 0; min-height: 0; }
+  .room.room-player.kit-phone:not(.phone-screen) .dt-step.mg-field > .dt-guesses { justify-content: flex-start; max-height: calc(100 * var(--dvh, 1dvh) - 240px); gap: 8px; } .room.room-player.kit-phone:not(.phone-screen) .dt-guesses > .dt-choice { flex: none; min-height: 52px; }
+  .room.room-player.kit-phone:not(.phone-screen) .dt-step.mg-field > .dt-mates { max-height: calc(100 * var(--dvh, 1dvh) - 310px); } .room.room-player.kit-phone:not(.phone-screen) .dt-step .dt-said { min-height: 0; padding-block: 8px; gap: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) { .dt-verdict { animation: dt-verdict 460ms 300ms cubic-bezier(.2, 1, .3, 1) both; } }
+@keyframes dt-verdict { 0% { opacity: 0; transform: rotate(-18deg) scale(2.2); } 70% { opacity: 1; transform: rotate(-3deg) scale(.95); } }
+/* More teams guessed: which guess you judge now. */
+.dt-which-team { display: flex; justify-content: center; gap: 10px; } .room .dt-which-team > button { position: relative; display: grid; place-items: center; min-width: 48px; min-height: 48px; margin: 0; padding: 6px; border: 0; border-radius: 14px; background: transparent; box-shadow: none; }
+.room .dt-which-team > button[aria-pressed=true] { background: color-mix(in srgb, var(--r-text) 18%, transparent); } .dt-which-team .app-icon { position: absolute; right: 0; top: 0; padding: 3px; border-radius: 50%; background: var(--r-ok); color: var(--r-bg1); stroke-width: 3; }

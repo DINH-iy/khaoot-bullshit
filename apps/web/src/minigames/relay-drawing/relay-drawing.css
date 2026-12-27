@@ -6,7 +6,6 @@
 .animation-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 0.4rem; }
 
 .animation-choices { margin: 0; padding: 0; list-style: none; }
-.room-player .mg-relay-vote .drawing-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .room-player .mg-relay-vote .drawing-view { width: min(100%, 9rem, 22svh); margin-inline: auto; }
 .room-player .mg-relay > .drawing-view { width: min(100%, max(10rem, calc(100svh - 20rem))); }
 /* This phone's turn (page 68), and watching the team draw. */

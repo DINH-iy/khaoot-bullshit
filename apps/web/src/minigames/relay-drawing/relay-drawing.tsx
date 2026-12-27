@@ -1,6 +1,6 @@
 import { TeamBadge } from '../../room/question-stage.js';
 import { useEffect, useRef, useState } from 'react';
-import { ANIMATION_WORDS, emptyDrawing, MinigameValueSchema, type Drawing, type MinigameSettings, type RoomSnapshot, type Stroke } from '@party/contracts';
+import { ANIMATION_WORDS, emptyDrawing, type Drawing, type MinigameSettings, type RoomSnapshot, type Stroke } from '@party/contracts';
 import { useLiveStrokes, type LiveStrokes } from '../../drawing/live-strokes.js';
 import type { MinigameLive } from '../shared/minigame-stage.js';
 import { translate, useTexts } from '../../i18n/texts.js';
@@ -9,10 +9,11 @@ import { AnswerStatus } from '../../room/answer-status.js';
 import { useText } from '../../presentation/look.js';
 import { DrawingPad } from '../../drawing/drawing-pad.js';
 import { PhoneTitle } from '../shared/frame/phone-title.js';
-import { DrawingView, uploadDrawing, useDrawings } from '../../drawing/drawing-view.js';
+import { DrawingView, StoredDrawing, uploadDrawing, useDrawings } from '../../drawing/drawing-view.js';
 import { DrawingAnimation, useAnimationWords } from './animation-relay.js';
 import { Countdown } from '../shared/countdown.js';
 import { useServerNow } from '../shared/clock.js';
+import { RelayVote } from './vote.js';
 import './relay-drawing.css';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
@@ -21,7 +22,10 @@ type Team = Relay['teams'][number];
 const nameOf = (state: RoomSnapshot, playerId: string | undefined) => state.players.find(player => player.id === playerId)?.displayName ?? translate('controls', 'someone');
 
 /** A team's picture so far: its saved turns, plus the strokes of turns still being drawn, as they come in. */
-function TeamPicture({ sessionId, stageRunId, team, strokes, label }: { sessionId: string; stageRunId: string; team: Team; strokes: LiveStrokes; label: string }) {
+export function TeamPicture({ strokes, ...props }: { sessionId: string; stageRunId: string; team: Team; strokes?: LiveStrokes | undefined; label: string }) {
+  return strokes ? <LivePicture strokes={strokes} {...props} /> : <StoredDrawing sessionId={props.sessionId} assetIds={props.team.parts.map(part => part.assetId)} label={props.label} />;
+}
+function LivePicture({ sessionId, stageRunId, team, strokes, label }: { sessionId: string; stageRunId: string; team: Team; strokes: LiveStrokes; label: string }) {
   const parts = useDrawings(sessionId, team.parts.map(part => part.assetId)); useLiveStrokes(strokes);
   const live = strokes.strokes(stageRunId, team.teamId, new Set(team.parts.map(part => part.turn)));
   return <DrawingView drawings={[...parts, ...(live.length ? [{ v: 1 as const, strokes: live }] : [])]} label={label} />;
@@ -56,7 +60,7 @@ export function RelayDrawing({ state, stage, offset, canPlay, disabled, onVote, 
         <p className="relay-tv-who">{c('isDrawing', { name: nameOf(state, drawerOf(team, turn)) })}</p></li>; })}</ul>
   </div>;
   if (state.role !== 'player') return <div className="mg-relay-screen">
-    <p className="mg-sub">{voting ? (settings.animation ? a('guess') : t('minigame.voteBest')) : turn !== null ? c('turnCount', { turn: turn + 1, total: relay.turns, seconds: Math.ceil(turnLeft / 1000) }) : t('minigame.getReady')}</p>
+    <p className="mg-sub">{voting ? a('guess') : turn !== null ? c('turnCount', { turn: turn + 1, total: relay.turns, seconds: Math.ceil(turnLeft / 1000) }) : t('minigame.getReady')}</p>
     <ul className="drawing-gallery">{relay.teams.map(team => <li key={team.teamId}>{settings.animation
       ? <DrawingAnimation sessionId={sessionId} assetIds={team.parts.map(part => part.assetId)} label={c('drawingOf', { name: team.name })} />
       : <TeamPicture sessionId={sessionId} stageRunId={stage.id} strokes={live.strokes} team={team} label={c('drawingOf', { name: team.name })} />}
@@ -72,7 +76,7 @@ export function RelayDrawing({ state, stage, offset, canPlay, disabled, onVote, 
     return <>{guessLeft !== null && <p>{guessLeft > 0 ? t('timer.left', { time: `${Math.floor(guessLeft / 60)}:${String(guessLeft % 60).padStart(2, '0')}` }) : t('timer.up')}</p>}
       <AnimationGuess state={state} relay={relay} disabled={disabled || guessLeft === 0} onVote={onVote} /></>;
   }
-  if (voting) return <RelayVote state={state} relay={relay} mine={mine} disabled={disabled} onVote={onVote} live={live} />;
+  if (voting) return <RelayVote state={state} stage={stage} teams={relay.teams.filter(team => team !== mine)} disabled={disabled} onVote={onVote} strokes={live.strokes} />;
   const myTurn = turn !== null && drawerOf(mine, turn) === me && !mine.parts.some(part => part.turn === turn);
   const next = Array.from({ length: relay.turns }, (_, at) => at).find(at => turn !== null && at > turn && drawerOf(mine, at) === me);
   return <div className="mg-relay">
@@ -113,19 +117,6 @@ function MyTurn({ sessionId, stageRunId, team, nextName, animation, turn, turnLe
     {error && <p role="alert" className="error">{error}</p>}
     <button type="button" className="mg-field-action" aria-label={t('drawing.submit')} disabled={disabled || sent.current} onClick={send}>{translate('draw-together', 'done')}</button>
   </div>;
-}
-
-function RelayVote({ state, relay, mine, disabled, onVote, live }: { state: RoomSnapshot; relay: Relay; mine: Team; disabled: boolean; onVote: (teamId: string) => void; live: MinigameLive }) {
-  const t = useText(); const c = useTexts('controls'); const [choice, setChoice] = useState('');
-  const own = state.view.ownSubmission ? MinigameValueSchema.safeParse(state.view.ownSubmission.value) : null;
-  if (own?.success) return <AnswerStatus stage={state.view.stage!} players={state.players} title={t('vote.saved')} />;
-  const others = relay.teams.filter(team => team.teamId !== mine.teamId);
-  return <form className="mg-relay-vote" onSubmit={event => { event.preventDefault(); if (choice) onVote(choice); }}>
-    <fieldset><legend>{t('minigame.voteBest')}</legend><PagedResultList className="drawing-gallery" pageSize={2} rows={others.map(team => <li key={team.teamId}>
-      <label className="choice"><input type="radio" name="relay-vote" value={team.teamId} checked={choice === team.teamId} onChange={() => setChoice(team.teamId)} />{team.name}</label>
-      <TeamPicture sessionId={state.view.sessionId} stageRunId={relay ? state.view.stage!.id : ''} strokes={live.strokes} team={team} label={c('drawingOf', { name: team.name })} /></li>)} /></fieldset>
-    <button className="primary" disabled={disabled || !choice}>{t('vote.submit')}</button>
-  </form>;
 }
 
 function AnimationGuess({ state, relay, disabled, onVote }: {

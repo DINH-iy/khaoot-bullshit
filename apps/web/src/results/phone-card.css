@@ -1,0 +1,23 @@
+/* The card under a phone's result (canvas page 74): a medal on its edge, the points, one fact, and your place in the game. */
+.pm-card { position: relative; box-sizing: border-box; display: flex; flex-direction: column; gap: calc(16 * var(--pu, 1px)); min-height: calc(264 * var(--pu, 1px)); padding: calc(20 * var(--pu, 1px)); border-radius: min(26px, calc(var(--r-radius, 18px) * 1.5)); background: var(--r-surface); color: var(--r-text); text-align: center; }
+.pm-card.has-medal { margin-top: calc(42 * var(--pu, 1px)); padding-top: calc(50 * var(--pu, 1px)); }
+.pm-card > .mg-medal { position: absolute; left: 50%; top: calc(-42 * var(--pu, 1px)); width: calc(84 * var(--pu, 1px)); height: calc(84 * var(--pu, 1px)); margin-left: calc(-42 * var(--pu, 1px)); background-image: none; box-shadow: 0 0 0 7px var(--r-bg1); font-size: calc(44 * var(--pu, 1px)); }
+.pm-card > .mg-medal:not(.is-1, .is-2, .is-3) { background: color-mix(in srgb, var(--r-text) 20%, var(--r-surface)); }
+.pm-middle { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(6 * var(--pu, 1px)); }
+.room .pm-card .r-verdict-points { font-size: calc(80 * var(--ph, 1px)); }
+.pm-card .r-verdict-points.is-none { color: var(--r-muted); }
+.pm-card .pm-fact { margin: 0; font-size: calc(25 * var(--ph, 1px)); font-weight: 700; line-height: 1.2; text-wrap: balance; }
+.pm-card .pm-note { margin: 0; color: var(--r-muted); font-size: max(14px, calc(17 * var(--ph, 1px))); line-height: 1.25; }
+/* Where you stand now, inside the card. */
+.room .pm-card > button.place-card { gap: 12px; padding: 0; border-radius: 0; background: none; }
+.pm-card .pc-place, .pm-card .pc-total { font-family: inherit; font-size: calc(21 * var(--ph, 1px)); font-weight: 700; }
+.pc-top > .app-icon.pc-trophy { color: var(--r-accent); }
+.pm-card > .pc-top { min-height: 24px; color: var(--r-text); }
+/* A small phone, and one on its side. */
+@media (max-height: 700px) { .pm-card { min-height: 0; gap: 10px; padding: 14px 16px; } .pm-card.has-medal { padding-top: calc(46 * var(--pu, 1px)); } .room .pm-card .r-verdict-points { font-size: calc(58 * var(--ph, 1px)); } }
+@media (orientation: landscape) and (max-height: 520px) {
+  .room:not(.phone-screen) .pm-card.has-medal { margin-top: 0; padding: 12px 16px; }
+  .room:not(.phone-screen) .pm-card.has-medal > .pm-middle { padding-left: 52px; }
+  .room:not(.phone-screen) .pm-card > .mg-medal { left: 14px; top: 22px; margin: 0; width: 44px; height: 44px; font-size: 24px; box-shadow: none; }
+  .room:not(.phone-screen) .pm-card .r-verdict-points { font-size: 40px; } .room:not(.phone-screen) .pm-card .pm-fact { font-size: 18px; }
+}

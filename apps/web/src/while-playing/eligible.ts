@@ -7,24 +7,23 @@ import { undercoverOf } from './status.js';
 /** A picture or video the maker made bigger, smaller, turned or put elsewhere: their scene stays exactly as they laid it out. */
 const placedMedia = (stage: Stage) => { const layout = stage.mediaLayout; return Boolean(layout && (stage.media || stage.youtube) && (layout.position !== DEFAULT_MEDIA_LAYOUT.position || layout.size !== DEFAULT_MEDIA_LAYOUT.size || layout.imageWidth !== undefined || layout.imageRotation)); };
 
-function game(stage: Stage, offset: number): boolean {
+/** Rounds that are a show of their own over the whole screen, whatever else the maker put on the slide: the vote of Pass the pencil, Draw together, and one bus for everybody. */
+const ownShow = (stage: Stage, offset: number) => { const { minigame } = stage; return Boolean(minigame && (minigame.together || minigameVotes(stage, offset) || (minigame.game === 'bus' && (minigame.settings as Partial<MinigameSettings<'bus'>>).oneBus))); };
+function game(stage: Stage): boolean {
   const { minigame } = stage; if (!minigame) return false;
   switch (minigame.game as MinigameKey) {
-    // Its drawings are on the screen: the vote, and Draw together's guessing, are a show of their own.
-    case 'relay-drawing': return Boolean(minigame.relay && stage.teams && !stage.teams.forming) && !minigameVotes(stage, offset);
-    case 'draw-together': return Boolean(minigame.together && ['ready', 'draw', 'scene'].includes(minigame.together.phase));
-    // One bus for everybody: the four real cards are the game.
-    case 'bus': return !(minigame.settings as Partial<MinigameSettings<'bus'>>).oneBus;
+    case 'relay-drawing': return Boolean(minigame.relay && stage.teams && !stage.teams.forming);
+    case 'draw-together': return Boolean(minigame.together);
     case 'undercover': { const view = undercoverOf(stage); return Boolean(view && !view.tooFew && view.phase !== 'done'); }
     default: return true;
   }
 }
 /** Whether the shared screen shows this round's page-64 screen while it is played: not a slide the maker laid out, and not a round with its own show. */
 export function playsOnBoard(stage: Stage, offset: number): boolean {
-  if (stage.revealed || stage.info || isAuthoredSlide(stage) || placedMedia(stage)) return false;
+  if (stage.revealed || stage.info || (!ownShow(stage, offset) && (isAuthoredSlide(stage) || placedMedia(stage)))) return false;
   switch (stage.kind) {
     case 'collect': return Boolean(stage.input);
-    case 'minigame': return game(stage, offset);
+    case 'minigame': return game(stage);
     case 'vote': return Boolean(stage.ballot?.length);
     case 'whowrote': return Boolean(stage.whoWrote) && !stage.media && !stage.youtube;
     case 'aboutplayer': return Boolean(stage.aboutPlayer?.options.length) && !stage.media && !stage.youtube;

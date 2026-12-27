@@ -120,6 +120,7 @@ describe('nothing is given away', () => {
         "submittedCount",
         "teams",
         "timerMs",
+        "timerPlacement",
         "youtube",
       ]
     `);

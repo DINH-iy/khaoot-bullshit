@@ -1,4 +1,4 @@
-import { drawVoteMs, type DrawTogetherSettings, type DrawTogetherView, type PaperPart, type RoomSnapshot } from '@party/contracts';
+import { drawVoteMs, type DrawShown, type DrawTogetherSettings, type DrawTogetherView, type DrawVerdict, type PaperPart, type RoomSnapshot } from '@party/contracts';
 import { translate, type TextKeyOf } from '../../i18n/texts.js';
 
 type Key = TextKeyOf<'draw-together'>;
@@ -8,6 +8,8 @@ export const say = (key: Key, values?: Record<string, string | number>) => trans
 export const whose = (key: Key, name: string) => { const text = say(key, { name }); return /s$/i.test(name) ? text.replace(`${name}’s`, `${name}’`) : text; };
 export const drawingOf = (name: string) => whose('drawingOf', name);
 export const guessOf = (name: string) => whose('guessOf', name);
+/** What a drawing comes to: got it when any team did. */
+export const bestVerdict = ({ guesses }: DrawShown): DrawVerdict => { const all = guesses.map(guess => guess.verdict); return all.includes('got') ? 'got' : all.includes('close') ? 'close' : 'no'; };
 const first = (text: string) => text.slice(0, 1).toLocaleUpperCase() + text.slice(1);
 
 /** Where a part lies, in words: “bottom left”. */
