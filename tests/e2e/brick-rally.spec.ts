@@ -99,7 +99,7 @@ test('a hosted Brick Rally scene saves its own painted map', async ({ page, base
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
   await page.emulateMedia({ reducedMotion: 'no-preference', colorScheme: 'dark' });
   await page.setViewportSize({ width: 1280, height: 850 });
-  await expect(page.getByRole('button', { name: 'Set up', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'All settings', exact: true })).toBeVisible();
   // Sample every visible frame, including the set-up window's opening animation.
   const phoneSizes = await page.evaluate(() => new Promise<{ width: number; height: number; x: number; y: number }[]>(resolve => {
     const samples: { width: number; height: number; x: number; y: number }[] = [];
@@ -113,7 +113,7 @@ test('a hosted Brick Rally scene saves its own painted map', async ({ page, base
       if (performance.now() - started < 350) requestAnimationFrame(sample);
       else resolve(samples);
     };
-    Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find(button => button.textContent === 'Set up')!.click();
+    Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find(button => button.textContent === 'All settings')!.click();
     sample();
   }));
   expect(phoneSizes.length).toBeGreaterThan(1);

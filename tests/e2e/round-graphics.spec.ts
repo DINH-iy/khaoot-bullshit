@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
+import { openSceneSetting } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -20,11 +21,10 @@ test('each round graphic plays on the shared screen and is picked in the editor'
   const scenes = graphics.map((graphic, index) => ({ id: `r${index}`, type: 'round', name: names[graphic], auto: false, ...(graphic === 'beams' ? {} : { graphic }) }));
   expect((await host.request.post(`${games}/import`, { headers, data: { gameId, text: JSON.stringify({ title: `Round graphics ${Date.now()}`, scenes }) } })).ok()).toBe(true);
 
-  // The editor: the Design tab lists the graphics as cards; picking one redraws the canvas.
+  // The editor: Entrance lists the graphics as cards; picking one redraws the canvas.
   await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);
-  const sceneTabs = host.getByRole('tablist', { name: 'Settings for this scene' });
-  await sceneTabs.getByRole('tab', { name: 'Design' }).click();
-  const pick = host.getByRole('group', { name: 'Graphic' });
+  await openSceneSetting(host, 'entrance');
+  const pick = host.getByRole('group', { name: 'Entrance' });
   await expect(pick.getByRole('button')).toHaveCount(graphics.length);
   await expect(pick.getByRole('button', { name: /^Beams/ })).toHaveAttribute('aria-pressed', 'true');
   await pick.getByRole('button', { name: /^Film countdown/ }).click();

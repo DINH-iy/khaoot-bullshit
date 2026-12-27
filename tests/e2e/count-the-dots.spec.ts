@@ -21,7 +21,7 @@ test('Count the Dots shows one pattern on both displays and accepts a guess whil
   };
   expect((await host.request.put(`${games}/${gameId}/draft`, { headers, data: { expectedRevision: draft.revision, definition } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);
-  const configure = host.getByRole('button', { name: 'Set up', exact: true });
+  const configure = host.getByRole('button', { name: 'All settings', exact: true });
   let configuration = await openSetUp(host);
   await expect((await openSetting(configuration, 'You see them')).getByLabel('Reveal easing')).toHaveAttribute('value', 'ease-in');
   await host.keyboard.press('Escape');

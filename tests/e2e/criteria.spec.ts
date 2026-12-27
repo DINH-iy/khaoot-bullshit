@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { closeRoundsByHand } from './helpers.js';
+import { closeRoundsByHand, openSceneSetting } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -82,16 +82,16 @@ test('the editor sets judging criteria instead of free points', async ({ page, b
   await page.goto(`${baseURL}/?edit=${gameId}`);
   await page.getByRole('tab', { name: 'Scene editor' }).click();
   const side = page.locator('.scene-props');
-  await side.getByRole('tab', { name: 'Points' }).click();
-  await side.getByRole('group', { name: 'How the host scores' }).getByRole('button', { name: 'Categories', exact: true }).click();
-  await expect(side.getByLabel('Most the host can give')).toHaveCount(0);
+  await openSceneSetting(page, 'judging');
+  await side.getByRole('radiogroup', { name: 'Judging' }).getByRole('radio', { name: 'Categories' }).click();
+  await openSceneSetting(page, 'scene');
+  await expect(side.getByRole('radiogroup', { name: 'Most points for one player' })).toHaveCount(0);
   await side.getByRole('textbox', { name: 'Category 1' }).fill('Naam');
   await side.getByRole('spinbutton', { name: 'Points for Naam' }).fill('3');
   await side.getByRole('button', { name: 'Add category' }).click();
   await side.getByRole('textbox', { name: 'Category 2' }).fill('Smaak');
   await side.getByRole('spinbutton', { name: 'Points for Smaak' }).fill('10');
-  await expect(side.getByText('Categories: Naam 3 · Smaak 10')).toBeVisible();
-  await side.locator('.criteria-fields').screenshot({ path: test.info().outputPath('editor-criteria.png') });
+  await side.screenshot({ path: test.info().outputPath('editor-criteria.png') });
   // The saved draft carries them.
   await expect.poll(async () => (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers })).json()).data.definition.nodes[0].stages[0].criteria?.map((entry: { name: string }) => entry.name)).toEqual(['Naam', 'Smaak']);
   await side.getByRole('button', { name: 'Remove Smaak' }).click();

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { closeRoundsByHand } from './helpers.js';
+import { closeRoundsByHand, openSceneSetting } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -110,13 +110,16 @@ test('the editor sets Most likely to…: its statements, writing rounds and shuf
   await page.getByRole('group', { name: /^Most likely to…: Most likely/ }).click();
   await page.getByRole('tab', { name: 'Scene editor' }).click();
   const side = page.locator('.scene-props');
-  const statements = side.getByRole('textbox', { name: 'Statements' });
-  await expect(statements).toHaveValue('forget their keys');
-  await statements.fill('forget their keys\nwin the lottery\n');
-  const from = side.getByRole('group', { name: 'Statements' });
+  const statements = side.getByRole('group', { name: 'Who is most likely to…' });
+  await expect(statements.getByRole('textbox')).toHaveValue('forget their keys');
+  // Enter goes on to a new line.
+  await statements.getByRole('textbox').press('Enter');
+  await statements.getByRole('textbox', { name: 'Line 2' }).fill('win the lottery');
+  await side.getByRole('switch', { name: 'Mix them up' }).click();
+  await openSceneSetting(page, 'fromPlayers');
+  const from = side.getByRole('group', { name: 'Also the statements players write in:' });
   await expect(from.getByRole('checkbox', { name: 'Draw a cat' })).toHaveCount(0);
   await from.getByRole('checkbox', { name: 'Who is most likely to…' }).check();
-  await side.getByRole('checkbox', { name: 'Shuffle all statements' }).check();
   await side.screenshot({ path: test.info().outputPath('editor-likely.png') });
   await expect.poll(async () => (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers })).json()).data.definition.nodes[2].stages[0])
     .toMatchObject({ kind: 'mostlikely', statements: ['forget their keys', 'win the lottery'], shuffle: true, sources: [{ nodeKey: 'dares' }] });

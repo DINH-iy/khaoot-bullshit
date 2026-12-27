@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { chooseOption, openHostTool, openPhoneMenu, openRoomFor, yourGames, goOnAfterClose } from './helpers.js';
+import { chooseOption, openHostTool, openPhoneMenu, openRoomFor, yourGames, goOnAfterClose, openSceneSetting } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -71,9 +71,10 @@ test('a wheel of fortune picks the challenge, players vote for a break, and the 
   await expect(page.getByLabel('Slice colour 1 of Forfeits')).toBeVisible();
   await page.getByRole('button', { name: 'Close' }).click();
   await page.getByRole('tab', { name: 'Scene editor' }).click();
-  await expect(page.getByLabel('On this scene')).toHaveText('The host spins “Forfeits”');
+  await openSceneSetting(page, 'wheel');
+  await expect(page.getByRole('radiogroup', { name: 'Wheel' }).getByRole('radio', { name: 'Forfeits' })).toHaveAttribute('aria-checked', 'true');
   // How long the result stays in the corner: until the host clears it, unless the scene says otherwise.
-  await expect(page.getByLabel('The result stays')).toHaveText('Until the host clears it');
+  await expect(page.getByRole('radiogroup', { name: 'After a spin' }).getByRole('radio', { name: 'Until you clear it' })).toHaveAttribute('aria-checked', 'true');
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.locator('.bar-publish').click(); await page.getByRole('button', { name: /^Publish v\d+$/ }).click();
   await expect(page.getByRole('button', { name: /^Play v\d+$/ })).toBeEnabled(); await page.keyboard.press('Escape');

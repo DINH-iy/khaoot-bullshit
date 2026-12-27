@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
-import { chooseOption } from './helpers.js';
+import { chooseOption, openSetting } from './helpers.js';
 import { expect, test } from '@playwright/test';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
@@ -18,29 +18,25 @@ test('a minigame draw in one scene shows its games and saves each game’s confi
     game: 'reaction', durationMs: 20_000, draw: [{ game: 'reaction', durationMs: 20_000 }, { game: 'cut-the-line', durationMs: 20_000 }, { game: 'draw-the-graph', durationMs: 30_000 }] }] }] };
   expect((await host.request.put(`${games}/${gameId}/draft`, { headers, data: { expectedRevision: draft.revision, definition } })).ok()).toBe(true);
   await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);
-  await expect(host.locator('.scene-props .ed-chosen').filter({ has: host.getByRole('button', { name: 'Configure minigame', exact: true }) }).locator('strong')).toHaveText('Minigame draw');
-  await host.getByRole('button', { name: 'Configure minigame', exact: true }).click();
-  const configuration = host.getByRole('dialog', { name: 'Minigame draw', exact: true });
-  await expect(configuration.getByRole('combobox', { name: 'Phone model' })).toBeVisible();
-  await expect(configuration.locator('.configuration-preview')).toContainText('Draw the Graph');
-  await expect(host.getByRole('button', { name: 'A draw', exact: true })).toHaveCount(0);
-  const list = host.getByRole('group', { name: 'Games in the draw' });
-  await expect(list.getByRole('combobox')).toHaveCount(3);
-  // The pencil comes before the (red) remove button and opens that game's own time and settings.
+  await expect(host.getByRole('complementary', { name: 'Minigame draw' })).toBeVisible();
+  const list = host.getByRole('group', { name: 'Games in it' });
+  await expect(list.getByRole('button', { name: /^Game \d/ })).toHaveCount(3);
+  // The pencil opens that game's own set-up window (canvas page 67).
   await list.getByRole('button', { name: 'Change the settings of Cut the Line' }).click();
-  const settings = host.getByRole('dialog', { name: 'Cut the Line in the draw' });
-  await settings.getByLabel('Time to play').fill('35');
-  await settings.getByRole('group', { name: 'Target percentage' }).getByRole('button', { name: 'Exact' }).click();
-  await settings.getByRole('spinbutton', { name: 'Target percentage' }).fill('42');
+  const settings = host.locator('.setup-window[open]');
+  await (await openSetting(settings, 'Time')).getByRole('textbox', { name: 'Time to play' }).fill('35');
+  const cut = await openSetting(settings, 'Cut at');
+  await cut.getByRole('group', { name: 'Target percentage' }).getByRole('button', { name: 'Exact' }).click();
+  await cut.getByRole('spinbutton', { name: 'Target percentage' }).fill('42');
   await settings.getByRole('button', { name: 'Done' }).click();
   await list.getByRole('button', { name: 'Change the settings of Draw the Graph' }).click();
-  const graphSettings = host.getByRole('dialog', { name: 'Draw the Graph in the draw' });
+  const graphSettings = host.locator('.setup-window[open]');
+  await openSetting(graphSettings, 'Graph');
   await chooseOption(graphSettings.getByRole('combobox', { name: 'Choose a saved graph' }), { label: 'How many books sold?' });
   await expect(graphSettings.getByRole('checkbox', { name: 'Use my own graph' })).toBeChecked();
-  await expect(graphSettings.getByText('Books sold', { exact: true })).toBeVisible();
+  await expect(graphSettings.getByRole('button', { name: 'Graph Books sold' })).toBeVisible();
   await host.screenshot({ path: testInfo.outputPath('saved-graph-in-minigame-draw.png') });
   await graphSettings.getByRole('button', { name: 'Done' }).click();
-  await host.getByRole('button', { name: 'Apply changes' }).click();
   await expect.poll(async () => (await (await host.request.get(`${games}/${gameId}`, { headers })).json()).data.definition.nodes[0].stages[0].draw[1])
     .toMatchObject({ game: 'cut-the-line', durationMs: 35_000, settings: { target: { mode: 'exact', value: 42 } } });
   const saved = (await (await host.request.get(`${games}/${gameId}`, { headers })).json()).data.definition;

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { chooseOption, closeHostFold, hostTools, openHostFold } from './helpers.js';
+import { chooseOption, closeHostFold, hostTools, openHostFold, openSceneSetting, openFromView, closePosition } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -37,9 +37,9 @@ test('slide text, blank lines and selected letters survive editing, publishing a
   const caption = await canvas.locator('figcaption').boundingBox();
   expect(slideTop!.y - caption!.y - caption!.height).toBeLessThan(16);
   await field.fill(prompt);
-  // Typing in the question selects it, and the panel shows that text; back to the scene's tabs to add a box.
+  // Typing in the question selects it, and the panel shows that text; More › Extra texts adds a box.
   const back = () => sidebar.locator('.item-panel-back').click();
-  await back();
+  await openSceneSetting(page, 'texts');
   await chooseOption(addBox, 'blank');
   const points = '1e plek: 3 punten · 2e plek: 2 punten · 3e plek: 1 punt';
   const box = canvas.getByRole('textbox', { name: 'Text box 1', exact: true });
@@ -186,6 +186,7 @@ test('authors can place two or three text boxes in a row and delete a selected b
   } })).ok()).toBe(true);
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
   const settings = page.locator('.scene-props');
+  await openSceneSetting(page, 'texts');
   const layoutButton = settings.getByRole('button', { name: 'Box layout', exact: true });
   await layoutButton.click();
   const grid = page.locator('.scene-text-grid');
@@ -219,9 +220,9 @@ test('authors can place two or three text boxes in a row and delete a selected b
 
   const selectedBox = page.locator('.canvas-box-frame[data-selected]');
   const moveHandle = selectedBox.getByRole('button', { name: /^Move Text box/ });
-  // Where it sits: the Position menu above the canvas (owner, 13 Dec 2026); it stays open while the box is dragged.
+  // Where it sits: Position, under View; it stays open while the box is dragged.
   const textSettings = page.getByRole('dialog', { name: 'Position' });
-  const openPosition = async () => { if (!await textSettings.count()) await page.getByRole('button', { name: 'Position', exact: true }).click(); };
+  const openPosition = async () => { if (!await textSettings.count()) await openFromView(page, 'Position'); };
   await openPosition();
   const horizontal = textSettings.getByRole('spinbutton', { name: 'Horizontal position (%)' });
   const vertical = textSettings.getByRole('spinbutton', { name: 'Vertical position (%)' });
@@ -272,8 +273,8 @@ test('authors can place two or three text boxes in a row and delete a selected b
   await textSettings.getByRole('button', { name: 'Back to its automatic place' }).click();
   await expect(grid.locator('.scene-text-cell')).toHaveCount(3);
   await expect(settings.getByRole('combobox', { name: 'Start column', exact: true })).toHaveText('7');
-  await page.getByRole('button', { name: 'Position', exact: true }).click();
-  await settings.locator('.item-panel-back').click();
+  await closePosition(page);
+  await openSceneSetting(page, 'texts');
   await layoutButton.click();
   await chooseOption(arrange, '3');
 
@@ -344,10 +345,10 @@ test('the title, question and countdown can move independently while phone contr
   const canvas = page.locator('.scene-canvas');
   // The fields are in the selected text's panel (board SceneCanvas), the timer's in the scene's tabs.
   const settings = page.locator('.scene-props');
-  // Where each sits: the Position menu above the canvas (owner, 13 Dec 2026); picking an item there selects it on the canvas.
+  // Where each sits: Position, under View; picking an item there selects it on the canvas.
   const position = page.getByRole('dialog', { name: 'Position' });
   const choose = async (target: string) => {
-    if (!await position.count()) await page.getByRole('button', { name: 'Position', exact: true }).click();
+    if (!await position.count()) await openFromView(page, 'Position');
     await chooseOption(position.getByRole('combobox', { name: 'Item' }), target);
   };
   const setNumber = async (name: string, value: string) => {
@@ -423,8 +424,9 @@ test('the title, question and countdown can move independently while phone contr
   await expect(xPosition).toBeFocused();
   await expect(placedTimer).toHaveAttribute('style', /left: 78.7%; top: 74%; width: 18%/);
   await setNumber('Rotation (degrees)', '0');
-  // The menu floats over the panel: closed before the panel's timer style is used.
-  await page.getByRole('button', { name: 'Position', exact: true }).click();
+  // It floats over the panel: closed before the timer's style is chosen, in Extra texts.
+  await closePosition(page);
+  await openSceneSetting(page, 'texts');
   const styles = settings.getByRole('combobox', { name: 'Timer style' });
   await expect(styles).toHaveText('Use Look & feel');
   await chooseOption(styles, 'clock');
@@ -523,7 +525,7 @@ test('quiz answers move, resize and rotate independently on the slide while phon
   const settings = page.locator('.scene-props');
   const position = page.getByRole('dialog', { name: 'Position' });
   const pick = async (answer: string) => {
-    if (!await position.count()) await page.getByRole('button', { name: 'Position', exact: true }).click();
+    if (!await position.count()) await openFromView(page, 'Position');
     await chooseOption(position.getByRole('combobox', { name: 'Item' }), `answer:${answer}`);
   };
   const x = position.getByRole('spinbutton', { name: 'Horizontal position (%)' });

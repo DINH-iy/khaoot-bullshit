@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
+import { openSceneSetting, openFromView } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -28,7 +29,7 @@ test('a scene’s own intro and results screens show in the game, the results on
   await expect(page.getByRole('button', { name: /^Intro/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Results/ })).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Game preview' }).click();
+  await openFromView(page, 'Game preview');
   const screen = page.frameLocator('iframe[title="Shared screen of the game preview"]');
   const hostBar = page.getByRole('group', { name: 'Host' });
   await expect(screen.getByText('Get ready!')).toBeVisible({ timeout: 20_000 });
@@ -57,9 +58,7 @@ test('a scene’s phones show their own title, text and button, in the editor an
     { id: 'q1', type: 'quiz', question: 'Capital of Australia?', answers: ['Canberra', 'Sydney'], correct: 'Canberra' }] });
   expect((await page.request.post(`${baseURL}/api/host/games/import`, { headers, data: { gameId, text } })).ok()).toBe(true);
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
-  const props = page.getByRole('complementary');
-  const section = props.locator('details.ed-section').filter({ hasText: 'Phone' }).first();
-  if (await section.getAttribute('open') === null) await section.locator('summary').click();
+  const section = await openSceneSetting(page, 'phones');
   await section.getByLabel('Title on the phones').fill('Look up, {player}!');
   await section.getByLabel('Text under it').fill('Tap the capital.');
   await section.getByRole('textbox', { name: 'Send button' }).fill('Lock it in');
@@ -69,7 +68,7 @@ test('a scene’s phones show their own title, text and button, in the editor an
   await expect(editorPhone.getByText('Tap the capital.')).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible({ timeout: 10_000 });
 
-  await page.getByRole('button', { name: 'Game preview' }).click();
+  await openFromView(page, 'Game preview');
   const phone = page.frameLocator('iframe[title="Phone of the game preview"]');
   await expect(phone.getByRole('heading', { name: /^Look up, .+!$/ })).toBeVisible({ timeout: 20_000 });
   await expect(phone.getByText('Tap the capital.')).toBeVisible();

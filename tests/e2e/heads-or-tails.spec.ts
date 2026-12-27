@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { closeHostFold, closeRoundsByHand, openHostFold, openSetting, openSetUp, openPhoneMenu, dashedCode, startMinigame } from './helpers.js';
+import { closeHostFold, closeRoundsByHand, openHostFold, openSetting, openSetUp, openPhoneMenu, dashedCode, startMinigame, openSceneSetting } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -21,8 +21,7 @@ test('Heads or Tails settles a solo stake and reveals one shared coin after priv
   };
   const saved = (await (await host.request.put(`${games}/${gameId}/draft`, { headers, data: { expectedRevision: draft.revision, definition } })).json()).data;
   await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);
-  // The points are on the scene panel's Points tab.
-  await host.getByRole('tab', { name: 'Points' }).click();
+  await openSceneSetting(host, 'points');
   await expect(host.getByLabel('Points per correct guess')).toHaveValue('7');
   expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: saved.revision } })).ok()).toBe(true);
   expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);

@@ -620,7 +620,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const allFolded = routeIds.length > 0 && routeIds.every(id => folded.has(id));
   const currentText = cardText(definition, current);
   const orderKeys = [...rows.map(entry => entry.node.key), ...loose.map(node => node.key)]; const at = orderKeys.indexOf(current.key);
-  const addAfter = <button ref={addButton} type="button" className="scene-add-after with-icon small-button ui-press" title={t('addAfter')} aria-label={t('addAfter')}
+  const addAfter = <button ref={addButton} type="button" className="scene-add-after with-icon small-button ui-press" title={t('addAfter')} aria-label={`${t('addAScene')}: ${t('addAfter')}`}
     disabled={readOnly} aria-expanded={adding === 'scene'} onClick={() => { setListOpen(false); setAdding(adding === 'scene' ? null : 'scene'); }}><Icon name="plus" size={17} /><span>{t('addAScene')}</span></button>;
   const listNav = <nav className="scene-list" aria-label={t('playOrder')} onPointerLeave={() => setHoveredScene(undefined)}>
       <div className="scene-list-head"><h2>{phone ? b('goToSceneTitle') : <>{t('scenes')} <span>{definition.nodes.length}</span></>}</h2>
@@ -697,7 +697,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
         {/* Example: what the placeholders turn into, in a made-up room. Only when the scene has any. */}
         {!live && !shownStep && (example || usesPlaceholders(definition, current.stages[index])) && <button type="button" className="canvas-example ui-press" aria-pressed={example} title={tools('exampleHint')}
           onClick={() => setExample(!example)}><Icon name="braces" size={15} />{tools('example')}</button>}
-        {!(phone && calm) && <button type="button" className="try-scene ui-press" aria-haspopup={practiceOnly(tryStage) || !d.can('game.rehearse') ? 'dialog' : undefined} disabled={d.busy} aria-label={!phone && tryStage?.kind === 'collect' ? panel('tryQuestion') : t('tryScene')} title={`${tryName} · ${tools('tryHint')}`} onClick={tryScene}><Icon name="play" size={12} className="bar-filled" />{b('tryIt')}<kbd aria-hidden="true" data-key="T" /></button>}
+        {!(phone && calm) && <button type="button" className="try-scene ui-press" aria-haspopup={practiceOnly(tryStage) || !d.can('game.rehearse') ? 'dialog' : undefined} disabled={d.busy} aria-label={`${b('tryIt')}: ${!phone && tryStage?.kind === 'collect' ? panel('tryQuestion') : t('tryScene')}`} title={`${tryName} · ${tools('tryHint')}`} onClick={tryScene}><Icon name="play" size={12} className="bar-filled" />{b('tryIt')}<kbd aria-hidden="true" data-key="T" /></button>}
       </div>
       {/* One quiet line under the tools: how to move what is selected, the Example's room, a won:/lost: name that matches no scene. */}
       <div className="canvas-notes">
@@ -751,7 +751,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       : settingContext && <CalmPanel key={scenePart} context={settingContext} page={calmPage} setPage={setCalmPage} problems={problems.filter(issue => issue.stageIndex === null || issue.stageIndex === index)}
         general={list => list.map((issue, at) => <p key={at} className="calm-problem" role="alert"><Icon name="triangle-alert" size={16} /><span>{issue.message}</span></p>)}
         actions={readOnly || !rawPart ? {} : { ...sceneRun, ...(hasSetup(settingContext.kind) ? { steps: () => onSteps(current.key, rawPart.key) } : {}) }} disabled={{ start: definition.startNodeKey === current.key }} />}
-      {replacing && !readOnly && <ReplaceSceneDialog key={current.key} definition={definition} node={current} onChange={next => { change(next); setPart(0); }} onClose={() => setReplacing(false)} />}
+      {replacing && !readOnly && <ReplaceSceneDialog key={current.key} definition={definition} node={current} onChange={next => { change(next); setPart(0); setCalmPage(null); }} onClose={() => setReplacing(false)} />}
       {prefabRequest > 0 && !readOnly && <SavePrefab key={prefabRequest} startOpen
         content={() => prefabFrom(definition, positions, [current.key])} defaultName={cardText(definition, current).title}
         onClose={() => setPrefabRequest(0)} />}

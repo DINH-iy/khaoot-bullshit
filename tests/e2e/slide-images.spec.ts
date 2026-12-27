@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { chooseOption } from './helpers.js';
+import { chooseOption, openSceneSetting, openFromView, closePosition } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -25,43 +25,43 @@ test('two pictures can be positioned freely and the points box follows the scene
   await page.getByRole('tab', { name: 'Scene editor' }).click();
   const canvas = page.locator('.scene-canvas');
   const side = page.locator('.scene-props');
+  await openSceneSetting(page, 'texts');
   const addBox = side.getByRole('combobox', { name: 'Add text box' });
   await chooseOption(addBox, 'points');
   const pointsLine = canvas.getByRole('textbox', { name: 'Text box 1', exact: true });
   await expect(pointsLine).toHaveValue('1st: 3 points · 2nd: 2 points · 3rd: 1 point');
   await expect(pointsLine).toHaveAttribute('readonly', '');
-  // The new box is selected and has the panel (board SceneCanvas); back to the scene's tabs.
+  // The new box is selected and has the panel (board SceneCanvas).
   const back = async () => { if (await side.locator('.item-panel').count()) await side.locator('.item-panel-back').click(); };
-  await back();
-  await side.getByRole('tab', { name: 'Points' }).click();
-  await side.locator('.place-boxes input').first().fill('8');
+  await openSceneSetting(page, 'scene');
+  await side.getByRole('group', { name: 'Points for each place' }).getByRole('spinbutton', { name: '1st place' }).fill('8');
   const awards = '1st: 8 points · 2nd: 2 points · 3rd: 1 point';
   await expect(pointsLine).toHaveValue(awards);
-  // How it works is a step before the scene, added from the strip under the canvas (board ST_editor).
-  const strip = page.getByRole('group', { name: 'Steps before and after the scene' });
-  await strip.getByRole('button', { name: 'Add a step before the question' }).click();
-  await page.getByRole('menu', { name: 'Add before the question' }).getByRole('menuitem', { name: /How it works/ }).click();
-  const introPoints = side.getByRole('checkbox', { name: 'Show points in the intro', exact: true });
-  await expect(introPoints).toBeChecked();
-  await introPoints.uncheck();
-  await strip.getByRole('button', { name: /Gift wrap/ }).click();
+  // How it works is a step before the scene, added in the line under the canvas (canvas page 72).
+  const strip = page.getByRole('group', { name: 'What the room sees, in order' });
+  await strip.getByRole('button', { name: 'Add before it' }).click();
+  await page.getByRole('menu', { name: 'Add before it' }).getByRole('menuitem', { name: /How it works/ }).click();
+  await strip.getByRole('button', { name: 'How it works', exact: true }).click();
+  const introPoints = side.getByRole('switch', { name: 'Show points in the intro', exact: true });
+  await expect(introPoints).toHaveAttribute('aria-checked', 'true');
+  await introPoints.click();
+  await strip.getByRole('button', { name: 'Challenge', exact: true }).click();
   await expect(pointsLine).toHaveValue(awards);
   await strip.getByRole('button', { name: 'How it works', exact: true }).click();
-  await side.getByRole('button', { name: 'Remove step' }).click();
+  await side.getByRole('button', { name: 'Remove', exact: true }).click();
   await expect(strip.getByRole('button', { name: 'How it works', exact: true })).toHaveCount(0);
-  await side.getByRole('tab', { name: /^(Content|Question)$/ }).click();
 
-  // A new picture is selected: its fields are in its panel (board SceneCanvasPicture); where it sits, in the Position
-  // menu above the canvas (owner, 13 Dec 2026).
+  // A new picture is selected: its fields are in its panel (board SceneCanvasPicture); where it sits, in
+  // Position, under View.
   const settings = side;
   const layer = canvas.locator('.scene-slide-images');
   const position = page.getByRole('dialog', { name: 'Position' });
   const openPosition = async (item?: string | { label: string }) => {
-    if (!await position.count()) await page.getByRole('button', { name: 'Position', exact: true }).click();
+    if (!await position.count()) await openFromView(page, 'Position');
     if (item) await chooseOption(position.getByRole('combobox', { name: 'Item' }), item);
   };
   // The menu floats over the panel: closed again before the panel is used.
-  const closePosition = async () => { if (await position.count()) await page.getByRole('button', { name: 'Position', exact: true }).click(); };
+  
   const horizontal = position.getByRole('spinbutton', { name: 'Horizontal position (%)' });
   const vertical = position.getByRole('spinbutton', { name: 'Vertical position (%)' });
   const width = position.getByRole('spinbutton', { name: 'Picture width (%)' });
@@ -71,7 +71,7 @@ test('two pictures can be positioned freely and the points box follows the scene
   await openPosition({ label: 'Text box 1' });
   await set(horizontal, '50');
   await set(vertical, '36');
-  await closePosition();
+  await closePosition(page);
   await back();
   await expect(pointsLine).toHaveValue(awards);
   for (const { name, background, paper } of [
@@ -96,8 +96,8 @@ test('two pictures can be positioned freely and the points box follows the scene
       return canvas.toDataURL().split(',')[1]!;
     }, { background, paper });
     await back();
-    await page.locator('.scene-props').getByRole('tab', { name: 'Media', exact: true }).click();
-    await page.locator('.scene-props').getByRole('button', { name: /^Add (media|a picture)/ }).click();
+    await openSceneSetting(page, 'picture');
+    await page.locator('.scene-props').getByRole('button', { name: 'Add a picture, video or song' }).click();
     const library = page.getByRole('dialog', { name: 'Media library' });
     await library.getByLabel('Place pictures freely on the slide').check();
     if (name === 'Gold gift') await page.screenshot({ path: testInfo.outputPath('unified-media-picker.png') });
@@ -108,7 +108,7 @@ test('two pictures can be positioned freely and the points box follows the scene
     await set(horizontal, name === 'Gold gift' ? '23.5' : '70');
     await set(vertical, '72');
     await set(rotation, name === 'Gold gift' ? '-8' : '8');
-    await closePosition();
+    await closePosition(page);
   }
 
   const pictures = layer.locator('.scene-slide-image');
@@ -133,7 +133,7 @@ test('two pictures can be positioned freely and the points box follows the scene
   await second.getByRole('button', { name: 'Rotate Picture 2' }).press('ArrowRight');
   await expect(rotation).toHaveValue('9');
   await expect(second).toHaveAttribute('style', /left: 76.5%; top: 72.5%; width: 24.2%/);
-  await closePosition();
+  await closePosition(page);
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('free-slide-pictures.png') });
   await settings.getByRole('button', { name: 'Send backward' }).click();

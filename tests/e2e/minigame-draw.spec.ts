@@ -30,11 +30,11 @@ test('a minigame draw: the author picks the games, the host draws, every screen 
   const draft = (await (await host.request.post(api, { headers, data: { gameId, title: 'Draw night', startFrom: 'timed-quiz' } })).json()).data;
   expect((await host.request.put(`${api}/${gameId}/draft`, { headers, data: { expectedRevision: draft.revision, definition } })).ok()).toBe(true);
 
-  // The editor: the draw's games, each a minigame (team games say they get teams for the round), with red remove buttons.
+  // The editor: the draw's games, each a minigame (team games say they get teams for the round), with a remove button.
   await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);
-  const list = host.getByRole('group', { name: 'Games in the draw' });
-  await expect(list.getByRole('combobox', { name: /^Game \d/ })).toHaveCount(3);
-  await expect(list.getByRole('button', { name: 'Remove game 1' })).toHaveClass(/danger-icon/);
+  const list = host.getByRole('group', { name: 'Every game has its own scene' });
+  await expect(list.getByRole('button', { name: /^Game \d/ })).toHaveCount(3);
+  await expect(list.getByRole('button', { name: /^Remove .* from the draw$/ })).toHaveCount(3);
   await shoot(host, '1-editor');
   // Trying the scene opens the test bench in a new tab at this scene (only a single minigame is tried alone in the editor).
   const benchTab = host.context().waitForEvent('page');

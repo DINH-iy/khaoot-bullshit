@@ -92,18 +92,18 @@ test('the author renames teams in the editor; more teams get free standard names
   expect((await page.request.put(`${api}/${gameId}/draft`, { headers, data: { expectedRevision: draft.revision, definition } })).ok()).toBe(true);
   const form = async () => (await (await page.request.get(`${api}/${gameId}`, { headers })).json()).data.definition.nodes[0].stages[0].form;
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
-  const names = page.getByRole('group', { name: 'Team names' });
+  const names = page.getByRole('group', { name: 'Teams', exact: true });
   await expect(names.getByRole('textbox', { name: 'Team 1', exact: true })).toHaveAttribute('placeholder', 'Red');
   await names.getByRole('textbox', { name: 'Team 2', exact: true }).fill('Sharks');
   await expect.poll(async () => (await form()).names).toEqual(['Red', 'Sharks']);
   // A third team: its name is a standard one nobody has.
-  await page.getByLabel('Number of teams').fill('3');
+  await names.getByRole('button', { name: 'Add team' }).click();
   await expect.poll(async () => (await form()).names).toEqual(['Red', 'Sharks', 'Blue']);
   // The same name twice is pointed out.
   await names.getByRole('textbox', { name: 'Team 3', exact: true }).fill('sharks');
-  await expect(names.getByRole('alert')).toContainText('same name');
+  await expect(page.locator('.scene-props').getByRole('alert')).toContainText('same name');
   await names.getByRole('textbox', { name: 'Team 3', exact: true }).fill('Jets');
-  await expect(names.getByRole('alert')).toHaveCount(0);
+  await expect(page.locator('.scene-props').getByRole('alert')).toHaveCount(0);
   await shoot(page, 'team-names-editor');
   // Back to the standard names: no own names are kept.
   for (const index of [2, 3]) await names.getByRole('textbox', { name: `Team ${index}`, exact: true }).fill('');

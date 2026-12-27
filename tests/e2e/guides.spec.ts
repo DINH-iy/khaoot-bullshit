@@ -22,7 +22,7 @@ async function openCopy(page: Page, baseURL: string, name: string) {
 }
 
 // The in-app manual (board page 38): Guides in Help & shortcuts, and Show me, which opens the place and rings what to click.
-test('Guides: a topic’s Show me opens the scene’s Music tab and rings “Its own song”; Back to the guide returns', async ({ page, baseURL }) => {
+test('Guides: a topic’s Show me opens the scene’s Music setting and rings “Its own song”; Back to the guide returns', async ({ page, baseURL }) => {
   const phone = test.info().project.name === 'android-chrome';
   test.setTimeout(90_000);
   if (!phone) await page.setViewportSize({ width: 1440, height: 900 });
@@ -40,7 +40,7 @@ test('Guides: a topic’s Show me opens the scene’s Music tab and rings “Its
   await expect(help.getByText('6 steps · for game authors')).toBeVisible();
   expect((await new AxeBuilder({ page }).include('.help-panel').analyze()).violations).toEqual([]);
 
-  // Step 3: Help closes, the Scene editor and its Music tab open by themselves, and the card is ringed.
+  // Step 3: Help closes, the Scene editor, More and Music open by themselves, and the card is ringed.
   await help.getByRole('button', { name: 'Show me: Pick “Its own song”.' }).click();
   await expect(help).toHaveCount(0);
   const bubble = page.locator('.show-me-bubble');

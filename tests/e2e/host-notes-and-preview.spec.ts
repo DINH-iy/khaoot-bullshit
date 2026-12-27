@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
+import { openSceneSetting } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -33,7 +34,7 @@ test('game cards show draft activity and an authored phone preview returns to ed
   await editor.goto(`${baseURL}/?edit=${gameId}&view=scene`);
   await expect(editor.getByRole('tab', { name: 'Scene editor' })).toBeVisible();
   const notes = 'Welkom allemaal!\n\nWacht tot iedereen is verbonden.';
-  await editor.locator('.scene-props').getByRole('tab', { name: 'Notes' }).click();
+  await openSceneSetting(editor, 'notes');
   await editor.getByRole('textbox', { name: 'Host notes for this scene' }).fill(notes);
   await expect(editor.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible();
 

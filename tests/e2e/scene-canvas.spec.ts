@@ -169,15 +169,16 @@ test('Suggest a fit lets a question that gets small keep its size, in one step t
   const answer = canvas.locator('li.canvas-answer').nth(3);
   await answer.locator('textarea').fill(LONG_ANSWER);
   await page.getByRole('toolbar', { name: 'Answer 4 tools' }).getByRole('button', { name: 'Place freely' }).click();
-  // Its size in the Position menu above the canvas (owner, 13 Dec 2026), which opens on the selected answer.
-  await page.getByRole('button', { name: 'Position', exact: true }).click();
+  // Its size in Position, under View, which opens on the selected answer.
+  await page.getByRole('button', { name: 'View', exact: true }).click();
+  await page.getByRole('dialog', { name: 'View' }).getByRole('button', { name: 'Position', exact: true }).click();
   const side = page.getByRole('dialog', { name: 'Position' });
   await expect(side.getByRole('combobox', { name: 'Item' })).toHaveText('Answer 4');
   for (const [name, value] of [['Answer width (%)', '20'], ['Minimum answer height (%)', '9']] as const) {
     const field = side.getByRole('spinbutton', { name, exact: true });
     await field.fill(value); await field.press('Enter');
   }
-  await page.getByRole('button', { name: 'Position', exact: true }).click();
+  await page.keyboard.press('Escape'); await expect(side).toHaveCount(0);
   await expect(canvas.locator('li.canvas-answer[data-small]')).toHaveCount(1);
   await expect(problem).toContainText('The answers get small on the screen');
   await problem.getByRole('button', { name: 'Suggest a fit' }).click();

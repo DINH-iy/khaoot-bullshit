@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
+import { openSceneSetting } from './helpers.js';
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
 
@@ -37,9 +38,9 @@ test('a chip in the top line is removed on the canvas and added back from the Ch
   await page.getByRole('toolbar').getByRole('button', { name: 'Remove “The host judges” from this scene' }).click();
   await expect(judges).toHaveCount(0);
 
-  // The Chips tab: both wait under Add a chip; Add puts one back on the canvas.
+  // How it looks: both wait under Add a chip; Add puts one back on the canvas.
   await page.keyboard.press('Escape');
-  await page.getByRole('tab', { name: 'Chips' }).click();
+  await openSceneSetting(page, 'looks');
   const waiting = page.getByRole('region', { name: 'Add a chip' });
   await expect(waiting.getByText('Team chips')).toBeVisible();
   await expect(waiting.getByText('The host judges')).toBeVisible();

@@ -1,8 +1,35 @@
 import { expect, type FrameLocator, type Locator, type Page } from '@playwright/test';
 
+/**
+ * The scene panel (canvas page 73): what matters most is open on top, a line opens the rest, and *More* has what is seldom
+ * changed. Goes to one setting by its key (setting-list.ts) from wherever the panel is, or to `scene` or `more`.
+ */
+export async function openSceneSetting(page: Page, key: string): Promise<Locator> {
+  const panel = page.locator('.scene-props'); const calm = panel.locator('.calm-panel');
+  // Something selected on the canvas has the panel: back to the scene first.
+  await expect(calm.or(panel.locator('.item-panel')).first()).toBeVisible(); if (await panel.locator('.item-panel-back').count()) await panel.locator('.item-panel-back').click();
+  await expect(calm).toBeVisible();
+  for (let step = 0; step < 3 && await calm.getAttribute('data-screen') !== 'scene'; step++) await panel.locator('.calm-head .calm-back').click();
+  if (key === 'scene' || await panel.locator(`fieldset[data-setting="${key}"]`).count()) return panel;
+  if (key === 'more') { await panel.locator('.calm-more').click(); return panel; }
+  const line = panel.locator(`button[data-setting="${key}"]`);
+  if (!await line.count()) await panel.locator('.calm-more').click();
+  await line.click();
+  return panel;
+}
+/** *View* above the canvas has the grid, *Position* and the *Game preview* (canvas page 73). */
+export async function openFromView(page: Page, name: 'Position' | 'Game preview') {
+  await page.getByRole('button', { name: 'View', exact: true }).click();
+  await page.getByRole('dialog', { name: 'View' }).getByRole('button', { name, exact: true }).click();
+}
+/** Position floats over the panel until it is closed. */
+export async function closePosition(page: Page) {
+  const position = page.getByRole('dialog', { name: 'Position' });
+  if (await position.count()) { await position.getByRole('combobox', { name: 'Item' }).press('Escape'); await expect(position).toHaveCount(0); }
+}
 /** Opens the set-up window of the minigame scene that is open in the editor (canvas page 67). */
 export async function openSetUp(page: Page): Promise<Locator> {
-  await page.getByRole('button', { name: 'Set up', exact: true }).click();
+  await page.getByRole('button', { name: 'All settings', exact: true }).click();
   const window = page.locator('.setup-window[open]'); await expect(window).toBeVisible(); return window;
 }
 /** Opens one setting in the set-up window and returns its little window. */

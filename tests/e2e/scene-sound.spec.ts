@@ -46,8 +46,8 @@ test('the editor shows the reveal of a drawing round one card at a time', async 
   const text = JSON.stringify({ title: `Cards ${Date.now()}`, scenes: [{ id: 'd', type: 'drawing', question: 'Teken het karakter.', seconds: 60, resultCards: 'manual' }] });
   const made = await page.request.post(`${baseURL}/api/host/games/import`, { headers: headersFor(baseURL!), data: { gameId, text } }); expect(made.ok(), await made.text()).toBe(true);
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
-  await page.getByRole('button', { name: 'Reveal', exact: true }).click();
-  await expect(page.locator('.canvas-cards .so-card')).toBeVisible(); await expect(page.locator('.canvas-cards .canvas-sample-doodle')).toBeVisible();
+  await page.getByRole('button', { name: 'Drawings', exact: true }).click();
+  const canvas = page.getByRole('figure', { name: 'Shared screen' }); await expect(canvas.locator('.canvas-cards .so-card')).toBeVisible(); await expect(canvas.locator('.canvas-cards .canvas-sample-doodle')).toBeVisible();
   if (process.env['REVEAL_SHOT']) await page.screenshot({ path: process.env['REVEAL_SHOT'] });
   expect(errors).toEqual([]);
 });

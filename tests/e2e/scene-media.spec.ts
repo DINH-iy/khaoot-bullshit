@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { chooseOption, closeHostFold, openHostFold, removeForkedStyles, yourGames, styleLookOf } from './helpers.js';
+import { chooseOption, closeHostFold, openHostFold, removeForkedStyles, yourGames, styleLookOf, openSceneSetting } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 
@@ -46,7 +46,7 @@ test('scene translations, background motion and a YouTube clip work from editor 
   const sidebar = page.locator('.scene-props');
   const headerColor = await chrome.evaluate(el => getComputedStyle(el).backgroundColor);
   const sidebarColor = await sidebar.evaluate(el => getComputedStyle(el).backgroundColor);
-  await page.locator('.scene-props').getByRole('tab', { name: 'Notes' }).click();
+  await openSceneSetting(page, 'languages');
   // Translations: the Languages dialog, a language added from its list, every text of the game next to its field.
   await page.locator('.scene-props').getByRole('button', { name: 'Add a language' }).click();
   const languages = page.getByRole('dialog', { name: 'Languages' });
@@ -54,9 +54,8 @@ test('scene translations, background motion and a YouTube clip work from editor 
   await languages.locator('.tr-row').filter({ hasText: 'Which planet has the most known moons?' }).getByRole('textbox').fill('Welke planeet heeft de meeste bekende manen?');
   await languages.locator('.tr-row').filter({ has: page.getByText('Saturn', { exact: true }) }).getByRole('textbox').fill('Saturnus');
   await languages.getByRole('button', { name: 'Close' }).first().click();
-  await page.locator('.scene-props').getByRole('tab', { name: 'Media', exact: true }).click();
-  const field = page.getByRole('group', { name: 'Picture, video or song' });
-  await field.getByRole('button', { name: /^Add (media|a picture)/ }).click();
+  const field = await openSceneSetting(page, 'picture');
+  await field.getByRole('button', { name: 'Add a picture, video or song' }).click();
   await page.getByRole('dialog', { name: 'Media library' }).getByRole('button', { name: 'Add YouTube video' }).click();
   const clip = page.getByRole('dialog', { name: 'Add YouTube video' });
   await clip.getByLabel('YouTube video link').fill('https://youtu.be/M7lc1UVf-VE');
@@ -155,7 +154,7 @@ test('an author puts a picture in a quiz question, and the room shows it with th
 
   // The Scene editor, first scene: upload a picture in the media library and use it.
   await page.getByRole('tab', { name: 'Scene editor' }).click();
-  const field = page.getByRole('group', { name: 'Picture, video or song' });
+  const field = page.locator('.scene-props');
   const canvas = page.locator('.scene-canvas');
   await canvas.getByRole('button', { name: /^Add (media|an image, GIF or video)$/ }).click();
   const library = page.getByRole('dialog', { name: 'Media library' });
@@ -165,6 +164,7 @@ test('an author puts a picture in a quiz question, and the room shows it with th
   expect(Math.abs(uploadAction!.y - youtubeAction!.y)).toBeLessThan(3);
   await library.locator('input[type=file]').setInputFiles({ name: 'Eiffel tower.png', mimeType: 'image/png', buffer: PNG });
   await expect(library).toHaveCount(0);
+  await openSceneSetting(page, 'picture');
   await expect(field.getByRole('img', { name: 'Eiffel tower.png' })).toBeVisible();
   await expect(canvas.locator('.stage-media.image img')).toBeVisible();
   await field.getByRole('button', { name: 'Remove from this scene' }).click();
@@ -179,11 +179,11 @@ test('an author puts a picture in a quiz question, and the room shows it with th
   await library.getByRole('listitem').filter({ hasText: 'Eiffel tower.png' }).getByRole('button').click();
   await library.getByRole('button', { name: 'Use this', exact: true }).click();
   await expect(canvas.locator('.stage-media.image img')).toBeVisible();
-  // A picture's settings are in its own panel, as for a text (owner, 13 Dec 2026); the media field leads there.
-  await field.getByRole('button', { name: 'Picture settings' }).click();
+  // A picture's settings are in its own panel, as for a text (owner, 13 Dec 2026): selecting it on the canvas opens that.
+  await canvas.locator('.canvas-image-frame').click();
   const settings = page.locator('.scene-props .item-panel');
   await expect(settings.getByRole('heading', { name: 'Picture' })).toBeVisible();
-  await expect(field).toHaveCount(0);
+  await expect(page.locator('.calm-panel')).toHaveCount(0);
   await page.setViewportSize({ width: 1180, height: 900 });
   const position = () => canvas.locator('.scene-composition-body').evaluate(node => {
     const copy = node.querySelector('.composition-copy')!.getBoundingClientRect();
@@ -406,8 +406,9 @@ test('a song plays in one place only: the host screen when no shared screen is c
   await cut.getByLabel('Show waveform').check();
   await cut.getByRole('button', { name: 'Use this', exact: true }).click();
   const canvasAudio = page.locator('.scene-canvas .scene-audio-player');
-  const sidebar = page.getByRole('group', { name: 'Picture, video or song' });
+  const sidebar = page.locator('.scene-props');
   await expect(canvasAudio).toBeVisible();
+  await openSceneSetting(page, 'picture');
   const openPlayer = sidebar.getByRole('button', { name: /Audio player.*Thinking music/ });
   await openPlayer.click();
   await preview.getByRole('button', { name: 'Play track' }).click();
@@ -639,7 +640,7 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
 
   const openSceneMusic = async () => {
     const music = page.getByRole('group', { name: 'This scene plays' }).first();
-    if (!(await music.isVisible())) await page.locator('.scene-props').getByRole('tab', { name: 'Music' }).click();
+    if (!(await music.isVisible())) await openSceneSetting(page, 'music');
     return music;
   };
   // The old clip editor is gone (owner, 14 Dec 2026): a scene's music is mixed in the mixer, its moment sounds next to it.
@@ -696,7 +697,6 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   // The scene's own song, timed in the mixer: from the question to the reveal.
   await page.getByRole('tab', { name: 'Scene editor' }).click();
   const sceneMusic = await openSceneMusic();
-  const group = page.locator('.scene-props .panel-summary').first();
   await sceneMusic.getByRole('button', { name: 'Its own song', exact: true }).click();
   const songPicker = page.getByRole('dialog', { name: 'Song for this scene' });
   await songPicker.locator('input[type=file]').setInputFiles({ name: 'Scene theme.wav', mimeType: 'audio/wav', buffer: audibleWav(4, 1.1) });
@@ -735,7 +735,7 @@ test('in the editor, a song goes on the game’s playlist and a scene chooses it
   expect(stagesOf(withTiming)).toContainEqual(expect.objectContaining({ mode: 'play', timing: { start: 'question', end: 'reveal' }, cues: { open: 'ding' } }));
   // Silence keeps the scene's moment sound.
   await sceneMusic.getByRole('button', { name: 'Silence', exact: true }).click();
-  await expect(group).toContainText('Silence');
+  await expect(sceneMusic.getByRole('button', { name: 'Silence', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('status').filter({ hasText: 'All changes saved' })).toBeVisible({ timeout: 10_000 });
   const draft = (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers: { 'x-party-request': '1' } })).json()).data;
   expect(draft.definition.room).toMatchObject({ lobbyMusicAutoplay: false, eventCues: { end: { kind: 'media', label: 'Round bell' } } });

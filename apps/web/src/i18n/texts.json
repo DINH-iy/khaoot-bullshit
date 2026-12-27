@@ -8988,12 +8988,6 @@
       "de": "Answers",
       "ro": "Answers"
     },
-    "editor-bar.answersHint": {
-      "en": "Hover one, then “Correct?”",
-      "nl": "Hover one, then “Correct?”",
-      "de": "Hover one, then “Correct?”",
-      "ro": "Hover one, then “Correct?”"
-    },
     "editor-bar.back": {
       "en": "Back",
       "nl": "Back",
@@ -9480,29 +9474,11 @@
       "de": "v{number} is live",
       "ro": "v{number} is live"
     },
-    "editor-bar.madeHost": {
-      "en": "By host",
-      "nl": "By host",
-      "de": "By host",
-      "ro": "By host"
-    },
     "editor-bar.madePlayers": {
       "en": "Players",
       "nl": "Players",
       "de": "Players",
       "ro": "Players"
-    },
-    "editor-bar.madeRandom": {
-      "en": "At random",
-      "nl": "At random",
-      "de": "At random",
-      "ro": "At random"
-    },
-    "editor-bar.madeSkill": {
-      "en": "By skill",
-      "nl": "By skill",
-      "de": "By skill",
-      "ro": "By skill"
     },
     "editor-bar.makeCopy": {
       "en": "Make a copy",
@@ -9573,12 +9549,6 @@
       "de": "Only the language it was written in",
       "ro": "Only the language it was written in"
     },
-    "editor-bar.notConnectedShort": {
-      "en": "not connected",
-      "nl": "not connected",
-      "de": "not connected",
-      "ro": "not connected"
-    },
     "editor-bar.notPublished": {
       "en": "Not published yet",
       "nl": "Not published yet",
@@ -9596,12 +9566,6 @@
       "nl": "Nothing new to publish.",
       "de": "Nothing new to publish.",
       "ro": "Nothing new to publish."
-    },
-    "editor-bar.onScreens": {
-      "en": "On the screens",
-      "nl": "On the screens",
-      "de": "On the screens",
-      "ro": "On the screens"
     },
     "editor-bar.oneProblem": {
       "en": "1 problem",
@@ -9623,12 +9587,6 @@
     },
     "editor-bar.openMusicPage": {
       "en": "Open Music & sounds"
-    },
-    "editor-bar.optionsHead": {
-      "en": "Options",
-      "nl": "Options",
-      "de": "Options",
-      "ro": "Options"
     },
     "editor-bar.partEarlier": {
       "en": "Move part {number} earlier",
@@ -9743,18 +9701,6 @@
       "nl": "Publish v{number}",
       "de": "Publish v{number}",
       "ro": "Publish v{number}"
-    },
-    "editor-bar.qPoints": {
-      "en": "Points",
-      "nl": "Points",
-      "de": "Points",
-      "ro": "Points"
-    },
-    "editor-bar.qTime": {
-      "en": "Time",
-      "nl": "Time",
-      "de": "Time",
-      "ro": "Time"
     },
     "editor-bar.quickPoints": {
       "en": "Points",
@@ -9990,12 +9936,6 @@
       "de": "Saved as you go. These apply to the whole game; a scene’s own settings are in the Scene editor.",
       "ro": "Saved as you go. These apply to the whole game; a scene’s own settings are in the Scene editor."
     },
-    "editor-bar.settingsFor": {
-      "en": "Settings for this scene",
-      "nl": "Settings for this scene",
-      "de": "Settings for this scene",
-      "ro": "Settings for this scene"
-    },
     "editor-bar.settingsSub": {
       "en": "Teams, room, music, wheels, awards",
       "nl": "Teams, room, music, wheels, awards",
@@ -10062,18 +10002,6 @@
       "de": "True / false",
       "ro": "True / false"
     },
-    "editor-bar.splitEqual": {
-      "en": "Equal teams",
-      "nl": "Equal teams",
-      "de": "Equal teams",
-      "ro": "Equal teams"
-    },
-    "editor-bar.splitExact": {
-      "en": "Exact sizes",
-      "nl": "Exact sizes",
-      "de": "Exact sizes",
-      "ro": "Exact sizes"
-    },
     "editor-bar.statChoices": {
       "en": "party choices",
       "nl": "party choices",
@@ -10131,29 +10059,11 @@
       "de": "{count} wheels",
       "ro": "{count} wheels"
     },
-    "editor-bar.tabBoard": {
-      "en": "Board",
-      "nl": "Bord",
-      "de": "Tafel",
-      "ro": "Tablă"
-    },
-    "editor-bar.tabChips": {
-      "en": "Chips"
-    },
     "editor-bar.tabContent": {
       "en": "Content",
       "nl": "Content",
       "de": "Content",
       "ro": "Content"
-    },
-    "editor-bar.tabDeciding": {
-      "en": "Deciding",
-      "nl": "Deciding",
-      "de": "Deciding",
-      "ro": "Deciding"
-    },
-    "editor-bar.tabDesign": {
-      "en": "Design"
     },
     "editor-bar.tabFlow": {
       "en": "Flow",
@@ -10173,38 +10083,11 @@
       "de": "Look",
       "ro": "Look"
     },
-    "editor-bar.tabMedia": {
-      "en": "Media"
-    },
     "editor-bar.tabMusic": {
       "en": "Music",
       "nl": "Music",
       "de": "Music",
       "ro": "Music"
-    },
-    "editor-bar.tabNotes": {
-      "en": "Notes",
-      "nl": "Notes",
-      "de": "Notes",
-      "ro": "Notes"
-    },
-    "editor-bar.tabPlay": {
-      "en": "Players & time",
-      "nl": "Players & time",
-      "de": "Players & time",
-      "ro": "Players & time"
-    },
-    "editor-bar.tabPoints": {
-      "en": "Points",
-      "nl": "Points",
-      "de": "Points",
-      "ro": "Points"
-    },
-    "editor-bar.tabQuestion": {
-      "en": "Question",
-      "nl": "Question",
-      "de": "Question",
-      "ro": "Question"
     },
     "editor-bar.tabRound": {
       "en": "Round"
@@ -10214,15 +10097,6 @@
       "nl": "Scene",
       "de": "Scene",
       "ro": "Scene"
-    },
-    "editor-bar.tabTeam": {
-      "en": "Teams"
-    },
-    "editor-bar.tabTeams": {
-      "en": "Teams",
-      "nl": "Teams",
-      "de": "Teams",
-      "ro": "Teams"
     },
     "editor-bar.testBench": {
       "en": "Test bench",
@@ -10265,69 +10139,6 @@
       "nl": "Random pick",
       "de": "Random pick",
       "ro": "Random pick"
-    },
-    "editor-bar.tipChips": {
-      "en": "The chips on the shared screen"
-    },
-    "editor-bar.tipContent": {
-      "en": "Text, answers and pictures",
-      "nl": "Text, answers and pictures",
-      "de": "Text, answers and pictures",
-      "ro": "Text, answers and pictures"
-    },
-    "editor-bar.tipDeciding": {
-      "en": "Who picks the route and how",
-      "nl": "Who picks the route and how",
-      "de": "Who picks the route and how",
-      "ro": "Who picks the route and how"
-    },
-    "editor-bar.tipGame": {
-      "en": "The game, its title and its rules",
-      "nl": "The game, its title and its rules",
-      "de": "The game, its title and its rules",
-      "ro": "The game, its title and its rules"
-    },
-    "editor-bar.tipMedia": {
-      "en": "The scene's picture, video or song, and pictures on the slide"
-    },
-    "editor-bar.tipMoving": {
-      "en": "When the game moves on from this scene"
-    },
-    "editor-bar.tipMusic": {
-      "en": "Music and sound during this scene",
-      "nl": "Music and sound during this scene",
-      "de": "Music and sound during this scene",
-      "ro": "Music and sound during this scene"
-    },
-    "editor-bar.tipNotes": {
-      "en": "Host notes and languages",
-      "nl": "Host notes and languages",
-      "de": "Host notes and languages",
-      "ro": "Host notes and languages"
-    },
-    "editor-bar.tipPlay": {
-      "en": "Who plays and the timer"
-    },
-    "editor-bar.tipPoints": {
-      "en": "How points are given",
-      "nl": "How points are given",
-      "de": "How points are given",
-      "ro": "How points are given"
-    },
-    "editor-bar.tipRound": {
-      "en": "The round’s name and what its graphic shows"
-    },
-    "editor-bar.tipRoundLook": {
-      "en": "The round graphic, or a slide of your own design"
-    },
-    "editor-bar.tipTeam": {
-      "en": "How the teams answer and score"
-    },
-    "editor-bar.tipTeams": {
-      "en": "How teams are made",
-      "nl": "How teams are made",
-      "de": "How teams are made",
-      "ro": "How teams are made"
     },
     "editor-bar.translate": {
       "en": "Translate",
@@ -10407,29 +10218,8 @@
       "de": "One",
       "ro": "One"
     },
-    "editor-bar.voteRanked": {
-      "en": "Ranked",
-      "nl": "Ranked",
-      "de": "Ranked",
-      "ro": "Ranked"
-    },
-    "editor-bar.voteSeveral": {
-      "en": "Several",
-      "nl": "Several",
-      "de": "Several",
-      "ro": "Several"
-    },
-    "editor-bar.votesPerPlayer": {
-      "en": "Votes per player",
-      "nl": "Votes per player",
-      "de": "Votes per player",
-      "ro": "Votes per player"
-    },
     "editor-bar.whoFollow": {
       "en": "Follow"
-    },
-    "editor-bar.whoFollowHint": {
-      "en": "In the teams of the Pick teams scene before it (only the captains answer if that scene says so); alone after an End teams scene."
     },
     "editor-bar.whoGame": {
       "en": "Game setting",
@@ -10437,23 +10227,11 @@
       "de": "Game setting",
       "ro": "Game setting"
     },
-    "editor-bar.whoGameHint": {
-      "en": "As set for the whole game.",
-      "nl": "As set for the whole game.",
-      "de": "As set for the whole game.",
-      "ro": "As set for the whole game."
-    },
     "editor-bar.whoSolo": {
       "en": "Solo",
       "nl": "Solo",
       "de": "Solo",
       "ro": "Solo"
-    },
-    "editor-bar.whoSoloHint": {
-      "en": "Everyone plays for themselves.",
-      "nl": "Everyone plays for themselves.",
-      "de": "Everyone plays for themselves.",
-      "ro": "Everyone plays for themselves."
     },
     "editor-bar.whoSpecial": {
       "en": "Special teams",
@@ -10461,23 +10239,11 @@
       "de": "Special teams",
       "ro": "Special teams"
     },
-    "editor-bar.whoSpecialHint": {
-      "en": "Teams only for this round, like 1 against the rest.",
-      "nl": "Teams only for this round, like 1 against the rest.",
-      "de": "Teams only for this round, like 1 against the rest.",
-      "ro": "Teams only for this round, like 1 against the rest."
-    },
     "editor-bar.whoTeams": {
       "en": "In teams",
       "nl": "In teams",
       "de": "In teams",
       "ro": "In teams"
-    },
-    "editor-bar.whoTeamsHint": {
-      "en": "In the teams made in the last Pick teams scene.",
-      "nl": "In the teams made in the last Pick teams scene.",
-      "de": "In the teams made in the last Pick teams scene.",
-      "ro": "In the teams made in the last Pick teams scene."
     },
     "editor-bar.wholeGame": {
       "en": "Whole game",
@@ -11316,12 +11082,6 @@
     "editor-fields.aboutNoRounds": {
       "en": "Add a writing round without points before this scene (for example “Your favourite food?”), or use answers given before the game."
     },
-    "editor-fields.aboutRainbow": {
-      "en": "About the rainbow rule",
-      "nl": "Over de regenboogregel",
-      "de": "Über die Regenbogenregel",
-      "ro": "Despre regula curcubeului"
-    },
     "editor-fields.addAScene": {
       "en": "Add a scene",
       "nl": "Scène toevoegen",
@@ -11454,12 +11214,6 @@
       "de": "Sein Durchschnitt",
       "ro": "Media ei"
     },
-    "editor-fields.behindDoor": {
-      "en": "Behind which door",
-      "nl": "Achter welke deur",
-      "de": "Hinter welcher Tür",
-      "ro": "În spatele cărei uși"
-    },
     "editor-fields.best": {
       "en": "Its best player",
       "nl": "De beste speler",
@@ -11480,9 +11234,6 @@
     },
     "editor-fields.busCards": {
       "en": "Cards"
-    },
-    "editor-fields.busEach": {
-      "en": "Each team its own"
     },
     "editor-fields.busEachHint": {
       "en": "Every team drives its own bus with its own four cards, at its own pace."
@@ -11541,12 +11292,6 @@
       "de": "Das Gekritzel ändern",
       "ro": "Schimbă mâzgăleala"
     },
-    "editor-fields.changeDuelGame": {
-      "en": "Change game",
-      "nl": "Ander spel",
-      "de": "Spiel wechseln",
-      "ro": "Schimbă jocul"
-    },
     "editor-fields.changeLeads": {
       "en": "Change where it leads (Flow editor)",
       "nl": "Veranderen waar hij heen leidt (Flow-editor)",
@@ -11576,12 +11321,6 @@
       "nl": "Kies de minigame…",
       "de": "Das Minispiel wählen…",
       "ro": "Alege minijocul…"
-    },
-    "editor-fields.circleTime": {
-      "en": "Time to draw the circle (seconds)",
-      "nl": "Tijd om de cirkel te tekenen (seconden)",
-      "de": "Zeit zum Zeichnen des Kreises (Sekunden)",
-      "ro": "Timp pentru desenarea cercului (secunde)"
     },
     "editor-fields.closeEnough": {
       "en": "Close enough",
@@ -11682,24 +11421,6 @@
       "de": "Tür {number}",
       "ro": "Ușa {number}"
     },
-    "editor-fields.doorFixed": {
-      "en": " (door 1 first; players do not see it)",
-      "nl": " (deur 1 eerst; spelers zien het niet)",
-      "de": " (Tür 1 zuerst; die Spieler sehen es nicht)",
-      "ro": " (ușa 1 prima; jucătorii nu văd)"
-    },
-    "editor-fields.doorPoints": {
-      "en": "Points behind the doors",
-      "nl": "Punten achter de deuren",
-      "de": "Punkte hinter den Türen",
-      "ro": "Puncte în spatele ușilor"
-    },
-    "editor-fields.doorShuffled": {
-      "en": " (shuffled every game)",
-      "nl": " (elk spel geschud)",
-      "de": " (jedes Spiel gemischt)",
-      "ro": " (amestecate la fiecare joc)"
-    },
     "editor-fields.dotViewTime": {
       "en": "Dot viewing time",
       "nl": "Tijd om stippen te bekijken",
@@ -11786,9 +11507,6 @@
     },
     "editor-fields.explainFirst": {
       "en": "How it works"
-    },
-    "editor-fields.explainFirstHint": {
-      "en": "A short explanation; players tap Got it! and you start the round."
     },
     "editor-fields.explainGame": {
       "en": " Left empty: the standard explanation of this minigame, shown in grey (change it for the whole game in Look & feel → Texts → Minigames).",
@@ -12017,12 +11735,6 @@
       "nl": "Foute letters toegestaan",
       "de": "Erlaubte falsche Buchstaben",
       "ro": "Litere greșite permise"
-    },
-    "editor-fields.majorityHint": {
-      "en": "Everyone picks left or right in secret; whoever picked what most picked gets the 1st-place points (a tie: nobody). In a team round each team decides one choice.",
-      "nl": "Iedereen kiest in het geheim links of rechts; wie koos wat de meesten kozen, krijgt de punten van de 1e plaats (gelijk: niemand). In een teamronde maakt elk team één keuze.",
-      "de": "Alle wählen geheim links oder rechts; wer gewählt hat, was die meisten gewählt haben, bekommt die Punkte für Platz 1 (Gleichstand: niemand). In einer Teamrunde trifft jedes Team eine Wahl.",
-      "ro": "Toți aleg în secret stânga sau dreapta; cine a ales ce a ales majoritatea primește punctele locului 1 (la egalitate, nimeni). Într-o rundă pe echipe fiecare echipă face o singură alegere."
     },
     "editor-fields.minigameKicker": {
       "en": "Minigame · {group}",
@@ -12276,12 +11988,6 @@
       "de": "{ordinal}: {points}",
       "ro": "{ordinal}: {points}"
     },
-    "editor-fields.problemsHere": {
-      "en": "Problems in this scene",
-      "nl": "Problemen in deze scène",
-      "de": "Probleme in dieser Szene",
-      "ro": "Probleme în această scenă"
-    },
     "editor-fields.problemsN": {
       "en": "{count} problems",
       "nl": "{count} problemen",
@@ -12458,12 +12164,6 @@
       "nl": "Glijdende schaal",
       "de": "Gleitende Skala",
       "ro": "Scară descrescătoare"
-    },
-    "editor-fields.spunHere": {
-      "en": "Spun here",
-      "nl": "Hier gedraaid",
-      "de": "Hier gedreht",
-      "ro": "Învârtită aici"
     },
     "editor-fields.stakeBonus": {
       "en": "+{points} for the most votes",
@@ -14373,17 +14073,8 @@
       "de": "Glücksrad",
       "ro": "roată"
     },
-    "editor-inspector.aboutKnown": {
-      "en": "Points for the player, per player who knew"
-    },
     "editor-inspector.aboutPointsHint": {
       "en": "The player a card is about sits it out, and earns for everyone who picked their answer."
-    },
-    "editor-inspector.aboutRight": {
-      "en": "Points for picking the right answer"
-    },
-    "editor-inspector.aboutSummary": {
-      "en": "{right} for knowing · {known} per player who knew"
     },
     "editor-inspector.addAnswer": {
       "en": "+ Answer",
@@ -14429,15 +14120,6 @@
     },
     "editor-inspector.answersCaptain": {
       "en": "The captain"
-    },
-    "editor-inspector.answersCaptainHint": {
-      "en": "One answer per team, given by its captain; the team gets the points."
-    },
-    "editor-inspector.answersEveryone": {
-      "en": "Everyone"
-    },
-    "editor-inspector.answersEveryoneHint": {
-      "en": "Each player answers. A right answer gives that player its points, and the team gets the sum."
     },
     "editor-inspector.atRandom": {
       "en": "At random",
@@ -14499,30 +14181,6 @@
       "de": "Die alten Teampunkte aufteilen",
       "ro": "Împarte vechile scoruri de echipă"
     },
-    "editor-inspector.captainAssigned": {
-      "en": "Assigned",
-      "nl": "Aangewezen",
-      "de": "Bestimmt",
-      "ro": "Numiți"
-    },
-    "editor-inspector.captainAssignedHint": {
-      "en": "The host picks them, or one at random",
-      "nl": "De host kiest ze, of een willekeurige",
-      "de": "Der Host wählt sie, sonst ein zufälliger",
-      "ro": "Gazda îi alege, altfel unul la întâmplare"
-    },
-    "editor-inspector.captainElected": {
-      "en": "Elected",
-      "nl": "Gekozen",
-      "de": "Gewählt",
-      "ro": "Aleși"
-    },
-    "editor-inspector.captainElectedHint": {
-      "en": "Teammates vote on their phones; a tie is drawn",
-      "nl": "Teamgenoten stemmen op hun telefoon; bij gelijkspel wordt geloot",
-      "de": "Teammitglieder stimmen am Handy ab; bei Gleichstand entscheidet das Los",
-      "ro": "Coechipierii votează pe telefon; la egalitate se trage la sorți"
-    },
     "editor-inspector.captainPick": {
       "en": "Captains",
       "nl": "Aanvoerders",
@@ -14544,12 +14202,6 @@
       "de": "Kapitäne stimmen ab",
       "ro": "Votează căpitanii"
     },
-    "editor-inspector.chanceDecides": {
-      "en": "Random",
-      "nl": "Random",
-      "de": "Random",
-      "ro": "Random"
-    },
     "editor-inspector.chars": {
       "en": "chars",
       "nl": "tekens",
@@ -14568,15 +14220,6 @@
       "de": " (würde im Kreis gehen)",
       "ro": " (s-ar învârti în cerc)"
     },
-    "editor-inspector.clockHost": {
-      "en": "When the host starts it"
-    },
-    "editor-inspector.clockHostHint": {
-      "en": "The round opens without a clock; the host presses Start the clock when the challenge begins, and the shared screen shows the clock big."
-    },
-    "editor-inspector.clockOpens": {
-      "en": "When the round opens"
-    },
     "editor-inspector.clockStart": {
       "en": "Clock starts"
     },
@@ -14585,12 +14228,6 @@
       "nl": "Sluiten",
       "de": "Schließen",
       "ro": "Închide"
-    },
-    "editor-inspector.closestGives": {
-      "en": "The closest guess wins",
-      "nl": "The closest guess wins",
-      "de": "The closest guess wins",
-      "ro": "The closest guess wins"
     },
     "editor-inspector.colorsBy": {
       "en": "Team colours chosen by",
@@ -14604,50 +14241,17 @@
       "de": "Jedes Team wählt seine Farbe aus einer Reihe auf den Handys, während die Teams gebildet werden; der Host kann immer jede Farbe wählen.",
       "ro": "Fiecare echipă își alege culoarea dintr-un set pe telefoane cât se formează echipele; gazda poate alege oricând orice culoare."
     },
-    "editor-inspector.colorsHost": {
-      "en": "The host",
-      "nl": "De host",
-      "de": "Der Host",
-      "ro": "Gazda"
-    },
-    "editor-inspector.colorsTeams": {
-      "en": "Teams and host",
-      "nl": "Teams en host",
-      "de": "Teams und Host",
-      "ro": "Echipele și gazda"
-    },
     "editor-inspector.content": {
       "en": "Content",
       "nl": "Inhoud",
       "de": "Inhalt",
       "ro": "Conținut"
     },
-    "editor-inspector.correctAnswers": {
-      "en": "correct answers",
-      "nl": "goede antwoorden",
-      "de": "richtigen Antworten",
-      "ro": "răspunsuri corecte"
-    },
-    "editor-inspector.correctGives": {
-      "en": "The correct answer gives points",
-      "nl": "Het goede antwoord geeft punten",
-      "de": "Die richtige Antwort gibt Punkte",
-      "ro": "Răspunsul corect dă puncte"
-    },
-    "editor-inspector.correctOrders": {
-      "en": "correct orders",
-      "nl": "goede volgordes",
-      "de": "richtigen Reihenfolgen",
-      "ro": "ordini corecte"
-    },
     "editor-inspector.counts": {
       "en": "Players see the vote counts",
       "nl": "Spelers zien het aantal stemmen",
       "de": "Spieler sehen die Stimmenzahlen",
       "ro": "Jucătorii văd numărul de voturi"
-    },
-    "editor-inspector.criteriaSummary": {
-      "en": "Categories: {list}"
     },
     "editor-inspector.deleteAsk": {
       "en": "Delete “{title}”?",
@@ -14697,38 +14301,17 @@
       "de": "Der Host lost aus; jeder Bildschirm mischt die Karten und landet auf einem Spiel. Jedes Spiel läuft in einer eigenen Szene, mit eigenen Einstellungen und Punkten. Ein Spiel ohne Szene bekommt eine über das + an seinem Ausgang.",
       "ro": "Gazda trage la sorți; fiecare ecran amestecă cărțile și se oprește pe un joc. Fiecare joc se joacă în scena lui, cu setările și punctele lui. Un joc fără scenă primește una din + de la ieșirea lui."
     },
-    "editor-inspector.drawTimer": {
-      "en": "Draws by itself after",
-      "nl": "Loot vanzelf na",
-      "de": "Lost von selbst aus nach",
-      "ro": "Trage singur după"
-    },
-    "editor-inspector.duelSummary": {
-      "en": "Winner {winner} · right bet {bet}",
-      "nl": "Winnaar {winner} · goede gok {bet}",
-      "de": "Sieger {winner} · richtige Wette {bet}",
-      "ro": "Câștigătorul {winner} · pariu corect {bet}"
-    },
     "editor-inspector.duplicate": {
       "en": "Duplicate",
       "nl": "Dupliceren",
       "de": "Duplizieren",
       "ro": "Dublează"
     },
-    "editor-inspector.eachMember": {
-      "en": "Each member",
-      "nl": "Elk lid",
-      "de": "Jedes Mitglied",
-      "ro": "Fiecare membru"
-    },
     "editor-inspector.editScene": {
       "en": "Edit this scene →",
       "nl": "Deze scène bewerken →",
       "de": "Diese Szene bearbeiten →",
       "ro": "Editează această scenă →"
-    },
-    "editor-inspector.endTeamsHint": {
-      "en": "The scenes after this one that follow the teams are played alone again. Not connected, the teams go on to the end of the game."
     },
     "editor-inspector.endsHere": {
       "en": "The game ends here",
@@ -14747,12 +14330,6 @@
       "nl": "Everyone guesses; the screen shows the guesses without a right number.",
       "de": "Everyone guesses; the screen shows the guesses without a right number.",
       "ro": "Everyone guesses; the screen shows the guesses without a right number."
-    },
-    "editor-inspector.estimateOnly": {
-      "en": "No points",
-      "nl": "No points",
-      "de": "No points",
-      "ro": "No points"
     },
     "editor-inspector.everyone": {
       "en": "Everyone",
@@ -14789,42 +14366,6 @@
       "nl": "Extra voor de snelste {what}",
       "de": "Extra für die schnellsten {what}",
       "ro": "Bonus pentru cele mai rapide {what}"
-    },
-    "editor-inspector.extraFastestHint": {
-      "en": "On top of the points above, given when the answer is shown.",
-      "nl": "Bovenop de punten hierboven, gegeven als het antwoord getoond wordt.",
-      "de": "Zusätzlich zu den Punkten oben, vergeben wenn die Antwort gezeigt wird.",
-      "ro": "Pe lângă punctele de mai sus, date când se arată răspunsul."
-    },
-    "editor-inspector.extraVoted": {
-      "en": "Extra for the most-voted answers",
-      "nl": "Extra voor de antwoorden met de meeste stemmen",
-      "de": "Extra für die Antworten mit den meisten Stimmen",
-      "ro": "Bonus pentru răspunsurile cu cele mai multe voturi"
-    },
-    "editor-inspector.extraVotedHint": {
-      "en": "On top of the points per vote, given when the votes are shown.",
-      "nl": "Bovenop de punten per stem, gegeven als de stemmen getoond worden.",
-      "de": "Zusätzlich zu den Punkten pro Stimme, vergeben wenn die Stimmen gezeigt werden.",
-      "ro": "Pe lângă punctele pe vot, date când se arată voturile."
-    },
-    "editor-inspector.fastestL": {
-      "en": "fastest",
-      "nl": "snelste",
-      "de": "Schnellste",
-      "ro": "cei mai rapizi"
-    },
-    "editor-inspector.followCaptainsHint": {
-      "en": "Every scene after this one plays in these teams, and only the captains answer for their team, unless its Who plays says otherwise, until an End teams scene."
-    },
-    "editor-inspector.followHint": {
-      "en": "Every scene after this one plays in these teams unless its Who plays says otherwise, until an End teams scene."
-    },
-    "editor-inspector.followOffHint": {
-      "en": "Each later scene plays in these teams only when its Who plays says In teams."
-    },
-    "editor-inspector.followTeams": {
-      "en": "Later scenes play in these teams"
     },
     "editor-inspector.gameCountdown": {
       "en": "Game: {seconds}",
@@ -14874,12 +14415,6 @@
       "de": "Skript oder Erinnerungen",
       "ro": "Scenariu sau mementouri"
     },
-    "editor-inspector.hostSeesFirst": {
-      "en": "Whichever you choose, the host sees the teams first and can change them before starting.",
-      "nl": "Wat je ook kiest, de host ziet de teams eerst en kan ze veranderen voor het begint.",
-      "de": "Was du auch wählst, der Host sieht die Teams zuerst und kann sie vor dem Start ändern.",
-      "ro": "Orice ai alege, gazda vede întâi echipele și le poate schimba înainte de start."
-    },
     "editor-inspector.inTeams": {
       "en": "In the teams",
       "nl": "In de teams",
@@ -14909,12 +14444,6 @@
       "nl": "Tekst op elk scherm",
       "de": "Text auf jedem Bildschirm",
       "ro": "Text pe fiecare ecran"
-    },
-    "editor-inspector.lMinigame": {
-      "en": "Title on the screens",
-      "nl": "Titel op de schermen",
-      "de": "Titel auf den Bildschirmen",
-      "ro": "Titlul pe ecrane"
     },
     "editor-inspector.lQuestion": {
       "en": "Question or instruction",
@@ -14949,12 +14478,6 @@
     "editor-inspector.likelyPointsHint": {
       "en": "Everyone who voted for the player with the most votes scores; on a tie, every tied player counts."
     },
-    "editor-inspector.likelyRight": {
-      "en": "Points for voting with the room"
-    },
-    "editor-inspector.likelySummary": {
-      "en": "{right} for voting with the room"
-    },
     "editor-inspector.live": {
       "en": "Live",
       "nl": "Live",
@@ -14967,30 +14490,6 @@
       "de": "Längste Antwort",
       "ro": "Cel mai lung răspuns"
     },
-    "editor-inspector.mayUpload": {
-      "en": "Players may upload",
-      "nl": "Spelers mogen uploaden",
-      "de": "Spieler dürfen hochladen",
-      "ro": "Jucătorii pot încărca"
-    },
-    "editor-inspector.mostHost": {
-      "en": "Most the host can give",
-      "nl": "Hoogste dat de host kan geven",
-      "de": "Höchstens vom Host zu vergeben",
-      "ro": "Maximul pe care îl poate da gazda"
-    },
-    "editor-inspector.mostVotesL": {
-      "en": "most votes",
-      "nl": "meeste stemmen",
-      "de": "meiste Stimmen",
-      "ro": "cele mai multe voturi"
-    },
-    "editor-inspector.moveItemUp": {
-      "en": "Move item {number} up",
-      "nl": "Item {number} omhoog",
-      "de": "Eintrag {number} nach oben",
-      "ro": "Mută elementul {number} mai sus"
-    },
     "editor-inspector.music": {
       "en": "Music",
       "nl": "Muziek",
@@ -14999,15 +14498,6 @@
     },
     "editor-inspector.namesBy": {
       "en": "Team names chosen by"
-    },
-    "editor-inspector.namesHint": {
-      "en": "While teams are made, each team types its own name on the phones: the captain when the team has one, else anyone in it. The host can always change it."
-    },
-    "editor-inspector.namesHost": {
-      "en": "The host"
-    },
-    "editor-inspector.namesTeams": {
-      "en": "Teams and host"
     },
     "editor-inspector.never": {
       "en": "Never",
@@ -15087,41 +14577,11 @@
       "de": "Ein Kapitän pro Team",
       "ro": "Un căpitan pe echipă"
     },
-    "editor-inspector.openHost": {
-      "en": "The host gives points",
-      "nl": "De host geeft punten",
-      "de": "Der Host vergibt Punkte",
-      "ro": "Gazda dă puncte"
-    },
-    "editor-inspector.openHostHint": {
-      "en": "After the answers are shown, the host gives each player (or team) points or a place.",
-      "nl": "Als de antwoorden te zien zijn, geeft de host elke speler (of elk team) punten of een plaats.",
-      "de": "Sobald die Antworten zu sehen sind, gibt der Host jedem Spieler (oder Team) Punkte oder einen Platz.",
-      "ro": "După ce răspunsurile sunt arătate, gazda dă fiecărui jucător (sau echipe) puncte sau un loc."
-    },
-    "editor-inspector.openNone": {
-      "en": "No points",
-      "nl": "Geen punten",
-      "de": "Keine Punkte",
-      "ro": "Fără puncte"
-    },
-    "editor-inspector.openNoneHint": {
-      "en": "Players can vote on the answers in a Vote scene afterwards.",
-      "nl": "Spelers kunnen daarna in een Stemmen-scène op de antwoorden stemmen.",
-      "de": "Die Spieler können danach in einer Abstimmungsszene über die Antworten abstimmen.",
-      "ro": "Jucătorii pot vota apoi răspunsurile într-o scenă de vot."
-    },
     "editor-inspector.openScene": {
       "en": "Open this scene →",
       "nl": "Deze scène openen →",
       "de": "Diese Szene öffnen →",
       "ro": "Deschide această scenă →"
-    },
-    "editor-inspector.opinion": {
-      "en": "An opinion question",
-      "nl": "Een mening-vraag",
-      "de": "Eine Meinungsfrage",
-      "ro": "O întrebare de opinie"
     },
     "editor-inspector.orDrag": {
       "en": "Or drag from a ● on the card to another scene.",
@@ -15153,29 +14613,11 @@
       "de": "{count} pro Stimme",
       "ro": "{count} pe vot"
     },
-    "editor-inspector.perVoteLabel": {
-      "en": "Points per vote received",
-      "nl": "Punten per ontvangen stem",
-      "de": "Punkte pro erhaltener Stimme",
-      "ro": "Puncte pe vot primit"
-    },
     "editor-inspector.pictures": {
       "en": "Pictures",
       "nl": "Foto’s",
       "de": "Bilder",
       "ro": "Poze"
-    },
-    "editor-inspector.placesL": {
-      "en": "places",
-      "nl": "plaatsen",
-      "de": "Plätze",
-      "ro": "locuri"
-    },
-    "editor-inspector.placesList": {
-      "en": "Places {list}",
-      "nl": "Plaatsen {list}",
-      "de": "Plätze {list}",
-      "ro": "Locuri {list}"
     },
     "editor-inspector.players": {
       "en": "Players",
@@ -15195,53 +14637,17 @@
       "de": "Punkte",
       "ro": "Puncte"
     },
-    "editor-inspector.pointsClosest": {
-      "en": "Points for the closest guess",
-      "nl": "Points for the closest guess",
-      "de": "Points for the closest guess",
-      "ro": "Points for the closest guess"
-    },
-    "editor-inspector.pointsClosestHint": {
-      "en": "The others get fewer the further off they are; a quarter of the range away or more earns nothing.",
-      "nl": "The others get fewer the further off they are; a quarter of the range away or more earns nothing.",
-      "de": "The others get fewer the further off they are; a quarter of the range away or more earns nothing.",
-      "ro": "The others get fewer the further off they are; a quarter of the range away or more earns nothing."
-    },
-    "editor-inspector.pointsCorrect": {
-      "en": "Points for the correct answer",
-      "nl": "Punten voor het goede antwoord",
-      "de": "Punkte für die richtige Antwort",
-      "ro": "Puncte pentru răspunsul corect"
-    },
-    "editor-inspector.pointsGo": {
-      "en": "Points go to",
-      "nl": "Punten gaan naar",
-      "de": "Punkte gehen an",
-      "ro": "Punctele merg la"
-    },
     "editor-inspector.pointsN": {
       "en": "{count} points",
       "nl": "{count} punten",
       "de": "{count} Punkte",
       "ro": "{count} puncte"
     },
-    "editor-inspector.pointsOrder": {
-      "en": "Points for the exact order",
-      "nl": "Punten voor de precieze volgorde",
-      "de": "Punkte für die genaue Reihenfolge",
-      "ro": "Puncte pentru ordinea exactă"
-    },
     "editor-inspector.randomRoute": {
       "en": "A random route",
       "nl": "Een willekeurige route",
       "de": "Ein zufälliger Weg",
       "ro": "Un traseu la întâmplare"
-    },
-    "editor-inspector.randomTied": {
-      "en": "A random tied route",
-      "nl": "Een willekeurige route van de gelijke",
-      "de": "Ein zufälliger der gleichauf liegenden Wege",
-      "ro": "Un traseu la întâmplare dintre cele la egalitate"
     },
     "editor-inspector.reform": {
       "en": "New teams from here on",
@@ -15378,35 +14784,11 @@
       "de": "Zeigen",
       "ro": "Arată"
     },
-    "editor-inspector.showBoth": {
-      "en": "Both",
-      "nl": "Allebei",
-      "de": "Beides",
-      "ro": "Ambele"
-    },
-    "editor-inspector.showPlayers": {
-      "en": "Player scores",
-      "nl": "Scores van spelers",
-      "de": "Spielerpunkte",
-      "ro": "Scorurile jucătorilor"
-    },
-    "editor-inspector.showTeams": {
-      "en": "Team scores",
-      "nl": "Scores van teams",
-      "de": "Teampunkte",
-      "ro": "Scorurile echipelor"
-    },
     "editor-inspector.shuffled": {
       "en": "Players see them shuffled.",
       "nl": "Spelers zien ze door elkaar.",
       "de": "Die Spieler sehen sie gemischt.",
       "ro": "Jucătorii le văd amestecate."
-    },
-    "editor-inspector.sizesHint": {
-      "en": "1 v 3, 2 v 2, 1 v everyone…",
-      "nl": "1 tegen 3, 2 tegen 2, 1 tegen iedereen…",
-      "de": "1 gegen 3, 2 gegen 2, 1 gegen alle…",
-      "ro": "1 contra 3, 2 contra 2, 1 contra tuturor…"
     },
     "editor-inspector.sizesLabel": {
       "en": "Team sizes, separated by commas (“rest” takes everyone left)",
@@ -15438,12 +14820,6 @@
       "de": "Das Spiel beginnt hier",
       "ro": "Jocul începe aici"
     },
-    "editor-inspector.teamAndMembers": {
-      "en": "Team and members",
-      "nl": "Team en leden",
-      "de": "Team und Mitglieder",
-      "ro": "Echipă și membri"
-    },
     "editor-inspector.teamGameRound": {
       "en": "{game} (teams for this round)",
       "nl": "{game} (teams voor deze ronde)",
@@ -15462,29 +14838,17 @@
       "de": "Teamnamen",
       "ro": "Numele echipelor"
     },
-    "editor-inspector.teamNamesHint": {
-      "en": "Empty: the standard name. Players see their team’s colour; the names show on the shared screen and to the host. A team still named after a colour takes the name of a colour it picks.",
-      "nl": "Leeg: de standaardnaam. Spelers zien de kleur van hun team; de namen staan op het gedeelde scherm en bij de host. Een team dat nog naar een kleur heet, krijgt de naam van de kleur die het kiest.",
-      "de": "Leer: der Standardname. Spieler sehen die Farbe ihres Teams; die Namen stehen auf dem gemeinsamen Bildschirm und beim Host. Ein Team, das noch nach einer Farbe heißt, bekommt den Namen der Farbe, die es wählt.",
-      "ro": "Gol: numele standard. Jucătorii văd culoarea echipei lor; numele apar pe ecranul comun și la gazdă. O echipă care încă poartă numele unei culori primește numele culorii pe care o alege."
-    },
     "editor-inspector.teamScores": {
       "en": "Team scores",
       "nl": "Teamscores",
       "de": "Teampunkte",
       "ro": "Scorurile echipelor"
     },
-    "editor-inspector.teamScreenHint": {
-      "en": "Empty keeps the standard words (shown greyed). The final teams heading is the scene title."
-    },
     "editor-inspector.teamScreenKick": {
       "en": "Small line over it"
     },
     "editor-inspector.teamScreenTitle": {
       "en": "Heading"
-    },
-    "editor-inspector.teamScreenWords": {
-      "en": "On the shared screen"
     },
     "editor-inspector.teamStepName": {
       "en": "Step {number}"
@@ -15501,35 +14865,11 @@
       "de": "Teams",
       "ro": "Echipe"
     },
-    "editor-inspector.teamsFromGame": {
-      "en": "This scene answers and scores as the game's teams are set: Game settings → Teams."
-    },
-    "editor-inspector.teamsHint": {
-      "en": "In the room the host sees the teams first, can move players, add or remove teams, and starts when they are right.",
-      "nl": "In de kamer ziet de host eerst de teams, kan spelers verplaatsen, teams toevoegen of weghalen, en begint als ze kloppen.",
-      "de": "Im Raum sieht der Host zuerst die Teams, kann Spieler verschieben, Teams hinzufügen oder entfernen und startet, wenn sie stimmen.",
-      "ro": "În cameră gazda vede întâi echipele, poate muta jucători, adăuga sau elimina echipe și pornește când sunt bune."
-    },
     "editor-inspector.teamsMade": {
       "en": "Teams are made",
       "nl": "Teams worden gemaakt",
       "de": "Die Teams werden gebildet",
       "ro": "Echipele se formează"
-    },
-    "editor-inspector.teamsNoCaptains": {
-      "en": "Everyone in a team answers: the Pick teams scene has no captains. Each right answer gives that player its points, and the team gets the sum."
-    },
-    "editor-inspector.theHost": {
-      "en": "The host",
-      "nl": "De host",
-      "de": "Der Host",
-      "ro": "Gazda"
-    },
-    "editor-inspector.theTeam": {
-      "en": "The team",
-      "nl": "Het team",
-      "de": "Das Team",
-      "ro": "Echipă"
     },
     "editor-inspector.timer": {
       "en": "Timer",
@@ -15561,12 +14901,6 @@
       "de": "Antworten zum Abstimmen",
       "ro": "Răspunsuri pentru vot"
     },
-    "editor-inspector.votedOn": {
-      "en": "A Vote scene votes on this round, so the host does not give points here.",
-      "nl": "Een Stemmen-scène stemt op deze ronde, dus de host geeft hier geen punten.",
-      "de": "Eine Abstimmungsszene stimmt über diese Runde ab, daher vergibt der Host hier keine Punkte.",
-      "ro": "O scenă de vot votează această rundă, deci gazda nu dă puncte aici."
-    },
     "editor-inspector.whereNext": {
       "en": "Where next",
       "nl": "Waarheen daarna",
@@ -15597,23 +14931,8 @@
       "de": "Wer spielt",
       "ro": "Cine joacă"
     },
-    "editor-inspector.whoPlaysThis": {
-      "en": "Who plays this",
-      "nl": "Wie dit speelt",
-      "de": "Wer das spielt",
-      "ro": "Cine joacă asta"
-    },
-    "editor-inspector.whoWroteFooled": {
-      "en": "Points for the writer, per player fooled"
-    },
     "editor-inspector.whoWrotePointsHint": {
       "en": "Every card closes when its timer ends or the host closes it; then the host reveals who wrote it."
-    },
-    "editor-inspector.whoWroteRight": {
-      "en": "Points for a right guess"
-    },
-    "editor-inspector.whoWroteSummary": {
-      "en": "Right guess {right} · writer {fooled} per player fooled"
     },
     "editor-inspector.withPlaces": {
       "en": "{main} · {label} {list}",
@@ -18914,9 +18233,6 @@
     "editor-media.pickTitle": {
       "en": "Add a track"
     },
-    "editor-media.pictureSettings": {
-      "en": "Picture settings"
-    },
     "editor-media.playNamed": {
       "en": "Play {name}"
     },
@@ -19246,24 +18562,6 @@
       "nl": "Video’s",
       "de": "Videos",
       "ro": "Videoclipuri"
-    },
-    "editor-media.whereAudio": {
-      "en": "Plays on the shared screen (or the host’s screen without one); phones say to listen.",
-      "nl": "Speelt op het gedeelde scherm (of het hostscherm als dat er niet is); telefoons zeggen dat je moet luisteren.",
-      "de": "Läuft auf dem gemeinsamen Bildschirm (oder dem Host-Bildschirm, wenn es keinen gibt); die Handys sagen, dass man zuhören soll.",
-      "ro": "Rulează pe ecranul comun (sau pe ecranul gazdei dacă nu există); telefoanele spun să asculți."
-    },
-    "editor-media.whereImage": {
-      "en": "Shows on the shared screen and the phones.",
-      "nl": "Staat op het gedeelde scherm en de telefoons.",
-      "de": "Erscheint auf dem gemeinsamen Bildschirm und den Handys.",
-      "ro": "Apare pe ecranul comun și pe telefoane."
-    },
-    "editor-media.whereVideo": {
-      "en": "Plays on the shared screen (or the host’s screen without one); phones say to watch it.",
-      "nl": "Speelt op het gedeelde scherm (of het hostscherm als dat er niet is); telefoons zeggen dat je moet kijken.",
-      "de": "Läuft auf dem gemeinsamen Bildschirm (oder dem Host-Bildschirm, wenn es keinen gibt); die Handys sagen, dass man hinschauen soll.",
-      "ro": "Rulează pe ecranul comun (sau pe ecranul gazdei dacă nu există); telefoanele spun să privești."
     },
     "editor-media.wrongKind": {
       "en": "That is not the right kind of file here: it is in the library for other scenes.",
@@ -21188,12 +20486,6 @@
       "de": "Editor-Rechte geben",
       "ro": "Dă drepturi de editare"
     },
-    "editor-settings.hostSpins": {
-      "en": "The host spins “{wheel}”",
-      "nl": "De host draait “{wheel}”",
-      "de": "Der Host dreht „{wheel}“",
-      "ro": "Gazda învârte „{wheel}”"
-    },
     "editor-settings.hostTools": {
       "en": "Host tools",
       "nl": "Hostgereedschap",
@@ -21335,12 +20627,6 @@
       "de": "Jeder spielt für sich. Für ein Teamspiel füge eine Teams-wählen-Szene hinzu, wo die Teams gebildet werden sollen; die Runden danach können dann in Teams gespielt werden.",
       "ro": "Fiecare joacă pentru el. Pentru un joc pe echipe, adaugă o scenă Alege echipele acolo unde trebuie formate echipele; rundele de după ea se pot juca apoi pe echipe."
     },
-    "editor-settings.noWheel": {
-      "en": "No wheel",
-      "nl": "Geen rad",
-      "de": "Kein Rad",
-      "ro": "Fără roată"
-    },
     "editor-settings.nobodyFound": {
       "en": "Nobody found with that name.",
       "nl": "Niemand gevonden met die naam.",
@@ -21364,12 +20650,6 @@
       "nl": "Not in this game yet",
       "de": "Not in this game yet",
       "ro": "Not in this game yet"
-    },
-    "editor-settings.onThisScene": {
-      "en": "On this scene",
-      "nl": "In deze scène",
-      "de": "In dieser Szene",
-      "ro": "În această scenă"
     },
     "editor-settings.openInvites": {
       "en": "Challenges a player can have waiting at once",
@@ -21812,12 +21092,6 @@
     "editor-settings.testTitle": {
       "en": "Test spin: {title}"
     },
-    "editor-settings.theWheel": {
-      "en": "The wheel",
-      "nl": "Het rad",
-      "de": "Das Rad",
-      "ro": "Roata"
-    },
     "editor-settings.thisWheel": {
       "en": "this wheel",
       "nl": "dit rad",
@@ -21871,24 +21145,6 @@
     },
     "editor-settings.wheelNote": {
       "en": "The result stays"
-    },
-    "editor-settings.wheelNoteHost": {
-      "en": "Until the host clears it"
-    },
-    "editor-settings.wheelNoteNever": {
-      "en": "Don't keep a note (phones and screen show no task)"
-    },
-    "editor-settings.wheelNoteOnce": {
-      "en": "Only on this scene"
-    },
-    "editor-settings.wheelNoteRound": {
-      "en": "Until the next round"
-    },
-    "editor-settings.wheelOfFortune": {
-      "en": "Wheel of fortune",
-      "nl": "Rad van fortuin",
-      "de": "Glücksrad",
-      "ro": "Roata norocului"
     },
     "editor-settings.wheelPlus": {
       "en": "Wheel",
@@ -45944,12 +45200,6 @@
       "de": "Die Teams des Spiels",
       "ro": "Echipele jocului"
     },
-    "scene-calm.playTeamsAlways": {
-      "en": "The last teams, always",
-      "nl": "Altijd de laatste teams",
-      "de": "Immer die letzten Teams",
-      "ro": "Mereu ultimele echipe"
-    },
     "scene-calm.players": {
       "en": "Players",
       "nl": "Spelers",
@@ -47186,18 +46436,6 @@
     "scene-music.wheelQuieter": {
       "en": "On a wheel scene the playlist plays at 30%, so the wheel's clicks and landing sound stand out. Change it in the mixer."
     },
-    "scene-panel.addCaption": {
-      "en": "Add a picture to caption",
-      "nl": "Add a picture to caption",
-      "de": "Add a picture to caption",
-      "ro": "Add a picture to caption"
-    },
-    "scene-panel.addChallengeMedia": {
-      "en": "Add a picture or video",
-      "nl": "Add a picture or video",
-      "de": "Add a picture or video",
-      "ro": "Add a picture or video"
-    },
     "scene-panel.addCount": {
       "en": "Add {count} songs",
       "nl": "Add {count} songs",
@@ -47209,12 +46447,6 @@
       "nl": "Add songs from the library",
       "de": "Add songs from the library",
       "ro": "Add songs from the library"
-    },
-    "scene-panel.addInfoMedia": {
-      "en": "Add a picture, video or song",
-      "nl": "Add a picture, video or song",
-      "de": "Add a picture, video or song",
-      "ro": "Add a picture, video or song"
     },
     "scene-panel.addOneSong": {
       "en": "Add 1 song",
@@ -47240,23 +46472,11 @@
       "de": "Add team",
       "ro": "Add team"
     },
-    "scene-panel.afterTimer": {
-      "en": "After a timer",
-      "nl": "After a timer",
-      "de": "After a timer",
-      "ro": "After a timer"
-    },
     "scene-panel.clockGone": {
       "en": "Clock disappears after",
       "nl": "Clock disappears after",
       "de": "Clock disappears after",
       "ro": "Clock disappears after"
-    },
-    "scene-panel.clockTarget": {
-      "en": "Target",
-      "nl": "Target",
-      "de": "Target",
-      "ro": "Target"
     },
     "scene-panel.doodleText": {
       "en": "Optional: every player gets this start and finishes it their own way.",
@@ -47282,23 +46502,11 @@
       "de": "Players can’t see their own lines until the end.",
       "ro": "Players can’t see their own lines until the end."
     },
-    "scene-panel.editsEverywhere": {
-      "en": "Edits the wheel everywhere",
-      "nl": "Edits the wheel everywhere",
-      "de": "Edits the wheel everywhere",
-      "ro": "Edits the wheel everywhere"
-    },
     "scene-panel.findSong": {
       "en": "Find a song",
       "nl": "Find a song",
       "de": "Find a song",
       "ro": "Find a song"
-    },
-    "scene-panel.hostContinues": {
-      "en": "Host continues",
-      "nl": "Host continues",
-      "de": "Host continues",
-      "ro": "Host continues"
     },
     "scene-panel.inPlaylist": {
       "en": "already in the playlist",
@@ -47329,12 +46537,6 @@
       "nl": "Moves on",
       "de": "Moves on",
       "ro": "Moves on"
-    },
-    "scene-panel.movingOn": {
-      "en": "Moving on",
-      "nl": "Moving on",
-      "de": "Moving on",
-      "ro": "Moving on"
     },
     "scene-panel.noFolder": {
       "en": "No folder"
@@ -47449,12 +46651,6 @@
     },
     "scene-panel.roundChipOffHint": {
       "en": "The scenes of this round show their own label without the round."
-    },
-    "scene-panel.roundEditHint": {
-      "en": "Click a text on the graphic to write it there; drag, size and turn its parts like text boxes."
-    },
-    "scene-panel.roundFinalHint": {
-      "en": "The graphic says “The final round” instead of the title and number."
     },
     "scene-panel.roundGraphic": {
       "en": "Round graphic"
@@ -47625,18 +46821,6 @@
       "en": "Stars streak past before the round flies into view.",
       "nl": "Sterren schieten voorbij en de ronde vliegt in beeld."
     },
-    "scene-panel.roundGroup": {
-      "en": "Round"
-    },
-    "scene-panel.roundLook": {
-      "en": "Look"
-    },
-    "scene-panel.roundMakeOwn": {
-      "en": "Make it my own"
-    },
-    "scene-panel.roundMakeOwnHint": {
-      "en": "Turns the graphic into ordinary text boxes in the same places, on a slide of your own design over the graphic’s background. The number and name stay {round} and {roundName}."
-    },
     "scene-panel.roundName": {
       "en": "Round name (optional)"
     },
@@ -47649,26 +46833,8 @@
     "scene-panel.roundOwnHint": {
       "en": "An ordinary slide of your own design: put {round} (the number) and {roundName} in its texts."
     },
-    "scene-panel.roundSceneHint": {
-      "en": "This round lasts until the next Round scene, or to the end of the game. Rounds are counted in the order they are played."
-    },
     "scene-panel.roundShows": {
       "en": "The graphic shows"
-    },
-    "scene-panel.roundShowsFinal": {
-      "en": "The final round"
-    },
-    "scene-panel.roundShowsName": {
-      "en": "Name only"
-    },
-    "scene-panel.roundShowsNameHint": {
-      "en": "No number: the round’s name and the text only."
-    },
-    "scene-panel.roundShowsNumber": {
-      "en": "Round number"
-    },
-    "scene-panel.roundShowsNumberHint": {
-      "en": "The title over the round’s big number."
     },
     "scene-panel.sceneGraphic": {
       "en": "Shown as"
@@ -47858,12 +47024,6 @@
     },
     "scene-phone.size": {
       "en": "Size of the title and text"
-    },
-    "scene-phone.summaryNone": {
-      "en": "As the scene"
-    },
-    "scene-phone.summaryOwn": {
-      "en": "Own texts on the phones"
     },
     "scene-phone.text": {
       "en": "Text under it"
@@ -48222,9 +47382,6 @@
       "de": "Keine",
       "ro": "Fără"
     },
-    "scene-screens.noGraphicHint": {
-      "en": "Only the background."
-    },
     "scene-screens.ownHint": {
       "en": "Its own look. Text boxes and pictures added on the canvas while this screen is shown go on this screen only, over what it shows."
     },
@@ -48243,9 +47400,6 @@
     "scene-screens.play": {
       "en": "Play"
     },
-    "scene-screens.playHint": {
-      "en": "The scene as it plays. The intro (its explanation) and the results can each have their own look; pick one to see and change it."
-    },
     "scene-screens.results": {
       "en": "Results"
     },
@@ -48254,9 +47408,6 @@
       "nl": "Zelfde als de scène",
       "de": "Wie die Szene",
       "ro": "Ca scena"
-    },
-    "scene-screens.sameHint": {
-      "en": "Looks the same as the scene. Switch on its own look to give it another background, a graphic, and text boxes and pictures of its own."
     },
     "scene-screens.screen": {
       "en": "Screen"
@@ -48269,9 +47420,6 @@
     },
     "scene-screens.summaryIntro": {
       "en": "Intro has its own look"
-    },
-    "scene-screens.summaryNone": {
-      "en": "Same everywhere"
     },
     "scene-screens.summaryResults": {
       "en": "Results have their own look"

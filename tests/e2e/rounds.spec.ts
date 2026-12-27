@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { closeRoundsByHand } from './helpers.js';
+import { closeRoundsByHand, openSceneSetting } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -77,14 +77,12 @@ test('the editor adds a Round scene with its own settings, and shows its round g
     { id: 'q1', type: 'quiz', question: 'Who sang Hello?', answers: ['Adele', 'Abba'], correct: 'Adele' }] });
   expect((await page.request.post(`${baseURL}/api/host/games/import`, { headers, data: { gameId, text } })).ok()).toBe(true);
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
-  const round = page.getByRole('region', { name: 'Round' }).or(page.locator('section[aria-label="Round"]'));
+  const panel = page.locator('.scene-props');
   // The panel's field and the one on the graphic itself (edited in place) show the same name.
-  await expect(page.getByLabel('Round name (optional)')).toHaveCount(2);
-  for (const field of await page.getByLabel('Round name (optional)').all()) await expect(field).toHaveValue('Music');
-  // Its own tabs: Round, Design, Moving on (owner, 13 Dec 2026).
-  await expect.poll(() => page.getByRole('tablist', { name: 'Settings for this scene' }).getByRole('tab').evaluateAll(tabs => tabs.map(tab => tab.getAttribute('aria-label')))).toEqual(['Round', 'Design', 'Moving on', 'Music', 'Notes']);
-  const shows = page.getByRole('group', { name: 'The graphic shows' });
-  await expect(shows.getByRole('button', { name: 'Round number' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(panel.getByRole('textbox', { name: 'Name' })).toHaveValue('Music');
+  await expect(page.locator('.tv-screen').getByLabel('Round name (optional)')).toHaveValue('Music');
+  const shows = panel.getByRole('radiogroup', { name: 'It shows' });
+  await expect(shows.getByRole('radio', { name: 'Round 1, with the name' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('.tv-screen .round-intro')).toContainText('Music');
   await page.screenshot({ path: test.info().outputPath('editor-round.png') });
   await page.getByRole('button', { name: 'Phone', exact: true }).click();
@@ -92,25 +90,24 @@ test('the editor adds a Round scene with its own settings, and shows its round g
   await page.locator('.phone-screen').screenshot({ path: test.info().outputPath('editor-round-phone.png') });
   await page.getByRole('button', { name: 'Shared screen', exact: true }).click();
   // The final round: the graphic says so.
-  await shows.getByRole('button', { name: 'The final round' }).click();
+  await shows.getByRole('radio', { name: 'The last round' }).click();
   await expect(page.locator('.tv-screen .round-intro')).toContainText('The final round');
   // Back to the number: the choice never greys out or unticks anything else.
-  await shows.getByRole('button', { name: 'Round number' }).click();
+  await shows.getByRole('radio', { name: 'Round 1, with the name' }).click();
   await expect(page.locator('.tv-screen .round-intro')).not.toContainText('The final round');
-  await shows.getByRole('button', { name: 'The final round' }).click();
+  await shows.getByRole('radio', { name: 'The last round' }).click();
   // The round chip on the round's scenes: on unless the author switches it off (owner, 14 Dec 2026).
+  await openSceneSetting(page, 'roundChip');
   const chip = page.getByRole('switch', { name: 'Show the round chip' });
   await expect(chip).toHaveAttribute('aria-checked', 'true');
   await chip.click();
   await expect(chip).toHaveAttribute('aria-checked', 'false');
-  await expect(page.getByText('The scenes of this round show their own label without the round.')).toBeVisible();
-  const sceneTabs = page.getByRole('tablist', { name: 'Settings for this scene' });
-  await sceneTabs.getByRole('tab', { name: 'Design' }).click();
-  await expect(page.getByRole('group', { name: 'Look' }).getByRole('button', { name: 'Round graphic' })).toHaveAttribute('aria-pressed', 'true');
-  await sceneTabs.getByRole('tab', { name: 'Moving on' }).click();
-  await expect(page.getByRole('group', { name: 'Moves on' })).toBeVisible();
-  await sceneTabs.getByRole('tab', { name: 'Round' }).click();
-  await round.first().screenshot({ path: test.info().outputPath('editor-round-panel.png') });
+  await openSceneSetting(page, 'ownDesign');
+  await expect(panel.getByRole('radiogroup', { name: 'Design' }).getByRole('radio', { name: /^Round graphic/ })).toHaveAttribute('aria-checked', 'true');
+  await openSceneSetting(page, 'goesOn');
+  await expect(panel.getByRole('radiogroup', { name: 'It goes on' })).toBeVisible();
+  await openSceneSetting(page, 'scene');
+  await panel.screenshot({ path: test.info().outputPath('editor-round-panel.png') });
   await page.getByRole('tab', { name: 'Flow' }).click();
   await expect(page.locator('.scene-card').filter({ hasText: 'Final round' })).toHaveCount(1);
   await page.screenshot({ path: test.info().outputPath('flow-round.png') });

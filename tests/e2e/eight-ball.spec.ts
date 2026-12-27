@@ -3,7 +3,7 @@ import { join as joinPath } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { POOL_CANVAS_WIDTH, POOL_RAIL, poolPocketCenter } from '../../apps/web/src/head-to-head/eight-ball/table.js';
 import { POOL_HEIGHT, POOL_START_LINE, POOL_WIDTH } from '@party/contracts';
-import { chooseOption, closeHostFold, closeRoundsByHand, openHostFold, openPhoneMenu, dashedCode } from './helpers.js';
+import { chooseOption, closeHostFold, closeRoundsByHand, openHostFold, openPhoneMenu, dashedCode, openSceneSetting } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -28,20 +28,14 @@ test('8-ball plays as a phone challenge and a hosted round with a live TV table'
       pick: 'host', betMilli: '2000', matchSeconds: 60, contest: { kind: 'game', game: 'eight-ball' } }] }] };
   const saved = (await (await host.request.put(`${url}/${gameId}/draft`, { headers, data: { expectedRevision: draft.revision, definition } })).json()).data;
   await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);
-  const configure = host.getByRole('button', { name: 'Configure pool', exact: true });
-  const changeContest = host.getByRole('button', { name: 'Change game', exact: true });
+  const changeContest = host.locator('.scene-props').getByRole('button', { name: 'Change', exact: true });
   await expect(changeContest).toBeVisible();
-  const [poolButton, gameButton] = await Promise.all([configure.boundingBox(), changeContest.boundingBox()]);
-  expect(poolButton!.y).toBe(gameButton!.y);
-  expect(gameButton!.x - (poolButton!.x + poolButton!.width)).toBeCloseTo(8);
-  // Side by side at the scene panel's control height (34, from the board).
-  expect(gameButton!.height).toBe(poolButton!.height);
-  expect(gameButton!.height).toBeGreaterThanOrEqual(34);
   await changeContest.click();
   await expect(host.getByRole('dialog', { name: 'How is the duel won?' })).toBeVisible();
   await host.keyboard.press('Escape');
   const settings = host.getByRole('dialog', { name: 'Configure 8-ball pool' });
-  await configure.click();
+  await openSceneSetting(host, 'contestSettings');
+  await host.getByRole('button', { name: 'Configure pool', exact: true }).click();
   await expect(settings.getByRole('button', { name: 'Team vs team' })).toBeVisible();
   await expect(settings.getByRole('spinbutton', { name: 'Match time (seconds)' })).toHaveValue('60');
   await settings.getByRole('button', { name: 'Table', exact: true }).click();

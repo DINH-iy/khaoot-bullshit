@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { closeRoundsByHand, goOnAfterClose } from './helpers.js';
+import { closeRoundsByHand, goOnAfterClose, openSceneSetting } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -71,10 +71,11 @@ test('On phones keeps a scene’s text on the shared screen: only the title, or 
   // The editor: the scene's On phones setting, its phone preview, and the canvas grid.
   await host.setViewportSize({ width: 1440, height: 900 });
   await host.goto(`${baseURL}/?edit=${gameId}&view=scene`);
-  const props = host.locator('.scene-props');
-  await expect(props.getByRole('group', { name: 'Phones show' }).getByRole('button', { name: 'Only the title' })).toHaveAttribute('aria-pressed', 'true');
-  await host.getByRole('button', { name: 'Snap to grid' }).click();
+  const props = await openSceneSetting(host, 'phones');
+  await expect(props.getByRole('radiogroup', { name: 'Phones show' }).getByRole('radio', { name: /^Only the title/ })).toHaveAttribute('aria-checked', 'true');
+  await host.getByRole('button', { name: 'View', exact: true }).click();
   await host.getByRole('group', { name: 'Snap to grid' }).getByRole('button', { name: 'Medium' }).click();
+  await host.keyboard.press('Escape');
   await expect(host.locator('.scene-stage[data-grid="24"]')).toHaveCount(1);
   await host.screenshot({ path: test.info().outputPath('editor-grid.png') });
   await host.getByRole('button', { name: 'Phone', exact: true }).click();

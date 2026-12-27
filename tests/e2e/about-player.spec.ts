@@ -111,12 +111,12 @@ test('the editor sets a quiz about a player: its rounds, answers from before the
   await page.getByRole('group', { name: /^Quiz about a player: Know them/ }).click();
   await page.getByRole('tab', { name: 'Scene editor' }).click();
   const side = page.locator('.scene-props');
-  const from = side.getByRole('group', { name: 'Answers about the players' });
+  const from = side.getByRole('group', { name: 'Answers from' });
   await expect(from.getByRole('checkbox', { name: 'Your favourite food?' })).toBeChecked();
   // Only writing rounds are asked about.
   await expect(from.getByRole('checkbox', { name: 'Draw a cat' })).toHaveCount(0);
-  await from.getByRole('checkbox', { name: 'Answers given before the game' }).check();
-  await side.getByLabel('Options per card').fill('3');
+  await from.getByRole('checkbox', { name: 'Before the game' }).check();
+  await side.getByRole('radiogroup', { name: 'Answers to pick from' }).getByRole('radio', { name: '3', exact: true }).click();
   await side.screenshot({ path: test.info().outputPath('editor-about.png') });
   await expect.poll(async () => (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers })).json()).data.definition.nodes[2].stages[0])
     .toMatchObject({ kind: 'aboutplayer', beforeGame: true, choices: 3, sources: [{ nodeKey: 'food' }] });

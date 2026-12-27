@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
+import { openSceneSetting } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -76,9 +77,10 @@ test('the round graphic is edited in place, and Make it my own is not offered fo
     await screenContext.close();
   }
 
-  // Make it my own is switched off for now (owner, 16 Dec 2026: too buggy); the Design tab no longer offers it.
+  // Make it my own is switched off for now (owner, 16 Dec 2026: too buggy); the round's Design no longer offers it.
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
-  await page.getByRole('tablist', { name: 'Settings for this scene' }).getByRole('tab', { name: 'Design' }).click();
+  await openSceneSetting(page, 'ownDesign');
+  await expect(page.getByRole('radiogroup', { name: 'Design' })).toBeVisible();
   await expect(page.getByRole('switch', { name: 'Keep the graphic’s background' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Make it my own' })).toHaveCount(0);
 });

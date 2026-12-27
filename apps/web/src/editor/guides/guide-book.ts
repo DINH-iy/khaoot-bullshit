@@ -23,8 +23,9 @@ export interface GuideChapter { id: string; pic: GuidePicName; icon: IconName; t
 // The places, as paths of targets.
 const menu = (row: string) => ['menu', `menu-${row}`] as const;
 const view = (name: 'flow' | 'scene' | 'look') => [`view-${name}`] as const;
-// A setting of the scene: its line in the panel, or More, which has the rest (canvas page 73).
-const sceneSetting = (key: string) => [...view('scene'), `.scene-props [data-setting="${key}"], .scene-props .calm-more`] as const;
+// A setting of the scene: its line in the panel, or in More, which has the rest (canvas page 73). Back first from another setting.
+const screenOf = (name: 'setting' | 'more') => `.scene-props .calm-panel[data-screen="${name}"] .calm-back`;
+const sceneSetting = (key: string) => [...view('scene'), screenOf('setting'), screenOf('more'), '.scene-props .calm-more', `.scene-props [data-setting="${key}"]`] as const;
 const settingsPart = (part: string) => [...menu('settings'), `[role="tab"][data-part="${part}"]`] as const;
 // On a phone a part is a page of its own: its ‹ back leads to the parts' rows.
 const lookPart = (part: string) => [...view('look'), '.look-back', `look-${part}`] as const;

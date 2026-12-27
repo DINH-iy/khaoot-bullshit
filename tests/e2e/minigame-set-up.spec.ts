@@ -26,7 +26,7 @@ test('every minigame and map game: chosen on the wall, every button opens, and i
   const saved = await editorWith(page, baseURL!, { prompt: 'Left or right!', game: 'majority', durationMs: 20_000 });
   const cards = [...MINIGAME_KEYS.filter(key => key !== 'majority'), ...MAP_PRESETS.map(preset => `where-in-the-world:${preset}`), 'majority'];
   for (const card of cards) await test.step(card, async () => {
-    await page.getByRole('button', { name: 'Change game…' }).click();
+    await page.getByRole('button', { name: 'Change', exact: true }).click();
     await page.locator(`.setup-card[data-game="${card}"]`).click();
     const window = page.locator('.setup-window[open]'); const buttons = window.locator('.setup-button');
     await expect(window.locator('.setup-tv .play-on')).toBeVisible(); await expect(window.locator('.setup-phone .phone-screen')).toBeVisible();

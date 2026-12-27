@@ -98,8 +98,8 @@ test('the editor sets which rounds Show answers takes, the layout and the names'
   const from = side.getByRole('group', { name: 'Answers from' });
   await expect(from.getByRole('checkbox', { name: 'Your best joke' })).toBeChecked();
   await from.getByRole('checkbox', { name: 'Draw a cat' }).check();
-  await side.getByRole('group', { name: 'Show them' }).getByRole('button', { name: 'All at once' }).click();
-  await side.getByRole('group', { name: 'Who wrote each' }).getByRole('button', { name: 'Always shown' }).click();
+  await side.getByRole('radiogroup', { name: 'Show them' }).getByRole('radio', { name: 'All together' }).click();
+  await side.getByRole('radiogroup', { name: 'Who wrote it' }).getByRole('radio', { name: 'Always' }).click();
   await side.screenshot({ path: test.info().outputPath('editor-answers.png') });
   await expect.poll(async () => (await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers })).json()).data.definition.nodes[2].stages[0])
     .toMatchObject({ layout: 'all', names: 'shown', sources: [{ nodeKey: 'joke' }, { nodeKey: 'pic' }] });

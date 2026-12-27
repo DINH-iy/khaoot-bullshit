@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { closeRoundsByHand } from './helpers.js';
+import { closeRoundsByHand, openSceneSetting } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -172,6 +172,7 @@ test('the editor attaches a library spreadsheet of answers to Who wrote this?', 
   await page.getByRole('group', { name: /^Who wrote this\?: Guess them/ }).click();
   await page.getByRole('tab', { name: 'Scene editor' }).click();
   const side = page.locator('.scene-props');
+  await openSceneSetting(page, 'file');
   const field = side.locator('.answers-sheet');
   await expect(field).toContainText('None: the host uploads the answers in the room');
   await field.getByRole('button', { name: 'Choose' }).click();

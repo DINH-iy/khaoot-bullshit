@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
+import { openFromView } from './helpers.js';
 
 const token = process.env['LOCAL_OWNER_TOKEN'];
 if (!token || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -21,18 +22,18 @@ test('the editor shows the real game at the picked scene, on the shared screen a
   await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
   await page.locator('.scene-list').getByText('Capital of Australia?').first().click();
 
-  // Snap to grid folds to its icon while it is off.
+  // The grid is behind View.
   const grid = page.getByRole('group', { name: 'Snap to grid' });
-  await expect(grid.getByRole('button', { name: 'Medium' })).toBeHidden();
+  await expect(grid).toHaveCount(0);
   if (process.env['PREVIEW_SHOTS']) await page.locator('.scene-canvas-tools').screenshot({ path: `${process.env['PREVIEW_SHOTS']}/grid-folded.png` });
-  await grid.getByRole('button', { name: 'Snap to grid' }).click();
+  await page.getByRole('button', { name: 'View', exact: true }).click();
   if (process.env['PREVIEW_SHOTS']) { await page.waitForTimeout(400); await page.locator('.scene-canvas-tools').screenshot({ path: `${process.env['PREVIEW_SHOTS']}/grid-open.png` }); }
   await grid.getByRole('button', { name: 'Medium' }).click();
   await expect(grid.getByRole('button', { name: 'Medium' })).toHaveAttribute('aria-pressed', 'true');
   await grid.getByRole('button', { name: 'Off' }).click();
-  await expect(grid.getByRole('button', { name: 'Medium' })).toBeHidden();
+  await page.keyboard.press('Escape'); await expect(grid).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Game preview' }).click();
+  await openFromView(page, 'Game preview');
   const screen = page.frameLocator('iframe[title="Shared screen of the game preview"]');
   if (process.env['PREVIEW_SHOTS']) { await page.waitForTimeout(3000); await page.screenshot({ path: `${process.env['PREVIEW_SHOTS']}/preview-screen.png` }); }
   await expect(screen.getByText('Capital of Australia?').first()).toBeVisible({ timeout: 20_000 });
