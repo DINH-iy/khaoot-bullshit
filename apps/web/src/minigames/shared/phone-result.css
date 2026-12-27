@@ -47,7 +47,7 @@
 }
 
 
-.mg-personal-result[data-game="match-the-angle"] .mg-result-facts > div:last-child dd { color: var(--r-accent); }
+.mg-personal-result[data-game="match-the-angle"]:not(:has(> .mg-kit-sub)) .mg-result-facts > div:nth-child(2) dd { color: var(--r-accent); }
 /* The outcome under a coin or wheel that a screenless phone plays itself (it appears once that lands). */
 .mg-personal-outcome { display: grid; justify-items: center; gap: 10px; width: 100%; }
 
@@ -86,4 +86,29 @@
   .room.kit-phone .mg-result-page > .mg-personal-result { gap: 12px; padding-top: 4px; }
   .mg-medal { width: 64px; height: 64px; font-size: 30px; box-shadow: inset 0 0 0 5px rgb(0 0 0 / .16); }
   .mg-result-page .r-verdict-points { font-size: calc(52px * var(--r-scale, 1)); }
+}
+/* On a small phone (an iPhone SE, or any with the browser's bars) the whole result stays on the screen: the medal and the
+   points beside each other, three facts in one row, and less room between everything. */
+@media (orientation: portrait) and (max-height: 700px) {
+  .room.kit-phone .mg-result-page { gap: 10px; }
+  .room.kit-phone .mg-result-page > .mg-personal-result { gap: 10px; padding-top: 4px; }
+  .room.kit-phone .mg-result-page > .mg-personal-result:has(> .mg-medal) { display: grid; grid-template-columns: 1fr auto auto 1fr; column-gap: 0; justify-items: center; align-content: center; }
+  .mg-personal-result:has(> .mg-medal) > * { grid-column: 1 / -1; }
+  .mg-personal-result > .mg-medal { grid-column: 2; width: 64px; height: 64px; font-size: 30px; box-shadow: inset 0 0 0 5px rgb(0 0 0 / .16); }
+  .mg-personal-result > .mg-medal + .r-verdict-points { grid-column: 3; margin-left: 16px; }
+  .mg-result-page .mg-result-facts > div { padding: 9px 12px; }
+  .mg-result-page .mg-result-facts:has(> div:nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
+  .mg-result-page .mg-result-facts:has(> div:nth-child(3)) > div { padding: 7px 10px; }
+  .mg-result-page .mg-result-facts:has(> div:nth-child(3)) dd { font-size: calc(17px * var(--r-scale, 1)); }
+  .mg-personal-graph { width: min(100%, 44svh); }
+  /* Your team's result says more: the picture is smaller. */
+  .mg-personal-result:has(> .mg-kit-sub) { gap: 7px; }
+  .mg-personal-result:has(> .mg-kit-sub) .mg-angle-comparison { width: 17svh; }
+  .mg-personal-result:has(> .mg-kit-sub) .mg-personal-graph { width: min(100%, 32svh); }
+  .mg-personal-result:has(> .mg-kit-sub) .mg-personal-circle { width: 14svh; }
+}
+/* The very smallest, in a team: how far off you were stands under *Your result* already. */
+@media (orientation: portrait) and (max-height: 600px) {
+  .mg-personal-result:has(> .mg-kit-sub) .cut-result { gap: 2px; padding-block: 5px; }
+  .mg-personal-result:has(> .mg-kit-sub) .cut-result p { display: none; }
 }

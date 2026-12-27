@@ -1,9 +1,10 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { defaultLook, isStepMinigame, MINIGAMES, type RoomSnapshot } from '@party/contracts';
+import { defaultLook, isStepMinigame, MINIGAMES, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
 import { translate, useTexts } from '../../../i18n/texts.js';
 import { ordinal } from '../../../i18n/ordinal.js';
 import { Avatar } from '../../../players/avatar.js';
 import { TeamBadge } from '../../../room/question-stage.js';
+import { minigameOff, minigameShort } from '../result-label.js';
 import './team-frame.css';
 
 // A minigame played in teams (boards MgPhoneTeam, MgPhoneTeamResult, MgTvTeamPlay, MgTvTeamResult): the same game,
@@ -86,7 +87,9 @@ export function useTeamResult(state: RoomSnapshot, stage: Stage, answer: Answer,
   if (!team || !row || row.place === null) return null;
   const members = answer.entries.filter(entry => entry.playerId && team.memberIds.includes(entry.playerId) && entry.value !== null);
   const own = members.find(entry => entry.playerId === selfId);
-  const best = [...members].sort((a, b) => (b.value ?? 0) - (a.value ?? 0))[0];
+  const { game } = answer; const settings = (stage.minigame?.settings ?? MINIGAMES[game].defaults) as MinigameSettings;
+  const off = (entry: { value: number | null }) => minigameOff(game, entry.value ?? 0, settings); const short = (value: number) => minigameShort(game, value, settings);
+  const best = [...members].sort((a, b) => MINIGAMES[game].better === 'lower' ? off(a) - off(b) : off(b) - off(a))[0];
   const teams = answer.entries.filter(entry => !entry.playerId && entry.teamId && entry.place !== null).sort((a, b) => a.place! - b.place!);
   const next = row.place === 1 ? teams.find(entry => entry.teamId !== team.teamId) : teams.filter(entry => entry.place! < row.place!).at(-1);
   const nextTeam = next && stage.teams?.teams.find(entry => entry.teamId === next.teamId);
@@ -96,10 +99,10 @@ export function useTeamResult(state: RoomSnapshot, stage: Stage, answer: Answer,
     title: row.place === 1 ? k('teamWin', { team: team.name }) : k('teamPlaceOf', { team: team.name, place: row.place }),
     sub: k('teamEach', { result: k(rule === 'best' ? 'teamLongBest' : rule === 'total' ? 'teamLongTotal' : 'teamLongAverage', { value: String(format(row.value)) }) }),
     facts: [
-      [k(answer.game === 'tap-race' ? 'teamYourTaps' : 'teamYours'), own ? String(own.value) : '—'],
-      [k('teamBestIn'), best ? `${state.players.find(player => player.id === best.playerId)?.displayName ?? '—'} · ${best.value}` : '—'],
-      [k(rule === 'best' ? 'teamBestLabel' : rule === 'total' ? 'teamTotalLabel' : 'teamAverageLabel'), row.value === null ? '—' : String(row.value)],
-      ...(nextTeam && gap !== null ? [[k(row.place === 1 ? 'teamAheadOf' : 'teamBehind', { team: nextTeam.name }), k(rule === 'best' ? 'teamGapBest' : rule === 'total' ? 'teamGapTotal' : 'teamGapAverage', { gap: `${sign}${gap}` })] as [string, ReactNode]] : []),
+      [k(game === 'tap-race' ? 'teamYourTaps' : 'teamYours'), own ? short(off(own)) : '—'],
+      [k('teamBestIn'), best ? `${state.players.find(player => player.id === best.playerId)?.displayName ?? '—'} · ${short(off(best))}` : '—'],
+      [k(rule === 'best' ? 'teamBestLabel' : rule === 'total' ? 'teamTotalLabel' : 'teamAverageLabel'), row.value === null ? '—' : short(row.value)],
+      ...(nextTeam && gap !== null ? [[k(row.place === 1 ? 'teamAheadOf' : 'teamBehind', { team: nextTeam.name }), k(rule === 'best' ? 'teamGapBest' : rule === 'total' ? 'teamGapTotal' : 'teamGapAverage', { gap: `${sign}${short(gap)}` })] as [string, ReactNode]] : []),
     ] as [string, ReactNode][],
   };
 }

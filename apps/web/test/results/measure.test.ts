@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arrival, around, barLength, BOARD, cards, columns, doors, fitFaces, fitNamed, fitText, hanging, insideArc, lanes, PILE, pileRanges, piles, pilesUnder, rows, scaleFor, SMALLEST_FACE, spread, wall, works } from '../../src/results/measure.js';
+import { arrival, around, barLength, besideDial, BOARD, cards, columns, doors, fitFaces, fitNamed, fitText, hanging, insideArc, insideDial, lanes, PILE, pileRanges, piles, pilesUnder, rows, scaleFor, SMALLEST_FACE, spread, teamLane, wall, works } from '../../src/results/measure.js';
 
 const ALL = [1, 2, 3, 4, 5, 6, 12, 13, 30, 40, 100, 500];
 const range = (count: number) => Array.from({ length: count }, (_, index) => index);
@@ -89,6 +89,23 @@ describe('the other layouts', () => {
     const ranges = pileRanges([0, 1, 3, 4, 5, 6, 7, 8, 10], value => value <= 3); expect(ranges.slice(0, 3)).toEqual([0, 1, 3].map(value => ({ from: value, to: value }))); expect(ranges.length).toBeLessThanOrEqual(6);
     for (const values of [range(30), range(30).reverse(), [0, 40], range(9)]) { const all = pileRanges(values, value => value === values[0]); expect(all.length).toBeLessThanOrEqual(6);
       for (const value of values) expect(all.filter(entry => value >= entry.from && value <= entry.to)).toHaveLength(1); }
+  });
+  it('never names a pile after results nobody can have', () => {
+    expect(pileRanges([6, 5, 4, 3, 2, 1, 0], value => value >= 4).at(-1)).toEqual({ from: 0, to: 1 });
+    for (const values of [[6, 5, 4, 3, 2, 1, 0], range(9), range(30), range(30).reverse()]) for (const entry of pileRanges(values, value => value === values[0])) { expect(entry.from).toBeGreaterThanOrEqual(Math.min(...values)); expect(entry.to).toBeLessThanOrEqual(Math.max(...values)); }
+  });
+  it('keeps a team’s name clear of its players, also on a short bar', () => {
+    for (const teams of [2, 3, 4, 6, 8]) for (const members of [1, 2, 5, 6, 9, 15]) for (const share of [0, .3, 1]) {
+      const lane = lanes(teams, true); const face = Math.min(93, lane.height * .62); const fit = teamLane(barLength(share, lane), lane.longest, members, face, { letters: 6, size: 27 });
+      expect(fit.shown).toBeGreaterThan(0); expect(fit.shown + fit.more).toBe(members); expect(fit.bar - 18 - fit.wide).toBeGreaterThanOrEqual(30 + 80); expect(fit.bar).toBeLessThanOrEqual(Math.max(lane.longest, barLength(share, lane)));
+    }
+    expect(teamLane(1012, 1012, 3, 93, { letters: 4, size: 46 })).toMatchObject({ bar: 1012, shown: 3, more: 0 });
+  });
+  it('keeps the whole circle of Match the Angle inside the screen, nobody over another', () => {
+    for (const angles of [[202, 292, 347, 289], [10, 20, 30, 40, 50], [100, 120, 180, 200, 250], [359], [90, 270], [0, 0, 0, 0, 0]]) { const places = besideDial(angles); expect(places).toHaveLength(angles.length);
+      places.forEach((place, index) => { expect(place.y).toBeGreaterThanOrEqual(260); expect(place.y).toBeLessThanOrEqual(690); for (const other of places.slice(index + 1)) if (other.x === place.x) expect(Math.abs(other.y - place.y)).toBeGreaterThanOrEqual(106.9); }); }
+    for (const count of ALL) { const { places, more } = insideDial(range(count).map(index => index * 13 % 3 ? 300 : 20)); expect(places.length + more).toBe(count); if (count <= 30) expect(more).toBe(0);
+      places.forEach((place, index) => { for (const other of places.slice(index + 1)) expect(Math.hypot(place.x - other.x, place.y - other.y)).toBeGreaterThanOrEqual(45.9); }); }
   });
   it('keeps doors and the half circle inside the screen', () => {
     expect(doors(4, false).lefts).toEqual([104, 422, 740, 1058]);

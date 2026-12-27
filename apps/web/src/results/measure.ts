@@ -105,6 +105,17 @@ export function lanes(count: number, teams = false, foot = false) {
 /** A lane's bar: always long enough for the name and the face on it. */
 export const barLength = (share: number, lane: { base: number; longest: number; height: number }) => Math.round(Math.max(lane.height * 3.2, lane.base + (lane.longest - lane.base) * clamp(share, 0, 1)));
 
+/**
+ * A team's bar with its players on it: a short bar (no result) grows until the name and the faces fit beside each other,
+ * up to 60% of the longest; faces that still do not fit are counted.
+ */
+export function teamLane(bar: number, longest: number, members: number, face: number, name: { letters: number; size: number }) {
+  const words = 30 + Math.max(80, Math.min(name.letters, 14) * name.size * .62) + 16; const wide = (shown: number) => Math.max(0, shown - 1) * (face - 16) + (shown ? face : 0) + (members > shown ? 60 : 0);
+  let shown = Math.min(8, members); const grown = Math.ceil(Math.max(bar, Math.min(words + wide(shown) + 18, longest * .6)));
+  while (shown > 1 && words + wide(shown) + 18 > grown) shown -= 1;
+  return { bar: grown, shown, more: members - shown, wide: wide(shown) };
+}
+
 /** Your own work: up to four cards, the winner's biggest. The same place has the same size. */
 export function works(places: readonly number[], hangman = false) {
   const table = hangman ? { sizes: [330, 270, 250, 230], gaps: [70, 56, 54], bottom: 620, lefts: [100, 500, 826, 1130] } : { sizes: [380, 290, 260, 230], gaps: [56, 46, 46], bottom: 600, lefts: [64, 500, 836, 1142] };
@@ -149,7 +160,8 @@ export function pileRanges(values: readonly number[], alone: (value: number) => 
   const heads = values.slice(0, values.length - rest.length).slice(0, most - 2); const tail = values.slice(heads.length);
   const left = most - heads.length; const low = Math.min(...tail); const high = Math.max(...tail); const step = Math.ceil((high - low + 1) / left);
   const up = tail[0]! < tail.at(-1)!;
-  const ranges = Array.from({ length: left }, (_, index) => up ? { from: low + index * step, to: low + index * step + step - 1 } : { from: high - index * step - step + 1, to: high - index * step });
+  // The last pile stops at the last result there is: never “-1–0”.
+  const ranges = Array.from({ length: left }, (_, index) => up ? { from: low + index * step, to: Math.min(high, low + index * step + step - 1) } : { from: Math.max(low, high - index * step - step + 1), to: high - index * step });
   return [...heads.map(value => ({ from: value, to: value })), ...ranges.filter(range => tail.some(value => value >= range.from && value <= range.to))];
 }
 
@@ -178,6 +190,23 @@ export function insideArc(angles: readonly number[]): { places: { x: number; y: 
     return null; });
   const places = at.flatMap(spot => { if (!spot) return []; const angle = (spot.column + .5) * turn * Math.PI / 180; const radius = 366 - spot.row * 50; return [{ x: 720 + radius * Math.cos(angle), y: 740 - radius * Math.sin(angle) }]; });
   return { places, more: at.length - places.length };
+}
+
+/** Match the Angle past 180°: the whole circle, with the named people in a column on the side of their angle. */
+export const DIAL = { x: 720, y: 448, r: 225, left: 412, right: 1028, top: 260, bottom: 690 } as const;
+export function besideDial(angles: readonly number[]): { x: number; y: number }[] {
+  const all = angles.map((angle, index) => ({ index, across: Math.cos(angle * Math.PI / 180), y: DIAL.y - DIAL.r * 1.2 * Math.sin(angle * Math.PI / 180) })); const result: { x: number; y: number }[] = [];
+  for (const x of [DIAL.left, DIAL.right]) { const side = all.filter(entry => entry.across < 0 === (x === DIAL.left)).sort((a, b) => a.y - b.y); spread(side.map(entry => entry.y), 107, DIAL.top, DIAL.bottom).forEach((y, at) => { result[side[at]!.index] = { x, y }; }); }
+  return result;
+}
+/** Everyone else as small faces inside the circle, as near their own angle as there is room. */
+export function insideDial(angles: readonly number[]): { places: { x: number; y: number }[]; more: number } {
+  const places: { x: number; y: number }[] = [];
+  const free = (angle: number) => { for (let turn = 0; turn <= 180; turn += 4) for (const way of turn ? [turn, -turn] : [0]) for (const radius of [195, 148, 101]) {
+    const spot = { x: DIAL.x + radius * Math.cos((angle + way) * Math.PI / 180), y: DIAL.y - radius * Math.sin((angle + way) * Math.PI / 180) };
+    if (places.every(place => Math.hypot(place.x - spot.x, place.y - spot.y) >= 46)) return spot; } return null; };
+  for (const angle of angles) { const spot = free(angle); if (spot) places.push(spot); }
+  return { places, more: angles.length - places.length };
 }
 
 /** When each person comes in, in seconds: from last to first, the winner at the end; never longer than 2.5 seconds in all. */

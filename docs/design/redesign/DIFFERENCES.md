@@ -1198,6 +1198,10 @@ Compared on 25 Dec 2026 with `npm run design:compare` on `?components=ready` (sc
 | Duel, the loser | No points | Their own pill when second place earns points | A duel can pay the runner-up. |
 | Chess | A corner of the board | The part around the king; the whole board when the pieces are far apart | It is the real position. |
 | Duel, the last move | — | The last move stays about 1.6 seconds before the result (a pool shot rolls out) | Nobody would see how it was won. |
+| Match the Angle, an angle past 180° | Half a circle | A whole circle, with everyone's name beside it | Every angle can be asked; half a circle ran off the screen. |
+| Speed run and Hangman, who was not done | Not drawn | *No finish* and *Not found*, without points | Everybody who played stands on the result. |
+| Reaction, ten players or more | Points beside the time | Points under it | They lay over the next player's time. |
+| Phone, small (up to 700 high) | Not drawn | Medal and points beside each other, three facts in one row | The bottom fell off the screen. |
 | Teams with a combined score | — | Bars for the teams; elsewhere a team tile in place of a face | No board per game; owner's OK. |
 | Too few teams | Not enough players | The same screen, with teams | One screen for both. |
 | Scoreboard, players and teams together | — | The teams' bars with the players' small faces and totals under them | No board. |

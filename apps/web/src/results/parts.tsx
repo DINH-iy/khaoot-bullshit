@@ -66,13 +66,13 @@ export function Face({ entrant, size, out = false }: { entrant: Pick<Entrant, 'p
 
 export interface PersonSizes { face: number; winner?: number; crown?: number; name: number; value?: number; pill: number }
 /** Somebody standing somewhere: the face (a winner bigger, with a crown), the name, the value and the points. */
-export function Person({ entrant, sizes, value, out = false, width, points = true, delay, mask, tilt, style }: { entrant: Entrant; sizes: PersonSizes; value?: ReactNode; out?: boolean; width?: number; points?: boolean; delay?: number; mask?: ReactNode; /** The face leans, in degrees. */ tilt?: number; style?: CSSProperties }) {
+export function Person({ entrant, sizes, value, out = false, width, stacked = false, points = true, delay, mask, tilt, style }: { entrant: Entrant; sizes: PersonSizes; value?: ReactNode; out?: boolean; width?: number; /** The points under the value, where they do not fit beside it; everybody keeps the room for them, so the faces stay in one line. */ stacked?: boolean; points?: boolean; delay?: number; mask?: ReactNode; /** The face leans, in degrees. */ tilt?: number; style?: CSSProperties }) {
   const size = entrant.winner && !out ? sizes.winner ?? sizes.face : sizes.face; const crown = entrant.winner && !out ? sizes.crown ?? 0 : 0;
   return <span className={`res-person${delay === undefined ? '' : ' res-in'}`} style={{ ...(width ? { maxWidth: u(width) } : {}), ...(delay === undefined ? {} : when(delay)), ...style }}>
     {crown > 0 && <Crown size={crown} style={{ marginBottom: u(-Math.max(6, crown * .14)) }} />}
     <span className="res-person-face" style={tilt ? { transform: `rotate(${tilt}deg)` } : undefined}><Face entrant={entrant} size={size} out={out} />{mask}</span>
     <b className={`res-person-name${out ? ' is-out' : ''}`} style={{ fontSize: f(sizes.name) }}>{entrant.name}</b>
-    {((value !== undefined && value !== null) || (points && entrant.milli)) && <span className="res-person-line" {...(width ? { 'data-fit': `line${Math.round(width / 40)}` } : {})}>{value !== undefined && value !== null && <span className="res-value" style={{ fontSize: f(sizes.value ?? sizes.name) }}>{value}</span>}
+    {((value !== undefined && value !== null) || (points && entrant.milli)) && <span className="res-person-line" style={stacked ? { flexDirection: 'column', gap: u(3), minHeight: f((sizes.value ?? sizes.name) * 1.2 + 3 + sizes.pill) } : undefined} {...(width ? { 'data-fit': `line${Math.round(width / 40)}` } : {})}>{value !== undefined && value !== null && <span className="res-value" style={{ fontSize: f(sizes.value ?? sizes.name) }}>{value}</span>}
       {points && <Points milli={entrant.milli} size={pillLetters(sizes.pill)} />}</span>}
   </span>;
 }

@@ -3,6 +3,7 @@ import type { RoomSnapshot } from '@party/contracts';
 import data from '../../src/i18n/texts.json' with { type: 'json' };
 import { labelFor } from '../../src/results/labels.js';
 import { resultOf, type Answer } from '../../src/results/model.js';
+import { minigameGap, minigameOff, minigameShort } from '../../src/minigames/shared/result-label.js';
 import { minigameTitle } from '../../src/results/titles.js';
 import { KEYS, sample } from '../../src/results/samples/minigames.js';
 
@@ -41,6 +42,18 @@ describe('who stands on a result', () => {
     const result = resultOf(state, played, only([{ playerId: won!, teamId: null, value: 5200, place: 1 }])); const label = labelFor(result);
     expect(result.entrants.map(entrant => entrant.key)).toEqual([won, far, near]); expect(result.entrants.slice(1).map(label)).toEqual(['No finish', 'No finish']); expect(result.winners).toHaveLength(1);
     expect(minigameTitle(resultOf(state, played, only([])), 6)).toBe('Nobody found the way');
+  });
+  it('Hangman: keeps who was still guessing, a player or a team', () => {
+    for (const teams of [0, 2]) { const { state, answer } = sample('hangman', 4, { teams }); const stage = state.view.stage!; const [won, busy] = state.players.map(player => player.id); const own = (index: number) => teams ? { teamId: stage.teams!.teams[index]!.teamId, playerId: null } : { teamId: null, playerId: [won, busy][index]! };
+      const steps = { sides: [0, 1].map(index => ({ ...own(index), step: 3, view: { mask: '__e_____', found: 1, wrong: 2, lives: 8, solved: index === 0, hanged: false } })) };
+      const played = { ...stage, minigame: { ...stage.minigame!, steps } } as unknown as typeof stage; const result = resultOf(state, played, { ...answer as Answer, entries: [{ ...own(0), value: 2, place: 1 }] } as Answer);
+      expect(result.entrants).toHaveLength(2); expect(result.entrants[1]).toMatchObject({ place: null, winner: false }); expect(result.entrants[1]!.key).toBe(teams ? own(1).teamId : own(1).playerId); }
+  });
+  it('says shortly how far off a team was, and how far behind a player is', () => {
+    const cut = make('cut', 6, { teams: 2 }); expect(labelFor(cut)({ ...cut.entrants[0]!, entry: { playerId: null, teamId: 'x', value: 150, place: 1 } })).toBe('15% off');
+    const clock = { targetMs: 4000 } as never; expect(minigameGap('stop-clock', 4010, 3850, clock)).toBe('0.14 s'); expect(minigameGap('reaction', 249, 280, {} as never)).toBe('31 ms');
+    expect(minigameGap('draw-the-graph', 2426, 3113, {} as never)).toBe('6.87%'); expect(minigameGap('match-the-angle', 876, 980, {} as never)).toBe('10.4°'); expect(minigameGap('lucky-doors', 1, 2, {} as never)).toBeNull();
+    expect(minigameShort('cut-the-line', 110, {} as never)).toBe('11%'); expect(minigameShort('stop-clock', minigameOff('stop-clock', 3850, clock), clock)).toBe('0.15 s'); expect(minigameOff('match-the-angle', 370, {} as never)).toBe(370);
   });
   it('has everyone once, best first, with the server’s points; nothing for no points', () => {
     for (const key of Object.keys(KEYS)) for (const count of [1, 4, 30]) { if (key === 'relay') continue; const { entrants } = make(key, count); expect(entrants).toHaveLength(count); expect(new Set(entrants.map(entrant => entrant.key)).size).toBe(count); expect(entrants.every(entrant => entrant.milli !== '0')).toBe(true); }

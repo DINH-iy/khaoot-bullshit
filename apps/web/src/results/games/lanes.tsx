@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Avatar } from '../../players/avatar.js';
-import { arrival, barLength, fitFaces, lanes } from '../measure.js';
+import { arrival, barLength, fitFaces, lanes, teamLane } from '../measure.js';
 import { at, Crown, f, Face, More, Points, Small, u, when } from '../parts.js';
 import type { Entrant } from '../model.js';
 
@@ -12,8 +12,8 @@ export function LanesResult({ entrants, share, label, foot, extra }: { entrants:
   const row = lane.rest && fitFaces(rest.length, foot && rest.length > 20 ? 1150 : 1312, lane.rest.height - (foot ? 24 : 0), { largest: 45, gap: foot ? 14 : 5 });
   return <>
     {entrants.slice(0, lane.shown).map((entrant, index) => {
-      const { team } = entrant; const bar = barLength(share(entrant), lane); const face = team ? number(93, 85) : number(130, 85); const shown = team?.members.slice(0, 8) ?? []; const more = (team?.members.length ?? 0) - shown.length;
-      const names = team ? number(entrants.length > 2 ? 40 : 46, 27) : number(42, 27); const wide = team ? Math.max(0, shown.length - 1) * (face - 16) + face + (more ? 60 : 0) : face;
+      const { team } = entrant; const face = team ? number(93, 85) : number(130, 85); const names = team ? number(entrants.length > 2 ? 40 : 46, 27) : number(42, 27); const length = barLength(share(entrant), lane);
+      const fits = team ? teamLane(length, lane.longest, team.members.length, face, { letters: team.name.length, size: names }) : { bar: length, shown: 0, more: 0, wide: face }; const { bar, more, wide } = fits; const shown = team?.members.slice(0, fits.shown) ?? [];
       return <div key={entrant.key} className="res-lane" style={{ ...at(64, lane.tops[index]!, 1312, lane.height), ...(thin ? { borderRadius: `min(${u(21)}, calc(var(--r) * 1.6))` } : team ? { borderRadius: `min(${u(42)}, calc(var(--r) * 1.6))` } : {}) }}>
         <span className={`res-bar${entrant.winner && !team ? ' is-won' : ''}`} style={{ width: u(bar), ...when(arrival(index, lane.shown, 0)), ...(team ? { background: team.color } : {}) }} />
         <b className={`res-lane-name${team ? ' is-team' : entrant.winner ? ' is-won' : ''}`} style={{ fontSize: f(names), width: u(Math.max(80, bar - 30 - wide - 16)) }}><span className="res-cut">{entrant.name}</span></b>
@@ -22,7 +22,7 @@ export function LanesResult({ entrants, share, label, foot, extra }: { entrants:
           {more > 0 && <b className="res-lane-name is-team" style={{ position: 'static', width: u(60), fontSize: f(26), justifyContent: 'center' }}>+{more}</b>}</span>
           : <span className="res-small res-in" style={{ position: 'absolute', left: u(bar - face - (thin ? 4 : 5)), top: u((lane.height - face) / 2 - (thin ? 4 : 7) * Math.min(1, size)), ...when(arrival(index, lane.shown, .7)) }}><Face entrant={entrant} size={face} />
             {entrant.winner && <Crown size={face * .3} style={{ position: 'absolute', left: u(face * .35), top: u(-face * .2) }} />}{extra?.(entrant)}</span>}
-        <span className="res-lane-value res-in" style={{ left: u(bar + 22), ...when(arrival(index, lane.shown, .7)) }}><b className="res-head" style={{ fontSize: f(team ? number(entrants.length > 2 ? 59 : 72, 38) : number(58, 38)) }}>{label(entrant)}</b><Points milli={entrant.milli} size={thin ? 20 : 30} /></span>
+        <span className="res-lane-value res-in" data-fit="lane-value" style={{ left: u(bar + 22), maxWidth: u(1312 - bar - 22 - 20), ...when(arrival(index, lane.shown, .7)) }}><b className="res-head" style={{ fontSize: f(team ? number(entrants.length > 2 ? 59 : 72, 38) : number(58, 38)) }}>{label(entrant)}</b><Points milli={entrant.milli} size={thin ? 20 : 30} /></span>
       </div>;
     })}
     {lane.rest && row && <div className="res-faces" style={{ ...at(64, lane.rest.top, 1312, lane.rest.height), gap: u(foot ? 14 : 5), ...(foot ? { flexWrap: 'nowrap' as const, alignItems: 'center' } : {}) }}>

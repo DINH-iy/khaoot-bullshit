@@ -5,6 +5,28 @@ import { translate, type TextKeyOf } from '../../i18n/texts.js';
 /** Cut the Line and Match the Angle measure in tenths: 473 → "47.3", 470 → "47". */
 export const tenths = (value: number) => (value / 10).toLocaleString(currentLanguage(), { maximumFractionDigits: 1 });
 
+/** How far off one player's own result is: Stop the clock's is the time itself, the other games' already say it. Teams' results always do. */
+export const minigameOff = (game: MinigameKey, value: number, settings: MinigameSettings) => game === 'stop-clock' ? Math.abs(value - (settings as MinigameSettings<'stop-clock'>).targetMs) : value;
+/** A result, or the difference between two, as a short reading for a small box (“11%”, “0.15 s”). */
+export function minigameShort(game: MinigameKey, value: number, settings: MinigameSettings): string {
+  const share = (part: number, digits: number) => `${part.toLocaleString(currentLanguage(), { maximumFractionDigits: digits })}%`;
+  switch (game) {
+    case 'reaction': case 'speed-run': case 'brick-rally': case 'bus': return minigameResult(game, value, settings);
+    case 'stop-clock': return `${(value / 1000).toLocaleString(currentLanguage(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} s`;
+    case 'match-the-angle': return `${tenths(value)}°`;
+    case 'cut-the-line': case 'perfect-circle': return share(value / 10, 1);
+    case 'draw-the-graph': return share(value / 100, 2);
+    default: return value.toLocaleString(currentLanguage(), { maximumFractionDigits: 1 });
+  }
+}
+
+/** How far one result is behind another, as people say it (“249 ms”); null in a game where that means nothing. */
+export function minigameGap(game: MinigameKey, ahead: number, own: number, settings: MinigameSettings): string | null {
+  if (['lucky-doors', 'majority', 'heads-or-tails', 'red-or-black-roulette', 'undercover', 'relay-drawing', 'where-in-the-world', 'draw-together'].includes(game)) return null;
+  const gap = Math.abs(minigameOff(game, ahead, settings) - minigameOff(game, own, settings));
+  return game === 'tap-race' ? translate('minigame-kit', 'tapsN', { count: gap }) : minigameShort(game, gap, settings);
+}
+
 export function minigameResult(game: MinigameKey, value: number | null, settings: MinigameSettings, team = false, guess?: { cut?: number | undefined; angle?: number | undefined; dotGuess?: number | undefined }): string {
   const t = (key: TextKeyOf<'controls'>, values?: Record<string, string | number>) => translate('controls', key, values);
   if (value === null) return game === 'hangman' ? translate('hangman', 'hanged') : t(game === 'reaction' && !team ? 'falseStart' : 'noResult');

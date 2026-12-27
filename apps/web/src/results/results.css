@@ -46,6 +46,14 @@
 .res-target.is-go { color: var(--ok); }
 .res-grow { transform-box: fill-box; transform-origin: 0 50%; }
 
+/* Match the Angle's whole circle: a face beside it with the words next to that, on the outside. */
+.res-beside { position: absolute; display: flex; align-items: center; gap: calc(14 * var(--qu)); }
+.res-beside.is-left { flex-direction: row-reverse; text-align: right; }
+.res-beside-face { position: relative; flex: none; display: grid; place-items: center; width: calc(92 * var(--qu)); }
+.res-beside-words { display: flex; flex-direction: column; min-width: 0; }
+.res-beside-words > span { display: flex; align-items: center; gap: calc(10 * var(--qu)); }
+.res-beside.is-left .res-beside-words > span { justify-content: flex-end; }
+
 /* ── Lanes ── */
 .res-lane { position: absolute; border-radius: min(calc(32 * var(--qu)), calc(var(--r) * 1.6)); background: color-mix(in srgb, var(--t) 8%, transparent); }
 .res-bar { position: absolute; left: 0; top: 0; height: 100%; border-radius: inherit; background: color-mix(in srgb, var(--g) 62%, var(--s)); transform-origin: 0 50%; }
@@ -106,6 +114,8 @@
 
 /* ── Hangman ── */
 .res-tiles { position: absolute; display: flex; justify-content: center; align-items: center; }
+/* The room's own headings are at most 1100 wide: the word stands in the middle of the whole screen. */
+.room.q-screen .res.res h2.res-tiles { max-width: none; max-height: none; margin: 0; }
 .res-tiles > span { display: grid; place-items: center; flex: none; border-radius: min(calc(16 * var(--qu)), var(--r)); background: var(--ac); color: var(--ai); font-weight: 800; line-height: 1; }
 .res-tiles > .is-gap { background: none; color: var(--t); }
 

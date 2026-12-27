@@ -18,7 +18,7 @@ import { UndercoverReveal } from '../undercover/undercover.js';
 import { DotReveal } from '../count-the-dots/dot-reveal.js';
 import { STEP_RENDERERS } from './steps/renderers.js';
 import { DrawingAnimation } from '../relay-drawing/animation-relay.js';
-import { minigameResult, tenths } from './result-label.js';
+import { minigameGap, minigameResult, minigameShort, tenths } from './result-label.js';
 import { PhoneEveryone } from '../../results/phone-everyone.js';
 import { BehindDoors } from '../lucky-doors/behind-doors.js';
 import { teamScored, useTeamResult } from './frame/team-frame.js';
@@ -77,7 +77,7 @@ function PhoneResult({ stage, state, answer, reveal, label, offset }: { stage: S
   // …and everyone's result under this phone's own: the first three and piles (results/phone-everyone.tsx).
   const everyone = screenless && <>{answer.doorsMilli && <BehindDoors milli={answer.doorsMilli} />}<PhoneEveryone state={state} stage={stage} answer={answer} /></>;
   // In teams (board MgPhoneTeamResult): the team's outcome first, then your part in it.
-  const inTeam = useTeamResult(state, stage, answer, reading => reading === null ? '—' : game === 'tap-race' ? kit('tapsN', { count: reading }) : minigameResult(game, reading, settings, true));
+  const inTeam = useTeamResult(state, stage, answer, reading => reading === null ? '—' : game === 'tap-race' ? kit('tapsN', { count: reading }) : game === 'cut-the-line' ? translate('result-screen', 'labelOff', { value: minigameShort(game, reading, settings) }) : minigameResult(game, reading, settings, true));
   const teamResult = teamScored(stage) ? inTeam : null;
   // Where in the world?: the map with your pin, the answer and how far off you were (boards GG, GEO).
   // In the arcade (page 49) no screen shows the answer: every phone does, and the round moves on by itself.
@@ -208,11 +208,12 @@ function PhoneResult({ stage, state, answer, reveal, label, offset }: { stage: S
     {said && <p className="visually-hidden">{said}</p>}
     {teamResult && <p className="mg-kit-sub">{teamResult.sub}</p>}
   </>;
-  // Who is just ahead of you (and by how much in a tap race), and your best ever in this game (people with an account).
+  // Who is just ahead of you and by how much, and your best ever in this game (people with an account).
   const ahead = own && !teamEntry && own.place && own.place > 1 ? answer.entries.find(row => row.playerId && row.place === own.place! - 1) : undefined;
   const aheadName = ahead && state.players.find(player => player.id === ahead.playerId)?.displayName;
+  const gap = aheadName && ahead?.value != null && own?.value != null ? minigameGap(game, ahead.value, own.value, settings) : null;
   const extra: ResultFact[] = [
-    ...(aheadName && ahead?.value != null && own?.value != null ? [[kit('behind', { name: aheadName }), game === 'tap-race' ? kit('tapsN', { count: Math.abs(ahead.value - own.value) }) : minigameResult(game, ahead.value, settings)] satisfies ResultFact] : []),
+    ...(aheadName && gap !== null ? [[kit('behind', { name: aheadName }), gap] satisfies ResultFact] : []),
     ...(state.view.ownBest !== undefined ? [[kit('bestEver'), game === 'tap-race' ? String(state.view.ownBest) : minigameResult(game, state.view.ownBest, settings)] satisfies ResultFact] : []),
   ];
   const allFacts = teamResult ? teamResult.facts : [...facts, ...extra];
