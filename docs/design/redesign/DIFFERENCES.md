@@ -1572,3 +1572,21 @@ Compared on 27 Dec 2026 with the views of the page, side by side.
 | Where and how many | Both screens the same question at the same moment | The number is asked halfway through the time; without a clock each phone goes on by itself and the shared screen follows the first answer | A phone cannot wait for the others without a clock. |
 | Neighbours, a phone on its side | *a wrong tap costs 2 s* on one line | On two lines beside the map | The question has a third of the width there; smaller letters would not be readable. |
 | Draw the border, phone: the small map in the corner | Find it | Not seen again (drawing over the start, a frame that is hidden, turned or resized, the graphics dropping out); the map now follows every change of its place | It could not be made to happen, so the cause is not proven. |
+
+## 74 The last old screens, part 2: the pin games' results (27 Dec 2026)
+
+Where in the world, Street view, Which way and Where and how many.
+
+| Where | On the board | Built | Why |
+| --- | --- | --- | --- |
+| The map | Blue sea, brown land | The colours of the game's style | Asked: styles may not change. |
+| The row, two to four players, a long name | Name and points on one line | Name on the first line, points and distance on the second | A name such as *Alexandra* does not fit beside the points. |
+| Step 2, the answer | The same place on the map as step 3 | A little further out, and step 3 comes closer | The scene has a switch for flying to the answer; it must keep doing something. |
+| Pins very far apart | Not drawn | The whole globe, small, so every face that can be seen at once is on it | A globe never shows its other side: a face there is left off the map and keeps its card. |
+| Which way | Straight lines | The shortest way over the earth, so a long one bends a little | The arrow the player dragged on the phone is drawn the same way. |
+| Where and how many, more than six players | Not drawn | The best five with their number, everybody else small under the line, and the real number only in the title | There is no room for more numbers under one line. |
+| Where and how many, a question of your own | *390,000 people live there* | *The answer is 390,000* | The app cannot turn a question into a sentence. |
+| Where and how many, the source of the number | Not drawn | Left out | The board has no line for it. |
+| Phone, two or more players | The bottom line has your place and total | Also the race with the player before or after you | It is shown there now and had to stay. |
+| Phone, on its side or very small | Not drawn | On its side the title and the card stand beside the map | The map would be a strip otherwise. |
+| The map in the arcade | Not drawn | Its old layout, with the players' faces instead of letters | It shows the answer, the ranking and the next place in one moment. |

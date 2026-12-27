@@ -12,13 +12,17 @@ export interface MapPin { id: string; at: GeoPoint; color: string; label: string
   /** A name under the pin (teammates' pins, board 08). */
   name?: string;
   /** Not a pin but a ring on the spot: a teammate pointing there (board 08). */
-  ring?: boolean }
+  ring?: boolean;
+  /** Out of sight for now (it would stand under the screen's own words). */
+  away?: boolean }
 /** A flight path from a pin to the answer, growing (`progress` 0–1). */
 export interface MapPath { id: string; from: GeoPoint; to: GeoPoint; color: string; progress: number; opacity: number;
   /** Straight along the great circle with an arrow head at its tip (Which way?, page 44), instead of a bowed flight. */
-  arrow?: boolean; width?: number }
-/** A drawn line through [lon, lat] points (Draw the border): thicker with an edge round it, or dashed; `progress` 0–1 while it draws itself. */
-export interface MapLine { id: string; points: readonly (readonly [number, number])[]; color: string; width?: number; opacity?: number; dashed?: boolean; edge?: string; progress?: number }
+  arrow?: boolean; width?: number;
+  /** Only the line: no soft edge around it and no dot at its tip (the results on the shared screen, page 74). */
+  plain?: boolean }
+/** A drawn line through [lon, lat] points (Draw the border): thicker with an edge round it, dashed or in `dots`; `progress` 0–1 while it draws itself. */
+export interface MapLine { id: string; points: readonly (readonly [number, number])[]; color: string; width?: number; opacity?: number; dashed?: boolean; dots?: boolean; edge?: string; progress?: number }
 /** A country or area filled in a colour (page 44: the tapped country, the neighbours right and wrong, the answer). */
 export interface MapMark { id: string; outline: GeoOutline; color: string; fill?: number; line?: number }
 /** Paint it (page 44, boards 12–13): brush dots [lat, lon, radius in km], drawn as one painting in a colour. */
@@ -38,6 +42,8 @@ export interface MapApi {
   camera: () => MapCamera;
   /** The camera that shows all these points inside the map, with room for the screen's own parts. */
   cameraFor: (points: GeoPoint[], padding: Padding, maxZoom?: number) => MapCamera | null;
+  /** Whether it is drawn flat: the flat map, and always the simple one. */
+  flat: () => boolean;
   /** The map's size on screen, in CSS pixels. */
   size: () => { width: number; height: number };
   /** Called whenever the zoom changes; returns the way to stop. */

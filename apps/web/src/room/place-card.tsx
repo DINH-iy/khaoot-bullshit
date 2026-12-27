@@ -21,7 +21,7 @@ export function wholePoints(milli: bigint): string {
  * (or just behind you when you lead) as a line between your two faces. Tapping it opens Scores with everyone's points
  * this round. Nothing when the room hides scores or nobody has points yet.
  */
-export function PlaceCard({ state, stage }: { state: RoomSnapshot; stage: Stage }) {
+export function PlaceCard({ state, stage, trophy = false }: { state: RoomSnapshot; stage: Stage; /** A trophy before the place, where the card is part of another one (the maps). */ trophy?: boolean }) {
   const self = state.selfPlayerId ?? '';
   if (!state.settings.showScores || !self || !state.view.standings.length) return null;
   const standing = placeChange(state.view.standings, stage.reveal?.awards ?? [], state.players.map(player => player.id), self);
@@ -39,6 +39,7 @@ export function PlaceCard({ state, stage }: { state: RoomSnapshot; stage: Stage 
   const hidden = (text: string) => text.trim() ? <span className="visually-hidden">{text}</span> : null;
   return <button type="button" className="place-card" onClick={() => phoneSheets.open('scores')}>
     <span className="pc-top">
+      {trophy && <Icon name="trophy" size={24} className="pc-trophy" />}
       {hidden(before)}<b className="pc-place">{ordinal(standing.place)}</b>{hidden(between)}
       {standing.moved !== 0 && <span className={`pc-move ${standing.moved > 0 ? 'is-up' : 'is-down'}`}><Icon name={standing.moved > 0 ? 'arrow-up' : 'arrow-down'} size={16} />
         <span className="visually-hidden">{r(standing.moved > 0 ? 'movedUp' : 'movedDown')} </span>{Math.abs(standing.moved)}</span>}

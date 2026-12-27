@@ -12,6 +12,7 @@ import { fogLift, geoMapView, mapHelp, mapNames } from '../minigames/where-in-th
 import { streetOf } from '../minigames/where-in-the-world/people.js';
 import type { MinigameLive } from '../minigames/shared/minigame-stage.js';
 import { Avatar } from '../players/avatar.js';
+import { useStyleColours } from '../presentation/read-hex.js';
 import type { Stage } from '../results/model.js';
 import { u } from '../results/parts.js';
 import { Spots, type SpotRoom } from './map-spots.js';
@@ -65,18 +66,15 @@ function Shape({ path }: { path: string }) {
   return <svg className="play-shape" viewBox={box ? `${box.west} ${box.south} ${box.east - box.west} ${box.north - box.south}` : '0 0 1000 1000'} aria-hidden="true"><path d={path} /></svg>;
 }
 
-/** The style's own colours as the map can draw them. */
-const readHex = (element: HTMLElement, name: string, or: string) => { const value = getComputedStyle(element).getPropertyValue(name).trim(); return /^#[0-9a-f]{6}/i.test(value) ? value.slice(0, 7) : /^#[0-9a-f]{3}$/i.test(value) ? `#${[...value.slice(1)].map(part => part + part).join('')}` : or; };
 const labelOf = (code: string) => COUNTRIES.find(country => country.code === code)?.label ?? null;
 const nameOf = (code: string, language: 'en') => { const country = COUNTRIES.find(entry => entry.code === code); return country?.names[language] ?? country?.names.en ?? code; };
 const NONE: Padding = { top: 0, right: 0, bottom: 0, left: 0 };
 
 function LiveMap({ stage, remaining, held, players, probes }: { stage: Stage; remaining: number | null; held: boolean } & Pick<Props, 'players' | 'probes'>) {
   const g = useTexts('where-in-the-world'); const language = (asGameLanguage(useLanguage()) ?? 'en') as 'en'; const root = useRef<HTMLDivElement>(null); const minigame = stage.minigame!;
-  const settings = settingsOf(stage); const { play = 'pin', start, count } = settings; const [size, setSize] = useState<Size | null>(null); const [api, setApi] = useState<MapApi | null>(null); const [colours, setColours] = useState({ accent: '#ff7a55' });
+  const settings = settingsOf(stage); const { play = 'pin', start, count } = settings; const [size, setSize] = useState<Size | null>(null); const [api, setApi] = useState<MapApi | null>(null); const colours = useStyleColours(root);
   useLayoutEffect(() => { const element = root.current!; const measure = () => { const { clientWidth: width, clientHeight: height } = element; if (width && height) setSize(old => old?.width === width && old.height === height ? old : { width, height }); };
     measure(); const observer = new ResizeObserver(measure); observer.observe(element); return () => observer.disconnect(); }, []);
-  useLayoutEffect(() => { const next = { accent: readHex(root.current!, '--r-accent', '#ff7a55') }; setColours(old => old.accent === next.accent ? old : next); });
 
   // The two countries of a border come from the app's own shapes; the server sends them because they are the question.
   const codes = play === 'border' ? minigame.geoBorder : undefined; const pair = useBorder(codes);

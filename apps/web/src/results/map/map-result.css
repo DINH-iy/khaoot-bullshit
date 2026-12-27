@@ -1,0 +1,40 @@
+/* The results of the map games on the shared screen (canvas page 74): the round's map over the whole screen, one title and one
+   row on it. In the board units and colours of the results (results.css). */
+.res.is-map { --bg1: var(--r-bg1); --fh: var(--r-heading-font, inherit); }
+.res.is-map > .res-board, .mr-row, .mr-count { pointer-events: none; }
+.room .is-map > .mr-map, .mr-map > .geo-map.geo-map { position: absolute; inset: 0; background: transparent; }
+.is-map .geo-map { --geo-gold: var(--ac); --geo-gold-ink: var(--ai); --geo-credit-bottom: calc(8 * var(--qu)); }
+.is-map .geo-flag { --size: var(--mr-flag, calc(70 * var(--qu))); background: var(--ac); color: var(--ai); box-shadow: 0 0 0 calc(6 * var(--qu)) var(--bg1), 0 calc(8 * var(--qu)) calc(24 * var(--qu)) rgb(0 0 0 / .4); }
+.is-map .geo-flag-ping { display: none; }
+.is-map .geo-pin.has-face .geo-pin-body { box-shadow: 0 calc(6 * var(--qu)) calc(10 * var(--qu)) rgb(0 0 0 / .4); }
+.mr-row, .mr-count { position: absolute; inset: 0; }
+/* Under the title and under the row, in the style's background. */
+.mr-fade { position: absolute; left: 0; right: 0; top: 0; height: calc(50% - 155 * var(--qu)); background: linear-gradient(var(--bg1) 36%, transparent); pointer-events: none; }
+.mr-fade.is-low { top: auto; bottom: 0; background: linear-gradient(transparent, var(--bg1) 78%); }
+/* A place by its name, and where an arrow starts. */
+.mr-start { position: absolute; width: calc(32 * var(--qu)); height: calc(32 * var(--qu)); border-radius: 50%; background: var(--t); transform: translate(-50%, -50%); pointer-events: none; }
+.is-map .play-name { padding: calc(6 * var(--qu)) calc(24 * var(--qu)); border-radius: calc(34 * var(--qu)); box-shadow: 0 calc(8 * var(--qu)) calc(24 * var(--qu)) rgb(0 0 0 / .35); }
+.is-map .play-name.is-before { transform: translate(-100%, -50%); }
+.is-map .play-name.is-after { transform: translate(0, -50%); }
+.mr-street { position: absolute; margin: 0; overflow: hidden; border-radius: min(calc(20 * var(--qu)), var(--r)); box-shadow: 0 0 0 calc(5 * var(--qu)) var(--bg1), 0 calc(14 * var(--qu)) calc(40 * var(--qu)) rgb(0 0 0 / .4); }
+.mr-street > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mr-street > .geo-credit { right: calc(8 * var(--qu)); bottom: calc(8 * var(--qu)); margin: 0; font-size: calc(13 * var(--qu)); line-height: 1.4; background: rgb(23 23 27 / .82); color: #fff; }
+
+/* The row: everybody's card, best first. */
+.mr-card { box-sizing: border-box; display: flex; align-items: center; border-radius: var(--card); background: color-mix(in srgb, var(--s) 96%, transparent); }
+.mr-card.is-best { background: color-mix(in srgb, var(--ac) 26%, var(--bg1)); box-shadow: var(--ring); }
+.mr-card.is-none { color: var(--m); }
+.mr-card.is-more { justify-content: center; }
+.mr-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(7 * var(--qu)); }
+.mr-line { display: flex; align-items: center; gap: calc(8 * var(--qu)); min-width: 0; overflow: hidden; white-space: nowrap; line-height: 1.2; }
+.mr-line > * { flex: none; }
+.mr-line[data-fit] { --less: var(--fit, 1); }
+.mr-name { font-weight: 700; }
+
+/* Where and how many: the line. */
+.mr-panel { border-radius: var(--card); background: color-mix(in srgb, var(--bg1) 92%, transparent); }
+.mr-track { border-radius: 99px; background: color-mix(in srgb, var(--t) 22%, var(--bg1)); }
+.mr-said { display: flex; align-items: center; justify-content: center; gap: calc(12 * var(--qu)); }
+.mr-said > .mr-words { flex: 0 1 auto; align-items: flex-start; gap: calc(3 * var(--qu)); }
+.mr-said .mr-line { max-width: 100%; }
+.mr-real { color: var(--ac); text-align: center; }

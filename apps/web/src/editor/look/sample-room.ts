@@ -76,7 +76,7 @@ export function sampleMapRoom({ title, role }: { title: string; role: 'display' 
     ...(role === 'display' ? {
       status: 'CLOSED' as const, revealed: true, geoReveal: { step: 2 as const, since: long },
       reveal: { answer: { kind: 'minigame', game: 'where-in-the-world', doorsMilli: null,
-        entries: PLAYERS.map(([playerId], index) => ({ playerId, teamId: null, value: pins[index] ? [2510, 2280, 16120][index]! : null, place: pins[index] ? index + 1 : null, ...(pins[index] ? { pin: pins[index]! } : {}) })),
+        entries: PLAYERS.map(([playerId], index) => ({ playerId, teamId: null, value: pins[index] ? [2510, 2280, 16120][index]! : null, place: pins[index] ? [2, 1, 3][index]! : null, ...(pins[index] ? { pin: pins[index]! } : {}) })),
         geoAnswer: answer } as never,
       awards: PLAYERS.map(([playerId], index) => ({ playerId, amountMilli: ['316000', '348000', '1000', '0'][index]! })), teamAwards: [] },
     } : { status: 'ACTIVE' as const, revealed: false, reveal: null }) };

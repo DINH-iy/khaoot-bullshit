@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type ReactNode } from 'react';
+import { useRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import { useReducedMotion } from '../how-it-works/timeline.js';
 import { useFit } from '../how-it-works/fit.js';
 import { useText } from '../presentation/look.js';
@@ -24,13 +24,14 @@ export interface TitleLook { top: number; size: number; left?: boolean }
  * One result screen: the game's name small at the top left, the title, and everyone in the game. `wait`: how long the
  * answer takes before anybody comes in (a coin in the air, the wheel); `ranking`: everyone, for a screen reader.
  */
-export function ResultScreen({ icon, name, title, look, fresh, paused, wait = 0, tint, ranking, children, className = '' }: { icon: IconName; name: string; title: ReactNode; look?: TitleLook | undefined; fresh: boolean; paused: boolean; wait?: number;
-  tint: CSSProperties; ranking: ReactNode; children?: ReactNode; className?: string }) {
+export function ResultScreen({ icon, name, title, look, fresh, paused, wait = 0, tint, ranking, children, under, hand, className = '' }: { icon: IconName; name: string; title: ReactNode; look?: TitleLook | undefined; fresh: boolean; paused: boolean; wait?: number;
+  tint: CSSProperties; ranking: ReactNode; children?: ReactNode; /** What fills the whole screen behind the board (a map), and what a hand on it does. */ under?: ReactNode; hand?: HTMLAttributes<HTMLElement>; className?: string }) {
   const root = useRef<HTMLDivElement>(null); const reduced = useReducedMotion(); useFit(root, typeof title === 'string' ? title : name); useWalkIn(root, fresh && !reduced);
-  return <section ref={root} className={`res${fresh && !reduced ? ' is-moving' : ''}${paused ? ' is-paused' : ''}${className ? ` ${className}` : ''}`} style={{ ...tint, '--wait': `${wait}s` } as CSSProperties} aria-label={translate('play', 'roundResults')}>
+  return <section ref={root} className={`res${fresh && !reduced ? ' is-moving' : ''}${paused ? ' is-paused' : ''}${className ? ` ${className}` : ''}`} style={{ ...tint, '--wait': `${wait}s` } as CSSProperties} aria-label={translate('play', 'roundResults')} {...hand}>
+    {under}
     <div className="res-board">
       <p className="res-name"><Icon name={icon} size={28} /><span>{name}</span></p>
-      {title !== null && look && <h2 className={`res-title res-in${look.left ? ' is-left' : ''}`} data-fit="title" style={{ top: u(look.top), '--size': look.size, ...when(0) } as CSSProperties}>{title}</h2>}
+      {title !== null && look && <h2 key={typeof title === 'string' ? title : 'title'} className={`res-title res-in${look.left ? ' is-left' : ''}`} data-fit="title" style={{ top: u(look.top), '--size': look.size, ...when(0) } as CSSProperties}>{title}</h2>}
       {children}
     </div>
     <div className="visually-hidden" role="status">{ranking}</div>

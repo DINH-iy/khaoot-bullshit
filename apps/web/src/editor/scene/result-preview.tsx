@@ -38,7 +38,7 @@ function GameSample({ stage, game, prompt }: { stage: Record<string, unknown>; g
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, game, target]);
   if (game === 'draw-together') return <TogetherSample />;
-  if (game === 'where-in-the-world') { const state = sampleMapRoom({ title: '', role: 'display' }); const shown = { ...state.view.stage!, geoReveal: { step: 3 as const, since: new Date(0).toISOString() } }; return <GeoScreenReveal state={state} stage={shown} answer={shown.reveal!.answer as Answer} offset={0} disabled />; }
+  if (game === 'where-in-the-world') { const state = sampleMapRoom({ title: '', role: 'display' }); const shown = { ...state.view.stage!, geoReveal: { step: 3 as const, since: new Date(0).toISOString() } }; return <GeoScreenReveal state={state} stage={shown} answer={shown.reveal!.answer as Answer} offset={0} />; }
   return made && <MinigameResult state={made.state} stage={made.state.view.stage!} answer={made.answer} offset={0} name={prompt.trim() || undefined} />;
 }
 function TogetherSample() { const { state, stage, view } = useMemo(() => sampleTogether({ phase: 'end', as: 'screen' }), []); return <TogetherEnd state={state as RoomSnapshot} stage={stage} view={view} />; }

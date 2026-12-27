@@ -168,6 +168,7 @@ export function GlMap(props: RendererProps) {
         const center = lib.LngLat.convert(found.center);
         return { center: pointOf(center.lng, center.lat), zoom: found.zoom ?? maxZoom };
       },
+      flat: () => latest.current.view === 'flat',
       size: () => ({ width: map.getContainer().clientWidth, height: map.getContainer().clientHeight }),
       onZoom: listener => { const handler = () => listener(map.getZoom()); map.on('zoom', handler); return () => { map.off('zoom', handler); }; },
       unproject: (x, y) => { const { lng, lat } = map.unproject([x, y]); return Number.isFinite(lng) && Number.isFinite(lat) ? pointOf(lng, lat) : null; },
@@ -200,7 +201,7 @@ export function GlMap(props: RendererProps) {
     source(ready.map, 'rings').setData({ type: 'FeatureCollection', features: circles.map(circle => ({ type: 'Feature', properties, geometry: { type: 'MultiPolygon', coordinates: circle.polygons } })) });
     source(ready.map, 'ring-lines').setData({ type: 'FeatureCollection', features: circles.map(circle => ({ type: 'Feature', properties, geometry: { type: 'MultiLineString', coordinates: circle.lines } })) });
   }, [ready, rings?.center.lat, rings?.center.lon, rings?.opacity, rings?.km?.join(), rings?.color, colours.hit]);
-  const pathKey = paths.map(path => `${path.id}:${path.progress.toFixed(3)}:${path.opacity.toFixed(2)}:${path.from.lat},${path.from.lon}:${path.to.lat},${path.to.lon}:${path.color}:${path.width ?? 3}:${path.arrow ? 1 : 0}`).join('|');
+  const pathKey = paths.map(path => `${path.id}:${path.progress.toFixed(3)}:${path.opacity.toFixed(2)}:${path.from.lat},${path.from.lon}:${path.to.lat},${path.to.lon}:${path.color}:${path.width ?? 3}:${path.arrow ? 1 : 0}${path.plain ? 1 : 0}`).join('|');
   const lineKey = lines.map(line => { const end = line.points.at(-1); return `${line.id}:${line.points.length}:${end?.join() ?? ''}:${line.points[0]?.join() ?? ''}:${line.color}:${line.width ?? 3}:${(line.opacity ?? 1).toFixed(2)}:${(line.progress ?? 1).toFixed(3)}`; }).join('|');
   usePaths(ready?.map ?? null, paths, lines, `${pathKey}#${lineKey}`);
 
@@ -304,7 +305,7 @@ function usePins(ready: Ready | null, pins: MapPin[], dragPin: string | true | n
       shape.classList.toggle('has-face', Boolean(pin.look));
       const label = shape.querySelector('.geo-pin-label')!; if (!pin.look && label.textContent !== pin.label) label.textContent = pin.label;
       shape.style.setProperty('--geo-pin-scale', String(pin.scale ?? 1));
-      shape.classList.toggle('is-ring', Boolean(pin.ring));
+      shape.classList.toggle('is-ring', Boolean(pin.ring)); shape.classList.toggle('is-away', Boolean(pin.away));
       const name = shape.querySelector<HTMLElement>('.geo-pin-name')!; name.textContent = pin.name ?? ''; name.hidden = !pin.name;
     }
     for (const [id, marker] of markers.current) if (!seen.has(id)) { marker.remove(); markers.current.delete(id); }

@@ -52,7 +52,6 @@
 .geo-result-card { gap: 14px; padding: 20px; }
 .geo-result-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .geo-result-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.geo-result-label { color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
 .geo-result-km { font-size: calc(40px * var(--r-scale, 1)); line-height: 1; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .geo-result-points { flex: none; display: flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; background: color-mix(in srgb, var(--m-hit, #FFC53D) 16%, transparent); color: var(--m-hit, #FFC53D); font-size: calc(18px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
 .geo-result-points.is-zero { background: color-mix(in srgb, var(--r-text) 10%, transparent); color: var(--r-muted); }
@@ -61,7 +60,7 @@
 .geo-result-facts dt { color: var(--r-muted); font-size: calc(11px * var(--r-scale, 1)); }
 .geo-result-facts dd { margin: 0; font-size: calc(15px * var(--r-scale, 1)); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .geo-result-note { margin: 0; color: var(--r-muted); font-size: calc(14px * var(--r-scale, 1)); }
-.room.kit-phone :is(.answers-slot, .stage-card) div:has(> .geo-phone-result) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.room.kit-phone :is(.answers-slot, .stage-card) div:has(> .geo-phone-result, > .pm-root) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
 .geo-phone-result { margin-top: 0; }
 
 /* ── Shared screen while guessing (GEO “Shared screen · 1 the clue”): the picture left, the clue and who is in right. */
@@ -108,15 +107,6 @@
 .geo-rank-points.is-pill { flex: none; padding: calc(4 * var(--qu, 1px)) calc(9 * var(--qu, 1px)); border-radius: 99px; background: var(--r-accent); color: var(--r-accent-ink); line-height: 1; }
 .geo-rank-points.is-lost { color: var(--r-bad, #ff8a8a); }
 .geo-reveal-foot { position: absolute; z-index: 3; left: calc(48 * var(--qu, 1px)); bottom: calc(24 * var(--qu, 1px)); display: flex; align-items: center; flex-wrap: wrap; gap: calc(12 * var(--qu, 1px)); }
-.geo-steps { display: flex; align-items: center; gap: calc(8 * var(--qu, 1px)); }
-.room .geo-step { display: inline-flex; align-items: center; gap: calc(8 * var(--qu, 1px)); width: auto; min-height: 0; height: calc(40 * var(--qu, 1px)); margin: 0; padding: 0 calc(14 * var(--qu, 1px));
-  border: 0; border-radius: 999px; background: rgb(255 255 255 / .1); color: var(--r-text); font: inherit; font-size: calc(14 * var(--qf, 1px)); font-weight: 700; box-shadow: none; }
-.room .geo-step :is(.app-icon) { width: calc(16 * var(--qu, 1px)); height: calc(16 * var(--qu, 1px)); }
-.room .geo-step:is([aria-pressed="true"], [aria-current="step"]) { background: var(--r-accent); color: var(--r-accent-ink, #0E0E13); }
-.room button.geo-step:not(:disabled):hover { background: rgb(255 255 255 / .18); }
-.room button.geo-step[aria-pressed="true"]:not(:disabled):hover { background: var(--r-accent); }
-.geo-step-number { display: grid; place-items: center; width: calc(20 * var(--qu, 1px)); height: calc(20 * var(--qu, 1px)); border-radius: 50%; background: rgb(255 255 255 / .12); font-size: calc(11 * var(--qf, 1px)); font-weight: 800; }
-.geo-step:is([aria-pressed="true"], [aria-current="step"]) .geo-step-number { background: rgb(14 14 19 / .15); }
 .geo-area-chip { display: flex; align-items: center; gap: calc(10 * var(--qu, 1px)); height: calc(40 * var(--qu, 1px)); margin: 0; padding: 0 calc(16 * var(--qu, 1px)); border-radius: 999px;
   background: var(--r-surface, #1C1B2A); font-size: calc(15 * var(--qf, 1px)); font-weight: 700; }
 .geo-area-chip > span { width: calc(14 * var(--qu, 1px)); height: calc(14 * var(--qu, 1px)); border-radius: 4px; background: color-mix(in srgb, var(--m-hit, #FFC53D) 35%, transparent); box-shadow: inset 0 0 0 2px var(--m-hit, #FFC53D); }
@@ -153,16 +143,7 @@
 .geo-notice.geo-notice-urgent .app-icon { color: #F2555A; }
 
 /* No pin when time was up (board WD “Time’s up without a pin”). */
-.geo-nopin { gap: 14px; padding: 16px; }
 .geo-nopin-top { display: flex; align-items: center; gap: 14px; }
-.geo-nopin-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--r-text) 12%, transparent); color: var(--r-muted); }
-.geo-nopin-icon .app-icon { width: 20px; height: 20px; }
-.geo-nopin-you { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--m-hit, #FFC53D); border-radius: 12px; }
-.geo-nopin-place { min-width: 14px; color: var(--r-muted); font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }
-.geo-nopin-face { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #1A1206; font-size: calc(13px * var(--r-scale, 1)); font-weight: 800; }
-.geo-nopin-name { flex: 1; min-width: 0; font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; }
-.geo-nopin-total { font-size: calc(15px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
-.geo-nopin .geo-result-note { font-size: calc(13px * var(--r-scale, 1)); }
 
 /* What players see (page 44, boards 27–29): the map's kind as a chip top right (under the globe / flat switch), and
    north on the blind map. */
@@ -179,8 +160,6 @@ span.geo-compass { position: absolute; z-index: 2; right: 72px; bottom: calc(112
 .geo-screen-map > .geo-map { position: absolute; inset: 0; }
 .geo-screen-thumb { width: 100%; max-height: calc(220 * var(--qu, 1px)); border-radius: calc(14 * var(--qu, 1px)); object-fit: cover; }
 /* The fog lifting on the reveal (page 44, board 30): its own head, and the not-yet-reached pins as one row. */
-.geo-reveal-title.is-fog { flex-direction: column; gap: calc(4 * var(--qu, 1px)); top: calc(48 * var(--qu, 1px)); }
-.geo-rank-fog { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: color-mix(in srgb, var(--r-text, #fff) 18%, transparent); font-weight: 800; }
 /* Fog and blind: their hint is long, so it takes the second row; the map's chip sits first, beside the switch. */
 .geo-hint.is-long { top: calc(134px + var(--geo-clue-extra, 0px)); max-width: calc(100% - 24px); }
 .geo-mode.is-first { left: 12px; right: auto; top: calc(88px + var(--geo-clue-extra, 0px)); }
@@ -197,24 +176,11 @@ span.geo-compass { position: absolute; z-index: 2; right: 72px; bottom: calc(112
 .geo-offline-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, #F0A500 22%, transparent); color: #F0A500; }
 .geo-offline-icon .app-icon { width: 20px; height: 20px; }
 /* A big group's result (board 07): the players around you. */
-.geo-around { display: flex; flex-direction: column; gap: 4px; padding: 16px; }
-.geo-around-title { font-size: calc(18px * var(--r-scale, 1)); font-weight: 800; }
-.geo-around-sub { color: var(--r-muted); font-size: calc(13px * var(--r-scale, 1)); }
-.geo-around-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
-.geo-around-list li { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border: 1.5px solid transparent; border-radius: 12px; background: color-mix(in srgb, var(--r-text, #fff) 6%, transparent); }
-.geo-around-list li.is-own { border-color: var(--m-hit, #FFC53D); }
-.geo-around-place { min-width: 18px; color: var(--r-muted); font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }
-.geo-around-who { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.geo-around-who strong { font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; }
-.geo-around-who span { color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); }
-.geo-around-points { color: var(--r-muted); font-size: calc(15px * var(--r-scale, 1)); font-weight: 800; font-variant-numeric: tabular-nums; }
-.geo-around-list li.is-own .geo-around-points { color: var(--m-hit, #FFC53D); }
 /* The reveal's chip top right (boards 04, 06, 09): which place, how many players, or how a team's result counts. */
 .geo-reveal-chip { position: absolute; z-index: 2; right: calc(48 * var(--qu, 1px)); top: calc(20 * var(--qu, 1px)); margin: 0; padding: calc(8 * var(--qu, 1px)) calc(16 * var(--qu, 1px));
   border-radius: 999px; background: color-mix(in srgb, var(--r-bg1, #0E0E13) 88%, transparent); font-size: calc(16 * var(--qf, 1px)); font-weight: 700; transition: opacity 400ms ease-out; pointer-events: none; }
 .geo-reveal:has(.geo-reveal-chip) .geo-ranks { top: calc(70 * var(--qu, 1px)); }
 .geo-ranks > li.is-none .app-avatar, .geo-ranks > li.is-none .avatar { filter: grayscale(1); opacity: .6; }
-.geo-rank-team { flex: none; display: grid; place-items: center; width: calc(30 * var(--qu, 1px)); height: calc(30 * var(--qu, 1px)); border-radius: 50%; color: #fff; font-size: calc(13 * var(--qf, 1px)); font-weight: 800; }
 .geo-ranks > li.geo-rank-more { justify-content: center; color: var(--r-muted); font-size: calc(14 * var(--qf, 1px)); font-weight: 700; height: calc(40 * var(--qu, 1px)); }
 
 /* Street view (page 45, boards 03 and 04): Look around fills the phone behind the clue; Map is the guess map with the
@@ -259,8 +225,6 @@ p.geo-compass { position: absolute; z-index: 3; left: 50%; top: calc(136px + var
 .geo-screen-street .geo-credit, .geo-screen-clue .geo-credit { position: absolute; z-index: 3; left: calc(12 * var(--qu, 1px)); bottom: calc(12 * var(--qu, 1px)); margin: 0; padding: calc(4 * var(--qu, 1px)) calc(8 * var(--qu, 1px));
   border-radius: calc(6 * var(--qu, 1px)); background: rgb(23 23 27 / .82); color: #fff; font-size: calc(11 * var(--qf, 1px)); font-weight: 600; }
 .geo-screen-clue { position: relative; }
-
-.geo-reveal-still { float: left; width: calc(96 * var(--qu, 1px)); height: calc(64 * var(--qu, 1px)); margin-right: calc(12 * var(--qu, 1px)); border-radius: calc(10 * var(--qu, 1px)); object-fit: cover; }
 
 /* ── The other map games on the phone (page 44, boards 02, 04, 06, 08, 10, 12, 31) ─────────────────────────────── */
 .geo-clue-flag img { object-fit: cover; }
@@ -335,16 +299,6 @@ p.geo-compass { position: absolute; z-index: 3; left: 50%; top: calc(136px + var
 .geo-reveal-flag { width: calc(184 * var(--qu, 1px)); margin-top: calc(14 * var(--qu, 1px)); border: 2px solid rgb(255 255 255 / .7); border-radius: calc(12 * var(--qu, 1px)); box-shadow: 0 12px 40px rgb(0 0 0 / .45); }
 .geo-reveal-shape { width: calc(160 * var(--qu, 1px)); height: calc(160 * var(--qu, 1px)); margin-top: calc(14 * var(--qu, 1px)); }
 /* Where & how many's number line on the reveal (board 32). */
-.geo-number-line { position: absolute; z-index: 2; right: calc(60 * var(--qu, 1px)); bottom: calc(10 * var(--qu, 1px)); width: calc(680 * var(--qu, 1px)); padding: calc(22 * var(--qu, 1px)); border-radius: calc(20 * var(--qu, 1px));
-  background: color-mix(in srgb, var(--r-surface, #1C1B2A) 96%, transparent); box-shadow: 0 20px 60px rgb(0 0 0 / .4); }
-.geo-number-line-head { display: flex; align-items: center; gap: calc(10 * var(--qu, 1px)); margin: 0; color: var(--r-muted); font-size: calc(14 * var(--qf, 1px)); font-weight: 600; }
-.geo-number-line-head b { padding: calc(4 * var(--qu, 1px)) calc(8 * var(--qu, 1px)); border-radius: 6px; background: color-mix(in srgb, var(--r-accent) 24%, transparent); color: var(--r-accent); }
-.geo-number-line-track { position: relative; height: calc(96 * var(--qu, 1px)); margin: calc(8 * var(--qu, 1px)) 0; }
-.geo-number-line-track::before { content: ''; position: absolute; left: 0; right: 0; top: 46%; height: calc(6 * var(--qu, 1px)); border-radius: 3px; background: color-mix(in srgb, var(--r-text) 14%, transparent); }
-.geo-number-line-real { position: absolute; top: 0; z-index: 1; transform: translateX(-50%); padding: calc(3 * var(--qu, 1px)) calc(10 * var(--qu, 1px)); border-radius: 8px; background: var(--m-hit, #FFC53D); color: #1a1405; font-size: calc(13 * var(--qf, 1px)); font-weight: 800; }
-.geo-number-line-face { position: absolute; display: grid; place-items: center; width: calc(26 * var(--qu, 1px)); height: calc(26 * var(--qu, 1px)); transform: translateX(-50%); border-radius: 50%; color: #fff; font-size: calc(12 * var(--qf, 1px)); font-weight: 800; }
-.geo-number-line-tick { position: absolute; bottom: 0; transform: translateX(-50%); color: var(--r-muted); font-size: calc(11 * var(--qf, 1px)); font-weight: 700; }
-.geo-number-line-source { margin: 0; color: var(--r-muted); font-size: calc(12 * var(--qf, 1px)); }
 /* The Game tab's rules of the other map games (page 46, board 14). */
 .geo-play-rules { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .geo-play-rules:empty { display: none; }

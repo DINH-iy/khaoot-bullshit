@@ -1,5 +1,5 @@
 import { translate } from '../../i18n/texts.js';
-import { TAP_PLAYS, clapBeatCount, DEFAULT_REVEAL_EASING, MINIGAMES, RevealEasingSchema, rouletteColor, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
+import { clapBeatCount, DEFAULT_REVEAL_EASING, MINIGAMES, RevealEasingSchema, rouletteColor, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
 import type { ReactNode } from 'react';
 import { useLanguage } from '../../i18n/language.js';
 import { useTexts } from '../../i18n/texts.js';
@@ -24,6 +24,7 @@ import { BehindDoors } from '../lucky-doors/behind-doors.js';
 import { teamScored, useTeamResult } from './frame/team-frame.js';
 import { GeoPhoneResult } from '../where-in-the-world/phone-result.js';
 import { ArcadeMapReveal, ArcadePlaceBar } from '../../arcade/arcade-map-reveal.js';
+import { isTapPlay } from '../where-in-the-world/host-steps.js';
 import { GeoPlayResult } from '../where-in-the-world/phone-result-modes.js';
 import { Icon } from '../../presentation/icons.js';
 import { Avatar } from '../../players/avatar.js';
@@ -76,9 +77,9 @@ function PhoneResult({ stage, state, answer, reveal, label, offset }: { stage: S
   // Where in the world?: the map with your pin, the answer and how far off you were (boards GG, GEO).
   // In the arcade (page 49) no screen shows the answer: every phone does, and the round moves on by itself.
   const arcadePlaces = Boolean(state.arcade && stage.minigame?.geoPlace);
-  if (game === 'where-in-the-world' && (TAP_PLAYS as readonly (string | undefined)[]).includes(String((stage.minigame?.settings as { play?: string } | undefined)?.play))) return arcadePlaces ? <><GeoPlayResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} /><ArcadePlaceBar state={state} stage={stage} /></> : <GeoPlayResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} />;
+  if (game === 'where-in-the-world' && isTapPlay(stage)) return arcadePlaces ? <><GeoPlayResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} /><ArcadePlaceBar state={state} stage={stage} /></> : <GeoPlayResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} />;
   if (game === 'where-in-the-world' && arcadePlaces) return <ArcadeMapReveal state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} />;
-  if (game === 'where-in-the-world') return <GeoPhoneResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} label={label} />;
+  if (game === 'where-in-the-world') return <GeoPhoneResult state={state} stage={stage} answer={answer} awardMilli={award?.amountMilli} place={place ?? null} label={label} />;
   if (answer.dotCount !== undefined) {
     const result = <><DotPhoneResult count={answer.dotCount} guess={own?.dotGuess} points={points} label={text('results.title')} />{everyone}</>;
     return <div className="mg-result-page">{answer.dotReveal ? <DotReveal pattern={answer.dotReveal.pattern} startedAt={answer.dotReveal.startedAt} offset={offset}

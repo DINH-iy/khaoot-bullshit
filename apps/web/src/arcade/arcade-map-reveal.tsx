@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { geoDistanceKm, measurePin, type GeoAnswer, type GeoPoint, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
 import { useTexts } from '../i18n/texts.js';
+import { Avatar } from '../players/avatar.js';
 import { GameMap, type MapApi } from '../maps/game-map.js';
 import { geoKm, geoPoints, playerPin } from '../minigames/where-in-the-world/people.js';
 import { GeoClue } from '../minigames/where-in-the-world/phone.js';
@@ -42,7 +43,7 @@ export function ArcadeMapReveal({ state, stage, answer, awardMilli, label }: { s
   const players = answer.entries.filter(entry => entry.playerId);
   const own = players.find(entry => entry.playerId === state.selfPlayerId);
   const pins = useMemo(() => players.flatMap(entry => { const pin = entry.pin as GeoPoint | undefined; if (!pin) return [];
-    const person = playerPin(state, entry.playerId); return [{ id: entry.playerId!, at: pin, color: person.color, label: person.label, own: entry.playerId === state.selfPlayerId }]; }), [players, state]);
+    const person = playerPin(state, entry.playerId); return [{ id: entry.playerId!, at: pin, color: person.color, label: person.label, look: person.look, own: entry.playerId === state.selfPlayerId }]; }), [players, state]);
   const paths = target ? pins.flatMap(pin => { const measured = measurePin(target, pin.at, inside); return measured.inside ? [] : [{ id: pin.id, from: pin.at, to: measured.to, color: pin.color, progress: 1, opacity: pin.own ? 0.95 : 0.6 }]; }) : [];
   const total = (playerId: string) => state.view.standings.find(row => row.playerId === playerId)?.amountMilli ?? '0';
   const points = new Map((stage.reveal?.awards ?? []).map(award => [award.playerId, award.amountMilli]));
@@ -60,7 +61,7 @@ export function ArcadeMapReveal({ state, stage, answer, awardMilli, label }: { s
   const row = (entry: Answer['entries'][number], at: number) => { const person = playerPin(state, entry.playerId); const you = entry.playerId === state.selfPlayerId;
     return <li key={entry.playerId} className={you ? 'is-own' : undefined}>
       <span className="amr-place">{at}</span>
-      <span className="amr-face" style={{ background: person.color }} aria-hidden="true">{person.label}</span>
+      <Avatar look={person.look} size={30} />
       <span className="amr-who"><strong>{you ? t('mapYou') : person.name}</strong><small>{t('mapInAll', { points: geoPoints(total(entry.playerId!)).replace(/^\+/, '') })}</small></span>
       <span className="amr-points">{geoPoints(points.get(entry.playerId!))}</span>
     </li>; };

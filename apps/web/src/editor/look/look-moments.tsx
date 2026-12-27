@@ -43,7 +43,7 @@ export function LookMoment({ device, moment, title, prompt, options, className, 
  */
 export function LookMapMoment({ device, title, className, style }: { device: 'tv' | 'phone'; title: string; className: string; style: CSSProperties }) {
   const state = sampleMapRoom({ title, role: device === 'tv' ? 'display' : 'player' }); const stage = state.view.stage!;
-  if (device === 'tv') return <figure className="look-tv look-room"><ScreenFrame className={`room room-display q-screen kit-screen r-screen ${className}`} style={style}>
+  if (device === 'tv') return <figure className="look-tv look-room"><ScreenFrame className={`room room-display q-screen kit-screen r-screen res-on ${className}`} style={style}>
     <RoomGrid><section className="stage-card kind-collect"><div className="results-slot"><StageResults state={state} stage={stage} board cardTitle={title} /></div></section></RoomGrid></ScreenFrame></figure>;
   return <PhoneFrame className="look-phone look-room" caption={translate('editor-look', 'phone')} pickerLabel={translate('editor-fields', 'phoneModel')}>
     <div className={`room room-player q-phone kit-phone ${className}`} style={style}><RoomGrid><section className="stage-card kind-collect">

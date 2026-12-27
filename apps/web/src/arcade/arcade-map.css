@@ -11,7 +11,6 @@
   background: color-mix(in srgb, var(--r-text, #fff) 6%, transparent); }
 .amr-list li.is-own { border-color: var(--m-hit, #FFC53D); }
 .amr-place { min-width: 18px; color: var(--r-muted); font-size: calc(14px * var(--r-scale, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }
-.amr-face { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 800; }
 .amr-who { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .amr-who strong { font-size: calc(15px * var(--r-scale, 1)); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .amr-who small { color: var(--r-muted); font-size: calc(12px * var(--r-scale, 1)); }

@@ -39188,6 +39188,18 @@
       "de": "{a} gegen {b}!",
       "ro": "{a} la {b}!"
     },
+    "result-screen.aimMany": {
+      "en": "{count} had the best aim",
+      "nl": "{count} richtten het best",
+      "de": "{count} haben am besten gezielt",
+      "ro": "{count} au țintit cel mai bine"
+    },
+    "result-screen.aimOne": {
+      "en": "{name} had the best aim",
+      "nl": "{name} richtte het best",
+      "de": "{name} hat am besten gezielt",
+      "ro": "{name} a țintit cel mai bine"
+    },
     "result-screen.angleNone": {
       "en": "Nobody tried",
       "nl": "Niemand probeerde het",
@@ -39337,6 +39349,12 @@
       "nl": "{name} zat er het dichtst bij",
       "de": "{name} war am nächsten dran",
       "ro": "{name} a fost cel mai aproape"
+    },
+    "result-screen.closestMany": {
+      "en": "{count} were closest",
+      "nl": "{count} zaten er het dichtst bij",
+      "de": "{count} waren am nächsten dran",
+      "ro": "{count} au fost cei mai aproape"
     },
     "result-screen.countryWon": {
       "en": "{name} knows {country}",
@@ -54339,12 +54357,6 @@
       "de": "Antwort",
       "ro": "Răspuns"
     },
-    "where-in-the-world.areaChip": {
-      "en": "{count} inside · outside, points halve every {distance} from the edge",
-      "nl": "{count} binnen · daarbuiten halveren de punten elke {distance} vanaf de rand",
-      "de": "{count} innerhalb · außerhalb halbieren sich die Punkte alle {distance} ab dem Rand",
-      "ro": "{count} înăuntru · în afară, punctele se înjumătățesc la fiecare {distance} de la margine"
-    },
     "where-in-the-world.askBikes": {
       "en": "How many share bikes are free in {name} right now?",
       "nl": "Hoeveel deelfietsen zijn er nu vrij in {name}?",
@@ -54399,11 +54411,11 @@
       "de": "Wie spät ist es jetzt in {name}?",
       "ro": "Cât e ceasul acum în {name}?"
     },
-    "where-in-the-world.cityWasAnswer": {
-      "en": "the city was the answer",
-      "nl": "de stad was het antwoord",
-      "de": "die Stadt war die Antwort",
-      "ro": "orașul era răspunsul"
+    "where-in-the-world.away": {
+      "en": "{distance} away",
+      "nl": "{distance} ernaast",
+      "de": "{distance} entfernt",
+      "ro": "La {distance} distanță"
     },
     "where-in-the-world.closePicture": {
       "en": "Close the picture",
@@ -54416,12 +54428,6 @@
       "nl": "Dichtstbij",
       "de": "Am nächsten",
       "ro": "Cel mai aproape"
-    },
-    "where-in-the-world.closestValue": {
-      "en": "{name} · {distance}",
-      "nl": "{name} · {distance}",
-      "de": "{name} · {distance}",
-      "ro": "{name} · {distance}"
     },
     "where-in-the-world.clue": {
       "en": "Clue",
@@ -54464,24 +54470,6 @@
       "nl": "Afbeelding",
       "de": "Bild",
       "ro": "Imagine"
-    },
-    "where-in-the-world.compassWas": {
-      "en": "{km} km {direction} of {from}",
-      "nl": "{km} km ten {direction} van {from}",
-      "de": "{km} km {direction} von {from}",
-      "ro": "la {km} km {direction} de {from}"
-    },
-    "where-in-the-world.countSub": {
-      "en": "Map + number = your points",
-      "nl": "Kaart + getal = je punten",
-      "de": "Karte + Zahl = deine Punkte",
-      "ro": "Hartă + număr = punctele tale"
-    },
-    "where-in-the-world.countryWasAnswer": {
-      "en": "the country was the answer",
-      "nl": "het land was het antwoord",
-      "de": "das Land war die Antwort",
-      "ro": "țara era răspunsul"
     },
     "where-in-the-world.dirEast": {
       "en": "east",
@@ -54981,12 +54969,6 @@
       "de": "Der Nebel lichtet sich…",
       "ro": "Ceața se ridică…"
     },
-    "where-in-the-world.fogLiftsSub": {
-      "en": "from the answer outward: the closest pins appear first",
-      "nl": "vanaf het antwoord naar buiten: de dichtste pins komen eerst",
-      "de": "vom Ziel nach außen: die nächsten Pins erscheinen zuerst",
-      "ro": "de la răspuns în afară: cele mai apropiate pinuri apar primele"
-    },
     "where-in-the-world.found": {
       "en": "Found",
       "nl": "Gevonden",
@@ -55010,6 +54992,18 @@
       "nl": "Kaarten",
       "de": "Karten",
       "ro": "Hărți"
+    },
+    "where-in-the-world.hereIs": {
+      "en": "Here is {name}!",
+      "nl": "Hier ligt {name}!",
+      "de": "Hier liegt {name}!",
+      "ro": "Aici e {name}!"
+    },
+    "where-in-the-world.hereItIs": {
+      "en": "Here it is!",
+      "nl": "Hier is het!",
+      "de": "Hier ist es!",
+      "ro": "Aici e!"
     },
     "where-in-the-world.hintBlind": {
       "en": "No map: only the grid. Equator and 0° are brighter",
@@ -55191,17 +55185,65 @@
       "de": "Überall im Land zählt",
       "ro": "Oriunde în țară contează"
     },
-    "where-in-the-world.insideOf": {
-      "en": "Your pin is inside {name}",
-      "nl": "Je speld staat in {name}",
-      "de": "Deine Stecknadel ist in {name}",
-      "ro": "Pinul tău e în {name}"
-    },
     "where-in-the-world.insideRegion": {
       "en": "Anywhere inside the region counts",
       "nl": "Overal in de regio telt",
       "de": "Überall in der Region zählt",
       "ro": "Oriunde în regiune contează"
+    },
+    "where-in-the-world.isBikes": {
+      "en": "{n} share bikes are free",
+      "nl": "Er zijn {n} deelfietsen vrij",
+      "de": "{n} Leihräder sind frei",
+      "ro": "Biciclete libere: {n}"
+    },
+    "where-in-the-world.isKm2": {
+      "en": "It is {n} big",
+      "nl": "Het is {n} groot",
+      "de": "Es ist {n} groß",
+      "ro": "Suprafața: {n}"
+    },
+    "where-in-the-world.isMetres": {
+      "en": "It is {n} above the sea",
+      "nl": "Het ligt {n} boven zee",
+      "de": "Es liegt {n} über dem Meer",
+      "ro": "E la {n} deasupra mării"
+    },
+    "where-in-the-world.isOsm": {
+      "en": "{n} {thing}",
+      "nl": "{n} {thing}",
+      "de": "{n} {thing}",
+      "ro": "{thing}: {n}"
+    },
+    "where-in-the-world.isOwn": {
+      "en": "The answer is {n}",
+      "nl": "Het antwoord is {n}",
+      "de": "Die Antwort ist {n}",
+      "ro": "Răspunsul e {n}"
+    },
+    "where-in-the-world.isPeople": {
+      "en": "{n} people live there",
+      "nl": "Er wonen {n} mensen",
+      "de": "Dort leben {n} Menschen",
+      "ro": "Populația: {n}"
+    },
+    "where-in-the-world.isSeats": {
+      "en": "It has {n} seats",
+      "nl": "Er zijn {n} zitplaatsen",
+      "de": "Es hat {n} Plätze",
+      "ro": "Locuri: {n}"
+    },
+    "where-in-the-world.isTemperature": {
+      "en": "It is {n} there now",
+      "nl": "Het is er nu {n}",
+      "de": "Dort sind es jetzt {n}",
+      "ro": "Acolo sunt acum {n}"
+    },
+    "where-in-the-world.isTime": {
+      "en": "It is {n} there now",
+      "nl": "Het is er nu {n}",
+      "de": "Dort ist es jetzt {n}",
+      "ro": "Acolo e ora {n}"
     },
     "where-in-the-world.joinedJustNow": {
       "en": "joined just now",
@@ -55274,12 +55316,6 @@
       "nl": "{distance} ernaast",
       "de": "{distance} daneben",
       "ro": "{distance} distanță"
-    },
-    "where-in-the-world.kmOutside": {
-      "en": "{distance} outside",
-      "nl": "{distance} erbuiten",
-      "de": "{distance} außerhalb",
-      "ro": "{distance} în afară"
     },
     "where-in-the-world.lockIn": {
       "en": "Lock in",
@@ -55608,12 +55644,6 @@
       "de": "Keine Stecknadel",
       "ro": "Niciun pin"
     },
-    "where-in-the-world.noPinNext": {
-      "en": "Next time, a dropped pin counts even if you don’t press Lock in.",
-      "nl": "Volgende keer telt een geprikte speld, ook als je niet op Vastzetten drukt.",
-      "de": "Nächstes Mal zählt eine gesetzte Stecknadel, auch wenn du nicht auf Festlegen tippst.",
-      "ro": "Data viitoare, un pin pus contează chiar dacă nu apeși Blochează."
-    },
     "where-in-the-world.noPinTitle": {
       "en": "No pin this time",
       "nl": "Deze keer geen speld",
@@ -55626,17 +55656,23 @@
       "de": "Noch keine Stecknadel",
       "ro": "Încă niciun pin"
     },
-    "where-in-the-world.noPinZero": {
-      "en": "You get 0 points for this place.",
-      "nl": "Je krijgt 0 punten voor deze plaats.",
-      "de": "Du bekommst 0 Punkte für diesen Ort.",
-      "ro": "Primești 0 puncte pentru acest loc."
-    },
     "where-in-the-world.noTapsYet": {
       "en": "No taps yet",
       "nl": "Nog geen tikken",
       "de": "Noch keine Tipps",
       "ro": "Încă nicio atingere"
+    },
+    "where-in-the-world.nobodyAimed": {
+      "en": "Nobody drew an arrow",
+      "nl": "Niemand trok een pijl",
+      "de": "Niemand hat einen Pfeil gezogen",
+      "ro": "Nimeni n-a tras o săgeată"
+    },
+    "where-in-the-world.nobodyPinned": {
+      "en": "Nobody dropped a pin",
+      "nl": "Niemand prikte een speld",
+      "de": "Niemand hat eine Nadel gesetzt",
+      "ro": "Nimeni n-a pus un pin"
     },
     "where-in-the-world.north": {
       "en": "North is up",
@@ -55740,29 +55776,11 @@
       "de": "Schritt 2 von 2 · deine Nadel ist fest",
       "ro": "Pasul 2 din 2 · acul tău e fixat"
     },
-    "where-in-the-world.numberLabel": {
-      "en": "Number",
-      "nl": "Getal",
-      "de": "Zahl",
-      "ro": "Număr"
-    },
-    "where-in-the-world.numberSource": {
-      "en": "Source: {source}",
-      "nl": "Bron: {source}",
-      "de": "Quelle: {source}",
-      "ro": "Sursă: {source}"
-    },
     "where-in-the-world.offBy": {
       "en": "You were off by",
       "nl": "Je zat ernaast met",
       "de": "Du lagst daneben um",
       "ro": "Ai fost la distanță de"
-    },
-    "where-in-the-world.offPoints": {
-      "en": "{distance} off · {points}",
-      "nl": "{distance} ernaast · {points}",
-      "de": "{distance} daneben · {points}",
-      "ro": "{distance} distanță · {points}"
     },
     "where-in-the-world.offlineNote": {
       "en": "Locked in at {time}. If the time runs out first, it still counts when it arrives before the answer is shown.",
@@ -55824,12 +55842,6 @@
       "de": "Ampeln",
       "ro": "semafoare"
     },
-    "where-in-the-world.outsideBy": {
-      "en": "You were outside by",
-      "nl": "Je zat erbuiten met",
-      "de": "Du lagst außerhalb um",
-      "ro": "Ai fost în afară cu"
-    },
     "where-in-the-world.outsideLabel": {
       "en": "Painted outside",
       "nl": "Erbuiten gekleurd",
@@ -55883,12 +55895,6 @@
       "nl": "Ongedaan maken",
       "de": "Rückgängig",
       "ro": "Anulează"
-    },
-    "where-in-the-world.photoBy": {
-      "en": "Photo by {name}",
-      "nl": "Foto van {name}",
-      "de": "Foto von {name}",
-      "ro": "Fotografie de {name}"
     },
     "where-in-the-world.photoOwnText": {
       "en": "You know where it is: watch the others guess.",
@@ -57204,12 +57210,6 @@
       "de": "und {count} weitere · auf deinem Handy",
       "ro": "și încă {count} · pe telefonul tău"
     },
-    "where-in-the-world.regionWasAnswer": {
-      "en": "the region was the answer",
-      "nl": "de regio was het antwoord",
-      "de": "die Region war die Antwort",
-      "ro": "regiunea era răspunsul"
-    },
     "where-in-the-world.replay": {
       "en": "Replay",
       "nl": "Opnieuw",
@@ -57498,6 +57498,12 @@
       "de": "Das Foto groß sehen",
       "ro": "Vezi poza mare"
     },
+    "where-in-the-world.soClose": {
+      "en": "So close!",
+      "nl": "Bijna goed!",
+      "de": "Ganz nah dran!",
+      "ro": "Foarte aproape!"
+    },
     "where-in-the-world.spotOn": {
       "en": "Spot on",
       "nl": "Precies goed",
@@ -57545,12 +57551,6 @@
       "nl": "goed",
       "de": "richtig",
       "ro": "corect"
-    },
-    "where-in-the-world.stillInFog": {
-      "en": "still in the fog",
-      "nl": "nog in de mist",
-      "de": "noch im Nebel",
-      "ro": "încă în ceață"
     },
     "where-in-the-world.streetBack": {
       "en": "Back to the street",
@@ -57708,18 +57708,6 @@
       "de": "{team} · {count} von {total} haben eine Nadel",
       "ro": "{team} · {count} din {total} au un pin"
     },
-    "where-in-the-world.teamsAverage": {
-      "en": "Teams · average counts",
-      "nl": "Teams · gemiddelde telt",
-      "de": "Teams · Durchschnitt zählt",
-      "ro": "Echipe · contează media"
-    },
-    "where-in-the-world.teamsBest": {
-      "en": "Teams · best pin counts",
-      "nl": "Teams · beste speld telt",
-      "de": "Teams · beste Nadel zählt",
-      "ro": "Echipe · contează cel mai bun pin"
-    },
     "where-in-the-world.theAnswer": {
       "en": "The answer",
       "nl": "Het antwoord",
@@ -57785,6 +57773,12 @@
       "nl": "Jij",
       "de": "Du",
       "ro": "Tu"
+    },
+    "where-in-the-world.youSaid": {
+      "en": "You said",
+      "nl": "Jij zei",
+      "de": "Du hast gesagt",
+      "ro": "Ai spus"
     },
     "where-in-the-world.zoomIn": {
       "en": "Zoom in",

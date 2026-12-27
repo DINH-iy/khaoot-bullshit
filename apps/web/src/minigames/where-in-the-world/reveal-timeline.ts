@@ -7,21 +7,22 @@ import { GEO_REVEAL_END_S, GEO_STEP_START_S, geoInterpolate, geoStepAt, type Geo
  *   host's step 1 shows them all; the prototype turned to the answer already, which hides pins far from it).
  * 2 The answer: the globe turns to the answer (4.2–5.1 s) as the flag (or the gold area) lands with a 0.3 s pop;
  *   the flight paths grow 5–7 s.
- * 3 Closest three: the camera flies in to the closest three (7.4–10 s) while the other paths fade; the ranked list
- *   slides in (8–9 s); the 300 and 1,000 km rings and the name tags fade in from 9.6 s (0.4 s).
+ * 3 Closest three: the camera flies in to the closest (7.4–10 s); at 8 s the title says who that was, their line stands
+ *   out and the row with everybody comes up (8–9 s); the rings fade in from 9.6 s (0.4 s). Where and how many goes on to
+ *   its number from 9.9 s, within the same time.
  * Pure: the screen asks for a frame at a time, so the host's step buttons, Replay and reduced motion are all just times.
  */
-export interface RevealPlayer { id: string; pin: GeoPoint; to: GeoPoint }
 export interface RevealFrame {
   step: 1 | 2 | 3;
   /** 0–1 per pin, in the order given. */
   drops: number[];
   /** The flag's or area's pop, 0–1; 0 before it lands. */
   answer: number;
-  /** How far each flight path has grown (0–1) and how strongly it shows (the closest three keep theirs). */
-  paths: { progress: number; opacity: number }[];
-  ranks: { opacity: number; shift: number };
-  /** The rings and the name tags. */
+  /** How far the lines have grown. */
+  lines: number;
+  /** Everybody's row, and with it that the closest one stands out. */
+  ranks: number;
+  /** The rings. */
   labels: number;
   /** 0 while the globe turns to the answer, then 0–1 as it flies in to the closest three. */
   fly: number;
@@ -29,26 +30,28 @@ export interface RevealFrame {
   drift: number;
   /** 0–1: the turn from the pins to the answer (step 2). */
   turn: number;
+  /** 0–1: from who was closest to the number (Where and how many). */
+  number: number;
 }
 
 export const ease = (k: number) => k <= 0 ? 0 : k >= 1 ? 1 : k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 const clamp = (k: number) => Math.max(0, Math.min(1, k));
 
-/** The frame at reveal time `t`; `players` sorted closest first (the first three are the closest three). */
-export function revealFrame(t: number, players: readonly RevealPlayer[]): RevealFrame {
+/** The frame at reveal time `t` with so many pins. */
+export function revealFrame(t: number, pins: number): RevealFrame {
   const time = Math.max(0, Math.min(GEO_REVEAL_END_S, t));
-  const pathK = ease((time - 5) / 2); const fade = 1 - ease((time - GEO_STEP_START_S[3]) / 2.6); const rank = ease(time - 8);
   return {
     step: geoStepAt(time),
     // Pins drop in over the first two seconds, a little after one another (the last one by 2.2 s at most).
-    drops: players.map((_, index) => clamp((time - 0.2 - index * Math.min(0.25, 1.6 / Math.max(1, players.length))) / 0.4)),
+    drops: Array.from({ length: pins }, (_, index) => clamp((time - 0.2 - index * Math.min(0.25, 1.6 / Math.max(1, pins))) / 0.4)),
     answer: time < GEO_STEP_START_S[2] ? 0 : clamp((time - GEO_STEP_START_S[2]) / 0.3),
-    paths: players.map((_, index) => ({ progress: pathK, opacity: 0.95 * (index < 3 ? 1 : fade) })),
-    ranks: { opacity: rank, shift: Math.round(40 * (1 - rank)) },
+    lines: ease((time - 5) / 2),
+    ranks: ease(time - 8),
     labels: clamp((time - 9.6) / 0.4),
     drift: ease(time / GEO_STEP_START_S[2]),
     turn: ease((time - GEO_STEP_START_S[2]) / 0.9),
     fly: ease((time - GEO_STEP_START_S[3]) / 2.6),
+    number: ease((time - 9.9) / 1.4),
   };
 }
 

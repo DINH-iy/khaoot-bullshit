@@ -5,9 +5,10 @@ import { Icon } from '../../presentation/icons.js';
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 const STEPS = [['1', 'stepPins'], ['2', 'stepAnswer'], ['3', 'stepClosest']] as const;
 
+/** The map games where countries are tapped or something is drawn: their result comes at once. */
+export const isTapPlay = (stage: Stage) => TAP_PLAYS.includes((stage.minigame?.settings as { play?: GeoPlay } | undefined)?.play ?? 'pin');
 /** Whether the results play in three steps the host picks (the tap games show theirs at once). */
-export const hasGeoSteps = (stage: Stage) => Boolean(stage.revealed && stage.geoReveal && stage.minigame?.game === 'where-in-the-world' && !stage.step
-  && !TAP_PLAYS.includes((stage.minigame.settings as { play?: GeoPlay } | undefined)?.play ?? 'pin'));
+export const hasGeoSteps = (stage: Stage) => Boolean(stage.revealed && stage.geoReveal && stage.minigame?.game === 'where-in-the-world' && !stage.step && !isTapPlay(stage));
 /** The step the host's big button shows next, or null when all three are done (Replay plays them all). */
 export const nextGeoStep = (stage: Stage): '2' | '3' | null => !hasGeoSteps(stage) || stage.geoReveal!.through || stage.geoReveal!.step === 3 ? null : stage.geoReveal!.step === 1 ? '2' : '3';
 

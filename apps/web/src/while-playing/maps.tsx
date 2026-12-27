@@ -18,7 +18,7 @@ import { playText as t } from './words.js';
 const language = () => asGameLanguage(currentLanguage()) ?? 'en';
 type Settings = Partial<MinigameSettings<'where-in-the-world'>>;
 /** Every map game's own mark. */
-export const mapIcon = (stage: Stage): IconName => { const { play = 'pin', count } = (stage.minigame!.settings ?? {}) as Settings; return count ? 'list-ordered' : play === 'pin' ? streetOf(stage).street ? 'camera' : 'map-pin' : ({ flag: 'flag', shape: 'shapes', compass: 'compass', neighbours: 'map', border: 'pencil', 'hot-cold': 'flame', paint: 'brush' } as const)[play]; };
+export const mapIcon = (stage: Stage): IconName => { const { play = 'pin', count, clue } = (stage.minigame!.settings ?? {}) as Settings; return count ? 'list-ordered' : play === 'pin' ? clue === 'street' || streetOf(stage).street ? 'camera' : 'map-pin' : ({ flag: 'flag', shape: 'shapes', compass: 'compass', neighbours: 'map', border: 'pencil', 'hot-cold': 'flame', paint: 'brush' } as const)[play]; };
 /** The question over the map. */
 export function mapQuestion(stage: Stage, state: RoomSnapshot, /** Where and how many: the number is asked now. */ number = false): string {
   const { geoClue, geoCountry, geoCount, settings } = stage.minigame!; const { play = 'pin', count, start } = (settings ?? {}) as Settings; const lang = language(); const name = geoClue ? geoClue.names?.[lang] ?? geoClue.name : '';

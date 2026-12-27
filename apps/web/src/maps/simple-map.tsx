@@ -98,6 +98,7 @@ export function SimpleMap(props: RendererProps) {
         const c = { x: (west + east) / 2 + (padding.right - padding.left) / 2 / w, y: (north + south) / 2 + (padding.bottom - padding.top) / 2 / w };
         return { center: fromUnit(c), zoom };
       },
+      flat: () => true,
       size: () => ({ width: size.width, height: size.height }),
       onZoom: listener => { zoomListeners.current.add(listener); return () => { zoomListeners.current.delete(listener); }; },
       project: at => {
@@ -196,16 +197,16 @@ export function SimpleMap(props: RendererProps) {
         {lines.filter(line => line.points.length > 1).map(line => { const d = linePath(lineSoFar(line) as [number, number][]); const width = line.width ?? 3;
           return <g key={line.id} opacity={line.opacity ?? 1} fill="none" strokeLinecap="round" strokeLinejoin="round">
             {line.edge && <path d={d} stroke={line.edge} strokeWidth={width + 4} vectorEffect="non-scaling-stroke" />}
-            <path d={d} stroke={line.color} strokeWidth={width} strokeDasharray={line.dashed ? `${width * 2} ${width * 2}` : undefined} vectorEffect="non-scaling-stroke" /></g>; })}
+            <path d={d} stroke={line.color} strokeWidth={width} strokeDasharray={line.dashed ? `${width * 2} ${width * 2}` : line.dots ? `${width} ${width * 4}` : undefined} vectorEffect="non-scaling-stroke" /></g>; })}
         {paths.filter(path => path.progress > 0).map(path => { const line = flightPath(path.from, path.to, path.progress, 64, !path.arrow); const d = linePath(line);
           const tip = toUnit({ lon: line.at(-1)![0], lat: line.at(-1)![1] });
-          return <g key={path.id} opacity={path.opacity}><path d={d} fill="none" stroke={path.color} strokeOpacity={0.22} strokeWidth={9} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          return <g key={path.id} opacity={path.opacity}>{!path.plain && <path d={d} fill="none" stroke={path.color} strokeOpacity={0.22} strokeWidth={9} strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
             <path d={d} fill="none" stroke={path.color} strokeWidth={path.width ?? 3} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-            {path.arrow && <circle cx={tip.x * UNIT} cy={tip.y * UNIT} r={6 / k} fill={path.color} />}</g>; })}
+            {path.arrow && !path.plain && <circle cx={tip.x * UNIT} cy={tip.y * UNIT} r={6 / k} fill={path.color} />}</g>; })}
       </g>)}
     </svg>
     {screenPins.filter(({ pin }) => !grouped.has(pin.id)).map(({ pin, x, y }) => <div key={pin.id} data-pin={pin.id} className="geo-pin-anchor geo-simple-at" style={{ left: x, top: y }}>
-      <span className={`geo-pin${pin.look ? ' has-face' : ''}${pin.own ? ' is-own' : ''}${pin.ring ? ' is-ring' : ''}`} style={{ '--geo-pin-color': pin.color, '--geo-drop': String(pin.drop ?? 1), '--geo-pin-scale': String(pin.scale ?? 1) } as React.CSSProperties}>
+      <span className={`geo-pin${pin.look ? ' has-face' : ''}${pin.own ? ' is-own' : ''}${pin.ring ? ' is-ring' : ''}${pin.away ? ' is-away' : ''}`} style={{ '--geo-pin-color': pin.color, '--geo-drop': String(pin.drop ?? 1), '--geo-pin-scale': String(pin.scale ?? 1) } as React.CSSProperties}>
         <span className="geo-pin-body"><span className="geo-pin-label">{pin.look ? <Avatar look={pin.look} size={64} /> : pin.label}</span></span>{pin.name && <span className="geo-pin-name">{pin.name}</span>}</span></div>)}
     {groups.filter(group => group.ids.length > 1).map(group => <div key={group.ids.join('|')} className="geo-group-anchor geo-simple-at" style={{ left: group.x, top: group.y }}>
       <span className="geo-group" style={{ '--geo-group-size': `${groupSize(group.ids.length, big)}px`, '--geo-drop': String(Math.min(...group.ids.map(id => pins.find(pin => pin.id === id)?.drop ?? 1))) } as React.CSSProperties}>{group.ids.length}</span></div>)}

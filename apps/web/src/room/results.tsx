@@ -4,13 +4,14 @@ import { scoreboardLayout } from '../ui/growing-lists.js';
 import { Dropdown } from '../ui/dropdown.js';
 import { useText } from '../presentation/look.js';
 import { cloneElement, isValidElement, useState, type ReactNode } from 'react';
-import type { GeoRevealAction, GraphPlaybackAction, RoomSnapshot } from '@party/contracts';
+import type { GraphPlaybackAction, RoomSnapshot } from '@party/contracts';
 import { MediaView } from './media-upload.js';
 import { BallotContent, SavedVoteBadge, savedVote } from './vote.js';
 import { TeamStandings, teamName } from './teams.js';
 import { OwnVerdict } from './answer-checks.js';
 import { GraphReplayControls } from '../minigames/draw-the-graph/replay-controls.js';
 import type { TurnLink } from '../minigames/where-in-the-world/host-turn.js';
+import { isTapPlay } from '../minigames/where-in-the-world/host-steps.js';
 import { GeoScreenReveal } from '../minigames/where-in-the-world/screen-reveal.js';
 import { GeoPlayReveal } from '../minigames/where-in-the-world/reveal-modes.js';
 import { MinigamePhoneResult } from '../minigames/shared/phone-result.js';
@@ -23,7 +24,7 @@ import { Avatar } from '../players/avatar.js';
 import { translate, useTexts, type TextKeyOf } from '../i18n/texts.js';
 import { ordinal } from '../i18n/ordinal.js';
 const p = (key: TextKeyOf<'play'>, values?: Record<string, string | number>) => translate('play', key, values);
-import { TAP_PLAYS, defaultLook, voteChoices } from '@party/contracts';
+import { defaultLook, voteChoices } from '@party/contracts';
 import { PhonePoints, PhoneUpload, PhoneVerdict, pointsReveal, TeamResult } from './reveal-stage.js';
 import { NumberReveal } from './number-input.js';
 import { LookText } from '../presentation/look-text.js';
@@ -92,7 +93,7 @@ function ResultSequence({ mode, items, offset, canAdvance, onNext, disabled, len
 }
 
 /** `board`: the shared screen shows a revealed question in the redesign's layout (reveal-stage.tsx) instead of the list of rows. */
-export function StageResults({ state, stage: given, offset = 0, onNext, onGraphPlayback, onGeoReveal, mapTurn, disabled = false, board = false, cardTitle, show }: { state: RoomSnapshot; stage: Stage; offset?: number; onNext?: (() => void) | undefined; onGraphPlayback?: (action: GraphPlaybackAction) => void; onGeoReveal?: (action: GeoRevealAction) => void; mapTurn?: TurnLink; disabled?: boolean; board?: boolean; cardTitle?: string;
+export function StageResults({ state, stage: given, offset = 0, onNext, onGraphPlayback, mapTurn, disabled = false, board = false, cardTitle, show }: { state: RoomSnapshot; stage: Stage; offset?: number; onNext?: (() => void) | undefined; onGraphPlayback?: (action: GraphPlaybackAction) => void; mapTurn?: TurnLink; disabled?: boolean; board?: boolean; cardTitle?: string;
   /** Page 41: the phones' reactions floating up on the big screen, a phone sending one, the screen reporting a video that will not play. */
   show?: { reactions?: ReactionStore | undefined; onReact?: ((reaction: number) => void) | undefined; onCardFailed?: ((cardId: string) => void) | undefined } }) {
   const t = useText();
@@ -111,8 +112,8 @@ export function StageResults({ state, stage: given, offset = 0, onNext, onGraphP
     const label = p('roundResults');
     if (state.role === 'player') return <MinigamePhoneResult stage={stage} state={state} answer={answer} reveal={reveal} label={label} offset={offset} />;
     // Where in the world?: the reveal on the globe, in three steps the host moves (page 42).
-    if (answer.game === 'where-in-the-world' && (TAP_PLAYS as readonly (string | undefined)[]).includes(String((stage.minigame?.settings as { play?: string } | undefined)?.play))) return <GeoPlayReveal state={state} stage={stage} answer={answer} offset={offset} link={mapTurn} />;
-    if (answer.game === 'where-in-the-world') return <GeoScreenReveal state={state} stage={stage} answer={answer} offset={offset} link={mapTurn} onAction={onGeoReveal} disabled={disabled || state.view.status !== 'RUNNING'} />;
+    if (answer.game === 'where-in-the-world' && isTapPlay(stage)) return <GeoPlayReveal state={state} stage={stage} answer={answer} offset={offset} link={mapTurn} />;
+    if (answer.game === 'where-in-the-world') return <GeoScreenReveal state={state} stage={stage} answer={answer} offset={offset} link={mapTurn} />;
     // Draw together: every drawing side by side, playing (page 54).
     if (stage.minigame?.together) return <TogetherEnd state={state} stage={stage} view={stage.minigame.together} />;
     // On the shared screen everyone stands in the game they just played (page 60).

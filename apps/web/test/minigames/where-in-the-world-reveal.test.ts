@@ -4,7 +4,7 @@ import { splitAtDateLine } from '../../src/maps/date-line.js';
 import { lateStartMs, revealFrame, stepEnd, turnStart } from '../../src/minigames/where-in-the-world/reveal-timeline.js';
 
 const at = (lat: number, lon: number) => ({ lat, lon });
-const players = ['a', 'b', 'c', 'd', 'e'].map((id, index) => ({ id, pin: at(10 * index, 5 * index), to: at(-45, 168) }));
+const players = 5;
 
 describe('the shared screen reveal of Where in the world?', () => {
   it('starts from the beginning when the map comes up a little late, and joins a reveal long under way', () => {
@@ -16,22 +16,22 @@ describe('the shared screen reveal of Where in the world?', () => {
     expect(one.step).toBe(1);
     expect(one.drops.every(drop => drop === 1)).toBe(true); // every pin is down by the end of step 1
     expect(one.answer).toBe(0);
-    expect(one.paths.every(path => path.progress === 0)).toBe(true);
+    expect(one.lines).toBe(0);
     const two = revealFrame(stepEnd(2) - 0.001, players);
     expect(two.answer).toBe(1);
-    expect(two.paths.every(path => path.progress === 1)).toBe(true);
-    expect(two.ranks.opacity).toBe(0);
+    expect(two.lines).toBe(1);
+    expect(two.ranks).toBe(0);
     const end = revealFrame(GEO_REVEAL_END_S, players);
     expect(end.step).toBe(3);
     expect(end.labels).toBe(1);
-    expect(end.ranks).toEqual({ opacity: 1, shift: 0 });
+    expect(end.ranks).toBe(1);
     expect(end.fly).toBe(1);
   });
 
-  it('keeps the closest three’s flight paths and fades the others', () => {
-    const end = revealFrame(GEO_REVEAL_END_S, players);
-    expect(end.paths.slice(0, 3).every(path => path.opacity > 0.9)).toBe(true);
-    expect(end.paths.slice(3).every(path => path.opacity === 0)).toBe(true);
+  it('has every pin down by the end of step 1, also with a full room, and the number only after who was closest', () => {
+    expect(revealFrame(stepEnd(1) - 0.001, 64).drops.every(drop => drop === 1)).toBe(true);
+    expect(revealFrame(9, players)).toMatchObject({ ranks: 1, number: 0 });
+    expect(revealFrame(GEO_REVEAL_END_S, players).number).toBe(1);
   });
 
   it('pops the flag in 0.3 s from 4.2 s and fades the tags in from 9.6 s', () => {

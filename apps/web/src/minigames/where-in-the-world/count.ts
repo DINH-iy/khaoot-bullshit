@@ -12,11 +12,13 @@ const ASK_KEYS: Record<Exclude<GeoAsk, 'own'>, 'askPeople' | 'askMetres' | 'askS
   people: 'askPeople', metres: 'askMetres', seats: 'askSeats', km2: 'askKm2', osm: 'askOsm', temperature: 'askTemperature', time: 'askTime', bikes: 'askBikes',
 };
 
+/** What is counted from the map (“bridges”). */
+export const thingName = (count: Pick<GeoCount, 'osm'>, language?: GameLanguage) => translate('where-in-the-world', OSM_KEYS[count.osm ?? 'cafes'], {}, language);
+
 /** The number's question: the author's own, or the one of its kind about the place (“How many people live in Kyoto?”). */
 export function countQuestion(count: GeoCount, own: string | undefined, name: string, language?: GameLanguage): string {
   if (count.ask === 'own') return own || translate('where-in-the-world', 'askOwnFallback', {}, language);
-  const thing = translate('where-in-the-world', OSM_KEYS[count.osm ?? 'cafes'], {}, language);
-  return translate('where-in-the-world', ASK_KEYS[count.ask], { name, thing }, language);
+  return translate('where-in-the-world', ASK_KEYS[count.ask], { name, thing: thingName(count, language) }, language);
 }
 
 /** The slider's ends: sizes on a ×10 scale fitted to the kind of number; degrees and the clock as they are. */

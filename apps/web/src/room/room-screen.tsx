@@ -1,3 +1,4 @@
+import { isTapPlay } from '../minigames/where-in-the-world/host-steps.js';
 import { ScreenCorner } from './screen-corner.js';
 import { SlideAnswers, answerAccent } from '../presentation/slide-answers.js';
 import { Countdown } from '../minigames/shared/countdown.js';
@@ -608,8 +609,8 @@ export function RoomScreen() {
   const mgAsks = Boolean(mgMoment && ['play', 'done', 'result'].includes(mgMoment) && stage?.minigame && stage.minigame.game !== 'where-in-the-world' && stage.prompt.trim().toLocaleLowerCase() !== gameName(stage.minigame.game).toLocaleLowerCase());
   const explainPhone = role === 'player' && explainBoard; const explainScreen = screenLike && explainBoard;
   // How it works (page 58) fills the shared screen; on a phone it takes the round's place under the line.
-  // A revealed minigame on the shared screen: everyone stands in the game (results/, page 60). The map games and Draw together have their own reveal.
-  const resultScreen = mgScreen && Boolean(stage?.revealed && stage.reveal?.answer?.kind === 'minigame' && stage.reveal.answer.game !== 'where-in-the-world' && stage.reveal.answer.game !== 'draw-together');
+  // A revealed minigame on the shared screen: everyone stands in the game (results/, page 60). The tap games on the map and Draw together have their own reveal.
+  const resultScreen = mgScreen && Boolean(stage?.revealed && stage.reveal?.answer?.kind === 'minigame' && (stage.reveal.answer.game !== 'where-in-the-world' || !isTapPlay(stage)) && stage.reveal.answer.game !== 'draw-together');
   // Every other revealed round the same way (results/round-result.tsx), once its winner and cards are through.
   const roundStage = stage && role === 'host' ? roomStage(stage) : stage; const roundResult = screenLike && showingScene && state && !stepCard && hasRoundResult(state, roundStage, stage?.kind === 'duel' ? duelDone : cardsDone) ? roundStage : null;
   // Too few players, or teams that wait for the host (page 60): a screen of its own.
@@ -673,6 +674,8 @@ export function RoomScreen() {
   const questionOffPhone = role === 'player' && choiceRound && !stage.revealed && !stage.phone?.title && (stage.phone?.question ?? state?.view.phoneQuestion) !== true;
   // The scene's On phones: only its title, or nothing but “Look at the screen”. Answers, votes and games stay; screen readers still read the title.
   const phoneShows = role === 'player' && showingScene ? stage?.phoneShows : undefined;
+  // A map result fills a phone with your own map; the place's picture is on the shared screen then (page 74).
+  const mapResult = role === 'player' && Boolean(stage && state?.displayConnected && stage.revealed && stage.reveal?.answer?.kind === 'minigame' && stage.reveal.answer.game === 'where-in-the-world' && !isTapPlay(stage));
   const tapSaves = Boolean(choiceRound && state?.settings.saveOnTap);
   const answering = Boolean(stage && stage.status === 'ACTIVE' && running && !timeUp);
   // The status row once this phone has answered (page 53): in, locked once the round closes, or waiting for the connection.
@@ -870,7 +873,7 @@ export function RoomScreen() {
       {/* A Round scene in the standard graphic: the round's intro is the whole scene. */}
       {eyesPhone ? <EyesOnScreen text={stage.round && roundIntro ? r('eyesRound', { number: stage.round.number }) : r('eyesText')} /> : roundIntro ? <RoundIntro key={`${stage.id}:${stage.roundIntro?.replay ?? 0}`} sound={running && state.settings.eventSounds !== false && (!openingCue || openingCue === 'default')
         && (role === 'display' || (role === 'host' && !state.displayConnected))} round={stage.roundIntro!.plain ? { number: 1 } : stage.round!} intro={stage.roundIntro!} title={stage.info?.title ?? ''} text={stage.prompt} volume={(state.settings.entranceVolume ?? 100) / 100} /> :
-      <SceneComposition layout={stage.mediaLayout} media={showingScene && !phoneShows && (stage.youtube || stage.media || (stage.zoomOut && !stage.revealed)) ? <div ref={mediaRef}>
+      <SceneComposition layout={stage.mediaLayout} media={showingScene && !phoneShows && !mapResult && (stage.youtube || stage.media || (stage.zoomOut && !stage.revealed)) ? <div ref={mediaRef}>
         {stage.zoomOut && !stage.revealed && !stage.media && <ZoomEyes left={zoomLeft} speed={stage.zoomOut.speed} />}
         {stage.youtube ? <StageYouTube key={stage.id} clip={stage.youtube} role={role} displayConnected={Boolean(state.displayConnected)} label={stage.info?.title ?? stage.prompt} paused={state.view.status === 'PAUSED' || state.view.status === 'FINISHED'}
             control={clipControl} report={reportMedia} answering={Boolean(stage.input) && !stage.revealed} />
@@ -952,7 +955,7 @@ export function RoomScreen() {
       {stage.kind === 'duel' && !explaining && !roundResult && !waits && !question63 && !playing && <div ref={duelRef}><DuelPanel key={stage.id} state={state} stage={stage} disabled={disabled || (poolDuel && stage.status === 'CLOSED' && timeUp && Boolean(stage.deadlineAt))} send={command} quiet={Boolean(question)} preview={hostLayout} hold={duelHeld} /></div>}
       {!roundResult && !duelHeld && !waits && stage.kind !== 'route' && stage.kind !== 'whowrote' && stage.kind !== 'aboutplayer' && stage.kind !== 'mostlikely' && stage.revealed && !(duelPhone && (stage.duel?.winnerId || stage.duel?.tie)) && (!poolDuel || ((role !== 'player' || !state.screenConnected) && stage.duel?.pick !== 'teams' && stage.reveal?.awards.length)) && <div ref={resultsRef} className="results-slot"><StageResults state={state} stage={stage} board={cardScreen || mgScreen} cardTitle={questionLabel(stage, state.view.title)} offset={room.clockOffset} onNext={() => command('stage.nextResult', { stageRunId: stage.id })}
         show={{ reactions: state.settings.reactions ? room.reactions : undefined, onReact: room.sendReaction, ...(role === 'display' ? { onCardFailed: (cardId: string) => room.sendCardFailed(stage.id, cardId) } : {}) }}
-        onGraphPlayback={action => command('stage.graphPlayback', { stageRunId: stage.id, action })} onGeoReveal={action => command('stage.geoReveal', { stageRunId: stage.id, action })} mapTurn={{ turn: room.turn, send: room.sendTurn }} disabled={disabled} /></div>}
+        onGraphPlayback={action => command('stage.graphPlayback', { stageRunId: stage.id, action })} mapTurn={{ turn: room.turn, send: room.sendTurn }} disabled={disabled} /></div>}
       {((host && !hostLayout) || state.hostPhone) && running && <ResultShowPick stage={stage} disabled={disabled} send={command} />}
       {/* A writing, upload or drawing round with host points: the host gives them under the shown answers. */}
       {/* A revealed quiz or ordering round: the host can overrule it on one answer. */}

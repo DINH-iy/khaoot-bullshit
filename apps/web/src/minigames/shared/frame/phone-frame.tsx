@@ -16,7 +16,7 @@ import { HowPhone } from '../../../how-it-works/how-phone.js';
 import { longText } from '../../../how-it-works/long-text.js';
 import { Avatar } from '../../../players/avatar.js';
 import { GameMark, PhoneLine } from '../../../room-extras/phone-line.js';
-import { MAP_PRESETS, mapPresetName, type MapPreset } from '../../../editor/controls/map-presets.js';
+import { howItWorks } from './how-steps.js';
 import './frame.css';
 import './phone-play.css';
 
@@ -42,8 +42,7 @@ export function MinigamePhoneHead({ stage, moment, remaining: clockLeft, tools, 
   const share = running && length ? Math.max(0, Math.min(1, remaining / length)) : null;
   const ending = running && remaining <= 5000;
   // A map game played another way is named by that way (page 50: Whose flag?), as the editor's picker names it.
-  const play = game === 'where-in-the-world' ? (stage.minigame!.settings as { play?: string } | undefined)?.play : undefined;
-  const name = shownAs ? gameName(shownAs) : play && (MAP_PRESETS as readonly string[]).includes(play) ? mapPresetName(play as MapPreset) : gameName(game);
+  const name = shownAs ? gameName(shownAs) : howItWorks(game, stage.minigame!.settings as Record<string, unknown> | undefined).name;
   return <PhoneLine name={name} mark={team?.mark ?? <GameMark game={shownAs ?? game} />} sub={(moment === 'play' ? step?.sub : undefined) ?? team?.sub} crown={step ? false : team?.crown} tools={tools} preview={preview} ending={ending}
     time={running ? <span className="phone-clock" role="timer" aria-label={translate('room-extras', 'timeLeft')}>{clock(remaining)}</span> : null}>
     {step && team?.color && <span className="dt-topbar" style={{ background: team.color }} aria-hidden="true" />}
