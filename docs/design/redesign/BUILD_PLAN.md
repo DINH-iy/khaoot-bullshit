@@ -46,5 +46,6 @@ Read [prompts/phone.md](prompts/phone.md) first.
 | # | Step | Canvas | Where in the app |
 |---|---|---|---|
 | 5.6 | ★ **New minigames** (33 ideas): build them one at a time on the game kit, each as its own step with its phone and TV boards. Start with the ones that reuse existing parts (Hangman with the host’s word, Five Letters, Count the Crowd, Memory Grid, Follow the Signal, Share or Snatch, Secret Auction), then the team games (Codebreaker team vs team, Control Room, Split it Evenly, Shadow Match), then the action games (Stack Attack, Flap, Runner, Kart Dash…). | 35 | minigames/<new-game>/ + contracts + server rules |
+| 11.11 | **A calm scene screen, the line under a scene, and setting up a new scene step by step**, following [prompts/scene-setup.md](prompts/scene-setup.md). Five parts, each its own commit: the list of settings per kind of scene with its test; the calm scene screen; the line; the steps for quiz, writing, drawing, pictures and the judged challenge; the steps for all other scenes and on a phone. No setting disappears and no saved game changes. | 71, 72, 73 | web editor/scene/settings, scene/steps, editor/set-up |
 
 ★ items that need server work as well as screens get their contract and server change in the same step, with tests.

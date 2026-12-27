@@ -226,3 +226,155 @@ Every screen, for `npm run design:compare -- 70-quiz-board/<view> "<url>"`:
 - [screen-power-up-robin-hood](boards/70-quiz-board/views/screen-power-up-robin-hood.jpg) · Power-up Robin Hood · 1440×810
 - [screen-power-up-lucky](boards/70-quiz-board/views/screen-power-up-lucky.jpg) · Power-up Lucky · 1440×810
 - [screen-power-up-your-own](boards/70-quiz-board/views/screen-power-up-your-own.jpg) · Power-up your own · 1440×810
+
+## 71 Set up a scene step by step
+
+Build spec: [prompts/scene-setup.md](prompts/scene-setup.md). Pictures: [GR1_board.jpg](boards/71-set-up-a-scene/GR1_board.jpg), [GR2_board.jpg](boards/71-set-up-a-scene/GR2_board.jpg), [GR3_board.jpg](boards/71-set-up-a-scene/GR3_board.jpg). Sources: `canvas-src/Setup*.dc.html`.
+
+Every screen, for `npm run design:compare -- 71-set-up-a-scene/<view> "<url>"`:
+
+- [quiz-question-1-question](boards/71-set-up-a-scene/views/quiz-question-1-question.jpg) · Quiz question, step 1: Question · 1440×900
+- [quiz-question-2-answers](boards/71-set-up-a-scene/views/quiz-question-2-answers.jpg) · Quiz question, step 2: Answers · 1440×900
+- [quiz-question-3-picture](boards/71-set-up-a-scene/views/quiz-question-3-picture.jpg) · Quiz question, step 3: Picture · 1440×900
+- [quiz-question-4-time-points](boards/71-set-up-a-scene/views/quiz-question-4-time-points.jpg) · Quiz question, step 4: Time, points · 1440×900
+- [writing-round-1-question](boards/71-set-up-a-scene/views/writing-round-1-question.jpg) · Writing round, step 1: Question · 1440×900
+- [writing-round-2-who-wins](boards/71-set-up-a-scene/views/writing-round-2-who-wins.jpg) · Writing round, step 2: Who wins · 1440×900
+- [writing-round-3-time](boards/71-set-up-a-scene/views/writing-round-3-time.jpg) · Writing round, step 3: Time · 1440×900
+- [picture-or-video-round-1-what](boards/71-set-up-a-scene/views/picture-or-video-round-1-what.jpg) · Picture or video round, step 1: What · 1440×900
+- [picture-or-video-round-2-who-wins](boards/71-set-up-a-scene/views/picture-or-video-round-2-who-wins.jpg) · Picture or video round, step 2: Who wins · 1440×900
+- [picture-or-video-round-3-time](boards/71-set-up-a-scene/views/picture-or-video-round-3-time.jpg) · Picture or video round, step 3: Time · 1440×900
+- [drawing-round-1-what](boards/71-set-up-a-scene/views/drawing-round-1-what.jpg) · Drawing round, step 1: What · 1440×900
+- [drawing-round-2-how](boards/71-set-up-a-scene/views/drawing-round-2-how.jpg) · Drawing round, step 2: How · 1440×900
+- [drawing-round-3-who-wins](boards/71-set-up-a-scene/views/drawing-round-3-who-wins.jpg) · Drawing round, step 3: Who wins · 1440×900
+- [drawing-round-4-time](boards/71-set-up-a-scene/views/drawing-round-4-time.jpg) · Drawing round, step 4: Time · 1440×900
+- [put-in-order-1-question](boards/71-set-up-a-scene/views/put-in-order-1-question.jpg) · Put in order, step 1: Question · 1440×900
+- [put-in-order-2-order](boards/71-set-up-a-scene/views/put-in-order-2-order.jpg) · Put in order, step 2: Order · 1440×900
+- [put-in-order-3-time-points](boards/71-set-up-a-scene/views/put-in-order-3-time-points.jpg) · Put in order, step 3: Time, points · 1440×900
+- [guess-the-number-1-question](boards/71-set-up-a-scene/views/guess-the-number-1-question.jpg) · Guess the number, step 1: Question · 1440×900
+- [guess-the-number-2-number](boards/71-set-up-a-scene/views/guess-the-number-2-number.jpg) · Guess the number, step 2: Number · 1440×900
+- [guess-the-number-3-time-points](boards/71-set-up-a-scene/views/guess-the-number-3-time-points.jpg) · Guess the number, step 3: Time, points · 1440×900
+- [host-judged-challenge-1-what](boards/71-set-up-a-scene/views/host-judged-challenge-1-what.jpg) · Host-judged challenge, step 1: What · 1440×900
+- [host-judged-challenge-2-who](boards/71-set-up-a-scene/views/host-judged-challenge-2-who.jpg) · Host-judged challenge, step 2: Who · 1440×900
+- [host-judged-challenge-3-judging](boards/71-set-up-a-scene/views/host-judged-challenge-3-judging.jpg) · Host-judged challenge, step 3: Judging · 1440×900
+- [host-judged-challenge-4-points](boards/71-set-up-a-scene/views/host-judged-challenge-4-points.jpg) · Host-judged challenge, step 4: Points · 1440×900
+- [host-judged-challenge-5-time](boards/71-set-up-a-scene/views/host-judged-challenge-5-time.jpg) · Host-judged challenge, step 5: Time · 1440×900
+- [host-judged-challenge-places-4-points](boards/71-set-up-a-scene/views/host-judged-challenge-places-4-points.jpg) · Host-judged challenge, places, step 4: Points · 1440×900
+- [host-judged-challenge-per-player-4-points](boards/71-set-up-a-scene/views/host-judged-challenge-per-player-4-points.jpg) · Host-judged challenge, per player, step 4: Points · 1440×900
+- [vote-on-answers-1-what](boards/71-set-up-a-scene/views/vote-on-answers-1-what.jpg) · Vote on answers, step 1: What · 1440×900
+- [vote-on-answers-2-votes](boards/71-set-up-a-scene/views/vote-on-answers-2-votes.jpg) · Vote on answers, step 2: Votes · 1440×900
+- [vote-on-answers-3-time-points](boards/71-set-up-a-scene/views/vote-on-answers-3-time-points.jpg) · Vote on answers, step 3: Time, points · 1440×900
+- [who-wrote-this-1-answers](boards/71-set-up-a-scene/views/who-wrote-this-1-answers.jpg) · Who wrote this?, step 1: Answers · 1440×900
+- [who-wrote-this-2-time-points](boards/71-set-up-a-scene/views/who-wrote-this-2-time-points.jpg) · Who wrote this?, step 2: Time, points · 1440×900
+- [quiz-about-a-player-1-answers](boards/71-set-up-a-scene/views/quiz-about-a-player-1-answers.jpg) · Quiz about a player, step 1: Answers · 1440×900
+- [quiz-about-a-player-2-time-points](boards/71-set-up-a-scene/views/quiz-about-a-player-2-time-points.jpg) · Quiz about a player, step 2: Time, points · 1440×900
+- [most-likely-to-1-who](boards/71-set-up-a-scene/views/most-likely-to-1-who.jpg) · Most likely to…, step 1: Who · 1440×900
+- [most-likely-to-2-time-points](boards/71-set-up-a-scene/views/most-likely-to-2-time-points.jpg) · Most likely to…, step 2: Time, points · 1440×900
+- [done](boards/71-set-up-a-scene/views/done.jpg) · When a scene is done · 1440×900
+- [minigame-1-game](boards/71-set-up-a-scene/views/minigame-1-game.jpg) · Minigame, step 1: Game · 1440×900
+- [minigame-2-doors](boards/71-set-up-a-scene/views/minigame-2-doors.jpg) · Minigame, step 2: Doors · 1440×900
+- [minigame-3-time](boards/71-set-up-a-scene/views/minigame-3-time.jpg) · Minigame, step 3: Time · 1440×900
+- [minigame-points-3-points](boards/71-set-up-a-scene/views/minigame-points-3-points.jpg) · Minigame, points, step 3: Points · 1440×900
+- [map-game-1-game](boards/71-set-up-a-scene/views/map-game-1-game.jpg) · Map game, step 1: Game · 1440×900
+- [map-game-2-places](boards/71-set-up-a-scene/views/map-game-2-places.jpg) · Map game, step 2: Places · 1440×900
+- [map-game-3-how-hard](boards/71-set-up-a-scene/views/map-game-3-how-hard.jpg) · Map game, step 3: How hard · 1440×900
+- [minigame-draw-1-games](boards/71-set-up-a-scene/views/minigame-draw-1-games.jpg) · Minigame draw, step 1: Games · 1440×900
+- [minigame-draw-2-start](boards/71-set-up-a-scene/views/minigame-draw-2-start.jpg) · Minigame draw, step 2: Start · 1440×900
+- [minigame-draw-with-routes-1-games](boards/71-set-up-a-scene/views/minigame-draw-with-routes-1-games.jpg) · Minigame draw with routes, step 1: Games · 1440×900
+- [minigame-draw-with-routes-2-start](boards/71-set-up-a-scene/views/minigame-draw-with-routes-2-start.jpg) · Minigame draw with routes, step 2: Start · 1440×900
+- [head-to-head-duel-1-duel](boards/71-set-up-a-scene/views/head-to-head-duel-1-duel.jpg) · Head-to-head duel, step 1: Duel · 1440×900
+- [head-to-head-duel-2-who](boards/71-set-up-a-scene/views/head-to-head-duel-2-who.jpg) · Head-to-head duel, step 2: Who · 1440×900
+- [head-to-head-duel-3-points](boards/71-set-up-a-scene/views/head-to-head-duel-3-points.jpg) · Head-to-head duel, step 3: Points · 1440×900
+- [wheel-of-fortune-1-slices](boards/71-set-up-a-scene/views/wheel-of-fortune-1-slices.jpg) · Wheel of fortune, step 1: Slices · 1440×900
+- [wheel-of-fortune-2-spinning](boards/71-set-up-a-scene/views/wheel-of-fortune-2-spinning.jpg) · Wheel of fortune, step 2: Spinning · 1440×900
+- [quiz-board-1-categories](boards/71-set-up-a-scene/views/quiz-board-1-categories.jpg) · Quiz board, step 1: Categories · 1440×900
+- [quiz-board-2-points](boards/71-set-up-a-scene/views/quiz-board-2-points.jpg) · Quiz board, step 2: Points · 1440×900
+- [quiz-board-3-answering](boards/71-set-up-a-scene/views/quiz-board-3-answering.jpg) · Quiz board, step 3: Answering · 1440×900
+- [intro-1-text](boards/71-set-up-a-scene/views/intro-1-text.jpg) · Intro, step 1: Text · 1440×900
+- [round-1-name](boards/71-set-up-a-scene/views/round-1-name.jpg) · Round, step 1: Name · 1440×900
+- [round-2-entrance](boards/71-set-up-a-scene/views/round-2-entrance.jpg) · Round, step 2: Entrance · 1440×900
+- [cutscene-or-info-1-text](boards/71-set-up-a-scene/views/cutscene-or-info-1-text.jpg) · Cutscene or info, step 1: Text · 1440×900
+- [cutscene-or-info-2-picture](boards/71-set-up-a-scene/views/cutscene-or-info-2-picture.jpg) · Cutscene or info, step 2: Picture · 1440×900
+- [cutscene-or-info-3-next](boards/71-set-up-a-scene/views/cutscene-or-info-3-next.jpg) · Cutscene or info, step 3: Next · 1440×900
+- [scoreboard-1-who](boards/71-set-up-a-scene/views/scoreboard-1-who.jpg) · Scoreboard, step 1: Who · 1440×900
+- [show-answers-1-answers](boards/71-set-up-a-scene/views/show-answers-1-answers.jpg) · Show answers, step 1: Answers · 1440×900
+- [show-answers-2-how](boards/71-set-up-a-scene/views/show-answers-2-how.jpg) · Show answers, step 2: How · 1440×900
+- [party-choice-1-question](boards/71-set-up-a-scene/views/party-choice-1-question.jpg) · Party choice, step 1: Question · 1440×900
+- [party-choice-2-routes](boards/71-set-up-a-scene/views/party-choice-2-routes.jpg) · Party choice, step 2: Routes · 1440×900
+- [party-choice-3-who-decides](boards/71-set-up-a-scene/views/party-choice-3-who-decides.jpg) · Party choice, step 3: Who decides · 1440×900
+- [pick-teams-1-teams](boards/71-set-up-a-scene/views/pick-teams-1-teams.jpg) · Pick teams, step 1: Teams · 1440×900
+- [pick-teams-2-how](boards/71-set-up-a-scene/views/pick-teams-2-how.jpg) · Pick teams, step 2: How · 1440×900
+- [pick-teams-3-captains](boards/71-set-up-a-scene/views/pick-teams-3-captains.jpg) · Pick teams, step 3: Captains · 1440×900
+- [pick-teams-4-after](boards/71-set-up-a-scene/views/pick-teams-4-after.jpg) · Pick teams, step 4: After · 1440×900
+- [phone-quiz-question-2-answers](boards/71-set-up-a-scene/views/phone-quiz-question-2-answers.jpg) · On a phone: Quiz question, step 2: Answers · 390×844
+- [phone-writing-round-2-who-wins](boards/71-set-up-a-scene/views/phone-writing-round-2-who-wins.jpg) · On a phone: Writing round, step 2: Who wins · 390×844
+- [phone-head-to-head-duel-1-duel](boards/71-set-up-a-scene/views/phone-head-to-head-duel-1-duel.jpg) · On a phone: Head-to-head duel, step 1: Duel · 390×844
+- [phone-pick-teams-1-teams](boards/71-set-up-a-scene/views/phone-pick-teams-1-teams.jpg) · On a phone: Pick teams, step 1: Teams · 390×844
+
+## 72 The line under a scene
+
+Build spec: [prompts/scene-setup.md](prompts/scene-setup.md). Pictures: [SB_board.jpg](boards/72-scene-bar/SB_board.jpg). Sources: `canvas-src/SceneBar.dc.html`.
+
+Every screen, for `npm run design:compare -- 72-scene-bar/<view> "<url>"`:
+
+- [in-the-editor](boards/72-scene-bar/views/in-the-editor.jpg) · In the editor · 1440×900
+- [the-after-it-open](boards/72-scene-bar/views/the-after-it-open.jpg) · The + after it, open · 1440×900
+- [the-before-it-open](boards/72-scene-bar/views/the-before-it-open.jpg) · The + before it, open · 1440×900
+- [adding-1-the-row-grows-out-of-the](boards/72-scene-bar/views/adding-1-the-row-grows-out-of-the.jpg) · Adding 1, the row grows out of the + · 1440×900
+- [adding-2-the-pictures-pop-up](boards/72-scene-bar/views/adding-2-the-pictures-pop-up.jpg) · Adding 2, the pictures pop up · 1440×900
+- [adding-3-you-pick-one](boards/72-scene-bar/views/adding-3-you-pick-one.jpg) · Adding 3, you pick one · 1440×900
+- [adding-4-it-drops](boards/72-scene-bar/views/adding-4-it-drops.jpg) · Adding 4, it drops · 1440×900
+- [adding-5-it-is-a-stop](boards/72-scene-bar/views/adding-5-it-is-a-stop.jpg) · Adding 5, it is a stop · 1440×900
+- [pointing-at-title-card](boards/72-scene-bar/views/pointing-at-title-card.jpg) · Pointing at Title card · 1440×900
+- [pointing-at-question](boards/72-scene-bar/views/pointing-at-question.jpg) · Pointing at Question · 1440×900
+- [pointing-at-answer](boards/72-scene-bar/views/pointing-at-answer.jpg) · Pointing at Answer · 1440×900
+- [pointing-at-who-got-it-right](boards/72-scene-bar/views/pointing-at-who-got-it-right.jpg) · Pointing at Who got it right · 1440×900
+- [a-new-scene](boards/72-scene-bar/views/a-new-scene.jpg) · A new scene · 1440×900
+
+## 73 A calm scene screen
+
+Build spec: [prompts/scene-setup.md](prompts/scene-setup.md). Pictures: [GS_board.jpg](boards/73-scene-screen/GS_board.jpg), [GC1_board.jpg](boards/73-scene-screen/GC1_board.jpg), [GC2_board.jpg](boards/73-scene-screen/GC2_board.jpg), [GC3_board.jpg](boards/73-scene-screen/GC3_board.jpg). Sources: `canvas-src/Calm*.dc.html`.
+
+Every screen, for `npm run design:compare -- 73-scene-screen/<view> "<url>"`:
+
+- [quiz-question](boards/73-scene-screen/views/quiz-question.jpg) · Quiz question · 1440×900
+- [writing-round](boards/73-scene-screen/views/writing-round.jpg) · Writing round · 1440×900
+- [picture-or-video-round](boards/73-scene-screen/views/picture-or-video-round.jpg) · Picture or video round · 1440×900
+- [drawing-round](boards/73-scene-screen/views/drawing-round.jpg) · Drawing round · 1440×900
+- [put-in-order](boards/73-scene-screen/views/put-in-order.jpg) · Put in order · 1440×900
+- [guess-the-number](boards/73-scene-screen/views/guess-the-number.jpg) · Guess the number · 1440×900
+- [host-judged-challenge](boards/73-scene-screen/views/host-judged-challenge.jpg) · Host-judged challenge · 1440×900
+- [vote-on-answers](boards/73-scene-screen/views/vote-on-answers.jpg) · Vote on answers · 1440×900
+- [who-wrote-this](boards/73-scene-screen/views/who-wrote-this.jpg) · Who wrote this? · 1440×900
+- [quiz-about-a-player](boards/73-scene-screen/views/quiz-about-a-player.jpg) · Quiz about a player · 1440×900
+- [most-likely-to](boards/73-scene-screen/views/most-likely-to.jpg) · Most likely to… · 1440×900
+- [quiz-time](boards/73-scene-screen/views/quiz-time.jpg) · Quiz, time · 1440×900
+- [quiz-points](boards/73-scene-screen/views/quiz-points.jpg) · Quiz, points · 1440×900
+- [quiz-picture](boards/73-scene-screen/views/quiz-picture.jpg) · Quiz, picture · 1440×900
+- [challenge-judging](boards/73-scene-screen/views/challenge-judging.jpg) · Challenge, judging · 1440×900
+- [challenge-who-plays](boards/73-scene-screen/views/challenge-who-plays.jpg) · Challenge, who plays · 1440×900
+- [challenge-time](boards/73-scene-screen/views/challenge-time.jpg) · Challenge, time · 1440×900
+- [minigame](boards/73-scene-screen/views/minigame.jpg) · Minigame · 1440×900
+- [map-game](boards/73-scene-screen/views/map-game.jpg) · Map game · 1440×900
+- [minigame-draw](boards/73-scene-screen/views/minigame-draw.jpg) · Minigame draw · 1440×900
+- [minigame-draw-with-routes](boards/73-scene-screen/views/minigame-draw-with-routes.jpg) · Minigame draw with routes · 1440×900
+- [head-to-head-duel](boards/73-scene-screen/views/head-to-head-duel.jpg) · Head-to-head duel · 1440×900
+- [wheel-of-fortune](boards/73-scene-screen/views/wheel-of-fortune.jpg) · Wheel of fortune · 1440×900
+- [quiz-board](boards/73-scene-screen/views/quiz-board.jpg) · Quiz board · 1440×900
+- [intro](boards/73-scene-screen/views/intro.jpg) · Intro · 1440×900
+- [round](boards/73-scene-screen/views/round.jpg) · Round · 1440×900
+- [cutscene-or-info](boards/73-scene-screen/views/cutscene-or-info.jpg) · Cutscene or info · 1440×900
+- [scoreboard](boards/73-scene-screen/views/scoreboard.jpg) · Scoreboard · 1440×900
+- [points-this-round](boards/73-scene-screen/views/points-this-round.jpg) · Points this round · 1440×900
+- [show-answers](boards/73-scene-screen/views/show-answers.jpg) · Show answers · 1440×900
+- [party-choice](boards/73-scene-screen/views/party-choice.jpg) · Party choice · 1440×900
+- [pick-teams](boards/73-scene-screen/views/pick-teams.jpg) · Pick teams · 1440×900
+- [end-teams](boards/73-scene-screen/views/end-teams.jpg) · End teams · 1440×900
+- [quiz-more-with-a-name-showing](boards/73-scene-screen/views/quiz-more-with-a-name-showing.jpg) · Quiz, More with a name showing · 1440×900
+- [quiz-more](boards/73-scene-screen/views/quiz-more.jpg) · Quiz, More · 1440×900
+- [minigame-more](boards/73-scene-screen/views/minigame-more.jpg) · Minigame, More · 1440×900
+- [map-game-more](boards/73-scene-screen/views/map-game-more.jpg) · Map game, More · 1440×900
+- [phone-quiz-question](boards/73-scene-screen/views/phone-quiz-question.jpg) · On a phone: Quiz question · 390×844
+- [phone-host-judged-challenge](boards/73-scene-screen/views/phone-host-judged-challenge.jpg) · On a phone: Host-judged challenge · 390×844
+- [phone-minigame](boards/73-scene-screen/views/phone-minigame.jpg) · On a phone: Minigame · 390×844
+- [phone-pick-teams](boards/73-scene-screen/views/phone-pick-teams.jpg) · On a phone: Pick teams · 390×844
+- [phone-more](boards/73-scene-screen/views/phone-more.jpg) · On a phone: More · 390×844

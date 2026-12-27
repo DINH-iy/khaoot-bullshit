@@ -76,3 +76,6 @@ Things the redesign shows that the app doesn’t do yet, or does differently. Sc
 - **The phone while playing (68).** Every minigame has one thing to do, as big as it can be, and one button that says what happens.
 - **Lines to help in the fog of war (69).** The equator, 30 and 60 degrees and the poles over the fog, with a scale on the phone; the blind map gets the names. On as the standard, also in games that exist.
 - **Quiz board (70).** A new kind of scene: pick a square, buzz first, answer out loud, the host decides. Solo or in teams, power-ups under squares, everybody answers, a last question to bet on.
+- **Set up a scene step by step (71).** A new scene opens as two to five steps, one thing at a time, next to the real screen that fills up while you type. Nothing is required; *Always go through the steps* turns it off.
+- **The line under a scene (72).** The scene and what stands around it as stops on a line. A stop grows into a small picture of the real screen; the + opens a row of pictures and the one you pick drops onto the line.
+- **A calm scene screen (73).** One list instead of tabs: what is changed most open on top, then a line per setting with what it is now, and one More button for everything else.
