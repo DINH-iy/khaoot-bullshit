@@ -45836,9 +45836,6 @@
     "scene-canvas-tools.fitAnswerRoom": {
       "en": "bigger answer boxes"
     },
-    "scene-canvas-tools.fitCondensed": {
-      "en": "a narrower font"
-    },
     "scene-canvas-tools.fitDone": {
       "en": "Fits now, with {changes}."
     },
@@ -45855,7 +45852,7 @@
       "en": "big tiles"
     },
     "scene-canvas-tools.fitWider": {
-      "en": "a wider box"
+      "en": "a bigger box"
     },
     "scene-canvas-tools.gamePreview": {
       "en": "Game preview"
@@ -45930,10 +45927,10 @@
       "en": "Off"
     },
     "scene-canvas-tools.hints": {
-      "en": "Drag the edge to move · Corners resize · Top knob rotates · Shift snaps 15° · Alt drags freely · Arrow keys nudge · Shift ×10 · Esc deselects",
-      "nl": "Drag the edge to move · Corners resize · Top knob rotates · Shift snaps 15° · Alt drags freely · Arrow keys nudge · Shift ×10 · Esc deselects",
-      "de": "Drag the edge to move · Corners resize · Top knob rotates · Shift snaps 15° · Alt drags freely · Arrow keys nudge · Shift ×10 · Esc deselects",
-      "ro": "Drag the edge to move · Corners resize · Top knob rotates · Shift snaps 15° · Alt drags freely · Arrow keys nudge · Shift ×10 · Esc deselects"
+      "en": "Drag the edge to move · Corners scale · Sides set a text’s width · Top knob rotates · Shift snaps 15° · Alt drags freely · Arrow keys nudge · Shift ×10 · Esc deselects",
+      "nl": "Drag the edge to move · Corners scale · Sides set a text’s width · Top knob rotates · Shift snaps 15° · Alt drags freely · Arrow keys nudge · Shift ×10 · Esc deselects",
+      "de": "Drag the edge to move · Corners scale · Sides set a text’s width · Top knob rotates · Shift snaps 15° · Alt drags freely · Arrow keys nudge · Shift ×10 · Esc deselects",
+      "ro": "Drag the edge to move · Corners scale · Sides set a text’s width · Top knob rotates · Shift snaps 15° · Alt drags freely · Arrow keys nudge · Shift ×10 · Esc deselects"
     },
     "scene-canvas-tools.isCorrect": {
       "en": "Correct answer",
@@ -46090,6 +46087,9 @@
       "nl": "Size",
       "de": "Size",
       "ro": "Size"
+    },
+    "scene-canvas-tools.sizeBounded": {
+      "en": "As large as it fits here. Drag a corner to make it larger."
     },
     "scene-canvas-tools.smaller": {
       "en": "Smaller",

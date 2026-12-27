@@ -18,6 +18,7 @@ import { measureAnswerPlacement } from './answer-option-handles.js';
 import { sceneTextBoxes, sceneTextStyle, updateTextFormat } from '../text-edits.js';
 import { CharacterFlags, fontNames } from './text-boxes.js';
 import { useWordsSelection } from './words-selection.js';
+import { shownFit } from './text-measure.js';
 
 type Edit = (change: (stage: Stage) => Stage, field: string) => void;
 const SCALE_STEP = 10;
@@ -51,6 +52,21 @@ function useToolbarPlace(item: CanvasItem, bar: React.RefObject<HTMLDivElement |
   return place;
 }
 
+/** How much the canvas shrinks the selected text to its place now, as presentation/fit-text.ts writes it (1: not at all). */
+function useShownFit(item: CanvasItem) {
+  const [fit, setFit] = useState(1);
+  useEffect(() => {
+    const canvas = document.querySelector<HTMLElement>('.scene-stage .scene-canvas');
+    const read = () => { const frame = canvas?.querySelector(`[data-text-box-key="${CSS.escape(item)}"]`); setFit(frame ? shownFit(frame) : 1); };
+    read();
+    if (!canvas) return;
+    const watch = new MutationObserver(read);
+    watch.observe(canvas, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
+    return () => watch.disconnect();
+  }, [item]);
+  return fit;
+}
+
 /**
  * The toolbar over the selected item on the scene canvas (board SceneCanvas): for a text its role, font, size, style,
  * colour and alignment, with the rest under ⋯; for an answer Make correct and Remove; for a picture its layer and
@@ -80,6 +96,7 @@ export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: Canva
   }, [more]);
   // Words selected in this text: the character tools set those words (owner, 16 Dec 2026: one toolbar).
   const words = useWordsSelection(item);
+  const fit = useShownFit(item);
   const name = canvasItemName(stage, item, t);
   const host = typeof document === 'undefined' ? null : document.querySelector('.editor');
   if (!host) return null;
@@ -94,7 +111,8 @@ export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: Canva
     const target = item as 'promptStyle' | 'titleStyle' | `box:${string}`;
     const format: SceneTextStyle = target.startsWith('box:') ? sceneTextBoxes(stage).find(box => `box:${box.key}` === target) ?? {} : sceneTextStyle(stage, target as 'promptStyle' | 'titleStyle') ?? {};
     const onFormat = (patch: SceneTextStyle | null) => edit(current => updateTextFormat(current, target, patch), `format-${target}`);
-    const scale = format.scale ?? 100;
+    // The size as shown: a text the game shrinks to its place says so, and larger would change nothing.
+    const bounded = fit < .99; const scale = Math.round((format.scale ?? 100) * fit);
     const defaultSize = target === 'titleStyle' ? 'heading' : 'body';
     tools = <>
       {/* Words selected: the mark takes the place of the box's text role (a role is the whole box's), so the bar keeps one row. */}
@@ -111,7 +129,7 @@ export function CanvasToolbar({ stage, item, edit }: { stage: Stage; item: Canva
       </span> : <span className="canvas-tool-group" role="group" aria-label={t('size')}>
         <button type="button" aria-label={t('smaller')} disabled={scale <= MIN_SCENE_TEXT_SCALE} onClick={() => onFormat({ scale: Math.max(MIN_SCENE_TEXT_SCALE, scale - SCALE_STEP) })}><Icon name="minus" size={14} /></button>
         <output aria-live="polite">{scale}%</output>
-        <button type="button" aria-label={t('larger')} disabled={scale >= MAX_SCENE_TEXT_SCALE} onClick={() => onFormat({ scale: Math.min(MAX_SCENE_TEXT_SCALE, scale + SCALE_STEP) })}><Icon name="plus" size={14} /></button>
+        <button type="button" aria-label={t('larger')} title={bounded ? t('sizeBounded') : undefined} disabled={bounded || scale >= MAX_SCENE_TEXT_SCALE} onClick={() => onFormat({ scale: Math.min(MAX_SCENE_TEXT_SCALE, scale + SCALE_STEP) })}><Icon name="plus" size={14} /></button>
       </span>}
       <span className="canvas-tool-group"><CharacterFlags compact format={words ? { ...format, ...words.style } : format} onFormat={patch => { if (words) words.apply(patch); else onFormat(patch); }} /></span>
       <ColorPicker className="canvas-selection-color" opaque label={boxes('color')} title={boxes('color')} value={(words ? words.style.color : format.color) ?? '#ffffff'} onChange={color => { if (words) words.apply({ color }); else onFormat({ color }); }}>

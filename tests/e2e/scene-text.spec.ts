@@ -723,6 +723,58 @@ test('a fitted question keeps its shown size when its box is first narrowed', as
 
 // Owner, 16 Dec 2026: a text box dragged one notch bigger jumped to a much smaller text. Dragging a box a line taller,
 // whether its text was shrunk to fit or not, never makes the text smaller.
+test('a text is sized as in a design tool: corners scale it, sides wrap it, typing grows its box', async ({ page, baseURL }) => {
+  test.skip(test.info().project.name !== 'desktop-chrome');
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
+  await expect(page.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
+  const headers = { 'x-party-request': '1', origin: baseURL! };
+  const gameId = randomUUID();
+  const imported = await page.request.post(`${baseURL}/api/host/games/import`, { headers, data: { gameId, text: JSON.stringify({ title: 'Sizes',
+    scenes: [{ type: 'quiz', question: 'Test!', answers: ['Red', 'Blue', 'Green', 'Yellow'], correct: 'Red', seconds: 30 }] }) } });
+  expect(imported.ok()).toBe(true);
+  await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
+  const box = page.locator('.scene-canvas [data-text-box-key="promptStyle"]').first();
+  const now = () => box.evaluate(element => {
+    const slide = element.closest('.tv-screen')!.getBoundingClientRect(); const own = element.getBoundingClientRect(); const field = element.querySelector('textarea')!;
+    return { top: own.top - slide.top, left: own.left - slide.left, right: own.right - slide.left, width: own.width, height: own.height, slide: slide.width, size: parseFloat(getComputedStyle(field).fontSize),
+      spill: field.scrollHeight - field.clientHeight, fit: Number(element.querySelector<HTMLElement>('.canvas-text-box')!.style.getPropertyValue('--fit') || 1) };
+  });
+  const pull = async (grip: string, x: number, y: number) => {
+    const at = (await box.locator(`.canvas-box-handle.resize.grip-${grip}`).boundingBox())!;
+    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2); await page.mouse.down();
+    await page.mouse.move(at.x + at.width / 2 + x, at.y + at.height / 2 + y, { steps: 6 });
+    const live = await now(); await page.mouse.up(); await page.waitForTimeout(200);
+    const dropped = await now();
+    // What the drag showed is what it leaves.
+    expect(Math.abs(live.height - dropped.height)).toBeLessThan(3); expect(Math.abs(live.top - dropped.top)).toBeLessThan(3); expect(Math.abs(live.size - dropped.size)).toBeLessThan(1);
+    return dropped;
+  };
+  await box.locator('textarea').click();
+  // One word with the slide to itself is shown at its full size, also in a font taller than its line.
+  const start = await now(); expect(start.fit).toBe(1);
+  // A corner: a larger text, never past the slide's edge, its other corner in place.
+  const scaled = await pull('se', 20, 30);
+  expect(scaled.size).toBeGreaterThan(start.size * 1.5); expect(Math.abs(scaled.top - start.top)).toBeLessThan(3); expect(Math.abs(scaled.left - start.left)).toBeLessThan(3);
+  expect(scaled.right).toBeLessThanOrEqual(scaled.slide + 1);
+  // Typing: the same size, more lines, down from its top.
+  await box.locator('textarea').click(); await page.keyboard.press('End');
+  await page.keyboard.type(' And here is a much longer question that goes on for a few lines');
+  await expect.poll(async () => (await now()).height).toBeGreaterThan(scaled.height * 1.8);
+  const typed = await now(); expect(typed.size).toBe(scaled.size); expect(Math.abs(typed.top - scaled.top)).toBeLessThan(3);
+  // A side: the same size, wrapped again, nothing cut off.
+  const narrow = await pull('e', -250, 0);
+  expect(narrow.size).toBe(typed.size); expect(narrow.width).toBeLessThan(typed.width - 200); expect(narrow.height).toBeGreaterThan(typed.height); expect(Math.abs(narrow.top - typed.top)).toBeLessThan(3);
+  // The bottom: a taller box, the text as it was; pulled back up it follows its text again.
+  const taller = await pull('s', 0, 120);
+  expect(taller.height).toBeGreaterThan(narrow.height + 60); expect(taller.size).toBe(narrow.size);
+  const back = await pull('s', 0, -300);
+  expect(Math.abs(back.height - narrow.height)).toBeLessThan(3); expect(back.size).toBe(narrow.size);
+  // Each drag is an undo step of its own.
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => Math.abs((await now()).height - taller.height)).toBeLessThan(3);
+});
+
 test('a text box dragged one line taller never shows its text smaller', async ({ page, baseURL }) => {
   test.skip(test.info().project.name !== 'desktop-chrome');
   await page.setViewportSize({ width: 1512, height: 945 });

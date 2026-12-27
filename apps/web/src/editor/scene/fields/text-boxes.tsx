@@ -17,7 +17,7 @@ import { TIMER_STYLE_LABELS } from '../../look/timer-styles.js';
 import { formatSelection } from '../text-marks.js';
 import { useCanvasActions } from '../canvas-actions.js';
 import { resetSceneLayout } from '../layout-reset.js';
-import { naturalLines } from './text-box-handles.js';
+import { useMarkedCaret } from './marked-caret.js';
 import { clearWordsSelection, setWordsSelection } from './words-selection.js';
 import { Icon } from '../../../presentation/icons.js';
 import { uniqueKey, type Stage } from '../../model.js';
@@ -207,10 +207,8 @@ function withinSelectionTools(tools: HTMLElement | null, target: Node | null) {
 
 interface TextSelection { start: number; end: number; x: number; top: number; bottom: number }
 
-export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly, format, main, title, answer, fit, onLines }: {
+export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly, format, main, title, answer, fit }: {
   value: string; label: string; onChange: (value: string, caret: number) => void;
-  /** A box of set lines whose text no longer fits at its own size (a wider font, a larger size): the lines it needs. */
-  onLines?: ((lines: number) => void) | undefined;
   onMarks?: ((marks: SceneTextMark[]) => void) | undefined; onFocus?: () => void;
   readOnly: boolean; format?: SceneTextStyle | undefined; main?: boolean; title?: boolean; answer?: boolean;
   /** Fit the text to its box as the room does (presentation/fit-text.ts): `line` for the question and answers, `wrap` for a box with a set height. */
@@ -219,6 +217,7 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
   const t = useTexts('scene-text-boxes');
   const field = useRef<HTMLTextAreaElement>(null);
   const mirror = useRef<HTMLDivElement>(null);
+  const reading = useRef<HTMLDivElement>(null);
   const [inset, setInset] = useState(0);
   const [more, setMore] = useState(false);
   const fonts = useTexts('editor-look');
@@ -267,23 +266,15 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
     return () => watch.disconnect();
   }, [vertical, value]);
   const offset = vertical && vertical !== 'top' ? inset : 0;
-  // A new font, size or style on a box of set lines: it grows to fit its text instead of shrinking the text (owner, 15 Dec 2026).
-  const look = `${format?.font ?? ''}|${format?.size ?? ''}|${format?.scale ?? ''}|${format?.bold ?? ''}|${format?.italic ?? ''}|${JSON.stringify(format?.marks ?? [])}`;
-  const lastLook = useRef(look);
-  useLayoutEffect(() => {
-    if (lastLook.current === look) return;
-    lastLook.current = look;
-    const box = field.current?.closest<HTMLElement>('.canvas-box-frame');
-    if (!onLines || !box || !format?.lines || (format.overflow ?? 'visible') !== 'visible') return;
-    // Wait for the new font to load before measuring.
-    void document.fonts.ready.then(() => { const needed = naturalLines(box); if (needed && needed > (format.lines ?? 0)) onLines(Math.min(needed, MAX_SCENE_TEXT_LINES)); });
-  }, [look, onLines, format?.lines, format?.overflow]);
   // Placeholders show in their own colour in the formatted copy.
   const tokens = Boolean(value.includes('{') && placeholderRanges(value, fieldNames).length);
   const showReading = Boolean(value && (selection || marks.length || tokens || format?.lines || format?.wrap || format?.overflow));
   // Owner, 15 Dec 2026 (a box jumped in size and font when clicked): the formatted copy stays on screen while the text is
   // written, the field's own letters see-through over it (its caret and selection still show).
   const live = showReading && focused && !readOnly;
+  // Words with a size or font of their own: the cursor and clicks follow the letters as shown (marked-caret.ts).
+  const mixed = showReading && !readOnly && marks.some(mark => mark.font || mark.scale || mark.bold !== undefined || mark.italic !== undefined);
+  const markedCaret = useMarkedCaret(field, reading, mixed, focused, value);
   const captureSelection = (element: HTMLTextAreaElement) => {
     const { selectionStart: start, selectionEnd: end } = element;
     if (!onMarks || readOnly || start === end || document.activeElement !== element) {
@@ -345,14 +336,15 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
   return <div className={`canvas-text-box scene-text-mirror ${typography}${answer ? ' canvas-answer-text' : ''}${main ? ' canvas-main-text' : ''}`} data-text={value || label}
     data-fixed={useFixedHeight || undefined} data-reading={showReading || undefined} data-live={live || undefined} data-fit-text={fit} data-fit-larger={main && fit === 'line' ? '' : undefined} style={style}>
     <div ref={mirror} className={`${typography} canvas-text-anchor`} aria-hidden="true">{value}<span>{'\u200b'}</span></div>
-    {showReading && <div className={`${typography} canvas-text-reading`} aria-hidden="true">
+    {showReading && <div ref={reading} className={`${typography} canvas-text-reading`} aria-hidden="true">
       <SceneTextContent text={value} format={format} selection={selection} />
     </div>}
     <textarea ref={field} className={`${typography} ${main ? 'canvas-prompt' : title ? 'tv-banner canvas-title' : 'canvas-extra-text'}`} rows={1}
       data-placeholders="" aria-label={label} placeholder={label} value={value} readOnly={readOnly} maxLength={answer ? MAX_ANSWER_LABEL_LENGTH : title ? MAX_SCENE_TITLE_LENGTH : MAX_SCENE_TEXT_LENGTH}
-      wrap={format?.wrap === 'none' ? 'off' : 'soft'} style={offset ? { paddingBlockStart: offset } : undefined}
+      wrap={format?.wrap === 'none' ? 'off' : 'soft'} style={offset || markedCaret.caret ? { ...(offset ? { paddingBlockStart: offset } : {}), ...(markedCaret.caret ? { caretColor: 'transparent' } : {}) } : undefined}
+      onPointerDown={markedCaret.onPointerDown}
       onFocus={() => { setFocused(true); onFocus?.(); }} onBlur={() => setFocused(false)}
-      onKeyDown={shortcut} onSelect={event => captureSelection(event.currentTarget)}
+      onKeyDown={event => { shortcut(event); if (!event.defaultPrevented) markedCaret.onKeyDown(event); }} onSelect={event => captureSelection(event.currentTarget)}
       onPointerUp={event => { if (event.button === 0) captureSelection(event.currentTarget); }}
       onContextMenu={event => {
         if (readOnly) return;
@@ -364,6 +356,7 @@ export function CanvasText({ value, label, onChange, onMarks, onFocus, readOnly,
         tools.current?.querySelector('button')?.focus();
       }}
       onChange={event => { setSelection(undefined); setMore(false); onChange(answer ? event.target.value.replace(/[\r\n]/g, ' ') : event.target.value, event.target.selectionEnd); }} />
+    {markedCaret.caret && <span className="canvas-marked-caret" aria-hidden="true" style={markedCaret.caret} />}
     {textMenu && <ContextMenu label={t('textMenu')} at={textMenu} returnFocus={field.current} onClose={() => setTextMenu(undefined)} actions={[
       { label: t('paste'), icon: 'clipboard-paste', onSelect: () => { const target = field.current; void navigator.clipboard?.readText().then(text => {
         if (!target || !text) return; target.focus(); target.setRangeText(answer ? text.replace(/[\r\n]/g, ' ') : text, target.selectionStart, target.selectionEnd, 'end');

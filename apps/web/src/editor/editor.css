@@ -1075,6 +1075,8 @@
 
 .canvas-text-anchor { position: absolute; inset: 0 auto auto 0; visibility: hidden; pointer-events: none; width: 100%; }
 .canvas-text-reading { grid-area: 1 / 1; visibility: hidden; align-content: var(--box-vertical, start); overflow: var(--box-overflow, visible); }
+.canvas-marked-caret { position: absolute; z-index: 1; width: 0; border-left: 1px solid var(--r-text); pointer-events: none; animation: canvas-caret 1.06s step-end infinite; }
+@keyframes canvas-caret { 50% { opacity: 0; } }
 .canvas-text-reading::after { content: '\200b'; }
 .canvas-selected-text { background: color-mix(in srgb, var(--e-accent) 52%, transparent); border-radius: 2px; }
 .scene-canvas .canvas-text-box[data-reading] > .canvas-text-reading { visibility: visible; }

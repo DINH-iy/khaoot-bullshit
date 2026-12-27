@@ -1,4 +1,4 @@
-import { type DrawTogetherSettings, DEFAULT_TEAM_NAMES, MAX_SCENE_TEXT_SCALE, parseMinigameSettings, MIN_SCENE_TEXT_SCALE, defaultTeamColor, type RoundGraphic, type RoundPart, type ScenePhone, type SceneTextStyle } from '@party/contracts';
+import { type DrawTogetherSettings, DEFAULT_TEAM_NAMES, parseMinigameSettings, defaultTeamColor, type RoundGraphic, type RoundPart, type ScenePhone, type SceneTextStyle } from '@party/contracts';
 import { phoneTextStyle } from '../../presentation/phone-look.js';
 import { unlockSound } from '../../room-extras/celebrate.js';
 import { WheelDisc } from '../../room-extras/show-extras.js';
@@ -64,7 +64,8 @@ import { ImageHandles } from './fields/image-handles.js';
 import { measureTextPlacement, TextBoxHandles } from './fields/text-box-handles.js';
 import { LookText } from '../../presentation/look-text.js';
 import { CanvasText } from './fields/text-boxes.js';
-import { hasSlideTimer, placeSceneCaptains, placeSceneChip, placeSceneTimer, sceneCaptainsPlacement, sceneChipPlacement, sceneTimerPlacement, sceneTimerStyle, placePrimaryText, primaryTextPlacement, placeSlideTextBox, updateBoxLayout, sceneTextBoxes, sceneTextStyle, updateBoxText, updateTextFormat, type HeadChip, type PrimaryTextTarget, type SceneContentTarget, type SceneTextTarget } from './text-edits.js';
+import { changeText } from './fields/text-settle.js';
+import { hasSlideTimer, placeSceneCaptains, placeSceneChip, placeSceneTimer, sceneCaptainsPlacement, sceneChipPlacement, sceneTimerPlacement, sceneTimerStyle, placePrimaryText, primaryTextPlacement, placeSlideTextBox, updateBoxLayout, sceneTextBoxes, sceneTextStyle, updateBoxText, updateTextFormat, type HeadChip, type PrimaryTextTarget, type SceneContentTarget } from './text-edits.js';
 import { CanvasToolbar } from './fields/canvas-toolbar.js';
 import { QuizBoardPreview } from '../quiz-board/preview.js';
 import { useScreenUnits } from './screen-units.js';
@@ -90,12 +91,8 @@ interface CanvasControls {
   editMedia: () => void;
 }
 
-/** A text the canvas showed shrunk, placed by hand for the first time: its own size becomes what it showed (a placed box
- * of free height grows with its text instead of shrinking it). */
-function keepShownSize(stage: Stage, target: SceneTextTarget, scale: number | undefined, fit: number | undefined): Stage {
-  if (!fit) return stage;
-  return updateTextFormat(stage, target, { scale: Math.max(MIN_SCENE_TEXT_SCALE, Math.min(MAX_SCENE_TEXT_SCALE, Math.round((scale ?? 100) * fit))) });
-}
+// Each drag of a text is an undo step of its own; arrow presses in a row join into one.
+const dragStep = (field: string, dragged?: boolean) => dragged ? `${field}:${Date.now()}` : field;
 
 /** Any scene as the room draws it. A quiz board has a preview of its own, except under a step the canvas edits. */
 export function ScenePreview(props: Parameters<typeof PlainScenePreview>[0]) {
@@ -303,14 +300,14 @@ function PlainScenePreview({ definition, node, index, device, canvas, interactiv
     const target = `box:${box.key}` as const;
     const label = boxText('box', { number: index + 1 });
     const select = () => canvas.selectText(target);
-    return <TextBoxHandles key={box.key} boxKey={target} label={label} placement={box.placement} lines={box.lines} rotation={box.layout?.rotation}
+    return <TextBoxHandles key={box.key} boxKey={target} label={label} placement={box.placement} rotation={box.layout?.rotation}
+      text={{ format: box, onChange: (change, dragged) => canvas.edit(current => changeText(current, target, change), dragStep(`layout-${box.key}`, dragged)) }}
       selected={canvas.selectedText === target && !canvas.selectedImage && !canvas.selectedAnswer} onSelect={select}
       onRotate={rotation => canvas.edit(current => updateBoxLayout(current, box.key, { rotation }), `layout-${box.key}`)}
-      onPlace={(next, lines, fit) => canvas.edit(current => keepShownSize(placeSlideTextBox(current, box.key, next, lines), target, box.scale, fit), `layout-${box.key}`)}>
+      onPlace={next => canvas.edit(current => placeSlideTextBox(current, box.key, next), `layout-${box.key}`)}>
       <CanvasText value={box.text} label={label} format={box} readOnly={box.source === 'places'} onFocus={select}
         fit={box.lines !== undefined && (box.overflow ?? 'visible') === 'visible' ? 'wrap' : undefined}
         onMarks={box.source === 'places' ? undefined : marks => canvas.edit(current => updateTextFormat(current, target, { marks: marks.length ? marks : undefined }), `textBox-${box.key}-marks`)}
-        onLines={lines => canvas.edit(current => updateTextFormat(current, target, { lines }), `format-${target}`)}
         onChange={(value, caret) => canvas.edit(current => updateBoxText(current, box.key, value, caret), `textBox-${box.key}-text`)} />
     </TextBoxHandles>;
   } : undefined;
@@ -325,13 +322,13 @@ function PlainScenePreview({ definition, node, index, device, canvas, interactiv
     const content = <CanvasText title={isTitle} main={!isTitle} value={isTitle ? title : prompt} label={name} readOnly={canvas.readOnly}
       fit={!isTitle && fitQuestion && !placement ? 'line' : format?.lines !== undefined && (format.overflow ?? 'visible') === 'visible' ? 'wrap' : undefined}
       format={format} onFocus={select} onChange={(value, caret) => editMainText(field, value, caret)}
-      onLines={canvas.readOnly ? undefined : lines => canvas.edit(current => updateTextFormat(current, target, { lines }), `format-${target}`)}
       onMarks={canvas.readOnly ? undefined : marks => canvas.edit(current =>
         updateTextFormat(current, target, { marks: marks.length ? marks : undefined }), `${field}-marks`)} />;
     if (canvas.readOnly) return content;
-    return <TextBoxHandles boxKey={target} label={name} placement={placement} lines={format?.lines} rotation={placement?.rotation}
+    return <TextBoxHandles boxKey={target} label={name} placement={placement} rotation={placement?.rotation}
+      text={{ format: format ?? {}, onChange: (change, dragged) => canvas.edit(current => changeText(current, target, change), dragStep(`${field}-placement`, dragged)) }}
       selected={canvas.selectedText === target && !canvas.selectedImage && !canvas.selectedAnswer} onSelect={select}
-      onPlace={(next, lines, fit) => canvas.edit(current => keepShownSize(placePrimaryText(current, target, { ...placement, ...next }, lines), target, format?.scale, fit), `${field}-placement`)}
+      onPlace={next => canvas.edit(current => placePrimaryText(current, target, { ...placement, ...next }), `${field}-placement`)}
       onRotate={rotation => {
         const measured = placement ?? measureTextPlacement(slideRef.current, target);
         if (measured) canvas.edit(current => placePrimaryText(current, target, { ...measured, rotation }), `${field}-placement`);
@@ -339,7 +336,7 @@ function PlainScenePreview({ definition, node, index, device, canvas, interactiv
   };
   const chipPlacement = sceneChipPlacement(stage);
   const editableChip = sceneScoreChip && canvas && !canvas.readOnly && <TextBoxHandles boxKey="chip" label={fields('scoreChip')} className="canvas-score-chip"
-    placement={chipPlacement ?? DEFAULT_CHIP_PLACEMENT} lines={undefined} resizeLines={false} resizable={false} rotation={chipPlacement?.rotation}
+    placement={chipPlacement ?? DEFAULT_CHIP_PLACEMENT} resizable={false} rotation={chipPlacement?.rotation}
     selected={canvas.selectedText === 'chip' && !canvas.selectedImage && !canvas.selectedAnswer} onSelect={() => canvas.selectText('chip')}
     onPlace={next => canvas.edit(current => placeSceneChip(current, { ...(chipPlacement ?? DEFAULT_CHIP_PLACEMENT), ...next }), 'chip-placement')}
     onRotate={rotation => canvas.edit(current => placeSceneChip(current, { ...(chipPlacement ?? DEFAULT_CHIP_PLACEMENT), rotation }), 'chip-placement')}>
@@ -349,13 +346,13 @@ function PlainScenePreview({ definition, node, index, device, canvas, interactiv
   const captainsShown = questionStage && !moment && gameTeams?.answers === 'captain' && !hiddenChips.includes('captains');
   const captainsHint = <p className="q-captains-hint canvas-captains-hint"><Icon name="crown" size={16} /><LookContext.Provider value={look}><LookText k="answer.captainsOnly" /></LookContext.Provider></p>;
   const editableCaptains = canvas && !canvas.readOnly && <TextBoxHandles boxKey="captains" label={fields('captainsLine')} className="canvas-captains-box"
-    placement={captainsPlacement} lines={undefined} resizeLines={false} resizable={false} rotation={captainsPlacement?.rotation}
+    placement={captainsPlacement} resizable={false} rotation={captainsPlacement?.rotation}
     selected={canvas.selectedText === 'captains' && !canvas.selectedImage && !canvas.selectedAnswer} onSelect={() => canvas.selectText('captains')}
     onPlace={next => canvas.edit(current => placeSceneCaptains(current, { ...captainsPlacement, ...next }), 'captains-placement')}
     onRotate={rotation => { const at = captainsPlacement ?? measureTextPlacement(slideRef.current, 'captains'); if (at) canvas.edit(current => placeSceneCaptains(current, { ...at, rotation }), 'captains-placement'); }}>
     {captainsHint}</TextBoxHandles>;
   const editableTimer = timer && canvas && !canvas.readOnly && <TextBoxHandles boxKey="timer" label={fields('timer')} className="canvas-countdown"
-    placement={timerPlacement} lines={undefined} resizeLines={false} rotation={timerPlacement?.rotation}
+    placement={timerPlacement} rotation={timerPlacement?.rotation}
     selected={canvas.selectedText === 'timer' && !canvas.selectedImage && !canvas.selectedAnswer} onSelect={() => canvas.selectText('timer')}
     onPlace={next => canvas.edit(current => placeSceneTimer(current, { ...timerPlacement, ...next }), 'timer-placement')}
     onRotate={rotation => {
@@ -381,7 +378,7 @@ function PlainScenePreview({ definition, node, index, device, canvas, interactiv
       return <RoundPartText value={field === 'title' ? title : prompt} label={field === 'title' ? fields('title') : promptLabel} onFocus={select}
         onChange={(value, caret) => editMainText(field, value, caret)} />;
     },
-    frame: (part, node, placement) => plainGraphic ? <Fragment key={part}>{node}</Fragment> : <TextBoxHandles key={part} boxKey={`round:${part}`} label={canvasTools(`roundPart_${part}`)} placement={placement} lines={undefined} resizeLines={false}
+    frame: (part, node, placement) => plainGraphic ? <Fragment key={part}>{node}</Fragment> : <TextBoxHandles key={part} boxKey={`round:${part}`} label={canvasTools(`roundPart_${part}`)} placement={placement}
       rotation={placement?.rotation} selected={canvas.selectedText === `round:${part}` && !canvas.selectedImage && !canvas.selectedAnswer} onSelect={() => canvas.selectText(`round:${part}`)}
       onPlace={next => { const before = placement ?? measurePart(part); const others = measureParts();
         canvas.edit(current => placeRoundPart(current, part, before ? resizedRoundPart(before, next) : next, others), `round-${part}`); }}

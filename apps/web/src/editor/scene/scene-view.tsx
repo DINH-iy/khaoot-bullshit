@@ -9,7 +9,8 @@ import { measureTextPlacement } from './fields/text-box-handles.js';
 import { hasItemPanel, SelectionPanel } from './selection-panel.js';
 import { PlacementMenu, placeableItems } from './placement-menu.js';
 import { useSmallTexts } from './small-texts.js';
-import { fitSteps, suggestFit, type FitTarget } from './suggest-fit.js';
+import { answerSteps, suggestFit, type FitTarget } from './suggest-fit.js';
+import { useTextSettle } from './fields/text-settle.js';
 import { useEffect, useMemo, useRef, useState, useCallback, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { MAX_CUSTOM_SLIDES, MAX_SCENE_TEXT_BOXES, MAX_SLIDE_IMAGES, type DefinitionIssue, type EditorPeer, type TextKey } from '@party/contracts';
@@ -323,8 +324,9 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const viewDefinition = (onScreen || ownStep || placeIndex > 0 || placed(rawPart ?? {} as Node['stages'][number]) !== rawPart) && rawPart ? { ...definition, nodes: definition.nodes.map(node => node.key !== current.key ? node : { ...node, stages: node.stages.map((stage, position) => position === index ? shownView(stage) : stage) }) } : definition;
   const viewNode = viewDefinition.nodes.find(node => node.key === current.key) ?? current;
   const partStage = viewNode.stages[index];
-  const editPart = (update: (stage: Node['stages'][number]) => Node['stages'][number], field: string) =>
-    onChange(updateStage(definition, current.key, index, stage => writeView(stage, update(shownView(stage)))), `${current.key}:${index}:${field}`);
+  // A text's box follows its words, font and size (fields/text-settle.ts).
+  const editPart = useTextSettle(preview, partStage, (update, field) =>
+    onChange(updateStage(definition, current.key, index, stage => writeView(stage, update(shownView(stage)))), `${current.key}:${index}:${field}`));
   // The author's own step: Add text and Add a picture in its panel put them in the middle of its slide, selected.
   // The chosen step's heading and line, typed on the canvas (How it works has a heading only).
   // A game text typed on the canvas (look-text.tsx) becomes the game's own words; emptied, the standard one again.
@@ -373,10 +375,10 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
     message: item === 'answers' ? tools('answersSmall') : tools('getsSmall', { item: canvasItemName(partStage, item, tools) }) } as DefinitionIssue })) : [];
   const problems: DefinitionIssue[] = [...issues, ...smallIssues.map(entry => entry.issue)];
   const shownProblem = problems.find(issue => issue.stageIndex === index) ?? problems[0];
-  // Suggest a fit only where it has something to try (a text or the answers with more room to take, or another font).
-  const fittable = partStage ? small.filter(item => fitSteps(partStage, item as FitTarget).length > 0) : [];
+  // Suggest a fit for a text, and for the answers where they have more room to take.
+  const fittable = partStage ? small.filter(item => item !== 'answers' || answerSteps(partStage).length > 0) : [];
   const shownSmall = smallIssues.find(entry => entry.issue === shownProblem && fittable.includes(entry.item))?.item;
-  // Suggest a fit: tries more room, a smaller style and a narrower font on the live canvas, as one undo step.
+  // Suggest a fit: the free room around a text, or more room for the answers, as one undo step.
   const fitting = useRef(false);
   const fitText = async (item: FitTarget) => {
     const stage = current.stages[index];

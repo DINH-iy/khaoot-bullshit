@@ -495,9 +495,17 @@
 .scene-canvas .tv-screen[data-question] .canvas-text-box.canvas-main-text:not([data-fixed]) { max-height: calc(160 * var(--qu)); }
 /* Placed by hand it grows with its text, as the room's placed question does (owner, 16 Dec 2026: the frame stayed two lines high). */
 .scene-canvas .tv-screen .scene-positioned-text-box .canvas-text-box.canvas-main-text:not([data-fixed]) { max-height: none; }
+/* Any text placed by hand is as high as its words, also a long one, as in the room. */
+.scene-canvas .tv-screen .scene-positioned-text-box .canvas-box-frame > .canvas-text-box:not([data-fixed])::after,
+.scene-canvas .tv-screen .scene-positioned-text-box .canvas-box-frame > .canvas-text-box:not([data-fixed]) > textarea { max-height: none; }
+/* While its size is dragged the text grows past the game's own place for it (fields/text-gesture.ts). */
+.scene-canvas .tv-screen .canvas-box-frame[data-sizing] > .canvas-text-box:is(*, .canvas-main-text), .scene-canvas .tv-screen .canvas-box-frame[data-sizing] > .canvas-text-box:is(*, .canvas-main-text) > textarea { max-height: none; }
 .scene-canvas .tv-screen[data-question] .canvas-text-box.canvas-main-text { --slide-text-weight: 800;
   font-size: calc(44 * var(--qf) * var(--box-scale, 1) * var(--fit)); line-height: 1.15; }
 /* A fitted text's parts all take the box's size (the fitted scale is on the box only). */
+/* The question's parts too when nothing fits it (placed by hand), or it is drawn at another size than in the room. */
+.scene-canvas .tv-screen[data-question] .canvas-main-text > :is(textarea, .canvas-text-reading, .canvas-text-anchor),
+.scene-canvas .tv-screen[data-question] .canvas-text-box.canvas-main-text::after { font-size: inherit; line-height: inherit; font-weight: inherit; }
 .scene-canvas .canvas-text-box[data-fit-text] > :is(textarea, .canvas-text-reading, .canvas-text-anchor),
 .scene-canvas .canvas-text-box[data-fit-text]::after { font-size: inherit; line-height: inherit; font-weight: inherit; max-height: inherit; }
 .scene-canvas .canvas-text-box[data-fit-text] { align-content: safe center; }

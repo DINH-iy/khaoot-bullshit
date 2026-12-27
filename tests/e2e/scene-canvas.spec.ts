@@ -28,10 +28,11 @@ async function expectInside(inner: Locator, outer: Locator) {
   expect(a.x + a.width).toBeLessThanOrEqual(b.x + b.width + 1);
   expect(a.y + a.height).toBeLessThanOrEqual(b.y + b.height + 1);
 }
-/** Its text is not cut off or running out: nothing overflows the box or a drawn part of it (the editor's text field). */
+/** Its text is not cut off or running out: nothing overflows the box or a drawn part of it (the editor's text field). The
+ * letters of a font taller than its line reach a little under the last line: that is no line too many. */
 async function expectTextFits(element: Locator) {
   const spill = await element.evaluate(box => [box, ...[...box.children].filter(part => part.clientWidth > 0)]
-    .map(part => Math.max(part.scrollWidth - part.clientWidth, part.scrollHeight - part.clientHeight)));
+    .map(part => Math.max(part.scrollWidth - part.clientWidth, part.scrollHeight - part.clientHeight - Math.ceil(parseFloat(getComputedStyle(part).fontSize) * .12))));
   for (const amount of spill) expect(amount).toBeLessThanOrEqual(1);
 }
 async function expectApart(first: Locator, second: Locator) {

@@ -21,7 +21,37 @@ export interface FitOptions { oneLine?: boolean; min?: number; floor?: number; l
 
 // A part inside the box that clips its own text (the editor's text field and its mirror) hides its overflow from the
 // box, so the box's direct parts are measured too. Widths are strict: a word a fraction too wide is cut off.
-const spills = (element: Element) => element.scrollHeight > element.clientHeight + 1 || element.scrollWidth > element.clientWidth;
+const spills = (element: Element) => element.scrollWidth > element.clientWidth
+  || (element.scrollHeight > element.clientHeight + 1 && element.scrollHeight > element.clientHeight + 1 + lettersPastLine(element));
+
+// How tall a font's letters stand, as a share of its size (Segoe UI: 1.33).
+const letterHeights = new Map<string, number>();
+let pen: CanvasRenderingContext2D | null | undefined;
+function letterHeight({ fontStyle, fontWeight, fontFamily }: CSSStyleDeclaration): number {
+  const font = `${fontStyle} ${fontWeight} 100px ${fontFamily}`;
+  let height = letterHeights.get(font);
+  if (height === undefined) {
+    pen ??= document.createElement('canvas').getContext('2d');
+    if (!pen) return 0;
+    pen.font = font;
+    const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = pen.measureText('x');
+    letterHeights.set(font, height = (up + down) / 100 || 0);
+  }
+  return height;
+}
+/**
+ * How far the letters of a part's last line reach under that line. A font taller than its line (Segoe UI on a line of
+ * 1.15) always counts as a few pixels of overflow, also for one word in an empty box, and more the bigger the text: that
+ * is no text too many (27 Dec 2026: “Test!” was shown at 62 % of its size with the whole slide free).
+ */
+function lettersPastLine(element: Element): number {
+  let past = 0;
+  for (const part of [element, ...element.querySelectorAll('span')]) {
+    const style = getComputedStyle(part); const line = parseFloat(style.lineHeight);
+    if (line) past = Math.max(past, (letterHeight(style) * parseFloat(style.fontSize) - line) / 2);
+  }
+  return Math.ceil(past);
+}
 // An answer's mark (A, B…) keeps its own size: a plain letter with a tall font pokes a pixel out of its own line, which
 // is no reason to shrink the answer (owner, 14 Dec 2026: the phone's answers went down to the smallest size).
 const keepsOwnSize = (part: Element) => part.classList.contains('answer-mark') || part.hasAttribute('data-fit-skip');
@@ -122,6 +152,9 @@ export function installTextFitting(root: HTMLElement = document.body) {
         const now = ownStyle(box); if (ownStyles.get(box) === now) continue;
         ownStyles.set(box, now); add(box); continue;
       }
+      // No longer fitted: what was set for it goes too.
+      if (record.attributeName === 'data-fit-text' && !(record.target as HTMLElement).hasAttribute('data-fit-text')) {
+        const box = record.target as HTMLElement; box.removeAttribute('data-fit'); box.style.removeProperty('--fit'); continue; }
       scan(record.target);
       record.addedNodes.forEach(scan);
     }
@@ -129,7 +162,7 @@ export function installTextFitting(root: HTMLElement = document.body) {
   });
   mutations.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'data-text', 'data-fit-text', 'data-fit-same', 'value', 'style'] });
   scan(root); flush();
-  const refitAll = () => { root.querySelectorAll<HTMLElement>('[data-fit-text]').forEach(add); flush(); };
+  const refitAll = () => { letterHeights.clear(); root.querySelectorAll<HTMLElement>('[data-fit-text]').forEach(add); flush(); };
   document.fonts?.addEventListener?.('loadingdone', refitAll);
   return () => { mutations.disconnect(); resize.disconnect(); document.fonts?.removeEventListener?.('loadingdone', refitAll); if (frame) cancelAnimationFrame(frame); };
 }

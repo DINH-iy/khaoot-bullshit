@@ -7,6 +7,8 @@ export type CanvasAction = 'move' | 'resize' | 'rotate';
 export type CanvasGrip = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
 export const CORNER_GRIPS: readonly CanvasGrip[] = ['nw', 'ne', 'se', 'sw'];
 export const TEXT_GRIPS: readonly CanvasGrip[] = ['nw', 'ne', 'e', 'se', 'sw', 'w'];
+/** A text's own: its box can also be made taller. None in the middle of the top: that edge is where a text is taken to move it. */
+export const TEXT_BOX_GRIPS: readonly CanvasGrip[] = [...TEXT_GRIPS, 's'];
 export const ALL_GRIPS: readonly CanvasGrip[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
 
 export const normalizeRotation = (angle: number) => ((Math.round(angle) + 180) % 360 + 360) % 360 - 180;
