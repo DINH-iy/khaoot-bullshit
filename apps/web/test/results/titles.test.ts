@@ -34,6 +34,14 @@ describe('the title of a result', () => {
 });
 
 describe('who stands on a result', () => {
+  it('Speed run: keeps who set off but did not reach the flag, furthest first, and leaves out who never moved', () => {
+    const { state, answer } = sample('speed', 4); const stage = state.view.stage!; const [won, far, near, still] = state.players.map(player => player.id); const ids = [won, near, far, still];
+    const steps = { sides: ids.map(id => ({ teamId: null, playerId: id!, name: '', step: id === still ? 0 : 3, options: null, result: null, captainId: null, voteEndsAt: null, votes: [], voters: [], view: { cell: id === won ? 34 : id === far ? 27 : 0 } })) };
+    const played = { ...stage, minigame: { ...stage.minigame!, settings: {}, steps } } as unknown as typeof stage; const only = (entries: Answer['entries']) => ({ ...answer, entries }) as Answer;
+    const result = resultOf(state, played, only([{ playerId: won!, teamId: null, value: 5200, place: 1 }])); const label = labelFor(result);
+    expect(result.entrants.map(entrant => entrant.key)).toEqual([won, far, near]); expect(result.entrants.slice(1).map(label)).toEqual(['No finish', 'No finish']); expect(result.winners).toHaveLength(1);
+    expect(minigameTitle(resultOf(state, played, only([])), 6)).toBe('Nobody found the way');
+  });
   it('has everyone once, best first, with the server’s points; nothing for no points', () => {
     for (const key of Object.keys(KEYS)) for (const count of [1, 4, 30]) { if (key === 'relay') continue; const { entrants } = make(key, count); expect(entrants).toHaveLength(count); expect(new Set(entrants.map(entrant => entrant.key)).size).toBe(count); expect(entrants.every(entrant => entrant.milli !== '0')).toBe(true); }
     expect(make('tap', 4).entrants.map(entrant => [entrant.name, entrant.milli])).toEqual([['Mila', '10000'], ['Joris', '6000'], ['Sam', '3000'], ['Noor', null]]);

@@ -44,11 +44,18 @@ export function progressOf({ settings, stage }: Pick<Result, 'settings' | 'stage
   return cell === undefined ? 0 : raceProgress((settings as { course?: readonly string[] }).course ?? SPEED_RUN_COURSE, cell);
 }
 
+/** Speed run: who set off but had not reached the flag. The server's results only have who did; the last tile of the others is in their side. */
+function onTheWay(stage: Stage, answer: Answer): Entry[] {
+  if (answer.game !== 'speed-run') return [];
+  return (stage.minigame?.steps?.sides ?? []).filter(side => side.playerId && side.step > 0 && !answer.entries.some(entry => entry.playerId === side.playerId))
+    .map(side => ({ playerId: side.playerId, teamId: null, value: null, place: null }));
+}
+
 export function resultOf(state: RoomSnapshot, stage: Stage, answer: Answer): Result {
   const game = answer.game; const settings = (stage.minigame?.settings ?? MINIGAMES[game].defaults) as MinigameSettings; const base = { game, settings, stage };
   const awards = new Map((stage.reveal?.awards ?? []).map(award => [award.playerId, award.amountMilli])); const teamAwards = new Map((stage.reveal?.teamAwards ?? []).map(award => [award.teamId, award.amountMilli]));
   const sides = answer.entries.filter(entry => !entry.playerId && entry.teamId); const combined = teamScored(stage) && sides.length > 0;
-  const rows = combined ? sides : answer.entries.filter(entry => entry.playerId ?? entry.teamId);
+  const rows = combined ? sides : [...answer.entries.filter(entry => entry.playerId ?? entry.teamId), ...onTheWay(stage, answer)];
   const entrants = rows.map((entry): Entrant => {
     const person = entry.playerId ? personOf(state, entry.playerId) : null; const team = !person && entry.teamId ? sideOf(state, stage, entry.teamId) : null;
     const milli = person ? awards.get(person.id) : teamAwards.get(team!.id) ?? team!.members.map(member => awards.get(member.id)).find(amount => worth(amount));
