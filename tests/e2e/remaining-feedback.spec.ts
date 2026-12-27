@@ -141,7 +141,7 @@ test('Try this question opens the test bench at that question and starts it once
   if (test.info().project.name === 'android-chrome') await page.getByRole('button', { name: 'Next scene' }).click();
   else await page.getByRole('button', { name: /Second pick/ }).first().click();
   const pop = page.waitForEvent('popup');
-  await page.getByRole('button', { name: /Try this (scene|question)$/ }).click();
+  await page.locator('.try-scene, .calm-try').click();
   // No practice menu: the bench opens in a new tab, its phone joins and the round starts at this question by itself.
   await expect(page.getByRole('dialog', { name: 'Preview' })).toHaveCount(0);
   const bench = await pop;
@@ -196,7 +196,7 @@ test('editor practice plays a draft minigame without opening a room', async ({ p
   // The minigame is the second scene: picked in the scene list on a desktop; a phone shows one scene at a time with a switcher.
   if (test.info().project.name === 'android-chrome') await page.getByRole('button', { name: 'Next scene' }).click();
   else await page.getByRole('button', { name: 'Minigame Pick a prize', exact: true }).click();
-  const tryMinigame = page.getByRole('button', { name: 'Try it: Try this scene', exact: true });
+  const tryMinigame = page.locator('.try-scene, .calm-try');
   await tryMinigame.click();
   await expect(practice.locator('.phone-screen')).toBeVisible();
   await practice.getByRole('button', { name: 'Door 2', exact: true }).click();
