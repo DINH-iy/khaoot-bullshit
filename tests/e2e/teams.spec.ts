@@ -1,6 +1,7 @@
+import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { closeRoundsByHand, expectPhoneScores, openRoomFor, confirmTeams } from './helpers.js';
+import { closeRoundsByHand, expectPhoneScores, openRoomFor, confirmTeams, openSceneSetting } from './helpers.js';
 
 const ownerToken = process.env['LOCAL_OWNER_TOKEN'];
 if (!ownerToken || process.env['NODE_ENV'] !== 'test') throw new Error('Dedicated E2E owner key required');
@@ -151,4 +152,22 @@ test('the host adjusts proposed teams, a captain answers for the team, and team 
     await expect(cleo.locator('.phone-line-sub')).toHaveText('You answer');
     for (const page of [host, ada]) expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   } finally { for (const context of contexts) await context.close().catch(() => undefined); }
+});
+
+// The owner (31 Dec 2026): the setting was hidden on a game's only Pick teams scene, so its teams always started from zero.
+test('the first Pick teams scene can add up its members’ own scores', async ({ page, baseURL }) => {
+  test.skip(test.info().project.name !== 'desktop-chrome', 'A desktop editor.');
+  await page.goto(`${baseURL}/?host=1#owner=${ownerToken}`);
+  await expect(page.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
+  const gameId = randomUUID(); const headers = { 'x-party-request': '1', origin: baseURL! };
+  const text = JSON.stringify({ title: `Team scores ${Date.now()}`, scenes: [{ id: 'teams', type: 'pick-teams', title: 'Pick', teams: 2, follow: true }, { id: 'board', type: 'scoreboard', title: 'Scores', show: 'teams' }] });
+  const made = await page.request.post(`${baseURL}/api/host/games/import`, { headers, data: { gameId, text } }); expect(made.ok(), await made.text()).toBe(true);
+  await page.goto(`${baseURL}/?edit=${gameId}&view=scene`);
+  await openSceneSetting(page, 'carryover');
+  const scores = page.locator('.scene-props').getByRole('radiogroup', { name: 'Team scores' });
+  // Nothing to keep or share out yet: these are the first teams.
+  await expect(scores.getByRole('radio')).toHaveCount(3);
+  await expect(scores.getByRole('radio', { name: 'Start from zero' })).toBeChecked();
+  await scores.getByRole('radio', { name: 'Add up the members’ scores' }).click();
+  await expect.poll(async () => JSON.stringify((await (await page.request.get(`${baseURL}/api/host/games/${gameId}`, { headers })).json()).data)).toContain('"carryover":"members"');
 });

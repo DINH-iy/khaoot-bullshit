@@ -466,6 +466,29 @@ describe('team rounds', () => {
     expect(await prisma.teamLineup.count({ where: { sessionId: f.sessionId } })).toBe(2);
   });
 
+  // The owner (31 Dec 2026): points earned alone in round one count for the team made after it, and stay the player's own.
+  it.each([['members', '20000', '0', '30000'], [undefined, '0', '0', '10000']] as const)('starts the first teams of a game from their members\' own scores (carryover %s), and counts a round for team and members once', async (carryover, red, blue, after) => {
+    const f = await fixture(4, game([quiz('a'), { key: 'pick', stages: [{ key: 'main', kind: 'teams', prompt: 'Teams', durationMs: null, follow: true, form: { split: { kind: 'count', teams: 2 }, formation: 'host' }, ...(carryover ? { carryover } : {}) }] },
+      { key: 'board', stages: [{ key: 'main', kind: 'scoreboard', prompt: 'Scores', show: 'teams', durationMs: null }] }, quiz('b')]));
+    const own = async () => new Map((await hostView(f)).standings.map(row => [row.playerId, row.amountMilli]));
+    const alone = (await hostCommand(f, 'session.start')).stageRunId!;
+    await answer(f, 0, alone); await answer(f, 1, alone); await answer(f, 2, alone, 'sydney'); await close(f, alone);
+    const pick = (await hostCommand(f, 'stage.advance', { stageRunId: alone })).stageRunId!;
+    for (const [index, team] of [[0, 0], [1, 0], [2, 1], [3, 1]] as const) await hostCommand(f, 'teams.assign', { stageRunId: pick, playerId: f.players[index]!.id, teamIndex: team });
+    await hostCommand(f, 'teams.confirm', { stageRunId: pick });
+    const board = (await hostCommand(f, 'stage.advance', { stageRunId: pick })).stageRunId!;
+    expect(await totals(f)).toEqual(new Map([['Red', red], ['Blue', blue]]));
+    expect((await own()).get(f.players[0]!.id)).toBe('10000');
+    // The next round follows the teams: its 10 points go to the team and to the player who answered.
+    const second = (await hostCommand(f, 'stage.advance', { stageRunId: board })).stageRunId!;
+    await answer(f, 0, second); await close(f, second);
+    expect(await totals(f)).toEqual(new Map([['Red', after], ['Blue', blue]]));
+    expect((await own()).get(f.players[0]!.id)).toBe('20000');
+    // A correction by the host of a member's own score counts for the team too, when it adds up its members.
+    await hostCommand(f, 'score.adjust', { playerId: f.players[2]!.id, amountMilli: '3000', reason: 'Host correction' });
+    expect((await totals(f)).get('Blue')).toBe(carryover ? '3000' : '0');
+  });
+
   it('lets the host type what each re-formed team starts with, fixed once confirmed, and crowns the winning team at the end', async () => {
     const f = await fixture(4, game([quiz('a'), quiz('b', teams('everyone', 'team', { kind: 'reform', form: { split: { kind: 'count', teams: 2 }, formation: 'host' }, carryover: 'manual' }))],
       { teams: { split: { kind: 'count', teams: 2 }, formation: 'host' }, play: teams('everyone', 'team'), finale: { stats: ['teamWinner'] } }));

@@ -53,9 +53,16 @@ export const GallerySchema = z.object({
 }).strict();
 export type Gallery = z.infer<typeof GallerySchema>;
 
-/** The owner's finished games whose files are still kept: My games → Played games. */
+/** The owner's finished games: My games → Played games. `keptUntil`: null once its files are gone (its answers stay). */
 export const PlayedRoomsSchema = z.array(z.object({
-  sessionId: GameIdSchema, title: z.string().max(160), endedAt: z.iso.datetime(), keptUntil: z.iso.datetime(),
+  sessionId: GameIdSchema, title: z.string().max(160), endedAt: z.iso.datetime(), keptUntil: z.iso.datetime().nullable(),
   players: z.number().int().min(0), files: z.number().int().min(0),
-}).strict()).max(200);
+}).strict()).max(500);
 export type PlayedRooms = z.infer<typeof PlayedRoomsSchema>;
+
+/** Every answer of a played game: a column per question, a row per player (or team) with their answer to each, null for none. */
+export const PlayedAnswersSchema = z.object({
+  title: z.string().max(160), endedAt: z.iso.datetime(), questions: z.array(z.string()),
+  rows: z.array(z.object({ name: z.string().max(60), answers: z.array(z.string().nullable()) }).strict()),
+}).strict();
+export type PlayedAnswers = z.infer<typeof PlayedAnswersSchema>;

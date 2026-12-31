@@ -23420,8 +23420,17 @@
     "gallery.all": {
       "en": "All"
     },
+    "gallery.answers": {
+      "en": "Answers"
+    },
+    "gallery.answersFailed": {
+      "en": "The answers didn’t download. Try again."
+    },
     "gallery.answersFile": {
       "en": "{count} answers · text file"
+    },
+    "gallery.answersNone": {
+      "en": "Nobody gave an answer on a phone in “{title}”."
     },
     "gallery.awards": {
       "en": "Awards"
@@ -23541,7 +23550,7 @@
       "en": "Your played games didn’t load. Try again."
     },
     "gallery.playedNone": {
-      "en": "No played games yet. A game shows here once it’s over, while its files are kept."
+      "en": "No played games yet. A game shows here once it’s over."
     },
     "gallery.playedTitle": {
       "en": "Played games"

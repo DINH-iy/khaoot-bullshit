@@ -13,7 +13,7 @@ import { judgeLast, mostBet, nextAnswer, openAnswers, placeBet, startWriting, wr
 import { looksRight } from './looks-right.js';
 import { choose, hidePowers, powerAt, type Room } from './powers.js';
 import { backToBoard, buzz, changeDecision, endBoard, freezeClock, judge, lockedUntil, moreTime, mostStake, nextSquare, openBuzzers, pickSquare, placeStake, showAnswer, startBoard, thawClock,
-  type PointsChange, type QuizBoardState, type SeatAnswer, type Step } from './rules.js';
+  type PointsChange, type QuizBoardQuestion, type QuizBoardState, type SeatAnswer, type Step } from './rules.js';
 
 /**
  * A quiz board in a room (page 70): its rules (rules.ts) on the scene's run. What is played lives in the run's
@@ -25,7 +25,18 @@ export type QuizBoardStage = Extract<StageDefinition, { kind: 'quizboard' }>;
 export type QuizBoardCommand = Extract<GameCommand, { type: `quizBoard.${string}` }>;
 
 /** `live`: the points of this run count in the totals while it is played (scoring/visible-points.ts). */
-const withBoard = (presentation: unknown, state: QuizBoardState) => ({ ...(presentation as object | null), quizBoard: { ...state, live: true } });
+const withBoard = (presentation: unknown, state: QuizBoardState) => ({ ...(presentation as object | null), quizBoard: { ...state, live: true }, ...keep(presentation, state) });
+/**
+ * What everybody answered on their phones, per question by its turn. The board's state only holds the open question, so
+ * they are kept beside it for after the game (gallery/answers.ts). Never leaves the server while the game is played.
+ */
+export interface KeptAnswers { turn: number; place: QuizBoardQuestion['place']; answers: { playerId: string; text: string }[] }
+export const keptAnswers = (presentation: unknown): KeptAnswers[] => (presentation as { quizBoardAnswers?: KeptAnswers[] } | null)?.quizBoardAnswers ?? [];
+function keep(presentation: unknown, { turn, question }: QuizBoardState): { quizBoardAnswers?: KeptAnswers[] } {
+  if (!question?.answers?.length) return {};
+  const answers = question.answers.map(({ playerId, text }) => ({ playerId, text }));
+  return { quizBoardAnswers: [...keptAnswers(presentation).filter(entry => entry.turn !== turn), { turn, place: question.place, answers }] };
+}
 export function readQuizBoard(presentation: unknown): QuizBoardState | null {
   const state = (presentation as { quizBoard?: QuizBoardState & { live?: true } } | null)?.quizBoard;
   return state && typeof state === 'object' && typeof state.phase === 'string' ? state : null;

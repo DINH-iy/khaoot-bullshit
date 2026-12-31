@@ -4667,7 +4667,10 @@ export interface TextKeys {
     | "youGet";
   "gallery":
     | "all"
+    | "answers"
+    | "answersFailed"
     | "answersFile"
+    | "answersNone"
     | "awards"
     | "back"
     | "chat"

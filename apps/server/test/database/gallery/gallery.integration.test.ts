@@ -109,4 +109,23 @@ describe('the gallery of a finished game', () => {
     const credential = await prisma.roomCredential.findFirstOrThrow({ where: { sessionId: r.sessionId, role: 'DISPLAY' } });
     expect(credential.role).toBe('DISPLAY');
   });
+
+  it('keeps listing a game and giving its answers after its files are gone, only to who may host', async () => {
+    const r = await playedRoom(); const answers = `/api/host/played/${r.sessionId}/answers`;
+    expect((await get(answers, r.owner)).statusCode).toBe(404);
+    await prisma.$transaction(tx => closeRoom(tx, r.sessionId));
+    const yearAgo = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000);
+    await prisma.asset.updateMany({ where: { sessionId: r.sessionId }, data: { removedAt: new Date() } });
+    await prisma.gameSession.update({ where: { id: r.sessionId }, data: { endedAt: yearAgo, updatedAt: yearAgo } });
+    const find = async () => (await get('/api/host/played', r.owner)).json().data.find((room: { sessionId: string }) => room.sessionId === r.sessionId);
+    expect(await find()).toMatchObject({ players: 2, files: 0, keptUntil: null });
+    const read = await get(answers, r.owner); expect(read.statusCode).toBe(200);
+    expect(read.json().data).toMatchObject({ endedAt: yearAgo.toISOString(), rows: [{ name: 'Ada', answers: ['My cat'] }] });
+    // It says who voted for whom, so players and the host's screen do not get it.
+    expect((await get(answers)).statusCode).toBe(401); expect((await get(answers, r.players[0]!.cookie)).statusCode).toBe(401);
+    // A try-out or practice room is not a played game.
+    const { state } = await prisma.gameSession.findUniqueOrThrow({ where: { id: r.sessionId } });
+    await prisma.gameSession.update({ where: { id: r.sessionId }, data: { state: { ...(state as object), tryout: true } } });
+    expect(await find()).toBeUndefined();
+  });
 });

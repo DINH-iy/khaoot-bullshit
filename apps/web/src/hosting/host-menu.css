@@ -339,6 +339,10 @@ a.games-problem:hover em { text-decoration: none; translate: 2px 0; transition: 
 .host-card-editors { display: inline-flex; margin-left: auto; }
 .host-panel-body > .host-card-activity { margin: 0; }
 
-/* My games → Played games: finished games whose files are still kept, as list rows. */
+/* My games → Played games: finished games as list rows, each with a button that saves its answers. */
 .played-list { display: flex; flex-direction: column; gap: 4px; min-width: min(520px, 100%); }
+.played-row { display: flex; align-items: center; gap: var(--ui-space-2); }
+.played-row > .ui-row { flex: 1; width: auto; min-width: 0; }
+.played-row > .ui-button { flex: none; }
+@media (pointer: coarse) { .played-row > .ui-button { min-height: var(--ui-target); } }
 .played-note { margin: 8px 0; color: var(--ui-muted); font-size: .875rem; }

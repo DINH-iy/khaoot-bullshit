@@ -204,7 +204,7 @@ function stageOfType(raw: Json, key: string, type: string, prompt: string, durat
         ...(raw['follow'] === true ? { follow: true } : {}),
         // `teamScreen`: the scene's own words on the shared screen and its steps chip (TeamScreenSchema); checked with the game.
         ...(isObject(raw['teamScreen']) ? { teamScreen: raw['teamScreen'] } : {}),
-        // `scores`: the team scores when teams are made again (a later Pick teams scene). Standard: "fresh".
+        // `scores`: what the teams start with (also when they are made again by a later Pick teams scene). Standard: "fresh".
         ...((CARRYOVERS as readonly string[]).includes(text(raw['scores'])) && text(raw['scores']) !== 'fresh' ? { carryover: text(raw['scores']) } : {}) };
     }
     // `"thisRound": true` (or the type "points-this-round"): what the last scored round gave each player, not the totals.

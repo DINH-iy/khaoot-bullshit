@@ -62,7 +62,8 @@ export function answerKeyFor(context: TeamContext | null, playerId: string, own:
 /**
  * Totals for the game's current teams. Lineups chain back while their rule is
  * "keep"; the first lineup with another rule sets the start: "fresh" counts team
- * points from there, "members" also adds the current members' individual scores,
+ * points from there, "members" also adds the current members' individual scores
+ * (not what a round gave to the team and its members both: the team has those already),
  * "redistribute" and "manual" add the start fixed on that lineup when it was confirmed.
  */
 export async function teamStandings(tx: Transaction, sessionId: string, playerTotals: Map<string, bigint>) {
@@ -77,12 +78,21 @@ export async function teamStandings(tx: Transaction, sessionId: string, playerTo
     tx.sessionTeam.findMany({ where: { id: { in: teamIds } } }),
     tx.scoreEntry.groupBy({ by: ['recipientTeamId'], where: { sessionId, recipientTeamId: { in: teamIds }, createdAt: { gte: base.createdAt }, ...revealedOnly }, _sum: { amountMilli: true }, orderBy: { recipientTeamId: 'asc' } }),
   ]);
+  const own = base.info.data!.carryover === 'members' ? await withoutShared(tx, sessionId, lineups.slice(index).map(lineup => lineup.id), playerTotals) : null;
   const earned = new Map(sums.map(row => [row.recipientTeamId!, row._sum.amountMilli ?? 0n])); const start = lineupStart(base);
   return teams.map(team => {
     const memberIds = current.members.filter(member => member.teamId === team.id).map(member => member.playerId);
-    const fromMembers = base.info.data!.carryover === 'members' ? memberIds.reduce((total, id) => total + (playerTotals.get(id) ?? 0n), 0n) : 0n;
+    const fromMembers = own ? memberIds.reduce((total, id) => total + (own.get(id) ?? 0n), 0n) : 0n;
     return { teamId: team.id, name: team.name, color: team.color ?? defaultTeamColor(team.name, 0), memberIds, celebration: readCelebration(team.celebration), total: (earned.get(team.id) ?? 0n) + fromMembers + (start.get(team.name) ?? 0n) };
   }).sort((a, b) => a.total === b.total ? a.name.localeCompare(b.name) : a.total > b.total ? -1 : 1)
     .map(({ total, ...team }) => ({ ...team, amountMilli: total.toString() }));
+}
+/** Players' totals without their share of the rounds these lineups played for the team and its members both. */
+async function withoutShared(tx: Transaction, sessionId: string, lineupIds: string[], playerTotals: Map<string, bigint>): Promise<Map<string, bigint>> {
+  const shared = await tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { AND: [revealedOnly, { sessionId, recipientPlayerId: { not: null },
+    stage: { lineupId: { in: lineupIds }, presentation: { path: ['teamPlay', 'points'], equals: 'both' } } }] }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } });
+  const own = new Map(playerTotals);
+  for (const row of shared) own.set(row.recipientPlayerId!, (own.get(row.recipientPlayerId!) ?? 0n) - (row._sum.amountMilli ?? 0n));
+  return own;
 }
 export { teamContext };
