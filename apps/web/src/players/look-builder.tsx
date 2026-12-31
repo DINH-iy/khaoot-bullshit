@@ -109,15 +109,17 @@ export function LookBuilder({ initial, name, busy, sessionId, onSave, onCancel, 
   // Cancel · Your look · Save on top, the three kinds as a segmented control, and Save my look pinned at the bottom.
   // × closes without saving: where every choice was used at once, the look goes back to how it was (board 52/31).
   const close = () => { clearTimeout(applyTimer.current); if (!confirm && onApply && JSON.stringify(look) !== JSON.stringify(initial)) onApply(initial); onCancel(); };
+  // Lost by closing: a photo or drawing not used yet and, where nothing is used until Save, any choice.
+  const unsaved = Boolean(draftPhoto) || (drawn && drawing.strokes.length > 0) || (confirm && JSON.stringify(look) !== JSON.stringify(initial));
   // Page 52 (boards 52/31–35): × · Your look · the dice (Surprise me) on top, the three kinds as a segmented control, Done pinned
   // at the bottom. The host changing a player's look keeps Cancel · Save on top (the host's screens stay as they are).
-  return <section className="look-builder" aria-labelledby="look-builder-heading">
+  return <section className="look-builder" data-unsaved={unsaved || undefined} aria-labelledby="look-builder-heading">
     {playerId ? <header className="look-bar">
-      <button type="button" className="look-bar-cancel" disabled={working} onClick={onCancel}>{t('cancel')}</button>
+      <button type="button" className="look-bar-cancel" data-popup-close disabled={working} onClick={onCancel}>{t('cancel')}</button>
       <h2 id="look-builder-heading" tabIndex={-1} ref={heading}>{t('lookOf', { name })}</h2>
       <button type="button" className="look-bar-save" disabled={busy || working} onClick={() => void finish()}>{t('saveShort')}</button>
     </header> : <header className="look-bar is-phone">
-      <button type="button" className="look-round" disabled={working} aria-label={t('closeNoSave')} onClick={close}><Icon name="x" size={20} /></button>
+      <button type="button" className="look-round" data-popup-close={(confirm || unsaved) || undefined} disabled={working} aria-label={t('closeNoSave')} onClick={close}><Icon name="x" size={20} /></button>
       <h2 id="look-builder-heading" tabIndex={-1} ref={heading}>{t('yourLook')}</h2>
       <button type="button" className="look-round" disabled={working} aria-label={t('surprise')} title={t('surprise')}
         onClick={() => { setDraftPhoto(undefined); setLook(surprise()); setTab(lastPart.current); }}><Icon name="dices" size={20} /></button>
@@ -161,7 +163,7 @@ export function LookBuilder({ initial, name, busy, sessionId, onSave, onCancel, 
       {/* The button itself says “Sending your picture…”; screen readers hear it once. */}
       {working && <p role="status" className="visually-hidden">{t('sending')}</p>}
       {error && <p role="alert" className="error">{error}</p>}
-      <button type="button" className="primary look-save" disabled={busy} aria-busy={working || undefined} onClick={() => void finish()}>
+      <button type="button" className="primary look-save" data-popup-save data-popup-close disabled={busy} aria-busy={working || undefined} onClick={() => void finish()}>
         {working && <Icon name="loader-circle" size={18} className="join-spinner" />}<span>{working ? t('sending') : finishLabel}</span>
       </button>
     </footer>

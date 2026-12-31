@@ -546,6 +546,8 @@ export const UNDO_SECONDS = 6;
 /** The host steps that can be undone, as the room offers them. */
 export const UNDO_STEPS = ['close', 'reveal', 'next'] as const;
 export type UndoStep = typeof UNDO_STEPS[number];
+/** How long the stamp (“Everybody's in!”) lies on a round that just closed, before the question comes. */
+export const CLOSING_STAMP_MS = 2500;
 /** Round commands available to the phone holding delegated host controls. */
 export const HOST_PHONE_COMMANDS = ['session.start', 'session.pause', 'session.resume', 'stage.close', 'stage.advance', 'stage.explained', 'stage.skipSteps', 'stage.stepBack', 'stage.celebrate', 'stage.reveal', 'stage.hold', 'stage.nextResult', 'stage.resultCards', 'stage.winnerShown', 'answers.show', 'answers.card', 'nextScene.skip', 'nextScene.another'] as const;
 /** Whether the phone with the host controls may send this as the host. Draw together's own moves stay the player's; only going on is the host's. */

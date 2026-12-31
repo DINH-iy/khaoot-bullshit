@@ -2,7 +2,7 @@ import { Component, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { createPortal } from 'react-dom';
 import type { NextSceneKey, NextSceneView, RoomSnapshot } from '@party/contracts';
 import { reducedMotion } from './motion.js';
-import { arrivingMs } from './running.js';
+import { arrivingMs, mayWaitMs, playsMs, wholeMs } from './running.js';
 import { copyScreen, ready, settle } from './copy.js';
 import { Over, Under, type Player } from './decor.js';
 import { facePlaces, middle } from './faces.js';
@@ -17,7 +17,7 @@ interface Props {
   on: 'screen' | 'host' | 'phone' | null; lookClass: string; lookStyle: CSSProperties | undefined;
 }
 interface Going { view: NextSceneView; old: HTMLElement | null; live: HTMLElement; parent: HTMLElement }
-const PHONE_FADE_MS = 220; const SOFT_MS = 450; const LEAST_MS = 200;
+const PHONE_FADE_MS = 220;
 const screenIn = ({ root, on }: Props) => on === 'screen' ? root.current : on === 'host' ? root.current?.querySelector<HTMLElement>('.hr-screen-scaler > .room') ?? null : null;
 
 /**
@@ -71,14 +71,14 @@ function Playing({ view, old, live, parent, players, offset, lookClass, lookStyl
     const u = parent.clientWidth / 1440; for (const layer of [under.current, over.current]) if (layer) layer.style.transform = `scale(${u})`;
     dress(name, left, live, u);
     const find = (part: string): Iterable<Element> => part === 'old' ? [left] : part === 'new' ? [live] : over.current?.querySelectorAll(`[data-ns="${part}"]`) ?? [];
-    const time = () => arrivingMs(view, Date.now() + offset); const whole = reduced || name !== view.key ? Math.min(view.ms, SOFT_MS) : view.ms;
+    const time = () => arrivingMs(view, Date.now() + offset); const whole = wholeMs(view.ms, reduced || name !== view.key);
     let running = animate(name, tracksOf(name, { flip: view.flip, focus: middle(facePlaces(row.length)[0]) }), find, whole, { paused: true });
     // Pictures and letters first; not there in time: Soft, which needs the least of them.
-    void ready(live, name === 'soft' ? time() - SOFT_MS : time() - whole).then(there => {
+    void ready(live, mayWaitMs(whole, time())).then(there => {
       if (gone) return;
       if (!there && name !== 'soft') { setName('soft'); return; }
       // Never over the scene's own time: a screen that heard of it late plays it faster, or not at all.
-      const ms = Math.min(whole, time()); if (ms < LEAST_MS) { done.current(); return; }
+      const ms = playsMs(whole, time()); if (ms === null) { done.current(); return; }
       for (const animation of running) { animation.updatePlaybackRate(whole / ms); animation.play(); }
       timer = setTimeout(() => done.current(), ms);
     });

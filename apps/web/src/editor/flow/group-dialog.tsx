@@ -19,8 +19,7 @@ function GroupDialog({ title, onClose, children }: { title: string; onClose: () 
       event.preventDefault();
       const picker = dialog.current?.querySelector('.color-pop');
       if (picker) picker.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); else onClose();
-    }}
-    onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
+    }}>
     <h2 id={id}>{title}</h2>
     {children}
   </dialog>;
@@ -33,13 +32,13 @@ export function RenameGroupDialog({ name, fallback, onClose, onSave }: {
   const controls = useTexts('editor-controls');
   const [value, setValue] = useState(name ?? '');
   return <GroupDialog title={t('renameGroup')} onClose={onClose}>
-    <form onSubmit={event => { event.preventDefault(); onSave(value.trim()); }}>
+    <form data-unsaved={value !== (name ?? '') || undefined} onSubmit={event => { event.preventDefault(); onSave(value.trim()); }}>
       <label>{t('groupNameField')}<input autoFocus onFocus={event => event.currentTarget.select()} value={value} placeholder={fallback}
         maxLength={FLOW_GROUP_NAME_MAX} onChange={event => setValue(event.currentTarget.value)} /></label>
       <p className="hint">{t('groupNameHint')}</p>
       <div className="actions">
         <button type="button" onClick={onClose}>{controls('cancel')}</button>
-        <button className="primary" type="submit">{t('saveGroupName')}</button>
+        <button className="primary" type="submit" data-popup-save>{t('saveGroupName')}</button>
       </div>
     </form>
   </GroupDialog>;
@@ -51,7 +50,7 @@ export function GroupColourDialog({ colour, onClose, onSelect }: {
   const t = useTexts('editor-flow');
   const label = useTexts('flow-group-colours');
   const controls = useTexts('editor-controls');
-  const [custom, setCustom] = useState(() => colour?.startsWith('#') ? colour : '#b8430f');
+  const [first] = useState(() => colour?.startsWith('#') ? colour : '#b8430f'); const [custom, setCustom] = useState<string>(first);
   return <GroupDialog title={t('groupColour')} onClose={onClose}>
     <div className="flow-group-colours">
       {(['default', ...FLOW_GROUP_COLOURS] as const).map(choice => {
@@ -61,9 +60,9 @@ export function GroupColourDialog({ colour, onClose, onSelect }: {
         </button>;
       })}
     </div>
-    <div className="flow-group-custom-colour">
+    <div className="flow-group-custom-colour" data-unsaved={custom !== first || undefined}>
       <ColorPicker value={custom} onChange={setCustom} label={label('custom')} opaque>{label('custom')}</ColorPicker>
-      <button type="button" className="primary" disabled={custom === colour} onClick={() => onSelect(custom)}>{label('apply')}</button>
+      <button type="button" className="primary" data-popup-save disabled={custom === colour} onClick={() => onSelect(custom)}>{label('apply')}</button>
     </div>
     <div className="actions"><button type="button" onClick={onClose}>{controls('cancel')}</button></div>
   </GroupDialog>;

@@ -9,7 +9,7 @@ export function LanesResult({ entrants, share, label, foot, extra }: { entrants:
   /** Everyone else in a row under the lanes: the players under their teams on a scoreboard, with a small word. */ foot?: { entrants: readonly Entrant[]; word: (entrant: Entrant) => ReactNode } | undefined; /** Something on a face (a reaction). */ extra?: ((entrant: Entrant) => ReactNode) | undefined }) {
   const teams = entrants.every(entrant => entrant.team); const lane = lanes(entrants.length, teams, Boolean(foot)); const rest = foot?.entrants ?? entrants.slice(lane.shown); const thin = !teams && entrants.length > 5;
   const size = lane.height / (teams ? 150 : 116); const number = (value: number, small: number) => thin ? small : Math.round(value * Math.min(1, size));
-  const row = lane.rest && fitFaces(rest.length, foot && rest.length > 20 ? 1150 : 1312, lane.rest.height - (foot ? 24 : 0), { largest: 45, gap: foot ? 14 : 5 });
+  const row = lane.rest && fitFaces(rest.length, foot && rest.length > 20 ? 1150 : 1312, lane.rest.height - (foot ? 30 : 0), { largest: 45, gap: foot ? 14 : 5 });
   return <>
     {entrants.slice(0, lane.shown).map((entrant, index) => {
       const { team } = entrant; const face = team ? number(93, 85) : number(130, 85); const names = team ? number(entrants.length > 2 ? 40 : 46, 27) : number(42, 27); const length = barLength(share(entrant), lane);
@@ -26,6 +26,6 @@ export function LanesResult({ entrants, share, label, foot, extra }: { entrants:
       </div>;
     })}
     {lane.rest && row && <div className="res-faces" style={{ ...at(64, lane.rest.top, 1312, lane.rest.height), gap: u(foot ? 14 : 5), ...(foot ? { flexWrap: 'nowrap' as const, alignItems: 'center' } : {}) }}>
-      {rest.slice(0, row.shown).map((entrant, index) => foot ? <span key={entrant.key} className="res-column res-in" style={{ flex: 'none', ...when(arrival(index, row.shown, .4)) }}><span className="res-small"><Face entrant={entrant} size={row.size} />{extra?.(entrant)}</span><b style={{ fontSize: u(17), lineHeight: 1.25 }}>{foot.word(entrant)}</b></span> : <Small key={entrant.key} entrant={entrant} size={row.size} delay={arrival(index, row.shown, .4)} />)}<More count={row.more} /></div>}
+      {rest.slice(0, row.shown).map((entrant, index) => foot ? <span key={entrant.key} className="res-column res-in" style={{ flex: 'none', ...when(arrival(index, row.shown, .4)) }}><span className="res-small"><Face entrant={entrant} size={row.size} />{extra?.(entrant)}</span><b style={{ fontSize: u(24), lineHeight: 1.2 }}>{foot.word(entrant)}</b></span> : <Small key={entrant.key} entrant={entrant} size={row.size} delay={arrival(index, row.shown, .4)} />)}<More count={row.more} /></div>}
   </>;
 }

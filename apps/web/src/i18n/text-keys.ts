@@ -10746,6 +10746,12 @@ export interface TextKeys {
     | "people"
     | "stillLoading"
     | "undo"
+    | "unsavedKeep"
+    | "unsavedLeave"
+    | "unsavedSave"
+    | "unsavedText"
+    | "unsavedTitle"
+    | "unsavedTitleNoSave"
     | "working";
   "undercover":
     | "afterClues"

@@ -55,6 +55,7 @@ export function RoomWordsDialog({ state, sessionId, onClose }: { state: RoomSnap
   const [tab, setTab] = useState<typeof games[number]>(games.find(game => game === playing) ?? (drawing ? 'draw-together' : games[0]!));
   const shown = (game: typeof games[number]) => games.includes(game) && (!drawing || tab === game);
   const [ideas, setIdeas] = useState<string[]>(own.ideas ?? []); const [fill, setFill] = useState(own.fillIdeas !== false);
+  const chosen = JSON.stringify([words, pairs, ideas, fill]); const [start] = useState(chosen);
   const [typed, setTyped] = useState(''); const [skipped, setSkipped] = useState<{ count: number; reason: Skip } | null>(null);
   const [busy, setBusy] = useState(false); const [failed, setFailed] = useState(false);
   const anchor = useRef<HTMLSpanElement>(null); const box = useRef<HTMLDialogElement>(null); const input = useRef<HTMLInputElement>(null);
@@ -70,16 +71,17 @@ export function RoomWordsDialog({ state, sessionId, onClose }: { state: RoomSnap
   }, [root]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Typed or pasted words: each becomes a chip; what cannot be a Hangman word is counted as skipped.
-  const add = (text: string) => {
-    const parts = text.split(/[\n,;]+/).map(part => part.trim()).filter(Boolean); if (!parts.length) return;
+  const withWords = (text: string) => {
+    const parts = text.split(/[\n,;]+/).map(part => part.trim()).filter(Boolean);
     let next = [...words]; let count = 0; let reason: Skip = 'notAWord';
     for (const part of parts) {
       const parsed = HangmanWordSchema.safeParse(part);
       if (!parsed.success) { count++; reason = skipReason(part); continue; }
       if (!next.includes(parsed.data) && next.length < MAX_WORDS) next = [...next, parsed.data];
     }
-    setWords(next); setTyped(''); setSkipped(count ? { count, reason } : null);
+    return { next, skipped: count ? { count, reason } : null };
   };
+  const add = (text: string) => { if (!/[^\s,;]/.test(text)) return; const { next, skipped: left } = withWords(text); setWords(next); setTyped(''); setSkipped(left); };
   const onKey = (event: ReactKeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter' || event.key === ',') { event.preventDefault(); add(typed); }
     else if (event.key === 'Backspace' && !typed && words.length) setWords(words.slice(0, -1));
@@ -87,8 +89,9 @@ export function RoomWordsDialog({ state, sessionId, onClose }: { state: RoomSnap
   const setPair = (index: number, side: 0 | 1, value: string) => setPairs(pairs.map((pair, at) => at === index ? (side === 0 ? [value, pair[1]] : [pair[0], value]) : pair));
   const filled = pairs.filter(([a, b]) => a.trim() || b.trim());
   const badPairs = filled.filter(pair => !UndercoverPairSchema.safeParse(pair.map(part => part.trim())).success).length;
+  // A word still in the field counts too.
   const save = () => {
-    const body = { words: games.includes('hangman') ? words : own.words,
+    const body = { words: games.includes('hangman') ? withWords(typed).next : own.words,
       pairs: games.includes('undercover') ? filled.flatMap(pair => { const parsed = UndercoverPairSchema.safeParse(pair.map(part => part.trim())); return parsed.success ? [parsed.data] : []; }).slice(0, MAX_PAIRS) : own.pairs,
       ...(drawing ? { ideas, fillIdeas: fill } : {}) };
     setBusy(true); setFailed(false);
@@ -100,7 +103,7 @@ export function RoomWordsDialog({ state, sessionId, onClose }: { state: RoomSnap
     : badPairs ? w(badPairs === 1 ? 'pairSkippedOne' : 'pairSkippedMany', { count: badPairs }) : '';
 
   const dialog = <dialog ref={box} className={`rw-dialog${drawing ? ' has-tabs' : ''}`} aria-labelledby={`${id}-title`} aria-describedby={`${id}-sub`}
-    onCancel={event => { event.preventDefault(); onClose(); }} onPointerDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+    data-unsaved={(Boolean(typed.trim()) || chosen !== start) || undefined} onCancel={event => { event.preventDefault(); onClose(); }}>
       <header className="rw-head"><span className="rw-head-icon" aria-hidden="true"><Icon name="type" size={16} /></span>
         <span className="rw-head-text"><h2 id={`${id}-title`}>{w('title')}</h2><span id={`${id}-sub`}>{w(drawing ? 'subFromNext' : 'sub')}</span></span>
         <button type="button" className="rw-icon" aria-label={w('close')} title={w('close')} onClick={onClose}><Icon name="x" size={16} /></button></header>
@@ -135,7 +138,7 @@ export function RoomWordsDialog({ state, sessionId, onClose }: { state: RoomSnap
         {anything && <button type="button" className="rw-clear" disabled={busy} onClick={clearAll}>{w('clearAll')}</button>}
         <span className="rw-grow" />
         {note && <span className={`rw-note${failed ? ' is-error' : ''}`} role={failed ? 'alert' : 'status'}>{note}</span>}
-        <button type="button" className="rw-save" disabled={busy} onClick={save}>{w('save')}</button>
+        <button type="button" className="rw-save" data-popup-save disabled={busy} onClick={save}>{w('save')}</button>
       </footer>
   </dialog>;
   return <><span ref={anchor} hidden />{root && createPortal(dialog, root)}</>;

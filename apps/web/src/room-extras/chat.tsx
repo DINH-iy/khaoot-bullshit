@@ -96,7 +96,7 @@ export function RoomChat({ state, onGifs, startChannel, startPartner }: { state:
     : message.gif ? <span className="chat-gif"><img src={message.gif.url} width={message.gif.width} height={message.gif.height} alt={t('gifFrom', { name: message.name })} loading="lazy" referrerPolicy="no-referrer" />
       <span className="chat-gif-badge" aria-hidden="true">{t('gifBadge')}</span></span>
     : <p>{message.text}</p>;
-  const viewer = viewing?.picture && <div className="chat-viewer" role="dialog" aria-modal="true" aria-label={t('picture', { name: viewing.name })}
+  const viewer = viewing?.picture && <div className="chat-viewer" data-popup-backdrop role="dialog" aria-modal="true" aria-label={t('picture', { name: viewing.name })}
     onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); event.preventDefault(); setViewing(null); } }}>
     <ChatPhoto url={pictureUrl(viewing.picture.id)} width={viewing.picture.width} height={viewing.picture.height} alt={t('picture', { name: viewing.name })} />
     <div className="chat-viewer-actions">
@@ -104,7 +104,7 @@ export function RoomChat({ state, onGifs, startChannel, startPartner }: { state:
       {!host && viewing.from !== me && <button type="button" disabled={pending || reported.includes(viewing.id)} onClick={() => report(viewing.id)}>{t(reported.includes(viewing.id) ? 'reported' : 'report')}</button>}
       {host && <button type="button" className="danger" disabled={pending} onClick={() => void submit(`${path}/moderation`, { action: 'remove', messageId: viewing.id }, () => setViewing(null))}>
         <Icon name="trash-2" size={18} />{t('removePicture')}</button>}
-      <button type="button" autoFocus onClick={() => setViewing(null)}>{t('closePicture')}</button>
+      <button type="button" data-popup-close autoFocus onClick={() => setViewing(null)}>{t('closePicture')}</button>
     </div>
   </div>;
 

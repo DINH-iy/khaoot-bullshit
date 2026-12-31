@@ -18,8 +18,12 @@ export const nextSceneMs = (key: NextSceneKey, speed: NextSceneSpeed = 'normal')
 /** The longest a screen waits for the next scene's pictures and letters; not there by then: Soft. */
 export const NEXT_SCENE_WAIT_MS = 1000;
 
-/** Time for the news of the animation to reach every screen: the scene's clock starts this much after it. */
-export const NEXT_SCENE_SLACK_MS = 250;
+/**
+ * Time for the news of the animation to reach every screen: the scene's clock starts this much after it. The shared screen
+ * hears of it after the command, the server's next look at its notices (up to 250 ms), the screen's own 150 ms wait and a
+ * sync; with less than that the animation is hurried, or not there at all.
+ */
+export const NEXT_SCENE_SLACK_MS = 800;
 
 /** The big ones: what *Surprise me* takes for a new round. */
 export const BIG_NEXT_SCENES = ['stripes', 'shapes', 'paint', 'bus'] as const satisfies readonly NextSceneKey[];

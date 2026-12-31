@@ -1204,7 +1204,7 @@ Compared on 25 Dec 2026 with `npm run design:compare` on `?components=ready` (sc
 | Phone, small (up to 700 high) | Not drawn | Medal and points beside each other, three facts in one row | The bottom fell off the screen. |
 | Teams with a combined score | — | Bars for the teams; elsewhere a team tile in place of a face | No board per game; owner's OK. |
 | Too few teams | Not enough players | The same screen, with teams | One screen for both. |
-| Scoreboard, players and teams together | — | The teams' bars with the players' small faces and totals under them | No board. |
+| Scoreboard, players and teams together | — | The teams' bars with the players' small faces and totals under them; the scores also show while they are all 0 | No board; the owner missed the scores (31 Dec 2026). |
 | Scoreboard with pictures or text boxes of the maker, or *Points this round* | — | The list as it was | The maker placed things around that list; saved games may not change. |
 | Scoreboard in the editor | — | Its heading is changed in the panel, not on the canvas | The heading is now the small line at the top left. |
 | Map games | The answer as title | Who was closest once the places show, the answer under it | Owner's OK. |
@@ -1254,6 +1254,7 @@ Compared on 25 Dec 2026 with `npm run design:compare` on `?components=ready` (sc
 | Letters | Roboto Slab and Inter | The style's own fonts | As in 62 Paper; the titles stand a few pixels lower because of it. |
 | Heads or Tails that lands when the guesses close, and Roulette | The question first | The result at once, as before | The server flips and spins as it closes; the coin's moment is the maker's own setting. A coin the host flips has the question. |
 | Name at the top left | The game or the map game | The maker's own question when there is one | The result has the same line, so it does not change on the way. |
+| How long the stamp stays | About a second | 2.5 seconds; with an automatic result within 4 seconds there is only the stamp | The owner's decision (31 Dec 2026): it was gone before it was read. |
 | Stamp | The game behind it at 30 percent | The same; a game whose screen goes empty when it closes has only its title behind the stamp | The game's own screen stays, nothing is drawn for it. |
 | Photos, order items, challenge prizes | Own icons and pictures | The real photos; words only; a trophy on each | As on page 60: items have no picture, prizes no icon. |
 | Map games | A flag and a name on every map | The real flag, shape or country of the round, otherwise the drawing of *How it works* | Only what the players already saw may show. |
@@ -1338,7 +1339,7 @@ Compared on 25 Dec 2026 with `npm run design:compare` on `?components=ready` (sc
 | A new round | Three animations in the table | The four big ones, Paint too | The text says "the big ones"; the table and the text differ. |
 | A round with the standard Beams | — | An animation first, then the beams | It is not a graphic the maker chose. |
 | *Next up* | On every result | Not when the coming scene has a fixed animation; a question shows its kind, not its text | Nothing is left to choose; the question stays a surprise. |
-| The clock | Starts after the animation | 0.25 second later, up to 1 second more when the scene has a picture | Every screen gets the time to hear of it and to load the picture. |
+| The clock | Starts after the animation | 0.8 second later, up to 1 second more when the scene has a picture | Every screen gets the time to hear of it and to load the picture. |
 | Old screen with an embedded video or a live 3D map | — | That part can be empty while it leaves | A browser cannot copy it. |
 | Close-up | Closes on the leader | On somebody at random when scores are secret or shared | Who leads stays secret. |
 | Stripes and Shapes | The same colours in the same order | The order moves on each time | Asked for: another colour each time (26 Dec 2026). |

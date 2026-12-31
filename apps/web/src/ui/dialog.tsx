@@ -14,7 +14,9 @@ type Action = { label: string; onClick: () => void; kind?: ButtonKind; busy?: bo
  * phones (`surface="phone"`) a bottom sheet with a grabber and full-width buttons. Esc, ✕ and the scrim close it;
  * focus moves to the title on open and back to what opened it on close; Tab stays inside.
  */
-export function Dialog({ title, sub, tabs, tab, onTab, children, primary, secondary, onClose, surface = 'desktop', width = 520, danger = false, icon, footNote, className }: {
+export function Dialog({ title, sub, tabs, tab, onTab, children, primary, secondary, onClose, surface = 'desktop', width = 520, danger = false, icon, footNote, className, unsaved = false }: {
+  /** Something typed or changed that only the primary action saves: a press outside and Escape ask first. */
+  unsaved?: boolean | undefined;
   /** An extra class on the panel, for a dialog with its own layout (the mixer). */
   className?: string | undefined;
   /** A small drawing before the title (the boards' dialogs: the prefab's box, the course's flag…). */
@@ -74,13 +76,13 @@ export function Dialog({ title, sub, tabs, tab, onTab, children, primary, second
   }, [onClose]);
   const phone = surface === 'phone';
   return createPortal(<div className={`ui-scrim${phone ? ' phone' : ''}`} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <div ref={panel} className={className ? `ui-dialog ${className}` : 'ui-dialog'} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={sub ? subId : undefined}
+    <div ref={panel} className={className ? `ui-dialog ${className}` : 'ui-dialog'} role="dialog" aria-modal="true" data-unsaved={unsaved || undefined} aria-labelledby={titleId} aria-describedby={sub ? subId : undefined}
       style={{ '--dialog-width': `${width}px`, ...(origin && !phone ? { transformOrigin: origin } : {}), ...(drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : {}) } as CSSProperties}>
       {phone && <span className="ui-grabber" aria-hidden="true" title={t('closeSheet')} {...grab} />}
       <div className="ui-dialog-head" {...(phone ? grab : {})}>
         {icon && <span className="ui-dialog-icon" aria-hidden="true"><Icon name={icon} size={18} /></span>}
         <div className="ui-dialog-titles"><h2 id={titleId} ref={heading} tabIndex={-1} className="ui-ell">{title}</h2>{sub && <p id={subId}>{sub}</p>}</div>
-        <button type="button" className="ui-dialog-close ui-press" aria-label={t('close')} title={t('close')} onClick={onClose}><Icon name="x" size={18} /></button>
+        <button type="button" className="ui-dialog-close ui-press" data-popup-close aria-label={t('close')} title={t('close')} onClick={onClose}><Icon name="x" size={18} /></button>
       </div>
       {tabs && tabs.length > 0 && <div className="ui-dialog-tabs" role="tablist" aria-label={title}>
         {tabs.map(entry => <button key={entry.value} type="button" role="tab" className="ui-press ui-ell" title={entry.label} aria-selected={entry.value === tab}
@@ -92,7 +94,7 @@ export function Dialog({ title, sub, tabs, tab, onTab, children, primary, second
         {footNote && <small className="ui-dialog-foot-note">{footNote}</small>}
         {secondary && <Button kind={secondary.kind ?? 'secondary'} size={phone ? 'lg' : 'md'} full={phone} label={secondary.label} onClick={secondary.onClick}
           {...(secondary.busy === undefined ? {} : { busy: secondary.busy })} {...(secondary.disabled === undefined ? {} : { disabled: secondary.disabled })} />}
-        {primary && <Button kind={primary.kind ?? (danger ? 'danger' : 'primary')} solid={danger} size={phone ? 'lg' : 'md'} full={phone} label={primary.label} onClick={primary.onClick}
+        {primary && <Button savesPopup={unsaved} kind={primary.kind ?? (danger ? 'danger' : 'primary')} solid={danger} size={phone ? 'lg' : 'md'} full={phone} label={primary.label} onClick={primary.onClick}
           {...(primary.busy === undefined ? {} : { busy: primary.busy })} {...(primary.disabled === undefined ? {} : { disabled: primary.disabled })}
           {...(phone || !primary.kbd ? {} : { kbd: primary.kbd })} />}
       </div>}

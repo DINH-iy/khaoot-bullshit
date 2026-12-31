@@ -32,7 +32,7 @@ export function InvitePanel({ gameId, role, onClose }: { gameId: string; role: H
   const allow = (person: PersonRow) => { setBusy(true); setError(''); void roomApi(`/api/host/people/${person.id}/editor`, { canEdit: true }).then(paging.reload).catch(() => setError(t('didNotWork'))).finally(() => setBusy(false)); };
   const plain = `${location.origin}/?edit=${gameId}`;
   // Board DlgShare: the search on top with the people found under it; who works on this game; the plain link at the foot.
-  return <section className="game-settings-panel invite-panel" aria-labelledby="invite-heading" onKeyDown={event => { if (event.key === 'Escape') onClose(); }}>
+  return <section className="game-settings-panel invite-panel" data-popup aria-labelledby="invite-heading" onKeyDown={event => { if (event.key === 'Escape') onClose(); }}>
     <div className="invite-head"><div><h2 id="invite-heading" ref={heading} tabIndex={-1}>{t('shareTitle')}</h2><p>{t('shareSub')}</p></div>
       <button type="button" className="invite-close" aria-label={t('close')} title={t('close')} onClick={onClose}><Icon name="x" size={18} /></button></div>
     <div className="invite-body">

@@ -45,7 +45,7 @@ export function ReplaceSceneDialog({ definition, node, onChange, onClose }: {
   const choice: SceneChoice | undefined = type ? { type, ...(SCENE_VARIANTS[type]?.[0] ? { variant: SCENE_VARIANTS[type]![0]!.key } : {}) } : undefined;
   const next = choice && replaceScene(definition, node, choice);
   const text = cardText(definition, node);
-  return <Dialog title={t('action')} sub={`${text.banner || text.title} · ${text.label}`} width={640} onClose={onClose}
+  return <Dialog title={t('action')} sub={`${text.banner || text.title} · ${text.label}`} width={640} unsaved={type !== undefined} onClose={onClose}
     secondary={{ label: t('back'), onClick: onClose }}
     primary={{ label: t('confirm'), disabled: !next || typeof next === 'string', onClick: () => { if (next && typeof next !== 'string') { onChange(next); onClose(); } } }}>
     <div className="replace-tiles" role="group" aria-label={t('action')}>{SCENE_TYPES.filter(entry => entry.type !== 'draw-routes').map(entry =>

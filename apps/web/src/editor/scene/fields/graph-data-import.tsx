@@ -61,7 +61,7 @@ export function GraphDataImport({ definition, gameId, pending = [], destination,
   const [column, setColumn] = useState(0);
   const [split, setSplit] = useState(0);
   const [error, setError] = useState(false);
-  const [fileName, setFileName] = useState('');
+  const [fileName, setFileName] = useState(''); const [used, setUsed] = useState<string>();
   const latestRead = useRef(0);
   const slider = useId();
   const cutoffs = table ? graphCutoffs(table.axis) : [];
@@ -154,7 +154,11 @@ export function GraphDataImport({ definition, gameId, pending = [], destination,
     setRemoteSeries([]);
   };
 
-  return <div className="graph-data-import">
+  // Pasted text or a file's data that was not used yet.
+  const own = (localTable !== undefined || paste.trim() !== '') && used !== `${fileName}\n${paste}`;
+  const give: typeof onImport = (picked, others) => { setUsed(`${fileName}\n${paste}`); onImport(picked, others); };
+
+  return <div className="graph-data-import" data-unsaved={own || undefined}>
     <div className="graph-dialog-body graph-import-content" role="region" aria-label={t('importData')}>
       {table && candidate ? <div className="graph-dialog-surface graph-import-review">
         <div className="graph-import-controls">
@@ -228,9 +232,9 @@ export function GraphDataImport({ definition, gameId, pending = [], destination,
     {candidate ? <footer className="graph-dialog-footer">
       <button type="button" className="small-button" onClick={changeData}>{t('changeData')}</button>
       {fresh.length > 0 && <button type="button" className="small-button" disabled={allCount > slots}
-        onClick={() => onImport(destination === 'library' && selectedSaved ? undefined : candidate, fresh)}>{editor('importAll')}</button>}
+        onClick={() => give(destination === 'library' && selectedSaved ? undefined : candidate, fresh)}>{editor('importAll')}</button>}
       <button type="button" className="configuration-apply" disabled={destination === 'library' && (selectedSaved || slots <= 0)}
-        onClick={() => onImport(candidate, [])}>{t('useData')}</button>
+        data-popup-save onClick={() => give(candidate, [])}>{t('useData')}</button>
     </footer> : method !== 'file' && <footer className="graph-dialog-footer">
       {method === 'url' ? <button type="button" className="configuration-apply" disabled={loadingUrl || !url.trim()} onClick={() => void loadUrl()}>
         {t(loadingUrl ? 'loadingUrl' : 'readUrl')}

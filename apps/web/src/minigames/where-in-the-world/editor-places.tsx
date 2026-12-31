@@ -80,6 +80,10 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
   const [photoAnswer, setPhotoAnswer] = useState<'spot' | 'town'>('spot');
   // Players add their own photos in the lobby (page 42): how many each, and when the screens say whose it is.
   const [players, setPlayers] = useState<GeoPlayersPhotos | null>(settings.players ?? null);
+  // What the author chose, against how it stood when they first touched the window: places drawn on opening and photos looked up are not their work.
+  const picked = JSON.stringify([tab, pack, level, area, liveChoice, count, sources, players, rows.map(row => [row.round.answer, row.round.kept])]);
+  const [touched, setTouched] = useState(false); const [before, setBefore] = useState(picked);
+  if (!touched && before !== picked) setBefore(picked);
 
   /** Draws places for the rows not kept (and up to `wanted` rows), from the pack as chosen. */
   const draw = async (wanted: number, keep: Row[], choice = { pack, level, area }) => {
@@ -265,8 +269,8 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
     </dialog>;
   }
 
-  return <dialog ref={dialog} className="places-dialog" aria-labelledby={id} onCancel={event => { event.preventDefault(); onCancel(); }}
-    onClick={event => { if (event.target === event.currentTarget) onCancel(); }}>
+  return <dialog ref={dialog} className="places-dialog" data-unsaved={(touched && picked !== before) || undefined} aria-labelledby={id} onCancel={event => { event.preventDefault(); onCancel(); }}
+    onPointerDownCapture={() => setTouched(true)} onKeyDownCapture={() => setTouched(true)}>
     <header><Icon name="globe" size={18} /><h2 id={id}>{g('plTitle')}</h2>
       <button type="button" className="places-close" aria-label={g('plClose')} title={g('plClose')} onClick={onCancel}><Icon name="x" size={18} /></button></header>
     <div className="places-body">
@@ -333,7 +337,7 @@ function PlacesDialog({ settings, onCancel, onApply }: { settings: Settings; onC
     <footer><span>{g(tab === 'photos' ? 'plFootPhotos' : tab === 'hand' ? 'plFootHand' : examples ? 'plFootLive' : 'plFootPack')}
       {credit && <small className="places-credit">{credit}</small>}</span>
       <button type="button" className="places-cancel ui-press" onClick={onCancel}>{g('plCancel')}</button>
-      <button type="button" className="places-apply ui-press" disabled={!canApply} onClick={apply}>{g('plApply')}</button></footer>
+      <button type="button" className="places-apply ui-press" data-popup-save disabled={!canApply} onClick={apply}>{g('plApply')}</button></footer>
     {pinDialog}
   </dialog>;
 
@@ -467,7 +471,7 @@ function PinDialog({ row, onCancel, onPlace }: { row: Row; onCancel: () => void;
   const [answer, setAnswer] = useState<GeoAnswer | null>(null);
   const mapApi = useRef<MapApi | null>(null);
   const spot = (at: GeoPoint) => setAnswer({ kind: 'spot', at });
-  return <dialog ref={dialog} className="places-pin-dialog" aria-labelledby={id} onCancel={event => { event.preventDefault(); onCancel(); }}>
+  return <dialog ref={dialog} className="places-pin-dialog" data-unsaved={answer !== null || undefined} aria-labelledby={id} onCancel={event => { event.preventDefault(); onCancel(); }}>
     <header>{stillOf(row.round) && <img src={stillOf(row.round)!} alt="" />}
       <span><h2 id={id}>{g('plPinTitle')}</h2><small>{g('plPinText')}</small></span></header>
     <div className="places-pin-map">
@@ -481,6 +485,6 @@ function PinDialog({ row, onCancel, onPlace }: { row: Row; onCancel: () => void;
       <ZoomButtons api={mapApi} />
     </div>
     <footer><button type="button" className="places-cancel ui-press" onClick={onCancel}>{g('plCancel')}</button>
-      <button type="button" className="places-apply ui-press" disabled={!answer} onClick={() => answer && onPlace(answer)}>{g('plUsePlace')}</button></footer>
+      <button type="button" className="places-apply ui-press" data-popup-save disabled={!answer} onClick={() => answer && onPlace(answer)}>{g('plUsePlace')}</button></footer>
   </dialog>;
 }

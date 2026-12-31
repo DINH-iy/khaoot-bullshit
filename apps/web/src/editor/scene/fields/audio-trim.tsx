@@ -170,14 +170,14 @@ function Stepper({ label, name, value, onChange, snap, snapLabel, icon }: { labe
 function SaveSong({ item, request, busy, useLabel, spaceLeft, playing, onPlay, onCancel, onSave }: { item: LibraryItem; request: TrimRequest; busy: boolean; useLabel?: string | undefined; spaceLeft?: string | undefined; playing: boolean;
   onPlay: () => void; onCancel: () => void; onSave: (request: TrimRequest, use: boolean) => void }) {
   const t = useTexts('audio-edit');
-  const [name, setName] = useState(`${item.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 115)} clip`);
+  const [firstName] = useState(`${item.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 115)} clip`); const [name, setName] = useState(firstName);
   const [quality, setQuality] = useState<AudioQuality>('standard'); const [use, setUse] = useState(Boolean(useLabel));
   const length = request.end - request.start; const megabytes = (AUDIO_QUALITIES[quality] * 1000 / 8 * length / 1048576);
   const fades = [request.fadeIn ? t('fadeInShort', { seconds: shown(request.fadeIn) }) : '', request.fadeOut ? t('fadeOutShort', { seconds: shown(request.fadeOut) }) : ''].filter(Boolean);
   const submit = () => { if (name.trim() && !busy) onSave({ ...request, name: name.trim(), ...(quality === 'standard' ? {} : { quality }) }, use); };
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
   const sizeLabel = megabytes < .1 ? '0.1' : megabytes.toFixed(1);
-  return <Dialog title={t('saveTitle')} sub={t('saveSub')} width={460} onClose={onCancel} footNote={spaceLeft ? t('usesOfLeft', { size: sizeLabel, left: spaceLeft }) : undefined}
+  return <Dialog title={t('saveTitle')} sub={t('saveSub')} width={460} unsaved={name !== firstName || quality !== 'standard' || use !== Boolean(useLabel)} onClose={onCancel} footNote={spaceLeft ? t('usesOfLeft', { size: sizeLabel, left: spaceLeft }) : undefined}
     primary={{ label: t('saveSong'), onClick: submit, disabled: !name.trim() || busy, busy, kbd: mac ? '⌘ ↵' : 'Ctrl ↵' }} secondary={{ label: t('cancel'), onClick: onCancel, kbd: 'Esc' }}>
     <form className="trim-save" onSubmit={event => { event.preventDefault(); submit(); }} onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); submit(); } }}>
       <div className="trim-save-clip"><span className="trim-save-icon" aria-hidden="true"><Icon name="music" size={18} /></span>

@@ -86,10 +86,10 @@ export function useSavedStyles() {
 /** "Save as new style": names the current look and adds it to the saved styles. */
 export function NewStyleDialog({ defaultName, busy, error, onSave, onCancel }: { defaultName: string; busy: boolean; error: string; onSave: (name: string) => void; onCancel: () => void }) {
   const t = useTexts('editor-look'); const id = useId();
-  const [name, setName] = useState(defaultName.slice(0, 60)); const input = useRef<HTMLInputElement>(null);
+  const [firstName] = useState(defaultName.slice(0, 60)); const [name, setName] = useState(firstName); const input = useRef<HTMLInputElement>(null);
   useEffect(() => { const previous = document.activeElement as HTMLElement | null; input.current?.select(); return () => previous?.focus?.(); }, []);
   return <div className="ed-dialog-backdrop" onPointerDown={event => { if (event.target === event.currentTarget) onCancel(); }}>
-    <form className="ed-dialog style-change-dialog" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`}
+    <form className="ed-dialog style-change-dialog" data-unsaved={name !== firstName || undefined} role="dialog" aria-modal="true" aria-labelledby={`${id}-title`}
       onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); onCancel(); } }}
       onSubmit={event => { event.preventDefault(); if (name.trim() && !busy) onSave(name.trim()); }}>
       <h2 id={`${id}-title`}>{t('styleNewTitle')}</h2>
@@ -97,8 +97,8 @@ export function NewStyleDialog({ defaultName, busy, error, onSave, onCancel }: {
       <label>{t('styleName')}<input ref={input} value={name} maxLength={60} required onChange={event => setName(event.target.value)} /></label>
       {error && <p role="alert" className="error">{error}</p>}
       <div className="style-change-actions">
-        <button type="submit" className="primary" disabled={busy || !name.trim()}>{t(busy ? 'styleSaving' : 'styleCreate')}</button>
-        <button type="button" onClick={onCancel}>{t('styleCancel')}</button>
+        <button type="submit" className="primary" data-popup-save disabled={busy || !name.trim()}>{t(busy ? 'styleSaving' : 'styleCreate')}</button>
+        <button type="button" data-popup-close onClick={onCancel}>{t('styleCancel')}</button>
       </div>
     </form>
   </div>;

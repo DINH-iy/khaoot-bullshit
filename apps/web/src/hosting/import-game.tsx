@@ -40,12 +40,12 @@ export function ImportGame({ onGuide }: { onGuide?: () => void } = {}) {
       {/* The full guide (boards Guide*) opens over this dialog; Back to import closes it again. */}
       {onGuide && <button type="button" className="guide-toggle" aria-haspopup="dialog" onClick={onGuide}><Icon name="file-text" size={18} /> {t('fullGuide')}</button>}
     </div>
-    <form className="import-form" onSubmit={event => { event.preventDefault(); submit(); }}>
+    <form className="import-form" data-unsaved={Boolean(text.trim()) || undefined} onSubmit={event => { event.preventDefault(); submit(); }}>
       <label>{t('gameText')}<textarea className="import-text" value={text} onChange={event => setText(event.target.value)} placeholder={'{ "title": "Quiz night", "scenes": [ … ] }'} spellCheck={false} /></label>
       {looks && <p className="import-looks" role="status"><Icon name="check" size={14} />{t(looks.scenes === 1 ? 'looksLikeOne' : 'looksLike', { title: looks.title, count: looks.scenes })}</p>}
       <p className="hint">{rich(t('importNeeds'), { export: <strong>{t('exportAsText')}</strong> })}</p>
       {message && <p role="alert" className="error">{message}</p>}
-      <button className="primary" disabled={busy || text.trim().length < 2}>{t(busy ? 'importing' : 'import')}</button>
+      <button className="primary" data-popup-save disabled={busy || text.trim().length < 2}>{t(busy ? 'importing' : 'import')}</button>
     </form>
   </div>;
 }

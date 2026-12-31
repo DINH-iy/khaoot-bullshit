@@ -54432,6 +54432,42 @@
       "de": "Rückgängig",
       "ro": "Anulează"
     },
+    "ui-components.unsavedKeep": {
+      "en": "Keep editing",
+      "nl": "Verder bewerken",
+      "de": "Weiter bearbeiten",
+      "ro": "Continuă editarea"
+    },
+    "ui-components.unsavedLeave": {
+      "en": "Don’t save",
+      "nl": "Niet opslaan",
+      "de": "Nicht speichern",
+      "ro": "Nu salva"
+    },
+    "ui-components.unsavedSave": {
+      "en": "Save",
+      "nl": "Opslaan",
+      "de": "Speichern",
+      "ro": "Salvează"
+    },
+    "ui-components.unsavedText": {
+      "en": "You changed something here that is not saved yet.",
+      "nl": "Je hebt hier iets veranderd dat nog niet is opgeslagen.",
+      "de": "Du hast hier etwas geändert, das noch nicht gespeichert ist.",
+      "ro": "Ai schimbat ceva aici și încă nu este salvat."
+    },
+    "ui-components.unsavedTitle": {
+      "en": "Save your changes?",
+      "nl": "Wijzigingen opslaan?",
+      "de": "Änderungen speichern?",
+      "ro": "Salvezi modificările?"
+    },
+    "ui-components.unsavedTitleNoSave": {
+      "en": "Close without saving?",
+      "nl": "Sluiten zonder opslaan?",
+      "de": "Ohne Speichern schließen?",
+      "ro": "Închizi fără să salvezi?"
+    },
     "ui-components.working": {
       "en": "Working…",
       "nl": "Bezig…",

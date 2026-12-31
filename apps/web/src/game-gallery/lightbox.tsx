@@ -53,7 +53,7 @@ export function Lightbox({ sessionId, items, index, place, faces, saving, onInde
       <button type="button" className="gg-light-download" disabled={saving} onClick={() => onDownload(item)}><Icon name="download" size={15} />{t('download')}</button>
       <button type="button" className="gg-light-round" aria-label={t('close')} onClick={onClose} autoFocus><Icon name="x" size={18} /></button>
     </div>
-    <div className="gg-light-stage" key={item.id}><GalleryMedia sessionId={sessionId} item={item} /></div>
+    <div className="gg-light-stage" data-popup-backdrop key={item.id}><GalleryMedia sessionId={sessionId} item={item} /></div>
     {items.length > 1 && <>
       <button type="button" className="gg-light-round gg-light-prev" aria-label={t('previous')} onClick={() => step(-1)}><Icon name="chevron-left" size={22} /></button>
       <button type="button" className="gg-light-round gg-light-next" aria-label={t('next')} onClick={() => step(1)}><Icon name="chevron-right" size={22} /></button>

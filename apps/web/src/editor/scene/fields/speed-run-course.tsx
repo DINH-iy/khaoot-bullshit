@@ -40,8 +40,7 @@ function CourseDialog({ start, custom, onCancel, onApply }: { start: string[]; c
     const tiles = editing[row]!.split(''); tiles[column] = tiles[column] === '#' ? '.' : '#';
     setEditing(editing.map((line, at) => at === row ? tiles.join('') : line));
   };
-  return <dialog ref={dialog} className="course-dialog" aria-labelledby={id} onCancel={event => { event.preventDefault(); onCancel(); }}
-    onClick={event => { if (event.target === event.currentTarget) onCancel(); }}>
+  return <dialog ref={dialog} className="course-dialog" data-unsaved={editing.join() !== start.join() || undefined} aria-labelledby={id} onCancel={event => { event.preventDefault(); onCancel(); }}>
     <header><Icon name="flag" size={18} /><h2 id={id}>{t('title')}</h2>
       <button type="button" className="course-close" aria-label={t('close')} title={t('close')} onClick={onCancel}><Icon name="x" size={18} /></button></header>
     <div className="course-body">
@@ -60,6 +59,6 @@ function CourseDialog({ start, custom, onCancel, onApply }: { start: string[]; c
     </div>
     <footer><span>{t('everyone', { width: COURSE_WIDTH, height: COURSE_HEIGHT })}</span>
       <button type="button" className="course-cancel" onClick={onCancel}>{t('cancel')}</button>
-      <button type="button" className="course-apply" disabled={!available} onClick={() => onApply(editing)}>{t('save')}</button></footer>
+      <button type="button" className="course-apply" data-popup-save disabled={!available} onClick={() => onApply(editing)}>{t('save')}</button></footer>
   </dialog>;
 }

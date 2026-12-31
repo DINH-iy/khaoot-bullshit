@@ -16,14 +16,15 @@ const AT = Date.parse('2026-12-25T20:00:00.000Z'); const closing = (more: Partia
 const closed = (stage: Stage, more: Partial<Closing> = {}): Stage => ({ ...stage, status: 'CLOSED', revealed: false, reveal: null, closing: closing(more) });
 
 describe('the moment between a game and its results', () => {
-  it('stamps for a second, then asks until the host shows the result', () => {
-    expect([0, 999, 1000, 60_000, 3_600_000].map(ms => phaseOf(closing(), AT + ms))).toEqual(['stamp', 'stamp', 'question', 'question', 'question']);
+  it('stamps long enough to read, then asks until the host shows the result', () => {
+    expect([0, 2499, 2500, 60_000, 3_600_000].map(ms => phaseOf(closing(), AT + ms))).toEqual(['stamp', 'stamp', 'question', 'question', 'question']);
   });
-  it('follows the seconds of the setting: 0 goes straight on, 1 and 2 only have the stamp', () => {
-    expect(phaseOf(closing({ revealMs: 0 }), AT)).toBeNull(); expect(phaseOf(closing({ revealMs: 2000 }), AT + 1900)).toBe('stamp'); expect(phaseOf(closing({ revealMs: 3000 }), AT + 1900)).toBe('question');
+  it('follows the seconds of the setting: 0 goes straight on, up to 4 only has the stamp', () => {
+    expect(phaseOf(closing({ revealMs: 0 }), AT)).toBeNull(); for (const seconds of [1, 2, 3, 4]) expect(phaseOf(closing({ revealMs: seconds * 1000 }), AT + seconds * 1000 - 1)).toBe('stamp');
+    expect([2499, 2500].map(ms => phaseOf(closing({ revealMs: 5000 }), AT + ms))).toEqual(['stamp', 'question']);
   });
   it('stands still while it is held, and does not run before its start', () => {
-    expect(phaseOf(closing({ heldMs: 400 }), AT + 60_000)).toBe('stamp'); expect(phaseOf(closing({ heldMs: 1400, wait: true }), AT + 60_000)).toBe('question'); expect(elapsedOf(closing(), AT - 500)).toBe(0);
+    expect(phaseOf(closing({ heldMs: 400 }), AT + 60_000)).toBe('stamp'); expect(phaseOf(closing({ heldMs: 2600, wait: true }), AT + 60_000)).toBe('question'); expect(elapsedOf(closing(), AT - 500)).toBe(0);
   });
   it('says at once that nobody played', () => expect(phaseOf(closing({ nobody: true }), AT)).toBe('nobody'));
   it('says why it closed', () => {

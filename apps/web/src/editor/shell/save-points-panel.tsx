@@ -79,14 +79,14 @@ export function SavePointsPanel({ gameId, d, onClose }: { gameId: string; d: Dra
       <button type="button" className="small-button icon-only danger-icon" disabled={busy || d.readOnly} aria-label={t('removeLabel', { name: point.name })} title={t('removeLabel', { name: point.name })} onClick={() => setConfirming({ kind: 'remove', point })}><Icon name="trash" size={14} /></button>
     </span>
   </li>;
-  return <section className="game-settings-panel save-points-panel versions-panel" aria-labelledby="save-points-heading" onKeyDown={event => { if (event.key === 'Escape' && !confirming) onClose(); }}>
+  return <section className="game-settings-panel save-points-panel versions-panel" data-popup data-unsaved={Boolean(name.trim()) || undefined} aria-labelledby="save-points-heading" onKeyDown={event => { if (event.key === 'Escape' && !confirming) onClose(); }}>
     <div className="inspector-head versions-head"><h2 id="save-points-heading" ref={heading} tabIndex={-1}>{t('title')}</h2>
       {list && <span className="save-point-count">{t('count', { count: points.length, limit: list.limit })}</span>}
-      <button type="button" className="panel-close ui-press" aria-label={t('close')} title={t('close')} onClick={onClose}><Icon name="x" size={16} /></button></div>
+      <button type="button" className="panel-close ui-press" data-popup-close aria-label={t('close')} title={t('close')} onClick={onClose}><Icon name="x" size={16} /></button></div>
     <p className="hint versions-intro">{t('intro')}</p>
     <form className="save-point-form" onSubmit={save}>
       <input aria-label={t('name')} value={name} maxLength={80} placeholder={t('placeholder')} disabled={d.readOnly} onChange={event => setName(event.target.value)} />
-      <button type="submit" className="versions-save ui-press" disabled={locked || !name.trim()}>{t(busy ? 'saving' : 'save')}<kbd>{KEYS.save}</kbd></button>
+      <button type="submit" className="versions-save ui-press" data-popup-save disabled={locked || !name.trim()}>{t(busy ? 'saving' : 'save')}<kbd>{KEYS.save}</kbd></button>
       {d.readOnly ? <p className="hint">{t('viewing')}</p> : waiting && <p className="hint" role="status">{t('waitSaving')}</p>}
     </form>
     {message && <p role={message.error ? 'alert' : 'status'} className={message.error ? 'hint warn' : 'hint'}>{message.text}</p>}

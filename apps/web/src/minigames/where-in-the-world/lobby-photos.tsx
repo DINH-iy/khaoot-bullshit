@@ -80,7 +80,7 @@ function PinSheet({ sessionId, url, onCancel, onPlace }: { sessionId: string; ur
     return () => { stale = true; clearTimeout(timer); };
   }, [query, sessionId]);
   const mapApi = useRef<MapApi | null>(null);
-  return <dialog ref={dialog} className="lobby-pin" aria-labelledby={id} onCancel={event => { event.preventDefault(); onCancel(); }}>
+  return <dialog ref={dialog} className="lobby-pin" data-unsaved={spot !== null || undefined} aria-labelledby={id} onCancel={event => { event.preventDefault(); onCancel(); }}>
     <header><img src={url} alt="" /><span><h2 id={id}>{g('lpPinTitle')}</h2><small>{g('lpPinText')}</small></span></header>
     <div className="lobby-pin-search">
       <label><Icon name="search" size={16} /><span className="visually-hidden">{g('lpSearch')}</span>
@@ -103,6 +103,6 @@ function PinSheet({ sessionId, url, onCancel, onPlace }: { sessionId: string; ur
       </div>
     </div>
     <footer><button type="button" className="ui-press lobby-pin-cancel" onClick={onCancel}>{g('plCancel')}</button>
-      <button type="button" className="ui-press lobby-pin-use" disabled={!spot} onClick={() => spot && onPlace(spot.at, spot.name)}>{g('plUsePlace')}</button></footer>
+      <button type="button" className="ui-press lobby-pin-use" data-popup-save disabled={!spot} onClick={() => spot && onPlace(spot.at, spot.name)}>{g('plUsePlace')}</button></footer>
   </dialog>;
 }

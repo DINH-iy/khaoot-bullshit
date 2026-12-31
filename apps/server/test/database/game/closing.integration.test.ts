@@ -62,7 +62,7 @@ describe('between a game and its results', () => {
     w.advance(1000); await w.host('session.pause'); w.advance(1000); await w.host('session.resume'); w.advance(60_000); await w.reveal();
     expect(await w.view()).toMatchObject({ revealed: false, closing: { heldMs: 1500, wait: true } });
     await expect(w.host('stage.hold', { stageRunId: w.stageRunId, hold: true })).rejects.toMatchObject({ code: 'INVALID_STATE' });
-    await w.host('stage.hold', { stageRunId: w.stageRunId, hold: false }); w.advance(1900); await w.reveal(); expect((await w.view()).revealed).toBe(false); w.advance(200); await w.reveal(); expect((await w.view()).revealed).toBe(true);
+    await w.host('stage.hold', { stageRunId: w.stageRunId, hold: false }); w.advance(400); await w.reveal(); expect((await w.view()).revealed).toBe(false); w.advance(200); await w.reveal(); expect((await w.view()).revealed).toBe(true);
   });
   it.each([['a coin the host flips', coin], ['a challenge without its judgments', challenge]])('never says the result of %s comes by itself', async (_name, stage) => {
     const w = await world(game([stage], { autoRevealSeconds: 3 })); await w.host('stage.close', { stageRunId: w.stageRunId });

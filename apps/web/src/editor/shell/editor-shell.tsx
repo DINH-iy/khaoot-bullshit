@@ -317,11 +317,11 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
     {graphsOpen && <GraphLibraryDialog d={d} onClose={() => setGraphsOpen(false)} />}
     {musicOpen && <MusicPage start={musicOpen === 'moments' ? 'moments' : 'music'} definition={definition} readOnly={d.readOnly} onChange={(next, group) => d.change(next, undefined, group)}
       onLibrary={() => { setMusicOpen(false); setLibraryOpen(true); }} onClose={() => setMusicOpen(false)} />}
-    {savePoints && <SavePointsPanel gameId={gameId} d={d} onClose={() => setSavePoints(false)} />}
-    {inviting && <InvitePanel gameId={gameId} role={role} onClose={() => setInviting(false)} />}
+    {savePoints && <><div className="panel-outside" aria-hidden="true" onClick={() => setSavePoints(false)} /><SavePointsPanel gameId={gameId} d={d} onClose={() => setSavePoints(false)} /></>}
+    {inviting && <><div className="panel-outside" aria-hidden="true" onClick={() => setInviting(false)} /><InvitePanel gameId={gameId} role={role} onClose={() => setInviting(false)} /></>}
     {setup && <SetupWindow key={setup.visit} d={d} target={setup} phone={phone} inFlow={view === 'flow'} onAnother={addAnotherScene} onNext={setUpNext} onOpen={key => { closeSetup(null); setSelected([key]); setView('scene'); }} onClose={closeSetup} />}
     {settings && <GameSettingsPanel key={settingsVisit} readOnly={d.readOnly} definition={definition} problems={gameIssues.map(issue => ({ message: issue.message, path: issue.path ?? '' }))} onChange={(next, group) => d.change(next, undefined, group)} onLook={() => setView('look')} onMusic={tab => { setSettings(false); setMusicOpen(tab ?? true); }} start={settingsStart} onClose={() => { setSettings(false); setSettingsStart(undefined); backToText(); }} />}
-    {exporting && <ExportPanel text={JSON.stringify({ ...definition, editor: { positions: d.positions } }, null, 2)} outline={() => gameOutline(definition)} title={definition.title} scenes={definition.nodes.length} onCopyGame={d.can('game.copy') && allowed.make ? copyGame : null} onClose={() => setExporting(false)} />}
+    {exporting && <><div className="panel-outside" aria-hidden="true" onClick={() => setExporting(false)} /><ExportPanel text={JSON.stringify({ ...definition, editor: { positions: d.positions } }, null, 2)} outline={() => gameOutline(definition)} title={definition.title} scenes={definition.nodes.length} onCopyGame={d.can('game.copy') && allowed.make ? copyGame : null} onClose={() => setExporting(false)} /></>}
     <main className="editor-main" data-view={view}>
       <h1 className="visually-hidden">{t(VIEW_NAMES[view])}: {definition.title}</h1>
       {view === 'flow' ? <FlowView zoomShortcuts={zoomShortcuts} toolsSlot={cornerSlot} summary={overview} d={d} selected={selected} setSelected={setSelected} focus={focus} live={live} onHelp={() => setHelping(true)} onOpenScene={key => { setSelected([key]); setView('scene'); }} onAdded={sceneAdded} onEndScreen={() => { setSettingsStart('awards'); openPanel('settings'); }} />
@@ -339,7 +339,7 @@ function ExportPanel({ text, outline, title, scenes, onCopyGame, onClose }: { te
   // The exact game (.json, what Import takes back) or a readable outline (.txt).
   const download = (body: string, type: string, extension: string) => { const url = URL.createObjectURL(new Blob([body], { type })); const link = document.createElement('a'); link.href = url; link.download = `${title.replace(/[^\w-]+/g, '-').slice(0, 60) || 'game'}.${extension}`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
   const size = Math.max(1, Math.round(new Blob([text]).size / 1024));
-  return <section className="export-panel export-dialog" aria-labelledby="export-heading" onKeyDown={event => { if (event.key === 'Escape') onClose(); }}>
+  return <section className="export-panel export-dialog" data-popup aria-labelledby="export-heading" onKeyDown={event => { if (event.key === 'Escape') onClose(); }}>
     <div className="inspector-head export-head"><h2 id="export-heading">{b('copyExport')}</h2><button type="button" className="panel-close ui-press" aria-label={t('close')} title={t('close')} onClick={onClose}><Icon name="x" size={16} /></button></div>
     <div className="export-tabs" role="tablist" aria-label={b('copyExport')}>
       <button type="button" role="tab" id="export-tab-text" aria-selected={tab === 'text'} aria-controls="export-body" onClick={() => setTab('text')}>{b('exportAsText')}</button>

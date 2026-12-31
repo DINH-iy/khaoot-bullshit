@@ -195,7 +195,7 @@ export function GraphLibraryDialog({ d, onClose }: { d: DraftState; onClose: () 
         d.change(addStoredGraphs(d.definition!, picked ? [picked, ...others] : others));
         setNotice('imported');
       }} />
-    </div> : edit ? <form className="graph-library-edit" onSubmit={event => { event.preventDefault(); void save(); }}>
+    </div> : edit ? <form className="graph-library-edit" data-unsaved={(canEdit && (edit.graph !== edit.original || edit.question !== edit.entry.question)) || undefined} onSubmit={event => { event.preventDefault(); void save(); }}>
       <div className="graph-dialog-body graph-library-edit-body">
         <div className="graph-dialog-surface">
           <fieldset className="view-lock" disabled={!canEdit || busy}>
@@ -213,7 +213,7 @@ export function GraphLibraryDialog({ d, onClose }: { d: DraftState; onClose: () 
         {issue && <p className="hint warn" role="alert">{t(issue)}</p>}
         <div className="actions">
           <button type="button" className="small-button" disabled={busy} onClick={back}>{t('back')}</button>
-          {canEdit && <button type="submit" className="configuration-apply" disabled={busy || issue === 'conflict'}>{t(busy ? 'saving' : 'save')}</button>}
+          {canEdit && <button type="submit" className="configuration-apply" data-popup-save disabled={busy || issue === 'conflict'}>{t(busy ? 'saving' : 'save')}</button>}
         </div>
       </footer>
     </form> : <div className="graph-library-browser">

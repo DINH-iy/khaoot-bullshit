@@ -61,7 +61,7 @@ function CorrectPoints({ snapshot, busy, onClose, save }: { snapshot: RoomSnapsh
   const player = snapshot.players.find(entry => entry.id === playerId);
   const milli = pointsToMilli(edit, true);
   const ready = Boolean(player && milli && milli !== '0' && !busy);
-  return <Dialog title={t('gamePreviewPoints')} width={420} onClose={onClose} secondary={{ label: c('cancel'), onClick: onClose }}
+  return <Dialog title={t('gamePreviewPoints')} width={420} unsaved={Boolean(edit)} onClose={onClose} secondary={{ label: c('cancel'), onClick: onClose }}
     primary={{ label: p('correctScore'), disabled: !ready, onClick: () => { if (ready) save(playerId, milli!); } }}>
     <div className="game-preview-points">
       <label>{p('scorePlayer')}<Dropdown value={playerId} onChange={value => { setPlayerId(value); setEdit(''); }}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { NEXT_SCENES, NEXT_SCENE_FITS, type NextSceneView } from '@party/contracts';
+import { NEXT_SCENES, NEXT_SCENE_FITS, NEXT_SCENE_SLACK_MS, nextSceneMs, type NextSceneView } from '@party/contracts';
 import { FACES_BOX, facePlaces, middle } from '../../src/next-scene/faces.js';
-import { arrivingMs, heldTime } from '../../src/next-scene/running.js';
+import { arrivingMs, heldTime, mayWaitMs, playsMs, wholeMs } from '../../src/next-scene/running.js';
 import { scenePicture } from '../../src/next-scene/scene-pictures.js';
 import { tracksOf, type Track } from '../../src/next-scene/tracks.js';
 import { withLayer } from '../../src/editor/look/layer.js';
@@ -53,6 +53,20 @@ describe('the clock of the scene', () => {
   it('counts down to the end of the animation and stops there', () => { expect(arrivingMs(view, at)).toBe(60_000); expect(arrivingMs(view, at + 61_000)).toBe(0); expect(arrivingMs(undefined, at)).toBe(0); });
   it('is over at once after Skip', () => expect(arrivingMs({ ...view, skipped: true }, at)).toBe(0));
   it('shows the whole time of the scene until then', () => { expect(heldTime(80_000, view, 0)! / 1000).toBeCloseTo(20, 0); expect(heldTime(null, view, 0)).toBeNull(); expect(heldTime(20_000, undefined, 0)).toBe(20_000); expect(heldTime(10_000, view, 0)).toBe(0); });
+});
+
+describe('a screen that hears of it late', () => {
+  const left = (key: 'walk' | 'bus', speed: 'fast' | 'normal' | 'slow', late: number) => nextSceneMs(key, speed) + NEXT_SCENE_SLACK_MS - late;
+  it.each(['fast', 'normal', 'slow'] as const)('plays a %s one at its own speed after the usual way to the shared screen', speed => {
+    // The command, the server's next look at its notices (250), the screen's own wait (150), the sync and drawing it.
+    for (const late of [0, 440, 700]) expect(playsMs(nextSceneMs('walk', speed), left('walk', speed, late))).toBe(nextSceneMs('walk', speed));
+  });
+  it('waits for pictures only as long as it can still play at a fair speed', () => {
+    const wait = mayWaitMs(900, left('walk', 'normal', 440)); expect(wait).toBeCloseTo(660, 6); expect(playsMs(900, left('walk', 'normal', 440) - wait)).toBeCloseTo(600, 6);
+    expect(mayWaitMs(900, 300)).toBe(0);
+  });
+  it('never runs over the time of the scene, and leaves out what nobody would see', () => { expect(playsMs(900, 500)).toBe(500); expect(playsMs(900, 199)).toBeNull(); expect(playsMs(900, 0)).toBeNull(); });
+  it('the fade that stands in is short', () => { expect(wholeMs(1800, true)).toBe(450); expect(wholeMs(1800, false)).toBe(1800); });
 });
 
 it('every kind of next scene has a picture on an answer colour', () => { for (const fit of Object.keys(NEXT_SCENE_FITS) as (keyof typeof NEXT_SCENE_FITS)[]) { const { icon, color } = scenePicture(fit); expect(icon).toBeTruthy(); expect(color).toBeGreaterThanOrEqual(1); expect(color).toBeLessThanOrEqual(6); } });

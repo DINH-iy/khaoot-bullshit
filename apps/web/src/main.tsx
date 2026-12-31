@@ -14,6 +14,7 @@ import { installPreviewSound } from './presentation/preview-sound.js';
 import { NotFoundPage } from './ui/not-found.js';
 import { adminSection } from './admin/admin-sections.js';
 import { AppToasts } from './ui/toasts.js';
+import { PopupGuard } from './ui/popups/unsaved-ask.js';
 import { languageReady, setLanguageLoader } from './i18n/language.js';
 import { loadLanguage } from './i18n/load-language.js';
 import './style.css';
@@ -86,4 +87,4 @@ function App() {
 }
 // The first screen waits for the texts of the person's language (English is always there).
 setLanguageLoader(loadLanguage);
-void languageReady().finally(() => createRoot(root).render(<StrictMode><App /><AppToasts /><FeedbackButton /></StrictMode>));
+void languageReady().finally(() => createRoot(root).render(<StrictMode><App /><AppToasts /><PopupGuard /><FeedbackButton /></StrictMode>));

@@ -18,8 +18,8 @@ export function PasteQuestions({ board, onPut, onClose }: { board: QuizBoard; on
   const id = (entry: PlacedQuestion) => `${entry.place?.category}/${entry.place?.row}/${entry.question.question}`; const wanted = (entry: PlacedQuestion) => entry.result === 'new' || (entry.result === 'replaces' && agreed.has(id(entry)));
   const replacing = plan.placed.filter(entry => entry.result === 'replaces'); const count = plan.placed.filter(wanted).length; const all = replacing.length > 0 && replacing.every(wanted);
   const copy = () => { navigator.clipboard.writeText(aiPrompt(board, t)).then(() => setCopied('yes'), () => setCopied('no')); };
-  return <div className="qbe-popup is-paste" role="dialog" aria-modal="true" aria-label={t('paste')}>
-    <div className="qbe-popup-head"><b>{t('paste')}</b><button type="button" className="qbe-quiet is-icon ui-press" aria-label={t('close')} title={t('close')} onClick={onClose}><Icon name="x" size={18} /></button></div>
+  return <div className="qbe-popup is-paste" data-unsaved={Boolean(text.trim()) || undefined} role="dialog" aria-modal="true" aria-label={t('paste')}>
+    <div className="qbe-popup-head"><b>{t('paste')}</b><button type="button" className="qbe-quiet is-icon ui-press" data-popup-close aria-label={t('close')} title={t('close')} onClick={onClose}><Icon name="x" size={18} /></button></div>
     <textarea ref={field} aria-label={t('pasteHere')} aria-describedby="qbe-paste-form" placeholder={t('aiExample')} value={text} rows={6} spellCheck={false} onChange={event => setText(event.target.value)} />
     <p id="qbe-paste-form" className="qbe-paste-form">{t('pasteForm')}{everybodyAnswers(board) ? ` ${t('pasteWrong')}` : ''}</p>
     {(plan.placed.length > 0 || read.problems.length > 0) && <div className="qbe-found" role="group" aria-label={t('found')}>
@@ -31,6 +31,6 @@ export function PasteQuestions({ board, onPut, onClose }: { board: QuizBoard; on
           {entry.result === 'noRoom' && <p>{t('noRoom', { categories: QUIZ_BOARD_LIMITS.categories, rows: QUIZ_BOARD_LIMITS.rows })}</p>}{entry.result === 'double' && <p>{t('double')}</p>}</li>; })}
         {read.problems.map(problem => <li key={`line${problem.line}`} data-result="problem"><p><Icon name="triangle-alert" size={16} />{t('lineN', { number: problem.line })} {t(`why_${problem.why}`)}</p></li>)}</ul></div>}
     <div className="qbe-popup-foot"><button type="button" className="setup-action ui-press" onClick={copy}><Icon name={copied === 'yes' ? 'check' : 'copy'} size={17} />{t(copied === 'yes' ? 'copied' : copied === 'no' ? 'copyFailed' : 'copyPrompt')}</button>
-      <button type="button" className="setup-done ui-press" disabled={!count} onClick={() => onPut(putOnBoard(plan, wanted), count)}>{t('putOnBoard')}</button></div>
+      <button type="button" className="setup-done ui-press" data-popup-save disabled={!count} onClick={() => onPut(putOnBoard(plan, wanted), count)}>{t('putOnBoard')}</button></div>
     <p className="visually-hidden" role="status">{text ? t('foundN', { count: plan.placed.length }) : ''}</p></div>;
 }

@@ -131,7 +131,7 @@ export function PlayerTools({ player, state, disabled, send, onError }: {
   // The character builder opens over the whole host screen (inside the room's root, which carries its styles).
   const anchor = useRef<HTMLDivElement>(null); const [lookRoot, setLookRoot] = useState<HTMLElement | null>(null);
   const randomLook = () => { if (confirm(hr('randomLookAsk', { name: player.displayName }))) send('player.moderate', { playerId: player.id, randomLook: true }); };
-  const lookSheet = lookRoot && createPortal(<div className="look-sheet" role="dialog" aria-modal="true" aria-labelledby="look-builder-heading"
+  const lookSheet = lookRoot && createPortal(<div className="look-sheet" data-popup-backdrop role="dialog" aria-modal="true" aria-labelledby="look-builder-heading"
     onKeyDown={event => { if (event.key === 'Escape') setLookRoot(null); }}>
     <LookBuilder initial={player.look} name={player.displayName} busy={disabled} sessionId={sessionId} playerId={player.id}
       onCancel={() => setLookRoot(null)} onSave={look => { send('player.moderate', { playerId: player.id, look }); setLookRoot(null); }} />

@@ -25,7 +25,7 @@ export function AddPersonDialog({ roles, onClose, onAdded }: { roles: Role[] | u
     void roomApi('/api/host/people', { name: name.trim(), roleId: roleId || null, simpleEditor: simple })
       .then(view => onAdded(PersonKeyViewSchema.parse(view))).catch(cause => { setError(explainPeople(t, cause)); setBusy(false); });
   };
-  return <Dialog title={t('addTitle')} onClose={onClose} width={460} secondary={{ label: t('cancel'), onClick: onClose }}
+  return <Dialog title={t('addTitle')} unsaved={Boolean(name.trim() || roleId || simple)} onClose={onClose} width={460} secondary={{ label: t('cancel'), onClick: onClose }}
     primary={{ label: t('addPerson'), onClick: add, busy, disabled: !name.trim() }}>
     <form className="aui-form" onSubmit={event => { event.preventDefault(); add(); }}>
       <label className="aui-field">{t('name')}<input autoFocus value={name} maxLength={40} required onChange={event => setName(event.target.value)} /></label>
@@ -66,7 +66,7 @@ export function NameDialog({ title, label, start = '', action, onClose, onSave }
     const next = name.trim(); if (!next || busy) return; if (next === start) { onClose(); return; }
     setBusy(true); setError(''); void onSave(next).then(onClose).catch(cause => { setError(explainPeople(t, cause)); setBusy(false); });
   };
-  return <Dialog title={title} onClose={onClose} width={420} secondary={{ label: t('cancel'), onClick: onClose }} primary={{ label: action, onClick: save, busy, disabled: !name.trim() }}>
+  return <Dialog title={title} unsaved={name !== start} onClose={onClose} width={420} secondary={{ label: t('cancel'), onClick: onClose }} primary={{ label: action, onClick: save, busy, disabled: !name.trim() }}>
     <form className="aui-form" onSubmit={event => { event.preventDefault(); save(); }}>
       <label className="aui-field">{label}<input autoFocus value={name} maxLength={40} onChange={event => setName(event.target.value)} /></label>
       {error && <p role="alert" className="aui-error">{error}</p>}

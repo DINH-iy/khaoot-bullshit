@@ -163,7 +163,7 @@ export function HostRoom({ state, stage, remaining, disabled, connection, unconf
       else if (key === 'c' && k.step?.kind === 'close') go(k.step.run);
       else if (key === 'r' && k.step?.kind === 'reveal') go(k.step.run);
       else if ((key === 'arrowright' || key === 'n') && k.step?.kind === 'next') go(k.step.run);
-      else if ((key === 'arrowright' || key === 'n') && k.step?.kind === 'skip') go(k.step.run);
+      else if ((key === 'arrowright' || key === 'n') && k.step?.kind === 'skip') { if (event.repeat) event.preventDefault(); else go(k.step.run); } // Next held down a little long is not Skip.
       else if (key === 'n' && k.step?.kind === 'explain') go(k.step.run);
       else if ((key === 'arrowright' || key === 'n') && (k.step?.kind === 'together' || k.step?.kind === 'board')) go(k.step.run);
       // Is it right? 1 Not it, 2 Close, 3 Got it; then S shows the answer (page 54).

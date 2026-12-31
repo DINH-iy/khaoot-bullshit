@@ -209,7 +209,7 @@ export function MyGames({ menu, reload, openRoom, onOpenBuiltIn, onEditBuiltIn, 
     {dialog === 'played' && <HostDialog id="played-heading" title={t('playedGames')} onClose={() => setDialog(null)}><PlayedGames /></HostDialog>}
     {dialog === 'import' && <HostDialog id="import-heading" title={t('importHeading')} wide onClose={() => setDialog(null)}><ImportGame onGuide={() => setGuiding(true)} /></HostDialog>}
     {guiding && <FullGuide canImport={make} onClose={() => setGuiding(false)} />}
-    {dialog === 'new' && <HostDialog id="new-game-heading" title={t('newGame')} onClose={() => setDialog(null)}><form className="new-game" onSubmit={event => { event.preventDefault(); const own = startFrom.startsWith('own:') ? startFrom.slice(4) : null;
+    {dialog === 'new' && <HostDialog id="new-game-heading" title={t('newGame')} onClose={() => setDialog(null)}><form className="new-game" data-unsaved={Boolean(title.trim()) || undefined} onSubmit={event => { event.preventDefault(); const own = startFrom.startsWith('own:') ? startFrom.slice(4) : null;
       // Board HostNew: “Create and open”: the new game opens in the editor.
       const gameId = newId(); run(roomApi('/api/host/games', { gameId, title: title.trim(), startFrom: own || !startFrom ? null : startFrom, copyOf: own }).then(() => { location.assign(`/?edit=${gameId}`); })); }}>
       <label>{t('newGameName')}<input value={title} maxLength={160} onChange={event => setTitle(event.target.value)} required placeholder={t('newGamePlaceholder')} /></label>
@@ -222,7 +222,7 @@ export function MyGames({ menu, reload, openRoom, onOpenBuiltIn, onEditBuiltIn, 
             <span className="start-text"><strong>{option.label}</strong><small>{option.sub}</small></span></button>)}</div></div>
       {error && <p role="alert" className="error">{error}</p>}
       <div className="new-game-actions"><button type="button" className="new-game-cancel" onClick={() => setDialog(null)}>{t('cancel')}</button>
-        <button className="primary" disabled={busy || !title.trim()}>{t('createGame')}<kbd aria-hidden="true">↵</kbd></button></div>
+        <button className="primary" data-popup-save disabled={busy || !title.trim()}>{t('createGame')}<kbd aria-hidden="true">↵</kbd></button></div>
     </form></HostDialog>}
   </section>;
 }

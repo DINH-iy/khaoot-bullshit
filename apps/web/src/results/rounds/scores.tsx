@@ -1,7 +1,6 @@
 import type { RoomSnapshot } from '@party/contracts';
 import type { CSSProperties, ReactNode } from 'react';
 import { formatPoints } from '../../room/results.js';
-import { NobodyResult } from '../cases.js';
 import { LanesResult } from '../games/lanes.js';
 import { personOf, placeOf, sideOf, type Entrant, type Entry, type Stage } from '../model.js';
 import { Ranking, ResultScreen } from '../parts.js';
@@ -26,13 +25,14 @@ export function scoresTitle(rows: readonly Row[], teams: boolean): string {
   if (teams) return t('scoresAhead', { name, points: formatPoints(String(first.total - (second?.total ?? 0n))) });
   const before = rows.map(row => row.total - BigInt(row.entrant.milli ?? '0')); return t(before.slice(1).every(total => total < before[0]!) ? 'scoresStay' : 'scoresLead', { name });
 }
-/** The scoreboard on the shared screen: lanes as long as the total, this round's points beside it. `both`: the teams, and every player under them. */
+/** The scoreboard on the shared screen: lanes as long as the total, this round's points beside it. `both`: the teams, and every player under them. Always with the scores, also while they are all 0. */
 export function ScoresResult({ state, show, heading, extra, id }: { state: RoomSnapshot; show: 'players' | 'teams' | 'both'; heading: ReactNode; /** Reactions on the faces. */ extra?: ((entrant: Entrant) => ReactNode) | undefined; id: string }) {
   const { players, teams } = standingsOf(state); const team = show !== 'players' && teams.length > 0; const rows = team ? teams : players; const total = new Map([...players, ...teams].map(row => [row.entrant.key, row.total])); const most = Number(rows[0]?.total ?? 0n); const fresh = useFresh(id);
-  const title = scoresTitle(rows, team); const label = (entrant: Entrant) => formatPoints(String(total.get(entrant.key) ?? 0n)); const nobody = rows.every(row => row.total === 0n);
+  const nobody = rows.every(row => row.total === 0n);
+  // Teams without points yet, players with: the title is about the players.
+  const lead = nobody && show === 'both' ? players : rows; const title = scoresTitle(lead, team && lead === rows); const label = (entrant: Entrant) => formatPoints(String(total.get(entrant.key) ?? 0n));
   const everyone = [...(team ? teams : []), ...(team && show === 'teams' ? [] : players)].map(row => row.entrant);
-  return <ResultScreen icon="trophy" name={heading as string} title={title} look={nobody ? { top: 110, size: 92 } : { top: 86, size: 78 }} fresh={fresh} paused={state.view.status === 'PAUSED'} tint={{ '--how-tint': `var(--a${ROUNDS.scores.tint})` } as CSSProperties} ranking={<><p>{title}</p><Ranking entrants={everyone} value={label} /></>}>
-    {nobody ? <NobodyResult people={players.map(row => ({ ...row.entrant, winner: false }))} icon="trophy" sentence="" tilted={false} />
-      : <LanesResult entrants={rows.map(row => row.entrant)} label={label} share={entrant => most > 0 ? Math.max(0, Number(total.get(entrant.key) ?? 0n)) / most : 0} extra={extra} foot={team && show === 'both' ? { entrants: players.map(row => row.entrant), word: label } : undefined} />}
+  return <ResultScreen icon="trophy" name={heading as string} title={title} look={{ top: 86, size: 78 }} fresh={fresh} paused={state.view.status === 'PAUSED'} tint={{ '--how-tint': `var(--a${ROUNDS.scores.tint})` } as CSSProperties} ranking={<><p>{title}</p><Ranking entrants={everyone} value={label} /></>}>
+    <LanesResult entrants={rows.map(row => row.entrant)} label={label} share={entrant => most > 0 ? Math.max(0, Number(total.get(entrant.key) ?? 0n)) / most : 0} extra={extra} foot={team && show === 'both' ? { entrants: players.map(row => row.entrant), word: label } : undefined} />
   </ResultScreen>;
 }

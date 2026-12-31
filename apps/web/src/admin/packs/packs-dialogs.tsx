@@ -15,7 +15,8 @@ import { NumberBox, RARITY_TEXT, type Send, type Upload } from './packs-page.js'
  */
 export function SetSettingsDialog({ set, send, onClose }: { set: PackSetAdmin; send: Send; onClose: () => void }) {
   const t = useTexts('admin-packs');
-  const [draft, setDraft] = useState({ name: set.name, onSale: set.onSale, salePercent: set.salePercent, godPackOdds: set.godPackOdds, chances: set.chances });
+  const [start] = useState({ name: set.name, onSale: set.onSale, salePercent: set.salePercent, godPackOdds: set.godPackOdds, chances: set.chances });
+  const [draft, setDraft] = useState(start);
   const [busy, setBusy] = useState(false); const [removing, setRemoving] = useState(false);
   const total = RARITY_KEYS.reduce((sum, key) => sum + draft.chances[key], 0);
   const chance = (key: RarityKey, value: number) => setDraft({ ...draft, chances: { ...draft.chances, [key]: Math.min(100, value) } as Chances });
@@ -26,7 +27,7 @@ export function SetSettingsDialog({ set, send, onClose }: { set: PackSetAdmin; s
   };
   if (removing) return <ConfirmDialog title={t('removeSetAsk', { name: set.name })} sub={t('removeSetAskSub')} action={t('remove')} onClose={() => setRemoving(false)}
     onConfirm={() => send(`/sets/${set.id}/delete`, {}, t('setRemoved', { name: set.name })).then(saved => { if (saved) onClose(); })} />;
-  return <Dialog title={t('settingsOf', { name: set.name })} onClose={onClose} width={480} secondary={{ label: t('cancel'), onClick: onClose }}
+  return <Dialog title={t('settingsOf', { name: set.name })} unsaved={JSON.stringify(draft) !== JSON.stringify(start)} onClose={onClose} width={480} secondary={{ label: t('cancel'), onClick: onClose }}
     primary={{ label: t('save'), onClick: () => void save(), busy, disabled: total !== 100 || !draft.name.trim() }}>
     <div className="aui-form">
       <label className="aui-field">{t('name')}<input value={draft.name} maxLength={60} onChange={event => setDraft({ ...draft, name: event.target.value })} /></label>
@@ -51,7 +52,8 @@ export function ItemDialog({ set, item: opened, send, upload, onClose }: { set: 
   // A new card whose picture could not be saved is already in the set: from there on the window changes that card.
   const [item, setItem] = useState(opened);
   const t = useTexts('admin-packs'); const file = useRef<HTMLInputElement>(null);
-  const [draft, setDraft] = useState<ItemInput>(item ? { name: item.name, emoji: item.emoji, rarity: item.rarity, flavor: item.flavor } : { name: '', emoji: '', rarity: 'common', flavor: '' });
+  const [start] = useState<ItemInput>(item ? { name: item.name, emoji: item.emoji, rarity: item.rarity, flavor: item.flavor } : { name: '', emoji: '', rarity: 'common', flavor: '' });
+  const [draft, setDraft] = useState(start);
   const [busy, setBusy] = useState(false); const [image, setImage] = useState(item?.image ?? null);
   // The picture chosen for a card that is not saved yet, shown from this device.
   const [waiting, setWaiting] = useState<{ file: File; url: string } | null>(null); const [refused, setRefused] = useState(false);
@@ -81,7 +83,7 @@ export function ItemDialog({ set, item: opened, send, upload, onClose }: { set: 
     setBusy(false); if (saved) setImage(null);
   };
   const shown = waiting?.url ?? image;
-  return <Dialog title={item ? t('editCardTitle', { name: item.name }) : t('addCardTitle', { name: set.name })} onClose={onClose} width={460}
+  return <Dialog title={item ? t('editCardTitle', { name: item.name }) : t('addCardTitle', { name: set.name })} unsaved={waiting !== null || JSON.stringify(draft) !== JSON.stringify(start)} onClose={onClose} width={460}
     secondary={{ label: t('cancel'), onClick: onClose }} primary={{ label: item ? t('save') : t('addCard'), onClick: () => void save(), busy, disabled: !draft.name.trim() }}>
     <div className="aui-form">
       <div className="pk-card-top">

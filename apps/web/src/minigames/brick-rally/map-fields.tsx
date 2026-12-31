@@ -82,7 +82,7 @@ function BrickMapEditor({ map, onClose, onApply }: { map: readonly string[]; onC
   // brick takes and the maps to start from on the right. Bricks and tough bricks are counted as you paint.
   const all = rows.join(''); const bricks = [...all].filter(tile => tile !== '.').length; const tough = [...all].filter(tile => brickTileHits(tile) > 1).length;
   const blank = () => { setFocus(0); setRows(Array.from({ length: BRICK_ROWS }, () => '.'.repeat(BRICK_COLUMNS))); };
-  return <dialog className="brick-map-editor" ref={dialog} aria-labelledby={title}
+  return <dialog className="brick-map-editor" data-unsaved={rows.join() !== map.join() || undefined} ref={dialog} aria-labelledby={title}
     onCancel={event => { event.preventDefault(); event.stopPropagation(); onClose(); }}>
     <header><Icon name="grid-3x3" size={18} /><h2 id={title}>{t('edit')}</h2>
       <button type="button" className="brick-map-close" aria-label={t('close')} title={t('close')} onClick={onClose}><Icon name="x" size={18} /></button></header>
@@ -156,7 +156,7 @@ function BrickMapEditor({ map, onClose, onApply }: { map: readonly string[]; onC
       <p className="brick-map-hint" role="status">{!valid && t('empty')}</p>
       <div className="brick-map-actions">
         <button type="button" onClick={onClose}>{t('cancel')}</button>
-        <button type="button" className="brick-map-apply" disabled={!valid} onClick={() => onApply(rows)}>{t('apply')}</button>
+        <button type="button" className="brick-map-apply" data-popup-save disabled={!valid} onClick={() => onApply(rows)}>{t('apply')}</button>
       </div>
     </footer>
   </dialog>;

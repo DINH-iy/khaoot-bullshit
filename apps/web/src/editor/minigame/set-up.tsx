@@ -56,7 +56,7 @@ export function MinigameSetUp({ definition, nodeKey, index, start, onApply, onCl
   const card = chosenCard(draft); const about = useMemo(() => card ? wallCard(card) : null, [card, language]);
 
   // On the editor itself, not in the panel it was opened from: a panel's own look for its fields stays out of it.
-  return createPortal(<dialog ref={box} className={`setup-window ${view === 'wall' ? 'is-wall' : 'is-set-up'}`} aria-labelledby={title} data-game={known ? game : undefined}
+  return createPortal(<dialog ref={box} className={`setup-window ${view === 'wall' ? 'is-wall' : 'is-set-up'}`} aria-labelledby={title} data-game={known ? game : undefined} data-unsaved={(view === 'set-up' && (draft !== initial || added.length > 0)) || undefined}
     onCancel={event => { if (event.target !== event.currentTarget) return; event.preventDefault(); event.stopPropagation(); if (closeSetting.current) closeSetting.current(); else leave(); }}
     onKeyDown={event => event.stopPropagation()} onClick={event => { event.stopPropagation(); if (event.target === event.currentTarget && view === 'wall') leave(); }}>
     {view === 'wall' && <MinigameWall value={card} titleId={title} place={place} without={inDraw} onPick={pick} onClose={leave} />}
@@ -70,7 +70,7 @@ export function MinigameSetUp({ definition, nodeKey, index, start, onApply, onCl
         <button type="button" className="setup-action setup-another ui-press" onClick={() => setView('wall')}><Icon name="refresh-cw" size={17} />{t('another')}</button><span className="setup-head-space" />
         <button type="button" className="setup-action setup-try ui-press" aria-haspopup="dialog" disabled={!parsed} onClick={() => setTrying(true)}><Icon name="play" size={17} />{t('tryIt')}</button>
         <button type="button" className="setup-action setup-cancel ui-press" onClick={onClose}>{t('cancel')}</button>
-        <button type="button" className="setup-done ui-press" disabled={!parsed} onClick={() => { if (draft !== initial || added.length) onApply(draft, added); onClose(); }}>{t('done')}</button></header>
+        <button type="button" className="setup-done ui-press" data-popup-save disabled={!parsed} onClick={() => { if (draft !== initial || added.length) onApply(draft, added); onClose(); }}>{t('done')}</button></header>
       <SetUpScreens definition={draftDefinition} nodeKey={nodeKey} index={index} stage={draft} />
       {parsed ? <Settings key={card} buttons={buttons} closeOpen={closeSetting} />
         : <p className="setup-misfit" role="alert"><Icon name="triangle-alert" size={18} />{t('misfit')} <button type="button" className="setup-action ui-press" onClick={() => setDraft(current => { const copy = { ...current }; delete copy['settings']; return copy; })}>{t('standardSettings')}</button></p>}
@@ -112,7 +112,7 @@ export function Settings({ buttons, closeOpen, startAt }: { buttons: SetUpButton
       <span className="setup-button-icon" aria-hidden="true"><Icon name={button.missing ? 'triangle-alert' : button.icon} size={21} /></span>
       <span className="setup-button-text"><small>{button.name}</small>{' '}<strong>{button.missing ?? button.value}</strong></span></button>)}</div>
     {shown && <><div className="setup-sheet-shade" aria-hidden="true" />
-      <div key={shown.key} ref={popup} id={id} className="setup-popup" role="dialog" tabIndex={-1} aria-label={shown.name} style={spot} onPointerDown={() => { inside.current = true; }} onKeyDown={onKey}>
+      <div key={shown.key} ref={popup} id={id} className="setup-popup" data-popup-step role="dialog" tabIndex={-1} aria-label={shown.name} style={spot} onPointerDown={() => { inside.current = true; }} onKeyDown={onKey}>
         <div className="setup-sheet-head"><strong>{shown.name}</strong><button type="button" className="setup-action ui-press" onClick={() => close()}>{t('done')}</button></div>
         {shown.missing && <p className="setup-missing" role="status"><Icon name="triangle-alert" size={16} />{shown.missing}</p>}
         <div className="setup-popup-body">{shown.body}</div></div></>}</>;
