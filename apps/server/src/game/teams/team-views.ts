@@ -3,7 +3,7 @@ import { defaultTeamColor, TeamCelebrationSchema, type SessionView } from '@part
 
 /** A stored celebration, or null (none, or one that no longer fits). */
 const readCelebration = (value: unknown) => TeamCelebrationSchema.safeParse(value).data ?? null;
-import type { StageRun } from '../../generated/prisma/client.js';
+import type { Prisma, StageRun } from '../../generated/prisma/client.js';
 import type { Transaction } from '../model.js';
 import { lineupStart, proposedStarts } from './carryover.js';
 import { captainTally, electionLeader, LineupInfoSchema, readForming, readStagePlay, teamContext, type TeamContext } from './teams.js';
@@ -74,23 +74,40 @@ export async function teamStandings(tx: Transaction, sessionId: string, playerTo
   while (index > 0 && lineups[index]!.info.data!.carryover === 'keep') index--;
   const base = lineups[index]!;
   const teamIds = [...new Set(current.members.map(member => member.teamId))];
+  // Teams the host changed mid-game start from their totals then; on top only what became visible since (shownSince).
+  const edited = base.info.data!.edited === true;
+  const since = edited ? shownSince(base.createdAt) : { createdAt: { gte: base.createdAt }, ...revealedOnly };
   const [teams, sums] = await Promise.all([
     tx.sessionTeam.findMany({ where: { id: { in: teamIds } } }),
-    tx.scoreEntry.groupBy({ by: ['recipientTeamId'], where: { sessionId, recipientTeamId: { in: teamIds }, createdAt: { gte: base.createdAt }, ...revealedOnly }, _sum: { amountMilli: true }, orderBy: { recipientTeamId: 'asc' } }),
+    tx.scoreEntry.groupBy({ by: ['recipientTeamId'], where: { sessionId, recipientTeamId: { in: teamIds }, ...since }, _sum: { amountMilli: true }, orderBy: { recipientTeamId: 'asc' } }),
   ]);
-  const own = base.info.data!.carryover === 'members' ? await withoutShared(tx, sessionId, lineups.slice(index).map(lineup => lineup.id), playerTotals) : null;
+  const members = edited ? await playerTotalsShownSince(tx, sessionId, base.createdAt) : playerTotals;
+  // The rounds whose points went to a team and its members both: those of these lineups, or (changed teams) all revealed since.
+  const sharedRounds = edited ? { revealedAt: { gte: base.createdAt } } : { lineupId: { in: lineups.slice(index).map(lineup => lineup.id) } };
+  const own = base.info.data!.carryover === 'members' ? await withoutShared(tx, sessionId, sharedRounds, members) : null;
   const earned = new Map(sums.map(row => [row.recipientTeamId!, row._sum.amountMilli ?? 0n])); const start = lineupStart(base);
   return teams.map(team => {
     const memberIds = current.members.filter(member => member.teamId === team.id).map(member => member.playerId);
     const fromMembers = own ? memberIds.reduce((total, id) => total + (own.get(id) ?? 0n), 0n) : 0n;
-    return { teamId: team.id, name: team.name, color: team.color ?? defaultTeamColor(team.name, 0), memberIds, celebration: readCelebration(team.celebration), total: (earned.get(team.id) ?? 0n) + fromMembers + (start.get(team.name) ?? 0n) };
+    const captainId = current.members.find(member => member.teamId === team.id && member.isCaptain)?.playerId ?? null;
+    return { teamId: team.id, name: team.name, color: team.color ?? defaultTeamColor(team.name, 0), memberIds, captainId, celebration: readCelebration(team.celebration), total: (earned.get(team.id) ?? 0n) + fromMembers + (start.get(team.name) ?? 0n) };
   }).sort((a, b) => a.total === b.total ? a.name.localeCompare(b.name) : a.total > b.total ? -1 : 1)
     .map(({ total, ...team }) => ({ ...team, amountMilli: total.toString() }));
 }
+/**
+ * The points that became visible after a moment (a mid-game team change): host corrections made since, and rounds
+ * revealed since. A quiz board's live points are not among them: teams are not changed while one is live (teams/edit.ts).
+ */
+const shownSince = (moment: Date) => ({ AND: [revealedOnly, { OR: [{ stageRunId: null, createdAt: { gte: moment } }, { stage: { revealedAt: { gte: moment } } }] }] });
+/** Each player's points that became visible after that moment. */
+async function playerTotalsShownSince(tx: Transaction, sessionId: string, moment: Date): Promise<Map<string, bigint>> {
+  const rows = await tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { sessionId, recipientPlayerId: { not: null }, ...shownSince(moment) }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } });
+  return new Map(rows.map(row => [row.recipientPlayerId!, row._sum.amountMilli ?? 0n]));
+}
 /** Players' totals without their share of the rounds these lineups played for the team and its members both. */
-async function withoutShared(tx: Transaction, sessionId: string, lineupIds: string[], playerTotals: Map<string, bigint>): Promise<Map<string, bigint>> {
+async function withoutShared(tx: Transaction, sessionId: string, rounds: Prisma.StageRunWhereInput, playerTotals: Map<string, bigint>): Promise<Map<string, bigint>> {
   const shared = await tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { AND: [revealedOnly, { sessionId, recipientPlayerId: { not: null },
-    stage: { lineupId: { in: lineupIds }, presentation: { path: ['teamPlay', 'points'], equals: 'both' } } }] }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } });
+    stage: { ...rounds, presentation: { path: ['teamPlay', 'points'], equals: 'both' } } }] }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } });
   const own = new Map(playerTotals);
   for (const row of shared) own.set(row.recipientPlayerId!, (own.get(row.recipientPlayerId!) ?? 0n) - (row._sum.amountMilli ?? 0n));
   return own;

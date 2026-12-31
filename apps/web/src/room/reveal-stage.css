@@ -306,7 +306,7 @@
 /* Everyone's uploads, folded under your own: two columns with the name (and the points) under each. */
 .room.r-phone .results-more.r-more .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 4px 12px 0; }
 .room.r-phone .results-more.r-more .gallery li > span { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: calc(13px * var(--r-scale, 1)); font-weight: 600; }
-.room.r-phone .results-more.r-more .gallery :is(img, video) { width: 100%; height: 110px; max-height: none; object-fit: cover; border-radius: min(12px, var(--r-radius)); }
+.room.r-phone .results-more.r-more .gallery :is(img, video) { width: 100%; height: 110px; max-height: none; object-fit: contain; background: #000; border-radius: min(12px, var(--r-radius)); }
 .gallery-points { color: var(--r-ok); font-variant-numeric: tabular-nums; }
 
 /* A round's team points (results.tsx TeamAwards): the team's colour, its name, its points on the right. On the shared

@@ -175,4 +175,24 @@ describe('test bench question navigation', () => {
     await jump(f, 'q2');
     expect((await prisma.gameSession.findUniqueOrThrow({ where: { id: f.sessionId } })).status).toBe('RUNNING');
   });
+
+  it('a team round with the game\'s teams, jumped to past Pick teams, opens and waits for the teams to be made there', async () => {
+    const teamPlay = { kind: 'teams', lineup: { kind: 'game' }, points: 'team', answers: 'captain' };
+    const teamGame = parseDefinition({ formatVersion: 1, title: 'Bench teams', startNodeKey: 'q1',
+      edges: [{ key: 'a', from: 'q1', to: 'pick' }, { key: 'b', from: 'pick', to: 'photo' }],
+      nodes: [choice('q1', 'Capital of Australia?', 'canberra', 'sydney'),
+        { key: 'pick', stages: [{ key: 'main', kind: 'teams', prompt: 'Pick teams', durationMs: null, follow: true,
+          form: { split: { kind: 'count', teams: 3 }, formation: 'host', naming: 'teams', colors: 'teams', captainPick: 'elected' } }] },
+        { key: 'photo', stages: [{ key: 'main', kind: 'collect', prompt: 'Recreate this photo', durationMs: 90_000, play: teamPlay,
+          input: { kind: 'media', accept: ['image'] }, scoring: { kind: 'judged', maxAwardMilli: '10000' } }] }] });
+    const f = await fixture(4, teamGame);
+    await hostCommand(f, 'session.start');
+    const photo = await jump(f, 'photo');
+    const run = await prisma.stageRun.findUniqueOrThrow({ where: { id: photo } });
+    expect(run.nodeKey).toBe('photo');
+    // Made as the Pick teams scene makes them: three teams, picked by the host, captains chosen by the room.
+    const forming = (run.presentation as { forming?: { teams: unknown[]; formation: string; captainPick?: string } }).forming;
+    expect(forming).toMatchObject({ formation: 'host', captainPick: 'elected' });
+    expect(forming!.teams).toHaveLength(3);
+  });
 });

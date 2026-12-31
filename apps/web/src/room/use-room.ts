@@ -14,7 +14,7 @@ import { deviceLog, note, sendGameOver, setLogRoom } from '../diagnostics/record
 const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
 import { MapTurnSchema, type MapTurn } from '../minigames/where-in-the-world/host-turn.js';
 import { StreetLookSchema, type StreetLook } from '../minigames/where-in-the-world/street-look.js';
-import { QuizBoardPushSchema, type QuizBoardPush, MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
+import { QuizBoardPushSchema, type QuizBoardPush, MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, GameErrorCodeSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
 
 /** How long an action may wait for the server before it shows as “Not confirmed yet”. */
 const LATE_MS = 2500;
@@ -160,7 +160,8 @@ export function useRoom(sessionId: string | undefined, display = false) {
         // No answer in time: the action stays and goes again by itself (same id).
         if ((error as { timedOut?: boolean }).timedOut) { markLate(command, true); retryLater(command); } else { retries = 0; clearTimeout(retryTimer); }
         setMessage(quietRefusal(command.type, error) ? '' : refusalText(error, 'notConfirmed'));
-        if (error instanceof Error && ['REVISION_CONFLICT', 'INVALID_STATE', 'ALREADY_SUBMITTED', 'ALREADY_JUDGED', 'INELIGIBLE', 'FORBIDDEN', 'INVALID_SUBMISSION', 'COMMAND_KEY_REUSED', 'TOO_LATE', 'ALREADY_DECIDED', 'DECISION_PENDING'].includes(error.message)) { remember(); requestSync(); }
+        // A refusal from the server (any of its codes but a failure of its own) ends the action: it is not kept, so the screen never waits on it.
+        if (error instanceof Error && error.message !== 'GAME_UNAVAILABLE' && GameErrorCodeSchema.safeParse(error.message).success) { remember(); requestSync(); }
       }).finally(() => { if (mounted) setSaving(false); });
     };
     sendRef.current = transmit;

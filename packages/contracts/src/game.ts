@@ -467,6 +467,10 @@ export const GameCommandSchema = z.discriminatedUnion('type', [
   // The host adds a team (up to 12) or removes one; a removed team's players become unassigned.
   z.object({ ...hostEnvelope, type: z.literal('teams.add'), stageRunId: GameIdSchema }).strict(),
   z.object({ ...hostEnvelope, type: z.literal('teams.remove'), stageRunId: GameIdSchema, teamIndex: z.number().int().min(0).max(11) }).strict(),
+  // The game's teams changed mid-game by the host (Players → Edit teams): who is in which team, captains, names and colours,
+  // teams added or removed. A new lineup from the next team round on; every total stays as it was.
+  z.object({ ...hostEnvelope, type: z.literal('teams.edit'), teams: z.array(z.object({ teamId: GameIdSchema.nullable(), name: z.string().trim().min(1).max(30), color: TeamColorSchema,
+    memberIds: z.array(GameIdSchema).max(500), captainId: GameIdSchema.nullable() }).strict()).min(1).max(12) }).strict(),
   z.object({ ...envelope, type: z.literal('teams.choose'), stageRunId: GameIdSchema, teamIndex: z.number().int().min(0).max(11) }).strict(),
   // A team's colour while teams are made: the host picks any colour; a member picks one of the swatches for their own team when the scene lets teams choose.
   z.object({ ...envelope, type: z.literal('teams.color'), stageRunId: GameIdSchema, teamIndex: z.number().int().min(0).max(11), color: TeamColorSchema }).strict(),
@@ -969,7 +973,7 @@ export const SessionViewSchema = z.object({
   // In the lobby, when the game has a scene of players' photos (page 42): this player's own photos, or to the host the count.
   geoPhotos: GeoLobbyPhotosSchema.optional(),
   // Totals of the game's current teams, following that lineup's carryover rule.
-  teamStandings: z.array(z.object({ teamId: GameIdSchema, name: z.string().min(1).max(60), color: TeamColorSchema, memberIds: z.array(GameIdSchema), amountMilli: SignedMilliSchema, celebration: TeamCelebrationSchema.nullable().optional() }).strict()),
+  teamStandings: z.array(z.object({ teamId: GameIdSchema, name: z.string().min(1).max(60), color: TeamColorSchema, memberIds: z.array(GameIdSchema), captainId: GameIdSchema.nullable().optional(), amountMilli: SignedMilliSchema, celebration: TeamCelebrationSchema.nullable().optional() }).strict()),
 }).strict();
 export type SessionView = z.infer<typeof SessionViewSchema>;
 

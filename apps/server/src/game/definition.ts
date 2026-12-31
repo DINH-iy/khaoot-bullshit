@@ -427,6 +427,11 @@ export function effectivePlay(definition: GameDefinition, stage: StageDefinition
   return stage.play ?? definition.play ?? (followed ? { kind: 'teams', lineup: { kind: 'game' }, ...followed, ...answers } : { kind: 'solo' });
 }
 /** The End teams scenes, as `node/stage`. */
+/** How the game's Pick teams scene makes the teams (the first in the game's list), or nothing when it has none. */
+export const pickTeamsForm = (definition: GameDefinition): Formation | undefined => {
+  for (const { stage } of allStages(definition)) if (stage.kind === 'teams') return stage.form;
+  return undefined;
+};
 export const endTeamsStages = (definition: GameDefinition) => new Set(allStages(definition).flatMap(({ nodeKey, stage }) => stage.kind === 'info' && stage.endTeams ? [`${nodeKey}/${stage.key}`] : []));
 /** Points by place for a stage that has them (fastest correct, most votes, host places), or null. */
 /** Whether the host judges this stage (a challenge, or a writing, upload or drawing round with host points), and its maximum. */

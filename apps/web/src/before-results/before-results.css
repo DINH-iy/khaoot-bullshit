@@ -41,7 +41,7 @@
 .be-coin { position: relative; display: block; width: calc(170 * var(--qu)); height: calc(170 * var(--qu)); }
 .be-picture { display: block; overflow: hidden; border-radius: min(calc(26 * var(--qu)), var(--r)); background: color-mix(in srgb, var(--t) 8%, #000); }
 .be-picture > * { width: 100%; height: 100%; }
-.be-picture :is(img, video, svg) { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; border-radius: 0; }
+.be-picture :is(img, video, svg) { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; border-radius: 0; }
 .be-picture .drawing-view { background: #fff; }
 .be-map { overflow: hidden; }
 .be-hidden { position: absolute; left: 50%; bottom: calc(-60 * var(--qu)); display: flex; transform: translateX(-50%); }

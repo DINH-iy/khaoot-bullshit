@@ -572,10 +572,10 @@
 .room-player .answer-bars li { padding: 8px 12px; font-size: .95rem; }
 /* Pictures, drawings and voted entries: small tiles side by side instead of one big picture after another. */
 .room-player .results :is(.gallery, .drawing-gallery) { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
-.room-player .results :is(.gallery, .drawing-gallery) :is(img, video, canvas, svg) { max-height: 120px; width: 100%; object-fit: cover; }
+.room-player .results :is(.gallery, .drawing-gallery) :is(img, video, canvas, svg) { max-height: 120px; width: 100%; object-fit: contain; }
 .room-player .results .ballot { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; padding: 0; }
 .room-player .results .ballot-entry { padding: 8px; font-size: .9rem; }
-.room-player .results .ballot-entry :is(img, video, canvas, svg) { max-height: 110px; width: 100%; object-fit: cover; }
+.room-player .results .ballot-entry :is(img, video, canvas, svg) { max-height: 110px; width: 100%; object-fit: contain; }
 .round-info .chip-warn { background: #ffcf4a; color: #2a1d00; font-weight: 800; }
 
 /* Party choice: each route is a signpost with a big arrow, so it is clear a direction is being chosen. */

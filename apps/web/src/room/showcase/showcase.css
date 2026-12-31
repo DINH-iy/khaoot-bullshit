@@ -14,8 +14,7 @@
 .so-big.kind-drawing { width: calc(680 * var(--qu)); background: #fff; }
 .so-big.kind-text { box-sizing: border-box; place-items: center; padding: calc(40 * var(--qu)); background: var(--r-surface); }
 .so-big > :is(img, video, svg) { grid-area: 1 / 1; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; border-radius: 0; box-shadow: none; }
-/* Pictures and videos fill their card as on the board (owner, 23 Dec); a drawing stays whole on its white. */
-.so-big:not(.kind-drawing) > :is(img, video) { object-fit: cover; }
+/* Players' pictures and videos are always shown whole, smaller or with dark bars, never cropped (owner, 31 Dec 2026). */
 .so-big.is-winner { width: calc(640 * var(--qu)); height: calc(440 * var(--qu)); box-shadow: 0 calc(30 * var(--qu)) calc(70 * var(--qu)) rgb(0 0 0 / .5), 0 0 0 calc(6 * var(--qu)) var(--so-gold); }
 .so-text { font-size: calc(40 * var(--qf)); font-weight: 800; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
 .so-side { flex: none; display: flex; flex-direction: column; gap: calc(14 * var(--qu)); width: calc(300 * var(--qu)); min-width: 0; }
@@ -82,7 +81,7 @@
 .so-tile-pic.kind-drawing { background: #fff; }
 .so-tile-pic.kind-text { box-sizing: border-box; place-items: center; padding: calc(12 * var(--qu)); background: var(--r-surface); }
 .so-tile-pic.kind-text .so-text { font-size: calc(18 * var(--qf)); }
-.so-tile-pic > :is(img, video, svg) { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 0; box-shadow: none; }
+.so-tile-pic > :is(img, video, svg) { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; object-fit: contain; border-radius: 0; box-shadow: none; }
 .so-tile-pic.kind-drawing > svg { object-fit: contain; }
 .so-tile[data-first] .so-tile-pic { box-shadow: 0 0 0 calc(4 * var(--qu)) var(--so-gold); }
 .so-medal { position: absolute; right: calc(8 * var(--qu)); top: calc(8 * var(--qu)); display: grid; place-items: center; width: calc(34 * var(--qu)); height: calc(34 * var(--qu)); border-radius: 50%;

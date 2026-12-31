@@ -10,6 +10,7 @@ import { teamName } from '../../teams.js';
 import { cardAnswer, cardId, cardMarks, cardsWord, manualCards, stepCard, type CardEntry } from '../../result-cards.js';
 import { ToolFrame, ToolSegments } from './tool-frame.js';
 import { givenMilli, judge, PointsPicker } from './judge-tool.js';
+import { judgesTeams } from './which-tool.js';
 
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Send = (type: string, extra?: Record<string, unknown>) => void;
@@ -51,7 +52,10 @@ export function CardsTool({ state, stage, disabled, send }: { state: RoomSnapsho
   // Taking the card on screen away (Skip, Hide) shows the next one the room may see, else the one before.
   const away = () => { const next = stepCard(stage, index, 1) ?? stepCard(stage, index, -1); return manual && next !== null ? { index: next } : {}; };
   const points = stage.challenge && !stage.challenge.criteria && stage.kind === 'collect' ? stage.challenge : null;
-  const pointsId = who.teamId ?? who.playerId;
+  // A team round gives its points to the team (a captain's photo is the team's): the card's team, or the maker's team.
+  const team = judgesTeams(stage) ? stage.teams!.teams.find(candidate => candidate.teamId && (candidate.teamId === who.teamId || (who.playerId && candidate.memberIds.includes(who.playerId)))) : undefined;
+  const pointsId = judgesTeams(stage) ? team?.teamId ?? null : who.teamId ?? who.playerId;
+  const pointsName = team?.name ?? who.name;
   const given = pointsId && points ? givenMilli(stage, pointsId) : null;
   const tile = (card: CardEntry, at: number) => {
     const cid = cardId(card); const skipped = marks.skipped.has(cid); const hidden = marks.hidden.has(cid); const current = at === index;
@@ -84,8 +88,8 @@ export function CardsTool({ state, stage, disabled, send }: { state: RoomSnapsho
             onClick={() => mark(id, { named: marks.unnamed.has(id) })} /><span>{t('nameOnScreen')}</span></label>
         </span>
       </div>
-      {points && pointsId && <div className="rt-now-points"><span className="rt-now-points-label">{t('pointsFor', { name: who.name })}</span>
-        <PointsPicker key={`${pointsId}:${given ?? ''}`} challenge={points} name={who.name} initial={given !== null ? formatPoints(given) : ''} disabled={disabled} give={false}
+      {points && pointsId && <div className="rt-now-points"><span className="rt-now-points-label">{t('pointsFor', { name: pointsName })}</span>
+        <PointsPicker key={`${pointsId}:${given ?? ''}`} challenge={points} name={pointsName} initial={given !== null ? formatPoints(given) : ''} disabled={disabled} give={false}
           onGive={milli => judge(send, stage, pointsId, milli)} /></div>}
       <div className="rt-now-actions">
         {manual && <button type="button" className="rt-button" disabled={disabled || marks.skipped.has(id)} onClick={() => mark(id, { skipped: true, ...away() })}><Icon name="skip-forward" size={14} />{t('skipThis')}</button>}

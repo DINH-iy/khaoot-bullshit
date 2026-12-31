@@ -98,3 +98,41 @@ test('the editor sets judging criteria instead of free points', async ({ page, b
   await expect(side.getByRole('textbox', { name: 'Category 2' })).toHaveCount(0);
   await expect(side.getByRole('button', { name: 'Remove Naam' })).toBeDisabled();
 });
+
+test('a challenge whose question is placed by hand leaves the screen to Who gets a prize?', async ({ page: host, browser, baseURL }) => {
+  test.skip(test.info().project.name !== 'desktop-chrome', 'Host and phones are separate contexts.');
+  test.setTimeout(60_000);
+  await host.goto(`${baseURL}/?host=1#owner=${token}`);
+  await expect(host.getByRole('heading', { name: 'Built-in games' })).toBeVisible();
+  const gameId = randomUUID(); const roomId = randomUUID();
+  const games = `${baseURL}/api/host/games`; const headers = { 'x-party-request': '1', origin: baseURL! };
+  const text = JSON.stringify({ title: `Diva ${Date.now()}`, scenes: [{ id: 'diva', type: 'challenge', question: 'Een iemand wordt De Diva, de rest stylisten', criteria }] });
+  expect((await host.request.post(`${games}/import`, { headers, data: { gameId, text } })).ok()).toBe(true);
+  const imported = (await (await host.request.get(`${games}/${gameId}`, { headers })).json()).data;
+  // The question placed by hand on the slide, in the middle of the screen (where the prize tiles go).
+  const definition = structuredClone(imported.definition);
+  definition.nodes[0].stages[0].promptPlacement = { x: 50, y: 42.7, width: 92.2 };
+  const draft = await host.request.put(`${games}/${gameId}/draft`, { headers, data: { expectedRevision: imported.revision, definition } });
+  expect(draft.ok(), await draft.text()).toBe(true);
+  expect((await host.request.post(`${games}/${gameId}/publish`, { headers, data: { expectedRevision: (await draft.json()).data.revision } })).ok()).toBe(true);
+  expect((await host.request.post(`${baseURL}/api/host/rooms`, { headers, data: { gameId, sessionId: roomId, commandId: randomUUID() } })).ok()).toBe(true);
+  await host.goto(`${baseURL}/?room=${roomId}`);
+  const code = (await host.getByRole('heading', { name: /^Room [A-Z2-9]{3}-[A-Z2-9]{3}$/ }).textContent())!.slice(5).replace('-', '');
+  await closeRoundsByHand(host);
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const phone = await context.newPage();
+    await phone.goto(`${baseURL}/?code=${code}`);
+    await phone.getByLabel('Your name').fill('Ada');
+    await phone.getByRole('button', { name: 'Join', exact: true }).click();
+    await expect(host.getByText('Ada · connected', { exact: false })).toBeVisible();
+    await host.getByRole('button', { name: 'Start the game' }).click();
+    const frame = host.locator('.hr-screen .room-display');
+    // While it runs, the question stands where it was placed.
+    await expect(frame.locator('.scene-positioned-text-box')).toContainText('De Diva');
+    await host.getByRole('button', { name: 'Close answers' }).click();
+    // Who gets a prize? (one player: Do you get a prize?) has the screen to itself: the placed question is not drawn over its tiles.
+    await expect(frame.getByRole('heading', { name: 'Do you get a prize?' })).toBeVisible();
+    await expect(frame.locator('.scene-positioned-text-box')).toHaveCount(0);
+  } finally { await context.close(); }
+});

@@ -7,7 +7,8 @@ import type { PoolBallBehavior, PoolStart } from '@party/contracts';
 import { answerIsIn, SubmissionValueSchema, BRICK_MAX_SECONDS, UNDERCOVER_ROLES, ANIMATION_WORDS, voteChoices, defaultLook, isSharedPrediction, isStepMinigame, MINIGAME_COUNTDOWN_MS, MINIGAMES, ROULETTE_BET_FLOOR, rouletteBetLimit, TEAM_MINIGAMES, PLAYER_COMMANDS, PlayerLookSchema, type GameCommand, type MediaKind, type MinigameSettings, type SubmissionValue } from '@party/contracts';
 import type { GameSession, StageRun } from '../generated/prisma/client.js';
 import { withRoomWords } from './room-settings.js';
-import { cardsChoosable, resultCardsMode, drawnStage, effectivePlay, endTeamsStages, isShowOnly, isVoteSource, judging, minigameRules, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
+import { editGameTeams } from './teams/edit.js';
+import { cardsChoosable, resultCardsMode, drawnStage, effectivePlay, endTeamsStages, pickTeamsForm, isShowOnly, isVoteSource, judging, minigameRules, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
 import { earned, revealAwards } from './scoring/place-awards.js';
 import { keepPick, sendPicks } from './picks.js';
 import { openTerritory, readTerritory, saveTerritory, territoryCommand, territoryEnd, territoryNext } from './territory/territory.js';
@@ -176,7 +177,9 @@ async function openStage(tx: Transaction, sessionId: string, number: number, ent
       presentation = { ...presentation, teamPlay };
     } else {
       // A new lineup: the stage waits, untimed and closed to answers, until the host confirms the teams.
-      const form = play.lineup.kind === 'game' ? definition.teams : play.lineup.form;
+      // The game's teams, when none were made yet (the bench jumped past Pick teams, or a party choice went around it):
+      // made now as the game's own settings say, else as its Pick teams scene makes them.
+      const form = play.lineup.kind === 'game' ? definition.teams ?? pickTeamsForm(definition) : play.lineup.form;
       requireGame(form, 'INVALID_DEFINITION');
       presentation = { ...presentation, teamPlay, forming: await startForming(tx, sessionId, form, play, play.lineup.kind === 'round' ? 'round' : 'game', play.lineup.kind === 'reform' ? play.lineup.carryover : 'fresh', ids) };
       eligible = []; timed = false;
@@ -412,6 +415,13 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     const seat = await tx.sessionPlayer.update({ where: { id: actor.playerId }, data: { look: command.look } });
     // A person keeps their character for the next game (the parts only; a picture belongs to this room).
     if (seat.personId) { const { picture: _picture, ...parts } = command.look; await tx.person.update({ where: { id: seat.personId }, data: { look: parts } }); }
+    return empty;
+  }
+  if (command.type === 'teams.edit') {
+    // The host's own screens only (a player with delegated controls never changes the teams), during the game.
+    requireGame(actor.role === 'host' && !actor.actingPlayerId, 'FORBIDDEN');
+    requireGame(session.status === 'RUNNING' || session.status === 'PAUSED', 'INVALID_STATE');
+    await editGameTeams(tx, session.id, command.teams, now);
     return empty;
   }
   if (command.type === 'player.moderate') {

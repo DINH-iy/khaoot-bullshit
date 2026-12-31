@@ -46,7 +46,10 @@ const StagePlaySchema = z.object({ answers: z.enum(['everyone', 'captain']), poi
 // number of the stage run that made them, so an End teams scene run after it ends that (kept when late joiners are added).
 export const LineupInfoSchema = z.object({ formatVersion: z.literal(1), scope: z.enum(['game', 'round']), carryover: z.enum(CARRYOVERS), order: z.array(z.string().min(1).max(60)).max(12).optional(),
   start: z.record(z.string().min(1).max(60), z.string().regex(/^-?(0|[1-9][0-9]*)$/)).optional(),
-  follow: StagePlaySchema.optional(), formedAt: z.number().int().min(1).optional() }).strict();
+  follow: StagePlaySchema.optional(), formedAt: z.number().int().min(1).optional(),
+  // `edited`: the host changed the teams mid-game (teams/edit.ts). Its `start` holds every team's total at that moment;
+  // only points that became visible after it count on top (team-views.ts), so moving people never moves points.
+  edited: z.literal(true).optional() }).strict();
 
 export const readForming = (presentation: unknown): Forming | null => {
   const value = (presentation as { forming?: unknown } | null)?.forming;
@@ -123,7 +126,7 @@ export async function currentGameLineup(tx: Transaction, sessionId: string) {
   return lineups.find(lineup => LineupInfoSchema.safeParse(lineup.carryover).success && LineupInfoSchema.parse(lineup.carryover).scope === 'game') ?? null;
 }
 
-async function createLineup(tx: Transaction, sessionId: string, info: z.infer<typeof LineupInfoSchema>, teams: { name: string; color?: string; celebration?: TeamCelebration | null | undefined; members: string[]; captain: string | null }[]) {
+export async function createLineup(tx: Transaction, sessionId: string, info: z.infer<typeof LineupInfoSchema>, teams: { name: string; color?: string; celebration?: TeamCelebration | null | undefined; members: string[]; captain: string | null }[]) {
   const last = await tx.teamLineup.findFirst({ where: { sessionId }, orderBy: { number: 'desc' }, select: { number: true } });
   const lineup = await tx.teamLineup.create({ data: { sessionId, number: (last?.number ?? 0) + 1, carryover: { ...info, order: teams.map(team => team.name) } } });
   for (const team of teams) {

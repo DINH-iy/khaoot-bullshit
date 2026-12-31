@@ -1,0 +1,21 @@
+/* Edit teams (the host's Players tab): the app's own colours (host screens), each team marked with its own colour. */
+.hr-button.et-open { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px; }
+.et-teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.et-team { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--ui-border); border-top: 4px solid var(--team); border-radius: 12px; background: var(--ui-panel); min-width: 0; }
+.et-head { display: flex; align-items: center; gap: 8px; }
+.et-name { flex: 1; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--ui-border); border-radius: 8px; background: var(--ui-bg); color: var(--ui-text); font: inherit; font-weight: 700; }
+.et-name:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
+.et-remove { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid color-mix(in srgb, var(--ui-danger) 45%, transparent); border-radius: 8px; background: transparent; color: var(--ui-danger); cursor: pointer; }
+.et-remove:hover { background: color-mix(in srgb, var(--ui-danger) 12%, transparent); }
+.et-swatches { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
+.et-swatch { width: 100%; height: auto; min-width: 0; min-height: 0; aspect-ratio: 1; max-width: 22px; padding: 0; border: 2px solid transparent; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .15); }
+.et-swatch[aria-checked='true'] { border-color: var(--ui-text); box-shadow: 0 0 0 2px var(--ui-panel) inset; }
+.et-members { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.et-members li { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.et-member-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.et-captain { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--ui-border); border-radius: 8px; background: transparent; color: var(--ui-muted); cursor: pointer; }
+.et-captain[aria-pressed='true'] { border-color: var(--ui-accent); background: color-mix(in srgb, var(--ui-accent) 18%, transparent); color: var(--ui-text); }
+.et-move { flex: none; width: 150px; }
+.et-empty { margin: 0; color: var(--ui-muted); font-size: 14px; }
+.et-add { align-self: flex-start; width: auto; display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; height: 38px; padding: 0 14px; border: 1px dashed var(--ui-border); border-radius: 10px; background: transparent; color: var(--ui-text); font: inherit; font-weight: 600; cursor: pointer; }
+.et-add:hover { background: var(--ui-soft); }

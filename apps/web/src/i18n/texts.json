@@ -27317,6 +27317,9 @@
       "de": "With chips",
       "ro": "With chips"
     },
+    "host-room.addTeamMid": {
+      "en": "Add a team"
+    },
     "host-room.addTime": {
       "en": "+{time}",
       "nl": "+{time}",
@@ -27389,6 +27392,12 @@
       "de": "Call a break",
       "ro": "Call a break"
     },
+    "host-room.cancel": {
+      "en": "Cancel"
+    },
+    "host-room.captainOf": {
+      "en": "{name} is captain"
+    },
     "host-room.checkAgain": {
       "en": "Check again",
       "nl": "Check again",
@@ -27427,6 +27436,12 @@
       "nl": "{names} didn’t answer",
       "de": "{names} didn’t answer",
       "ro": "{names} didn’t answer"
+    },
+    "host-room.editTeams": {
+      "en": "Edit teams"
+    },
+    "host-room.editTeamsSub": {
+      "en": "Points stay where they are. The new teams play from the next team round."
     },
     "host-room.feedback": {
       "en": "Feedback",
@@ -27995,6 +28010,9 @@
       "de": "Remove the time limit",
       "ro": "Remove the time limit"
     },
+    "host-room.removeTeamNamed": {
+      "en": "Remove {team}"
+    },
     "host-room.renameMenu": {
       "en": "Rename or new photo",
       "nl": "Rename or new photo",
@@ -28138,6 +28156,9 @@
       "nl": "Same as the shared screen",
       "de": "Same as the shared screen",
       "ro": "Same as the shared screen"
+    },
+    "host-room.saveTeams": {
+      "en": "Save teams"
     },
     "host-room.saved": {
       "en": "Saved",
@@ -28324,6 +28345,30 @@
       "nl": "Settings",
       "de": "Settings",
       "ro": "Settings"
+    },
+    "host-room.teamColorOf": {
+      "en": "Colour of {team}"
+    },
+    "host-room.teamEmpty": {
+      "en": "Nobody in this team yet: move someone here."
+    },
+    "host-room.teamNameLabel": {
+      "en": "Team name"
+    },
+    "host-room.teamNamesDiffer": {
+      "en": "Two teams have the same name."
+    },
+    "host-room.teamNeedsName": {
+      "en": "Every team needs a name."
+    },
+    "host-room.teamNeedsPlayer": {
+      "en": "Every team needs someone in it."
+    },
+    "host-room.teamNumber": {
+      "en": "Team {count}"
+    },
+    "host-room.teamOf": {
+      "en": "Team of {name}"
     },
     "host-room.teamsBackStep": {
       "en": "Change who is in which team"

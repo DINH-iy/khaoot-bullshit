@@ -8,6 +8,7 @@ import { Scoreboard } from '../results.js';
 import { GraphicSoundRow, HostMusicPanel } from '../host-music-controls.js';
 import { PlayerTools } from '../host-player-list.js';
 import type { RoundTool } from './round/which-tool.js';
+import { EditTeams } from './edit-teams.js';
 
 type Send = (type: string, extra?: Record<string, unknown>) => void;
 export type HostTab = 'round' | 'scores' | 'players' | 'music' | 'settings';
@@ -58,6 +59,7 @@ function PlayersTab({ state, disabled, send, onError }: { state: RoomSnapshot; d
   const away = state.players.filter(player => !player.connected).length;
   return <>
     <p className="hr-tab-head"><span>{away ? t('playersLine', { count: state.players.length, away }) : t('playersLineAll', { count: state.players.length })}</span><span>{t('joinLink', { code: formatRoomCode(state.roomCode) })}</span></p>
+    <EditTeams state={state} disabled={disabled} send={send} />
     <ul className="hr-players">{state.players.map(player => {
       const did = answered.has(player.id);
       const status = !player.connected ? t(did ? 'stAwayKept' : 'stAway') : stage?.answeredIds ? t(did ? 'stAnswered' : asking ? 'stThinking' : 'stOnline') : t('stOnline');

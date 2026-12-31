@@ -2,7 +2,7 @@
 .media-upload { display: flex; flex-direction: column; gap: 12px; }
 .mu-hint { margin: 0; font-size: calc(14px * var(--r-scale, 1)); color: var(--r-muted); }
 .mu-card { position: relative; overflow: hidden; border-radius: min(18px, var(--r-radius, 18px)); background: var(--r-surface, var(--r-card)); }
-.mu-card :is(img, video) { display: block; width: 100%; height: 265px; max-height: 40vh; object-fit: cover; border-radius: 0; }
+.mu-card :is(img, video) { display: block; width: 100%; height: 265px; max-height: 40vh; object-fit: contain; background: #000; border-radius: 0; }
 .mu-chip { position: absolute; left: 12px; top: 12px; padding: 5px 10px; border-radius: 999px; background: rgb(0 0 0 / .62); color: #fff; font-size: 12px; font-weight: 650; }
 .room .mu-replace { position: absolute; top: 12px; right: 12px; min-height: 36px; padding: 6px 14px; border: 0; border-radius: 999px; background: rgb(0 0 0 / .62); color: #fff; font-size: 13px; font-weight: 650; }
 .mu-progress { position: absolute; inset: auto 0 0; height: 5px; background: rgb(0 0 0 / .35); }

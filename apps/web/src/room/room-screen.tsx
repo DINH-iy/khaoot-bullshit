@@ -561,11 +561,6 @@ export function RoomScreen() {
   // A results screen with its own look shows its own pictures and text boxes instead of the scene's.
   // Any other round's results (a challenge, an upload or drawing gallery, a minigame's list) push the slide aside the same way.
   const resultsShown = Boolean(stage?.revealed && stage.kind !== 'info');
-  const sharedSlide = showingScene && role !== 'player' && !revealScreen && !resultsShown && !screenLook;
-  const timerPlacement = sharedSlide && !stage?.revealed && (stage?.deadlineAt || stage?.pausedRemainingMs != null) ? stage?.timerPlacement : undefined;
-  const titlePlacement = sharedSlide && stage?.info ? stage.titlePlacement : undefined;
-  const promptPlacement = sharedSlide ? stage?.promptPlacement : undefined;
-  const positionedHeading = Boolean(titlePlacement || (!stage?.info && promptPlacement));
   // Teams are made first; then the explanation; then the round itself.
   const explaining = !forming && Boolean(stage?.explain) && !mgMoment && !sceneStep;
   const phase = !stage || showOnly ? null : state?.view.status === 'PAUSED' ? t('phase.paused') : forming ? t('phase.teams') : explaining ? stage?.explain?.heading ?? t('explain.title')
@@ -712,6 +707,15 @@ export function RoomScreen() {
   const zoomPhone = Boolean(role === 'player' && ((stage?.zoomOut && !stage.revealed && !question) || eyesPhone) && showingScene && (state?.view.status === 'RUNNING' || state?.view.status === 'PAUSED'));
   const roundPhone = Boolean(role === 'player' && stage && state && (state.view.status === 'RUNNING' || state.view.status === 'PAUSED')
     && !quietHead && !boardPhone && !zoomPhone && !teamPhone && !explainPhone && !stepPhone && !verdictPhone && !scorePhone && !mgPhone && !state.hostPhone);
+  // The scene's own layout (its placed question, title, timer, pictures and text boxes) shows on its own slide only. Every
+  // other screen of the scene has the screen to itself, and the layout steps aside: teams being made, How it works, a
+  // minigame's moments, who gets a prize (page 63), too few players, a scene step, the scores, the results and their cards.
+  const slideAside = Boolean(stepCard || scoresNow || waits || question63 || roundResult || teamScreen || explainScreen || mgScreen || cardScreen || (state && finaleShown(state)));
+  const sharedSlide = showingScene && role !== 'player' && !revealScreen && !resultsShown && !screenLook && !slideAside;
+  const timerPlacement = sharedSlide && !stage?.revealed && (stage?.deadlineAt || stage?.pausedRemainingMs != null) ? stage?.timerPlacement : undefined;
+  const titlePlacement = sharedSlide && stage?.info ? stage.titlePlacement : undefined;
+  const promptPlacement = sharedSlide ? stage?.promptPlacement : undefined;
+  const positionedHeading = Boolean(titlePlacement || (!stage?.info && promptPlacement));
   const screenClasses = screenLike && stepCard ? ' t-screen' : roundResult || (screenLike && quizBoard) || scoresResult || waits || question63 ? ' q-screen res-on' : mgScreen && mgMoment === 'countdown' ? ' q-screen res-on' : playing ? ` q-screen res-on play-on beside-${besideOf(playing)}${state!.view.status === 'PAUSED' ? ' is-held' : ''}${beforePhase === 'stamp' ? ' is-stamped' : ''}` : `${boardScreen || teamScreen || explainScreen || mgScreen || slideScreen || (screenLike && roundIntro) ? ' q-screen' : ''}${mgScreen ? ` kit-screen${mgAsks ? ' mg-asks' : ''}` : ''}${revealScreen ? ' r-screen' : ''}${cardScreen ? ' r-screen c-screen' : ''}${scoreScreen ? ' s-screen' : ''}${howScreen ? ' how-on' : ''}${resultScreen ? ' res-on' : ''}${screenLike && scoresBack ? ' s-back' : ''}${screenLike && state && finaleShown(state) ? ' f-screen' : ''}${beforePhase === 'stamp' ? ' is-stamped' : ''}`;
   const connectionMenu = <ConnectionMenu status={room.shownConnection} ok={connected} slow={slowConnection(room.samples) || (hostOwn && room.late)} busy={busy} saving={room.saving} onReconnect={room.reconnect} details={<details className="conn-details"><summary>{r('details')}</summary>
           <dl className="metrics"><div><dt>{r('latest')}</dt><dd>{room.samples.length ? `${Math.round(room.samples.at(-1)!)} ms` : r('measuring')}</dd></div>
