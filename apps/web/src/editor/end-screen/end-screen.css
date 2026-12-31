@@ -1,0 +1,14 @@
+/* The end screen in the Scene editor. The room's own screen, scaled to the canvas; the awards under it. */
+.end-preview .hr-screen { width: 100%; }
+.end-preview .hr-screen-size { display: none; }
+/* The phone in the frame, not the window's height (room-extras.css). */
+.end-preview .phone-screen.room.f-phone { min-height: 0; }
+.end-preview .finale-podium-title .step-words { display: inline-block; min-width: 1em; }
+.editor .end-awards { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.editor .end-awards button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; max-width: 100%; padding: 6px 13px; border: 0; border-radius: 11px; background: var(--ui-soft); color: var(--ui-text); font: 600 .875rem/1.25 var(--ui-font); text-align: left; }
+.editor .end-awards button > span { min-width: 0; overflow-wrap: anywhere; }
+.editor .end-awards button[aria-pressed="true"] { background: var(--ui-accent); color: var(--ui-on-accent); }
+.editor .end-panel .end-panel-hint { margin: 0; font: 400 .8125rem/1.45 var(--ui-font); color: var(--ui-muted); }
+.end-panel-picture { display: block; max-width: 100%; max-height: 160px; margin: 0 auto; border-radius: 10px; object-fit: contain; }
+.end-panel-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.scene-row-end { border-top: 1px solid var(--ui-border); margin-top: 6px; padding-top: 6px; }

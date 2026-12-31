@@ -1,20 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { RoundSoundControls } from '../../room-extras/audio-controls.js';
-import { type GameRoomSettings, AWARD_RULES as RULES, AWARD_SECONDS, FINALE_STATS, resolveTheme, sceneMediaUrl, TEXT_DEFAULTS, type AwardRule, type FinaleLook, type FinaleStat, type TextKey } from '@party/contracts';
+import { type GameRoomSettings, AWARD_SECONDS, resolveTheme, sceneMediaUrl } from '@party/contracts';
 import { MediaLibraryDialog } from '../scene/fields/media-field.js';
 import { Segmented } from '../controls/segmented.js';
 import { layerOf } from '../look/layer.js';
+import { AwardList } from '../end-screen/awards.js';
+import { endScreenEdits } from '../end-screen/edits.js';
 import { WheelTest } from './wheel-test.js';
 import { uniqueKey, type Definition } from '../model.js';
 import { Section } from '../controls/section.js';
-import { Dropdown } from '../../ui/dropdown.js';
 import { Swatches } from '../controls/swatches.js';
-import { translate, useTexts, type TextKeyOf } from '../../i18n/texts.js';
+import { translate, useTexts } from '../../i18n/texts.js';
 import { unknownGames } from '../scene/placeholder-check.js';
 import { Icon } from '../controls/icons.js';
 import { StepperRow } from '../../ui/stepper-row.js';
 import { SettingRow } from './room-start-settings.js';
-import { STAT_ICON, WheelDisc } from '../../room-extras/show-extras.js';
+import { WheelDisc } from '../../room-extras/show-extras.js';
 
 type Change = (next: Definition, group?: string) => void;
 export interface Wheel { key: string; title: string; entries: { key: string; label: string }[]; removePicked: boolean; spinSeconds: number; colors?: string[] }
@@ -105,44 +106,15 @@ function WheelFields({ definition, wheel, set, onRemove }: { definition: Definit
   </>;
 }
 
-// How each award is decided (as the server works it out), for the add-an-award popup.
-const AWARD_RULES = { winner: 'rWinner', teamWinner: 'rTeamWinner', mostCorrect: 'rMostCorrect', mostWrong: 'rMostWrong', fastest: 'rFastest', slowest: 'rSlowest', mostVotes: 'rMostVotes',
-  minigameChamp: 'rMinigameChamp', luckiest: 'rLuckiest', mostReactions: 'rMostReactions', scene: 'rScene', fewest: 'rFewest' } as const satisfies Record<AwardRule, TextKeyOf<'editor-settings'>>;
-interface Award { rule: AwardRule; title?: string; nodeKey?: string }
 /**
  * The end-of-game show: which awards appear, in which order, each with its own title if
  * wanted; "best in one scene" names its scene. Awards without anything to show are skipped
  * by themselves. Older games keep a plain list of rules; it becomes this list when edited.
  */
 export function FinaleSettings({ definition, onChange, problems = [] }: { definition: Definition; onChange: Change; problems?: string[] }) {
-  const finale = definition['finale'] as { stats?: FinaleStat[]; awards?: Award[]; auto?: boolean; seconds?: number } & FinaleLook | undefined; const t = useTexts('editor-settings');
-  const e = useTexts('end-screen'); const [choosingPicture, setChoosingPicture] = useState(false);
-  // The end screen's own title, confetti and picture, kept whatever happens to the awards.
-  const look: FinaleLook = { ...(finale?.title ? { title: finale.title } : {}), ...(finale?.confetti === false ? { confetti: false } : {}), ...(finale?.picture ? { picture: finale.picture } : {}),
-    ...(finale?.music ? { music: finale.music } : {}), ...(finale?.dip === false ? { dip: false } : {}) };
-  const [choosingSong, setChoosingSong] = useState(false);
-  const musicChoice = !finale?.music ? 'keep' : typeof finale.music === 'string' ? finale.music : 'own';
-  const setLook = (change: Partial<Record<keyof FinaleLook, unknown>>) => {
-    const next: Record<string, unknown> = { ...finale, ...change };
-    for (const key of ['title', 'confetti', 'picture', 'music', 'dip'] as const) if (next[key] === undefined || next[key] === '' || ((key === 'confetti' || key === 'dip') && next[key] === true)) delete next[key];
-    const copy = { ...definition }; if (Object.keys(next).length) copy['finale'] = next; else delete copy['finale']; onChange(copy, 'finale-look');
-  };
-  const chosen: Award[] = finale?.awards ?? (finale?.stats ?? [...FINALE_STATS]).map(rule => ({ rule }));
-  // How the shared screen moves through them (kept only when not the standard: on, 6 s); the host can change both in the room.
-  const cycle = { ...(finale?.auto === false ? { auto: false } : {}), ...(finale?.seconds !== undefined && finale.seconds !== AWARD_SECONDS.standard ? { seconds: finale.seconds } : {}) };
-  const set = (awards: Award[], field = 'finale') => onChange({ ...definition, finale: { awards, ...cycle, ...look } }, field);
-  const setCycle = (change: { auto?: boolean; seconds?: number }) => {
-    const next = { ...cycle, ...change };
-    const kept = { ...(next.auto === false ? { auto: false } : {}), ...(next.seconds !== undefined && next.seconds !== AWARD_SECONDS.standard ? { seconds: next.seconds } : {}) };
-    onChange({ ...definition, finale: { ...(finale?.awards ? { awards: finale.awards } : finale?.stats ? { stats: finale.stats } : {}), ...kept, ...look } }, 'finale');
-  };
-  const standard = (rule: AwardRule) => TEXT_DEFAULTS[`stat.${rule}` as TextKey];
-  const shown = (award: Award) => award.title || standard(award.rule);
-  const update = (position: number, change: Partial<Award>) => set(chosen.map((award, at) => { if (at !== position) return award; const next = { ...award, ...change }; if (!next.title) delete next.title; return next; }), `finale:${position}`);
-  // Each statistic once; "best in one scene" as often as wanted.
-  const available = RULES.filter(rule => rule === 'scene' || !chosen.some(award => award.rule === rule)); const [picking, setPicking] = useState(false);
-  const scenes = definition.nodes.map(node => ({ value: node.key, label: sceneLabel(definition, node.key) }));
-  return <Section title={t('awards')} memory="End-of-game awards" problems={problems} summary={chosen.length ? t('awardCount', { count: chosen.length }) : t('none')}>
+  const t = useTexts('editor-settings'); const e = useTexts('end-screen'); const [choosingPicture, setChoosingPicture] = useState(false); const [choosingSong, setChoosingSong] = useState(false);
+  const edits = endScreenEdits(definition, onChange); const { finale, setLook, awards, auto, seconds, setPace } = edits;
+  return <Section title={t('awards')} memory="End-of-game awards" problems={problems} summary={awards.length ? t('awardCount', { count: awards.length }) : t('none')}>
     {/* Every game ends on the end screen (owner, 14 Dec 2026): it cannot be removed, its title, confetti and picture can change. */}
     <div className="end-screen-fields" role="group" aria-label={e('heading')}>
       <p className="hint">{e('hint')}</p>
@@ -158,7 +130,7 @@ export function FinaleSettings({ definition, onChange, problems = [] }: { defini
       {choosingPicture && <MediaLibraryDialog only="image" current={finale?.picture?.id} title={e('choosePicture')}
         onPick={item => { setLook({ picture: { id: item.id, kind: 'image' } }); setChoosingPicture(false); }} onClose={() => setChoosingPicture(false)} />}
       {/* The background music on the end screen, and whether it dips under the drumroll and fanfare (owner, 16 Dec 2026). */}
-      <Segmented label={e('music')} value={musicChoice} choices={[{ value: 'keep', label: e('musicKeep') }, { value: 'quiet', label: e('musicQuiet') }, { value: 'stop', label: e('musicStop') }, { value: 'own', label: e('musicOwn') }]}
+      <Segmented label={e('music')} value={edits.music} choices={[{ value: 'keep', label: e('musicKeep') }, { value: 'quiet', label: e('musicQuiet') }, { value: 'stop', label: e('musicStop') }, { value: 'own', label: e('musicOwn') }]}
         onChange={value => { if (value === 'own') setChoosingSong(true); else setLook({ music: value === 'keep' ? undefined : value }); }} />
       {finale?.music && typeof finale.music === 'object' && <div className="end-screen-picture">
         <span className="end-screen-picture-none"><Icon name="music" size={18} /></span><span>{e('musicOwn')}</span>
@@ -168,51 +140,13 @@ export function FinaleSettings({ definition, onChange, problems = [] }: { defini
       <label className="choice"><input type="checkbox" checked={finale?.dip !== false} onChange={event => setLook({ dip: event.target.checked ? undefined : false })} />{e('dip')}</label>
     </div>
     <p className="hint">{t('awardsHint')}</p>
-    {/* Board DlgAwards: a list to drag into order (↑ for the keyboard), each award with its drawing, its title to rename in place, what it is for. */}
-    <ol className="award-list">{chosen.map((award, position) => <li key={position} draggable onDragStart={event => { event.dataTransfer.setData('text/award', String(position)); event.dataTransfer.effectAllowed = 'move'; }}
-      onDragOver={event => { if (event.dataTransfer.types.includes('text/award')) event.preventDefault(); }}
-      onDrop={event => { const from = Number(event.dataTransfer.getData('text/award')); if (!Number.isInteger(from) || from === position) return; event.preventDefault();
-        const next = [...chosen]; const [moved] = next.splice(from, 1); next.splice(position, 0, moved!); set(next); }}>
-      <span className="award-grip" aria-hidden="true"><Icon name="grip" size={14} /></span>
-      <span className="award-icon" aria-hidden="true"><Icon name={STAT_ICON[award.rule] ?? 'trophy'} size={16} /></span>
-      <div className="award-main">
-        <input aria-label={t('awardTitle', { number: position + 1 })} value={award.title ?? ''} placeholder={standard(award.rule)} maxLength={60} onChange={event => update(position, { title: event.target.value })} />
-        <small>{award.rule === 'scene' ? t('mostPointsIn') : t(AWARD_RULES[award.rule])}</small>
-        {award.rule === 'scene' && <label className="visually-hidden-label"><span className="visually-hidden">Scene of award {position + 1}</span><Dropdown value={award.nodeKey ?? ''} placeholder="Choose a scene" options={scenes} onChange={nodeKey => update(position, { nodeKey })} /></label>}
-      </div>
-      <button className="icon-button" aria-label={t('moveUp', { award: shown(award) })} disabled={position === 0} onClick={() => { const next = [...chosen]; [next[position - 1], next[position]] = [next[position]!, next[position - 1]!]; set(next); }}>↑</button>
-      <button className="icon-button award-remove" aria-label={t('remove', { award: shown(award) })} title={t('remove', { award: shown(award) })} onClick={() => set(chosen.filter((_, at) => at !== position))}><Icon name="x" size={13} /></button></li>)}</ol>
-    {chosen.length === 0 && <p className="hint">{t('noAwards')}</p>}
-    {available.length > 0 && chosen.length < 16 && <div className="award-add-wrap"><button type="button" className="award-add" aria-expanded={picking} aria-haspopup="dialog" onClick={() => setPicking(!picking)}><Icon name="plus" size={14} />{t('addAward')}</button>
-      {picking && <AwardPicker choices={available.map(rule => ({ rule, name: standard(rule), line: t(AWARD_RULES[rule]) }))} onClose={() => setPicking(false)}
-        onPick={rule => { setPicking(false); const first = definition.nodes[0]?.key; set([...chosen, rule === 'scene' && first ? { rule: 'scene', nodeKey: first } : { rule }]); }} />}</div>}
+    <AwardList definition={definition} edits={edits} />
     <p className="hint">{t('awardsDrag')}</p>
-    {chosen.length > 1 && <div className="room-rows">
-      <SettingRow label={t('awardsAuto')} hint={t('awardsAutoHint')} on={finale?.auto !== false} changed={finale?.auto === false || (finale?.seconds ?? AWARD_SECONDS.standard) !== AWARD_SECONDS.standard}
-        onChange={on => setCycle({ auto: on })}>
-        <StepperRow label={t('awardSeconds')} value={finale?.seconds ?? AWARD_SECONDS.standard} min={AWARD_SECONDS.min} max={AWARD_SECONDS.max} unit="s" onChange={seconds => setCycle({ seconds })} />
+    {awards.length > 1 && <div className="room-rows">
+      <SettingRow label={t('awardsAuto')} hint={t('awardsAutoHint')} on={auto} changed={!auto || seconds !== AWARD_SECONDS.standard}
+        onChange={on => setPace({ auto: on })}>
+        <StepperRow label={t('awardSeconds')} value={seconds} min={AWARD_SECONDS.min} max={AWARD_SECONDS.max} unit="s" onChange={next => setPace({ seconds: next })} />
       </SettingRow>
     </div>}
   </Section>;
-}
-/** Board DlgAwardsAdd: the awards not in the game yet as a list under the button, with a search; Enter adds the first. */
-function AwardPicker({ choices, onPick, onClose }: { choices: { rule: AwardRule; name: string; line: string }[]; onPick: (rule: AwardRule) => void; onClose: () => void }) {
-  const t = useTexts('editor-settings'); const [query, setQuery] = useState(''); const box = useRef<HTMLDivElement>(null);
-  useEffect(() => { const outside = (event: PointerEvent) => { if (!box.current?.parentElement?.contains(event.target as globalThis.Node)) onClose(); };
-    document.addEventListener('pointerdown', outside, true); return () => document.removeEventListener('pointerdown', outside, true); }, [onClose]);
-  const words = query.trim().toLowerCase(); const shown = choices.filter(choice => !words || `${choice.name} ${choice.line}`.toLowerCase().includes(words));
-  return <div ref={box} className="award-picker ui-pop-in" role="dialog" aria-label={t('addAwardTitle')} onKeyDown={event => {
-    if (event.key === 'Escape') { event.stopPropagation(); onClose(); }
-    if (event.key === 'Enter' && event.target instanceof HTMLInputElement && shown[0]) { event.preventDefault(); onPick(shown[0].rule); } }}>
-    <p className="award-picker-head"><strong>{t('addAwardTitle')}</strong><span>{t('awardGoesLast')}</span></p>
-    <label className="award-picker-find"><Icon name="search" size={14} /><input autoFocus value={query} placeholder={t('findAward')} aria-label={t('findAward')} onChange={event => setQuery(event.target.value)} /></label>
-    <p className="award-picker-group">{t('notYet')}</p>
-    <div className="award-picker-list">{shown.map(choice => <button key={choice.rule} type="button" onClick={() => onPick(choice.rule)}>
-      <span className="award-icon" aria-hidden="true"><Icon name={STAT_ICON[choice.rule] ?? 'trophy'} size={15} /></span><span><strong>{choice.name}</strong><small>{choice.line}</small></span></button>)}</div>
-  </div>;
-}
-// A scene's name for the award's scene list.
-function sceneLabel(definition: Definition, key: string) {
-  const node = definition.nodes.find(entry => entry.key === key); const stage = node?.stages[0];
-  const text = String(stage?.title ?? stage?.prompt ?? key); return text.length > 50 ? `${text.slice(0, 48)}…` : text;
 }

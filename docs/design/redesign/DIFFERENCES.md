@@ -610,6 +610,7 @@ Compared with `scripts/design/manifests/m31.json` (Adm_rooms 5.2 %, Adm_health 4
 | Scene list roadmap, foot | “● Before ● After” and a history button with a count, right | The legend next to the editor's own History button, bottom left (only while a scene has steps) | App behaviour: History is the editor's existing button. |
 | Scene list roadmap, step count | A route icon | Lucide's *route* icon, added to the app's icon set | Same icon. |
 | Scene list, narrow window | No board | The list as a strip keeps the dots; the roadmap opens only in the full list | App behaviour: the strip has no room for rows under a scene. |
+| Scene list, end screen | No board | The last row, under a line: opens the room's end screen on the canvas with its settings beside it, in the calm panel's form; its awards on a line under it | Owner, 31 Dec 2026: edit the end screen like a normal scene. |
 
 ## 38 Guides
 

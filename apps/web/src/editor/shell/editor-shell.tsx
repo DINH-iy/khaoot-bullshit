@@ -91,7 +91,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   const d = useDraft(gameId, historyIdentity); const t = useTexts('editor-shell'); const b = useTexts('editor-bar');
   // The game's own placeholder fields: tinted in texts, and My lists in the menu Filled in by the room.
   const gameFields = d.definition ? fieldsOf(d.definition) : []; const fieldNames = gameFields.map(field => field.name);
-  const mediaText = useTexts('editor-media'); const graphText = useTexts('graph-library'); const setupText = useTexts('scene-setup');
+  const mediaText = useTexts('editor-media'); const graphText = useTexts('graph-library'); const setupText = useTexts('scene-setup'); const endText = useTexts('end-screen');
   const [zoomShortcuts, setZoomShortcuts] = useState(readZoomShortcuts);
   const changeZoomShortcuts = (shortcuts: ZoomShortcuts) => { setZoomShortcuts(shortcuts); rememberZoomShortcuts(shortcuts); };
   const [libraryOpen, setLibraryOpen] = useState(false);
@@ -100,7 +100,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   const openAudioLibrary = useCallback((pick: (item: LibraryItem) => void) => setAudioPick({ pick }), []);
   const [graphsOpen, setGraphsOpen] = useState(false);
   const [musicOpen, setMusicOpen] = useState<false | true | 'moments'>(false);
-  const [settingsStart, setSettingsStart] = useState<'awards' | 'fields'>(); const [settingsVisit, setSettingsVisit] = useState(0);
+  const [settingsStart, setSettingsStart] = useState<'fields'>(); const [settingsVisit, setSettingsVisit] = useState(0);
   const phone = useMatches(PHONE);
   // The bottom-left bar: the map puts its zoom, Tidy up and Tips in this slot, before History.
   const [cornerSlot, setCornerSlot] = useState<HTMLElement | null>(null);
@@ -113,7 +113,10 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   const [view, setViewState] = useState<View>(() => { const wanted = new URLSearchParams(location.search).get('view'); return wanted === 'flow' || wanted === 'scene' || wanted === 'look' ? wanted : memory.view ?? 'flow'; });
   // Your games' “Fix in editor →” and “Share & invite…” open the editor at that scene or panel (`scene`, `panel`).
   const [linked] = useState(() => { const params = new URLSearchParams(location.search); return { scene: params.get('scene'), panel: params.get('panel') }; });
-  const [selected, setSelected] = useState<string[]>(linked.scene ? [linked.scene] : memory.selected ?? []);
+  const [selected, setScenes] = useState<string[]>(linked.scene ? [linked.scene] : memory.selected ?? []);
+  // The end screen, open in the Scene editor like a scene. It is no scene of the game: the last one stays selected under it, so a new scene goes between them.
+  const [endOpen, setEndOpen] = useState(!linked.scene && memory.end === true);
+  const setSelected = useCallback((keys: string[]) => { setScenes(keys); setEndOpen(false); }, []);
   // A scene to bring into view on the map (from the problems box); `at` makes the same scene count again.
   const [focus, setFocus] = useState<{ key: string; at: number } | null>(linked.scene ? { key: linked.scene, at: 0 } : null);
   const opening = linked.panel ?? (linked.scene ? null : memory.panel);
@@ -123,8 +126,8 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   const checked = useRef(false);
   // The Scene editor's own commands (Reset position, Reset layout), filled in while it is shown.
   const sceneCommands = useRef<Command[]>([]);
-  useEffect(() => { if (!d.definition || checked.current) return; checked.current = true; const keys = new Set(d.definition.nodes.map(node => node.key)); setSelected(current => current.filter(key => keys.has(key))); }, [d.definition]);
-  useEffect(() => { rememberPlace(gameId, { view, selected, panel: settings ? 'settings' : inviting ? 'invite' : exporting ? 'export' : savePoints ? 'savePoints' : null }); }, [gameId, view, selected, settings, inviting, exporting, savePoints]);
+  useEffect(() => { if (!d.definition || checked.current) return; checked.current = true; const keys = new Set(d.definition.nodes.map(node => node.key)); setScenes(current => current.filter(key => keys.has(key))); }, [d.definition]);
+  useEffect(() => { rememberPlace(gameId, { view, selected, end: endOpen, panel: settings ? 'settings' : inviting ? 'invite' : exporting ? 'export' : savePoints ? 'savePoints' : null }); }, [gameId, view, selected, endOpen, settings, inviting, exporting, savePoints]);
   const openPanel = (next: 'settings' | 'invite' | 'export' | 'savePoints') => { setSettings(next === 'settings'); setInviting(next === 'invite'); setExporting(next === 'export'); setSavePoints(next === 'savePoints'); };
   const fillTeams = useMemo(() => d.definition ? gameTeams(d.definition) : [], [d.definition]); const fillScenes = useMemo(() => d.definition ? gameScenes(d.definition) : [], [d.definition]);
   useFillGame({ fields: gameFields, teams: fillTeams, scenes: fillScenes, openLists: simple || d.readOnly ? null : () => { setSettingsStart('fields'); setSettingsVisit(visit => visit + 1); openPanel('settings'); } });
@@ -171,6 +174,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   };
   const fromStart = blocking(definition.startNodeKey); const fromScene = blocking(selected[0]);
   const overview = `${t(nodes.length === 1 ? 'sceneOne' : 'sceneMany', { count: nodes.length })}${routes ? ` · ${t(routes === 1 ? 'choiceOne' : 'choiceMany', { count: routes })}` : ''}`;
+  const openEnd = () => { const last = sceneOrder(definition).rows.at(-1)?.node.key; if (last) setSelected([last]); setEndOpen(true); setView('scene'); };
   const goToScene = (key: string) => { setSelected([key]); if (view === 'look') setView('scene'); setFocus({ key, at: Date.now() }); };
   const toggleTheme = () => { const next = theme === 'dark' ? 'light' : 'dark'; chooseTheme(next); setTheme(next); };
   // A copy of the whole game (saved first), opened in the editor; the original stays as it is.
@@ -204,7 +208,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
     const node = issue.nodeKey ? nodes.find(entry => entry.key === issue.nodeKey) : undefined;
     return { key: `${issue.nodeKey ?? 'game'}-${index}`, scene: node ? sceneName(definition, node.key) : b('wholeGame'),
       message: `${node && issue.stageIndex !== null && node.stages.length > 1 ? t('part', { number: issue.stageIndex + 1 }) : ''}${issue.message}`,
-      go: node ? () => goToScene(node.key) : () => openPanel('settings') };
+      go: node ? () => goToScene(node.key) : issue.path?.startsWith('finale') ? openEnd : () => openPanel('settings') };
   });
   const cannotStart = d.busy || d.save !== 'saved';
   const why = (blocked: number, fine: string) => blocked ? b('fixFirstSub', { problems: count(blocked) }) : d.save !== 'saved' ? b('savingSub') : fine;
@@ -262,6 +266,7 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
   const commands: Command[] = [
     ...nodes.map(node => { const card = cardText(definition, node); const wrong = issuesOf(node.key);
       return { key: `scene-${node.key}`, group: 'scenes' as const, icon: sceneIcon(card.kind, card.input), label: sceneName(definition, node.key), hint: wrong ? count(wrong) : card.label, always: shortScenes.has(node.key), run: () => goToScene(node.key) }; }),
+    { key: 'scene-end', group: 'scenes' as const, icon: 'trophy', label: endText('heading'), hint: endText('alwaysLastShort'), run: openEnd },
     ...SCENE_TYPES.filter(entry => entry.type !== 'draw-routes').map(entry => ({ key: `add-${entry.type}`, group: 'add' as const, icon: entry.icon, disabled: d.readOnly, run: () => addScene(entry.type),
       label: entry.type === 'quiz' ? b('addQuiz') : entry.type === 'vote' ? b('addVote') : entry.type === 'minigame' ? b('addMinigame') : b('addOther', { name: entry.name }),
       hint: entry.type === 'minigame' ? b('hintGames', { count: MINIGAME_KEYS.length }) : SCENE_GROUPS.find(group => group.types.includes(entry.type))?.name ?? '',
@@ -324,8 +329,8 @@ function EditorBody({ gameId, role, allowed, historyIdentity, simple }: { gameId
     {exporting && <><div className="panel-outside" aria-hidden="true" onClick={() => setExporting(false)} /><ExportPanel text={JSON.stringify({ ...definition, editor: { positions: d.positions } }, null, 2)} outline={() => gameOutline(definition)} title={definition.title} scenes={definition.nodes.length} onCopyGame={d.can('game.copy') && allowed.make ? copyGame : null} onClose={() => setExporting(false)} /></>}
     <main className="editor-main" data-view={view}>
       <h1 className="visually-hidden">{t(VIEW_NAMES[view])}: {definition.title}</h1>
-      {view === 'flow' ? <FlowView zoomShortcuts={zoomShortcuts} toolsSlot={cornerSlot} summary={overview} d={d} selected={selected} setSelected={setSelected} focus={focus} live={live} onHelp={() => setHelping(true)} onOpenScene={key => { setSelected([key]); setView('scene'); }} onAdded={sceneAdded} onEndScreen={() => { setSettingsStart('awards'); openPanel('settings'); }} />
-        : view === 'scene' ? <SceneView onAdded={sceneAdded} onSteps={(nodeKey, stageKey) => openSetup(nodeKey, stageKey, false)} commands={sceneCommands} d={d} selected={selected} setSelected={setSelected} peers={live.peers} onOpenFlow={key => { setSelected([key]); setView('flow'); }} /> : <LookView d={d} selected={selected} gameId={gameId} />}
+      {view === 'flow' ? <FlowView zoomShortcuts={zoomShortcuts} toolsSlot={cornerSlot} summary={overview} d={d} selected={selected} setSelected={setSelected} focus={focus} live={live} onHelp={() => setHelping(true)} onOpenScene={key => { setSelected([key]); setView('scene'); }} onAdded={sceneAdded} onEndScreen={openEnd} />
+        : view === 'scene' ? <SceneView end={endOpen} onEnd={openEnd} endProblems={gameIssues.filter(issue => issue.path?.startsWith('finale')).map(issue => issue.message)} onSounds={() => setMusicOpen('moments')} onAdded={sceneAdded} onSteps={(nodeKey, stageKey) => openSetup(nodeKey, stageKey, false)} commands={sceneCommands} d={d} selected={selected} setSelected={setSelected} peers={live.peers} onOpenFlow={key => { setSelected([key]); setView('flow'); }} /> : <LookView d={d} selected={selected} gameId={gameId} />}
       {/* Bottom left on the map: its tools (zoom, Tidy up, Tips); History is in the top bar. */}
       {phone ? <PhoneDock {...bar} /> : <div className="editor-corner" data-empty={view === 'flow' ? undefined : ''}><div className="corner-bar"><span className="corner-slot" ref={setCornerSlot} /></div></div>}
     </main>

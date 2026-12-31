@@ -906,7 +906,7 @@ export type AwardRule = typeof AWARD_RULES[number];
 // `team`: the winning team (Team winner), shown above its members.
 /**
  * The end screen's own look (owner, 14 Dec 2026: every game ends on it, it cannot be removed, its text and graphic
- * can be changed): `title` over the podium (left out: “Winners of <game>”), `confetti: false` without the confetti,
+ * can be changed): `title` over the podium (left out: “<game>: the winners”), `confetti: false` without the confetti,
  * and `picture`, a library picture shown above the title.
  */
 /** The break screen's own picture or GIF from the media library, in place of the drawn mug (owner, 14 Dec 2026). */

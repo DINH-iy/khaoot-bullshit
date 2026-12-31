@@ -4548,6 +4548,10 @@ export interface TextKeys {
     | "topRight"
     | "wrong-pocket";
   "end-screen":
+    | "alwaysLast"
+    | "alwaysLastShort"
+    | "awardShown"
+    | "awards"
     | "changePicture"
     | "changeSong"
     | "choosePicture"
@@ -4563,7 +4567,9 @@ export interface TextKeys {
     | "musicStop"
     | "picture"
     | "pictureHint"
+    | "pictureOwn"
     | "removePicture"
+    | "sounds"
     | "title"
     | "titlePlaceholder";
   "feedback-panel":

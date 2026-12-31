@@ -3,7 +3,7 @@
 // only (a convenience: without storage the editor simply opens as new).
 export type EditorTab = 'flow' | 'scene' | 'look';
 export type EditorPanel = 'settings' | 'invite' | 'export' | 'savePoints' | null;
-export interface EditorMemory { view?: EditorTab; selected?: string[]; panel?: EditorPanel; lookSection?: string; collapsedGroups?: string[] }
+export interface EditorMemory { view?: EditorTab; selected?: string[]; panel?: EditorPanel; lookSection?: string; collapsedGroups?: string[]; /** The end screen was open in the Scene editor. */ end?: boolean }
 
 const key = (gameId: string) => `party-editor-place:${gameId}`;
 
@@ -17,6 +17,7 @@ export function readMemory(gameId: string): EditorMemory {
       ...(Array.isArray(memory['selected']) ? { selected: (memory['selected'] as unknown[]).filter((entry): entry is string => typeof entry === 'string').slice(0, 200) } : {}),
       ...(['settings', 'invite', 'export', 'savePoints'].includes(memory['panel'] as string) ? { panel: memory['panel'] as EditorPanel } : {}),
       ...(Array.isArray(memory['collapsedGroups']) ? { collapsedGroups: (memory['collapsedGroups'] as unknown[]).filter((entry): entry is string => typeof entry === 'string') } : {}),
+      ...(memory['end'] === true ? { end: true } : {}),
       ...(typeof memory['lookSection'] === 'string' ? { lookSection: memory['lookSection'] } : {}),
     };
   } catch { return {}; }

@@ -214,7 +214,7 @@ export const STAT_ICON: Partial<Record<string, IconName>> = { winner: 'trophy', 
 const MEDALS = ['#FBBF24', '#CBD5E1', '#CD8B4E'];
 export const finaleShown = (state: RoomSnapshot) => state.view.status === 'FINISHED' && Boolean(state.view.awards?.length || state.players.length);
 
-export function FinaleShow({ state, clockOffset = 0 }: { state: RoomSnapshot; clockOffset?: number }) {
+export function FinaleShow({ state, clockOffset = 0, editTitle }: { state: RoomSnapshot; clockOffset?: number; /** The editor: the title over the podium as a text to type in. */ editTitle?: ((shown: string) => React.ReactNode) | undefined }) {
   const t = useText(); const [own, setOwn] = useState(0); const [awardsOpen, setAwardsOpen] = useState(false);
   // Without awards the finale is the podium alone: the winner's slide, drawn from the scores.
   const podiumOnly = !state.view.awards?.length && finaleShown(state);
@@ -256,7 +256,7 @@ export function FinaleShow({ state, clockOffset = 0 }: { state: RoomSnapshot; cl
         <i key={index} style={{ '--x': `${(index * 37) % 100}%`, '--delay': `${(index * 173) % 2600}ms`, '--turn': `${(index * 53) % 360}deg`, // Sized by the screen's width (its pixels at 1920 wide), so a 4K TV gets pieces as big for its size (owner, 17 Dec 2026).
           width: `calc(var(--vw, 1vw) * ${((8 + (index % 3) * 3) / 19.2).toFixed(3)})`, height: `calc(var(--vw, 1vw) * ${((12 + (index % 4) * 3) / 19.2).toFixed(3)})`, background: `var(--a${index % 6 + 1})` } as React.CSSProperties} />)}</div>}
       {look?.picture && <img className="finale-picture" src={sceneMediaUrl(look.picture.id)} alt="" />}
-      <p className="finale-podium-title">{look?.title ?? translate('room', 'winnersOf', { title: state.view.title })}</p>
+      <p className="finale-podium-title">{(shown => editTitle ? editTitle(shown) : shown)(look?.title ?? translate('room', 'winnersOf', { title: state.view.title }))}</p>
       <ol>{podium.map(({ place, players: on }) => { const shown = on.slice(0, 6);
         return <li key={place} data-place={place} data-shared={on.length > 1 ? on.length : undefined} style={{ '--on-step': Math.min(on.length, 6) } as React.CSSProperties}>
           <span className="finale-podium-people">{shown.map(player => <span key={player.id}><Avatar look={player.look} size={place === 1 ? 104 : 84} /><strong>{player.displayName}</strong></span>)}

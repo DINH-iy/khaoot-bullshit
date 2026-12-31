@@ -276,15 +276,15 @@
   .game-settings-panel.phone-home .settings-nav [role=tab] > .app-icon:first-child { box-sizing: content-box; padding: 7px; border-radius: 8px; background: var(--ui-soft); }
 }
 /* End awards (board DlgAwards): one list, a row per award with a grip, its drawing, the title to rename in place and what it is for. */
-.game-settings-panel .award-list { display: block; list-style: none; margin: 0; padding: 0; border: 1px solid var(--ui-border); border-radius: 10px; overflow: hidden; }
-.game-settings-panel .award-list li { display: flex; align-items: center; border: 0; border-radius: 0; gap: 10px; margin: 0; padding: 8px 10px; background: var(--ui-panel); }
-.game-settings-panel .award-list li + li { border-top: 1px solid var(--ui-border-soft); }
+:is(.game-settings-panel, .end-panel) .award-list { display: block; list-style: none; margin: 0; padding: 0; border: 1px solid var(--ui-border); border-radius: 10px; overflow: hidden; }
+:is(.game-settings-panel, .end-panel) .award-list li { display: flex; align-items: center; border: 0; border-radius: 0; gap: 10px; margin: 0; padding: 8px 10px; background: var(--ui-panel); }
+:is(.game-settings-panel, .end-panel) .award-list li + li { border-top: 1px solid var(--ui-border-soft); }
 .award-grip { color: var(--ui-muted); cursor: grab; }
 .award-icon { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--ui-soft); color: var(--ui-text); }
-.game-settings-panel .award-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.editor .game-settings-panel .award-main input { min-height: 0; height: 24px; padding: 0 4px; margin-left: -4px; border: 1px solid transparent; border-radius: 6px; background: none; box-shadow: none; font: 600 .8125rem var(--ui-font); color: var(--ui-text); }
-.editor .game-settings-panel .award-main input::placeholder { color: var(--ui-text); opacity: 1; }
-.editor .game-settings-panel .award-main input:hover, .editor .game-settings-panel .award-main input:focus { border-color: var(--ui-border); }
+:is(.game-settings-panel, .end-panel) .award-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.editor :is(.game-settings-panel, .end-panel) .award-main input { min-height: 0; height: 24px; padding: 0 4px; margin-left: -4px; border: 1px solid transparent; border-radius: 6px; background: none; box-shadow: none; font: 600 .8125rem var(--ui-font); color: var(--ui-text); }
+.editor :is(.game-settings-panel, .end-panel) .award-main input::placeholder { color: var(--ui-text); opacity: 1; }
+.editor :is(.game-settings-panel, .end-panel) .award-main input:hover, .editor :is(.game-settings-panel, .end-panel) .award-main input:focus { border-color: var(--ui-border); }
 .award-main small { font: 400 .6875rem/1.3 var(--ui-font); color: var(--ui-muted); }
 .editor .award-list .icon-button { width: 26px; height: 26px; min-height: 0; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--ui-muted); }
 .editor .award-list .award-remove { color: var(--ui-danger); }
@@ -294,13 +294,13 @@
 .award-picker { position: absolute; z-index: 20; left: 0; bottom: calc(100% + 6px); width: min(330px, 100%); max-height: 360px; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; background: var(--ui-panel); box-shadow: 0 0 0 1px var(--ui-border), 0 18px 44px rgb(0 0 0 / .22); transform-origin: bottom left; }
 .award-picker-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 4px; font-size: .75rem; color: var(--ui-muted); } .award-picker-head strong { font: 600 .8125rem var(--ui-font); color: var(--ui-text); }
 .award-picker-find { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border: 1px solid var(--ui-accent); border-radius: 8px; color: var(--ui-muted); }
-.editor .game-settings-panel .award-picker-find input { flex: 1; min-width: 0; min-height: 0; height: 28px; padding: 0; border: 0; outline: 0; box-shadow: none; background: none; font-size: .8125rem; }
+.editor :is(.game-settings-panel, .end-panel) .award-picker-find input { flex: 1; min-width: 0; min-height: 0; height: 28px; padding: 0; border: 0; outline: 0; box-shadow: none; background: none; font-size: .8125rem; }
 .award-picker-group { margin: 4px 4px 0; font: 600 .625rem/1.3 var(--ui-font); letter-spacing: .05em; text-transform: uppercase; color: var(--ui-muted); }
 .award-picker-list { display: flex; flex-direction: column; overflow-y: auto; min-height: 0; }
 .editor .award-picker-list button { display: flex; align-items: center; gap: 10px; min-height: 0; padding: 6px; border: 0; border-radius: 8px; background: none; color: var(--ui-text); text-align: left; }
 .editor .award-picker-list button:hover, .editor .award-picker-list button:focus-visible { background: var(--ui-hover); }
 .award-picker-list strong { display: block; font: 600 .8125rem/1.3 var(--ui-font); } .award-picker-list small { display: block; font: 400 .6875rem/1.3 var(--ui-font); color: var(--ui-muted); }
-.editor .game-settings-layer .game-settings-panel .award-picker-find input { min-height: 0; height: 28px; padding: 0; border: 0; box-shadow: none; background: none; }
+.editor .game-settings-layer :is(.game-settings-panel, .end-panel) .award-picker-find input { min-height: 0; height: 28px; padding: 0; border: 0; box-shadow: none; background: none; }
 /* Share & invite (board DlgShare). */
 .editor .invite-panel { padding: 0; gap: 0; display: flex; flex-direction: column; }
 .invite-head { display: flex; align-items: flex-start; gap: 12px; padding: 20px 20px 12px; }

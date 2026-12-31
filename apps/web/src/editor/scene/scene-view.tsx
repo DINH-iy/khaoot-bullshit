@@ -69,6 +69,8 @@ import { CANVAS_GRIDS, setCanvasGrid, useCanvasGrid } from './fields/canvas-snap
 const t = (key: TextKeyOf<'editor-fields'>, values?: Record<string, string | number>) => translate('editor-fields', key, values);
 import type { DraftState } from '../shell/use-draft.js';
 import { gameName } from '../../presentation/game-names.js';
+import { EndScreenEditor } from '../end-screen/end-screen.js';
+import { finaleOf } from '../end-screen/edits.js';
 import { PHONE, useMatches } from '../shell/bar-model.js';
 import { Sheet } from '../shell/popover.js';
 
@@ -110,7 +112,7 @@ export function sceneOrder(definition: Definition): { rows: Row[]; loose: Node[]
   return { rows, loose: definition.nodes.filter(node => !placed.has(node.key)) };
 }
 
-export function SceneView({ d, selected, setSelected, peers, onOpenFlow, commands, onAdded, onSteps }: { d: DraftState; selected: string[]; setSelected: (keys: string[]) => void; peers: EditorPeer[]; onOpenFlow: (key: string) => void;
+export function SceneView({ d, selected, setSelected, peers, onOpenFlow, commands, onAdded, onSteps, end, onEnd, endProblems, onSounds }: { /** The end screen is open instead of a scene (end-screen/end-screen.tsx). */ end: boolean; onEnd: () => void; endProblems: readonly string[]; /** Opens the moment sounds in Music & sounds. */ onSounds: () => void; d: DraftState; selected: string[]; setSelected: (keys: string[]) => void; peers: EditorPeer[]; onOpenFlow: (key: string) => void;
   /** A scene, or a part of one, was just added: its steps open. */ onAdded: (next: Definition, nodeKey: string, index?: number) => void; /** Goes through the steps of a scene again. */ onSteps: (nodeKey: string, stageKey: string) => void;
   /** The Scene editor's own entries for the command menu (Reset position, Reset layout), read when it opens. */
   commands?: { current: Command[] } }) {
@@ -163,10 +165,11 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       remove: () => setConfirming(true),
     });
   };
-  const panel = useTexts('scene-panel'); const screenTexts = useTexts('scene-screens');  const [replacing, setReplacing] = useState(false);
+  const panel = useTexts('scene-panel'); const screenTexts = useTexts('scene-screens'); const endTexts = useTexts('end-screen');  const [replacing, setReplacing] = useState(false);
   const [canvasDevice, setCanvasDevice] = useState<'sharedScreen' | 'phone'>('sharedScreen');
   const [previewDevice, setPreviewDevice] = useState<'sharedScreen' | 'phone'>();
   const tryScene = () => {
+    if (end) return;
     const stage = current.stages[index];
     if (!practiceOnly(stage) && d.can('game.rehearse')) { if (!d.busy && stage) d.tryOnBench(current.key, stage.key); return; }
     setPreviewDevice(stage?.kind === 'minigame' ? (stage['game'] === 'count-the-dots' ? 'sharedScreen' : 'phone') : canvasDevice);
@@ -409,7 +412,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
     small: fittable,
     fit: item => { void fitText(item); },
   };
-  if (commands) commands.current = readOnly || !partStage || isRoute(current) ? [] : [
+  if (commands) commands.current = end || readOnly || !partStage || isRoute(current) ? [] : [
     { key: 'reset-position', group: 'game', icon: 'rotate-ccw', label: tools('resetPosition'), hint: canvasItem ? canvasItemName(partStage, canvasItem, tools) : tools('resetPositionHint'),
       disabled: !canvasItem || !hasOwnLayout(partStage, canvasItem), run: () => canvasItem && canvasActions.reset(canvasItem) },
     { key: 'reset-layout', group: 'game', icon: 'rotate-ccw', label: tools('resetLayout'), hint: tools('resetLayoutHint'),
@@ -525,7 +528,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
     reveal();
     compact.addEventListener('change', reveal);
     return () => compact.removeEventListener('change', reveal);
-  }, [current.key, folded]);
+  }, [current.key, folded, end]);
   // The list keeps the selected scene in view, with its open roadmap (board SceneRoadmap).
   useEffect(() => {
     if (matchMedia(TIMELINE_LAYOUT).matches) return;
@@ -533,7 +536,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
     if (!row) return;
     const first = row.previousElementSibling?.classList.contains('scene-road-item') ? row.parentElement?.querySelector('.scene-road-item') : null;
     (first ?? row).scrollIntoView({ block: 'nearest' });
-  }, [current.key]);
+  }, [current.key, end]);
   const currentBranch = rows.find(entry => entry.node.key === current.key)?.branch;
   // Only when another scene is selected (folding the selected scene's own route by hand stays folded).
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -578,7 +581,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
     const text = cardText(definition, node); const count = problemsFor(node.key);
     const inTeams = node.stages.some(stage => playsInTeams(definition, node.key, stage, following));
     const music = ownMusicStage(node.stages);
-    const selected = node.key === current.key;
+    const selected = node.key === current.key && !end;
     const steps = roadSteps(node); const before = steps.filter(step => step.side === 'before'); const after = steps.filter(step => step.side === 'after');
     const open = selected && steps.length > 0 && roadFolded !== node.key && !rail;
     const stepsLabel = steps.length ? stepTexts(steps.length === 1 ? 'roadStep' : 'roadSteps', { count: steps.length }) : '';
@@ -628,6 +631,7 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
   const allFolded = routeIds.length > 0 && routeIds.every(id => folded.has(id));
   const currentText = cardText(definition, current);
   const orderKeys = [...rows.map(entry => entry.node.key), ...loose.map(node => node.key)]; const at = orderKeys.indexOf(current.key);
+  const endTitle = finaleOf(definition)?.title ?? endTexts('titlePlaceholder', { title: definition.title });
   const addAfter = <button ref={addButton} type="button" className="scene-add-after with-icon small-button ui-press" title={t('addAfter')} aria-label={`${t('addAScene')}: ${t('addAfter')}`}
     disabled={readOnly} aria-expanded={adding === 'scene'} onClick={() => { setListOpen(false); setAdding(adding === 'scene' ? null : 'scene'); }}><Icon name="plus" size={17} /><span>{t('addAScene')}</span></button>;
   const listNav = <nav className="scene-list" aria-label={t('playOrder')} onPointerLeave={() => setHoveredScene(undefined)}>
@@ -639,6 +643,11 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
       <ol className="scene-track">{listed}
         {loose.length > 0 && <li className="scene-unconnected-label"><h3>{t('notConnected')}</h3></li>}
         {loose.map(node => row(node, 0, true))}
+        {/* Every game ends on it: always the last row, never moved or removed. */}
+        <li className="scene-row-end"><button type="button" ref={end ? selectedMarker : null} className={`scene-row${end ? ' current' : ''}${endProblems.length ? ' has-problems' : ''}`} style={{ paddingLeft: 12 }} aria-current={end ? 'true' : undefined} title={rail ? endTexts('heading') : undefined} onClick={() => { setListOpen(false); onEnd(); }}>
+          <span className="row-number" aria-hidden="true" /><span className="row-station"><span className="row-icon thumb-scoreboard"><Icon name="trophy" size={15} /></span></span>
+          <span className="row-text"><small><span className="row-kind">{endTexts('heading')}</span></small><span>{endTitle}</span></span>
+          {endProblems.length > 0 && <span className="row-problems" aria-label={t('problemsN', { count: endProblems.length })}>{endProblems.length}</span>}</button></li>
       </ol>
       {(!compact || phone) && addAfter}
       {roadTip && (() => { const node = definition.nodes.find(entry => entry.key === roadTip.key); const steps = node ? roadSteps(node) : []; if (!node || !steps.length) return null;
@@ -652,19 +661,29 @@ export function SceneView({ d, selected, setSelected, peers, onOpenFlow, command
         <strong>{timelineDetail.label}</strong><span>{timelineDetail.banner || timelineDetail.title}</span>
       </p>
     </nav>;
-  return <BoardSpotContext.Provider value={boardSpots}><CanvasActionsContext.Provider value={canvasActions}><div className={`scene-editor${rail && !phone ? ' rail' : ''}${phone ? ' on-phone' : ''}`}>
+  const adder = adding === 'scene' && <FloatingMenu anchor={addButton.current} onClose={() => setAdding(null)}><ScenePicker label={t('addAfterLabel')} where={b('goesAfterScene', { name: currentTitle })} onPick={insertAfter} onCancel={() => setAdding(null)} /></FloatingMenu>;
+  // Which scene is open: the list beside the canvas, or a switch over it on a phone.
+  const picker = <>
     {phone ? <div className="scene-switch">
-      <button type="button" className="ui-press" aria-label={b('previousScene')} title={b('previousScene')} disabled={at <= 0} onClick={() => setSelected([orderKeys[at - 1]!])}><Icon name="chevron-left" size={18} /></button>
-      <button type="button" className="scene-switch-name ui-press" aria-haspopup="dialog" aria-expanded={listOpen} aria-label={b('goToScene', { name: currentTitle })} onClick={() => setListOpen(true)}>
-        <span className={`row-icon thumb-${currentText.kind}${currentText.input ? ` thumb-${currentText.input}` : ''}`} aria-hidden="true"><Icon name={sceneIcon(currentText.kind, currentText.input)} size={14} /></span>
-        <span className="scene-switch-title" aria-hidden="true">{at + 1} · {currentTitle}</span><Icon name="chevron-down" size={15} />{problems.length > 0 && <span className="part-problem" role="img" aria-label={b('hasProblem')} />}</button>
-      <button type="button" className="ui-press" aria-label={b('nextScene')} title={b('nextScene')} disabled={at < 0 || at >= orderKeys.length - 1} onClick={() => setSelected([orderKeys[at + 1]!])}><Icon name="chevron-right" size={18} /></button>
+      <button type="button" className="ui-press" aria-label={b('previousScene')} title={b('previousScene')} disabled={!end && at <= 0} onClick={() => setSelected([end ? current.key : orderKeys[at - 1]!])}><Icon name="chevron-left" size={18} /></button>
+      <button type="button" className="scene-switch-name ui-press" aria-haspopup="dialog" aria-expanded={listOpen} aria-label={b('goToScene', { name: end ? endTitle : currentTitle })} onClick={() => setListOpen(true)}>
+        <span className={end ? 'row-icon thumb-scoreboard' : `row-icon thumb-${currentText.kind}${currentText.input ? ` thumb-${currentText.input}` : ''}`} aria-hidden="true"><Icon name={end ? 'trophy' : sceneIcon(currentText.kind, currentText.input)} size={14} /></span>
+        <span className="scene-switch-title" aria-hidden="true">{end ? endTitle : `${at + 1} · ${currentTitle}`}</span><Icon name="chevron-down" size={15} />{(end ? endProblems : problems).length > 0 && <span className="part-problem" role="img" aria-label={b('hasProblem')} />}</button>
+      <button type="button" className="ui-press" aria-label={b('nextScene')} title={b('nextScene')} disabled={end} onClick={() => { const next = orderKeys[at + 1]; if (next) setSelected([next]); else onEnd(); }}><Icon name="chevron-right" size={18} /></button>
     </div> : listNav}
     {phone && listOpen && <Sheet label={t('playOrder')} className="scene-sheet" onClose={() => setListOpen(false)}>{listNav}</Sheet>}
+  </>;
+  if (end) return <div className={`scene-editor${rail && !phone ? ' rail' : ''}${phone ? ' on-phone' : ''}`}>
+    {picker}{adder}
+    <EndScreenEditor definition={definition} readOnly={Boolean(readOnly)} problems={endProblems} onSounds={onSounds} onChange={onChange} />
+    {d.notice && <p role="status" className="flow-notice">{d.notice}</p>}
+  </div>;
+  return <BoardSpotContext.Provider value={boardSpots}><CanvasActionsContext.Provider value={canvasActions}><div className={`scene-editor${rail && !phone ? ' rail' : ''}${phone ? ' on-phone' : ''}`}>
+    {picker}
     {rowMenu && <ContextMenu label={t('sceneActions')} actions={actionsFor(rowMenu.node)} at={rowMenu.at}
       returnFocus={rowMenu.button} onClose={closeRowMenu} />}
     {/* Floating over the preview, next to the list (on top of everything, so nothing covers it). */}
-    {adding === 'scene' && <FloatingMenu anchor={addButton.current} onClose={() => setAdding(null)}><ScenePicker label={t('addAfterLabel')} where={b('goesAfterScene', { name: currentTitle })} onPick={insertAfter} onCancel={() => setAdding(null)} /></FloatingMenu>}
+    {adder}
     <section ref={preview} className="scene-stage" data-grid={grid || undefined} style={grid ? { '--canvas-grid': grid } as CSSProperties : undefined} aria-label={t('preview')} onPointerDown={canvasPointer} onKeyDown={canvasKey} onContextMenu={canvasContext}>
       {!isRoute(current) && current.stages.length > 1 && <div className="part-strip">
         <div className="part-tabs" role="tablist" aria-label={t('partsOf')}>{current.stages.map((stage, position) => { const text = cardText(definition, { key: '\u0000part', stages: [stage] }); const wrong = problems.some(issue => issue.stageIndex === position);

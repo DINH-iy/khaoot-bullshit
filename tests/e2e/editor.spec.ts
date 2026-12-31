@@ -535,7 +535,7 @@ test('the editor works on a phone: compact top bar, the scene panel and menus as
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await switcher.getByRole('button', { name: /^Go to a scene/ }).click();
   const timeline = page.getByRole('navigation', { name: 'Scenes in play order' });
-  await expect(timeline.locator('.scene-row')).toHaveCount(5);
+  await expect(timeline.locator(':not(.scene-row-end) > .scene-row')).toHaveCount(5);
   await timeline.getByRole('button', { name: /FRIDAY NIGHT/ }).click();
   await expect(page.getByRole('dialog', { name: 'Scenes in play order' })).toHaveCount(0);
   await expect(switcher).toContainText('1 · FRIDAY NIGHT');
@@ -832,7 +832,7 @@ test('the Scene editor lists scenes in play order, previews them, and edits part
   expect(await page.locator('.scene-list').evaluate(panel => panel.scrollWidth - panel.clientWidth)).toBeLessThanOrEqual(0);
   await page.setViewportSize({ width: 1440, height: 900 });
   const list = page.getByRole('navigation', { name: 'Scenes in play order' });
-  await expect(list.locator('.scene-row')).toContainText(['FRIDAY NIGHT.', 'Choose your challenge!', /Music Mayhem/, /Living Sculpture/, /Shared finale/]);
+  await expect(list.locator(':not(.scene-row-end) > .scene-row')).toContainText(['FRIDAY NIGHT.', 'Choose your challenge!', /Music Mayhem/, /Living Sculpture/, /Shared finale/]);
   await expect(list.locator('.route-group', { hasText: 'Music route' })).toBeVisible();
   // A party choice's routes fold: closing one hides its scenes, the other route stays; selecting a scene on it opens it again.
   const musicRoute = list.locator('.route-group', { hasText: 'Music route' });
@@ -846,9 +846,9 @@ test('the Scene editor lists scenes in play order, previews them, and edits part
   // All routes fold and unfold at once.
   await list.getByRole('button', { name: 'Fold all routes' }).click();
   await expect(list.locator('.route-group')).toHaveCount(2);
-  await expect(list.locator('.scene-row')).toHaveCount(3);
+  await expect(list.locator(':not(.scene-row-end) > .scene-row')).toHaveCount(3);
   await list.getByRole('button', { name: 'Unfold all routes' }).click();
-  await expect(list.locator('.scene-row')).toHaveCount(5);
+  await expect(list.locator(':not(.scene-row-end) > .scene-row')).toHaveCount(5);
   // The opening scene has two parts: a cutscene and a warm-up question.
   await list.getByRole('button', { name: /FRIDAY NIGHT/ }).click();
   const props = page.getByRole('complementary', { name: 'Cutscene' });
@@ -874,7 +874,7 @@ test('the Scene editor lists scenes in play order, previews them, and edits part
   const spot = await center(quiz);
   expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('.floating-menu') !== null, spot)).toBe(true);
   await quiz.click();
-  await expect(list.locator('.scene-row')).toHaveCount(6);
+  await expect(list.locator(':not(.scene-row-end) > .scene-row')).toHaveCount(6);
   // A solo game: its rounds offer no team play, and Game settings says how to make it a team game.
   await openSceneSetting(page, 'play');
   await expect(page.locator('.calm-panel')).not.toContainText('In teams');

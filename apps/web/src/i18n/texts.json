@@ -12691,7 +12691,7 @@
       "en": "Podium and awards"
     },
     "editor-flow.endScreenTitle": {
-      "en": "Winners of {title}"
+      "en": "{title}: the winners"
     },
     "editor-flow.expandGroup": {
       "en": "Expand group",
@@ -22925,6 +22925,30 @@
       "de": "Acht in der falschen Tasche",
       "ro": "Bila 8 a intrat în buzunarul greșit"
     },
+    "end-screen.alwaysLast": {
+      "en": "Every game ends here. It is always last and can’t be removed.",
+      "nl": "Elk spel eindigt hier. Dit scherm is altijd het laatste en kan niet weg.",
+      "de": "Jedes Spiel endet hier. Dieser Bildschirm ist immer der letzte und kann nicht entfernt werden.",
+      "ro": "Fiecare joc se termină aici. Este mereu ultimul și nu poate fi eliminat."
+    },
+    "end-screen.alwaysLastShort": {
+      "en": "Always last",
+      "nl": "Altijd als laatste",
+      "de": "Immer zuletzt",
+      "ro": "Mereu ultimul"
+    },
+    "end-screen.awardShown": {
+      "en": "Award on the screen",
+      "nl": "Prijs op het scherm",
+      "de": "Preis auf dem Bildschirm",
+      "ro": "Premiul de pe ecran"
+    },
+    "end-screen.awards": {
+      "en": "Awards",
+      "nl": "Prijzen",
+      "de": "Preise",
+      "ro": "Premii"
+    },
     "end-screen.changePicture": {
       "en": "Change"
     },
@@ -22970,14 +22994,26 @@
     "end-screen.pictureHint": {
       "en": "Shown above the title, for example a trophy or your logo."
     },
+    "end-screen.pictureOwn": {
+      "en": "Its own",
+      "nl": "Eigen",
+      "de": "Eigenes",
+      "ro": "Proprie"
+    },
     "end-screen.removePicture": {
       "en": "Remove the picture"
+    },
+    "end-screen.sounds": {
+      "en": "Drumroll and fanfare",
+      "nl": "Tromgeroffel en fanfare",
+      "de": "Trommelwirbel und Fanfare",
+      "ro": "Tobe și fanfară"
     },
     "end-screen.title": {
       "en": "Title over the podium"
     },
     "end-screen.titlePlaceholder": {
-      "en": "Winners of {title}"
+      "en": "{title}: the winners"
     },
     "feedback-panel.about": {
       "en": "About"
@@ -25362,7 +25398,7 @@
       "en": "Add awards: statistics, best in one scene, the wooden spoon or the winning team."
     },
     "guides.endScreen4": {
-      "en": "On the map, Edit on the dashed end card opens the same place."
+      "en": "Or open it in the Scene editor: it is the last one in the list of scenes, with the screen beside its settings."
     },
     "guides.firstGame": {
       "en": "Make your first game"
