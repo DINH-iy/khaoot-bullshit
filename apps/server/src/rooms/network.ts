@@ -19,7 +19,7 @@ import { closeExpiredStages } from '../game/timing.js';
 import { parseDefinition } from '../game/definition.js';
 import { readUndoOffer } from '../game/undo.js';
 import { readBenchQuestions } from '../game/bench-jump.js';
-import { QUESTION_KINDS, readQuestionNumber, readRunningOrder, readSceneNumber } from '../game/running-order.js';
+import { QUESTION_KINDS, readHostOrder, readQuestionNumber, readSceneNumber } from '../game/running-order.js';
 import { nextUpFor } from '../game/next-scene/play.js';
 import { quizBoardPush } from '../game/quiz-board/push.js';
 import { librarySheet, playsBeforeAnswers } from '../game/show/who-wrote.js';
@@ -50,12 +50,15 @@ import { arcadeLink } from '../arcade/link.js';
 import { recordProblem } from '../diagnostics/problems.js';
 import { LastHour } from '../diagnostics/last-hour.js';
 
+/** How long a connection's sign-in check holds for its syncs and heartbeats before the database is asked again. */
+const VERIFY_MS = 15_000;
 const CardFailedSchema = z.object({ stageRunId: GameIdSchema, cardId: GameIdSchema }).strict();
 
 export function registerRoomNetworking(app: FastifyInstance, client: PrismaClient, config: Config, verifier?: TokenVerifier) {
   const gateway = createRoomGateway(client, config); const limiter = new RateLimiter();
   let shuttingDown = false; let publishing = false;
-  const io = new Server(app.server, { serveClient: false, connectTimeout: 5000, maxHttpBufferSize: 16 * 1024, pingInterval: 20000, pingTimeout: 20000,
+  // A phone whose Wi-Fi dropped is noticed within about 18 s (was 40 s), and its seat shows away sooner.
+  const io = new Server(app.server, { serveClient: false, connectTimeout: 5000, maxHttpBufferSize: 16 * 1024, pingInterval: 10000, pingTimeout: 8000,
     perMessageDeflate: false, allowRequest: (request, callback) => callback(null, !shuttingDown && io.engine.clientsCount < 512 && allowedOrigin(request.headers, config)),
   });
   const live = createLiveSignals();
@@ -163,7 +166,8 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     // The host also sees the people added to the room and the phones asking to sign in as one of them.
     const roomPeople = principal.role === 'host' ? await people.hostView(principal.sessionId, state) : { expected: [], nameRequests: [] };
     // The host's running order (board HostRoom); a tryout has no game to run through.
-    const order = principal.role === 'host' && !hostPhone && !state.tryout ? await readRunningOrder(client, principal.sessionId) : null;
+    const hostOrder = (principal.role === 'host' || principal.role === 'display') && !hostPhone && !state.tryout ? await readHostOrder(client, principal.sessionId) : null;
+    const order = principal.role === 'host' ? hostOrder?.rows ?? null : null;
     // The host's Undo toast: the latest Close answers, Reveal or Next while it can still be taken back.
     const undo = order ? await readUndoOffer(client, principal.sessionId) : null;
     // Which animation Next brings, and whether there is another that fits (the result line's Next up).
@@ -188,7 +192,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
       players: players.map(player => { const look = PlayerLookSchema.safeParse(player.look); return { id: player.id, displayName: player.displayName, look: look.success ? look.data : defaultLook(player.id), connected: connected.has(player.id), ...(principal.role === 'host' && player.personId ? { canBan: true } : {}) }; }), settings: { reclaimApproval: state.reclaimApproval, showScores: state.showScores, reactions: state.reactions, soundboard: state.soundboard, eventSounds: state.eventSounds, revealSound: state.revealSound, ...(state.eventCues && { eventCues: state.eventCues }), chat: state.chat, autoClose: state.autoClose, autoCloseSeconds: state.autoCloseSeconds, breakVotes: state.breakVotes, breakPercent: state.breakPercent, reactionLimit: state.reactionLimit, reactionChoices: state.reactionChoices, sideGames: state.sideGames, chips: state.chips, openInvites: state.openInvites, confirmLooks: state.confirmLooks, captainsHint: state.captainsHint, codeOnScreen: state.codeOnScreen, screenButtons: state.screenButtons, saveOnTap: state.saveOnTap, ...(uses.paper ? { paperTone: state.paperTone ?? uses.paper } : {}), ...(state.scoresShown && (session.status === 'RUNNING' || session.status === 'PAUSED') ? { scoresShown: true as const } : {}), quickTimeSeconds: state.quickTimeSeconds, getReadySeconds: state.getReadySeconds, music: state.music, musicVolume: state.musicVolume, entranceVolume: state.entranceVolume, lobbyMusicAutoplay: state.lobbyMusicAutoplay, ...(state.musicTransport ? { musicTransport: state.musicTransport } : {}), awardAuto: state.awardAuto, awardSeconds: state.awardSeconds, ...(state.awardStep && session.status === 'FINISHED' ? { awardStep: state.awardStep } : {}), ...(state.musicMix && state.musicMix.stageRunId === view.stage?.id ? { musicMix: state.musicMix } : {}), signup: state.signup, testBench: state.testBench, ...(lockedRoomSettings(state, session.status).length ? { locked: lockedRoomSettings(state, session.status) } : {}), ...(principal.role === 'host' ? { idleCloseMinutes: state.idleCloseMinutes, keepOpen: state.keepOpen } : {}),
         ...(principal.role === 'host' || hostPhone ? { autoRevealSeconds: state.autoRevealSeconds } : {}) },
       break: { active: Boolean(state.breakStartedAt) && view.status === 'PAUSED', startedAt: state.breakStartedAt, votes: state.breakVoters.length, needed: breakVotesNeeded(state.breakPercent, players.length), voted: Boolean(selfId && state.breakVoters.includes(selfId)) },
-      ...(principal.role === 'host' ? { ownWords: state.ownWords, wordGames } : {}), ...(uses.mapRound ? { mapRound: true as const } : {}), ...(before ? { beforeAnswers: before } : {}), ...(order ? { runningOrder: order, undo } : {}), ...(nextUp ? { nextUp } : {}), ...(benchList ? { benchQuestions: benchList.slice(0, 1000) } : {}),
+      ...(principal.role === 'host' ? { ownWords: state.ownWords, wordGames } : {}), ...(uses.mapRound ? { mapRound: true as const } : {}), ...(uses.fonts.length ? { fonts: uses.fonts } : {}), ...(hostOrder?.pictures.length ? { nextPictures: hostOrder.pictures } : {}), ...(before ? { beforeAnswers: before } : {}), ...(order ? { runningOrder: order, undo } : {}), ...(nextUp ? { nextUp } : {}), ...(benchList ? { benchQuestions: benchList.slice(0, 1000) } : {}),
       seatRequests: principal.role === 'host' ? pendingRequests(state).map(request => ({ requestId: request.id, playerId: request.playerId, requestedAt: request.requestedAt })) : [], ...roomPeople, nextRoom: state.nextRoom, roomClosed: state.roomClosed, arcade });
   };
 
@@ -596,9 +600,19 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     const expiry = setTimeout(() => { socket.emit('room.error', { code: 'CREDENTIAL_EXPIRED' }); socket.disconnect(true); }, Math.max(1, original.expiresAt.getTime() - Date.now())); expiry.unref();
     let syncing: Promise<RoomReply<RoomSnapshot>> | undefined; let nextSync: Promise<RoomReply<RoomSnapshot>> | undefined; let commanding = false; let heartbeating = false; let receipting = false;
     const socketPlace = (where: string) => ({ where, sessionId: id, actor: original.role });
-    const current = async () => {
+    // The sign-in check of this connection: commands and receipts go through it every time; a sync or a heartbeat (the
+    // most frequent asks) may use the last one for up to VERIFY_MS. Nothing more is let through meanwhile: the credential's
+    // end is checked every time, a sync's read checks the key in its own transaction (game/model.ts authorize), and a
+    // revoked seat or key is disconnected where it is revoked. A sync that fails asks the full check next time, so a phone
+    // hears why (SEAT_TAKEN, UNAUTHORIZED) on its next try.
+    let verified = { principal: original, at: Date.now() };
+    const current = async (fresh = true) => {
       roomAssert(limiter.allow(`events:${original.id}`, 180), 'RATE_LIMITED');
-      return gateway.authenticate(id, socket.handshake.headers.cookie, socket.handshake.auth['display'] === true);
+      roomAssert(verified.principal.expiresAt.getTime() > Date.now(), 'CREDENTIAL_EXPIRED');
+      if (!fresh && Date.now() - verified.at < VERIFY_MS) return verified.principal;
+      verified = { ...verified, at: 0 };
+      const principal = await gateway.authenticate(id, socket.handshake.headers.cookie, socket.handshake.auth['display'] === true);
+      verified = { principal, at: Date.now() }; return principal;
     };
     if (original.role === 'display') socket.on('room.music-progress', (input: unknown) => {
       if (!limiter.allow(`music-progress:${original.id}`, 4, 1000)) return;
@@ -625,7 +639,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     socket.on('room.sync', (input: unknown, ack: unknown) => {
       if (typeof ack !== 'function') return;
       if (!ConnectRoomSchema.safeParse(input).success || (input as { sessionId: string }).sessionId !== id) { ack(failure(new RoomError('FORBIDDEN'), socketPlace('room.sync'))); return; }
-      const read = (): Promise<RoomReply<RoomSnapshot>> => syncing = current().then(principal => snapshot(principal)).then(data => ({ ok: true as const, data }), error => failure(error, socketPlace('room.sync'))).finally(() => { syncing = undefined; });
+      const read = (): Promise<RoomReply<RoomSnapshot>> => syncing = current(false).then(principal => snapshot(principal)).then(data => ({ ok: true as const, data }), error => { verified = { ...verified, at: 0 }; return failure(error, socketPlace('room.sync')); }).finally(() => { syncing = undefined; });
       // Asked again while the last answer is still being made (a slow moment: the screen gave up waiting): everyone who
       // asks meanwhile gets the one after it, fresh. Refusing them left that screen behind the others for seconds.
       const answer = !syncing ? read() : nextSync ??= syncing.then(() => { nextSync = undefined; return read(); });
@@ -667,7 +681,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     });
     socket.on('room.heartbeat', (input: unknown, ack: unknown) => {
       if (typeof ack !== 'function' || heartbeating) return; heartbeating = true;
-      void (async () => { const parsed = HeartbeatSchema.safeParse(input); roomAssert(parsed.success, 'INVALID_COMMAND'); await current(); return { nonce: parsed.data.nonce, serverTime: new Date().toISOString() }; })()
+      void (async () => { const parsed = HeartbeatSchema.safeParse(input); roomAssert(parsed.success, 'INVALID_COMMAND'); await current(false); return { nonce: parsed.data.nonce, serverTime: new Date().toISOString() }; })()
         .then(data => ack({ ok: true, data })).catch(error => { ack(failure(error, socketPlace('room.heartbeat'))); if (error instanceof RoomError && ['UNAUTHORIZED', 'CREDENTIAL_EXPIRED'].includes(error.code)) socket.disconnect(true); }).finally(() => { heartbeating = false; });
     });
     io.to(`session:${id}`).emit('presence.changed'); app.log.info({ event: 'room_connected', role: original.role }, 'Room connected');
@@ -681,6 +695,8 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
       const sessions = connectedRoomIds();
       if (!sessions.length) return;
       const events = await client.outboxEvent.findMany({ where: { sessionId: { in: sessions }, publishedAt: null, attempts: { lt: 5 }, availableAt: { lte: new Date() } }, orderBy: [{ createdAt: 'asc' }, { revision: 'asc' }, { eventIndex: 'asc' }], take: 100 });
+      // Sent in order; then marked sent together (one write for the lot, not one per notice).
+      const sent: string[] = [];
       for (const event of events) {
         try {
           if (event.type === 'session.changed') {
@@ -692,9 +708,10 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
             const data = CommandReceiptSchema.parse(event.payload); roomAssert(data.sessionId === event.sessionId, 'INVALID_STATE');
             io.to(`player:${event.sessionId}:${event.audienceKey.slice(7)}`).emit('submission.saved', data);
           } else throw new RoomError('INVALID_STATE');
-          await client.outboxEvent.update({ where: { id: event.id }, data: { publishedAt: new Date() } });
+          sent.push(event.id);
         } catch { await client.outboxEvent.update({ where: { id: event.id }, data: { attempts: { increment: 1 }, availableAt: new Date(Date.now() + 5000) } }); app.log.warn({ event: 'outbox_publish_failed' }, 'Notification publication failed'); }
       }
+      if (sent.length) await client.outboxEvent.updateMany({ where: { id: { in: sent } }, data: { publishedAt: new Date() } });
     } catch { app.log.warn({ event: 'outbox_unavailable' }, 'Notification storage unavailable'); }
     finally { publishing = false; }
   };

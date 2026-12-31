@@ -130,7 +130,7 @@ export function StepPhone({ state, stage, offset, canPlay, disabled, onMove, fra
           {who === 'voted' && <div className="step-votes" role="status">
             <p className="step-icon-line"><span aria-hidden="true">✓</span> {c('voted', { count: counted, total })}{left !== null && <> · <Icon name="timer" size={16} /> {c('leftSeconds', { seconds: left })}</>}</p>
             <ul className="step-split">{[...side.options, ...side.votes.map(vote => vote.option).filter(option => !side.options!.includes(option))].map(option => { const count = side.votes.find(vote => vote.option === option)?.count ?? 0;
-              return <li key={option}><span>{renderer.label(option, side.view, settings)}</span><span className="step-bar" aria-hidden="true"><span style={{ width: `${counted ? Math.round(count / counted * 100) : 0}%` }} /></span><strong>{count}</strong></li>; })}</ul>
+              return <li key={option}><span>{renderer.label(option, side.view, settings)}</span><span className="step-bar" aria-hidden="true"><span style={{ transform: `scaleX(${counted ? Math.round(count / counted * 100) / 100 : 0})` }} /></span><strong>{count}</strong></li>; })}</ul>
             <button type="button" className="step-decide" disabled={disabled} onClick={() => onMove(side.step, side.options![0]!, true)}>{c('decide')}</button>
           </div>}
         </>}

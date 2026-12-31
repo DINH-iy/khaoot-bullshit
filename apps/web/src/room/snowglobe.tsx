@@ -1,6 +1,6 @@
 import torso from './ogre-torso.png';
 import dress from './snow-dress.png';
-import william from './elf-face.png';
+import william from './elf-face.webp';
 import './snowglobe.css';
 
 type Props = { id: string };

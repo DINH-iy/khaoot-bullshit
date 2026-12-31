@@ -210,7 +210,7 @@ function RaceBars({ state, progress }: { state: RoomSnapshot; progress: { player
   if (!rows.length) return <p className="mg-big">{t('minigame.tap')}</p>;
   return <ol className="mg-race" aria-label={c('taps')}>{rows.map(entry => <li key={entry.playerId}>
     <Avatar look={lookOf(state, entry.playerId)} size={32} /><span className="mg-race-name">{nameOf(state, entry.playerId)}</span>
-    <span className="mg-race-track" aria-hidden="true"><span style={{ width: `${Math.round(entry.count / most * 100)}%` }} /></span><span className="mg-race-count">{entry.count}</span></li>)}</ol>;
+    <span className="mg-race-track" aria-hidden="true"><span style={{ transform: `translateX(${Math.round(entry.count / most * 100) - 100}%)` }} /></span><span className="mg-race-count">{entry.count}</span></li>)}</ol>;
 }
 
 const lookOf = (state: RoomSnapshot, playerId: string | null) => state.players.find(player => player.id === playerId)?.look ?? defaultLook(playerId ?? 'former');

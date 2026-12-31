@@ -7,6 +7,8 @@ import { buildApp } from '../../../src/app.js';
 import { readConfig } from '../../../src/config.js';
 import { createTokenVerifier } from '../../../src/auth/auth.js';
 import { provisionRehearsal } from '../../../src/rooms/rehearsal.js';
+import { preparedGame } from '../../../src/game/prepared-game.js';
+import type { GameDefinition } from '../../../src/game/definition.js';
 import { reconcileEmptyRooms } from '../../../src/rooms/idle-close.js';
 import { createRoomGateway } from '../../../src/rooms/gateway.js';
 import { cookieName, tokenHash } from '../../../src/rooms/security.js';
@@ -28,8 +30,8 @@ async function api(path: string, body: unknown, cookie?: string) {
   return app.inject({ method: 'POST', url: path, payload: JSON.stringify(body), headers: { ...headers, 'content-type': 'application/json', ...(cookie ? { cookie } : {}) } });
 }
 function extractCookie(response: Awaited<ReturnType<typeof api>>) { return String(response.headers['set-cookie']).split(';')[0]!; }
-async function room() {
-  const f = await provisionRehearsal(prisma); const response = await api(`/api/rooms/${f.sessionId}/claim`, { token: f.hostToken });
+async function room(definition?: GameDefinition) {
+  const f = await provisionRehearsal(prisma, definition); const response = await api(`/api/rooms/${f.sessionId}/claim`, { token: f.hostToken });
   expect(response.statusCode).toBe(200); return { ...f, cookie: extractCookie(response) };
 }
 async function player(f: Awaited<ReturnType<typeof room>>, displayName = 'Alex', joinId = randomUUID()) {
@@ -225,6 +227,17 @@ describe('verified HTTP admission and actual Socket.IO networking', () => {
     expect((await sync(display, f.sessionId)).role).toBe('display'); expect((await sync(host, f.sessionId)).role).toBe('host');
     await expect(emit(display, 'room.command', { formatVersion: 1, sessionId: f.sessionId, type: 'session.start', commandId: randomUUID(), expectedRevision: 1 })).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
+  it('gives the pictures of the scene Next brings to the host and the shared screen, never to phones', async () => {
+    const picture = randomUUID(); const start = preparedGame.nodes.find(node => node.key === preparedGame.startNodeKey)!;
+    const pictured = { ...preparedGame, nodes: preparedGame.nodes.map(node => node !== start ? node : { ...node, stages: node.stages.map((stage, index) => index ? stage : { ...stage, media: { id: picture, kind: 'image' as const } }) }) } as GameDefinition;
+    const f = await room(pictured);
+    const grant = await api(`/api/rooms/${f.sessionId}/display`, {}, f.cookie); const claim = await api(`/api/rooms/${f.sessionId}/claim`, { token: grant.json().data.token as string });
+    const display = await socketFor(f.sessionId, extractCookie(claim), { display: true }); const host = await socketFor(f.sessionId, f.cookie);
+    const p = await player(f); const phone = await socketFor(f.sessionId, p.cookie);
+    expect((await sync(host, f.sessionId)).nextPictures).toEqual([`/api/media/${picture}`]);
+    const shown = await sync(display, f.sessionId); expect(shown.nextPictures).toEqual([`/api/media/${picture}`]); expect(shown.runningOrder).toBeUndefined();
+    const own = await sync(phone, f.sessionId); expect(own.nextPictures).toBeUndefined(); expect(JSON.stringify(own)).not.toContain(picture);
+  });
   it('makes the host\'s phone a second host screen without a seat, which only the owner\'s screen hands out and can stop', async () => {
     const f = await room(); const path = `/api/rooms/${f.sessionId}`; const ada = await player(f, 'Ada');
     const phone = await socketFor(f.sessionId, ada.cookie);
@@ -339,6 +352,15 @@ describe('verified HTTP admission and actual Socket.IO networking', () => {
     expect(recovered.view.status).toBe('PAUSED'); expect(recovered.selfPlayerId).toBe(original.selfPlayerId); expect(recovered.view.ownSubmission).toEqual(original.view.ownSubmission);
     expect(await emit(rejoined, 'room.command', command)).toEqual(receipt);
     expect(await prisma.scoreEntry.count({ where: { stageRunId } })).toBe(1);
+  });
+  it('checks the sign-in again for every command on a connection, and after a refusal for its syncs too', async () => {
+    const f = await room(); const p = await player(f); const socket = await socketFor(f.sessionId, p.cookie); await sync(socket, f.sessionId);
+    // Revoked without the connection being let go: the sync's own read refuses it, the next asks say why, a command at once.
+    await prisma.playerCredential.updateMany({ where: { sessionId: f.sessionId }, data: { revokedAt: new Date() } });
+    await expect(emit(socket, 'room.sync', { sessionId: f.sessionId })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(emit(socket, 'room.sync', { sessionId: f.sessionId })).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+    await expect(emit(socket, 'room.command', { formatVersion: 1, sessionId: f.sessionId, type: 'session.start', commandId: randomUUID(), expectedRevision: 1 })).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+    await expect(emit(socket, 'room.sync', { sessionId: f.sessionId })).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
   });
   it('rechecks a revoked credential inside the command transaction even with a previously verified actor', async () => {
     const f = await room(); const p = await player(f); const host = await socketFor(f.sessionId, f.cookie);

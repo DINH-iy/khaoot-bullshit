@@ -95,6 +95,8 @@ import { hostMenuHref, useHostAccess } from '../owner/use-host-access.js';
 import { ArcadeLeaderMenu, ArcadeLeaderNext, useArcadeRound } from '../arcade/arcade-round.js';
 import { ArcadeResult, arcadeResultShown, useArcadeMapDone } from '../arcade/arcade-result.js';
 import './room.css';
+import { useGameFonts } from '../presentation/theme-fonts.js';
+import { useWarmPictures } from './warm-pictures.js';
 import { LookContext, themeClass, useThemeStyle, useBuiltLook, useLook, useMoment, type LookInput } from '../presentation/look.js';
 import { useSiteThemeState } from '../presentation/site-look.js';
 import { LeaveRoom } from '../room-extras/leave-room.js';
@@ -393,6 +395,8 @@ export function RoomScreen() {
   const fromEditor = previewEditorId(initial.search);
   const h = useTexts('host'); const hr = useTexts('host-room'); const hl = useTexts('host-lobby'); const rs = useTexts('room-settings'); const [settingsTab, setSettingsTab] = useState<SettingsTab>('game'); const management = useTexts('roomManagement'); const rounds = useTexts('roundControls');
   const lookStyle = useThemeStyle(look.theme); const lookClass = themeClass(look.theme);
+  // Every font the game's looks use, from the lobby on; the host's screen and the shared screen also ready the pictures of the scene Next brings.
+  useGameFonts(state?.fonts); useWarmPictures(state?.nextPictures);
   // Animation moments.
   const stageRef = useRef<HTMLElement>(null); const answersRef = useRef<HTMLDivElement>(null); const savedRef = useRef<HTMLParagraphElement & HTMLDivElement>(null);
   const timerRef = useRef<HTMLDivElement>(null); const resultsRef = useRef<HTMLDivElement>(null); const scoresRef = useRef<HTMLDivElement>(null); const playersRef = useRef<HTMLUListElement>(null);
@@ -1297,7 +1301,7 @@ function OptionsBoard({ input, route = false, counts = null, fit = false }: { in
         {placed ? (mark === null ? '\u00a0' : null) : <AnswerOptionLabel option={entry} />}
         {/* A party choice whose votes are shown while they come in (board STv_route, counts live). */}
         {route && counts && (() => { const count = counts.find(row => row.optionKey === entry.key)?.count ?? 0; const pct = total ? Math.round(count / total * 100) : 0;
-          return <><span className="route-count">{translate('social', count === 1 ? 'routeVoteOne' : 'routeVotes', { count, pct })}</span><span className="route-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span></>; })()}
+          return <><span className="route-count">{translate('social', count === 1 ? 'routeVoteOne' : 'routeVotes', { count, pct })}</span><span className="route-bar" aria-hidden="true"><span style={{ transform: `translateX(${pct - 100}%)` }} /></span></>; })()}
       </li>;
     })}</ol>;
 }

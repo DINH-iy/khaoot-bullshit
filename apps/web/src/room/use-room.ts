@@ -179,7 +179,8 @@ export function useRoom(sessionId: string | undefined, display = false) {
         const state = RoomSnapshotSchema.parse(await emit('room.sync', { sessionId })); if (!mounted) return;
         if (syncFailures && syncMessage) setMessage(current => current === syncMessage ? '' : current); // up to date again: its message goes too
         syncMessage = ''; syncFailures = 0; clearTimeout(syncRetry);
-        setSnapshot(previous => { const next = !previous || state.view.revision >= previous.view.revision ? state : previous; latestRef.current = next; return next; });
+        // The same room again (same revision, nothing else changed but the server's time): the screen keeps what it has, nothing renders again.
+        setSnapshot(previous => { const next = !previous || state.view.revision > previous.view.revision ? state : state.view.revision === previous.view.revision ? (sameRoom(previous, state) ? previous : state) : previous; latestRef.current = next; return next; });
         setLogRoom(sessionId, state.role, state.selfPlayerId);
         // The whole log once the game is over, from a device that saw it played (not one opening an old room).
         if (state.view.status !== 'FINISHED') sawPlaying = true; else if (sawPlaying) sendGameOver(sessionId);
@@ -202,10 +203,13 @@ export function useRoom(sessionId: string | undefined, display = false) {
       const phone = latestRef.current?.role === 'player';
       debounce = setTimeout(() => { void sync(); }, phone ? 350 + Math.floor(Math.random() * 300) : 150);
     }
+    // Two heartbeats in a row with no answer: the connection only seems open (a phone's Wi-Fi changed). It is made again
+    // at once, and the room loads, instead of waiting for the server's ping to notice.
+    let unanswered = 0;
     const heartbeat = async () => {
       if (!socket.connected || document.hidden) return; const nonce = String(Date.now()); const start = performance.now(); const sentAt = Date.now();
       try {
-        const reply = HeartbeatReplySchema.parse(await emit('room.heartbeat', { nonce })); if (!mounted || reply.nonce !== nonce) return;
+        const reply = HeartbeatReplySchema.parse(await emit('room.heartbeat', { nonce })); if (!mounted) return; unanswered = 0; if (reply.nonce !== nonce) return;
         const roundTripMs = performance.now() - start; setSamples(previous => [...previous.slice(-59), roundTripMs]);
         clockSamples = [...clockSamples.slice(-7), { sentAt, roundTripMs, serverTime: Date.parse(reply.serverTime) }];
         const offset = estimateClockOffset(clockSamples); if (offset !== null) setClockOffset(offset);
@@ -214,6 +218,9 @@ export function useRoom(sessionId: string | undefined, display = false) {
         if (!mounted) return;
         if (isUnavailablePageError(error)) denyAccess(error);
         else setMessage(r('checkFailed'));
+        if ((error as { timedOut?: boolean }).timedOut && ++unanswered >= 2 && !refused) {
+          unanswered = 0; note({ kind: 'connection', what: 'no heartbeat answer: reconnecting' }); socket.disconnect().connect();
+        }
       }
     };
     socket.io.on('reconnect_attempt', count => { if (mounted) setAttempt(count); });
@@ -356,4 +363,11 @@ export function useRoom(sessionId: string | undefined, display = false) {
  *  the order, and Lock in or a new drop carries the pin again. */
 function quietPin(command: GameCommand): boolean {
   return command.type === 'submission.submit' && command.value.kind === 'minigame' && command.value.open === true;
+}
+
+/** Two snapshots that show the same: equal but for the server's time of sending. */
+export function sameRoom(a: RoomSnapshot, b: RoomSnapshot): boolean {
+  if (a.view.revision !== b.view.revision) return false;
+  const plain = (state: RoomSnapshot) => JSON.stringify({ ...state, view: { ...state.view, serverTime: '' } });
+  return plain(a) === plain(b);
 }

@@ -35,6 +35,12 @@ export function settle(copy: HTMLElement) {
 export async function ready(screen: HTMLElement, ms: number): Promise<boolean> {
   const pictures = [...screen.querySelectorAll('img')].filter(image => !image.complete && image.loading !== 'lazy');
   const waits: Promise<unknown>[] = pictures.map(image => new Promise(done => { image.addEventListener('load', done, { once: true }); image.addEventListener('error', done, { once: true }); }));
+  // A drawing's pictures have no `complete`: the same address decoded once more is there when the drawing's is.
+  const drawn = new Set([...screen.querySelectorAll<SVGImageElement>('svg image')].map(image => image.href.baseVal).filter(Boolean));
+  for (const address of drawn) { const image = new Image(); image.src = address; waits.push(image.decode().catch(() => undefined)); }
+  // A video that loads itself shows its first picture once it has one.
+  for (const video of screen.querySelectorAll('video')) if ((video.autoplay || video.getAttribute('preload') === 'auto') && video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA && !video.error)
+    waits.push(new Promise(done => { video.addEventListener('loadeddata', done, { once: true }); video.addEventListener('error', done, { once: true }); }));
   if (document.fonts.status === 'loading') waits.push(document.fonts.ready);
   if (!waits.length) return true;
   let timer: ReturnType<typeof setTimeout> | undefined;

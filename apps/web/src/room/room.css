@@ -34,6 +34,8 @@
 @media (prefers-reduced-motion: reduce) {
   .room:is(.motion-starlight, .motion-light-lines)::before { animation: none; }
 }
+/* While a scene animation plays (next-scene/layer.tsx), the background holds still. */
+.room.ns-moving::before { animation-play-state: paused; }
 .room a { color: #c9b8ff; }
 .room section { background: none; border: 0; padding: 0; margin: 0; border-radius: 0; }
 .room button { background: var(--r-card-strong); color: var(--r-text); border: 1px solid var(--r-line); border-radius: 12px; min-height: 48px; font-weight: 600; }
@@ -170,6 +172,8 @@
 .room.tiles-outline .tile:nth-of-type(8n+3), .room.tiles-outline .options-board li:nth-child(8n+3) { border-color: var(--a3); } .room.tiles-outline .tile:nth-of-type(8n+4), .room.tiles-outline .options-board li:nth-child(8n+4) { border-color: var(--a4); }
 .room.tiles-outline .tile:nth-of-type(8n+5), .room.tiles-outline .options-board li:nth-child(8n+5) { border-color: var(--a5); } .room.tiles-outline .tile:nth-of-type(8n+6), .room.tiles-outline .options-board li:nth-child(8n+6) { border-color: var(--a6); }
 .room.tiles-glass .tile, .room.tiles-glass .options-board li { backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px color-mix(in srgb, white 25%, transparent); }
+/* What moves under glass would be blurred again every frame while a scene animation plays: the glass is clear for that moment. */
+.room.ns-moving.tiles-glass :is(.tile, .options-board li) { backdrop-filter: none; }
 /* The gradient effect (a setting, off unless chosen): tiles and main buttons get a soft shine from one corner and a glow; the shine never lowers the text's contrast. */
 .room.gradients .tile, .room.gradients .options-board li { background-image: linear-gradient(150deg, color-mix(in srgb, var(--a-shine) 38%, transparent), transparent 72%); box-shadow: 0 6px 18px rgb(0 0 0 / .22); }
 .room.gradients button.primary { background-image: linear-gradient(150deg, color-mix(in srgb, var(--r-accent-shine) 45%, transparent), transparent 75%); box-shadow: 0 6px 20px color-mix(in srgb, var(--r-accent) 45%, transparent); }

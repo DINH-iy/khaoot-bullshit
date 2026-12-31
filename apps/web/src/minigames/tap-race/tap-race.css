@@ -2,7 +2,8 @@
 .mg-race li { display: grid; grid-template-columns: auto minmax(5rem, 10rem) 1fr 3rem; gap: 10px; align-items: center; margin: 0; }
 .mg-race-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .mg-race-track { height: 22px; border-radius: 999px; background: var(--r-card-strong); overflow: hidden; }
-.mg-race-track span { display: block; height: 100%; border-radius: inherit; background: var(--r-accent); transition: width .25s ease-out; }
+/* A full bar slid in its rounded track (minigame-stage.tsx): it moves without laying out the row again. */
+.mg-race-track span { display: block; height: 100%; border-radius: inherit; background: var(--r-accent); transition: transform .25s ease-out; }
 .mg-race-count { font-variant-numeric: tabular-nums; font-weight: 800; text-align: right; }
 @media (prefers-reduced-motion: reduce) { .mg-race-track span { transition: none; } }
 /* On a phone with no screen watching: everyone's bars under the pad, compact. */

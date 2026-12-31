@@ -66,8 +66,8 @@
 .room.q-screen .options-board.route li > .answer-mark { margin: 0; padding: 0; min-width: 0; border: 0; background: none; font-size: calc(56 * var(--qf)); line-height: 1; }
 .room.q-screen .options-board.route li > span { font-size: inherit; }
 .room.q-screen .options-board.route li > .route-count { font-size: calc(20 * var(--qf)); font-weight: 500; opacity: .85; }
-.room.q-screen .options-board.route .route-bar { position: absolute; left: calc(28 * var(--qu)); right: calc(28 * var(--qu)); bottom: calc(20 * var(--qu)); height: calc(8 * var(--qu)); border-radius: 999px; background: rgb(255 255 255 / .25); }
-.room.q-screen .options-board.route .route-bar > span { display: block; height: 100%; border-radius: 999px; background: #fff; transition: width 600ms cubic-bezier(.2, .8, .2, 1); }
+.room.q-screen .options-board.route .route-bar { position: absolute; left: calc(28 * var(--qu)); right: calc(28 * var(--qu)); bottom: calc(20 * var(--qu)); height: calc(8 * var(--qu)); border-radius: 999px; background: rgb(255 255 255 / .25); overflow: hidden; }
+.room.q-screen .options-board.route .route-bar > span { display: block; height: 100%; border-radius: 999px; background: #fff; transition: transform 600ms cubic-bezier(.2, .8, .2, 1); }
 @media (prefers-reduced-motion: reduce) { .room.q-screen .options-board.route .route-bar > span { transition: none; } }
 .route-count, .route-bar { display: none; }
 .room.q-screen .options-board.route :is(.route-count, .route-bar) { display: block; }
