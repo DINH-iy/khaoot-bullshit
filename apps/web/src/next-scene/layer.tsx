@@ -7,7 +7,7 @@ import { copyScreen, ready, settle } from './copy.js';
 import { Over, Under, type Player } from './decor.js';
 import { facePlaces, middle } from './faces.js';
 import { scenePicture } from './scene-pictures.js';
-import { animate, tracksOf } from './tracks.js';
+import { animate, tracksOf, type Track } from './tracks.js';
 
 interface Props {
   view: NextSceneView | undefined; offset: number; players: RoomSnapshot['players'];
@@ -62,7 +62,9 @@ function Playing({ view, old, live, parent, players, offset, lookClass, lookStyl
     const before = { position: live.style.position, zIndex: live.style.zIndex, radius: live.style.borderRadius, shadow: live.style.boxShadow };
     Object.assign(left.style, { position: 'absolute', inset: '0', margin: '0', zIndex: '1' });
     parent.insertBefore(left, live); settle(left); live.style.position = 'relative'; live.style.zIndex = '2';
-    return () => { left.remove(); live.style.position = before.position; live.style.zIndex = before.zIndex; live.style.borderRadius = before.radius; live.style.boxShadow = before.shadow; };
+    // While the two screens move, the background's own motion holds still and glass tiles do not blur what moves under them.
+    left.classList.add('ns-moving'); live.classList.add('ns-moving');
+    return () => { left.remove(); live.classList.remove('ns-moving'); live.style.willChange = ''; live.style.position = before.position; live.style.zIndex = before.zIndex; live.style.borderRadius = before.radius; live.style.boxShadow = before.shadow; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useLayoutEffect(() => {
@@ -72,7 +74,10 @@ function Playing({ view, old, live, parent, players, offset, lookClass, lookStyl
     dress(name, left, live, u);
     const find = (part: string): Iterable<Element> => part === 'old' ? [left] : part === 'new' ? [live] : over.current?.querySelectorAll(`[data-ns="${part}"]`) ?? [];
     const time = () => arrivingMs(view, Date.now() + offset); const whole = wholeMs(view.ms, reduced || name !== view.key);
-    let running = animate(name, tracksOf(name, { flip: view.flip, focus: middle(facePlaces(row.length)[0]) }), find, whole, { paused: true });
+    const tracks = tracksOf(name, { flip: view.flip, focus: middle(facePlaces(row.length)[0]) });
+    // The two screens are made ready to move before they do (only what this animation moves on them).
+    for (const [part, screen] of [['old', left], ['new', live]] as const) screen.style.willChange = movedOn(tracks, part);
+    let running = animate(name, tracks, find, whole, { paused: true });
     // Pictures and letters first; not there in time: Soft, which needs the least of them.
     void ready(live, mayWaitMs(whole, time())).then(there => {
       if (gone) return;
@@ -90,6 +95,12 @@ function Playing({ view, old, live, parent, players, offset, lookClass, lookStyl
   return createPortal(<>{layer(under, 0, <Under name={name} color={view.color} />)}{layer(over, 4, <Over name={name} players={row} color={view.color} flip={view.flip} picture={picture} number={view.number} />)}</>, parent);
 }
 
+/** What an animation moves on a part, for its `will-change`: its transform and opacity (empty: nothing). */
+function movedOn(tracks: readonly Track[], part: string) {
+  const moved = new Set<string>();
+  for (const track of tracks) if (track.part === part) for (const frame of track.frames) for (const property of ['transform', 'translate', 'opacity']) if (property in frame) moved.add(property);
+  return [...moved].join(', ');
+}
 /** The edges a screen has only while it moves: a page's shadow, a picture on a film strip, a card. */
 export function dress(name: NextSceneKey, old: HTMLElement, next: HTMLElement, u: number) {
   old.style.zIndex = name === 'page' ? '3' : '1'; old.style.transformOrigin = name === 'page' ? '0 50%' : '50% 50%';

@@ -22,3 +22,9 @@ export function useThemeFonts({ font, headingFont, textTypes }: Pick<FullTheme, 
     .flatMap(entry => entry && typeof entry !== 'string' ? [entry.id] : []).sort().join(' ');
   useEffect(() => { for (const id of ids.split(' ')) if (id) loadFont(id); }, [ids]);
 }
+
+/** Every uploaded font of the game's looks and its scenes' own (the room's `fonts`), loaded from the lobby on. */
+export function useGameFonts(ids: readonly string[] | undefined) {
+  const key = ids?.join(' ') ?? '';
+  useEffect(() => { for (const id of key.split(' ')) if (id) loadFont(id); }, [key]);
+}

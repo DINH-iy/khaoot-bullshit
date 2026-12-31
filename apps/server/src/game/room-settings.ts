@@ -34,14 +34,27 @@ export function hasMapRound(definition: GameDefinition): boolean {
   if (definition.territory) return true;
   return allStages(definition).some(({ stage }) => stage.kind === 'minigame' && (stage.game === 'where-in-the-world' || (stage.draw ?? []).some(entry => entry.game === 'where-in-the-world')));
 }
-// A room's game version never changes, so what it uses (its word games, a map round, Paper) is read once per room.
-interface GameUses { wordGames: WordGame[]; mapRound: boolean; paper: PaperTone | null }
+/**
+ * The uploaded fonts of the game's look and of every scene's own look (their ids, at most 40): every screen loads them
+ * in the lobby, so a scene with its own font does not arrive in a stand-in font. Fonts are public files; ids say nothing.
+ */
+export function gameFontsOf(definition: GameDefinition): string[] {
+  const ids = new Set<string>();
+  const fontsIn = (theme: Theme | undefined) => {
+    for (const font of [theme?.font, theme?.headingFont, ...Object.values(theme?.textTypes ?? {}).map(type => type?.font)]) if (font && typeof font !== 'string') ids.add(font.id);
+  };
+  fontsIn(definition.presentation?.theme);
+  for (const { stage } of allStages(definition)) fontsIn(stage.presentation?.theme);
+  return [...ids].slice(0, 40);
+}
+// A room's game version never changes, so what it uses (its word games, a map round, Paper, its fonts) is read once per room.
+interface GameUses { wordGames: WordGame[]; mapRound: boolean; paper: PaperTone | null; fonts: string[] }
 const usesBySession = new Map<string, GameUses>();
 export async function readGameUses(client: PrismaClient, sessionId: string): Promise<GameUses> {
   const known = usesBySession.get(sessionId); if (known) return known;
   const session = await client.gameSession.findUnique({ where: { id: sessionId }, select: { gameVersion: { select: { definition: true } } } });
   const parsed = session ? GameDefinitionSchema.safeParse(session.gameVersion.definition) : null;
-  const uses = parsed?.success ? { wordGames: wordGamesOf(parsed.data), mapRound: hasMapRound(parsed.data), paper: paperTone(parsed.data.presentation?.theme) } : { wordGames: [], mapRound: false, paper: null };
+  const uses = parsed?.success ? { wordGames: wordGamesOf(parsed.data), mapRound: hasMapRound(parsed.data), paper: paperTone(parsed.data.presentation?.theme), fonts: gameFontsOf(parsed.data) } : { wordGames: [], mapRound: false, paper: null, fonts: [] };
   if (usesBySession.size >= 1000) usesBySession.clear();
   usesBySession.set(sessionId, uses);
   return uses;

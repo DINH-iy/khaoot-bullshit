@@ -159,6 +159,10 @@ export const RoomSnapshotSchema = z.object({
   wordGames: z.array(z.enum(['hangman', 'undercover', 'draw-together'])).optional(),
   // The game has a map round (Where in the world?, Territory): screens preload the map from the lobby on. Says nothing about where.
   mapRound: z.literal(true).optional(),
+  // The uploaded fonts of the game's looks and its scenes' own looks: every screen loads them from the lobby on.
+  fonts: z.array(GameIdSchema).max(40).optional(),
+  // Host and shared screen only: the addresses of the pictures of the scene Next brings, to have them decoded in time (never to phones).
+  nextPictures: z.array(z.string().regex(/^\/api\/media\/[0-9a-f-]{36}$/)).max(12).optional(),
   // Host only, when the game plays answers given before the game (Who wrote this?): what the host uploaded, without the answers.
   // `file`: the spreadsheet they came from; `fromGame`: the one the game's scene comes with (the room has none of its own).
   beforeAnswers: z.object({ count: z.number().int().min(0), names: z.array(z.string()).max(300), questions: z.array(z.string()).max(300),

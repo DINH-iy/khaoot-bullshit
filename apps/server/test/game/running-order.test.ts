@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseDefinition } from '../../src/game/definition.js';
-import { questionNumber, runningOrder } from '../../src/game/running-order.js';
+import { nextPictures, questionNumber, runningOrder } from '../../src/game/running-order.js';
+import { gameFontsOf } from '../../src/game/room-settings.js';
 
 const quiz = (key: string, parts = 1) => ({ key, stages: Array.from({ length: parts }, (_, index) => ({ key: `q${index}`, kind: 'collect', prompt: `Secret question ${key}${index}`, durationMs: null,
   input: { kind: 'choice', options: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }] }, scoring: { kind: 'correct-choice', correctChoiceKey: 'a', awardMilli: '1000' } })) });
@@ -54,5 +55,31 @@ describe('the question counter', () => {
   it('shows nothing on a scene that is not a question, or in a game that does not ask for it', () => {
     expect(questionNumber(counting, runningOrder(counting, [run('welcome', 'i', 1)], new Map(), false))).toBeNull();
     expect(questionNumber(game, runningOrder(game, [run('welcome', 'i', 1), run('warm', 'q0', 2)], new Map(), false))).toBeNull();
+  });
+});
+
+// The host's screen readies the pictures of the scene Next brings; nothing else gets them.
+describe('the pictures of the scene Next brings', () => {
+  const picture = '11111111-1111-4111-8111-111111111111'; const later = '22222222-2222-4222-8222-222222222222'; const song = '33333333-3333-4333-8333-333333333333';
+  const withMedia = parseDefinition({ ...game, nodes: game.nodes.map(node => node.key !== 'warm' ? node : { ...node, stages: node.stages.map((stage, index) =>
+    index === 1 ? { ...stage, media: { id: picture, kind: 'image' } } : index === 2 ? { ...stage, media: { id: song, kind: 'audio' } } : stage) }) });
+  const pictured = parseDefinition({ ...withMedia, nodes: withMedia.nodes.map(node => node.key !== 'choose' ? node : { ...node, stages: node.stages.map(stage => ({ ...stage, media: { id: later, kind: 'image' } })) }) });
+  it('gives the next part of this scene, then the first part of the next scene, and only pictures', () => {
+    expect(nextPictures(pictured, runningOrder(pictured, [run('welcome', 'i', 1), run('warm', 'q0', 2)], new Map(), false))).toEqual([`/api/media/${picture}`]);
+    expect(nextPictures(pictured, runningOrder(pictured, [run('welcome', 'i', 1), run('warm', 'q0', 2), run('warm', 'q1', 3)], new Map(), false))).toEqual([]);
+    expect(nextPictures(pictured, runningOrder(pictured, [run('welcome', 'i', 1), run('warm', 'q0', 2), run('warm', 'q1', 3), run('warm', 'q2', 4)], new Map(), false))).toEqual([`/api/media/${later}`]);
+  });
+  it('gives nothing past an undecided party choice', () => {
+    expect(nextPictures(pictured, runningOrder(pictured, [run('welcome', 'i', 1), run('warm', 'q0', 2), run('choose', 'r', 3)], new Map(), false))).toEqual([]);
+  });
+});
+
+describe('the fonts a game uses', () => {
+  const font = { id: '44444444-4444-4444-8444-444444444444', name: 'Own' }; const sceneFont = { id: '55555555-5555-4555-8555-555555555555', name: 'Scene' };
+  it('lists the uploaded fonts of the game look and of the scenes, not the built-in ones', () => {
+    const looks = parseDefinition({ ...game, presentation: { theme: { font, headingFont: 'slab' } },
+      nodes: game.nodes.map(node => node.key !== 'end' ? node : { ...node, stages: node.stages.map(stage => ({ ...stage, presentation: { theme: { textTypes: { heading: { font: sceneFont } } } } })) }) });
+    expect(gameFontsOf(looks)).toEqual([font.id, sceneFont.id]);
+    expect(gameFontsOf(game)).toEqual([]);
   });
 });

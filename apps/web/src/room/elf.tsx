@@ -1,6 +1,6 @@
 import { useId } from 'react';
-import suit from './elf-suit.png';
-import face from './elf-face.png';
+import suit from './elf-suit.webp';
+import face from './elf-face.webp';
 import './elf.css';
 
 // Paper joints in the original costume's coordinates. The two boots share one cutout.

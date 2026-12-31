@@ -1,4 +1,4 @@
-import type { RunningOrderRow } from '@party/contracts';
+import { GOOGLE_STILL_MEDIA_ID, sceneMediaUrl, type RunningOrderRow } from '@party/contracts';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { outgoing } from './graph.js';
 import { parseDefinition, type GameDefinition, type StageDefinition } from './definition.js';
@@ -82,11 +82,40 @@ export async function readSceneNumber(client: PrismaClient, sessionId: string): 
   return { number: at + 1, ...(ends ? { count: rows.length } : {}) };
 }
 
+/**
+ * The library pictures of the scene Next brings (the next part of this scene, or the first of the next one), for the host's
+ * screen and the shared screen only (never phones): they decode them while this scene plays. A quiz board's files go by their round, so it has none here.
+ */
+export function nextPictures(definition: GameDefinition, rows: RunningOrderRow[]): string[] {
+  const nodes = new Map(definition.nodes.map(node => [node.key, node]));
+  const at = rows.findIndex(row => row.state === 'now'); const now = at >= 0 ? rows[at]! : null;
+  const node = now ? nodes.get(now.key) : undefined;
+  const following = rows.slice(at + 1).find(row => row.state === 'next');
+  const stage = node && now?.part && now.part < node.stages.length ? node.stages[now.part] : following ? nodes.get(following.key)?.stages[0] : undefined;
+  if (!stage || stage.kind === 'quizboard') return [];
+  const ids = new Set<string>();
+  const walk = (value: unknown, depth: number) => {
+    if (!value || typeof value !== 'object' || depth > 8 || ids.size >= 12) return;
+    if (Array.isArray(value)) { for (const item of value) walk(item, depth + 1); return; }
+    const { id, kind } = value as { id?: unknown; kind?: unknown };
+    if (kind === 'image' && typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id) && id !== GOOGLE_STILL_MEDIA_ID) ids.add(id.toLowerCase());
+    for (const item of Object.values(value)) walk(item, depth + 1);
+  };
+  walk(stage, 0);
+  return [...ids].map(sceneMediaUrl);
+}
+
 export async function readRunningOrder(client: PrismaClient, sessionId: string): Promise<RunningOrderRow[]> {
+  return (await readHostOrder(client, sessionId)).rows;
+}
+/** The running order with the pictures of the scene Next brings (see nextPictures), read for the host and the shared screen. */
+export async function readHostOrder(client: PrismaClient, sessionId: string): Promise<{ rows: RunningOrderRow[]; pictures: string[] }> {
   const session = await client.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { status: true, gameVersion: { select: { definition: true } } } });
   const runs = await client.stageRun.findMany({ where: { sessionId }, select: { nodeKey: true, stageKey: true, number: true, decision: { select: { selectedEdgeKey: true } } }, orderBy: { number: 'asc' } });
   const decisions = new Map(runs.flatMap(run => run.decision ? [[run.nodeKey, run.decision.selectedEdgeKey] as const] : []));
-  return runningOrder(parseDefinition(session.gameVersion.definition), runs, decisions, session.status === 'FINISHED');
+  const definition = parseDefinition(session.gameVersion.definition);
+  const rows = runningOrder(definition, runs, decisions, session.status === 'FINISHED');
+  return { rows, pictures: session.status === 'FINISHED' ? [] : nextPictures(definition, rows) };
 }
 
 /** The scenes that count as questions for the shared screen's counter: rounds players answer (owner, 15 Dec 2026). */

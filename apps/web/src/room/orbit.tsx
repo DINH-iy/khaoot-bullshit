@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import earth from './earth.png';
+import earth from './earth.webp';
 import './orbit.css';
 
 export function OrbitScene() {
