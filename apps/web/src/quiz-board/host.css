@@ -38,7 +38,7 @@
 .qbq:not(.is-phone) .qbp-grid :is(button, span) { height: 40px; }
 .qbq:not(.is-phone) .qbp-grid h3 { margin-bottom: 4px; font-size: 14px; }
 .qbq.qbq:not(.is-phone) .qbp-grid button { font-size: 15px; }
-.qbq:not(.is-phone) .qbp-pill { height: 30px; font-size: 15px; line-height: 30px; }
+.qbq:not(.is-phone) .qbp-pill { min-height: 30px; padding-block: 5px; font-size: 15px; line-height: 20px; }
 .qbq:not(.is-phone) .qbp-points { font-size: 22px; }
 /* The host's phone: the first screen is all buttons; the shared screen and the tabs are under it. */
 .qbq.is-phone { min-height: calc(100dvh - var(--qbq-top, 76px)); padding: 0 0 12px; }

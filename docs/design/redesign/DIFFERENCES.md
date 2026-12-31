@@ -1451,7 +1451,7 @@ Compared on 26 Dec 2026 with the views of this part, side by side, and played th
 | The host on a computer | — | The same buttons, smaller, in the *Round* tab; the big button does the next step, 1 is Wrong and 2 is Right | The boards only draw the phone. |
 | No shared screen connected | — | The answer is covered; the host holds the eye to read it | Players may look along on that screen. |
 | The result | — | The result every challenge has, with the points won or lost | The boards do not draw one. |
-| 8 and more players, 40 letters in a category | — | Faces with points and *+3 more*; the name gets smaller, then *…* | Everything has to fit on one screen. |
+| 8 and more players, 40 letters in a category | — | Faces with points and *+3 more*; the name gets a little smaller, then goes over more lines; never cut off | Everything has to fit on one screen. |
 
 ## 70 Quiz board, part 3: the editor (step 11.10)
 

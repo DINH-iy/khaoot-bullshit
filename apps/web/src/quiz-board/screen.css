@@ -8,7 +8,7 @@
 .qb-number.is-ok { color: var(--ok); }
 .qb-number.is-bad { color: var(--bad); }
 .qb-big { display: block; font-family: var(--r-heading-font, inherit); line-height: 1.04; letter-spacing: -.015em; text-wrap: balance; }
-.room.caps .qb :is(.qb-big, .qb-category > b, .qb-pill) { text-transform: uppercase; }
+.room.caps .qb :is(.qb-big, .qb-category b, .qb-pill) { text-transform: uppercase; }
 
 /* ── The board ── */
 .qb-board, .qb-question { position: absolute; inset: 0; }
@@ -16,7 +16,9 @@
 .qb-picker { position: absolute; left: calc(676 * var(--qu)); top: calc(30 * var(--qu)); width: calc(700 * var(--qu)); height: calc(60 * var(--qu)); display: flex; align-items: center; justify-content: flex-end; gap: calc(16 * var(--qu)); }
 .qb-category, .qb-square { display: flex; align-items: center; justify-content: center; border-radius: var(--card); }
 .qb-category { box-sizing: border-box; padding: 0 calc(10 * var(--qu)); color: var(--at); }
-.qb-category > b { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--r-heading-font, inherit); }
+/* A long name gets a little smaller, then goes over more lines (useFit); never cut off. */
+.qb-category > span { display: flex; align-items: center; justify-content: center; width: 100%; height: calc(100% - 16 * var(--qu)); }
+.qb-category b { min-width: 0; max-width: 100%; line-height: 1.1; text-align: center; text-wrap: balance; font-family: var(--r-heading-font, inherit); }
 .qb-square { background: color-mix(in srgb, var(--c) 34%, var(--bg1)); }
 .qb-square.is-done { background: none; box-shadow: inset 0 0 0 calc(3 * var(--qu)) color-mix(in srgb, var(--t) 9%, transparent); }
 .qb-square.is-lit { background: var(--ac); color: var(--ai); }

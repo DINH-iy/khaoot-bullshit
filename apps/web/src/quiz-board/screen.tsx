@@ -75,7 +75,7 @@ function Board({ view, state, picker, seats, name, fresh, played, lit, leaving }
     <p className="res-name qb-name"><Icon name="layout-grid" size={28} /><span>{name}</span></p>
     {picker && <div className="qb-picker"><Face entrant={picker} size={56} /><b className="res-cut" style={{ fontSize: f(30) }}>{t(view.teams ? 'teamPicks' : 'picks', { name: picker.name })}</b></div>}
     {view.categories.map((category, index) => <div key={index} className="qb-category" style={{ ...shape(grid.head(index)), background: categoryColor(index) }}>
-      <b data-fit={`category${index}`} style={{ fontSize: f(36) }}>{category}</b></div>)}
+      <span><b data-fit={`category${index}`} data-fit-box data-fit-short data-fit-break style={{ fontSize: f(36) }}>{category}</b></span></div>)}
     {view.squares.map(square => {
       const key = `${square.category}:${square.row}`; const free = square.state === 'free'; const won = square.playerId ? face(state, square.playerId) : null;
       const isLit = lit?.category === square.category && lit.row === square.row;
