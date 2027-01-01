@@ -1,7 +1,7 @@
 import { GOOGLE_STILL_MEDIA_ID, sceneMediaUrl, type RunningOrderRow } from '@party/contracts';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { outgoing } from './graph.js';
-import { parseDefinition, type GameDefinition, type StageDefinition } from './definition.js';
+import { type GameDefinition, type StageDefinition, versionDefinition } from './definition.js';
 
 type Node = GameDefinition['nodes'][number];
 interface Run { nodeKey: string; stageKey: string; number: number }
@@ -74,8 +74,8 @@ export function nameOf(stage: StageDefinition): string | null {
  * how many scenes there are when the way to the end is certain (no party choice still to be made on it).
  */
 export async function readSceneNumber(client: PrismaClient, sessionId: string): Promise<{ number: number; count?: number } | null> {
-  const session = await client.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { gameVersion: { select: { definition: true } } } });
-  const definition = parseDefinition(session.gameVersion.definition);
+  const session = await client.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { gameVersion: { select: { id: true, definition: true } } } });
+  const definition = versionDefinition(session.gameVersion);
   const rows = await readRunningOrder(client, sessionId);
   const at = rows.findIndex(row => row.state === 'now'); if (at < 0) return null;
   const last = rows.at(-1)!; const ends = outgoing(definition, last.key).length === 0;
@@ -110,10 +110,10 @@ export async function readRunningOrder(client: PrismaClient, sessionId: string):
 }
 /** The running order with the pictures of the scene Next brings (see nextPictures), read for the host and the shared screen. */
 export async function readHostOrder(client: PrismaClient, sessionId: string): Promise<{ rows: RunningOrderRow[]; pictures: string[] }> {
-  const session = await client.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { status: true, gameVersion: { select: { definition: true } } } });
+  const session = await client.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { status: true, gameVersion: { select: { id: true, definition: true } } } });
   const runs = await client.stageRun.findMany({ where: { sessionId }, select: { nodeKey: true, stageKey: true, number: true, decision: { select: { selectedEdgeKey: true } } }, orderBy: { number: 'asc' } });
   const decisions = new Map(runs.flatMap(run => run.decision ? [[run.nodeKey, run.decision.selectedEdgeKey] as const] : []));
-  const definition = parseDefinition(session.gameVersion.definition);
+  const definition = versionDefinition(session.gameVersion);
   const rows = runningOrder(definition, runs, decisions, session.status === 'FINISHED');
   return { rows, pictures: session.status === 'FINISHED' ? [] : nextPictures(definition, rows) };
 }
@@ -142,8 +142,8 @@ export function questionNumber(definition: GameDefinition, rows: RunningOrderRow
 
 /** The counter for a room, read for its shared screen (see questionNumber). */
 export async function readQuestionNumber(client: PrismaClient, sessionId: string): Promise<{ number: number; count?: number } | null> {
-  const session = await client.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { gameVersion: { select: { definition: true } } } });
-  const definition = parseDefinition(session.gameVersion.definition);
+  const session = await client.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { gameVersion: { select: { id: true, definition: true } } } });
+  const definition = versionDefinition(session.gameVersion);
   if (!definition.questionCounter) return null;
   return questionNumber(definition, await readRunningOrder(client, sessionId));
 }

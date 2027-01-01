@@ -272,8 +272,10 @@ export type RoomSnapshot = z.infer<typeof RoomSnapshotSchema>;
 import { MediaKindSchema } from './game.js';
 import { GameSummarySchema } from './authoring.js';
 export const UploadedAssetSchema = z.object({ assetId: GameIdSchema, mediaKind: MediaKindSchema }).strict();
-export const HeartbeatSchema = z.object({ nonce: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/) }).strict();
-export const HeartbeatReplySchema = z.object({ nonce: z.string(), serverTime: z.string().datetime() }).strict();
+// `revision: true` asks the room's latest announced revision back, so a screen reads the room only when it is behind.
+// Asked for, not always sent: a page from before it parses the reply strictly.
+export const HeartbeatSchema = z.object({ nonce: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/), revision: z.literal(true).optional() }).strict();
+export const HeartbeatReplySchema = z.object({ nonce: z.string(), serverTime: z.string().datetime(), revision: z.number().int().nonnegative().optional() }).strict();
 
 // Browser hosting menu. Lists only titles and shape, never prompts or answers.
 const HostRoleSchema = z.enum(['owner', 'editor']);

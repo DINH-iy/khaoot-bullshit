@@ -18,7 +18,7 @@ import { mostLikelyReveal, mostLikelyView } from './show/most-likely.js';
 import { readCardMarks, roomCards, winnerPending } from './result-cards.js';
 import { closingView, hostFlips, isClosing } from './closing.js';
 import { currentJudgments } from './scoring/judgments.js';
-import { isVoteSource, resultCardsMode, judging, minigameRules, parseDefinition, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition } from './definition.js';
+import { isVoteSource, resultCardsMode, judging, minigameRules, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition, versionDefinition } from './definition.js';
 import { duelView } from './duel.js';
 import { readMinigameRun } from '../minigames/shared/rules.js';
 import { readGraphPlayback } from '../minigames/draw-the-graph/playback.js';
@@ -118,7 +118,8 @@ export function viewPresentation(game: Look, scene: Look) {
 }
 
 export async function readSessionView(client: PrismaClient, trustedActor: TrustedActor, sessionId: string, clock: Clock = () => new Date(),
-  { pictureOnPhone = false }: { pictureOnPhone?: boolean } = {}): Promise<SessionView> {
+  // `checked: false` (the room read): the view is checked once, strictly, as part of the room snapshot it goes into.
+  { pictureOnPhone = false, checked = true }: { pictureOnPhone?: boolean; checked?: boolean } = {}): Promise<SessionView> {
   try {
     const actor = TrustedActorSchema.safeParse(trustedActor);
     const id = GameIdSchema.safeParse(sessionId);
@@ -127,7 +128,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const session = await tx.gameSession.findUnique({ where: { id: id.data }, include: { gameVersion: true } });
       requireGame(session, 'NOT_FOUND');
       await authorize(tx, session, actor.data);
-      const definition = parseDefinition(session.gameVersion.definition);
+      const definition = versionDefinition(session.gameVersion);
       const current = session.status === 'LOBBY' || session.status === 'FINISHED' ? null : await tx.stageRun.findFirst({ where: { sessionId: session.id }, orderBy: { number: 'desc' } });
       const entry = current ? locateRunStage(definition, current) : null;
       requireGame(!current || entry, 'INVALID_STATE');
@@ -373,7 +374,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const cardsView = cardMode !== undefined && current?.revealedAt ? { mode: cardMode, revealedAt: (current.presentation as { resultCardsFrom?: string }).resultCardsFrom ?? current.revealedAt.toISOString(), index: roomShare ? roomShare.index : cardIndex } : null;
       const marksView = !current?.revealedAt ? null : fullHost ? anyMarks ? marks : null : marks.unnamed.length ? { unnamed: marks.unnamed } : null;
       const shownNextScene = session.status === 'FINISHED' ? readNextScene(session.state) : readNextScene(current?.presentation);
-      const view = SessionViewSchema.parse({ formatVersion: 1, sessionId: session.id, revision: session.revision, status: session.status, title: definition.title,
+      const view = (checked ? (value: unknown) => SessionViewSchema.parse(value) : (value: unknown) => value as SessionView)({ formatVersion: 1, sessionId: session.id, revision: session.revision, status: session.status, title: definition.title,
         stage: current && entry ? { id: current.id, nodeKey: current.nodeKey, stageKey: current.stageKey, kind: entry.stage.kind, prompt: entry.stage.prompt, translations: entry.stage.translations,
           input: entry.stage.kind === 'collect' ? publicInput(entry.stage.input, `${current.id}:${actorKey(actor.data)}`)
             : entry.stage.kind === 'route' && entry.stage.decide.method !== 'host' && entry.stage.decide.method !== 'draw' ? { kind: 'choice', layout: 'tiles', options: entry.stage.options } : null, status: current.status,

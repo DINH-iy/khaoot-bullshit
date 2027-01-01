@@ -43,7 +43,7 @@ describe('street view', () => {
     const added = await call('POST', '/api/host/mapillary-key', { token: 'MLY|1234567890|abcdef' }, owner);
     expect(added.json().data).toMatchObject({ set: true, ending: 'cdef' }); expect(added.body).not.toContain('1234567890');
     expect((await call('POST', '/api/host/mapillary-key', { token: 'has spaces<script>' }, owner)).statusCode).toBe(400);
-    expect((await call('GET', '/api/host/geo/sources', undefined, owner)).json().data).toEqual({ mapillary: true });
+    expect((await call('GET', '/api/host/geo/sources', undefined, owner)).json().data).toEqual({ mapillary: true, google: false });
     expect((await call('POST', '/api/host/mapillary-key/remove', {}, owner)).json().data).toEqual({ set: false });
   });
 

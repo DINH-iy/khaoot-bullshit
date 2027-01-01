@@ -366,6 +366,25 @@ export function parseDefinition(value: unknown): GameDefinition {
   return parsed.data;
 }
 
+/**
+ * A saved game version's definition, parsed once: versions never change after they are saved, and every room read and
+ * command used to parse the whole game again. Kept for the last VERSION_CACHE versions; frozen, as every reader shares it.
+ */
+const VERSION_CACHE = 32;
+const versions = new Map<string, GameDefinition>();
+export function versionDefinition(version: { id: string; definition: unknown }): GameDefinition {
+  const cached = versions.get(version.id);
+  if (cached) { versions.delete(version.id); versions.set(version.id, cached); return cached; }
+  const definition = deepFreeze(parseDefinition(version.definition));
+  versions.set(version.id, definition);
+  if (versions.size > VERSION_CACHE) versions.delete(versions.keys().next().value!);
+  return definition;
+}
+function deepFreeze<T>(value: T): T {
+  if (value && typeof value === 'object' && !Object.isFrozen(value)) { Object.freeze(value); for (const part of Object.values(value)) deepFreeze(part); }
+  return value;
+}
+
 export function assertExecutable(definition: GameDefinition): void {
   // Asset validation for drawings is a separate planned slice.
   if (unplayable(definition).length) throw new GameError('UNSUPPORTED_FEATURE');

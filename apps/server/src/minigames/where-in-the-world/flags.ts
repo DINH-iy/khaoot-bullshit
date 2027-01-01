@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { PrismaClient } from '../../generated/prisma/client.js';
-import { parseDefinition } from '../../game/definition.js';
+import { versionDefinition } from '../../game/definition.js';
 import { locateRunStage } from '../../game/graph.js';
 
 /**
@@ -34,8 +34,8 @@ export function registerFlags(app: FastifyInstance, client: PrismaClient) {
   const answer = (which: 'code' | 'with') => async (request: FastifyRequest, reply: FastifyReply) => {
     const id = z.uuid().safeParse((request.params as { run?: unknown }).run);
     if (!id.success) return reply.code(404).send();
-    const run = await client.stageRun.findUnique({ where: { id: id.data }, select: { nodeKey: true, stageKey: true, presentation: true, session: { select: { gameVersion: { select: { definition: true } } } } } });
-    const stage = run ? locateRunStage(parseDefinition(run.session.gameVersion.definition), run)?.stage : null;
+    const run = await client.stageRun.findUnique({ where: { id: id.data }, select: { nodeKey: true, stageKey: true, presentation: true, session: { select: { gameVersion: { select: { id: true, definition: true } } } } } });
+    const stage = run ? locateRunStage(versionDefinition(run.session.gameVersion), run)?.stage : null;
     const code = stage?.kind === 'minigame' && stage.game === 'where-in-the-world' ? (stage.settings as { secret?: { code?: string; with?: string } }).secret?.[which] : undefined;
     return sendFlag(reply, code);
   };

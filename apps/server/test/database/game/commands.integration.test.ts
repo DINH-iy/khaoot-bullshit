@@ -27,7 +27,7 @@ describe('durable game commands', () => {
     expect(await prisma.submission.count({ where: { stageRunId } })).toBe(1);
     expect(await prisma.scoreEntry.count({ where: { stageRunId } })).toBe(1);
     expect(await prisma.auditEvent.count({ where: { sessionId: f.sessionId, kind: 'submission.submit' } })).toBe(1);
-    expect(await prisma.outboxEvent.count({ where: { sessionId: f.sessionId, revision: receipts[0]!.revision } })).toBe(4);
+    expect(await prisma.outboxEvent.count({ where: { sessionId: f.sessionId, revision: receipts[0]!.revision } })).toBe(3);
     expect((await prisma.gameSession.findUniqueOrThrow({ where: { id: f.sessionId } })).revision).toBe(receipts[0]!.revision);
     await expect(service.execute(actor, { ...command, value: { kind: 'choice', choiceKey: 'sydney' } })).rejects.toMatchObject({ code: 'COMMAND_KEY_REUSED' });
     await expect(service.execute(actor, { ...command, commandId: randomUUID() })).rejects.toMatchObject({ code: 'ALREADY_SUBMITTED' });

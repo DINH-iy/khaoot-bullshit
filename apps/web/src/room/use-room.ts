@@ -18,6 +18,8 @@ const BUSY_RETRIES = 8;
 const PHONE_SPREAD_MS = [100, 300] as const; const PHONE_MAX_WAIT_MS = 1000;
 /** The host and the shared screen load a change at once, then at most this often while changes keep coming. */
 const SCREEN_GAP_MS = 150;
+/** With heartbeats saying the room has not moved, it is still read this often: a few things change without a new revision. */
+const SLOW_SYNC_MS = 60_000;
 import { MapTurnSchema, type MapTurn } from '../minigames/where-in-the-world/host-turn.js';
 import { StreetLookSchema, type StreetLook } from '../minigames/where-in-the-world/street-look.js';
 import { QuizBoardPushSchema, type QuizBoardPush, MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, type MediaReady, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, GameErrorCodeSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
@@ -87,7 +89,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
     setDeniedSession(undefined); setSeatTaken(false);
     if (!sessionId) return;
     try { const saved = localStorage.getItem(storageKey); if (saved && saved.length < 6000) { const parsed = GameCommandSchema.safeParse(JSON.parse(saved)); if (parsed.success && parsed.data.sessionId === sessionId) { pendingRef.current = parsed.data; setPending(parsed.data); setLate(true); } } } catch { /* Online submission remains available. */ }
-    let mounted = true; let syncing = false; let syncAgain = false; let reconciled = false; let connections = 0; let debounce: ReturnType<typeof setTimeout> | undefined; let firstAsk: number | undefined; let lastScreenSync = 0;
+    let mounted = true; let syncing = false; let syncAgain = false; let reconciled = false; let connections = 0; let debounce: ReturnType<typeof setTimeout> | undefined; let firstAsk: number | undefined; let lastScreenSync = 0; let lastSynced = 0;
     // A failed sync tries again by itself (0.5 s, then up to 3 s apart): otherwise a screen whose sync failed (a busy server
     // as every screen loads the end of the game) keeps the old screen until something else changes, which may be never.
     let syncRetry: ReturnType<typeof setTimeout> | undefined; let syncFailures = 0; let syncMessage = '';
@@ -108,7 +110,9 @@ export function useRoom(sessionId: string | undefined, display = false) {
     };
     // Its own connection (forceNew): sharing the page's earlier one (the editor's live editing, opened before this room's
     // cookie existed) would sign in with that connection's cookies, which may not hold this room's (Game preview).
-    const socket = io({ autoConnect: false, forceNew: true, auth: { sessionId, ...(display ? { display: true } : {}), ...(testSeat ? { seat: testSeat } : {}) }, reconnectionAttempts: Infinity, reconnectionDelay: 500, reconnectionDelayMax: 5000, timeout: 8000 }); socketRef.current = socket;
+    const socket = io({ autoConnect: false, forceNew: true, auth: { sessionId, ...(display ? { display: true } : {}), ...(testSeat ? { seat: testSeat } : {}) }, reconnectionAttempts: Infinity, reconnectionDelay: 500, reconnectionDelayMax: 5000, timeout: 8000,
+      // Straight onto a WebSocket (no long-polling start and upgrade); a network that blocks it falls back to polling.
+      transports: ['websocket', 'polling'], tryAllTransports: true }); socketRef.current = socket;
     // A phone this room refused stays out: nothing below connects it again.
     let refused = false;
     const denyAccess = (cause: unknown) => {
@@ -188,7 +192,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
       try {
         const state = RoomSnapshotSchema.parse(await emit('room.sync', { sessionId })); if (!mounted) return;
         if (syncFailures && syncMessage) setMessage(current => current === syncMessage ? '' : current); // up to date again: its message goes too
-        syncMessage = ''; syncFailures = 0; clearTimeout(syncRetry);
+        syncMessage = ''; syncFailures = 0; clearTimeout(syncRetry); lastSynced = Date.now();
         // The same room again (same revision, nothing else changed but the server's time): the screen keeps what it has, nothing renders again.
         setSnapshot(previous => { const next = !previous || state.view.revision > previous.view.revision ? state : state.view.revision === previous.view.revision ? (sameRoom(previous, state) ? previous : state) : previous; latestRef.current = next; return next; });
         setLogRoom(sessionId, state.role, state.selfPlayerId);
@@ -226,13 +230,15 @@ export function useRoom(sessionId: string | undefined, display = false) {
     // Two heartbeats in a row with no answer: the connection only seems open (a phone's Wi-Fi changed). It is made again
     // at once, and the room loads, instead of waiting for the server's ping to notice.
     let unanswered = 0;
-    const heartbeat = async () => {
+    // Answers the room's latest revision when the server knows it (undefined otherwise: then the room is read to be sure).
+    const heartbeat = async (): Promise<number | undefined> => {
       if (!socket.connected || document.hidden) return; const nonce = String(Date.now()); const start = performance.now(); const sentAt = Date.now();
       try {
-        const reply = HeartbeatReplySchema.parse(await emit('room.heartbeat', { nonce })); if (!mounted) return; unanswered = 0; if (reply.nonce !== nonce) return;
+        const reply = HeartbeatReplySchema.parse(await emit('room.heartbeat', { nonce, revision: true })); if (!mounted) return; unanswered = 0; if (reply.nonce !== nonce) return;
         const roundTripMs = performance.now() - start; setSamples(previous => [...previous.slice(-59), roundTripMs]);
         clockSamples = [...clockSamples.slice(-7), { sentAt, roundTripMs, serverTime: Date.parse(reply.serverTime) }];
         const offset = estimateClockOffset(clockSamples); if (offset !== null) setClockOffset(offset);
+        return reply.revision;
       }
       catch (error) {
         if (!mounted) return;
@@ -241,6 +247,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
         if ((error as { timedOut?: boolean }).timedOut && ++unanswered >= 2 && !refused) {
           unanswered = 0; note({ kind: 'connection', what: 'no heartbeat answer: reconnecting' }); socket.disconnect().connect();
         }
+        return undefined;
       }
     };
     socket.io.on('reconnect_attempt', count => { if (mounted) setAttempt(count); });
@@ -325,7 +332,10 @@ export function useRoom(sessionId: string | undefined, display = false) {
     socket.on('side.challenge', () => { if (mounted) setChallengeTick(value => value + 1); });
     // Every 10 seconds: a phone that is still not connected tries again (it never gives up while the room is open, so a
     // phone left on weak Wi-Fi comes back by itself; owner, 15 Dec 2026).
-    const interval = setInterval(() => { if (!refused && !socket.connected && !socket.active && !document.hidden) socket.connect(); void heartbeat(); requestSync(); }, 10000);
+    const interval = setInterval(() => { if (!refused && !socket.connected && !socket.active && !document.hidden) socket.connect(); void heartbeat().then(revision => {
+      // Read the room only when behind (a missed notice), or now and then for what changes without a revision.
+      if (revision === undefined || revision > (latestRef.current?.view.revision ?? -1) || Date.now() - lastSynced >= SLOW_SYNC_MS) requestSync();
+    }); }, 10000);
     const foreground = () => { if (!document.hidden) { if (!refused && !socket.connected) socket.connect(); reconciled = false; requestSync(); void heartbeat(); } };
     document.addEventListener('visibilitychange', foreground); window.addEventListener('online', foreground); socket.connect();
     return () => { mounted = false; clearTimeout(retryTimer); clearTimeout(syncRetry); clearTimeout(lateTimer.current); setLogRoom(null); clearInterval(interval); if (debounce) clearTimeout(debounce); if (admissionTimer) clearTimeout(admissionTimer); document.removeEventListener('visibilitychange', foreground); window.removeEventListener('online', foreground); socket.removeAllListeners(); socket.disconnect(); socketRef.current = undefined; };

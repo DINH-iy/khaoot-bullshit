@@ -34,7 +34,7 @@ describe('getting ready, told to the host', () => {
     for (const nonsense of [null, 'ready', { state: 'done', quarter: 1 }, { state: 'ready', quarter: 9 }, { state: 'ready', quarter: 3, playerId: id(2) }]) phone.says(nonsense);
     vi.advanceTimersByTime(300); expect(sent).toEqual([]);
     phone.says({ state: 'ready', quarter: 3 }); vi.advanceTimersByTime(300);
-    expect(sent[0]!.data).toEqual({ players: { [id(1)]: { state: 'ready', quarter: 3 } }, screen: null });
+    expect(sent[0]!.data).toEqual({ players: { [id(1)]: { state: 'ready', quarter: 3 } }, screen: null, screenMedia: null });
     // The host has no download to tell about.
     join('host').says({ state: 'ready', quarter: 3 }); vi.advanceTimersByTime(300); expect(sent).toHaveLength(1);
   });

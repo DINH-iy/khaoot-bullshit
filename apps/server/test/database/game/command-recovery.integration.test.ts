@@ -90,7 +90,7 @@ it('recovers an accepted answer and one score effect after SIGKILL with a lost c
   expect(await prisma.submission.count({ where: { stageRunId } })).toBe(1);
   expect(await prisma.scoreEntry.count({ where: { stageRunId } })).toBe(1);
   expect(await prisma.auditEvent.count({ where: { sessionId: f.sessionId, kind: 'submission.submit' } })).toBe(1);
-  expect(await prisma.outboxEvent.count({ where: { sessionId: f.sessionId, revision: receipt.revision, publishedAt: null } })).toBe(4);
+  expect(await prisma.outboxEvent.count({ where: { sessionId: f.sessionId, revision: receipt.revision, publishedAt: null } })).toBe(3);
   // Host-controlled recovery pauses before play resumes. Automatic startup/room
   // ownership orchestration belongs to the next multiplayer slice.
   await hostCommand(f, 'session.pause'); await hostCommand(f, 'session.resume');

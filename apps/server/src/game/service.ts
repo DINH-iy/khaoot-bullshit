@@ -4,7 +4,7 @@ import type { PrismaClient } from '../generated/prisma/client.js';
 import { applyCommand } from './commands.js';
 import { closeSoonWhenAllIn } from './auto-close.js';
 import type { LiveSignals } from '../minigames/tap-race/live.js';
-import { assertExecutable, contentHash, parseDefinition } from './definition.js';
+import { assertExecutable, contentHash, parseDefinition, versionDefinition } from './definition.js';
 import { startingRoomSettings } from './room-settings.js';
 import { GameError, requireGame } from './errors.js';
 import type { Clock } from './timing.js';
@@ -70,7 +70,7 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
           }
           requireGame(command.type !== 'session.create' || creating, 'INVALID_STATE');
           checkRevision(session, command);
-          const definition = parseDefinition(session.gameVersion.definition);
+          const definition = versionDefinition(session.gameVersion);
           requireGame(session.gameVersion.definitionFormat === definition.formatVersion && contentHash(definition) === session.gameVersion.contentHash, 'INVALID_DEFINITION');
           assertExecutable(definition);
           const effect = await applyCommand(tx, session, definition, actor.data, command, receivedAt, live);
@@ -95,7 +95,6 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
             { sessionId: session.id, revision, eventIndex: 0, audience: 'HOST', audienceKey: 'host', type: changed.type, payload: changed },
             { sessionId: session.id, revision, eventIndex: 1, audience: 'DISPLAY', audienceKey: 'display', type: changed.type, payload: changed },
             { sessionId: session.id, revision, eventIndex: 2, audience: 'PLAYER', audienceKey: 'players', type: changed.type, payload: changed },
-            ...(actor.data.role === 'player' ? [{ sessionId: session.id, revision, eventIndex: 3, audience: 'PLAYER' as const, audienceKey: key, type: 'submission.saved', payload: result }] : []),
           ] });
           return { receipt: result, replayed: false, whoWroteDone: effect.whoWroteDone };
         }, { isolationLevel: 'ReadCommitted', maxWait: 2000, timeout: 5000 }));
