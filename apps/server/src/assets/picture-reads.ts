@@ -1,5 +1,5 @@
 import type { PrismaClient } from '../generated/prisma/client.js';
-import { shared } from '../game/read-share.js';
+import { announcedRevision, shared } from '../game/read-share.js';
 import type { createRoomGateway, Principal } from '../rooms/gateway.js';
 import { cookieToken, roomAssert } from '../rooms/security.js';
 
@@ -10,7 +10,8 @@ import { cookieToken, roomAssert } from '../rooms/security.js';
  *
  * - Who is asking: checked once per READER_MS for the same room key, as a connected screen's room reads are (rooms/network.ts).
  * - The picture and the round on show: read once per room revision for every screen (game/read-share.ts), so a reveal, a
- *   removal or the next round (each raises the revision) is never answered from before it. The revision itself is read every time.
+ *   removal or the next round (each raises the revision) is never answered from before it.
+ *   The revision is the one the room's screens were last told of (read-share.ts announce), else read from the database.
  */
 export const READER_MS = 15_000;
 /** Downloads reading the database at the same moment (routes.ts): with room reads' 3 (rooms/sync-limit.ts) this leaves most of the pool's 12 for commands. */
@@ -33,6 +34,7 @@ export function createPictureReads(client: PrismaClient, gateway: ReturnType<typ
       return value;
     },
     async revision(sessionId: string): Promise<number> {
+      const known = announcedRevision(sessionId); if (known !== undefined) return known;
       const room = await client.gameSession.findUnique({ where: { id: sessionId }, select: { revision: true } });
       roomAssert(room, 'NOT_FOUND'); return room.revision;
     },

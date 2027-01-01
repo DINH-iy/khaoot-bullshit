@@ -1,5 +1,5 @@
 import { secretScores } from '../game/teams/team-views.js';
-import { forgetRoom, shared } from '../game/read-share.js';
+import { announce, announcedRevision, forgetRoom, keepAnnounced, shared } from '../game/read-share.js';
 import { Server } from 'socket.io';
 import { registerMediaControl } from './media-control.js';
 import { registerGettingReady } from './getting-ready.js';
@@ -59,8 +59,7 @@ const CardFailedSchema = z.object({ stageRunId: GameIdSchema, cardId: GameIdSche
 export function registerRoomNetworking(app: FastifyInstance, client: PrismaClient, config: Config, verifier?: TokenVerifier) {
   const gateway = createRoomGateway(client, config); const limiter = new RateLimiter();
   let shuttingDown = false; let publishing = false; let publishAgain = false;
-  // Each connected room's latest announced revision, for heartbeats that ask it (a screen behind reads the room).
-  const announced = new Map<string, number>();
+  // Each connected room's latest announced revision lives in game/read-share.ts: heartbeats that ask it (a screen behind reads the room) and picture downloads use it.
   // A phone whose Wi-Fi dropped is noticed within about 18 s (was 40 s), and its seat shows away sooner.
   const io = new Server(app.server, { serveClient: false, connectTimeout: 5000, maxHttpBufferSize: 16 * 1024, pingInterval: 10000, pingTimeout: 8000,
     perMessageDeflate: false, allowRequest: (request, callback) => callback(null, !shuttingDown && io.engine.clientsCount < 512 && allowedOrigin(request.headers, config)),
@@ -609,7 +608,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     }).catch(() => app.log.warn({ event: 'idle_room_reset_failed' }, 'Could not reset empty room timer'));
     const stopMinigames = minigames.connect(socket, original); reactions.connect(socket, original); poolAim.connect(socket, original); mediaControl.connect(socket, original); gettingReady.connect(socket, original);
     const expiry = setTimeout(() => { socket.emit('room.error', { code: 'CREDENTIAL_EXPIRED' }); socket.disconnect(true); }, Math.max(1, original.expiresAt.getTime() - Date.now())); expiry.unref();
-    let syncing: Promise<RoomReply<RoomSnapshot>> | undefined; let nextSync: Promise<RoomReply<RoomSnapshot>> | undefined; let commanding = false; let heartbeating = false; let receipting = false;
+    let syncing: Promise<RoomReply<RoomSnapshot>> | undefined; let nextSync: Promise<RoomReply<RoomSnapshot>> | undefined; let commanding: { commandId: unknown; reply: Promise<RoomReply<unknown>> } | undefined; let heartbeating = false; let receipting = false;
     const socketPlace = (where: string) => ({ where, sessionId: id, actor: original.role });
     // The sign-in check of this connection: commands and receipts go through it every time; a sync or a heartbeat (the
     // most frequent asks) may use the last one for up to VERIFY_MS. Nothing more is let through meanwhile: the credential's
@@ -663,8 +662,12 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     });
     socket.on('room.command', (input: unknown, ack: unknown) => {
       if (typeof ack !== 'function') return;
-      if (commanding) { ack({ ok: false, error: { code: 'RATE_LIMITED' } }); return; } commanding = true;
-      void (async () => { const principal = await current(); roomAssert(input && typeof input === 'object' && (input as { sessionId?: string }).sessionId === id, 'FORBIDDEN');
+      // The same command again while it is still being done (the phone had no confirmation within 5 s and sent it again, with
+      // the same id): it gets that result the moment it is ready. Refused as busy, the phone waited 1, 2, 4… s more to try
+      // again (Pi load test, 1 Jan 2027). Another command meanwhile is still refused: one at a time per connection.
+      const commandId = (input as { commandId?: unknown } | null)?.commandId;
+      if (commanding) { if (typeof commandId === 'string' && commanding.commandId === commandId) void commanding.reply.then(reply => ack(reply)); else ack({ ok: false, error: { code: 'RATE_LIMITED' } }); return; }
+      const reply: Promise<RoomReply<unknown>> = (async () => { const principal = await current(); roomAssert(input && typeof input === 'object' && (input as { sessionId?: string }).sessionId === id, 'FORBIDDEN');
         const { type, move, action } = input as { type?: string; move?: { game?: string }; action?: unknown };
         const delegated = principal.role === 'player' && hostPhoneMay({ type, action });
         // An answer that changed nothing but the count: this phone gets the count and its own answer just before the
@@ -681,7 +684,8 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
           if (now) io.to(`session:${id}`).emit('quiz-board.now', now);
         }
         return receipt; })()
-        .then(data => ack({ ok: true, data })).catch(error => ack(failure(error, socketPlace(`room.command ${typeof (input as { type?: unknown } | null)?.type === 'string' ? String((input as { type: string }).type).slice(0, 40) : '?'}`)))).finally(() => { commanding = false; });
+        .then(data => ({ ok: true as const, data }), error => failure(error, socketPlace(`room.command ${typeof (input as { type?: unknown } | null)?.type === 'string' ? String((input as { type: string }).type).slice(0, 40) : '?'}`))).finally(() => { commanding = undefined; });
+      commanding = { commandId, reply }; void reply.then(answer => ack(answer));
     });
     socket.on('room.receipt', (input: unknown, ack: unknown) => {
       if (typeof ack !== 'function') return;
@@ -700,7 +704,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     });
     socket.on('room.heartbeat', (input: unknown, ack: unknown) => {
       if (typeof ack !== 'function' || heartbeating) return; heartbeating = true;
-      void (async () => { const parsed = HeartbeatSchema.safeParse(input); roomAssert(parsed.success, 'INVALID_COMMAND'); await current(false); const revision = parsed.data.revision ? announced.get(id) : undefined;
+      void (async () => { const parsed = HeartbeatSchema.safeParse(input); roomAssert(parsed.success, 'INVALID_COMMAND'); await current(false); const revision = parsed.data.revision ? announcedRevision(id) : undefined;
         return { nonce: parsed.data.nonce, serverTime: new Date().toISOString(), ...(revision === undefined ? {} : { revision }) }; })()
         .then(data => ack({ ok: true, data })).catch(error => { ack(failure(error, socketPlace('room.heartbeat'))); if (error instanceof RoomError && ['UNAUTHORIZED', 'CREDENTIAL_EXPIRED'].includes(error.code)) socket.disconnect(true); }).finally(() => { heartbeating = false; });
     });
@@ -713,7 +717,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     if (shuttingDown) return; if (publishing) { publishAgain = true; return; } publishing = true; publishAgain = false;
     try {
       const sessions = connectedRoomIds();
-      for (const key of announced.keys()) if (!sessions.includes(key)) announced.delete(key);
+      keepAnnounced(sessions);
       if (!sessions.length) return;
       const events = await client.outboxEvent.findMany({ where: { sessionId: { in: sessions }, publishedAt: null, attempts: { lt: 5 }, availableAt: { lte: new Date() } }, orderBy: [{ createdAt: 'asc' }, { revision: 'asc' }, { eventIndex: 'asc' }], take: 100 });
       // Sent in order; then marked sent together (one write for the lot, not one per notice).
@@ -724,13 +728,13 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
             const data = SessionChangedSchema.parse(event.payload); roomAssert(data.sessionId === event.sessionId, 'INVALID_STATE');
             const audience = event.audience === 'HOST' ? 'host' : event.audience === 'DISPLAY' ? 'display' : 'player';
             io.to(`${audience}:${event.sessionId}`).emit('room.changed', data);
-            if (data.revision > (announced.get(event.sessionId) ?? -1)) announced.set(event.sessionId, data.revision);
+            announce(event.sessionId, data.revision);
             if (audience === 'host') minigames.roomChanged(event.sessionId);
           } else if (event.type === 'session.progress' && (event.audience === 'HOST' || event.audience === 'DISPLAY')) {
             // The same answer for the host's screen and the shared screen: the count and the faces.
             const data = SessionProgressSchema.parse(event.payload); roomAssert(data.sessionId === event.sessionId, 'INVALID_STATE');
             io.to(`${event.audience === 'HOST' ? 'host' : 'display'}:${event.sessionId}`).emit('room.progress', data);
-            if (data.revision > (announced.get(event.sessionId) ?? -1)) announced.set(event.sessionId, data.revision);
+            announce(event.sessionId, data.revision);
             if (event.audience === 'HOST') minigames.roomChanged(event.sessionId);
           } else if (event.type === 'session.progress' && event.audience === 'PLAYER' && /^progress:[0-9a-f-]{36}$/.test(event.audienceKey)) {
             // A player's answer that changed nothing else (game/answer-progress.ts): that phone reads its room, the others take the count.
@@ -738,12 +742,12 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
             const own = `player:${event.sessionId}:${event.audienceKey.slice(9)}`;
             io.to(own).emit('room.changed', SessionChangedSchema.parse({ formatVersion: 1, type: 'session.changed', sessionId: data.sessionId, revision: data.revision }));
             io.to(`player:${event.sessionId}`).except(own).emit('room.progress', data);
-            if (data.revision > (announced.get(event.sessionId) ?? -1)) announced.set(event.sessionId, data.revision);
+            announce(event.sessionId, data.revision);
           } else if (event.type === 'session.clock' && event.audience === 'PLAYER') {
             // More time on an open question (game/answer-progress.ts): the phones take the new end.
             const data = SessionClockSchema.parse(event.payload); roomAssert(data.sessionId === event.sessionId, 'INVALID_STATE');
             io.to(`player:${event.sessionId}`).emit('room.clock', data);
-            if (data.revision > (announced.get(event.sessionId) ?? -1)) announced.set(event.sessionId, data.revision);
+            announce(event.sessionId, data.revision);
           } else if (event.type !== 'submission.saved') throw new RoomError('INVALID_STATE');
           // (submission.saved: no longer written, nobody listened to it; a row from before an update is just marked sent.)
           sent.push(event.id);

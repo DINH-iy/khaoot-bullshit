@@ -338,15 +338,20 @@ describe('verified HTTP admission and actual Socket.IO networking', () => {
     for (let i = 0; i < 20; i++) { const p = await player(f, `Player ${i}`); players.push(await socketFor(f.sessionId, p.cookie)); }
     const stageRunId = (await hostCommand(host, f.sessionId, 'session.start')).stageRunId!;
     const commands = players.map(() => answer(f.sessionId, stageRunId));
-    const receipts = await Promise.all(players.map((socket, i) => emit<CommandReceipt>(socket, 'room.command', commands[i])));
-    expect(await emit(players[0]!, 'room.command', commands[0])).toEqual(receipts[0]);
+    // Sent again while the first is still being done (no confirmation in time): the copy gets the same result, no second answer.
+    const again = emit<CommandReceipt>(players[1]!, 'room.command', commands[1]);
+    const receipts = Promise.all(players.map((socket, i) => emit<CommandReceipt>(socket, 'room.command', commands[i])));
+    // Another command on the same connection meanwhile is still one too many.
+    await expect(emit(players[2]!, 'room.command', answer(f.sessionId, stageRunId))).rejects.toMatchObject({ code: 'RATE_LIMITED' });
+    expect(await again).toEqual((await receipts)[1]);
+    expect(await emit(players[0]!, 'room.command', commands[0])).toEqual((await receipts)[0]);
     expect(await prisma.scoreEntry.count({ where: { sessionId: f.sessionId } })).toBe(20);
     const before = await sync(players[0]!, f.sessionId); expect(before.view.standings).toEqual([]); expect(before.view.ownSubmission).not.toBeNull();
     const hostState = await sync(host, f.sessionId); expect(hostState.view.ownSubmission).toBeNull(); expect(JSON.stringify(hostState)).not.toContain('correctChoiceKey');
     const reconnected = socketEvent(players[0]!, 'connect'); players[0]!.io.engine!.close(); await reconnected;
     expect((await sync(players[0]!, f.sessionId)).selfPlayerId).toBe(before.selfPlayerId);
     expect((await sync(players[0]!, f.sessionId)).view.ownSubmission).toEqual(before.view.ownSubmission);
-    const recovered = await emit<{ receipt: CommandReceipt }>(players[0]!, 'room.receipt', { commandId: commands[0]!.commandId }); expect(recovered.receipt).toEqual(receipts[0]);
+    const recovered = await emit<{ receipt: CommandReceipt }>(players[0]!, 'room.receipt', { commandId: commands[0]!.commandId }); expect(recovered.receipt).toEqual((await receipts)[0]);
     const otherReceipt = await emit<{ receipt: null }>(players[1]!, 'room.receipt', { commandId: commands[0]!.commandId }); expect(otherReceipt.receipt).toBeNull();
     for (const socket of players) socket.disconnect(); host.disconnect();
   }, 15000);

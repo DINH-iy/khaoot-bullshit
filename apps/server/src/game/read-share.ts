@@ -34,3 +34,16 @@ function deepFreeze<T>(value: T): T {
   }
   return value;
 }
+
+/**
+ * Each connected room's latest revision that its screens were told of (rooms/network.ts publishes it). A picture's
+ * download (assets/picture-reads.ts) keys its shared reads on it instead of reading the revision for every picture:
+ * a vote on 40 photos made 320 downloads, a quarter of that moment's database trips. A room not known here (not
+ * connected, or after a restart) is read from the database. Told of just after each commit, so a download can be
+ * answered from the revision before for at most SHARE_MS.
+ */
+const announced = new Map<string, number>();
+export function announce(sessionId: string, revision: number) { if (revision > (announced.get(sessionId) ?? -1)) announced.set(sessionId, revision); }
+export const announcedRevision = (sessionId: string): number | undefined => announced.get(sessionId);
+/** Keeps only the rooms that are still connected. */
+export function keepAnnounced(sessionIds: readonly string[]) { const keep = new Set(sessionIds); for (const key of announced.keys()) if (!keep.has(key)) announced.delete(key); }
