@@ -144,4 +144,19 @@ describe('the answer desk', () => {
     expect(saved.value).toMatchObject({ kind: 'minigame', value: 20, dotGuess: 480 });
     await expect(guess(0, 490)).rejects.toMatchObject({ code: 'ALREADY_SUBMITTED' });
   });
+
+  it('confirms from memory an answer that came in while the host\'s command ran, once it is done', async () => {
+    const timed = parseDefinition({ formatVersion: 1, title: 'Timed', startNodeKey: 'q', edges: [], nodes: [{ key: 'q', stages: [{ key: 'a', kind: 'collect', prompt: 'Capital?', durationMs: 30_000,
+      input: { kind: 'choice', options: [{ key: 'canberra', label: 'Canberra' }, { key: 'sydney', label: 'Sydney' }] }, scoring: { kind: 'correct-choice', correctChoiceKey: 'canberra', awardMilli: '1000' } }] }] });
+    const f = await fixture(3, timed); const stageRunId = await start(f);
+    const seen = await revision(f.sessionId);
+    // The host's +30 s is on its way when the answer comes in.
+    const more = desk.execute(f.host, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, expectedRevision: seen, type: 'stage.timer', stageRunId, change: { kind: 'add', ms: 30_000 } });
+    const taken = await early(f, 0, answer(f.sessionId, stageRunId));
+    await more;
+    expect(taken.own).toBeDefined();
+    expect(answerDesk.waiting(f.sessionId)).toBe(1);
+    await answerDesk.settle(f.sessionId);
+    expect(await prisma.submission.count({ where: { stageRunId } })).toBe(1);
+  });
 });

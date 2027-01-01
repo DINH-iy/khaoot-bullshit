@@ -75,12 +75,12 @@ type Extra = { kind: 'collect' | 'aboutplayer' | 'minigame' } | { kind: 'vote'; 
 interface Round { session: GameSession; run: StageRun | null; definition: GameDefinition; extra: Extra | null }
 /** The room as the desk checks answers against: read in one transaction, with its version (room_versions). */
 interface Gate extends Round { epoch: number; version: bigint | null; answered: Set<string> }
-interface Room { hold: number; epoch: number; pending: Taken[]; inflight: Taken[]; gate?: Gate | undefined; building?: Promise<Gate | null> | undefined; timer?: ReturnType<typeof setTimeout> | undefined; flushing?: Promise<void> | undefined; writer?: DeskWriter; idle: (() => void)[] }
+interface Room { hold: number; epoch: number; pending: Taken[]; inflight: Taken[]; gate?: Gate | undefined; building?: Promise<Gate | null> | undefined; timer?: ReturnType<typeof setTimeout> | undefined; flushing?: Promise<void> | undefined; writer?: DeskWriter; idle: (() => void)[]; released: (() => void)[] }
 
 const rooms = new Map<string, Room>();
-const roomOf = (sessionId: string) => { let room = rooms.get(sessionId); if (!room) rooms.set(sessionId, room = { hold: 0, epoch: 0, pending: [], inflight: [], idle: [] }); return room; };
+const roomOf = (sessionId: string) => { let room = rooms.get(sessionId); if (!room) rooms.set(sessionId, room = { hold: 0, epoch: 0, pending: [], inflight: [], idle: [], released: [] }); return room; };
 const quiet = (room: Room) => !room.pending.length && !room.inflight.length && !room.flushing;
-const forget = (sessionId: string, room: Room) => { if (quiet(room) && !room.hold && !room.gate && !room.building && rooms.get(sessionId) === room) rooms.delete(sessionId); };
+const forget = (sessionId: string, room: Room) => { if (quiet(room) && !room.hold && !room.gate && !room.building && !room.released.length && rooms.get(sessionId) === room) rooms.delete(sessionId); };
 const waiting = (room: Room) => [...room.inflight, ...room.pending];
 
 /** A round's extra facts (Extra), read with the room: null when the desk does not take it. */
@@ -174,19 +174,34 @@ export const answerDesk = {
    */
   async take(writer: DeskWriter, actor: Player, command: Submit, key: string, requestHash: string, receivedAt: Date): Promise<Taken | null> {
     if (!EARLY_VALUES.has(command.value.kind) || (actor.credentialProof && actor.credentialProof.kind !== 'player')) return null;
-    const room = roomOf(command.sessionId);
+    let room = roomOf(command.sessionId);
     const again = () => { const same = waiting(room).find(item => item.actorKey === key && item.command.commandId === command.commandId);
       if (same && same.requestHash !== requestHash) throw new GameError('COMMAND_KEY_REUSED'); return same; };
     const first = again(); if (first) return first;
-    if (room.hold) { forget(command.sessionId, room); return null; }
-    if (!room.gate) {
-      const epoch = room.epoch;
-      room.building ??= readGate(writer.client, command.sessionId, epoch).then(gate => { if (gate && room.epoch === epoch && !room.hold) room.gate = gate; return room.gate ?? null; },
-        () => null).finally(() => { room.building = undefined; });
-      await room.building;
+    // Another command of the room is waiting or running (the host's +10 s during the answers): the answer waits for it, as
+    // it would in the room's queue, and then the room is read again. Sent the usual way instead, a burst of answers on a
+    // Raspberry Pi went one by one again for as long as the host's command took (load test, 1 Jan 2027).
+    const until = Date.now() + SETTLE_MS;
+    for (let tries = 0; ; tries++) {
+      if (tries > 4 || Date.now() > until) { forget(command.sessionId, room); return null; }
+      if (room.hold) {
+        const current = room; let timer: ReturnType<typeof setTimeout> | undefined; let wake = () => {};
+        await new Promise<void>(resolve => { wake = resolve; current.released.push(wake); timer = setTimeout(resolve, Math.max(0, until - Date.now())); });
+        clearTimeout(timer); current.released = current.released.filter(other => other !== wake);
+        room = roomOf(command.sessionId); continue;
+      }
+      if (!room.gate) {
+        const current = room; const epoch = current.epoch;
+        current.building ??= readGate(writer.client, command.sessionId, epoch).then(gate => { if (gate && current.epoch === epoch && !current.hold) current.gate = gate; return current.gate ?? null; },
+          () => null).finally(() => { current.building = undefined; });
+        const built = await current.building;
+        room = roomOf(command.sessionId);
+        if (!built && !room.hold && room === current && current.epoch === epoch) { forget(command.sessionId, room); return null; } // no such room, or the database could not read it
+      }
+      if (room.gate && !room.hold && room.gate.epoch === room.epoch) break;
     }
     const gate = room.gate; const repeat = again(); if (repeat) return repeat;
-    if (!gate || room.hold || gate.epoch !== room.epoch) { forget(command.sessionId, room); return null; }
+    if (!gate) return null;
     if (gate.answered.has(key) || waiting(room).some(item => item.actorKey === key && item.command.stageRunId === command.stageRunId)
       || answerCheck(gate, actor.playerId, command, receivedAt) !== null) return null;
     const value = judged(writer, gate, actor.playerId, command, receivedAt); if (!value) return null;
@@ -204,7 +219,9 @@ export const answerDesk = {
   hold(sessionId: string): () => void {
     const room = roomOf(sessionId); room.hold++; room.epoch++; room.gate = undefined;
     let released = false;
-    return () => { if (released) return; released = true; room.hold--; room.epoch++; room.gate = undefined; forget(sessionId, room); };
+    return () => { if (released) return; released = true; room.hold--; room.epoch++; room.gate = undefined;
+      if (!room.hold) for (const wake of room.released.splice(0)) wake();
+      forget(sessionId, room); };
   },
   /** Waits until the room's answers in memory are written (a command that must come after them). */
   async settle(sessionId: string, limitMs = SETTLE_MS): Promise<void> {
