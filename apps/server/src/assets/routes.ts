@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { stat } from 'node:fs/promises';
+import { rm, stat } from 'node:fs/promises';
 import type { Readable } from 'node:stream';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { clipStroke, DrawingSchema, edgeMarks, GameIdSchema, MAX_DRAWING_BYTES, TEAM_SOUND_MAX_BYTES, type MediaKind, type RoomReply } from '@party/contracts';
@@ -19,7 +19,7 @@ import { keepAsset, mayOpenDrawing } from './drawings.js';
 import { readMinigameRun } from '../minigames/shared/rules.js';
 import { drawerNow } from '../minigames/draw-together/rules.js';
 import { rememberEdges } from '../minigames/draw-together/edge-memory.js';
-import { assetPath, cleanPicture, sendStored, defaultMediaDirectory, MAX_PICTURE_BYTES, MAX_UPLOAD_BYTES, removeStored, SESSION_MEDIA_BYTES, storeUpload, UPLOAD_CONTENT_TYPES, UploadTooLarge } from './media.js';
+import { assetPath, cleanPicture, sendStored, defaultMediaDirectory, MAX_PICTURE_BYTES, MAX_SMALL_PICTURE_BYTES, MAX_UPLOAD_BYTES, removeStored, SMALL_PICTURE_RULES, smallPath, SESSION_MEDIA_BYTES, storeUpload, UPLOAD_CONTENT_TYPES, UploadTooLarge } from './media.js';
 import { recordProblem } from '../diagnostics/problems.js';
 import { inGallery } from '../gallery/collect.js';
 import { readGeoPlace } from '../minigames/where-in-the-world/places.js';
@@ -27,6 +27,9 @@ import { createUploadSlots } from './upload-slots.js';
 import { createPictureReads, PICTURE_CHECKS_AT_ONCE } from './picture-reads.js';
 import { createSyncLimit } from '../rooms/sync-limit.js';
 
+
+/** How long a screen may keep a room picture it was allowed to see: one evening. */
+const KEEP_SECONDS = 6 * 60 * 60;
 
 export function registerAssetRoutes(app: FastifyInstance, client: PrismaClient, config: Config) {
   const directory = config.MEDIA_DIR ?? defaultMediaDirectory;
@@ -93,6 +96,33 @@ export function registerAssetRoutes(app: FastifyInstance, client: PrismaClient, 
         } finally { release(); }
       } catch (error) {
         if (stored) await removeStored(directory, sessionId, stored.assetId).catch(() => undefined);
+        return fail(reply, error);
+      }
+    });
+    // A photo's small copy for vote tiles (media.ts smallPath), made and sent by the phone that sent the photo, once,
+    // while its round is still open: nobody can change the tile after the room has seen it.
+    scope.post('/api/rooms/:sessionId/assets/:assetId/small', async (request, reply) => {
+      let stored = false; let sessionId = ''; let assetId = '';
+      try {
+        ({ sessionId, assetId } = ids(request));
+        roomAssert(request.headers['x-party-request'] === '1' && allowedOrigin(request.headers, config), 'ORIGIN_REJECTED');
+        const principal = await gateway.authenticate(sessionId, request.headers.cookie);
+        roomAssert(principal.actor.role === 'player', 'FORBIDDEN');
+        roomAssert(limiter.allow(`small:${principal.id}`, 12), 'RATE_LIMITED');
+        const declared = Number(request.headers['content-length']);
+        if (Number.isFinite(declared) && declared > MAX_SMALL_PICTURE_BYTES) throw new UploadTooLarge();
+        const photo = await client.asset.findFirst({ where: { id: assetId, sessionId, playerId: principal.actor.playerId, kind: 'IMAGE', removedAt: null, stage: { status: 'ACTIVE' } }, select: { id: true } });
+        roomAssert(photo, 'NOT_FOUND');
+        roomAssert(await stat(smallPath(directory, sessionId, assetId)).then(() => false, () => true), 'ALREADY_SUBMITTED');
+        const release = await slots.take();
+        try {
+          stored = true;
+          roomAssert(await storeUpload(request.body as Readable, directory, sessionId, `${assetId}.small`, SMALL_PICTURE_RULES), 'UNSUPPORTED_MEDIA');
+          stored = false;
+          return { ok: true, data: {} };
+        } finally { release(); }
+      } catch (error) {
+        if (stored) await rm(smallPath(directory, sessionId, assetId), { force: true }).catch(() => undefined);
         return fail(reply, error);
       }
     });
@@ -247,9 +277,18 @@ export function registerAssetRoutes(app: FastifyInstance, client: PrismaClient, 
         roomAssert(during || (inGallery(asset) && (await client.gameSession.findUnique({ where: { id: sessionId }, select: { status: true } }))?.status === 'FINISHED'), 'FORBIDDEN');
         return { asset, open };
       });
+      // A screen may keep what it was allowed to see, for an evening (owner, 1 Jan 2027: the vote, the results and the
+      // gallery each loaded the same photos again). Still private: never kept by Cloudflare or shared between devices.
+      const cache = open ? 'private, max-age=86400, immutable' : `private, max-age=${KEEP_SECONDS}`;
+      // A vote tile asks for the small copy; a photo without one (an older upload, a phone that could not make it) is sent in full.
+      if ((request.query as { size?: unknown }).size === 'small' && asset.kind === 'IMAGE') {
+        const small = smallPath(directory, sessionId, assetId);
+        const smallSize = await stat(small).then(file => file.size, () => -1);
+        if (smallSize > 0) return sendStored(request, reply, small, smallSize, 'image/jpeg', cache);
+      }
       const path = assetPath(directory, sessionId, assetId);
       const size = await stat(path).then(file => file.size, () => -1); roomAssert(size === asset.byteSize, 'NOT_FOUND');
-      return sendStored(request, reply, path, size, asset.contentType, open ? 'private, max-age=86400, immutable' : 'private, no-store');
+      return sendStored(request, reply, path, size, asset.contentType, cache);
     } catch (error) { return fail(reply, error); }
   });
 }

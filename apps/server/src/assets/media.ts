@@ -75,7 +75,19 @@ export async function storeUpload(source: Readable, directory: string, sessionId
     return { ...type, byteSize, sha256: hash.digest('hex') };
   } catch (error) { await rm(partial, { force: true }); throw error; }
 }
-export const removeStored = (directory: string, sessionId: string, assetId: string) => rm(assetPath(directory, sessionId, assetId), { force: true });
+export const removeStored = (directory: string, sessionId: string, assetId: string) =>
+  Promise.all([rm(assetPath(directory, sessionId, assetId), { force: true }), rm(smallPath(directory, sessionId, assetId), { force: true })]).then(() => undefined);
+/**
+ * A photo's small copy (at most SMALL_PICTURE_SIDE on its longest side), made by the phone that sent it, beside the photo:
+ * vote tiles load it instead of the full photo (owner, 1 Jan 2027: a vote on 40 photos moved about 110 MB through the
+ * home internet connection). A JPEG only; a photo without one is shown in full.
+ */
+export const smallPath = (directory: string, sessionId: string, assetId: string) => `${assetPath(directory, sessionId, assetId)}.small`;
+export const SMALL_PICTURE_SIDE = 480; export const MAX_SMALL_PICTURE_BYTES = 96 * 1024;
+export const SMALL_PICTURE_RULES: UploadRules<{ kind: 'IMAGE'; contentType: 'image/jpeg' }> = {
+  sniff: head => head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff ? { kind: 'IMAGE', contentType: 'image/jpeg' } : null,
+  limit: () => MAX_SMALL_PICTURE_BYTES, max: MAX_SMALL_PICTURE_BYTES,
+};
 
 /** Writes server-made bytes (a validated drawing, a cleaned picture) to the store, the same way as uploads. */
 export async function storeBytes(bytes: Buffer, directory: string, sessionId: string, assetId: string): Promise<{ byteSize: number; sha256: string }> {

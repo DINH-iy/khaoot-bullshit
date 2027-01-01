@@ -22,9 +22,10 @@ export function SavedVoteBadge() {
 
 type Entry = NonNullable<Stage['ballot']>[number];
 
-export function BallotContent({ sessionId, entry, label }: { sessionId: string; entry: Entry; label: string }) {
+/** `tile`: a vote's tile, which shows a photo's small copy. */
+export function BallotContent({ sessionId, entry, label, tile = false }: { sessionId: string; entry: Entry; label: string; tile?: boolean }) {
   return entry.content.kind === 'text' ? <span className="ballot-text">{entry.content.text}</span>
-    : entry.content.kind === 'drawing' ? <StoredDrawing sessionId={sessionId} assetIds={[entry.content.assetId]} label={label} /> : <MediaView sessionId={sessionId} media={entry.content} label={label} />;
+    : entry.content.kind === 'drawing' ? <StoredDrawing sessionId={sessionId} assetIds={[entry.content.assetId]} label={label} /> : <MediaView sessionId={sessionId} media={entry.content} label={label} tile={tile} />;
 }
 
 /** Players can choose or rank eligible entries. The host and display view the ballot. */
@@ -60,7 +61,7 @@ export function Ballot({ sessionId, ballot, mode, limit, saved, canVote, disable
     return <li key={entry.submissionId} className={`ballot-entry${selected ? ' saved-vote' : ''}${entry.own ? ' own-entry' : ''}`}>
       {number(index)}
       <span className={nameClass}>{name}{entry.own ? ' (yours)' : ''}</span>
-      <BallotContent sessionId={sessionId} entry={entry} label={name} />
+      <BallotContent sessionId={sessionId} entry={entry} label={name} tile />
       {yours(entry)}{length(entry)}
       {selected && <SavedVoteBadge />}
     </li>;
@@ -89,7 +90,7 @@ export function Ballot({ sessionId, ballot, mode, limit, saved, canVote, disable
           disabled={disabled || entry.own || (mode !== 'single' && choices.length >= limit && chosen < 0)} checked={chosen >= 0} onChange={() => toggle(entry.submissionId)} />
         {ranked && <span className="visually-hidden" id={rankId}>{chosen + 1}.</span>}
         <span className={nameClass} id={nameId}>{name}{entry.own ? ' (yours)' : ''}</span>
-        {entry.content.kind === 'text' ? <span className="ballot-text" id={textId}>{entry.content.text}</span> : <BallotContent sessionId={sessionId} entry={entry} label={name} />}
+        {entry.content.kind === 'text' ? <span className="ballot-text" id={textId}>{entry.content.text}</span> : <BallotContent sessionId={sessionId} entry={entry} label={name} tile />}
         {yours(entry)}{length(entry)}
         {/* Rows: a heart (filled once chosen; the rank when ranking); your own entry shows your face (page 53, 32). */}
         {entry.own ? !tiles && ownFace && <span className="ballot-own-face" aria-hidden="true">{ownFace}</span>

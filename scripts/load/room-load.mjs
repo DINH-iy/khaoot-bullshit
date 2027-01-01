@@ -306,6 +306,8 @@ function answerFor(device) {
 // A photo as the app sends it (redrawn on the phone at 1600 px, JPEG quality 0.85: about 350 KB), and a drawing of
 // 30 strokes. Only the first bytes of a picture are checked by the server, so the rest can be any bytes.
 const PHOTO = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]), Buffer.from(Array.from({ length: 350 * 1024 }, () => Math.floor(Math.random() * 256))), Buffer.from([0xff, 0xd9])]);
+// The small copy the app makes of it (480 px, about 40 KB).
+const SMALL_PHOTO = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(40 * 1024 - 4, 0x5a)]);
 const DRAWING = { v: 1, strokes: Array.from({ length: 30 }, (_, index) => ({ c: index % 10, w: 6, p: Array.from({ length: 80 }, (_, at) => (at * 7 + index * 13) % 1000) })) };
 // A photo sent at a phone's speed: the server holds its upload slot until the last byte is in.
 const paced = bytes => {
@@ -323,7 +325,13 @@ async function sendFile(device, kind) {
     const headers = { origin, 'x-party-request': '1', cookie: device.jar.header(), ...(device.address ? { 'cf-connecting-ip': device.address } : {}), 'content-type': kind === 'media' ? 'image/jpeg' : 'application/json' };
     const response = await fetch(`${base}/api/rooms/${sessionId}/${kind === 'media' ? 'assets' : 'drawings'}`, { method: 'POST', headers, ...(kind === 'media' ? paced(PHOTO) : { body: JSON.stringify({ purpose: 'answer', drawing: DRAWING }) }), signal: AbortSignal.timeout(115_000) });
     const reply = await response.json().catch(() => ({ ok: false, error: { code: `HTTP_${response.status}` } }));
-    if (reply.ok) { stats.upload.push(performance.now() - start); count(stats.uploadCodes, 'ok'); return reply.data.assetId; }
+    if (reply.ok) {
+      stats.upload.push(performance.now() - start); count(stats.uploadCodes, 'ok');
+      // As the app: the photo's small copy for the vote's tiles, sent after it.
+      if (kind === 'media') await fetch(`${base}/api/rooms/${sessionId}/assets/${reply.data.assetId}/small`, { method: 'POST', headers: { ...headers, 'content-type': 'image/jpeg' }, body: SMALL_PHOTO, signal: AbortSignal.timeout(60_000) })
+        .then(response => count(stats.uploadCodes, response.ok ? 'small ok' : `small HTTP_${response.status}`), error => count(stats.uploadCodes, `small ${error.message}`));
+      return reply.data.assetId;
+    }
     const code = reply.error?.code ?? 'INVALID_REPLY'; count(stats.uploadCodes, code);
     // The app shows "busy" and the player taps again a moment later.
     if (code === 'RATE_LIMITED' && attempt < 5) { stats.uploadRetries++; await sleep(1500 + Math.random() * 1500); continue; }
@@ -334,11 +342,13 @@ async function sendFile(device, kind) {
 async function lookAtPictures(host, phones, screens) {
   const ballot = (await host.until(view => Boolean(view.stage), 5000).catch(() => null))?.stage?.ballot ?? [];
   const files = ballot.filter(entry => entry.content.kind !== 'text').map(entry => entry.content.assetId);
+  const kinds = new Map(ballot.map(entry => [entry.content.assetId, entry.content.kind]));
   if (!files.length) return;
   const load = async (device, assetId) => {
     const start = performance.now();
     try {
-      const response = await fetch(`${base}/api/rooms/${device.view.sessionId}/assets/${assetId}`, { headers: { origin, cookie: device.jar.header(), ...(device.address ? { 'cf-connecting-ip': device.address } : {}) }, signal: AbortSignal.timeout(30_000) });
+      // As the app's vote tiles (vote.tsx): a photo's small copy; a drawing as it is.
+      const response = await fetch(`${base}/api/rooms/${device.view.sessionId}/assets/${assetId}${kinds.get(assetId) === 'media' ? '?size=small' : ''}`, { headers: { origin, cookie: device.jar.header(), ...(device.address ? { 'cf-connecting-ip': device.address } : {}) }, signal: AbortSignal.timeout(30_000) });
       const bytes = (await response.arrayBuffer()).byteLength;
       if (!response.ok) { count(stats.pictureCodes, `HTTP_${response.status}`); return; }
       stats.pictures.push(performance.now() - start); stats.pictureBytes += bytes; count(stats.pictureCodes, 'ok');

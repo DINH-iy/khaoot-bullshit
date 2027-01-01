@@ -136,6 +136,43 @@ describe('uploaded pictures, GIFs and videos as answers', () => {
   });
 });
 
+describe('a photo’s small copy for vote tiles', () => {
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.from('small-copy-bytes')]);
+  const small = (sessionId: string, assetId: string, cookie: string | undefined, body = jpeg, contentType = 'image/jpeg') =>
+    app.inject({ method: 'POST', url: `/api/rooms/${sessionId}/assets/${assetId}/small`, payload: body, headers: { ...headers, 'content-type': contentType, ...(cookie ? { cookie } : {}) } });
+  const tile = (sessionId: string, assetId: string, cookie?: string) => download(sessionId, `${assetId}?size=small`, cookie);
+
+  it('is sent once by the photo’s own phone while its round is open, and shown only to whoever may see the photo', async () => {
+    const r = await room(); const [ada, ben] = [r.players[0]!, r.players[1]!];
+    const assetId = (await upload(r.sessionId, ada.cookie, png)).json().data.assetId as string;
+    const bens = (await upload(r.sessionId, ben.cookie, png)).json().data.assetId as string;
+    // Before it has one, a tile gets the full photo.
+    expect((await tile(r.sessionId, assetId, ada.cookie)).rawPayload).toEqual(png);
+    expect((await small(r.sessionId, assetId, ben.cookie)).statusCode).toBe(404);
+    expect((await small(r.sessionId, assetId, r.host)).statusCode).toBe(403);
+    expect((await small(r.sessionId, assetId, ada.cookie, png, 'image/png')).statusCode).toBe(415);
+    expect((await small(r.sessionId, assetId, ada.cookie)).statusCode).toBe(200);
+    // Once: the tile the room will see cannot be swapped.
+    expect((await small(r.sessionId, assetId, ada.cookie, Buffer.concat([jpeg, Buffer.from('other')]))).statusCode).toBe(409);
+    const own = await tile(r.sessionId, assetId, ada.cookie);
+    expect(own.rawPayload).toEqual(jpeg); expect(own.headers['content-type']).toBe('image/jpeg');
+    // A screen may keep what it may see, privately (owner, 1 Jan 2027).
+    expect(own.headers['cache-control']).toBe('private, max-age=21600');
+    expect((await download(r.sessionId, assetId, ada.cookie)).rawPayload).toEqual(png);
+    // The small copy follows the photo's own rules: not for the others before the vote.
+    expect((await tile(r.sessionId, assetId, ben.cookie)).statusCode).toBe(403);
+    expect((await tile(r.sessionId, assetId, ben.cookie)).headers['cache-control']).toBe('no-store');
+    await r.submit(0, assetId);
+    await r.command('stage.close', { stageRunId: r.stageRunId });
+    // Not once its round has closed.
+    expect((await small(r.sessionId, bens, ben.cookie)).statusCode).toBe(404);
+    const vote = (await r.command('stage.advance', { stageRunId: r.stageRunId })).stageRunId!;
+    expect((await tile(r.sessionId, assetId, ben.cookie)).rawPayload).toEqual(jpeg);
+    await r.command('stage.close', { stageRunId: vote });
+    expect(await stored(r.sessionId)).toContain(`${assetId}.small`);
+  });
+});
+
 describe('a team’s own winning sound', () => {
   const mp3 = Buffer.concat([Buffer.from('ID3'), Buffer.alloc(200, 1)]);
   const sound = (sessionId: string, cookie: string | undefined, body: Buffer) =>

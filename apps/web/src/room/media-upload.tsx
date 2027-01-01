@@ -22,6 +22,8 @@ function videoLength(blob: Blob): Promise<number | undefined> {
   });
 }
 export const assetUrl = (sessionId: string, assetId: string) => `/api/rooms/${sessionId}/assets/${assetId}`;
+/** A vote tile's picture: the photo's small copy when its phone sent one (the server sends the full photo otherwise). */
+export const tileUrl = (sessionId: string, assetId: string) => `${assetUrl(sessionId, assetId)}?size=small`;
 const pickers: Record<MediaKind, string> = { image: 'image/png,image/jpeg,image/webp', gif: 'image/gif', video: 'video/mp4,video/webm,video/quicktime' };
 const names: Record<MediaKind, string> = { image: 'a picture', gif: 'a GIF', video: 'a short video' };
 const problems: Record<string, string> = {
@@ -33,16 +35,26 @@ const problems: Record<string, string> = {
  * data and server storage small, and drops embedded details such as the
  * location a phone stores in a photo. GIFs and videos are sent unchanged.
  */
-async function prepare(file: File): Promise<Blob> {
-  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) return file;
+async function prepare(file: File): Promise<{ body: Blob; small?: Blob }> {
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) return { body: file };
   try {
     const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(bitmap.width * scale)); canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height); bitmap.close();
-    const blob = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/jpeg', 0.85));
-    return blob ?? file;
-  } catch { return file; }
+    const drawn = async (side: number, quality: number) => {
+      const scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(bitmap.width * scale)); canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      return new Promise<Blob | null>(done => canvas.toBlob(done, 'image/jpeg', quality));
+    };
+    // The small copy for vote tiles (owner, 1 Jan 2027): a vote on 40 full photos moved about 110 MB through the home connection.
+    const [blob, small] = await Promise.all([drawn(1600, 0.85), drawn(SMALL_SIDE, 0.75)]); bitmap.close();
+    return { body: blob ?? file, ...(blob && small && small.size <= MAX_SMALL_BYTES ? { small } : {}) };
+  } catch { return { body: file }; }
+}
+/** As the server's media.ts: SMALL_PICTURE_SIDE, MAX_SMALL_PICTURE_BYTES. */
+const SMALL_SIDE = 480; const MAX_SMALL_BYTES = 96 * 1024;
+/** Sends the small copy after the photo. Without it the tiles show the full photo, so a failure changes nothing for the player. */
+function sendSmall(sessionId: string, assetId: string, small: Blob) {
+  void fetch(`${assetUrl(sessionId, assetId)}/small`, { method: 'POST', body: small, credentials: 'same-origin', headers: { 'x-party-request': '1', 'content-type': 'image/jpeg', ...seatHeaders() } }).catch(() => undefined);
 }
 function send(sessionId: string, body: Blob, onProgress: (fraction: number) => void): Promise<UploadedMedia> {
   return new Promise((resolve, reject) => {
@@ -62,8 +74,9 @@ function send(sessionId: string, body: Blob, onProgress: (fraction: number) => v
   });
 }
 
-export function MediaView({ sessionId, media, label }: { sessionId: string; media: UploadedMedia; label: string }) {
-  const source = assetUrl(sessionId, media.assetId);
+/** `tile`: shown small (a vote's tiles): a photo's small copy, when there is one. */
+export function MediaView({ sessionId, media, label, tile = false }: { sessionId: string; media: UploadedMedia; label: string; tile?: boolean }) {
+  const source = tile && media.mediaKind === 'image' ? tileUrl(sessionId, media.assetId) : assetUrl(sessionId, media.assetId);
   return media.mediaKind === 'video'
     ? <video className="media" src={source} controls playsInline preload="metadata" aria-label={label} />
     : <img className="media" src={source} alt={label} loading="lazy" />;
@@ -83,10 +96,11 @@ export function MediaUpload({ sessionId, accept, value, onChange, replaceOnly = 
   const choose = async (file: File | undefined) => {
     if (!file) return; setError(''); setProgress(0);
     const kind: MediaKind = file.type === 'image/gif' ? 'gif' : file.type.startsWith('video/') ? 'video' : 'image';
-    const body = await prepare(file);
+    const { body, small } = await prepare(file);
     setChosen({ url: URL.createObjectURL(body), kind, bytes: body.size });
     try {
       const [sent, length] = await Promise.all([send(sessionId, body, setProgress), kind === 'video' ? videoLength(body) : Promise.resolve(undefined)]);
+      if (small) sendSmall(sessionId, sent.assetId, small);
       onChange(length ? { ...sent, durationMs: length } : sent);
     }
     catch (cause) { if (!replaceOnly) onChange(undefined); setChosen(undefined); setError(x((problems[cause instanceof Error ? cause.message : ''] ?? 'uFailed') as TextKeyOf<'room-extras'>)); }

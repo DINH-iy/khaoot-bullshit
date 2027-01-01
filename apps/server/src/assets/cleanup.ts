@@ -2,7 +2,7 @@ import { readdir, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PlayerLookSchema } from '@party/contracts';
 import type { PrismaClient } from '../generated/prisma/client.js';
-import { assetPath } from './media.js';
+import { removeStored } from './media.js';
 
 const HOUR = 60 * 60 * 1000; const DAY = 24 * HOUR;
 /** Work per run stays small, so the clean-up never competes with a running game. */
@@ -32,7 +32,7 @@ export async function cleanUpMedia(client: PrismaClient, directory: string, now:
   let removed = 0; let bytes = 0;
   for (const asset of [...old, ...orphans, ...unused]) {
     // The file goes first: a row marked removed never points at a file that still exists.
-    await rm(assetPath(directory, asset.sessionId, asset.id), { force: true });
+    await removeStored(directory, asset.sessionId, asset.id);
     await client.asset.update({ where: { id: asset.id }, data: { removedAt: now } }); removed++; bytes += asset.byteSize;
   }
   return { removed, bytes, partials: await removePartials(directory, now) };
