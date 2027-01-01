@@ -12,8 +12,10 @@
 
 - Target a Raspberry Pi 4 with 8 GB RAM or a NUC, with 64-bit Linux. Verify ARM64 dependencies and measure actual hardware before claiming capacity.
 - Use code-first Prisma definitions and version-controlled migrations for PostgreSQL. Review generated operations and test clean installs/upgrades; no untracked schema pushes or destructive resets on persistent databases. Pin the Prisma version and use its matching commands.
-- PostgreSQL is the selected database. Keep durable state out of process-only memory. Preserve transactional command deduplication, score history, and explicit recovery as these features are introduced.
-- Use bounded pools, queues, retries, telemetry, logs, and media preloading. Keep heavy processing off the live game path. Never disable database durability for speed.
+- PostgreSQL is the selected database and the durable record of every room. The server is a room's only writer, so it may keep a room's live state in memory for speed: reads come from memory, refreshed after every saved command, and the database stays the source after a restart.
+- Players' answers may be confirmed before they are saved: they are written to the database in the background, in batches, within about one second. Everything else (host commands, scores, closing and revealing a round) is saved before it is confirmed, and first waits for the answers still in memory. A planned stop (an update, a restart) writes everything in memory before the server stops; only an unplanned stop (a crash, a power cut) may lose that last second of answers (owner, 1 Jan 2027).
+- Preserve transactional command deduplication, score history, and explicit recovery.
+- Use bounded pools, queues, retries, telemetry, logs, and media preloading. Keep heavy processing off the live game path. Never turn off the database's own durability (fsync, synchronous_commit) for speed.
 - Keep credentials, .env files, runtime data, media uploads, database volumes, logs, and generated builds out of tracked source.
 
 ## Design review
