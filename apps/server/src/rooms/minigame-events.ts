@@ -139,17 +139,29 @@ export function registerMinigameEvents(io: Server, client: PrismaClient, live: L
       const ping = setInterval(measure, 4000); ping.unref(); measure();
       const room = pingers.get(sessionId) ?? new Set(); room.add(measure); pingers.set(sessionId, room);
       // Live strokes: only the team's drawer for the running turn, at most ~12 updates a second, passed on to everyone else in the room.
-      let lastStroke = 0;
+      // One that comes sooner waits for its turn (the latest per stroke): a finished stroke or an undo is never dropped.
+      let lastStroke = 0; let strokeTimer: NodeJS.Timeout | undefined; const waiting = new Map<number, z.infer<typeof LiveStrokeSchema>>();
+      const flushStrokes = () => { strokeTimer = undefined; lastStroke = Date.now(); const due = [...waiting.values()]; waiting.clear(); for (const message of due) relayStroke(message, lastStroke); };
+      let strokeSecond = 0; let strokesThisSecond = 0;
       socket.on('drawing.stroke', (input: unknown) => {
-        const at = Date.now(); if (at - lastStroke < 80) return; lastStroke = at;
+        // A phone sends about 10 a second; a flood is ignored before it is even read.
+        const second = Math.floor(Date.now() / 1000); if (second !== strokeSecond) { strokeSecond = second; strokesThisSecond = 0; }
+        if (++strokesThisSecond > 40) return;
         const parsed = LiveStrokeSchema.safeParse(input); if (!parsed.success) return;
-        void running(sessionId).then(current => {
-          const relay = current?.relay; if (!relay || current.stageRunId !== parsed.data.stageRunId) return;
-          const teamId = relay.teamOf.get(playerId); const window = relay.plan.turnWindow(parsed.data.turn);
-          if (!teamId || parsed.data.turn >= relay.plan.turns || relay.plan.drawerOf(teamId, parsed.data.turn) !== playerId || at < window.from - 2000 || at > window.until + TURN_GRACE_MS) return;
-          socket.to(`session:${sessionId}`).emit('drawing.live', { ...parsed.data, teamId, playerId });
-        }).catch(() => undefined);
+        const at = Date.now(); const wait = 80 - (at - lastStroke);
+        if (wait <= 0 && !strokeTimer) { lastStroke = at; relayStroke(parsed.data, at); return; }
+        if (!waiting.has(parsed.data.strokeId) && waiting.size >= 8) return;
+        waiting.delete(parsed.data.strokeId); waiting.set(parsed.data.strokeId, parsed.data);
+        strokeTimer ??= setTimeout(flushStrokes, Math.max(0, wait));
       });
+      function relayStroke(data: z.infer<typeof LiveStrokeSchema>, at: number) {
+        void running(sessionId).then(current => {
+          const relay = current?.relay; if (!relay || current.stageRunId !== data.stageRunId) return;
+          const teamId = relay.teamOf.get(playerId); const window = relay.plan.turnWindow(data.turn);
+          if (!teamId || data.turn >= relay.plan.turns || relay.plan.drawerOf(teamId, data.turn) !== playerId || at < window.from - 2000 || at > window.until + TURN_GRACE_MS) return;
+          socket.to(`session:${sessionId}`).emit('drawing.live', { ...data, teamId, playerId });
+        }).catch(() => undefined);
+      }
       connectTogether(io, socket, sessionId, playerId, running);
       // Pointing at a spot: passed on only to the player's own teammates, at most one a second. Never stored.
       let lastPoint = 0;
@@ -199,7 +211,7 @@ export function registerMinigameEvents(io: Server, client: PrismaClient, live: L
           if (live.recordTaps(current.stageRunId, current.startsAt, current.seconds, playerId, parsed.data.count) !== null) broadcastProgress(sessionId, current.stageRunId);
         }).catch(() => undefined);
       });
-      return () => { clearInterval(ping); room.delete(measure); if (!room.size) pingers.delete(sessionId); };
+      return () => { clearInterval(ping); clearTimeout(strokeTimer); room.delete(measure); if (!room.size) pingers.delete(sessionId); };
     },
     close() { for (const timer of scheduled.values()) clearTimeout(timer); scheduled.clear(); },
   };

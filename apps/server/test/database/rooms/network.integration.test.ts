@@ -8,7 +8,7 @@ import { readConfig } from '../../../src/config.js';
 import { createTokenVerifier } from '../../../src/auth/auth.js';
 import { provisionRehearsal } from '../../../src/rooms/rehearsal.js';
 import { preparedGame } from '../../../src/game/prepared-game.js';
-import type { GameDefinition } from '../../../src/game/definition.js';
+import { parseDefinition, type GameDefinition } from '../../../src/game/definition.js';
 import { reconcileEmptyRooms } from '../../../src/rooms/idle-close.js';
 import { createRoomGateway } from '../../../src/rooms/gateway.js';
 import { cookieName, tokenHash } from '../../../src/rooms/security.js';
@@ -355,6 +355,34 @@ describe('verified HTTP admission and actual Socket.IO networking', () => {
     const otherReceipt = await emit<{ receipt: null }>(players[1]!, 'room.receipt', { commandId: commands[0]!.commandId }); expect(otherReceipt.receipt).toBeNull();
     for (const socket of players) socket.disconnect(); host.disconnect();
   }, 15000);
+  it('passes a Pass the pencil drawer\'s live strokes on, the last of a quick run too (a finished stroke is never dropped)', async () => {
+    const definition = parseDefinition({ formatVersion: 2, title: 'Relay', startNodeKey: 'relay', edges: [],
+      nodes: [{ key: 'relay', stages: [{ key: 'play', kind: 'minigame', prompt: 'Draw a castle', ready: false, game: 'relay-drawing', settings: { secondsPerTurn: 10, voteSeconds: 30 }, durationMs: null, placementMilli: ['10000'],
+        play: { kind: 'teams', lineup: { kind: 'round', form: { split: { kind: 'count', teams: 2 }, formation: 'host' } }, answers: 'everyone', points: 'members' } }] }] });
+    const f = await room(definition); const host = await socketFor(f.sessionId, f.cookie); const phones: Socket[] = [];
+    for (let i = 0; i < 4; i++) { const p = await player(f, `Player ${i}`); phones.push(await socketFor(f.sessionId, p.cookie)); }
+    const ids = await Promise.all(phones.map(async socket => (await sync(socket, f.sessionId)).selfPlayerId!));
+    const stageRunId = (await hostCommand(host, f.sessionId, 'session.start')).stageRunId!;
+    for (const [index, teamIndex] of [[0, 0], [1, 0], [2, 1], [3, 1]] as const) await hostCommand(host, f.sessionId, 'teams.assign', { stageRunId, playerId: ids[index], teamIndex });
+    await hostCommand(host, f.sessionId, 'teams.confirm', { stageRunId });
+    const relay = (await sync(host, f.sessionId)).view.stage!.minigame!.relay!;
+    const drawer = ids.indexOf(relay.teams.find(team => team.drawers.includes(ids[0]!))!.drawers[0]!);
+    const watcher = phones[drawer === 0 ? 1 : 0]!; const seen: { strokeId: number; count: number; stroke: { p: number[] } | null }[] = [];
+    watcher.on('drawing.live', message => seen.push(message));
+    // The first turn takes strokes from shortly before it starts.
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    const stroke = (points: number) => ({ c: 0, w: 4, p: Array.from({ length: points * 2 }, (_, i) => i) });
+    phones[drawer]!.emit('drawing.stroke', { stageRunId, turn: 0, strokeId: 0, stroke: stroke(2), count: 1 });
+    phones[drawer]!.emit('drawing.stroke', { stageRunId, turn: 0, strokeId: 0, stroke: stroke(3), count: 1 });
+    phones[drawer]!.emit('drawing.stroke', { stageRunId, turn: 0, strokeId: 0, stroke: stroke(5), count: 1 }); // finished
+    phones[drawer]!.emit('drawing.stroke', { stageRunId, turn: 0, strokeId: 1, stroke: null, count: 1 }); // an undo right after
+    await expect.poll(() => seen.at(-1)?.strokeId, { timeout: 3000 }).toBe(1);
+    expect(seen.find(message => message.strokeId === 0 && message.stroke?.p.length === 10)).toBeTruthy();
+    expect(seen.length).toBeLessThanOrEqual(3); // the middle one may give way to the finished stroke
+    // Someone who is not drawing this turn is not passed on.
+    const count = seen.length; phones[drawer === 0 ? 1 : 0]!.emit('drawing.stroke', { stageRunId, turn: 0, strokeId: 0, stroke: stroke(2), count: 1 });
+    await new Promise(resolve => setTimeout(resolve, 300)); expect(seen.length).toBe(count);
+  }, 20000);
   it('revokes access on an established connection and rejects expired credentials and production rehearsal keys', async () => {
     const f = await room(); const p = await player(f); const socket = await socketFor(f.sessionId, p.cookie); const state = await sync(socket, f.sessionId);
     const disconnected = socketEvent(socket, 'disconnect'); await api(`/api/rooms/${f.sessionId}/revoke`, { playerId: state.selfPlayerId }, f.cookie); await disconnected;
