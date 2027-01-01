@@ -7,7 +7,7 @@ import { createSyncLimit } from './sync-limit.js';
 import { z } from 'zod';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { prepareBorders } from '../minigames/where-in-the-world/modes.js';
-import { BeforeAnswersUploadSchema, RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, ChatGifSendSchema, hostPhoneMay, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, MediaStatusSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, paperTone, RoomSnapshotSchema, SessionChangedSchema, SessionProgressSchema, SessionClockSchema, type RoomReply, type RoomSnapshot, PlayerLookSchema, defaultLook } from '@party/contracts';
+import { BeforeAnswersUploadSchema, RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, ChatGifSendSchema, hostPhoneMay, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, MediaStatusSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, paperTone, RoomSnapshotSchema, SessionChangedSchema, SessionProgressSchema, SessionClockSchema, SessionOwnAnswerSchema, SessionAnswerRefusedSchema, type RoomReply, type RoomSnapshot, PlayerLookSchema, defaultLook } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import type { TokenVerifier } from '../auth/auth.js';
@@ -67,7 +67,14 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
   const live = createLiveSignals();
   // A committed command is announced at once (nudgePublish), not at the next 250 ms round: the round stays as the fallback.
   const service = createGameService(client, event => { app.log.info({ event: 'game_command', ...event }, 'Game command completed'); if (event.outcome === 'COMMITTED') nudgePublish(); }, undefined, live.signals,
-    keepWhoWroteResults(client, config.MEDIA_DIR ?? defaultMediaDirectory, app.log));
+    { ...keepWhoWroteResults(client, config.MEDIA_DIR ?? defaultMediaDirectory, app.log),
+      // Answers confirmed from memory (game/answer-desk.ts): announced once written; one refused after all is told to its phone.
+      answersWritten: (_sessionId, count) => { app.log.info({ event: 'answers_written', count }, 'Answers written'); nudgePublish(); },
+      answerRefused: (sessionId, playerId, refusal) => {
+        app.log.warn({ event: 'answer_refused_after_confirm', code: refusal.code }, 'Answer refused after it was confirmed');
+        io.to(`player:${sessionId}:${playerId}`).emit('room.answer-refused', SessionAnswerRefusedSchema.parse({ formatVersion: 1, type: 'session.answer-refused', sessionId, ...refusal }));
+      },
+      answersFailed: () => { app.log.warn({ event: 'answers_write_failed' }, 'Answers could not be written yet'); } });
   const minigames = registerMinigameEvents(io, client, live, app.log);
   const poolAim = registerPoolAim();
   const mediaControl = registerMediaControl(io); const gettingReady = registerGettingReady(io);
@@ -144,7 +151,12 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
   const snapshot = async (principal: Principal) => {
     const selfId = principal.actor.role === 'player' ? principal.actor.playerId : null;
     const screen = screenConnected(principal.sessionId);
-    const view = await readSessionView(client, principal.actor, principal.sessionId, undefined, { pictureOnPhone: principal.role === 'player' && !screen, checked: false });
+    // A player's answer confirmed from memory and not written yet shows as theirs (game/answer-desk.ts). Looked up before
+    // and after the read: written in between, the read may have it or not, and the answer is the same either way.
+    const keptBefore = selfId ? service.desk.pending(principal.sessionId, selfId) : null;
+    const read = await readSessionView(client, principal.actor, principal.sessionId, undefined, { pictureOnPhone: principal.role === 'player' && !screen, checked: false });
+    const kept = keptBefore ?? (selfId ? service.desk.pending(principal.sessionId, selfId) : null);
+    const view = kept && read.stage?.id === kept.stageRunId && !read.ownSubmission ? { ...read, ownSubmission: kept.ownSubmission } : read;
     // The players, the room's settings and its arcade round are alike for every screen: read once per revision (game/read-share.ts).
     const [arcade, players, session] = await Promise.all([
       arcadeLink(client, principal.sessionId, selfId, (name, load) => shared(principal.sessionId, view.revision, name, load)),
@@ -672,8 +684,11 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
         const delegated = principal.role === 'player' && hostPhoneMay({ type, action });
         // An answer that changed nothing but the count: this phone gets the count and its own answer just before the
         // confirmation (same connection, so in that order) and need not read its room (game/answer-progress.ts).
+        // An answer the room can confirm from memory (game/answer-desk.ts): this phone gets its answer just before the
+        // confirmation, and the count when the answers are written.
         const receipt = await service.execute(delegated ? await hostPhoneActor(principal) : principal.actor, input,
-          { ownProgress: progress => { if (principal.role === 'player') socket.emit('room.own-progress', progress); } });
+          { ownProgress: progress => { if (principal.role === 'player') socket.emit('room.own-progress', progress); },
+            ...(principal.role === 'player' && !delegated ? { early: (own: { stageRunId: string; ownSubmission: unknown }) => { socket.emit('room.own-answer', SessionOwnAnswerSchema.parse({ formatVersion: 1, type: 'session.own-answer', sessionId: id, ...own })); } } : {}) });
         // The outbox remains the durable fallback. Watching clients can fetch this committed shot immediately.
         if (type === 'duel.move' && move?.game === 'eight-ball') {
           socket.to(`session:${id}`).emit('room.pool-shot', { formatVersion: 1, type: 'session.changed', sessionId: id, revision: receipt.revision });
@@ -697,6 +712,8 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
           const session = await tx.gameSession.findUniqueOrThrow({ where: { id } }); await authorize(tx, session, principal.actor);
           const owner = principal.actor.role === 'player' && isHostPhone(readRoomState(session.state), principal.actor)
             ? [actorKey(principal.actor), `host-phone:${principal.actor.credentialProof!.id}`] : [actorKey(principal.actor)];
+          // Still in memory (game/answer-desk.ts): its confirmation stands.
+          const kept = service.desk.receipt(id, owner, parsed.data.commandId); if (kept) return { receipt: kept };
           const saved = await tx.gameCommand.findFirst({ where: { sessionId: id, actorKey: { in: owner }, commandKey: parsed.data.commandId } });
           return { receipt: saved ? CommandReceiptSchema.parse(saved.result) : null };
         });
@@ -742,6 +759,12 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
             const own = `player:${event.sessionId}:${event.audienceKey.slice(9)}`;
             io.to(own).emit('room.changed', SessionChangedSchema.parse({ formatVersion: 1, type: 'session.changed', sessionId: data.sessionId, revision: data.revision }));
             io.to(`player:${event.sessionId}`).except(own).emit('room.progress', data);
+            announce(event.sessionId, data.revision);
+          } else if (event.type === 'session.progress' && event.audience === 'PLAYER' && event.audienceKey === 'players') {
+            // Answers written from memory (game/answer-desk.ts): every phone takes the count, the answering ones too (they
+            // show their own answer already).
+            const data = SessionProgressSchema.parse(event.payload); roomAssert(data.sessionId === event.sessionId, 'INVALID_STATE');
+            io.to(`player:${event.sessionId}`).emit('room.progress', data);
             announce(event.sessionId, data.revision);
           } else if (event.type === 'session.clock' && event.audience === 'PLAYER') {
             // More time on an open question (game/answer-progress.ts): the phones take the new end.
@@ -799,6 +822,8 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     for (const session of running) await service.execute({ role: 'host', creatorId: session.hostId }, { formatVersion: 1, type: 'session.pause', sessionId: session.id, commandId: crypto.randomUUID(), expectedRevision: session.revision });
     if (running.length) app.log.info({ event: 'rooms_recovered', count: running.length }, 'Recovered rooms paused for host review');
   });
-  app.addHook('preClose', async () => { shuttingDown = true; clearInterval(ticker); clearInterval(timeoutTicker); clearInterval(idleTicker); minigames.close(); await publishTask; await closeTask; await idleTask; await io.close(); });
+  app.addHook('preClose', async () => { shuttingDown = true; clearInterval(ticker); clearInterval(timeoutTicker); clearInterval(idleTicker); minigames.close(); await publishTask; await closeTask; await idleTask;
+    // A planned stop writes the answers still in memory first (game/answer-desk.ts), then announces them.
+    await service.desk.settleAll(); shuttingDown = false; await publish(); shuttingDown = true; await io.close(); });
   return { io, gateway, snapshot, service, connectedRoomIds, reconnectsLastHour: () => reconnects.count() };
 }

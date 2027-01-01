@@ -344,14 +344,17 @@ describe('verified HTTP admission and actual Socket.IO networking', () => {
     // Another command on the same connection meanwhile is still one too many.
     await expect(emit(players[2]!, 'room.command', answer(f.sessionId, stageRunId))).rejects.toMatchObject({ code: 'RATE_LIMITED' });
     expect(await again).toEqual((await receipts)[1]);
-    expect(await emit(players[0]!, 'room.command', commands[0])).toEqual((await receipts)[0]);
-    expect(await prisma.scoreEntry.count({ where: { sessionId: f.sessionId } })).toBe(20);
+    // Confirmed from memory and written behind within about a second (game/answer-desk.ts): once written, a copy gets the
+    // same answer, with the room's revision it was written at.
+    const same = (receipt: CommandReceipt) => ({ ...receipt, revision: expect.any(Number) });
+    await expect.poll(() => prisma.scoreEntry.count({ where: { sessionId: f.sessionId } }), { timeout: 3000 }).toBe(20);
+    expect(await emit(players[0]!, 'room.command', commands[0])).toEqual(same((await receipts)[0]!));
     const before = await sync(players[0]!, f.sessionId); expect(before.view.standings).toEqual([]); expect(before.view.ownSubmission).not.toBeNull();
     const hostState = await sync(host, f.sessionId); expect(hostState.view.ownSubmission).toBeNull(); expect(JSON.stringify(hostState)).not.toContain('correctChoiceKey');
     const reconnected = socketEvent(players[0]!, 'connect'); players[0]!.io.engine!.close(); await reconnected;
     expect((await sync(players[0]!, f.sessionId)).selfPlayerId).toBe(before.selfPlayerId);
     expect((await sync(players[0]!, f.sessionId)).view.ownSubmission).toEqual(before.view.ownSubmission);
-    const recovered = await emit<{ receipt: CommandReceipt }>(players[0]!, 'room.receipt', { commandId: commands[0]!.commandId }); expect(recovered.receipt).toEqual((await receipts)[0]);
+    const recovered = await emit<{ receipt: CommandReceipt }>(players[0]!, 'room.receipt', { commandId: commands[0]!.commandId }); expect(recovered.receipt).toEqual(same((await receipts)[0]!));
     const otherReceipt = await emit<{ receipt: null }>(players[1]!, 'room.receipt', { commandId: commands[0]!.commandId }); expect(otherReceipt.receipt).toBeNull();
     for (const socket of players) socket.disconnect(); host.disconnect();
   }, 15000);
@@ -407,7 +410,8 @@ describe('verified HTTP admission and actual Socket.IO networking', () => {
     url = await app.listen({ host: '127.0.0.1', port: Number(new URL(url).port) });
     const rejoined = await socketFor(f.sessionId, p.cookie); const recovered = await sync(rejoined, f.sessionId);
     expect(recovered.view.status).toBe('PAUSED'); expect(recovered.selfPlayerId).toBe(original.selfPlayerId); expect(recovered.view.ownSubmission).toEqual(original.view.ownSubmission);
-    expect(await emit(rejoined, 'room.command', command)).toEqual(receipt);
+    // The answer confirmed from memory was written before the planned stop (game/answer-desk.ts): the same answer again.
+    expect(await emit(rejoined, 'room.command', command)).toEqual({ ...(receipt as CommandReceipt), revision: expect.any(Number) });
     expect(await prisma.scoreEntry.count({ where: { stageRunId } })).toBe(1);
   });
   it('checks the sign-in again for every command on a connection, and after a refusal for its syncs too', async () => {

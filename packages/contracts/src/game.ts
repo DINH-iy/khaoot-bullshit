@@ -991,6 +991,21 @@ export type SessionProgress = z.infer<typeof SessionProgressSchema>;
 // that phone does not read the room either. Only ever sent to that phone (its answer is nobody else's business).
 export const SessionOwnProgressSchema = SessionProgressSchema.extend({ ownSubmission: z.object({ id: GameIdSchema, value: SubmissionValueSchema }).strict() }).strict();
 export type SessionOwnProgress = z.infer<typeof SessionOwnProgressSchema>;
+// A phone's answer confirmed from the room as the server holds it in memory, before it is written (server
+// game/answer-desk.ts): its answer as its view shows it, put into the view the phone has without a new revision. The
+// count follows when the answers are written. Only ever sent to that phone.
+export const SessionOwnAnswerSchema = z.object({
+  formatVersion: z.literal(1), type: z.literal('session.own-answer'), sessionId: GameIdSchema, stageRunId: GameIdSchema,
+  ownSubmission: z.object({ id: GameIdSchema, value: SubmissionValueSchema }).strict(),
+}).strict();
+export type SessionOwnAnswer = z.infer<typeof SessionOwnAnswerSchema>;
+// Such an answer the room refused after all when it was written (the player left, the round was changed meanwhile): the
+// phone takes it back out of its view and says so. Rare: every other command waits for the answers in memory first.
+export const SessionAnswerRefusedSchema = z.object({
+  formatVersion: z.literal(1), type: z.literal('session.answer-refused'), sessionId: GameIdSchema, stageRunId: GameIdSchema,
+  commandId: GameIdSchema, submissionId: GameIdSchema, code: GameErrorCodeSchema,
+}).strict();
+export type SessionAnswerRefused = z.infer<typeof SessionAnswerRefusedSchema>;
 // The host gave an open question more (or less) time and nothing else changed (server game/answer-progress.ts): the
 // new end, to put into the view the phone has. A phone whose view is not the one just before reads the room.
 export const SessionClockSchema = z.object({

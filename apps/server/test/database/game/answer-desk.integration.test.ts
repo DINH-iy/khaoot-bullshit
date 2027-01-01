@@ -1,0 +1,92 @@
+import { randomUUID } from 'node:crypto';
+import { afterAll, describe, expect, it } from 'vitest';
+import { answerDesk, type AnswerRefusal, type OwnAnswer } from '../../../src/game/answer-desk.js';
+import { createGameService } from '../../../src/game/service.js';
+import { answer, db, fixture, hostCommand, prisma, start } from '../game-fixture.js';
+
+afterAll(async () => { await db.close(); });
+
+// Answers confirmed from the room in memory and written behind, together (game/answer-desk.ts; AGENTS.md, owner 1 Jan 2027).
+const refusals: { playerId: string; refusal: AnswerRefusal }[] = [];
+const desk = createGameService(prisma, undefined, undefined, undefined, { answerRefused: (_sessionId, playerId, refusal) => { refusals.push({ playerId, refusal }); } });
+const early = (f: Awaited<ReturnType<typeof fixture>>, index: number, command: ReturnType<typeof answer>) => {
+  let own: OwnAnswer | undefined;
+  return desk.execute({ role: 'player', playerId: f.players[index]!.id }, command, { early: given => { own = given; } }).then(receipt => ({ receipt, own }));
+};
+const revision = async (sessionId: string) => (await prisma.gameSession.findUniqueOrThrow({ where: { id: sessionId } })).revision;
+
+describe('the answer desk', () => {
+  it('confirms answers from memory, then writes them together with their points, commands and one notice', async () => {
+    // Four players, three answer: the last in would start the closing (a full notice).
+    const f = await fixture(4); const stageRunId = await start(f); const before = await revision(f.sessionId);
+    const commands = [answer(f.sessionId, stageRunId), answer(f.sessionId, stageRunId, 'sydney'), answer(f.sessionId, stageRunId)];
+    const taken = await Promise.all(commands.map((command, index) => early(f, index, command)));
+    // Confirmed with the answer as the phone's view shows it, before anything is written.
+    for (const [index, { receipt, own }] of taken.entries()) expect(own).toEqual({ stageRunId, ownSubmission: { id: receipt.submissionId, value: commands[index]!.value } });
+    expect(await prisma.submission.count({ where: { stageRunId } })).toBe(0);
+    expect(desk.desk.pending(f.sessionId, f.players[1]!.id)?.ownSubmission.id).toBe(taken[1]!.receipt.submissionId);
+    expect(desk.desk.receipt(f.sessionId, [`player:${f.players[0]!.id}`], commands[0]!.commandId)).toEqual(taken[0]!.receipt);
+
+    await answerDesk.settle(f.sessionId);
+    const saved = await prisma.submission.findMany({ where: { stageRunId }, orderBy: { receivedAt: 'asc' } });
+    expect(saved.map(row => row.id).sort()).toEqual(taken.map(item => item.receipt.submissionId).sort());
+    // One new revision for all three, one notice with the count for every phone.
+    expect(await revision(f.sessionId)).toBe(before + 1);
+    const notices = await prisma.outboxEvent.findMany({ where: { sessionId: f.sessionId, revision: before + 1 } });
+    expect(notices.map(row => [row.audienceKey, row.type]).sort()).toEqual([['display', 'session.progress'], ['host', 'session.progress'], ['players', 'session.progress']]);
+    expect((notices[0]!.payload as { submittedCount: number }).submittedCount).toBe(3);
+    // The correct answers earned their points, each under its own command.
+    const points = await prisma.scoreEntry.findMany({ where: { stageRunId } });
+    expect(points.map(row => row.recipientPlayerId).sort()).toEqual([f.players[0]!.id, f.players[2]!.id].sort());
+    expect(await prisma.gameCommand.count({ where: { sessionId: f.sessionId, commandKey: { in: commands.map(command => command.commandId) } } })).toBe(3);
+    expect(desk.desk.pending(f.sessionId, f.players[1]!.id)).toBeNull();
+    // Sent again after it was written: the same answer, its confirmation from the database.
+    const replay = await desk.execute({ role: 'player', playerId: f.players[0]!.id }, commands[0]!, { early: () => undefined });
+    expect(replay).toMatchObject({ submissionId: taken[0]!.receipt.submissionId, revision: before + 1 });
+  });
+
+  it('gives an answer sent again while in memory its first confirmation, and sends a second answer the usual way', async () => {
+    const f = await fixture(2); const stageRunId = await start(f);
+    const command = answer(f.sessionId, stageRunId);
+    const first = await early(f, 0, command); const again = await early(f, 0, command);
+    expect(again.receipt).toEqual(first.receipt);
+    await expect(early(f, 0, { ...command, value: { kind: 'choice', choiceKey: 'sydney' } })).rejects.toMatchObject({ code: 'COMMAND_KEY_REUSED' });
+    // Another answer of the same player waits for the first to be written, and is refused as the usual way refuses it.
+    await expect(early(f, 0, answer(f.sessionId, stageRunId, 'sydney'))).rejects.toMatchObject({ code: 'ALREADY_SUBMITTED' });
+    expect(await prisma.submission.count({ where: { stageRunId } })).toBe(1);
+  });
+
+  it('writes the answers in memory before a host command, which comes after them', async () => {
+    const f = await fixture(2); const stageRunId = await start(f);
+    const taken = await early(f, 0, answer(f.sessionId, stageRunId));
+    expect(answerDesk.waiting(f.sessionId)).toBe(1);
+    const closed = await hostCommand(f, 'stage.close', { stageRunId });
+    const saved = await prisma.submission.findUniqueOrThrow({ where: { id: taken.receipt.submissionId! } });
+    const run = await prisma.stageRun.findUniqueOrThrow({ where: { id: stageRunId } });
+    expect(run.status).toBe('CLOSED'); expect(saved.receivedAt.getTime()).toBeLessThanOrEqual(run.closedAt!.getTime());
+    expect((await prisma.gameCommand.findFirstOrThrow({ where: { commandKey: taken.receipt.commandId } })).result).toMatchObject({ revision: closed.revision - 1 });
+    // The round is closed: an answer now goes the usual way and is refused there, nothing is confirmed.
+    await expect(early(f, 1, answer(f.sessionId, stageRunId))).rejects.toMatchObject({ code: 'INVALID_STATE' });
+  });
+
+  it('tells the phone when an answer confirmed from memory is refused after all', async () => {
+    const f = await fixture(2); const stageRunId = await start(f);
+    const taken = await early(f, 1, answer(f.sessionId, stageRunId));
+    // Something outside the room's commands changed it meanwhile: this player left.
+    await prisma.sessionPlayer.update({ where: { id: f.players[1]!.id }, data: { leftAt: new Date() } });
+    await answerDesk.settle(f.sessionId);
+    expect(refusals).toContainEqual({ playerId: f.players[1]!.id, refusal: { commandId: taken.receipt.commandId, stageRunId, submissionId: taken.receipt.submissionId, code: 'FORBIDDEN' } });
+    expect(await prisma.submission.count({ where: { stageRunId } })).toBe(0);
+    expect(desk.desk.pending(f.sessionId, f.players[1]!.id)).toBeNull();
+  });
+
+  it('takes only what it can check from memory: without `early`, or another kind of answer, it is saved first', async () => {
+    const f = await fixture(2); const stageRunId = await start(f);
+    const receipt = await desk.execute({ role: 'player', playerId: f.players[0]!.id }, answer(f.sessionId, stageRunId));
+    expect(await prisma.submission.findUnique({ where: { id: receipt.submissionId! } })).not.toBeNull();
+    // A value this question does not take: not confirmed, refused the usual way.
+    await expect(early(f, 1, { ...answer(f.sessionId, stageRunId), value: { kind: 'choice', choiceKey: 'nowhere' } })).rejects.toMatchObject({ code: 'INVALID_SUBMISSION' });
+    await expect(early(f, 1, { ...answer(f.sessionId, randomUUID()) })).rejects.toMatchObject({ code: 'INVALID_STATE' });
+    expect(answerDesk.waiting(f.sessionId)).toBe(0);
+  });
+});

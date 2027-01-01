@@ -344,7 +344,7 @@ async function startedDuration(tx: Transaction, stage: StageDefinition, lineupId
   return Math.max(duration, relayPlan(context, settings, run).guessUntil - now.getTime());
 }
 
-function drawingStartsAt(presentation: unknown): string | undefined {
+export function drawingStartsAt(presentation: unknown): string | undefined {
   const at = (presentation as { drawingStartsAt?: unknown } | null)?.drawingStartsAt;
   return typeof at === 'string' ? at : undefined;
 }
@@ -384,7 +384,7 @@ function answerer(actor: Extract<TrustedActor, { role: 'player' }>, context: Tea
   return { actorKey: `team:${teamId}`, playerId: null, teamId };
 }
 
-function validateValue(value: SubmissionValue, stage: StageDefinition): void {
+export function validateValue(value: SubmissionValue, stage: StageDefinition): void {
   requireGame(stage.kind === 'collect', 'INVALID_SUBMISSION');
   requireGame(value.kind === stage.input.kind, 'INVALID_SUBMISSION');
   if (value.kind === 'choice') requireGame(stage.input.kind === 'choice' && stage.input.options.some(option => option.key === value.choiceKey), 'INVALID_SUBMISSION');

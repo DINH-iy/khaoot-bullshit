@@ -8072,6 +8072,7 @@ export interface TextKeys {
     | "allShort"
     | "almostIn"
     | "and"
+    | "answerRefused"
     | "answeredOne"
     | "answers"
     | "arcade"

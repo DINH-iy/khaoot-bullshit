@@ -14,18 +14,32 @@ import { actorKey, checkRevision, requireHost, TrustedActorSchema, type TrustedA
 import { payGameChips } from '../side-games/earnings.js';
 import { freshAwardKeys } from './undo.js';
 import { roomQueue, RoomQueueFull } from './room-queue.js';
+import { answerDesk, type AnswerRefusal, type DeskWriter, type OwnAnswer } from './answer-desk.js';
 
-export interface CommandObservation { type: string; outcome: 'COMMITTED' | 'REPLAYED' | GameErrorCode; durationMs: number }
+/** ACCEPTED: an answer confirmed from memory, written behind it (answer-desk.ts); a refusal after that comes as `answerRefused`. */
+export interface CommandObservation { type: string; outcome: 'COMMITTED' | 'REPLAYED' | 'ACCEPTED' | GameErrorCode; durationMs: number }
 
 /**
  * `live`: optional signals from connected phones that help judge minigame results (see minigames/tap-race/live.ts).
  * `afterCommit`: work that follows a committed command off the game's path (a Who wrote this? round's results file).
  */
-export interface AfterCommit { whoWroteDone?: (sessionId: string, runId: string) => void }
+export interface AfterCommit { whoWroteDone?: (sessionId: string, runId: string) => void;
+  /** Answers confirmed from memory were written (the room's notice is in the outbox). */
+  answersWritten?: (sessionId: string, count: number) => void;
+  /** An answer confirmed from memory that the room refused after all when it was written: tell that player's phone. */
+  answerRefused?: (sessionId: string, playerId: string, refusal: AnswerRefusal) => void;
+  answersFailed?: (sessionId: string, error: unknown) => void }
 export function createGameService(client: PrismaClient, observe?: (event: CommandObservation) => void, clock: Clock = () => new Date(), live?: LiveSignals, afterCommit?: AfterCommit) {
+  const writer: DeskWriter = { client, refused: (...args) => afterCommit?.answerRefused?.(...args), written: (...args) => afterCommit?.answersWritten?.(...args), failed: (...args) => afterCommit?.answersFailed?.(...args) };
   return {
-    /** `told.ownProgress`: an answer that changed nothing but the count, with the answer as the answering phone's view shows it (answer-progress.ts); called once it is committed. */
-    async execute(trustedActor: TrustedActor, input: unknown, told?: { ownProgress?: (progress: SessionOwnProgress) => void }): Promise<CommandReceipt> {
+    /** Answers still in memory for a room's views and receipts (answer-desk.ts), and the write of all of them (a planned stop). */
+    desk: { pending: answerDesk.pending, receipt: answerDesk.receipt, settleAll: answerDesk.settleAll },
+    /**
+     * `told.ownProgress`: an answer that changed nothing but the count, with the answer as the answering phone's view shows it (answer-progress.ts); called once it is committed.
+     * `told.early`: a player's answer may be confirmed from memory and written behind (answer-desk.ts); it is called with
+     * the answer as the phone's view shows it, before the receipt comes back. Without it every command is saved first.
+     */
+    async execute(trustedActor: TrustedActor, input: unknown, told?: { ownProgress?: (progress: SessionOwnProgress) => void; early?: (own: OwnAnswer) => void }): Promise<CommandReceipt> {
       const start = performance.now();
       // Receipt time decides deadlines; lock or database delay never makes an on-time answer late.
       const receivedAt = clock();
@@ -40,8 +54,15 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
         type = command.type;
         const key = actorKey(actor.data);
         const requestHash = contentHash(command);
+        if (told?.early && command.type === 'submission.submit' && actor.data.role === 'player') {
+          const taken = await answerDesk.take(writer, actor.data, command, key, requestHash, receivedAt);
+          if (taken) { outcome = 'ACCEPTED'; try { told.early(taken.own); } catch { /* the phone reads its room */ } return taken.receipt; }
+        }
+        // Any other command waits for the room's answers still in memory (answer-desk.ts), and answers go the usual way meanwhile.
+        const release = answerDesk.hold(command.sessionId);
+        const committed = await (async () => { try { await answerDesk.settle(command.sessionId);
         // Its room's turn first (room-queue.ts): waiting here holds no database connection; the host's commands go first.
-        const committed = await roomQueue.run(command.sessionId, actor.data.role === 'host', () => client.$transaction(async tx => {
+        return await roomQueue.run(command.sessionId, actor.data.role === 'host', () => client.$transaction(async tx => {
           // The transaction's time limits, then one DB-owned lock for every command writer, including creation before
           // a session row exists (hash collisions only serialize unrelated rooms): one trip to the database, not three.
           // set_config(…, true) is SET LOCAL; the limits are set before the lock is waited for (left to right).
@@ -131,6 +152,7 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
           const ownProgress = progress && found?.own ? SessionOwnProgressSchema.parse({ ...changed, type: 'session.progress', ...progress, ownSubmission: found.own }) : undefined;
           return { receipt: result, replayed: false, whoWroteDone: effect.whoWroteDone, ownProgress };
         }, { maxWait: 2000, timeout: 5000 })); // READ COMMITTED, as every connection starts (database/client.ts)
+        } finally { release(); } })();
         outcome = committed.replayed ? 'REPLAYED' : 'COMMITTED';
         if (!committed.replayed && 'whoWroteDone' in committed && committed.whoWroteDone) {
           try { afterCommit?.whoWroteDone?.(committed.receipt.sessionId, committed.whoWroteDone); } catch { /* isolated follow-up */ }

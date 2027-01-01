@@ -42476,6 +42476,9 @@
       "de": "{list} und {last}",
       "ro": "{list} și {last}"
     },
+    "room.answerRefused": {
+      "en": "Your answer could not be saved after all. Answer again if the question is still open."
+    },
     "room.answeredOne": {
       "en": "answered",
       "nl": "answered",

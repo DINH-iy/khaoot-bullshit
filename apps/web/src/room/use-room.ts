@@ -22,7 +22,7 @@ const SCREEN_GAP_MS = 150;
 const SLOW_SYNC_MS = 60_000;
 import { MapTurnSchema, type MapTurn } from '../minigames/where-in-the-world/host-turn.js';
 import { StreetLookSchema, type StreetLook } from '../minigames/where-in-the-world/street-look.js';
-import { QuizBoardPushSchema, SessionProgressSchema, SessionOwnProgressSchema, SessionClockSchema, type QuizBoardPush, MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, type MediaReady, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, GameErrorCodeSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
+import { QuizBoardPushSchema, SessionProgressSchema, SessionOwnProgressSchema, SessionOwnAnswerSchema, SessionAnswerRefusedSchema, SessionClockSchema, type QuizBoardPush, MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, type MediaReady, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, GameErrorCodeSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
 
 /** How long an action may wait for the server before it shows as “Not confirmed yet”. */
 const LATE_MS = 2500;
@@ -297,6 +297,21 @@ export function useRoom(sessionId: string | undefined, display = false) {
       const counted: typeof stage = Object.assign({}, stage, { submittedCount: event.data.submittedCount }, stage.answeredIds ? { answeredIds: event.data.answeredIds } : {});
       const next: typeof current = { ...current, view: { ...current.view, revision: event.data.revision, stage: counted, ownSubmission: event.data.ownSubmission } };
       latestRef.current = next; setSnapshot(next);
+    });
+    // This phone's answer, confirmed from the room as the server holds it in memory (server game/answer-desk.ts): sent just
+    // before its confirmation. It goes into the view as it is (no new revision); the count comes when the answers are written.
+    socket.on('room.own-answer', (input: unknown) => {
+      const event = SessionOwnAnswerSchema.safeParse(input); const current = latestRef.current;
+      if (!mounted || !event.success || event.data.sessionId !== sessionId || !current || current.view.stage?.id !== event.data.stageRunId) return;
+      const next: typeof current = { ...current, view: { ...current.view, ownSubmission: event.data.ownSubmission } };
+      latestRef.current = next; setSnapshot(next);
+    });
+    // Such an answer the room refused after all when it was written (rare): it leaves the view, the phone says so and reads its room.
+    socket.on('room.answer-refused', (input: unknown) => {
+      const event = SessionAnswerRefusedSchema.safeParse(input); const current = latestRef.current;
+      if (!mounted || !event.success || event.data.sessionId !== sessionId || !current || current.view.ownSubmission?.id !== event.data.submissionId) return;
+      const next: typeof current = { ...current, view: { ...current.view, ownSubmission: null } };
+      latestRef.current = next; setSnapshot(next); setMessage(r('answerRefused')); requestSync();
     });
     // The host gave an open question more time and nothing else changed (server game/answer-progress.ts): the new end.
     socket.on('room.clock', (input: unknown) => {
