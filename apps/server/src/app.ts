@@ -53,6 +53,9 @@ export function buildApp(config: Config, options: { verifyToken?: TokenVerifier;
     requestTimeout: 120000,
     connectionTimeout: 10000,
     trustProxy: false,
+    // Fastify's own two lines per request ("incoming request", "request completed") are off: the onResponse hook below
+    // writes one with the route and the time. A vote on 40 photos made about 320 requests, each logged three times.
+    disableRequestLogging: true,
     requestIdHeader: false,
     genReqId: () => randomUUID(),
     logger: {
