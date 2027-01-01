@@ -34,7 +34,33 @@ export function shapeOutline(code: string): GeoOutline | null {
     const own = boxOf([polygon]); const middle = (own.west + own.east) / 2; const lon = middle - 360 * Math.round((middle - box.first) / 360); const lat = (own.south + own.north) / 2;
     return lon >= box.west - marginX && lon <= box.east + marginX && lat >= box.south - marginY && lat <= box.north + marginY;
   });
-  return kept.length ? { type: 'MultiPolygon', coordinates: kept } as GeoOutline : simple;
+  return mainPart(kept.length ? kept : polygonsOf(simple));
+}
+
+/**
+ * Only the country's main part (owner, 1 Jan 2027): its biggest piece and whatever lies close to what is kept, piece by
+ * piece, so island chains (Indonesia, the Philippines, Japan) stay whole and Corsica stays with France, but far-off
+ * parts (French Guiana, Svalbard, Hawaii, Alaska) that make the country itself small are left out.
+ */
+export function mainPart(polygons: Ring[][]): GeoOutline {
+  if (polygons.length < 2) return { type: 'MultiPolygon', coordinates: polygons } as GeoOutline;
+  const size = (polygon: Ring[]) => { const box = boxOf([polygon]); return (box.east - box.west) * Math.cos(((box.south + box.north) / 2) * Math.PI / 180) * (box.north - box.south); };
+  const biggest = polygons.reduce((best, polygon) => size(polygon) > size(best) ? polygon : best);
+  const home = boxOf([biggest]); const reach = Math.max(1.5, Math.max(home.east - home.west, home.north - home.south) * .06);
+  const near = (polygon: Ring[]) => boxOf([polygon]);
+  const kept = [biggest]; let west = home.west, east = home.east, south = home.south, north = home.north;
+  let left = polygons.filter(polygon => polygon !== biggest); let added = true;
+  while (added) {
+    added = false;
+    for (const polygon of [...left]) {
+      const box = near(polygon); const shift = 360 * Math.round(((box.west + box.east) / 2 - (west + east) / 2) / 360);
+      const gapX = Math.max(0, box.west - shift - east, west - (box.east - shift)); const gapY = Math.max(0, box.south - north, south - box.north);
+      if (Math.max(gapX, gapY) > reach) continue;
+      kept.push(polygon); left = left.filter(other => other !== polygon); added = true;
+      west = Math.min(west, box.west - shift); east = Math.max(east, box.east - shift); south = Math.min(south, box.south); north = Math.max(north, box.north);
+    }
+  }
+  return { type: 'MultiPolygon', coordinates: kept } as GeoOutline;
 }
 const shapes = new Map<string, string>();
 
