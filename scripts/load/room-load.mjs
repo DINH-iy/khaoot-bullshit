@@ -65,7 +65,7 @@ const stats = {
   // Pictures and drawings: sending them (as the app does; a refusal as busy is tried again by hand, as a player would) and loading them.
   upload: [], uploadCodes: {}, uploadRetries: 0, liveTaps: 0, raceBars: 0, gameNotes: {}, pictures: [], pictureBytes: 0, pictureCodes: {},
 };
-const sceneStats = label => { if (!stats.scenes.has(label)) stats.scenes.set(label, { answer: [], codes: {}, next: [], scenes: 0 }); return stats.scenes.get(label); };
+const sceneStats = label => { if (!stats.scenes.has(label)) stats.scenes.set(label, { answer: [], codes: {}, next: [], scenes: 0, sync: [], syncFailed: 0 }); return stats.scenes.get(label); };
 const count = (table, code) => { table[code] = (table[code] ?? 0) + 1; };
 let measuring = false; // Lobby traffic (joining) is not part of the room-read figures.
 
@@ -78,14 +78,14 @@ function screen(name, role, socket, sessionId) {
     if (self.stopped || !socket.connected) return; if (syncing) { again = true; return; } syncing = true;
     try {
       const { reply, ms } = await emitReply(socket, 'room.sync', { sessionId });
-      if (measuring) { stats.sync[role].push(ms); stats.syncBytes[role].push(Buffer.byteLength(JSON.stringify(reply))); }
+      if (measuring) { stats.sync[role].push(ms); stats.syncBytes[role].push(Buffer.byteLength(JSON.stringify(reply))); if (stats.scene && role === 'player') sceneStats(stats.scene).sync.push(ms); }
       failures = 0; clearTimeout(retry); self.syncedAt = performance.now(); lastSynced = Date.now();
       // Like the app: a read never takes the screen back to an older revision.
       if (!self.snapshot || reply.data.view.revision >= self.snapshot.view.revision) { self.snapshot = reply.data; self.view = reply.data.view; }
       const stageId = self.view.stage?.id; if (stageId && !self.shown.has(stageId)) self.shown.set(stageId, performance.now());
       for (const waiter of [...waiters]) waiter();
     } catch (error) {
-      if (!self.stopped) { count(stats.syncCodes, `${role} ${error.message}`); clearTimeout(retry); retry = setTimeout(request, Math.min(3000, 500 * 2 ** Math.min(failures++, 3))); }
+      if (!self.stopped) { count(stats.syncCodes, `${role} ${error.message}`); if (measuring && stats.scene) sceneStats(stats.scene).syncFailed++; clearTimeout(retry); retry = setTimeout(request, Math.min(3000, 500 * 2 ** Math.min(failures++, 3))); }
     } finally { syncing = false; if (again) { again = false; request(); } }
   };
   // As use-room.ts requestSync: a phone after a random wait, never later than 1 s after the first change it heard of;
@@ -409,7 +409,7 @@ async function playMixed(firstStageId, { host, display, phones, changeScene, hos
   const screens = [host, display];
   let stageId = firstStageId; let dropped = false;
   for (let scene = 1; stageId && !stopping && scene <= 200; scene++) {
-    const label = labelFor(host.view); const table = sceneStats(label); table.scenes++;
+    const label = labelFor(host.view); const table = sceneStats(label); table.scenes++; stats.scene = label;
     if (scene > 1 && stats.nextToAllShown.length) table.next.push(stats.nextToAllShown.at(-1));
     log(`Scene ${scene}: ${label}`);
     // Pick teams: the host shuffles everyone into the teams and confirms them (captains are picked at random).
@@ -511,7 +511,7 @@ const result = {
   liveTaps: stats.liveTaps, raceBars: stats.raceBars, gameNotes: stats.gameNotes,
   pictureMs: spread(stats.pictures), pictureMb: Math.round(stats.pictureBytes / 1024 / 102.4) / 10, pictureCodes: stats.pictureCodes,
   game: options.game,
-  byScene: Object.fromEntries([...stats.scenes].map(([label, table]) => [label, { scenes: table.scenes, answerMs: spread(table.answer), answerCodes: table.codes, nextToAllPhonesMs: spread(table.next) }])),
+  byScene: Object.fromEntries([...stats.scenes].map(([label, table]) => [label, { scenes: table.scenes, answerMs: spread(table.answer), answerCodes: table.codes, nextToAllPhonesMs: spread(table.next), phoneSyncMs: spread(table.sync), phoneSyncFailed: table.syncFailed }])),
 };
 
 if (options.json) console.log(JSON.stringify(result, null, 2));
@@ -544,10 +544,11 @@ else {
   if (Object.keys(result.gameNotes).length) row('Minigames: moves, live events', Object.values(result.gameNotes).reduce((a, b) => a + b, 0).toString(), Object.entries(result.gameNotes).map(([key, n]) => `${key} ×${n}`).join(', '));
   if (Object.keys(result.otherErrors).length) row('Other errors', codes(result.otherErrors));
   if (mix) {
-    console.log(`\n${'By scene'.padEnd(38)} ${'answer p50 / p95 / max'.padEnd(22)} Next → every phone p50 / max; answers`);
+    console.log(`\n${'By scene'.padEnd(38)} ${'answer p50 / p95 / max'.padEnd(22)} Next → every phone p50 / max; answers; phone room reads p95, failed`);
     for (const [label, table] of Object.entries(result.byScene)) {
       const next = table.nextToAllPhonesMs.count ? `${table.nextToAllPhonesMs.p50} / ${table.nextToAllPhonesMs.max}` : '–';
-      row(`${label}${table.scenes > 1 ? ` (${table.scenes})` : ''}`, ms(table.answerMs), `${next}; ${codes(table.answerCodes) === 'none' ? 'no answers' : codes(table.answerCodes)}`);
+      const reads = table.phoneSyncMs.count ? `; reads ${table.phoneSyncMs.p95} ms${table.phoneSyncFailed ? `, ${table.phoneSyncFailed} failed` : ''}` : '';
+      row(`${label}${table.scenes > 1 ? ` (${table.scenes})` : ''}`, ms(table.answerMs), `${next}; ${codes(table.answerCodes) === 'none' ? 'no answers' : codes(table.answerCodes)}${reads}`);
     }
   }
   if (failure) console.log(`\nThe run stopped early: ${failure}`);
