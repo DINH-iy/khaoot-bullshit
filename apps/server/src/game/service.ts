@@ -30,7 +30,7 @@ export interface AfterCommit { whoWroteDone?: (sessionId: string, runId: string)
   answerRefused?: (sessionId: string, playerId: string, refusal: AnswerRefusal) => void;
   answersFailed?: (sessionId: string, error: unknown) => void }
 export function createGameService(client: PrismaClient, observe?: (event: CommandObservation) => void, clock: Clock = () => new Date(), live?: LiveSignals, afterCommit?: AfterCommit) {
-  const writer: DeskWriter = { client, refused: (...args) => afterCommit?.answerRefused?.(...args), written: (...args) => afterCommit?.answersWritten?.(...args), failed: (...args) => afterCommit?.answersFailed?.(...args) };
+  const writer: DeskWriter = { client, live, refused: (...args) => afterCommit?.answerRefused?.(...args), written: (...args) => afterCommit?.answersWritten?.(...args), failed: (...args) => afterCommit?.answersFailed?.(...args) };
   return {
     /** Answers still in memory for a room's views and receipts (answer-desk.ts), and the write of all of them (a planned stop). */
     desk: { pending: answerDesk.pending, receipt: answerDesk.receipt, settleAll: answerDesk.settleAll },

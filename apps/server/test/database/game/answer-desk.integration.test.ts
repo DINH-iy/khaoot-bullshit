@@ -99,7 +99,7 @@ describe('the answer desk', () => {
     const written = await Promise.all([0, 1].map(index => early(f, index, { ...answer(f.sessionId, write), value: { kind: 'text', text: `Joke ${index}` } } as never)));
     await hostCommand(f, 'stage.close', { stageRunId: write });
     const vote = (await hostCommand(f, 'stage.advance', { stageRunId: write })).stageRunId!;
-    const ballot = (index: number, submissionId: string) => ({ ...answer(f.sessionId, vote), value: { kind: 'vote', submissionId } }) as never;
+    const ballot = (_index: number, submissionId: string) => ({ ...answer(f.sessionId, vote), value: { kind: 'vote', submissionId } }) as never;
     const votes = await Promise.all([early(f, 2, ballot(2, written[0]!.receipt.submissionId!)), early(f, 3, ballot(3, written[0]!.receipt.submissionId!))]);
     expect(votes.every(taken => taken.own)).toBe(true);
     // Your own answer: not taken from memory, refused the usual way.
@@ -122,5 +122,26 @@ describe('the answer desk', () => {
     expect(refusals.filter(entry => entry.refusal.stageRunId === stageRunId).map(entry => entry.refusal.code)).toEqual(['INVALID_SUBMISSION', 'INVALID_SUBMISSION']);
     expect(refusals.some(entry => entry.refusal.submissionId === taken.receipt.submissionId)).toBe(true);
     expect(await prisma.submission.count({ where: { stageRunId } })).toBe(0);
+  });
+
+  it('judges a minigame result as it comes in and shows the player only what their view may show before the reveal', async () => {
+    const dots = parseDefinition({ formatVersion: 2, title: 'Dots', startNodeKey: 'mini', edges: [], nodes: [{ key: 'mini', stages: [{ key: 'main', kind: 'minigame', prompt: 'Go!', durationMs: 15_000, ready: false,
+      game: 'count-the-dots', settings: { viewSeconds: 5, count: { mode: 'exact', value: 500 } } }] }] });
+    let now = Date.now(); const timed = createGameService(prisma, undefined, () => new Date(now));
+    const f = await fixture(3, dots);
+    const session = await prisma.gameSession.findUniqueOrThrow({ where: { id: f.sessionId } });
+    const stageRunId = (await timed.execute(f.host, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, expectedRevision: session.revision, type: 'session.start' })).stageRunId!;
+    const guess = (index: number, value: number) => { let own: OwnAnswer | undefined;
+      return timed.execute({ role: 'player', playerId: f.players[index]!.id }, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, type: 'submission.submit', stageRunId, value: { kind: 'minigame', value } }, { early: given => { own = given; } }).then(receipt => ({ receipt, own })); };
+    // Before the dots show: the judge refuses it, the usual way says so.
+    await expect(guess(0, 480)).rejects.toMatchObject({ code: 'INVALID_SUBMISSION' });
+    now += 3000;
+    const taken = await guess(0, 480);
+    // The phone gets its guess, never how far off it is.
+    expect(taken.own?.ownSubmission.value).toEqual({ kind: 'minigame', value: 480 });
+    await answerDesk.settle(f.sessionId);
+    const saved = await prisma.submission.findUniqueOrThrow({ where: { id: taken.receipt.submissionId! } });
+    expect(saved.value).toMatchObject({ kind: 'minigame', value: 20, dotGuess: 480 });
+    await expect(guess(0, 490)).rejects.toMatchObject({ code: 'ALREADY_SUBMITTED' });
   });
 });

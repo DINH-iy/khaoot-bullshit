@@ -5,7 +5,10 @@ import { answerProgress } from './answer-progress.js';
 import { closeSoonWhenAllIn } from './auto-close.js';
 import { readForCommand } from './command-read.js';
 import { drawingStartsAt, validateValue } from './commands.js';
-import { gameDefinition, type GameDefinition, type StageDefinition } from './definition.js';
+import { gameDefinition, minigameRules, type GameDefinition, type StageDefinition } from './definition.js';
+import { NO_FAIRNESS } from '../minigames/shared/fairness.js';
+import { judgeResult, readMinigameRun } from '../minigames/shared/rules.js';
+import type { LiveSignals } from '../minigames/tap-race/live.js';
 import { GameError } from './errors.js';
 import { readExplain } from './explain.js';
 import { locateRunStage } from './graph.js';
@@ -25,8 +28,9 @@ import { acceptsUntil, graceFor } from './timing.js';
  * (load test, 1 Jan 2027) and the last phone waited that long for its tick.
  *
  * Only what the desk can check entirely from memory: a question (collect) answered with a choice, number, text or order,
- * a vote, a guess at Who wrote this?, a pick in Quiz about a player and a vote in Most likely to…, by a player alone (no
- * team round, no vote on a team round's answers), the first answer of that player. Anything else goes the usual way (service.ts), and
+ * a vote, a guess at Who wrote this?, a pick in Quiz about a player, a vote in Most likely to… and a minigame's one
+ * result whose round shows only who is done (DESK_MINIGAMES, judged as it comes in), by a player alone (no team round, no
+ * vote on a team round's answers), the first answer of that player. Anything else goes the usual way (service.ts), and
  * so does every answer while another command of the room is waiting or running. Every other command first waits for the
  * room's answers still in memory (settle), so a close, reveal, timeout or next never overtakes an answer confirmed
  * before it. The writer checks every answer again under the room's lock; one it must refuse after all (the player left,
@@ -40,7 +44,13 @@ const MAX_BATCH = 64;
 /** A host's command waits this long at most for the room's answers to be written; then it is refused as busy. */
 const SETTLE_MS = 5000;
 const ATTEMPTS = 5;
-const EARLY_VALUES: ReadonlySet<string> = new Set(['choice', 'number', 'text', 'order', 'vote', 'vote-list', 'author', 'pick', 'likely']);
+const EARLY_VALUES: ReadonlySet<string> = new Set(['choice', 'number', 'text', 'order', 'vote', 'vote-list', 'author', 'pick', 'likely', 'minigame']);
+/**
+ * Minigames with one result per player that no later move replaces and that earns nothing until the reveal, whose running
+ * view shows only who is done (answer-progress.ts COUNTED_MINIGAMES, without Heads or Tails and Where in the world?,
+ * whose guess or pin can change).
+ */
+const DESK_MINIGAMES: ReadonlySet<string> = new Set(['tap-race', 'stop-clock', 'count-the-dots', 'match-the-angle', 'cut-the-line', 'reaction', 'perfect-circle']);
 
 type Submit = Extract<GameCommand, { type: 'submission.submit' }>;
 type Player = Extract<TrustedActor, { role: 'player' }>;
@@ -49,16 +59,18 @@ export interface AnswerRefusal { commandId: string; stageRunId: string; submissi
 /** Who writes a room's answers: the service that took them (its database and what it is told). */
 export interface DeskWriter {
   client: PrismaClient;
+  /** What connected phones tell about a minigame's play (its fairness checks, as the usual way uses them). */
+  live?: LiveSignals | undefined;
   refused?: (sessionId: string, playerId: string, refusal: AnswerRefusal) => void;
   written?: (sessionId: string, count: number) => void;
   failed?: (sessionId: string, error: unknown) => void;
 }
-interface Taken { command: Submit; actorKey: string; playerId: string; requestHash: string; receivedAt: Date; submissionId: string; receipt: CommandReceipt; own: OwnAnswer; attempts: number }
+interface Taken { command: Submit; value: SubmissionValue; actorKey: string; playerId: string; requestHash: string; receivedAt: Date; submissionId: string; receipt: CommandReceipt; own: OwnAnswer; attempts: number }
 /**
  * What a round's answers are checked against beyond the round itself: a vote the answers it is on (null when they were a
  * team round's), a guess the scene's authors, Most likely to… who is in the room. Null: the desk does not take this round.
  */
-type Extra = { kind: 'collect' | 'aboutplayer' } | { kind: 'vote'; answers: Map<string, { playerId: string | null; teamId: string | null }> }
+type Extra = { kind: 'collect' | 'aboutplayer' | 'minigame' } | { kind: 'vote'; answers: Map<string, { playerId: string | null; teamId: string | null }> }
   | { kind: 'whowrote'; authors: Set<string> } | { kind: 'mostlikely'; seated: Set<string> };
 interface Round { session: GameSession; run: StageRun | null; definition: GameDefinition; extra: Extra | null }
 /** The room as the desk checks answers against: read in one transaction, with its version (room_versions). */
@@ -76,6 +88,7 @@ async function prepare(tx: Transaction, session: GameSession, run: StageRun | nu
   if (!run || run.status !== 'ACTIVE' || (run.lineupId && readStagePlay(run.presentation))) return null;
   const stage = locateRunStage(definition, run)?.stage;
   if (stage?.kind === 'collect' || stage?.kind === 'aboutplayer') return { kind: stage.kind };
+  if (stage?.kind === 'minigame') return DESK_MINIGAMES.has(stage.game) && readMinigameRun(run.presentation) ? { kind: 'minigame' } : null;
   if (stage?.kind === 'whowrote') { const authors = await guessAuthors(tx, run); return authors ? { kind: 'whowrote', authors: new Set(authors) } : null; }
   if (stage?.kind === 'mostlikely') return { kind: 'mostlikely', seated: new Set((await tx.sessionPlayer.findMany({ where: { sessionId: session.id, leftAt: null }, select: { id: true } })).map(player => player.id)) };
   if (stage?.kind !== 'vote') return null;
@@ -105,6 +118,7 @@ function answerCheck(round: Round, playerId: string, command: Submit, receivedAt
   if (!eligible.data.playerIds.includes(playerId)) return 'INELIGIBLE';
   const startsAt = drawingStartsAt(run.presentation);
   if (startsAt && receivedAt.getTime() < Date.parse(startsAt)) return 'INVALID_STATE';
+  if (extra.kind === 'minigame') return value.kind === 'minigame' ? null : 'INVALID_SUBMISSION';
   if (extra.kind === 'whowrote') return value.kind === 'author' && value.playerId !== playerId && extra.authors.has(value.playerId) ? null : 'INVALID_SUBMISSION';
   if (extra.kind === 'aboutplayer') return value.kind === 'pick' && checkPick(run, value.index) ? null : 'INVALID_SUBMISSION';
   if (extra.kind === 'mostlikely') return value.kind === 'likely' && value.playerId !== playerId && mostLikelyView(run) && extra.seated.has(value.playerId) ? null : 'INVALID_SUBMISSION';
@@ -135,7 +149,7 @@ function answerAwards(stage: StageDefinition, extra: Extra | null, runId: string
     return chosen.flatMap((answer, index) => route({ amountMilli: BigInt(stage.awardPerVoteMilli) * BigInt(mode === 'ranked' ? limit - index : 1), stageRunId: runId,
       awardKey: `vote:${item.submissionId}:${answer.id}`, reason: 'Vote received' }, { playerId: answer.playerId, teamId: answer.teamId }, null));
   }
-  const result = earned(stage, item.command.value);
+  const result = earned(stage, item.value);
   return result ? route({ ...result, stageRunId: runId, awardKey: `answer:${item.submissionId}` }, { playerId: item.playerId }, null) : [];
 }
 
@@ -175,9 +189,10 @@ export const answerDesk = {
     if (!gate || room.hold || gate.epoch !== room.epoch) { forget(command.sessionId, room); return null; }
     if (gate.answered.has(key) || waiting(room).some(item => item.actorKey === key && item.command.stageRunId === command.stageRunId)
       || answerCheck(gate, actor.playerId, command, receivedAt) !== null) return null;
+    const value = judged(writer, gate, actor.playerId, command, receivedAt); if (!value) return null;
     const submissionId = randomUUID();
     const receipt = CommandReceiptSchema.parse({ formatVersion: 1, commandId: command.commandId, sessionId: command.sessionId, revision: gate.session.revision, type: command.type, stageRunId: command.stageRunId, submissionId });
-    const taken: Taken = { command, actorKey: key, playerId: actor.playerId, requestHash, receivedAt, submissionId, receipt, own: { stageRunId: command.stageRunId, ownSubmission: { id: submissionId, value: command.value } }, attempts: 0 };
+    const taken: Taken = { command, value, actorKey: key, playerId: actor.playerId, requestHash, receivedAt, submissionId, receipt, own: { stageRunId: command.stageRunId, ownSubmission: { id: submissionId, value: shown(gate, value) } }, attempts: 0 };
     room.pending.push(taken); room.writer = writer;
     room.timer ??= setTimeout(() => { room.timer = undefined; void flush(command.sessionId, room); }, FLUSH_MS);
     return taken;
@@ -218,6 +233,24 @@ export const answerDesk = {
   /** Answers waiting in memory (diagnostics, tests). */
   waiting(sessionId: string) { const room = rooms.get(sessionId); return room ? waiting(room).length : 0; },
 };
+
+/**
+ * The answer as it is saved: as sent, or a minigame's result judged now, at its receipt time, with the phone's fairness
+ * signals (commands.ts, minigame). Null: the judge refuses it, and the usual way says why.
+ */
+function judged(writer: DeskWriter, round: Round, playerId: string, command: Submit, receivedAt: Date): SubmissionValue | null {
+  if (round.extra?.kind !== 'minigame' || command.value.kind !== 'minigame') return command.value;
+  const entry = round.run && locateRunStage(round.definition, round.run); const run = round.run && readMinigameRun(round.run.presentation);
+  if (!entry || entry.stage.kind !== 'minigame' || !run || !round.run) return null;
+  const rules = minigameRules(entry.stage);
+  const fair = writer.live ? { latencyMs: writer.live.latencyMs(round.session.id, playerId), taps: writer.live.taps(round.run.id, run.startsAt, playerId) } : NO_FAIRNESS;
+  try { return { kind: 'minigame', ...judgeResult(rules.game, rules.settings, run, command.value, receivedAt, fair) }; } catch { return null; }
+}
+/** A minigame's result as its player's view shows it before the reveal (views.ts): Count the dots shows the guess, not how far off. */
+function shown(round: Round, value: SubmissionValue): SubmissionValue {
+  const stage = round.run && locateRunStage(round.definition, round.run)?.stage;
+  return stage?.kind === 'minigame' && stage.game === 'count-the-dots' && value.kind === 'minigame' ? { kind: 'minigame', value: value.dotGuess ?? 0 } : value;
+}
 
 function flush(sessionId: string, room: Room): Promise<void> {
   room.flushing ??= (async () => {
@@ -284,7 +317,7 @@ async function writeBatch(writer: DeskWriter, sessionId: string, room: Room, bat
     const revision = session.revision + 1; const entry = locateRunStage(definition, run)!;
     const receipts = new Map(saved.map(item => [item.command.commandId, { ...item.receipt, revision }]));
     // Each answer keeps the moment it came in: speed places go by it.
-    await tx.submission.createMany({ data: saved.map(item => ({ id: item.submissionId, sessionId, stageRunId: run.id, actorKey: item.actorKey, playerId: item.playerId, value: item.command.value as Prisma.InputJsonValue, receivedAt: item.receivedAt })) });
+    await tx.submission.createMany({ data: saved.map(item => ({ id: item.submissionId, sessionId, stageRunId: run.id, actorKey: item.actorKey, playerId: item.playerId, value: item.value as Prisma.InputJsonValue, receivedAt: item.receivedAt })) });
     const rows = await tx.gameCommand.createManyAndReturn({ data: saved.map(item => ({ sessionId, commandKey: item.command.commandId, actorKey: item.actorKey, type: item.command.type, requestHash: item.requestHash, result: receipts.get(item.command.commandId)! as Prisma.InputJsonValue })), select: { id: true, commandKey: true } });
     const commandOf = new Map(rows.map(row => [row.commandKey, row.id]));
     await tx.auditEvent.createMany({ data: saved.map((item, eventIndex) => ({ sessionId, commandId: commandOf.get(item.command.commandId)!, revision, eventIndex, kind: item.command.type, details: { stageRunId: run.id, submissionId: item.submissionId } })) });
