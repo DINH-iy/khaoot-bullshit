@@ -21,17 +21,19 @@ export type ClockChange = { stageRunId: string; deadlineAt: string | null; pause
 
 /**
  * The host's round commands (more time, close, reveal, next) mean the same when only players' answers came in after the
- * revision the host saw: they are taken, not refused. Before, every answer raised the revision, so during an answer
- * burst the host's +10 s was refused again and again (load test, 1 Jan 2027). Anything else in between still refuses.
- * Every command leaves one audit row with its revision (service.ts); a revision raised without one counts as other.
+ * revision the host saw, answers that changed nothing but the count: they are taken, not refused. Before, every answer
+ * raised the revision, so during an answer burst the host's +10 s was refused again and again (load test, 1 Jan 2027).
+ * Anything else in between still refuses, the last answer in too (it starts the closing: the host's close would then be
+ * refused as a wrong state instead of the usual new-revision retry). Such an answer is the one that was told to the
+ * players as the count only (service.ts, `session.progress`); a revision without that notice counts as other.
  */
 const ANSWERS_DO_NOT_MATTER = new Set(['stage.timer', 'stage.close', 'stage.reveal', 'stage.advance']);
 const MAX_ANSWERS_BETWEEN = 500;
 export async function onlyAnswersSince(tx: Transaction, session: { id: string; revision: number }, command: { type: string; expectedRevision?: number }) {
   const seen = command.expectedRevision;
   if (!ANSWERS_DO_NOT_MATTER.has(command.type) || seen === undefined || seen >= session.revision || session.revision - seen > MAX_ANSWERS_BETWEEN) return false;
-  const between = await tx.auditEvent.findMany({ where: { sessionId: session.id, revision: { gt: seen } }, select: { revision: true, kind: true } });
-  return new Set(between.map(row => row.revision)).size === session.revision - seen && between.every(row => row.kind === 'submission.submit');
+  const between = await tx.outboxEvent.findMany({ where: { sessionId: session.id, revision: { gt: seen }, audience: 'PLAYER' }, select: { revision: true, type: true } });
+  return new Set(between.map(row => row.revision)).size === session.revision - seen && between.every(row => row.type === 'session.progress');
 }
 
 /**

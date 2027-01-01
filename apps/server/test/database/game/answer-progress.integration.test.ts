@@ -131,7 +131,20 @@ describe('an answer only the count changed for', () => {
     await hostCommand(f, 'stage.timer', { stageRunId, change: { kind: 'add', ms: 5_000 } });
     await expect(service.execute(f.host, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, expectedRevision: seen, type: 'stage.close', stageRunId }))
       .rejects.toMatchObject({ code: 'REVISION_CONFLICT' });
-    // And a command the rule does not cover stays strict even after only answers.
+    // The last answer in starts the closing: not only the count changed, so the host's close is a new-revision retry.
+    const last = await prisma.gameSession.findUniqueOrThrow({ where: { id: f.sessionId } });
+    for (const player of f.players) await service.execute({ role: 'player', playerId: player.id }, answer(f.sessionId, stageRunId)).catch(() => undefined);
+    const [closing] = await notices(f.sessionId, (await prisma.gameSession.findUniqueOrThrow({ where: { id: f.sessionId } })).revision);
+    expect(closing!.type).toBe('session.changed');
+    await expect(service.execute(f.host, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, expectedRevision: last.revision, type: 'stage.close', stageRunId }))
+      .rejects.toMatchObject({ code: 'REVISION_CONFLICT' });
+  });
+
+  it('keeps commands the rule does not cover strict, even after only answers', async () => {
+    const timed = JSON.parse(JSON.stringify(preparedGame)) as { nodes: { stages: { durationMs: number | null }[] }[] };
+    timed.nodes[0]!.stages[0]!.durationMs = 60_000;
+    const f = await fixture(3, parseDefinition(timed));
+    const stageRunId = await start(f);
     const now = (await prisma.gameSession.findUniqueOrThrow({ where: { id: f.sessionId } })).revision;
     await service.execute({ role: 'player', playerId: f.players[0]!.id }, answer(f.sessionId, stageRunId));
     await expect(service.execute(f.host, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, expectedRevision: now, type: 'session.pause' }))
