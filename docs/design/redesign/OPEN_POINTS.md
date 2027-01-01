@@ -10,7 +10,7 @@ None open (the last six were answered on 23 Dec 2026; the kept differences are i
 
 - **Keys:** add a KLIPY key (Admin → GIFs) and a Mapillary token (Admin → Keys), then check the GIF picker and a street view round.
 - **Hosted database:** run `migrate deploy` with the next upgrade (`20261211120000_studio_boards_look`, `20261221120000_server_runs`), then publish the Studio games of 8–9 December (they show *unpublished changes* until then).
-- **Pi settings:** in the Pi's `.env`, set `DATABASE_POOL_MAX=12` (it says 5; the code's default is now 12), then restart.
+- **Pi settings:** in `/etc/party/party.env` on the Pi, set `DATABASE_POOL_MAX=12` (it says 5; the code's default is now 12), then restart.
 - **Place search:** a full Overture import once (docs/guides/where-in-the-world-places.md).
 - **Boards to design:** the music screens (prompt in [prompts/music-screens.md](prompts/music-screens.md)); results without a board: shared screen — challenge, ordering, writing, vote without cards, duel result, guess the number, nobody uploaded or drew, a minigame's list; phone — challenge, ordering, writing, drawing, vote, poll, guess the number, duel, upload.
 
