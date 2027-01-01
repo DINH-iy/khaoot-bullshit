@@ -1,7 +1,7 @@
 import { performance } from 'node:perf_hooks';
 import { AWARD_SECONDS, CommandReceiptSchema, GameCommandSchema, OPEN_INVITES_DEFAULT, hostPhoneMay, PLAYER_COMMANDS, SessionChangedSchema, SessionProgressSchema, SessionClockSchema, SessionOwnProgressSchema, type CommandReceipt, type SessionOwnProgress, type GameErrorCode } from '@party/contracts';
 import { answerProgress, clockChange, onlyAnswersSince, progressRunBefore } from './answer-progress.js';
-import type { PrismaClient } from '../generated/prisma/client.js';
+import type { Prisma, PrismaClient, SessionStatus } from '../generated/prisma/client.js';
 import { applyCommand } from './commands.js';
 import { closeSoonWhenAllIn, type AllInRead } from './auto-close.js';
 import type { LiveSignals } from '../minigames/tap-race/live.js';
@@ -85,7 +85,19 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
           if ((command.type === 'submission.submit' || command.type === 'minigame.move' || command.type === 'minigame.decide' || command.type === 'undercover.act') && effect.stageRunId) allIn = await closeSoonWhenAllIn(tx, session, definition, effect.stageRunId, receivedAt);
           const revision = session.revision + 1;
           const result = CommandReceiptSchema.parse({ formatVersion: 1, commandId: command.commandId, sessionId: session.id, revision, type: command.type, stageRunId: effect.stageRunId, submissionId: effect.submissionId });
-          const saved = await tx.gameCommand.create({ data: { sessionId: session.id, commandKey: command.commandId, actorKey: key, type, requestHash, result, ...(effect.undo ? { undo: effect.undo } : {}) } });
+          // The command's record, the room's new revision and its audit row in one trip (they do not depend on each other);
+          // the room as the command left it comes back for answer-progress.ts (no second read). Audit stores references,
+          // not jokes, answers or correct-choice data.
+          const details = { stageRunId: effect.stageRunId, submissionId: effect.submissionId, ...(effect.decision ? { routeDecision: { optionKey: effect.decision.voteSnapshot.optionKey, reason: effect.decision.reason } } : {}) };
+          const [written] = await tx.$queryRaw<{ commandId: string; id: string; state: Prisma.JsonValue; status: SessionStatus }[]>`
+            WITH saved AS (
+              INSERT INTO game_commands ("sessionId", "commandKey", "actorKey", type, "requestHash", result, undo)
+              VALUES (${session.id}::uuid, ${command.commandId}::uuid, ${key}, ${type}, ${requestHash}, ${JSON.stringify(result)}::jsonb, ${effect.undo ? JSON.stringify(effect.undo) : null}::jsonb)
+              RETURNING id),
+            room AS (UPDATE game_sessions SET revision = ${revision}, "updatedAt" = ${new Date()} WHERE id = ${session.id}::uuid RETURNING id, state, status::text AS status),
+            audit AS (INSERT INTO audit_events ("sessionId", "commandId", revision, kind, details) SELECT ${session.id}::uuid, saved.id, ${revision}, ${type}, ${JSON.stringify(details)}::jsonb FROM saved)
+            SELECT saved.id AS "commandId", room.id, room.state, room.status FROM saved, room`;
+          const saved = { id: written!.commandId }; const sessionAfter = { id: written!.id, state: written!.state, status: written!.status };
           if (effect.verdict) await tx.answerVerdict.create({ data: { ...effect.verdict, sessionId: session.id, commandId: saved.id, revision } });
           if (effect.judgments?.length) await tx.stageJudgment.createMany({ data: effect.judgments.map(judgment => ({ ...judgment, sessionId: session.id, commandId: saved.id })) });
           // The route outcome references this command; the database allows exactly one per route run.
@@ -95,10 +107,6 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
             stageRunId: award.stageRunId, amountMilli: award.amountMilli, awardKey: award.awardKey, reason: award.reason, kind: award.kind ?? 'AWARD', reversesEntryId: award.reversesEntryId ?? null })) });
           // The game just ended: players earn their chips (rooms with chips on), now that the last points are saved.
           if ((command.type === 'stage.advance' || command.type === 'stage.timeout') && (await tx.gameSession.findUniqueOrThrow({ where: { id: session.id }, select: { status: true } })).status === 'FINISHED') await payGameChips(tx, session.id, definition);
-          // The room as the command left it: answer-progress.ts compares it with the room before (no second read).
-          const sessionAfter = await tx.gameSession.update({ where: { id: session.id }, data: { revision }, select: { id: true, state: true, status: true } });
-          // Audit stores references, not jokes, answers or correct-choice data.
-          await tx.auditEvent.create({ data: { sessionId: session.id, commandId: saved.id, revision, kind: type, details: { stageRunId: effect.stageRunId, submissionId: effect.submissionId, ...(effect.decision ? { routeDecision: { optionKey: effect.decision.voteSnapshot.optionKey, reason: effect.decision.reason } } : {}) } } });
           const changed = SessionChangedSchema.parse({ formatVersion: 1, type: 'session.changed', sessionId: session.id, revision });
           const found = runBefore && actor.data.role === 'player' ? await answerProgress(tx, definition, runBefore, sessionBefore, session.id, effect.submissionId ?? null, allIn && { ...allIn, session: sessionAfter }) : null;
           const progress = found ? { stageRunId: found.stageRunId, submittedCount: found.submittedCount, answeredIds: found.answeredIds } : null;
