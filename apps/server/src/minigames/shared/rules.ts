@@ -46,9 +46,18 @@ export const MinigameRunSchema = z.object({ startsAt: z.string().datetime(), goA
   together: TogetherTableSchema.optional(),
   steps: z.record(z.string(), StepSideSchema).optional(), raceElapsedMs: z.number().int().min(0).optional(), relayPausedAt: z.string().datetime().optional(), relayPrompts: z.array(z.number().int().min(0).max(ANIMATION_WORDS.length - 1)).length(ANIMATION_WORDS.length).optional() }).strict();
 export type MinigameRun = z.infer<typeof MinigameRunSchema>;
+/**
+ * The round as stored, read once per stored object: a view read it 5–9 times, and a Draw together table or a maze is
+ * large. Frozen, because the room's read is shared by every screen for a revision (read-share.ts): change a copy.
+ */
+const readRuns = new WeakMap<object, MinigameRun | null>();
+const frozen = <T>(value: T): T => { if (value && typeof value === 'object' && !Object.isFrozen(value)) { Object.freeze(value); for (const part of Object.values(value)) frozen(part); } return value; };
 export const readMinigameRun = (presentation: unknown): MinigameRun | null => {
-  const parsed = MinigameRunSchema.safeParse((presentation as { minigame?: unknown } | null)?.minigame);
-  return parsed.success ? parsed.data : null;
+  const stored = (presentation as { minigame?: unknown } | null)?.minigame;
+  if (!stored || typeof stored !== 'object') return null;
+  const known = readRuns.get(stored); if (known !== undefined) return known;
+  const parsed = MinigameRunSchema.safeParse(stored); const run = parsed.success ? frozen(parsed.data) : null;
+  readRuns.set(stored, run); return run;
 };
 
 /** Starts play after the countdown and picks any round-specific targets. */
