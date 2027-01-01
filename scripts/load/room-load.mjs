@@ -395,7 +395,9 @@ async function playMixed(firstStageId, { host, display, phones, changeScene, hos
     // A team round with captains: only the captains answer, for their team.
     const captains = new Set([...(host.view.teamStandings ?? []), ...(host.view.stage?.teams?.teams ?? [])].map(team => team.captainId).filter(Boolean));
     const answering = label.includes('captains') ? phones.filter(device => captains.has(device.snapshot?.selfPlayerId)) : phones;
-    await Promise.all(answering.map(device => device.until(view => view.stage?.id === stageId, 5000).catch(() => undefined)));
+    // A minigame is answered once it plays (after its countdown has a start time).
+    const playing = view => view.stage?.id === stageId && (view.stage.kind !== 'minigame' || Boolean(view.stage.minigame?.startsAt));
+    await Promise.all(answering.map(device => device.until(playing, 20000).catch(() => undefined)));
     const values = answering.map(device => [device, answerFor(device)]).filter(([, value]) => value);
     // A vote on pictures or drawings: the shared screen and the host load every entry, each phone the first screenful.
     const looking = lookAtPictures(host, phones, screens);
