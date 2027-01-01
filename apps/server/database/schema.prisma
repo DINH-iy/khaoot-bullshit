@@ -1176,3 +1176,12 @@ model GeoPlace {
   @@index([kind, south, north])
   @@map("geo_places")
 }
+
+/// Raised by database triggers whenever anything the game reads of a room changes, whoever wrote it (migration
+/// 20270101230000_room_versions): the server's memory copy of a room is current only while this is what it was read with.
+model RoomVersion {
+  sessionId String @id @db.Uuid
+  version   BigInt @default(0)
+
+  @@map("room_versions")
+}
