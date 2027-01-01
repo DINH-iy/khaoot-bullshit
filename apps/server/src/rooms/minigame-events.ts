@@ -18,7 +18,18 @@ import { announcedRevision } from '../game/read-share.js';
 
 const TapsSchema = z.object({ stageRunId: GameIdSchema, count: z.number().int().min(0).max(600_000) }).strict();
 // A stroke being drawn in Pass the pencil, sent while it grows. `count`: how many strokes the drawer has now (undo makes it smaller).
-const LiveStrokeSchema = z.object({ stageRunId: GameIdSchema, turn: z.number().int().min(0).max(63), strokeId: z.number().int().min(0).max(599), stroke: StrokeSchema.nullable(), count: z.number().int().min(0).max(600) }).strict();
+// `from`: only the points from there on (the stroke as it grows); without it, the whole stroke (finished, or an older app).
+const LiveStrokeSchema = z.object({ stageRunId: GameIdSchema, turn: z.number().int().min(0).max(63), strokeId: z.number().int().min(0).max(599), stroke: StrokeSchema.nullable(), count: z.number().int().min(0).max(600), from: z.number().int().min(0).max(1998).optional() }).strict()
+  .refine(message => message.from === undefined || (message.stroke !== null && message.from % 2 === 0 && message.from + message.stroke.p.length <= 2000));
+type LiveStroke = z.infer<typeof LiveStrokeSchema>;
+/** A message that waits for its turn, with the next one of the same stroke: new points join those that wait, anything else takes their place. */
+export function mergeStroke(waiting: LiveStroke | undefined, next: LiveStroke): LiveStroke {
+  if (!waiting?.stroke || next.stroke === null || next.from === undefined || next.turn !== waiting.turn) return next;
+  // A gap (a message lost on the way): the finished stroke fills it.
+  if (next.from !== (waiting.from ?? 0) + waiting.stroke.p.length) return next;
+  const { from: _from, ...rest } = next; const stroke = { ...next.stroke, p: [...waiting.stroke.p, ...next.stroke.p] };
+  return waiting.from === undefined ? { ...rest, stroke } : { ...rest, from: waiting.from, stroke };
+}
 // Where in the world? in teams: a spot a player points at, held on the map (page 48, board 08).
 const PointSchema = z.object({ stageRunId: GameIdSchema, at: GeoPointSchema }).strict();
 // Street view with Only the host looking around (page 45, board 02): where the host looks, for the shared screens.
@@ -138,9 +149,9 @@ export function registerMinigameEvents(io: Server, client: PrismaClient, live: L
       const measure = () => { const start = performance.now(); socket.timeout(3000).emit('room.ping', {}, (error: Error | null) => { if (!error) live.recordLatency(sessionId, playerId, performance.now() - start); }); };
       const ping = setInterval(measure, 4000); ping.unref(); measure();
       const room = pingers.get(sessionId) ?? new Set(); room.add(measure); pingers.set(sessionId, room);
-      // Live strokes: only the team's drawer for the running turn, at most ~12 updates a second, passed on to everyone else in the room.
+      // Live strokes: only the team's drawer for the running turn, at most ~12 updates a second, passed on to the team and the screens.
       // One that comes sooner waits for its turn (the latest per stroke): a finished stroke or an undo is never dropped.
-      let lastStroke = 0; let strokeTimer: NodeJS.Timeout | undefined; const waiting = new Map<number, z.infer<typeof LiveStrokeSchema>>();
+      let lastStroke = 0; let strokeTimer: NodeJS.Timeout | undefined; const waiting = new Map<number, LiveStroke>();
       const flushStrokes = () => { strokeTimer = undefined; lastStroke = Date.now(); const due = [...waiting.values()]; waiting.clear(); for (const message of due) relayStroke(message, lastStroke); };
       let strokeSecond = 0; let strokesThisSecond = 0;
       socket.on('drawing.stroke', (input: unknown) => {
@@ -151,15 +162,17 @@ export function registerMinigameEvents(io: Server, client: PrismaClient, live: L
         const at = Date.now(); const wait = 80 - (at - lastStroke);
         if (wait <= 0 && !strokeTimer) { lastStroke = at; relayStroke(parsed.data, at); return; }
         if (!waiting.has(parsed.data.strokeId) && waiting.size >= 8) return;
-        waiting.delete(parsed.data.strokeId); waiting.set(parsed.data.strokeId, parsed.data);
+        const merged = mergeStroke(waiting.get(parsed.data.strokeId), parsed.data); waiting.delete(parsed.data.strokeId); waiting.set(parsed.data.strokeId, merged);
         strokeTimer ??= setTimeout(flushStrokes, Math.max(0, wait));
       });
-      function relayStroke(data: z.infer<typeof LiveStrokeSchema>, at: number) {
+      function relayStroke(data: LiveStroke, at: number) {
         void running(sessionId).then(current => {
           const relay = current?.relay; if (!relay || current.stageRunId !== data.stageRunId) return;
           const teamId = relay.teamOf.get(playerId); const window = relay.plan.turnWindow(data.turn);
           if (!teamId || data.turn >= relay.plan.turns || relay.plan.drawerOf(teamId, data.turn) !== playerId || at < window.from - 2000 || at > window.until + TURN_GRACE_MS) return;
-          socket.to(`session:${sessionId}`).emit('drawing.live', { ...data, teamId, playerId });
+          // Only the drawer's team sees its picture grow on their phones; the host and the shared screen see every team's.
+          const mates = [...relay.teamOf].filter(([id, team]) => team === teamId && id !== playerId).map(([id]) => `player:${sessionId}:${id}`);
+          io.to([`host:${sessionId}`, `display:${sessionId}`, ...mates]).emit('drawing.live', { ...data, teamId, playerId });
         }).catch(() => undefined);
       }
       connectTogether(io, socket, sessionId, playerId, running);

@@ -94,9 +94,15 @@ function MyTurn({ sessionId, stageRunId, team, nextName, animation, turn, turnLe
   const t = useText(); const c = useTexts('controls'); const [drawing, setDrawing] = useState(emptyDrawing()); const sent = useRef(false); const [error, setError] = useState('');
   const parts = useDrawings(sessionId, team.parts.map(part => part.assetId));
   const latest = useRef(drawing); latest.current = drawing;
-  // Others see the strokes as they are drawn: a growing stroke at most every 100 ms, every finished stroke, and undo.
-  const lastSent = useRef(0);
-  const progress = (stroke: Stroke, strokeId: number) => { const at = performance.now(); if (at - lastSent.current < 100) return; lastSent.current = at; sendStroke({ stageRunId, turn, strokeId, stroke, count: strokeId + 1 }); };
+  // Others see the strokes as they are drawn: a growing stroke at most every 100 ms (only its new points), every
+  // finished stroke whole, and undo.
+  const lastSent = useRef(0); const sentPoints = useRef({ strokeId: -1, length: 0 });
+  const progress = (stroke: Stroke, strokeId: number) => {
+    const at = performance.now(); if (at - lastSent.current < 100) return;
+    const from = sentPoints.current.strokeId === strokeId ? sentPoints.current.length : 0; if (stroke.p.length <= from) return;
+    lastSent.current = at; sentPoints.current = { strokeId, length: stroke.p.length };
+    sendStroke({ stageRunId, turn, strokeId, stroke: from ? { ...stroke, p: stroke.p.slice(from) } : stroke, count: strokeId + 1, ...(from ? { from } : {}) });
+  };
   const change = (next: Drawing) => {
     const previous = latest.current.strokes.length; setDrawing(next);
     if (next.strokes.length > previous) sendStroke({ stageRunId, turn, strokeId: next.strokes.length - 1, stroke: next.strokes.at(-1)!, count: next.strokes.length });

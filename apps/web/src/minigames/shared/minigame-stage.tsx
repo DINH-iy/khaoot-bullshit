@@ -41,7 +41,7 @@ import './minigames.css';
 type Stage = NonNullable<RoomSnapshot['view']['stage']>;
 type Minigame = NonNullable<Stage['minigame']>;
 /** Live signals from the room connection (see use-room.ts). */
-export interface MinigameLive { strokes: LiveStrokes; sendStroke: (message: { stageRunId: string; turn: number; strokeId: number; stroke: Stroke | null; count: number }) => void; go: { stageRunId: string; goAt: string } | null; progress: { stageRunId: string; counts: { playerId: string; count: number }[] } | null; sendTaps: (stageRunId: string, count: number) => void;
+export interface MinigameLive { strokes: LiveStrokes; sendStroke: (message: { stageRunId: string; turn: number; strokeId: number; stroke: Stroke | null; count: number; from?: number }) => void; go: { stageRunId: string; goAt: string } | null; progress: { stageRunId: string; counts: { playerId: string; count: number }[] } | null; sendTaps: (stageRunId: string, count: number) => void;
   /** Where in the world? in teams: teammates pointing at spots, and pointing yourself (page 48, board 08). */
   points?: { stageRunId: string; playerId: string; at: GeoPoint; until: number }[]; sendPoint?: (stageRunId: string, at: GeoPoint) => void;
   /** Whether this phone is connected (a map pin locked in without a connection waits on the phone, board 12). */

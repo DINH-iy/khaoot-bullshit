@@ -413,7 +413,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
     /** An emoji or sticker for the shared screen; fire-and-forget (the server limits the pace). */
     sendReaction(reaction: number) { socketRef.current?.volatile.emit('room.react', { reaction }); },
     /** A stroke of a Pass the pencil turn while it is drawn (others see it grow); `stroke: null` with a smaller `count` is an undo. */
-    sendStroke(message: { stageRunId: string; turn: number; strokeId: number; stroke: unknown; count: number }) { socketRef.current?.volatile.emit('drawing.stroke', message); },
+    sendStroke(message: { stageRunId: string; turn: number; strokeId: number; stroke: unknown; count: number; from?: number }) { socketRef.current?.volatile.emit('drawing.stroke', message); },
     /** Draw together: the team's lines while they are drawn, a line of your own part, and the whole paper again after a lost connection. */
     togetherLines, sendTogether(message: TogetherStroke) { socketRef.current?.volatile.emit('together.stroke', message); },
     async syncTogether(stageRunId: string): Promise<unknown[] | null> {

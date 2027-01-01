@@ -369,16 +369,19 @@ describe('verified HTTP admission and actual Socket.IO networking', () => {
     const drawer = ids.indexOf(relay.teams.find(team => team.drawers.includes(ids[0]!))!.drawers[0]!);
     const watcher = phones[drawer === 0 ? 1 : 0]!; const seen: { strokeId: number; count: number; stroke: { p: number[] } | null }[] = [];
     watcher.on('drawing.live', message => seen.push(message));
+    // The other team's phones show their own picture; they are not sent this one.
+    let otherTeam = 0; phones[2]!.on('drawing.live', () => { otherTeam++; });
     // The first turn takes strokes from shortly before it starts.
     await new Promise(resolve => setTimeout(resolve, 1500));
     const stroke = (points: number) => ({ c: 0, w: 4, p: Array.from({ length: points * 2 }, (_, i) => i) });
     phones[drawer]!.emit('drawing.stroke', { stageRunId, turn: 0, strokeId: 0, stroke: stroke(2), count: 1 });
-    phones[drawer]!.emit('drawing.stroke', { stageRunId, turn: 0, strokeId: 0, stroke: stroke(3), count: 1 });
+    phones[drawer]!.emit('drawing.stroke', { stageRunId, turn: 0, strokeId: 0, stroke: { c: 0, w: 4, p: [4, 5] }, count: 1, from: 4 }); // its new points only
     phones[drawer]!.emit('drawing.stroke', { stageRunId, turn: 0, strokeId: 0, stroke: stroke(5), count: 1 }); // finished
     phones[drawer]!.emit('drawing.stroke', { stageRunId, turn: 0, strokeId: 1, stroke: null, count: 1 }); // an undo right after
     await expect.poll(() => seen.at(-1)?.strokeId, { timeout: 3000 }).toBe(1);
     expect(seen.find(message => message.strokeId === 0 && message.stroke?.p.length === 10)).toBeTruthy();
-    expect(seen.length).toBeLessThanOrEqual(3); // the middle one may give way to the finished stroke
+    expect(seen.length).toBeLessThanOrEqual(3); // the new points may give way to the finished stroke
+    expect(otherTeam).toBe(0);
     // Someone who is not drawing this turn is not passed on.
     const count = seen.length; phones[drawer === 0 ? 1 : 0]!.emit('drawing.stroke', { stageRunId, turn: 0, strokeId: 0, stroke: stroke(2), count: 1 });
     await new Promise(resolve => setTimeout(resolve, 300)); expect(seen.length).toBe(count);
