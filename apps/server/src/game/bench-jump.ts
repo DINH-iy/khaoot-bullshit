@@ -4,7 +4,7 @@ import { requireGame } from './errors.js';
 import { topologicalOrder } from './graph.js';
 import { kindOf, nameOf } from './running-order.js';
 import type { Transaction } from './model.js';
-import { type GameDefinition, versionDefinition } from './definition.js';
+import { type GameDefinition, gameDefinition } from './definition.js';
 import type { Award } from './teams/teams.js';
 
 /**
@@ -72,6 +72,6 @@ export async function replacedPoints(tx: Transaction, sessionId: string, nodeKey
 
 /** The bench's questions for a room's host, where jumping is allowed (bench rooms only; none for a real game). */
 export async function readBenchQuestions(client: PrismaClient, sessionId: string): Promise<BenchQuestion[] | null> {
-  const session = await client.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { id: true, mode: true, state: true, gameVersion: { select: { id: true, definition: true } } } });
-  return await isBenchRoom(client, session) ? benchQuestions(versionDefinition(session.gameVersion)) : null;
+  const session = await client.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { id: true, mode: true, state: true, gameVersionId: true } });
+  return await isBenchRoom(client, session) ? benchQuestions(await gameDefinition(client, session.gameVersionId)) : null;
 }

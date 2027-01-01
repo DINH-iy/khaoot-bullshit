@@ -3,7 +3,7 @@ import type { Server, Socket } from 'socket.io';
 import { z } from 'zod';
 import { clipStroke, DRAW_FRAMES_MAX, edgeAround, edgeMarks, GameIdSchema, MAX_DRAWING_POINTS, StrokeSchema, type Drawing, type DrawTogetherSettings, type Stroke } from '@party/contracts';
 import type { PrismaClient } from '../../generated/prisma/client.js';
-import { minigameRules, versionDefinition } from '../../game/definition.js';
+import { minigameRules, gameDefinition } from '../../game/definition.js';
 import { locateRunStage } from '../../game/graph.js';
 import { readMinigameRun } from '../shared/rules.js';
 import { drawerNow, teamOf, type StoredPart, type TogetherTable } from './rules.js';
@@ -102,7 +102,7 @@ interface Service { execute: (actor: { role: 'host'; creatorId: string }, comman
  */
 export async function tickTogether(client: PrismaClient, service: Service, connected: (sessionId: string) => ReadonlySet<string>, store: (sessionId: string, playerId: string, stageRunId: string, drawing: Drawing) => Promise<string>, now = new Date()): Promise<void> {
   const stages = await client.stageRun.findMany({ where: { status: 'ACTIVE', session: { status: 'RUNNING' }, OR: [true, false].map(auto => ({ presentation: { path: ['minigame', 'together', 'auto'], equals: auto } })) },
-    include: { session: { select: { hostId: true, gameVersion: { select: { id: true, definition: true } }, players: { where: { leftAt: null }, select: { id: true, joinedAt: true } } } } }, take: 100 });
+    include: { session: { select: { hostId: true, gameVersionId: true, players: { where: { leftAt: null }, select: { id: true, joinedAt: true } } } } }, take: 100 });
   for (const stage of stages) {
     const table = readMinigameRun(stage.presentation)?.together; if (!table || table.phase === 'end') continue;
     const execute = (command: object) => service.execute({ role: 'host', creatorId: stage.session.hostId }, { formatVersion: 1, sessionId: stage.sessionId, commandId: randomUUID(), stageRunId: stage.id, ...command });
@@ -113,7 +113,7 @@ export async function tickTogether(client: PrismaClient, service: Service, conne
       if (table.phase !== 'blocked' && (joined || away.join() !== [...table.away].sort().join())) { await execute({ type: 'together.act', action: 'away', players: away }); continue; }
       if (!stage.deadlineAt) continue; const late = now.getTime() - stage.deadlineAt.getTime();
       if (table.phase === 'draw' && late >= graceMs(table) - 1500) {
-        const entry = locateRunStage(versionDefinition(stage.session.gameVersion), stage); if (entry?.stage.kind !== 'minigame') continue;
+        const entry = locateRunStage(await gameDefinition(client, stage.session.gameVersionId), stage); if (entry?.stage.kind !== 'minigame') continue;
         const settings = minigameRules(entry.stage).settings as DrawTogetherSettings;
         for (const part of table.parts.filter(part => part.turn === table.turn && !part.done)) {
           const drawings = togetherLive.drawings(stage.id, part, settings.moving ? DRAW_FRAMES_MAX : 1); if (!drawings.length) continue;

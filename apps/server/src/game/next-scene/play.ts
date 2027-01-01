@@ -1,7 +1,7 @@
 import { visiblePoints } from '../scoring/visible-points.js';
 import { COLORED_NEXT_SCENES, NEXT_SCENE_FRESH_COLORS, NEXT_SCENES, NEXT_SCENE_SLACK_MS, NEXT_SCENE_WAIT_MS, nextSceneMs, NextSceneViewSchema, type NextSceneFit, type NextSceneView, type NextUp } from '@party/contracts';
 import type { GameSession, PrismaClient, StageRun } from '../../generated/prisma/client.js';
-import { isVoteSource, type GameDefinition, versionDefinition } from '../definition.js';
+import { isVoteSource, type GameDefinition, gameDefinition } from '../definition.js';
 import { locateRunStage, nextStage, type Located } from '../graph.js';
 import type { Transaction } from '../model.js';
 import type { Award } from '../teams/teams.js';
@@ -104,17 +104,17 @@ export async function skipNextScene(tx: Transaction, session: GameSession, defin
   return run.id;
 }
 
-type Reading = Pick<Transaction, 'stageRun' | 'gameSession'>;
+type Reading = Pick<Transaction, 'stageRun' | 'gameSession' | 'gameVersion'>;
 /**
  * What Next brings, once a round's result is on and the way on is certain; null while it is not, and when nothing is left
  * to chance. Reads only: the same seed gives the scene that opens the same one.
  */
 export async function readNextUp(tx: Reading, sessionId: string): Promise<{ up: NextUp; run: StageRun } | null> {
-  const session = await tx.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { status: true, gameVersion: { select: { id: true, definition: true } } } });
+  const session = await tx.gameSession.findUniqueOrThrow({ where: { id: sessionId }, select: { status: true, gameVersionId: true } });
   if (session.status !== 'RUNNING' && session.status !== 'PAUSED') return null;
   const run = await tx.stageRun.findFirst({ where: { sessionId }, orderBy: { number: 'desc' }, include: { decision: { select: { selectedEdgeKey: true, destinationNodeKey: true } } } });
   if (!run?.revealedAt) return null;
-  const definition = versionDefinition(session.gameVersion);
+  const definition = await gameDefinition(tx, session.gameVersionId);
   const entry = locateRunStage(definition, run);
   if (!entry || isVoteSource(definition, entry.nodeKey, entry.stage.key) || moreCards(readWhoWrote(run.presentation)) || moreGeoPlaces(run.presentation)) return null;
   const next = nextStage(definition, run, run.decision ? { selectedEdgeKey: run.decision.selectedEdgeKey, destinationNodeKey: run.decision.destinationNodeKey } : null);

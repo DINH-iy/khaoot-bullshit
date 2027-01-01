@@ -1,6 +1,6 @@
 import { answerIsIn, fillPlaceholders, formatMinigameResult, isMinigameKey, lastQuestion, parseMinigameSettings, squareAt, SubmissionValueSchema, voteChoices, type PlayedAnswers, type SubmissionValue } from '@party/contracts';
 import type { PrismaClient, StageRun } from '../generated/prisma/client.js';
-import { type GameDefinition, type StageDefinition, versionDefinition } from '../game/definition.js';
+import { type GameDefinition, type StageDefinition, gameDefinition } from '../game/definition.js';
 import { locateRunStage } from '../game/graph.js';
 import type { Transaction } from '../game/model.js';
 import { keptAnswers, readQuizBoard } from '../game/quiz-board/quiz-board.js';
@@ -66,7 +66,7 @@ export async function readPlayedAnswers(client: PrismaClient, sessionId: string)
   return client.$transaction(async tx => {
     const session = await tx.gameSession.findUnique({ where: { id: sessionId }, include: { gameVersion: true } });
     roomAssert(session, 'NOT_FOUND'); roomAssert(session.status === 'FINISHED' && session.endedAt, 'INVALID_STATE');
-    const definition = versionDefinition(session.gameVersion);
+    const definition = await gameDefinition(tx, session.gameVersionId);
     const players = await tx.sessionPlayer.findMany({ where: { sessionId }, select: { id: true, displayName: true }, orderBy: { joinedAt: 'asc' } });
     const teams = await tx.sessionTeam.findMany({ where: { sessionId }, select: { id: true, name: true } });
     const runs = await tx.stageRun.findMany({ where: { sessionId }, orderBy: { number: 'asc' } });

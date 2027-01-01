@@ -18,7 +18,7 @@ import { mostLikelyReveal, mostLikelyView } from './show/most-likely.js';
 import { readCardMarks, roomCards, winnerPending } from './result-cards.js';
 import { closingView, hostFlips, isClosing } from './closing.js';
 import { currentJudgments } from './scoring/judgments.js';
-import { isVoteSource, resultCardsMode, judging, minigameRules, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition, versionDefinition } from './definition.js';
+import { isVoteSource, resultCardsMode, judging, minigameRules, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition, gameDefinition } from './definition.js';
 import { duelView } from './duel.js';
 import { readMinigameRun } from '../minigames/shared/rules.js';
 import { readGraphPlayback } from '../minigames/draw-the-graph/playback.js';
@@ -125,10 +125,10 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
     const id = GameIdSchema.safeParse(sessionId);
     requireGame(actor.success && id.success, 'FORBIDDEN');
     return await client.$transaction(async tx => {
-      const session = await tx.gameSession.findUnique({ where: { id: id.data }, include: { gameVersion: true } });
+      const session = await tx.gameSession.findUnique({ where: { id: id.data } });
       requireGame(session, 'NOT_FOUND');
       await authorize(tx, session, actor.data);
-      const definition = versionDefinition(session.gameVersion);
+      const definition = await gameDefinition(tx, session.gameVersionId);
       const current = session.status === 'LOBBY' || session.status === 'FINISHED' ? null : await tx.stageRun.findFirst({ where: { sessionId: session.id }, orderBy: { number: 'desc' } });
       const entry = current ? locateRunStage(definition, current) : null;
       requireGame(!current || entry, 'INVALID_STATE');

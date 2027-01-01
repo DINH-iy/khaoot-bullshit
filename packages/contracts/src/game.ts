@@ -980,5 +980,12 @@ export type SessionView = z.infer<typeof SessionViewSchema>;
 export const SessionChangedSchema = z.object({
   formatVersion: z.literal(1), type: z.literal('session.changed'), sessionId: GameIdSchema, revision: RevisionSchema,
 }).strict();
+// A player answered an open question and nothing else changed for the other phones (server game/answer-progress.ts):
+// the new count and who is in, to put into the view they have. A phone whose view is not the one just before reads the room.
+export const SessionProgressSchema = z.object({
+  formatVersion: z.literal(1), type: z.literal('session.progress'), sessionId: GameIdSchema, revision: RevisionSchema,
+  stageRunId: GameIdSchema, submittedCount: z.number().int().nonnegative(), answeredIds: z.array(GameIdSchema).max(500),
+}).strict();
+export type SessionProgress = z.infer<typeof SessionProgressSchema>;
 
 export { PresentationSchema };

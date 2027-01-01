@@ -2,7 +2,7 @@ import type { Server, Socket } from 'socket.io';
 import { z } from 'zod';
 import { GameIdSchema, GEO_PROBES_MAX, GeoPointSchema, geoRule, hotWord, measurePin, StrokeSchema, type GeoAnswer, type MinigameSettings } from '@party/contracts';
 import type { PrismaClient } from '../generated/prisma/client.js';
-import { minigameRules, versionDefinition } from '../game/definition.js';
+import { minigameRules, gameDefinition } from '../game/definition.js';
 import { locateRunStage } from '../game/graph.js';
 import { EligibilitySchema } from '../game/model.js';
 import { readMinigameRun } from '../minigames/shared/rules.js';
@@ -41,11 +41,11 @@ export function registerMinigameEvents(io: Server, client: PrismaClient, live: L
   const cache = new Map<string, { at: number; running: Running | null }>();
   const running = async (sessionId: string, fresh = false): Promise<Running | null> => {
     const hit = cache.get(sessionId); if (!fresh && hit && Date.now() - hit.at < 1000) return hit.running;
-    const stage = await client.stageRun.findFirst({ where: { sessionId, status: 'ACTIVE', session: { status: 'RUNNING' } }, orderBy: { number: 'desc' }, include: { session: { select: { gameVersion: { select: { id: true, definition: true } } } } } });
+    const stage = await client.stageRun.findFirst({ where: { sessionId, status: 'ACTIVE', session: { status: 'RUNNING' } }, orderBy: { number: 'desc' }, include: { session: { select: { gameVersionId: true } } } });
     let result: Running | null = null;
     const run = stage ? readMinigameRun(stage.presentation) : null;
     if (stage && run) {
-      const entry = locateRunStage(versionDefinition(stage.session.gameVersion), stage);
+      const entry = locateRunStage(await gameDefinition(client, stage.session.gameVersionId), stage);
       if (entry?.stage.kind === 'minigame') {
         const rules = minigameRules(entry.stage); const eligible = EligibilitySchema.safeParse(stage.eligibility);
         const context = rules.game === 'relay-drawing' || rules.game === 'where-in-the-world' ? await teamContext(client as unknown as Transaction, stage) : null;

@@ -1,10 +1,11 @@
 import { performance } from 'node:perf_hooks';
-import { AWARD_SECONDS, CommandReceiptSchema, GameCommandSchema, OPEN_INVITES_DEFAULT, hostPhoneMay, PLAYER_COMMANDS, SessionChangedSchema, type CommandReceipt, type GameErrorCode } from '@party/contracts';
+import { AWARD_SECONDS, CommandReceiptSchema, GameCommandSchema, OPEN_INVITES_DEFAULT, hostPhoneMay, PLAYER_COMMANDS, SessionChangedSchema, SessionProgressSchema, type CommandReceipt, type GameErrorCode } from '@party/contracts';
+import { answerProgress, progressRunBefore } from './answer-progress.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { applyCommand } from './commands.js';
 import { closeSoonWhenAllIn } from './auto-close.js';
 import type { LiveSignals } from '../minigames/tap-race/live.js';
-import { assertExecutable, contentHash, parseDefinition, versionDefinition } from './definition.js';
+import { assertExecutable, contentHash, parseDefinition, gameDefinition } from './definition.js';
 import { startingRoomSettings } from './room-settings.js';
 import { GameError, requireGame } from './errors.js';
 import type { Clock } from './timing.js';
@@ -39,12 +40,11 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
         const requestHash = contentHash(command);
         // Its room's turn first (room-queue.ts): waiting here holds no database connection; the host's commands go first.
         const committed = await roomQueue.run(command.sessionId, actor.data.role === 'host', () => client.$transaction(async tx => {
-          await tx.$executeRaw`SET LOCAL lock_timeout = '1500ms'`;
-          await tx.$executeRaw`SET LOCAL statement_timeout = '2500ms'`;
-          // One DB-owned lock for every command writer, including creation before
-          // a session row exists. Hash collisions only serialize unrelated rooms.
-          await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${command.sessionId}, 0))::text AS locked`;
-          let session = await tx.gameSession.findUnique({ where: { id: command.sessionId }, include: { gameVersion: true } });
+          // The transaction's time limits, then one DB-owned lock for every command writer, including creation before
+          // a session row exists (hash collisions only serialize unrelated rooms): one trip to the database, not three.
+          // set_config(…, true) is SET LOCAL; the limits are set before the lock is waited for (left to right).
+          await tx.$queryRaw`SELECT set_config('lock_timeout', '1500ms', true), set_config('statement_timeout', '2500ms', true), pg_advisory_xact_lock(hashtextextended(${command.sessionId}, 0))::text AS locked`;
+          let session = await tx.gameSession.findUnique({ where: { id: command.sessionId } });
           const creating = !session;
           if (!session) {
             requireGame(command.type === 'session.create', 'NOT_FOUND');
@@ -70,9 +70,12 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
           }
           requireGame(command.type !== 'session.create' || creating, 'INVALID_STATE');
           checkRevision(session, command);
-          const definition = versionDefinition(session.gameVersion);
-          requireGame(session.gameVersion.definitionFormat === definition.formatVersion && contentHash(definition) === session.gameVersion.contentHash, 'INVALID_DEFINITION');
+          // Fetched and checked (format, content hash) once per saved version: gameDefinition in definition.ts.
+          const definition = await gameDefinition(tx, session.gameVersionId);
           assertExecutable(definition);
+          // A player's answer: the round as it was, to tell whether the answer changed anything but the count (answer-progress.ts).
+          const runBefore = actor.data.role === 'player' && command.type === 'submission.submit' ? await progressRunBefore(tx, command.stageRunId) : null;
+          const sessionBefore = { state: session.state, status: session.status };
           const effect = await applyCommand(tx, session, definition, actor.data, command, receivedAt, live);
           if ((command.type === 'submission.submit' || command.type === 'minigame.move' || command.type === 'minigame.decide' || command.type === 'undercover.act') && effect.stageRunId) await closeSoonWhenAllIn(tx, session, definition, effect.stageRunId, receivedAt);
           const revision = session.revision + 1;
@@ -91,10 +94,15 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
           // Audit stores references, not jokes, answers or correct-choice data.
           await tx.auditEvent.create({ data: { sessionId: session.id, commandId: saved.id, revision, kind: type, details: { stageRunId: effect.stageRunId, submissionId: effect.submissionId, ...(effect.decision ? { routeDecision: { optionKey: effect.decision.voteSnapshot.optionKey, reason: effect.decision.reason } } : {}) } } });
           const changed = SessionChangedSchema.parse({ formatVersion: 1, type: 'session.changed', sessionId: session.id, revision });
+          const progress = runBefore && actor.data.role === 'player' ? await answerProgress(tx, definition, runBefore, sessionBefore, session.id) : null;
+          // The other phones hear only the new count; the one that answered reads its room (audienceKey names it).
+          const players = progress && actor.data.role === 'player'
+            ? { audienceKey: `progress:${actor.data.playerId}`, type: 'session.progress', payload: SessionProgressSchema.parse({ ...changed, type: 'session.progress', ...progress }) }
+            : { audienceKey: 'players', type: changed.type, payload: changed };
           await tx.outboxEvent.createMany({ data: [
             { sessionId: session.id, revision, eventIndex: 0, audience: 'HOST', audienceKey: 'host', type: changed.type, payload: changed },
             { sessionId: session.id, revision, eventIndex: 1, audience: 'DISPLAY', audienceKey: 'display', type: changed.type, payload: changed },
-            { sessionId: session.id, revision, eventIndex: 2, audience: 'PLAYER', audienceKey: 'players', type: changed.type, payload: changed },
+            { sessionId: session.id, revision, eventIndex: 2, audience: 'PLAYER', ...players },
           ] });
           return { receipt: result, replayed: false, whoWroteDone: effect.whoWroteDone };
         }, { isolationLevel: 'ReadCommitted', maxWait: 2000, timeout: 5000 }));

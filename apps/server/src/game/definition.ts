@@ -380,6 +380,23 @@ export function versionDefinition(version: { id: string; definition: unknown }):
   if (versions.size > VERSION_CACHE) versions.delete(versions.keys().next().value!);
   return definition;
 }
+/**
+ * A saved version's definition by its id: fetched from the database, parsed and checked against its format and content
+ * hash once, then kept (versions never change: the database refuses it). Before, every answer and every room read fetched
+ * the whole game again and every command recomputed its content hash: on a Raspberry Pi, a large share of each answer.
+ */
+type VersionReader = { gameVersion: { findUnique(args: { where: { id: string }; select: { id: true; definition: true; definitionFormat: true; contentHash: true } }): PromiseLike<{ id: string; definition: unknown; definitionFormat: number; contentHash: string } | null> } };
+const checked = new Set<string>();
+export async function gameDefinition(db: VersionReader, versionId: string): Promise<GameDefinition> {
+  const cached = checked.has(versionId) ? versions.get(versionId) : undefined;
+  if (cached) { versions.delete(versionId); versions.set(versionId, cached); return cached; }
+  const version = await db.gameVersion.findUnique({ where: { id: versionId }, select: { id: true, definition: true, definitionFormat: true, contentHash: true } });
+  if (!version) throw new GameError('NOT_FOUND');
+  const definition = versionDefinition(version);
+  if (version.definitionFormat !== definition.formatVersion || contentHash(definition) !== version.contentHash) throw new GameError('INVALID_DEFINITION');
+  checked.add(versionId); if (checked.size > VERSION_CACHE * 4) checked.clear();
+  return definition;
+}
 function deepFreeze<T>(value: T): T {
   if (value && typeof value === 'object' && !Object.isFrozen(value)) { Object.freeze(value); for (const part of Object.values(value)) deepFreeze(part); }
   return value;

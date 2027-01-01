@@ -6,7 +6,7 @@ import { createSyncLimit } from './sync-limit.js';
 import { z } from 'zod';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { prepareBorders } from '../minigames/where-in-the-world/modes.js';
-import { BeforeAnswersUploadSchema, RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, ChatGifSendSchema, hostPhoneMay, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, MediaStatusSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, paperTone, RoomSnapshotSchema, SessionChangedSchema, type RoomReply, type RoomSnapshot, PlayerLookSchema, defaultLook } from '@party/contracts';
+import { BeforeAnswersUploadSchema, RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, ChatGifSendSchema, hostPhoneMay, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, MediaStatusSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, paperTone, RoomSnapshotSchema, SessionChangedSchema, SessionProgressSchema, type RoomReply, type RoomSnapshot, PlayerLookSchema, defaultLook } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import type { TokenVerifier } from '../auth/auth.js';
@@ -17,7 +17,7 @@ import { createGameService } from '../game/service.js';
 import { readSessionView } from '../game/views.js';
 import { actorKey, authorize } from '../game/model.js';
 import { closeExpiredStages } from '../game/timing.js';
-import { versionDefinition } from '../game/definition.js';
+import { gameDefinition } from '../game/definition.js';
 import { readUndoOffer } from '../game/undo.js';
 import { readBenchQuestions } from '../game/bench-jump.js';
 import { QUESTION_KINDS, readHostOrder, readQuestionNumber, readSceneNumber } from '../game/running-order.js';
@@ -215,9 +215,9 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     try {
       requireOrigin(request); roomAssert(limiter.allow(`look:${request.ip}`, 120), 'RATE_LIMITED');
       const code = RoomCodeSchema.safeParse((request.params as { roomCode?: string }).roomCode); roomAssert(code.success, 'INVALID_COMMAND');
-      const room = await client.gameSession.findUnique({ where: { roomCode: code.data }, select: { id: true, status: true, state: true, gameVersion: { select: { id: true, definition: true } } } });
+      const room = await client.gameSession.findUnique({ where: { roomCode: code.data }, select: { id: true, status: true, state: true, gameVersionId: true } });
       roomAssert(room && room.status !== 'FINISHED', 'ROOM_NOT_AVAILABLE');
-      const definition = versionDefinition(room.gameVersion);
+      const definition = await gameDefinition(client, room.gameVersionId);
       const look = definition.presentation;
       const state = readRoomState(room.state); const themes = withRoomTone(look?.theme ? [look.theme] : [], paperTone(look?.theme), state.paperTone);
       const [joining, players] = await Promise.all([people.joinInfo(room.id, state), client.sessionPlayer.count({ where: { sessionId: room.id, leftAt: null } })]);
@@ -714,6 +714,13 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
             io.to(`${audience}:${event.sessionId}`).emit('room.changed', data);
             if (data.revision > (announced.get(event.sessionId) ?? -1)) announced.set(event.sessionId, data.revision);
             if (audience === 'host') minigames.roomChanged(event.sessionId);
+          } else if (event.type === 'session.progress' && event.audience === 'PLAYER' && /^progress:[0-9a-f-]{36}$/.test(event.audienceKey)) {
+            // A player's answer that changed nothing else (game/answer-progress.ts): that phone reads its room, the others take the count.
+            const data = SessionProgressSchema.parse(event.payload); roomAssert(data.sessionId === event.sessionId, 'INVALID_STATE');
+            const own = `player:${event.sessionId}:${event.audienceKey.slice(9)}`;
+            io.to(own).emit('room.changed', SessionChangedSchema.parse({ formatVersion: 1, type: 'session.changed', sessionId: data.sessionId, revision: data.revision }));
+            io.to(`player:${event.sessionId}`).except(own).emit('room.progress', data);
+            if (data.revision > (announced.get(event.sessionId) ?? -1)) announced.set(event.sessionId, data.revision);
           } else if (event.type !== 'submission.saved') throw new RoomError('INVALID_STATE');
           // (submission.saved: no longer written, nobody listened to it; a row from before an update is just marked sent.)
           sent.push(event.id);

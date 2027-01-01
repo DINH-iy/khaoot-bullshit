@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Drawing, DrawTogetherSettings } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
-import { minigameRules, versionDefinition } from '../game/definition.js';
+import { minigameRules, gameDefinition } from '../game/definition.js';
 import { locateRunStage } from '../game/graph.js';
 import { mayOpenPart } from '../minigames/draw-together/view.js';
 import { readMinigameRun } from '../minigames/shared/rules.js';
@@ -26,7 +26,7 @@ export const drawingStore = (client: PrismaClient, config: Config) => { const ke
 /** Whether this screen may open a part of a Draw together round that is still going on. */
 export async function mayOpenDrawing(client: PrismaClient, asset: { id: string; sessionId: string; stage: { presentation: unknown; nodeKey: string; stageKey: string } | null }, principal: Principal): Promise<boolean> {
   const table = readMinigameRun(asset.stage?.presentation)?.together; if (!table || !asset.stage) return false;
-  const session = await client.gameSession.findUnique({ where: { id: asset.sessionId }, select: { gameVersion: { select: { id: true, definition: true } } } }); if (!session) return false;
-  const entry = locateRunStage(versionDefinition(session.gameVersion), asset.stage as Parameters<typeof locateRunStage>[1]); if (entry?.stage.kind !== 'minigame') return false;
+  const session = await client.gameSession.findUnique({ where: { id: asset.sessionId }, select: { gameVersionId: true } }); if (!session) return false;
+  const entry = locateRunStage(await gameDefinition(client, session.gameVersionId), asset.stage as Parameters<typeof locateRunStage>[1]); if (entry?.stage.kind !== 'minigame') return false;
   return mayOpenPart(table, minigameRules(entry.stage).settings as DrawTogetherSettings, asset.id, { playerId: principal.actor.role === 'player' ? principal.actor.playerId : null, host: principal.actor.role === 'host' && !principal.actor.actingPlayerId });
 }

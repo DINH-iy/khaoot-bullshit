@@ -1,7 +1,7 @@
 import { visiblePoints } from '../game/scoring/visible-points.js';
 import { defaultLook, PlayerLookSchema, SubmissionValueSchema, TeamCelebrationSchema, TEXT_DEFAULTS, type Gallery, type GalleryItem } from '@party/contracts';
 import type { PrismaClient } from '../generated/prisma/client.js';
-import { versionDefinition } from '../game/definition.js';
+import { gameDefinition } from '../game/definition.js';
 import { locateRunStage } from '../game/graph.js';
 import { sharedFinaleSlides } from '../game/show/finale.js';
 import { teamStandings } from '../game/teams/team-views.js';
@@ -33,7 +33,7 @@ export async function readGallery(client: PrismaClient, sessionId: string, reten
   return client.$transaction(async tx => {
     const session = await tx.gameSession.findUnique({ where: { id: sessionId }, include: { gameVersion: true } });
     roomAssert(session, 'NOT_FOUND'); roomAssert(session.status === 'FINISHED', 'INVALID_STATE');
-    const definition = versionDefinition(session.gameVersion);
+    const definition = await gameDefinition(tx, session.gameVersionId);
     const [players, teams, runs, submissions, assets, totals] = await Promise.all([
       tx.sessionPlayer.findMany({ where: { sessionId }, select: { id: true, displayName: true, look: true }, orderBy: { joinedAt: 'asc' } }),
       tx.sessionTeam.findMany({ where: { sessionId }, select: { id: true, name: true, celebration: true } }),

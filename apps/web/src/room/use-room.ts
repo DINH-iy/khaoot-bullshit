@@ -22,7 +22,7 @@ const SCREEN_GAP_MS = 150;
 const SLOW_SYNC_MS = 60_000;
 import { MapTurnSchema, type MapTurn } from '../minigames/where-in-the-world/host-turn.js';
 import { StreetLookSchema, type StreetLook } from '../minigames/where-in-the-world/street-look.js';
-import { QuizBoardPushSchema, type QuizBoardPush, MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, type MediaReady, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, GameErrorCodeSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
+import { QuizBoardPushSchema, SessionProgressSchema, type QuizBoardPush, MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, type MediaReady, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, GameErrorCodeSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
 
 /** How long an action may wait for the server before it shows as “Not confirmed yet”. */
 const LATE_MS = 2500;
@@ -274,6 +274,17 @@ export function useRoom(sessionId: string | undefined, display = false) {
       if (event.success && event.data.sessionId === sessionId && event.data.revision > (latestRef.current?.view.revision ?? -1)) run();
     };
     socket.on('room.changed', input => syncIfNew(input, requestSync));
+    // Somebody else answered an open question and nothing else changed (server game/answer-progress.ts): the count and
+    // the faces go into the view this phone has. Not the view just before it: the room is read instead.
+    socket.on('room.progress', (input: unknown) => {
+      const event = SessionProgressSchema.safeParse(input); const current = latestRef.current;
+      if (!mounted || !event.success || event.data.sessionId !== sessionId || !current || event.data.revision <= current.view.revision) return;
+      const stage = current.view.stage;
+      if (event.data.revision !== current.view.revision + 1 || !stage || stage.id !== event.data.stageRunId) { requestSync(); return; }
+      const counted: typeof stage = Object.assign({}, stage, { submittedCount: event.data.submittedCount }, stage.answeredIds ? { answeredIds: event.data.answeredIds } : {});
+      const next: typeof current = { ...current, view: { ...current.view, revision: event.data.revision, stage: counted } };
+      latestRef.current = next; setSnapshot(next);
+    });
     socket.on('room.pool-shot', input => syncIfNew(input, () => { clearTimeout(debounce); debounce = undefined; firstAsk = undefined; void sync(); }));
     socket.on('quiz-board.now', (input: unknown) => { const parsed = QuizBoardPushSchema.safeParse(input); if (mounted && parsed.success) setBoardNow(parsed.data); });
     socket.on('presence.changed', requestSync);
