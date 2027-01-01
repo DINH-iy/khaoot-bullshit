@@ -10,6 +10,7 @@ const server = 'http://127.0.0.1:3001';
 export default defineConfig({
   plugins: [splitTexts(), sourceTags(), react(), patchNotes(), compressAssets()],
   // The size report recompresses the bundles on every Pi release without changing the files served.
-  build: { reportCompressedSize: false },
+  // Built beside the live files, which the running server keeps serving; tooling/publish-dist.mjs swaps them in when done.
+  build: { reportCompressedSize: false, outDir: 'dist-next', emptyOutDir: true },
   server: { port: 5173, strictPort: true, proxy: { '/api': { target: server, changeOrigin: false }, '/socket.io': { target: server, changeOrigin: false, ws: true } } },
 });

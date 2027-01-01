@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "node ../../scripts/i18n/text-keys.mjs && node ../../node_modules/typescript-native/bin/tsc --noEmit && vite build",
-    "bundle": "vite build",
+    "build": "node ../../scripts/i18n/text-keys.mjs && node ../../node_modules/typescript-native/bin/tsc --noEmit && vite build && node tooling/publish-dist.mjs",
+    "bundle": "vite build && node tooling/publish-dist.mjs",
     "typecheck": "node ../../scripts/i18n/text-keys.mjs && node ../../node_modules/typescript-native/bin/tsc --noEmit"
   },
   "dependencies": {
