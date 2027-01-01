@@ -25,7 +25,7 @@ const pick = list => list[Math.floor(Math.random() * list.length)];
 const between = (min, max) => min + Math.random() * (max - min);
 const whole = (min, max) => Math.floor(between(min, max + 1));
 const delay = ms => new Promise(done => setTimeout(done, Math.max(0, ms)));
-const until = (time, sleep = delay) => sleep(time - Date.now());
+const until = (time, sleep = delay) => sleep(Math.max(0, time - Date.now()));
 const noteOf = helpers => (label, code) => helpers.note?.(label, code);
 
 // Brick Rally on a small map of four bricks: a paddle that follows the ball clears it in 9–30 s about half the time,
@@ -147,7 +147,7 @@ const PLAYERS = {
   async reaction({ device, stageRunId, settings, start, sleep }) {
     const goAt = await new Promise(resolve => {
       const shown = minigameOf(device)?.goAt; if (shown && device.view.stage.id === stageRunId) { resolve(Date.parse(shown)); return; }
-      const timer = setTimeout(() => { device.socket.off('minigame.go', heard); resolve(null); }, (settings.maxWaitMs ?? 6000) + 5000 - (Date.now() - start));
+      const timer = setTimeout(() => { device.socket.off('minigame.go', heard); resolve(null); }, Math.max(0, (settings.maxWaitMs ?? 6000) + 5000 - (Date.now() - start)));
       function heard(data) { if (data?.stageRunId !== stageRunId) return; clearTimeout(timer); device.socket.off('minigame.go', heard); resolve(Date.parse(data.goAt)); }
       device.socket.on('minigame.go', heard);
     });
@@ -299,10 +299,13 @@ async function relay({ device, stageRunId, minigame, helpers, sleep, note }) {
     await until(from + 200, sleep); if (!running(device, stageRunId)) return null;
     const drawing = scribble(undefined, whole(2, 4));
     for (const [strokeId, stroke] of drawing.strokes.entries()) {
+      // As relay-drawing.tsx: the new points every 100 ms while the stroke grows, then the finished stroke whole.
+      let sent = 0;
       for (let points = 4; points <= stroke.p.length && Date.now() < to - 1500; points += 8) {
-        device.socket.volatile.emit('drawing.stroke', { stageRunId, turn, strokeId, stroke: { ...stroke, p: stroke.p.slice(0, points) }, count: strokeId + 1 }); note('live strokes', 'sent');
-        await sleep(100);
+        device.socket.volatile.emit('drawing.stroke', { stageRunId, turn, strokeId, stroke: { ...stroke, p: stroke.p.slice(sent, points) }, count: strokeId + 1, ...(sent ? { from: sent } : {}) }); note('live strokes', 'sent');
+        sent = points; await sleep(100);
       }
+      if (sent && Date.now() < to - 1500) { device.socket.volatile.emit('drawing.stroke', { stageRunId, turn, strokeId, stroke, count: strokeId + 1 }); note('live strokes', 'sent'); }
     }
     await until(to - 900, sleep);
     try { const assetId = await uploadDrawing(device, helpers, { purpose: 'part', drawing }); await tryCommand(device, helpers, 'minigame.part', { type: 'minigame.part', stageRunId, turn, assetId }); }
@@ -319,18 +322,17 @@ async function relay({ device, stageRunId, minigame, helpers, sleep, note }) {
 // the guesses of your own drawing (the scenes set the drawers to decide).
 async function together({ device, stageRunId, helpers, sleep, note }) {
   const act = (label, extra) => tryCommand(device, helpers, `together.act ${label}`, { type: 'together.act', stageRunId, action: label, ...extra });
-  const done = new Set(); const self = me(device); const started = Date.now();
+  const done = new Set(); const self = me(device);
   for (let guard = 0; guard < 400 && running(device, stageRunId); guard++) {
     const table = minigameOf(device)?.together; if (!table) { await nextChange(device); continue; }
     const own = table.own; const key = `${table.phase}:${table.turn}:${table.show}`;
-    if (process.env.MG_DEBUG && !done.has('dbg' + key)) { done.add('dbg' + key); console.error('DBG phase', key, Date.now() - started, self.slice(0, 6), JSON.stringify(table.teams.map(team => team.away.length)), JSON.stringify(device.snapshot.players.map(p => p.connected ?? p.online ?? p.status))); }
     if (table.phase === 'end' || table.phase === 'blocked') break;
     if (table.phase === 'pick' && own?.ideas.length && !own.picks.some(entry => entry.playerId === self) && !done.has(key)) {
       done.add(key); await sleep(between(500, 3000)); await act('pick', { idea: whole(0, own.ideas.length - 1) });
     } else if (table.phase === 'ready' && own && !own.ready && !done.has(key)) {
       done.add(key); await sleep(between(300, 1500)); await act('ready', { turn: table.turn });
     } else if (table.phase === 'draw' && !done.has(key)) {
-      done.add(key); if (process.env.MG_DEBUG) console.error('DBG draw seen', Date.now() - started, self.slice(0, 6));
+      done.add(key);
       const parts = (table.teams.find(team => team.members.includes(self))?.parts ?? []).filter(part => (part.by ?? part.playerId) === self && !part.done);
       for (const part of parts) {
         const drawing = scribble(part, whole(2, 5)); const drawEnd = Date.now() + between(3000, 8000);
@@ -341,7 +343,7 @@ async function together({ device, stageRunId, helpers, sleep, note }) {
           }
         }
         try { const assetId = await uploadDrawing(device, helpers, { purpose: 'part', drawing, together: { turn: table.turn, paper: part.paper, part: part.part } }); await act('done', { turn: table.turn, paper: part.paper, part: part.part, assets: [assetId] }); }
-        catch (error) { if (process.env.MG_DEBUG) console.error('DBG upload', error.message, Date.now() - started, JSON.stringify(minigameOf(device)?.together?.phase), JSON.stringify(part), table.turn); }
+        catch { /* counted by uploadDrawing */ }
       }
     } else if (table.phase === 'guess' && own) {
       if (own.drew) { if (own.bet === null && !done.has(`bet:${key}`)) { done.add(`bet:${key}`); await sleep(between(500, 3000)); await act('bet', { show: table.show, yes: Math.random() < 0.6 }); } }

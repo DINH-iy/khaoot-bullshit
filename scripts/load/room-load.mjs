@@ -12,6 +12,7 @@ import os from 'node:os';
 import { parseArgs } from 'node:util';
 import { loadLocalEnvironment } from '../database/environment.mjs';
 import { connectRoom, cookieJar, emitReply, mixedGame, quizDefinition, request, sleep, spread } from './client.mjs';
+import { driveHost, minigameLabels, minigameScenes, playMinigame as playGame } from './minigames.mjs';
 
 const { values: options } = parseArgs({ options: {
   url: { type: 'string', default: 'http://127.0.0.1:4173' },
@@ -29,13 +30,13 @@ const { values: options } = parseArgs({ options: {
   help: { type: 'boolean', default: false },
 } });
 if (options.help) {
-  console.log('npm run load:room -- [--url http://127.0.0.1:4173] [--origin https://party.example] [--owner-token …] [--phones 40] [--questions 3] [--burst-ms 1500] [--game mix|quiz] [--drop 10] [--upload-mbps 4] [--one-address] [--polling] [--json]');
+  console.log('npm run load:room -- [--url http://127.0.0.1:4173] [--origin https://party.example] [--owner-token …] [--phones 40] [--questions 3] [--burst-ms 1500] [--game mix|minigames|all|quiz] [--drop 10] [--upload-mbps 4] [--one-address] [--polling] [--json]');
   process.exit(0);
 }
 const num = (name, min, max) => { const value = Number(options[name]); if (!Number.isInteger(value) || value < min || value > max) throw new Error(`--${name} must be a whole number from ${min} to ${max}.`); return value; };
 const uploadMbps = num('upload-mbps', 0, 1000); const phoneCount = num('phones', 1, 500); const questions = num('questions', 1, 50); const burstMs = num('burst-ms', 0, 60000); const dropCount = Math.min(num('drop', 0, 500), phoneCount);
-if (!['mix', 'quiz'].includes(options.game)) throw new Error('--game must be mix (a game night with every kind of scene) or quiz (--questions choice questions).');
-const mix = options.game === 'mix';
+if (!['mix', 'minigames', 'all', 'quiz'].includes(options.game)) throw new Error('--game must be mix (a game night with every kind of scene), minigames (every minigame), all (both) or quiz (--questions choice questions).');
+const mix = options.game !== 'quiz';
 const base = options.url.replace(/\/+$/, ''); const origin = options.origin ?? new URL(base).origin;
 loadLocalEnvironment();
 const ownerToken = options['owner-token'] ?? process.env.LOAD_OWNER_TOKEN ?? process.env.LOCAL_OWNER_TOKEN;
@@ -62,7 +63,7 @@ const stats = {
   // --game mix: each kind of scene on its own (answers, how long Next took to reach every phone).
   scenes: new Map(),
   // Pictures and drawings: sending them (as the app does; a refusal as busy is tried again by hand, as a player would) and loading them.
-  upload: [], uploadCodes: {}, uploadRetries: 0, liveTaps: 0, raceBars: 0, pictures: [], pictureBytes: 0, pictureCodes: {},
+  upload: [], uploadCodes: {}, uploadRetries: 0, liveTaps: 0, raceBars: 0, gameNotes: {}, pictures: [], pictureBytes: 0, pictureCodes: {},
 };
 const sceneStats = label => { if (!stats.scenes.has(label)) stats.scenes.set(label, { answer: [], codes: {}, next: [], scenes: 0 }); return stats.scenes.get(label); };
 const count = (table, code) => { table[code] = (table[code] ?? 0) + 1; };
@@ -190,7 +191,7 @@ async function run() {
   // The owner signs in, imports the quiz and opens a practice room of it (the editor's Game preview).
   await http('/api/host/claim', { token: ownerToken }, { jar: owner });
   const gameId = randomUUID(); const title = `Load test ${new Date().toISOString().slice(0, 16)}`;
-  const game = mix ? mixedGame({ title, seconds: 60 }) : { text: JSON.stringify(quizDefinition({ questions, durationMs: 60_000, title }).definition), labelOf: () => 'quiz' };
+  const game = mix ? gameNight(title) : { text: JSON.stringify(quizDefinition({ questions, durationMs: 60_000, title }).definition), labelOf: () => 'quiz' };
   labelOf = game.labelOf;
   const draft = await http('/api/host/games/import', { gameId, text: game.text }, { jar: owner }); cleanup.gameId = gameId;
   const sessionId = randomUUID();
@@ -286,6 +287,15 @@ async function run() {
 
 // ---------- --game mix: every scene in order, as people play it ----------
 let labelOf = () => null;
+// The game night: the mixed game, every minigame (minigames.mjs), or the one after the other.
+function gameNight(title) {
+  const mixed = mixedGame({ title, seconds: 60 }); if (options.game === 'mix') return mixed;
+  const night = JSON.parse(mixed.text); const games = minigameScenes(60, { phones: phoneCount, ...(options.game === 'minigames' ? { skip: [] } : {}) });
+  night.scenes = options.game === 'all' ? [...night.scenes, ...games] : games;
+  return { text: JSON.stringify(night), labelOf: prompt => minigameLabels.find(([start]) => typeof prompt === 'string' && prompt.startsWith(start))?.[1] ?? mixed.labelOf(prompt) };
+}
+// What minigames.mjs needs to play a round as the app does.
+const gameHelpers = { command: (device, body) => command(device, body), sleep, base, origin, note: (label, code) => { if (measuring) count(stats.gameNotes, `${label} ${code}`); } };
 const labelFor = view => view?.stage ? labelOf(view.stage.prompt) ?? view.stage.kind : 'end';
 const pick = list => list[Math.floor(Math.random() * list.length)];
 // What a phone answers on the scene it shows, as a player would (null: nothing for this phone to answer there).
@@ -298,6 +308,8 @@ function answerFor(device) {
   if (stage.kind === 'aboutplayer') { const card = stage.aboutPlayer; return card && !card.own ? { kind: 'pick', index: Math.floor(Math.random() * card.options.length) } : null; }
   // A minigame is played from its start (after the countdown): `at` is when its result goes, `taps` a tap race's live counts.
   if (stage.kind === 'minigame' && stage.minigame?.startsAt) {
+    // The mixed game's own three (client.mjs); every other one is played by minigames.mjs.
+    if (!/^Mixed (tap race|coin|map):/.test(stage.prompt ?? '')) return { play: true };
     const start = Date.parse(stage.minigame.startsAt); const game = stage.minigame.game;
     if (game === 'tap-race') return { minigame: { at: start + stage.minigame.settings.seconds * 1000, taps: start, value: { kind: 'minigame', value: 0 } } };
     if (game === 'heads-or-tails') return { minigame: { at: start + 300 + Math.random() * 4000, value: { kind: 'minigame', value: Math.round(Math.random()) } } };
@@ -403,9 +415,13 @@ async function playMixed(firstStageId, { host, display, phones, changeScene, hos
     const looking = lookAtPictures(host, phones, screens);
     if (values.length) {
       setBurst(true);
-      const addTime = host.view.stage?.deadlineAt ? sleep(burstMs / 2).then(() => hostPress('stage.timer', { stageRunId: stageId, change: { kind: 'add', ms: 10_000 } }).catch(() => undefined)) : Promise.resolve();
+      // The host presses what a minigame needs (Draw together, Undercover) while the phones play.
+      const hosting = host.view.stage?.kind === 'minigame' ? driveHost(host, host.view.stage, gameHelpers).catch(error => count(table.codes, `host ${error.message}`)) : Promise.resolve();
+      // +10 s while answers come in, except in a minigame (it moves Draw together's step clock).
+      const addTime = host.view.stage?.deadlineAt && host.view.stage.kind !== 'minigame' ? sleep(burstMs / 2).then(() => hostPress('stage.timer', { stageRunId: stageId, change: { kind: 'add', ms: 10_000 } }).catch(() => undefined)) : Promise.resolve();
       await Promise.all(values.map(async ([device, chosen]) => { let value = chosen;
-        if (value.minigame) value = await playMinigame(device, stageId, value.minigame);
+        if (value.play) { value = await playGame(device, device.view.stage, gameHelpers).catch(error => { count(table.codes, `play ${error.message}`); return null; }); if (!value) return; }
+        else if (value.minigame) value = await playMinigame(device, stageId, value.minigame);
         else await sleep(Math.random() * burstMs);
         // A picture or a drawing is sent first, as the app does; the answer then names it.
         if (value.upload) { const assetId = await sendFile(device, value.kind).catch(error => { count(table.codes, `upload ${error.message}`); return null; }); if (!assetId) return; value = value.kind === 'media' ? { kind: 'media', assetId } : { kind: 'drawing', assetId }; }
@@ -413,7 +429,7 @@ async function playMixed(firstStageId, { host, display, phones, changeScene, hos
         try { await command(device, { type: 'submission.submit', stageRunId: stageId, value }); const ms = performance.now() - start; stats.answer.push(ms); table.answer.push(ms); count(stats.answerCodes, 'ok'); count(table.codes, 'ok'); }
         catch (error) { count(stats.answerCodes, error.message); count(table.codes, error.message); }
       }));
-      await addTime; setBurst(false);
+      await addTime; await hosting; setBurst(false);
     }
     await looking;
     await sleep(300);
@@ -479,7 +495,7 @@ const result = {
   reconnect: { dropped: dropCount, connectedMs: spread(stats.reconnect), syncedMs: spread(stats.reconnectSynced), failed: stats.reconnectFailed },
   otherErrors: stats.errors,
   uploadMs: spread(stats.upload), uploadCodes: stats.uploadCodes, uploadRetries: stats.uploadRetries,
-  liveTaps: stats.liveTaps, raceBars: stats.raceBars,
+  liveTaps: stats.liveTaps, raceBars: stats.raceBars, gameNotes: stats.gameNotes,
   pictureMs: spread(stats.pictures), pictureMb: Math.round(stats.pictureBytes / 1024 / 102.4) / 10, pictureCodes: stats.pictureCodes,
   game: options.game,
   byScene: Object.fromEntries([...stats.scenes].map(([label, table]) => [label, { scenes: table.scenes, answerMs: spread(table.answer), answerCodes: table.codes, nextToAllPhonesMs: spread(table.next) }])),
@@ -511,6 +527,7 @@ else {
   if (result.uploadMs.count || Object.keys(result.uploadCodes).length) row('Picture or drawing sent ms', ms(result.uploadMs), `${codes(result.uploadCodes)}; ${result.uploadRetries} tried again after "busy"`);
   if (result.pictureMs.count || Object.keys(result.pictureCodes).length) row('Picture loaded ms', ms(result.pictureMs), `${result.pictureMb} MB; ${codes(result.pictureCodes)}`);
   if (result.liveTaps) row('Tap race: live counts sent', String(result.liveTaps), `${result.raceBars} race-bar updates received on all screens`);
+  if (Object.keys(result.gameNotes).length) row('Minigames: moves, live events', Object.values(result.gameNotes).reduce((a, b) => a + b, 0).toString(), Object.entries(result.gameNotes).map(([key, n]) => `${key} ×${n}`).join(', '));
   if (Object.keys(result.otherErrors).length) row('Other errors', codes(result.otherErrors));
   if (mix) {
     console.log(`\n${'By scene'.padEnd(38)} ${'answer p50 / p95 / max'.padEnd(22)} Next → every phone p50 / max; answers`);
