@@ -112,9 +112,13 @@ export function mixedGame({ title = 'Load test game night', seconds = 60 } = {})
     { id: 'alone', type: 'end-teams' },
     { id: 'scores', type: 'scoreboard', title: 'Mixed scores', show: 'players' },
     { id: 'speed', type: 'quiz', question: 'Mixed speed quiz: 7 × 8?', answers: ['56', '54', '64'], correct: '56', places: [10, 6, 3], seconds },
+    // Minigames: a tap race (live tap counts 4 times a second, then every result at the same moment), a coin and a map pin.
+    { id: 'taps', type: 'minigame', game: 'tap-race', question: 'Mixed tap race: tap as fast as you can!', settings: { seconds: 10 }, points: [10, 6, 3], seconds: 30 },
+    { id: 'coin', type: 'minigame', game: 'heads-or-tails', question: 'Mixed coin: heads or tails?', points: [10], seconds: 20 },
+    { id: 'map', type: 'minigame', game: 'where-in-the-world', question: 'Mixed map: where is Paris?', seconds: 30, settings: { answer: { kind: 'spot', at: { lat: 48.8566, lon: 2.3522 }, name: 'Paris, France' }, clue: 'name' }, scoring: { kind: 'halve', distance: 1500, points: 10 } },
   ];
   const labels = [['Mixed quiz', 'quiz'], ['Mixed poll', 'poll'], ['Mixed number', 'number'], ['Mixed order', 'order'], ['Mixed writing', 'writing'],
-    ['Mixed upload', 'photo upload'], ['Mixed photo vote', 'photo vote'], ['Mixed drawing vote', 'drawing vote'], ['Mixed drawing', 'drawing'], ['Mixed vote', 'vote'], ['Mixed likely', 'most likely'], ['Mixed team quiz', 'team quiz (captains)'], ['Mixed speed quiz', 'speed quiz']];
+    ['Mixed upload', 'photo upload'], ['Mixed photo vote', 'photo vote'], ['Mixed drawing vote', 'drawing vote'], ['Mixed drawing', 'drawing'], ['Mixed vote', 'vote'], ['Mixed likely', 'most likely'], ['Mixed tap race', 'tap race'], ['Mixed coin', 'heads or tails'], ['Mixed map', 'where in the world'], ['Mixed team quiz', 'team quiz (captains)'], ['Mixed speed quiz', 'speed quiz']];
   const labelOf = prompt => labels.find(([start]) => typeof prompt === 'string' && prompt.startsWith(start))?.[1] ?? null;
   return { text: JSON.stringify({ title, scenes }), labelOf };
 }

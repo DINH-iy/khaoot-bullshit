@@ -62,7 +62,7 @@ const stats = {
   // --game mix: each kind of scene on its own (answers, how long Next took to reach every phone).
   scenes: new Map(),
   // Pictures and drawings: sending them (as the app does; a refusal as busy is tried again by hand, as a player would) and loading them.
-  upload: [], uploadCodes: {}, uploadRetries: 0, pictures: [], pictureBytes: 0, pictureCodes: {},
+  upload: [], uploadCodes: {}, uploadRetries: 0, liveTaps: 0, raceBars: 0, pictures: [], pictureBytes: 0, pictureCodes: {},
 };
 const sceneStats = label => { if (!stats.scenes.has(label)) stats.scenes.set(label, { answer: [], codes: {}, next: [], scenes: 0 }); return stats.scenes.get(label); };
 const count = (table, code) => { table[code] = (table[code] ?? 0) + 1; };
@@ -133,6 +133,8 @@ function screen(name, role, socket, sessionId) {
     self.view = { ...self.view, revision: input.revision, stage: { ...self.view.stage, deadlineAt: input.deadlineAt, pausedRemainingMs: input.pausedRemainingMs } };
     for (const waiter of [...waiters]) waiter();
   });
+  // A tap race's bars (every screen, at most four a second).
+  socket.on('minigame.progress', () => { if (measuring) stats.raceBars++; });
   socket.on('presence.changed', request);
   socket.on('room.ping', (_input, ack) => { if (typeof ack === 'function') ack(); });
   // As use-room.ts: read the room only when the heartbeat says this screen is behind, or once a minute.
@@ -294,6 +296,14 @@ function answerFor(device) {
   if (stage.kind === 'mostlikely') return others.length ? { kind: 'likely', playerId: pick(others).id } : null;
   if (stage.kind === 'whowrote') { const card = stage.whoWrote; const names = (card?.candidates ?? []).filter(id => id !== me); return card && !card.own && names.length ? { kind: 'author', playerId: pick(names) } : null; }
   if (stage.kind === 'aboutplayer') { const card = stage.aboutPlayer; return card && !card.own ? { kind: 'pick', index: Math.floor(Math.random() * card.options.length) } : null; }
+  // A minigame is played from its start (after the countdown): `at` is when its result goes, `taps` a tap race's live counts.
+  if (stage.kind === 'minigame' && stage.minigame?.startsAt) {
+    const start = Date.parse(stage.minigame.startsAt); const game = stage.minigame.game;
+    if (game === 'tap-race') return { minigame: { at: start + stage.minigame.settings.seconds * 1000, taps: start, value: { kind: 'minigame', value: 0 } } };
+    if (game === 'heads-or-tails') return { minigame: { at: start + 300 + Math.random() * 4000, value: { kind: 'minigame', value: Math.round(Math.random()) } } };
+    if (game === 'where-in-the-world') return { minigame: { at: start + 2000 + Math.random() * 8000, value: { kind: 'minigame', value: 0, pin: { lat: 40 + Math.random() * 15, lon: -5 + Math.random() * 20 } } } };
+    return null;
+  }
   const input = stage.kind === 'collect' ? stage.input : null;
   if (input?.kind === 'media') return { kind: 'media', upload: true };
   if (input?.kind === 'drawing') return { kind: 'drawing', upload: true };
@@ -338,6 +348,18 @@ async function sendFile(device, kind) {
     throw new Error(code);
   }
 }
+// A minigame as a phone plays it. A tap race: the count goes to the server every 250 ms while it grows (use-room's
+// minigame.taps), and the result when time is up (every phone at about the same moment). Other games: the result at `at`.
+async function playMinigame(device, stageRunId, { at, taps, value }) {
+  if (taps !== undefined) {
+    await sleep(Math.max(0, taps - Date.now())); let count = 0;
+    while (Date.now() < at - 50) { count += 3 + Math.floor(Math.random() * 4); device.socket.emit('minigame.taps', { stageRunId, count }); stats.liveTaps++; await sleep(250); }
+    value = { ...value, value: count };
+  }
+  // A phone's own little delay: the network and its clock.
+  await sleep(Math.max(0, at - Date.now()) + Math.random() * 150);
+  return value;
+}
 // Loading the pictures of a vote as the screens do: every entry on the host's and the shared screen, the first six on a phone (the rest load as it scrolls).
 async function lookAtPictures(host, phones, screens) {
   const ballot = (await host.until(view => Boolean(view.stage), 5000).catch(() => null))?.stage?.ballot ?? [];
@@ -381,7 +403,8 @@ async function playMixed(firstStageId, { host, display, phones, changeScene, hos
       setBurst(true);
       const addTime = host.view.stage?.deadlineAt ? sleep(burstMs / 2).then(() => hostPress('stage.timer', { stageRunId: stageId, change: { kind: 'add', ms: 10_000 } }).catch(() => undefined)) : Promise.resolve();
       await Promise.all(values.map(async ([device, chosen]) => { let value = chosen;
-        await sleep(Math.random() * burstMs);
+        if (value.minigame) value = await playMinigame(device, stageId, value.minigame);
+        else await sleep(Math.random() * burstMs);
         // A picture or a drawing is sent first, as the app does; the answer then names it.
         if (value.upload) { const assetId = await sendFile(device, value.kind).catch(error => { count(table.codes, `upload ${error.message}`); return null; }); if (!assetId) return; value = value.kind === 'media' ? { kind: 'media', assetId } : { kind: 'drawing', assetId }; }
         const start = performance.now();
@@ -392,6 +415,11 @@ async function playMixed(firstStageId, { host, display, phones, changeScene, hos
     }
     await looking;
     await sleep(300);
+    // A minigame ends by its own clock (the server's timer closes it); Close is not offered while it plays.
+    if (host.view.stage?.kind === 'minigame') {
+      const end = Date.parse(host.view.stage.deadlineAt ?? '') || Date.now();
+      await host.until(view => view.stage?.id !== stageId || view.stage.status !== 'ACTIVE', Math.max(0, end - Date.now()) + 8000).catch(() => undefined);
+    }
     await host.fresh();
     if (host.view.stage?.id === stageId && host.view.stage.status === 'ACTIVE' && values.length) await hostPress('stage.close', { stageRunId: stageId }).catch(() => undefined);
     await host.fresh();
@@ -449,6 +477,7 @@ const result = {
   reconnect: { dropped: dropCount, connectedMs: spread(stats.reconnect), syncedMs: spread(stats.reconnectSynced), failed: stats.reconnectFailed },
   otherErrors: stats.errors,
   uploadMs: spread(stats.upload), uploadCodes: stats.uploadCodes, uploadRetries: stats.uploadRetries,
+  liveTaps: stats.liveTaps, raceBars: stats.raceBars,
   pictureMs: spread(stats.pictures), pictureMb: Math.round(stats.pictureBytes / 1024 / 102.4) / 10, pictureCodes: stats.pictureCodes,
   game: options.game,
   byScene: Object.fromEntries([...stats.scenes].map(([label, table]) => [label, { scenes: table.scenes, answerMs: spread(table.answer), answerCodes: table.codes, nextToAllPhonesMs: spread(table.next) }])),
@@ -479,6 +508,7 @@ else {
   row('Reconnect: room read ms', ms(result.reconnect.syncedMs), 'includes the 0.25–0.75 s reconnect wait');
   if (result.uploadMs.count || Object.keys(result.uploadCodes).length) row('Picture or drawing sent ms', ms(result.uploadMs), `${codes(result.uploadCodes)}; ${result.uploadRetries} tried again after "busy"`);
   if (result.pictureMs.count || Object.keys(result.pictureCodes).length) row('Picture loaded ms', ms(result.pictureMs), `${result.pictureMb} MB; ${codes(result.pictureCodes)}`);
+  if (result.liveTaps) row('Tap race: live counts sent', String(result.liveTaps), `${result.raceBars} race-bar updates received on all screens`);
   if (Object.keys(result.otherErrors).length) row('Other errors', codes(result.otherErrors));
   if (mix) {
     console.log(`\n${'By scene'.padEnd(38)} ${'answer p50 / p95 / max'.padEnd(22)} Next → every phone p50 / max; answers`);
