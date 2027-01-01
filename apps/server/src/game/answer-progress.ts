@@ -3,6 +3,7 @@ import type { GameDefinition } from './definition.js';
 import { locateRunStage } from './graph.js';
 import { teamContext } from './teams/team-views.js';
 import type { Transaction } from './model.js';
+import type { AllInRead } from './auto-close.js';
 
 /**
  * A player's answer to an open question, when it changed nothing for the other phones but the count and the faces of who
@@ -66,19 +67,23 @@ type RunRow = Record<string, unknown> & { id: string; status: string; revealedAt
 
 export const progressRunBefore = (tx: Transaction, sessionId: string) => tx.stageRun.findFirst({ where: { sessionId }, orderBy: { number: 'desc' } });
 
+/** `known`: the round and its answers as auto-close.ts just read them after this answer, and the room as the command left it (service.ts): not read again. */
 export async function answerProgress(tx: Transaction, definition: GameDefinition, before: RunRow | null,
-  sessionBefore: { state: unknown; status: string }, sessionId: string, submissionId: string | null): Promise<(AnswerProgress & { own: OwnAnswer | null }) | null> {
+  sessionBefore: { state: unknown; status: string }, sessionId: string, submissionId: string | null, known?: (AllInRead & { session: { id: string; state: unknown; status: string } }) | null): Promise<(AnswerProgress & { own: OwnAnswer | null }) | null> {
   if (!before || before.status !== 'ACTIVE' || before.revealedAt || before.closedAt) return null;
   const entry = locateRunStage(definition, before);
   if (!entry || !COUNTED_KINDS.has(entry.stage.kind)) return null;
-  const read = await tx.stageRun.findUnique({ where: { id: before.id }, include: { session: { select: { id: true, state: true, status: true } } } });
-  if (!read || read.session.id !== sessionId) return null;
+  const reuse = known && known.stage.id === before.id ? known : null;
+  const read = reuse
+    ? { ...reuse.stage, session: reuse.session }
+    : await tx.stageRun.findUnique({ where: { id: before.id }, include: { session: { select: { id: true, state: true, status: true } } } });
+  if (!read || read.session?.id !== sessionId) return null;
   const { session, ...after } = read;
   // The round or the room changed with this answer (the last one starts the closing, a clock moved): the full notice.
   if (JSON.stringify(after) !== JSON.stringify(before) || session.status !== sessionBefore.status
     || JSON.stringify(session.state) !== JSON.stringify(sessionBefore.state)) return null;
   if (await teamContext(tx, after)) return null;
-  const submissions = await tx.submission.findMany({ where: { stageRunId: before.id, slotKey: 'answer' }, select: { id: true, value: true, playerId: true, teamId: true }, orderBy: { receivedAt: 'asc' } });
+  const submissions = reuse?.answers ?? await tx.submission.findMany({ where: { stageRunId: before.id, slotKey: 'answer' }, select: { id: true, value: true, playerId: true, teamId: true }, orderBy: { receivedAt: 'asc' } });
   const inRows = submissions.filter(row => answerIsIn(row.value));
   if (!inRows.every(row => row.playerId && !row.teamId)) return null;
   const mine = submissionId ? submissions.find(row => row.id === submissionId) : undefined;

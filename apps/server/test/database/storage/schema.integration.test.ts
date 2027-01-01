@@ -28,6 +28,14 @@ beforeAll(async () => { await db.check(); });
 afterAll(async () => { await db.close(); });
 
 describe('PostgreSQL schema guarantees', () => {
+  it('runs game commands in READ COMMITTED without asking each time, and views in REPEATABLE READ', async () => {
+    // Every connection starts in READ COMMITTED (database/client.ts), whatever the server's own default is.
+    const level = async (options?: { isolationLevel: 'RepeatableRead' }) => (await prisma.$transaction(tx => tx.$queryRaw<{ transaction_isolation: string }[]>`SHOW transaction_isolation`, options))[0]!.transaction_isolation;
+    expect(await level()).toBe('read committed');
+    expect(await level({ isolationLevel: 'RepeatableRead' })).toBe('repeatable read');
+    // The connection that served a REPEATABLE READ transaction starts the next one in READ COMMITTED again.
+    expect(await Promise.all([level(), level(), level()])).toEqual(['read committed', 'read committed', 'read committed']);
+  });
   it('keeps a running game on its published snapshot when the draft changes', async () => {
     const f = await fixture();
     await prisma.gameDraft.update({ where: { gameId: f.game.id }, data: { revision: { increment: 1 }, definition: { changed: true } } });

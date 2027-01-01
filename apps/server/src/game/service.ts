@@ -3,7 +3,7 @@ import { AWARD_SECONDS, CommandReceiptSchema, GameCommandSchema, OPEN_INVITES_DE
 import { answerProgress, clockChange, onlyAnswersSince, progressRunBefore } from './answer-progress.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { applyCommand } from './commands.js';
-import { closeSoonWhenAllIn } from './auto-close.js';
+import { closeSoonWhenAllIn, type AllInRead } from './auto-close.js';
 import type { LiveSignals } from '../minigames/tap-race/live.js';
 import { assertExecutable, contentHash, parseDefinition, gameDefinition } from './definition.js';
 import { startingRoomSettings } from './room-settings.js';
@@ -80,8 +80,9 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
           const runBefore = (actor.data.role === 'player' && command.type === 'submission.submit') || (actor.data.role === 'host' && command.type === 'stage.timer') ? await progressRunBefore(tx, session.id) : undefined;
           const sessionBefore = { state: session.state, status: session.status };
           // The run just read is the one the command checks (a copy: the command may change its own).
+          let allIn: AllInRead | null = null;
           const effect = await applyCommand(tx, session, definition, actor.data, command, receivedAt, live, runBefore === undefined ? undefined : structuredClone(runBefore));
-          if ((command.type === 'submission.submit' || command.type === 'minigame.move' || command.type === 'minigame.decide' || command.type === 'undercover.act') && effect.stageRunId) await closeSoonWhenAllIn(tx, session, definition, effect.stageRunId, receivedAt);
+          if ((command.type === 'submission.submit' || command.type === 'minigame.move' || command.type === 'minigame.decide' || command.type === 'undercover.act') && effect.stageRunId) allIn = await closeSoonWhenAllIn(tx, session, definition, effect.stageRunId, receivedAt);
           const revision = session.revision + 1;
           const result = CommandReceiptSchema.parse({ formatVersion: 1, commandId: command.commandId, sessionId: session.id, revision, type: command.type, stageRunId: effect.stageRunId, submissionId: effect.submissionId });
           const saved = await tx.gameCommand.create({ data: { sessionId: session.id, commandKey: command.commandId, actorKey: key, type, requestHash, result, ...(effect.undo ? { undo: effect.undo } : {}) } });
@@ -94,11 +95,12 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
             stageRunId: award.stageRunId, amountMilli: award.amountMilli, awardKey: award.awardKey, reason: award.reason, kind: award.kind ?? 'AWARD', reversesEntryId: award.reversesEntryId ?? null })) });
           // The game just ended: players earn their chips (rooms with chips on), now that the last points are saved.
           if ((command.type === 'stage.advance' || command.type === 'stage.timeout') && (await tx.gameSession.findUniqueOrThrow({ where: { id: session.id }, select: { status: true } })).status === 'FINISHED') await payGameChips(tx, session.id, definition);
-          await tx.gameSession.update({ where: { id: session.id }, data: { revision } });
+          // The room as the command left it: answer-progress.ts compares it with the room before (no second read).
+          const sessionAfter = await tx.gameSession.update({ where: { id: session.id }, data: { revision }, select: { id: true, state: true, status: true } });
           // Audit stores references, not jokes, answers or correct-choice data.
           await tx.auditEvent.create({ data: { sessionId: session.id, commandId: saved.id, revision, kind: type, details: { stageRunId: effect.stageRunId, submissionId: effect.submissionId, ...(effect.decision ? { routeDecision: { optionKey: effect.decision.voteSnapshot.optionKey, reason: effect.decision.reason } } : {}) } } });
           const changed = SessionChangedSchema.parse({ formatVersion: 1, type: 'session.changed', sessionId: session.id, revision });
-          const found = runBefore && actor.data.role === 'player' ? await answerProgress(tx, definition, runBefore, sessionBefore, session.id, effect.submissionId ?? null) : null;
+          const found = runBefore && actor.data.role === 'player' ? await answerProgress(tx, definition, runBefore, sessionBefore, session.id, effect.submissionId ?? null, allIn && { ...allIn, session: sessionAfter }) : null;
           const progress = found ? { stageRunId: found.stageRunId, submittedCount: found.submittedCount, answeredIds: found.answeredIds } : null;
           const clock = runBefore && command.type === 'stage.timer' ? await clockChange(tx, definition, runBefore, sessionBefore, session.id) : null;
           // The other phones hear only the new count; the one that answered reads its room (audienceKey names it).
@@ -117,7 +119,7 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
           ] });
           const ownProgress = progress && found?.own ? SessionOwnProgressSchema.parse({ ...changed, type: 'session.progress', ...progress, ownSubmission: found.own }) : undefined;
           return { receipt: result, replayed: false, whoWroteDone: effect.whoWroteDone, ownProgress };
-        }, { isolationLevel: 'ReadCommitted', maxWait: 2000, timeout: 5000 }));
+        }, { maxWait: 2000, timeout: 5000 })); // READ COMMITTED, as every connection starts (database/client.ts)
         outcome = committed.replayed ? 'REPLAYED' : 'COMMITTED';
         if (!committed.replayed && 'whoWroteDone' in committed && committed.whoWroteDone) {
           try { afterCommit?.whoWroteDone?.(committed.receipt.sessionId, committed.whoWroteDone); } catch { /* isolated follow-up */ }
