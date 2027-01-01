@@ -94,9 +94,12 @@ export function play(element: Element | null, animation: CustomAnimation | null,
   // Reduced motion: nothing moves, fades, spins or repeats.
   if (reducedMotion()) return;
   let last = { opacity: 1, x: 0, y: 0, scale: 1, rotate: 0, blur: 0 };
+  // A filter track only when a frame blurs: a filter animates off the compositor and repaints what it covers every frame.
+  const blurs = animation.keyframes.some(frame => Boolean(frame.blur));
   const frames = animation.keyframes.map(frame => {
     last = { opacity: frame.opacity ?? last.opacity, x: frame.x ?? last.x, y: frame.y ?? last.y, scale: frame.scale ?? last.scale, rotate: frame.rotate ?? last.rotate, blur: frame.blur ?? last.blur };
-    return { offset: frame.at, opacity: last.opacity, transform: `translate(${last.x}px, ${last.y}px) scale(${last.scale}) rotate(${last.rotate}deg)`, filter: last.blur ? `blur(${last.blur}px)` : 'none' };
+    const moved = { offset: frame.at, opacity: last.opacity, transform: `translate(${last.x}px, ${last.y}px) scale(${last.scale}) rotate(${last.rotate}deg)` };
+    return blurs ? { ...moved, filter: last.blur ? `blur(${last.blur}px)` : 'none' } : moved;
   });
   const timing = (index: number): KeyframeAnimationOptions => ({ duration: animation.durationMs, delay: (animation.delayMs ?? 0) + index * (animation.staggerMs ?? 0), easing: EASINGS[animation.easing], iterations: animation.repeat ?? 1, fill: 'backwards' });
   // Lists animate item by item: answers, tiles, scoreboard rows, players.

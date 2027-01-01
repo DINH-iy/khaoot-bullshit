@@ -40,6 +40,7 @@ import type { SideGame } from '../side-games/side-games.js';
 import { TeamForming, TeamRevealOverlay, TeamSummary, captainAnswers, ownTeam } from './teams.js';
 import { TeamStepper, teamStepLine } from './team-board.js';
 import { entranceGraphic } from './round-entrance-audio.js';
+import { useWarmRoundAudio } from './round-audio.js';
 import { RouteChoice } from './route-choice.js';
 import { drawChoice, DrawPickDialog, MinigameDraw } from './minigame-draw.js';
 import { StageActionSlot } from './stage-action.js';
@@ -330,6 +331,8 @@ export function RoomScreen() {
   const mapRound = Boolean(state?.mapRound && !state.tryout) || stage?.minigame?.game === 'where-in-the-world' || Boolean(stage?.territory);
   const mapLanguage = asGameLanguage(language) ?? 'en';
   useEffect(() => { if (mapRound) preloadMap(mapLanguage); }, [mapRound, mapLanguage]);
+  // The round entrance sounds are downloaded ahead on the screens that play them, so the first one is not cut short.
+  useWarmRoundAudio((state?.role === 'display' || state?.role === 'host') && state.settings.eventSounds !== false, [entranceGraphic(stage)]);
   // A result moves only on a screen that saw its round being played (results/fresh.ts).
   useEffect(() => { if (stage && !stage.revealed) notePlaying(stage.id); }, [stage?.id, stage?.revealed]);
   // Getting ready (page 56): this device's own ring, and what it tells the host's screens (again after a reconnect).

@@ -136,33 +136,42 @@ export function installTextFitting(root: HTMLElement = document.body) {
     if (!watched.has(box)) { watched.add(box); resize.observe(box); }
     dirty.add(box);
   };
+  // A still copy of a screen (next-scene/copy.ts) keeps the sizes it was copied with: nothing in it is fitted again.
+  const frozen = (element: Element) => element.closest('[data-fit-frozen]') !== null;
+  const ownerOf = (node: Node) => (node instanceof Element ? node : node.parentElement)?.closest<HTMLElement>('[data-fit-text]') ?? null;
+  const addOwner = (node: Node) => { const owner = ownerOf(node); if (owner && !frozen(owner)) add(owner); };
+  // A part that came in: the box it is in, and the boxes in it.
   const scan = (node: Node) => {
-    if (!(node instanceof HTMLElement)) { const parent = node.parentElement?.closest<HTMLElement>('[data-fit-text]'); if (parent) add(parent); return; }
-    const own = node.closest<HTMLElement>('[data-fit-text]');
-    if (own) add(own);
-    node.querySelectorAll<HTMLElement>('[data-fit-text]').forEach(add);
+    addOwner(node);
+    if (node instanceof HTMLElement && !frozen(node)) node.querySelectorAll<HTMLElement>('[data-fit-text]').forEach(box => { if (!box.closest('[data-fit-frozen]')) add(box); });
   };
+  // A class that only marks a scene animation (next-scene/layer.tsx) changes no size.
+  const classes = (value: string | null) => (value ?? '').split(/\s+/).filter(name => name && name !== 'ns-moving').sort().join(' ');
   // Text and new boxes are fitted before the page is drawn (mutation callbacks run before painting): no flash of
   // text running out of its box. Only attributes this file does not write are watched, so fitting never loops.
+  // Each change refits only the box it is in (or the boxes it added): a class or style on a screen's outer parts does
+  // not refit every box in it. A real change of a box's size comes in through the ResizeObserver.
   const mutations = new MutationObserver(records => {
     for (const record of records) {
-      if (record.attributeName === 'style') {
-        const box = record.target as HTMLElement;
-        if (!box.hasAttribute?.('data-fit-text')) { const owner = box.closest?.<HTMLElement>('[data-fit-text]'); if (owner) add(owner); continue; }
-        const now = ownStyle(box); if (ownStyles.get(box) === now) continue;
-        ownStyles.set(box, now); add(box); continue;
+      const target = record.target as HTMLElement;
+      if (record.type === 'childList') { addOwner(target); record.addedNodes.forEach(scan); continue; }
+      if (record.type === 'characterData') { addOwner(target); continue; }
+      if (record.attributeName === 'class' && classes(record.oldValue) === classes(target.getAttribute('class'))) continue;
+      if (record.attributeName === 'style' && target.hasAttribute?.('data-fit-text')) {
+        const now = ownStyle(target); if (ownStyles.get(target) === now) continue;
+        ownStyles.set(target, now); if (!frozen(target)) add(target); continue;
       }
       // No longer fitted: what was set for it goes too.
-      if (record.attributeName === 'data-fit-text' && !(record.target as HTMLElement).hasAttribute('data-fit-text')) {
-        const box = record.target as HTMLElement; box.removeAttribute('data-fit'); box.style.removeProperty('--fit'); continue; }
-      scan(record.target);
-      record.addedNodes.forEach(scan);
+      if (record.attributeName === 'data-fit-text' && !target.hasAttribute('data-fit-text')) { target.removeAttribute('data-fit'); target.style.removeProperty('--fit'); continue; }
+      // A group that starts or stops: all its boxes.
+      if (record.attributeName === 'data-fit-same') { scan(target); continue; }
+      addOwner(target);
     }
     flush();
   });
-  mutations.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'data-text', 'data-fit-text', 'data-fit-same', 'value', 'style'] });
+  mutations.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'data-text', 'data-fit-text', 'data-fit-same', 'value', 'style'] });
   scan(root); flush();
-  const refitAll = () => { letterHeights.clear(); root.querySelectorAll<HTMLElement>('[data-fit-text]').forEach(add); flush(); };
+  const refitAll = () => { letterHeights.clear(); root.querySelectorAll<HTMLElement>('[data-fit-text]').forEach(box => { if (!frozen(box)) add(box); }); flush(); };
   document.fonts?.addEventListener?.('loadingdone', refitAll);
   return () => { mutations.disconnect(); resize.disconnect(); document.fonts?.removeEventListener?.('loadingdone', refitAll); if (frame) cancelAnimationFrame(frame); };
 }

@@ -17,25 +17,37 @@
 .room.bg-stripes { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--r-text) 5%, transparent) 0 14px, transparent 14px 28px), linear-gradient(180deg, var(--r-bg1), var(--r-bg2)); }
 .room.bg-grid { background: linear-gradient(color-mix(in srgb, var(--r-accent) 14%, transparent) 1px, transparent 1px) 0 0 / 40px 40px, linear-gradient(90deg, color-mix(in srgb, var(--r-accent) 14%, transparent) 1px, transparent 1px) 0 0 / 40px 40px, linear-gradient(180deg, var(--r-bg1), var(--r-bg2)); }
 .room:is(.motion-starlight, .motion-light-lines) { position: relative; isolation: isolate; }
-.room:is(.motion-starlight, .motion-light-lines)::before {
+/* The background's motion moves a layer larger than the room (a transform: the compositor plays it without painting the
+   screen again each frame); the room clips what stands past its edges. Low specificity: a room's own overflow wins. */
+.room:where(.motion-starlight, .motion-light-lines) { overflow: clip; }
+.room:is(.motion-starlight, .motion-light-lines)::before, .room.motion-starlight::after {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
 }
+/* Starlight: two fields of stars, each moving one tile per loop (so the loop is seamless), in its own direction. */
 .room.motion-starlight::before {
-  background: radial-gradient(circle at 25% 30%, var(--r-text) 1px, transparent 2px) 0 0 / 97px 113px,
-    radial-gradient(circle at 70% 65%, var(--r-accent) 1.5px, transparent 2px) 0 0 / 163px 137px;
+  inset: 0 0 -113px -97px; background: radial-gradient(circle at 25% 30%, var(--r-text) 1px, transparent 2px) 0 0 / 97px 113px;
   opacity: .15; animation: room-starlight 44s linear infinite;
 }
+.room.motion-starlight::after {
+  inset: 0 -163px -137px 0; background: radial-gradient(circle at 70% 65%, var(--r-accent) 1.5px, transparent 2px) 0 0 / 163px 137px;
+  opacity: .15; animation: room-starlight-accent 44s linear infinite;
+}
+/* Light lines: one band across a layer three rooms wide, which slides two rooms to the left and back. */
 .room.motion-light-lines::before {
-  background: linear-gradient(120deg, transparent 30%, var(--r-accent) 49%, transparent 53%) 0 0 / 300% 100%;
+  right: -200%; background: linear-gradient(120deg, transparent 30%, var(--r-accent) 49%, transparent 53%);
   opacity: .09; animation: room-light-lines 24s ease-in-out infinite alternate;
 }
-@keyframes room-starlight { to { background-position: 97px -113px, -163px -137px; } }
-@keyframes room-light-lines { to { background-position: 100% 0; } }
+@keyframes room-starlight { to { transform: translate(97px, -113px); } }
+@keyframes room-starlight-accent { to { transform: translate(-163px, -137px); } }
+@keyframes room-light-lines { to { transform: translateX(calc(-200% / 3)); } }
 @media (prefers-reduced-motion: reduce) {
-  .room:is(.motion-starlight, .motion-light-lines)::before { animation: none; }
+  .room:is(.motion-starlight, .motion-light-lines)::before, .room.motion-starlight::after { animation: none; }
 }
 /* While a scene animation plays (next-scene/layer.tsx), the background holds still. */
-.room.ns-moving::before { animation-play-state: paused; }
+.room.ns-moving::before, .room.ns-moving::after { animation-play-state: paused; }
+/* On the shared screen the look is on the window (screen-letterbox.tsx) and on the 16:9 picture in it: only the picture's
+   background moves, so the screen plays one moving layer; the window's edges show the same stars, still. */
+.room.screen-letterbox::before, .room.screen-letterbox::after { animation: none; }
 .room a { color: #c9b8ff; }
 .room section { background: none; border: 0; padding: 0; margin: 0; border-radius: 0; }
 .room button { background: var(--r-card-strong); color: var(--r-text); border: 1px solid var(--r-line); border-radius: 12px; min-height: 48px; font-weight: 600; }
@@ -174,6 +186,8 @@
 .room.tiles-glass .tile, .room.tiles-glass .options-board li { backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px color-mix(in srgb, white 25%, transparent); }
 /* What moves under glass would be blurred again every frame while a scene animation plays: the glass is clear for that moment. */
 .room.ns-moving.tiles-glass :is(.tile, .options-board li) { backdrop-filter: none; }
+/* The same for the glass panels of the steps before and after a scene (scene-step.css). */
+.room.ns-moving .st .st-panel { -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* The gradient effect (a setting, off unless chosen): tiles and main buttons get a soft shine from one corner and a glow; the shine never lowers the text's contrast. */
 .room.gradients .tile, .room.gradients .options-board li { background-image: linear-gradient(150deg, color-mix(in srgb, var(--a-shine) 38%, transparent), transparent 72%); box-shadow: 0 6px 18px rgb(0 0 0 / .22); }
 .room.gradients button.primary { background-image: linear-gradient(150deg, color-mix(in srgb, var(--r-accent-shine) 45%, transparent), transparent 75%); box-shadow: 0 6px 20px color-mix(in srgb, var(--r-accent) 45%, transparent); }

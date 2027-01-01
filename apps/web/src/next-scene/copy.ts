@@ -17,8 +17,13 @@ export function copyScreen(live: HTMLElement): HTMLElement {
       if (element.videoWidth) { frame.width = element.videoWidth; frame.height = element.videoHeight; paint(frame, element, frame.width, frame.height); frame.style.objectFit = getComputedStyle(element).objectFit; }
       twin.replaceWith(frame);
     } else if (element instanceof HTMLIFrameElement || element instanceof HTMLAudioElement) { const gone = document.createElement('span'); gone.className = element.className; gone.style.cssText = element.style.cssText; twin.replaceWith(gone); }
+    // A picture the live screen shows is decoded already, so `sync` costs nothing then; were it dropped from the cache, it
+    // keeps the leaving picture from flashing empty for a frame.
     else if (element instanceof HTMLImageElement) { (twin as HTMLImageElement).decoding = 'sync'; (twin as HTMLImageElement).loading = 'eager'; }
   });
+  // Its texts keep the sizes they were fitted to on the live screen (presentation/fit-text.ts skips it); the marks stay,
+  // as the look's rules for fitted texts go by them.
+  copy.setAttribute('data-fit-frozen', '');
   copy.setAttribute('aria-hidden', 'true'); copy.setAttribute('inert', ''); copy.removeAttribute('role'); copy.removeAttribute('aria-label');
   return copy;
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { RoundGraphic } from '@party/contracts';
-import { soundOn, whenSoundReady } from '../room-extras/celebrate.js';
+import { activeSoundContext, soundOn, whenSoundReady } from '../room-extras/celebrate.js';
 
 // elf.mp3 mixes six footsteps and three laughs from two CC0 recordings.
 // xkeril https://freesound.org/people/xkeril/sounds/611277/
@@ -27,14 +27,62 @@ import warp from './scores/warp.mp3';
 import vinyl from './scores/vinyl.mp3';
 
 const blooms = [bloom1, bloom2, bloom3];
+// The short samples of each entrance (the long song of swamp and snowglobe streams and is not among them).
+const SAMPLES: Partial<Record<RoundGraphic | 'beams', readonly string[]>> = {
+  swamp: [swamp], snowglobe: [swamp], premiere: [premiere], panels: [panels], horizon: [horizon], elf: [elf], romania: [romania],
+  jungle: [jungle], christmas: [christmas], birthday: [birthday], beams: [beams], spotlight: [curtain, lamp], slam: [impact],
+  neon: [tube], warp: [warp], vinyl: [vinyl], newyear: blooms,
+};
+// The files as they came in, until they are decoded: fetched ahead, so an entrance only waits for the decoding.
+const fetched = new Map<string, Promise<ArrayBuffer | null>>();
+function bytes(url: string) {
+  let data = fetched.get(url);
+  if (!data) {
+    data = fetch(url).then(response => response.ok ? response.arrayBuffer() : null).catch(() => null);
+    data.then(result => { if (!result) fetched.delete(url); }, () => {});
+    fetched.set(url, data);
+  }
+  return data;
+}
 const decoded = new Map<string, Promise<AudioBuffer | null>>();
 function load(audio: AudioContext, url: string) {
   const cached = decoded.get(url);
   if (cached) return cached;
-  const buffer = fetch(url).then(response => response.arrayBuffer()).then(data => audio.decodeAudioData(data))
+  const buffer = bytes(url).then(data => { if (!data) throw new Error('not loaded'); return audio.decodeAudioData(data.slice(0)); })
+    .then(result => { fetched.delete(url); return result; })
     .catch(() => { decoded.delete(url); return null; });
   decoded.set(url, buffer);
   return buffer;
+}
+
+/**
+ * Gets the entrances' sounds ready ahead, so the first one plays from its start instead of clipped: every short sample
+ * is fetched (about 1 MB), and those of `graphics` are decoded too once the sound context runs (decoded sound is large:
+ * only the entrances that will play). Safe to call again; each file is fetched and decoded once.
+ */
+export function warmRoundAudio(graphics: Iterable<RoundGraphic | 'beams' | null | undefined> = []) {
+  for (const urls of Object.values(SAMPLES)) for (const url of urls) if (!decoded.has(url)) void bytes(url);
+  const audio = activeSoundContext(); if (!audio) return;
+  for (const graphic of graphics) if (graphic) for (const url of SAMPLES[graphic] ?? []) void load(audio, url);
+}
+/**
+ * `warmRoundAudio` while `enabled`, again when `graphics` change (the entrances the room will play, as a stable key
+ * such as the joined names) and once the sound context starts running (after the first tap or click).
+ */
+export function useWarmRoundAudio(enabled: boolean, graphics: readonly (RoundGraphic | 'beams' | null | undefined)[] = []) {
+  const key = graphics.filter(Boolean).join(' ');
+  useEffect(() => {
+    if (!enabled) return;
+    const list = key ? key.split(' ') as (RoundGraphic | 'beams')[] : [];
+    warmRoundAudio(list);
+    if (activeSoundContext() || !soundOn()) return;
+    // The context starts on a tap (room-extras/celebrate.tsx): then the chosen entrances are decoded.
+    const started = () => { if (activeSoundContext()) { warmRoundAudio(list); stop(); } };
+    const stop = () => { for (const event of ['pointerdown', 'keydown'] as const) window.removeEventListener(event, later, true); };
+    const later = () => { setTimeout(started, 250); };
+    for (const event of ['pointerdown', 'keydown'] as const) window.addEventListener(event, later, true);
+    return stop;
+  }, [enabled, key]);
 }
 
 type Parts = { title: boolean; digits: number; name: boolean; text: boolean };
