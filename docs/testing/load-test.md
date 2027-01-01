@@ -61,7 +61,9 @@ It needs owner access, because it opens a practice room the way the editor's Gam
 
 What it does:
 
-- Signs in as the owner and imports a quiz of `--questions` (default 3) choice questions, each with a 60-second clock.
+- Signs in as the owner and imports a game (60-second clocks):
+  - `--game mix` (the default): a game night with the scene types that work differently on the server, in the app's import format ([client.mjs](../../scripts/load/client.mjs) `mixedGame`): a round intro, a quiz, a poll, a number guess, an order question, a writing round and a vote on it, a second writing round and Who wrote this? on it, Most likely to… with two statements, Pick teams with captains, a team quiz only the captains answer, End teams, a scoreboard and a quiz with points by speed;
+  - `--game quiz`: `--questions` (default 3) choice questions, the test used before 1 Jan 2027, to compare with older figures.
 - Opens a practice room of the quiz, then opens the shared screen with the host's link.
 - Lets `--phones` phones (default 40) join four at a time, each with its own cookies. Every screen behaves like the web app ([use-room.ts](../../apps/web/src/room/use-room.ts)):
   - it connects like the app: a WebSocket first, polling if that fails (`--polling`: polling first, then an upgrade, as the app did before 1 Jan 2027);
@@ -69,11 +71,13 @@ What it does:
   - it reads the room after each change notice, with the app's own wait: phones wait the random delay from use-room.ts, read from the source, and the host and screen wait 150 ms;
   - it sends a heartbeat and re-reads the room every 10 s, and reconnects the way the app does;
   - it re-sends a command that got no answer with the same ID, and re-sends a host command that was one revision late (as the app does).
-- For each question:
-  - every phone answers within `--burst-ms` (default 1500);
+- For each scene:
+  - every phone that can answer answers within `--burst-ms` (default 1500), what a player would: a random choice, number or order, a text, a vote for someone else's entry, a player for Most likely to or Who wrote this?; in the team quiz only the captains;
+  - on Pick teams the host presses Shuffle and Confirm;
   - halfway through the answers, the host adds 10 s to the clock, which is a host command while answers arrive;
-  - the host then presses Close, Reveal and Next.
-- Before the last Next, `--drop` phones (default 10) lose their connection at once, then reconnect and read the room.
+  - the host then presses Close, Reveal and Next (pressed again when the room moved on by itself, such as a Who wrote this? card).
+- On the scoreboard (`--game quiz`: before the last Next), `--drop` phones (default 10) lose their connection at once, then reconnect and read the room.
+- With `--game mix` the table ends with a row for each scene type: its answers, and how long Next took to reach every phone.
 - Closes the room and removes the imported quiz, also after an error or Ctrl+C.
 
 It prints a table, or with `--json` a JSON object (progress goes to stderr):

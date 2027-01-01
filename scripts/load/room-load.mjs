@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import os from 'node:os';
 import { parseArgs } from 'node:util';
 import { loadLocalEnvironment } from '../database/environment.mjs';
-import { connectRoom, cookieJar, emitReply, quizDefinition, request, sleep, spread } from './client.mjs';
+import { connectRoom, cookieJar, emitReply, mixedGame, quizDefinition, request, sleep, spread } from './client.mjs';
 
 const { values: options } = parseArgs({ options: {
   url: { type: 'string', default: 'http://127.0.0.1:4173' },
@@ -19,6 +19,7 @@ const { values: options } = parseArgs({ options: {
   'owner-token': { type: 'string' },
   phones: { type: 'string', default: '40' },
   questions: { type: 'string', default: '3' },
+  game: { type: 'string', default: 'mix' },
   'burst-ms': { type: 'string', default: '1500' },
   drop: { type: 'string', default: '10' },
   polling: { type: 'boolean', default: false }, // Start with polling and upgrade (the web app before 1 Jan 2027); the app now starts on a WebSocket.
@@ -26,11 +27,13 @@ const { values: options } = parseArgs({ options: {
   help: { type: 'boolean', default: false },
 } });
 if (options.help) {
-  console.log('npm run load:room -- [--url http://127.0.0.1:4173] [--origin https://party.example] [--owner-token …] [--phones 40] [--questions 3] [--burst-ms 1500] [--drop 10] [--polling] [--json]');
+  console.log('npm run load:room -- [--url http://127.0.0.1:4173] [--origin https://party.example] [--owner-token …] [--phones 40] [--questions 3] [--burst-ms 1500] [--game mix|quiz] [--drop 10] [--polling] [--json]');
   process.exit(0);
 }
 const num = (name, min, max) => { const value = Number(options[name]); if (!Number.isInteger(value) || value < min || value > max) throw new Error(`--${name} must be a whole number from ${min} to ${max}.`); return value; };
 const phoneCount = num('phones', 1, 500); const questions = num('questions', 1, 50); const burstMs = num('burst-ms', 0, 60000); const dropCount = Math.min(num('drop', 0, 500), phoneCount);
+if (!['mix', 'quiz'].includes(options.game)) throw new Error('--game must be mix (a game night with every kind of scene) or quiz (--questions choice questions).');
+const mix = options.game === 'mix';
 const base = options.url.replace(/\/+$/, ''); const origin = options.origin ?? new URL(base).origin;
 loadLocalEnvironment();
 const ownerToken = options['owner-token'] ?? process.env.LOAD_OWNER_TOKEN ?? process.env.LOCAL_OWNER_TOKEN;
@@ -54,7 +57,10 @@ const stats = {
   noticeToShown: [], nextToAllShown: [], nextToShown: [], sceneMissing: 0,
   sync: { player: [], host: [], display: [] }, syncBytes: { player: [], host: [], display: [] }, syncCodes: {},
   heartbeat: [], reconnect: [], reconnectSynced: [], reconnectFailed: 0, errors: {},
+  // --game mix: each kind of scene on its own (answers, how long Next took to reach every phone).
+  scenes: new Map(),
 };
+const sceneStats = label => { if (!stats.scenes.has(label)) stats.scenes.set(label, { answer: [], codes: {}, next: [], scenes: 0 }); return stats.scenes.get(label); };
 const count = (table, code) => { table[code] = (table[code] ?? 0) + 1; };
 let measuring = false; // Lobby traffic (joining) is not part of the room-read figures.
 
@@ -174,11 +180,13 @@ const phoneAddress = index => `10.77.${Math.floor(index / 250)}.${(index % 250) 
 
 async function run() {
   log(`Game-night load test against ${base} (origin ${origin}) from ${os.hostname()} (${os.arch()}, ${os.cpus().length} cores)`);
-  log(`${phoneCount} phones, ${questions} questions, answers within ${burstMs} ms, ${dropCount} phones dropped, ${options.polling ? 'polling then WebSocket (the older app)' : 'WebSocket first, polling if blocked (like the app)'}, phones read ${phoneDelay.min}–${phoneDelay.min + phoneDelay.range} ms after a change`);
+  log(`${phoneCount} phones, ${mix ? 'a mixed game night' : `${questions} questions`}, answers within ${burstMs} ms, ${dropCount} phones dropped, ${options.polling ? 'polling then WebSocket (the older app)' : 'WebSocket first, polling if blocked (like the app)'}, phones read ${phoneDelay.min}–${phoneDelay.min + phoneDelay.range} ms after a change`);
   // The owner signs in, imports the quiz and opens a practice room of it (the editor's Game preview).
   await http('/api/host/claim', { token: ownerToken }, { jar: owner });
-  const gameId = randomUUID(); const { definition } = quizDefinition({ questions, durationMs: 60_000, title: `Load test ${new Date().toISOString().slice(0, 16)}` });
-  const draft = await http('/api/host/games/import', { gameId, text: JSON.stringify(definition) }, { jar: owner }); cleanup.gameId = gameId;
+  const gameId = randomUUID(); const title = `Load test ${new Date().toISOString().slice(0, 16)}`;
+  const game = mix ? mixedGame({ title, seconds: 60 }) : { text: JSON.stringify(quizDefinition({ questions, durationMs: 60_000, title }).definition), labelOf: () => 'quiz' };
+  labelOf = game.labelOf;
+  const draft = await http('/api/host/games/import', { gameId, text: game.text }, { jar: owner }); cleanup.gameId = gameId;
   const sessionId = randomUUID();
   await http(`/api/host/games/${gameId}/rehearse`, { expectedRevision: draft.revision, startNodeKey: null, sessionId, commandId: randomUUID(), by: `load-${randomUUID().slice(0, 8)}` }, { jar: owner });
   cleanup.sessionId = sessionId;
@@ -216,7 +224,8 @@ async function run() {
     let pressedAt = 0;
     for (let press = 0; press < 8; press++) {
       pressedAt = performance.now();
-      await hostPress(type === 'session.start' && press > 0 ? 'stage.advance' : type, type === 'session.start' && press === 0 ? {} : { stageRunId: host.view.stage.id });
+      // A refusal is not the end: the room may have moved on by itself (a Who wrote this? card, a timer); the host looks again.
+      await hostPress(type === 'session.start' && press > 0 ? 'stage.advance' : type, type === 'session.start' && press === 0 ? {} : { stageRunId: host.view.stage.id }).catch(() => undefined);
       await host.fresh();
       if (host.view.status === 'FINISHED' || (host.view.stage && host.view.stage.id !== fromStageId && !isBefore(host.view))) break;
       if (host.view.stage && isBefore(host.view)) { await hostPress('stage.skipSteps', { stageRunId: host.view.stage.id }).catch(() => undefined); await host.fresh(); if (!isBefore(host.view)) break; }
@@ -243,6 +252,7 @@ async function run() {
   }
 
   let stageId = await changeScene('session.start', null);
+  if (mix) { await playMixed(stageId, { host, phones, changeScene, hostPress, setBurst: open => { burstOpen = open; } }); return { roomCode, phones: phones.length }; }
   for (let question = 1; question <= questions && stageId && !stopping; question++) {
     log(`Question ${question}: every phone shows it; answering…`);
     // Everyone answers within the burst; halfway through, the host adds 10 s to the clock (a host command while answers arrive).
@@ -266,6 +276,64 @@ async function run() {
   }
   await Promise.all(phones.map(device => device.until(view => view.status === 'FINISHED', 15000).catch(() => undefined)));
   return { roomCode, phones: phones.length };
+}
+
+// ---------- --game mix: every scene in order, as people play it ----------
+let labelOf = () => null;
+const labelFor = view => view?.stage ? labelOf(view.stage.prompt) ?? view.stage.kind : 'end';
+const pick = list => list[Math.floor(Math.random() * list.length)];
+// What a phone answers on the scene it shows, as a player would (null: nothing for this phone to answer there).
+function answerFor(device) {
+  const stage = device.view?.stage; if (!stage || stage.status !== 'ACTIVE') return null;
+  const me = device.snapshot?.selfPlayerId; const others = (device.snapshot?.players ?? []).filter(player => player.id !== me);
+  if (stage.kind === 'vote') { const options = (stage.ballot ?? []).filter(entry => !entry.own); return options.length ? { kind: 'vote', submissionId: pick(options).submissionId } : null; }
+  if (stage.kind === 'mostlikely') return others.length ? { kind: 'likely', playerId: pick(others).id } : null;
+  if (stage.kind === 'whowrote') { const card = stage.whoWrote; const names = (card?.candidates ?? []).filter(id => id !== me); return card && !card.own && names.length ? { kind: 'author', playerId: pick(names) } : null; }
+  if (stage.kind === 'aboutplayer') { const card = stage.aboutPlayer; return card && !card.own ? { kind: 'pick', index: Math.floor(Math.random() * card.options.length) } : null; }
+  const input = stage.kind === 'collect' ? stage.input : null;
+  if (input?.kind === 'choice') return { kind: 'choice', choiceKey: pick(input.options).key };
+  if (input?.kind === 'number') { const step = input.step ?? 1; return { kind: 'number', value: input.min + step * Math.floor(Math.random() * (Math.floor((input.max - input.min) / step) + 1)) }; }
+  if (input?.kind === 'text') return { kind: 'text', text: `Load test answer from ${device.name}` };
+  if (input?.kind === 'order' && input.items?.length) return { kind: 'order', keys: input.items.map(item => item.key).sort(() => Math.random() - 0.5) };
+  return null;
+}
+async function playMixed(firstStageId, { host, phones, changeScene, hostPress, setBurst }) {
+  let stageId = firstStageId; let dropped = false;
+  for (let scene = 1; stageId && !stopping && scene <= 40; scene++) {
+    const label = labelFor(host.view); const table = sceneStats(label); table.scenes++;
+    if (scene > 1 && stats.nextToAllShown.length) table.next.push(stats.nextToAllShown.at(-1));
+    log(`Scene ${scene}: ${label}`);
+    // Pick teams: the host shuffles everyone into the teams and confirms them (captains are picked at random).
+    if (host.view.stage?.kind === 'teams') {
+      await hostPress('teams.shuffle', { stageRunId: stageId }).catch(() => undefined); await host.fresh();
+      await hostPress('teams.confirm', { stageRunId: stageId }).catch(() => undefined); await host.fresh();
+    }
+    // A team round with captains: only the captains answer, for their team.
+    const captains = new Set([...(host.view.teamStandings ?? []), ...(host.view.stage?.teams?.teams ?? [])].map(team => team.captainId).filter(Boolean));
+    const answering = label.includes('captains') ? phones.filter(device => captains.has(device.snapshot?.selfPlayerId)) : phones;
+    await Promise.all(answering.map(device => device.until(view => view.stage?.id === stageId, 5000).catch(() => undefined)));
+    const values = answering.map(device => [device, answerFor(device)]).filter(([, value]) => value);
+    if (values.length) {
+      setBurst(true);
+      const addTime = host.view.stage?.deadlineAt ? sleep(burstMs / 2).then(() => hostPress('stage.timer', { stageRunId: stageId, change: { kind: 'add', ms: 10_000 } }).catch(() => undefined)) : Promise.resolve();
+      await Promise.all(values.map(async ([device, value]) => {
+        await sleep(Math.random() * burstMs); const start = performance.now();
+        try { await command(device, { type: 'submission.submit', stageRunId: stageId, value }); const ms = performance.now() - start; stats.answer.push(ms); table.answer.push(ms); count(stats.answerCodes, 'ok'); count(table.codes, 'ok'); }
+        catch (error) { count(stats.answerCodes, error.message); count(table.codes, error.message); }
+      }));
+      await addTime; setBurst(false);
+    }
+    await sleep(300);
+    await host.fresh();
+    if (host.view.stage?.id === stageId && host.view.stage.status === 'ACTIVE' && values.length) await hostPress('stage.close', { stageRunId: stageId }).catch(() => undefined);
+    await host.fresh();
+    if (values.length) await hostPress('stage.reveal', { stageRunId: stageId }).catch(() => undefined);
+    await sleep(500);
+    // Wi-Fi drops once, on the scoreboard, while the phones still show the room.
+    if (label === 'scoreboard' && dropCount && !dropped) { dropped = true; await dropPhones(phones.slice(0, dropCount)); }
+    stageId = await changeScene('stage.advance', stageId);
+  }
+  await Promise.all(phones.map(device => device.until(view => view.status === 'FINISHED', 15000).catch(() => undefined)));
 }
 
 // Wi-Fi drops on several phones at once: their connections close, they come back by themselves (the app's
@@ -301,7 +369,7 @@ finally { await clean(); }
 const answerErrors = Object.entries(stats.answerCodes).filter(([code]) => code !== 'ok');
 const result = {
   checkedAt: startedAt.toISOString(), target: base, origin, client: { hostname: os.hostname(), arch: os.arch(), cores: os.cpus().length, node: process.version },
-  options: { phones: phoneCount, questions, burstMs, drop: dropCount, transports: options.polling ? 'polling+websocket' : 'websocket+polling', phoneReadDelayMs: [phoneDelay.min, phoneDelay.min + phoneDelay.range] },
+  options: { game: options.game, phones: phoneCount, questions, burstMs, drop: dropCount, transports: options.polling ? 'polling+websocket' : 'websocket+polling', phoneReadDelayMs: [phoneDelay.min, phoneDelay.min + phoneDelay.range] },
   room: outcome?.roomCode ?? null, joined: outcome?.phones ?? stats.join.length, failure,
   joinMs: spread(stats.join),
   answerMs: spread(stats.answer), answerFailures: Object.fromEntries(answerErrors),
@@ -312,6 +380,8 @@ const result = {
   heartbeatMs: spread(stats.heartbeat),
   reconnect: { dropped: dropCount, connectedMs: spread(stats.reconnect), syncedMs: spread(stats.reconnectSynced), failed: stats.reconnectFailed },
   otherErrors: stats.errors,
+  game: options.game,
+  byScene: Object.fromEntries([...stats.scenes].map(([label, table]) => [label, { scenes: table.scenes, answerMs: spread(table.answer), answerCodes: table.codes, nextToAllPhonesMs: spread(table.next) }])),
 };
 
 if (options.json) console.log(JSON.stringify(result, null, 2));
@@ -320,7 +390,7 @@ else {
   const ms = s => s.count ? `${s.p50} / ${s.p95} / ${s.max}` : '–';
   const kb = s => s.count ? `${s.p50} / ${s.p95} / ${s.max}` : '–';
   const codes = table => Object.entries(table).map(([code, n]) => `${code} ×${n}`).join(', ') || 'none';
-  console.log(`\nGame night against ${base}: ${result.joined}/${phoneCount} phones, ${questions} questions, burst ${burstMs} ms`);
+  console.log(`\nGame night against ${base}: ${result.joined}/${phoneCount} phones, ${mix ? 'a mixed game night' : `${questions} questions`}, burst ${burstMs} ms`);
   console.log(`Measured from ${result.client.hostname}; times include the network between it and the server.\n`);
   console.log(`${'What'.padEnd(38)} ${'p50 / p95 / max'.padEnd(22)} Notes`);
   row('Joining (join + connect) ms', ms(result.joinMs), `${result.joinMs.count} phones`);
@@ -338,6 +408,13 @@ else {
   row(`Reconnect (${dropCount} dropped): connected ms`, ms(result.reconnect.connectedMs), `${result.reconnect.failed} did not come back`);
   row('Reconnect: room read ms', ms(result.reconnect.syncedMs), 'includes the 0.25–0.75 s reconnect wait');
   if (Object.keys(result.otherErrors).length) row('Other errors', codes(result.otherErrors));
+  if (mix) {
+    console.log(`\n${'By scene'.padEnd(38)} ${'answer p50 / p95 / max'.padEnd(22)} Next → every phone p50 / max; answers`);
+    for (const [label, table] of Object.entries(result.byScene)) {
+      const next = table.nextToAllPhonesMs.count ? `${table.nextToAllPhonesMs.p50} / ${table.nextToAllPhonesMs.max}` : '–';
+      row(`${label}${table.scenes > 1 ? ` (${table.scenes})` : ''}`, ms(table.answerMs), `${next}; ${codes(table.answerCodes) === 'none' ? 'no answers' : codes(table.answerCodes)}`);
+    }
+  }
   if (failure) console.log(`\nThe run stopped early: ${failure}`);
 }
 process.exitCode = failure ? 1 : 0;

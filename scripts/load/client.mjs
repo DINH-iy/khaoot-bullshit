@@ -84,3 +84,33 @@ export function quizDefinition({ questions, textEvery = 0, durationMs = null, ti
   };
   return { definition, kindOf: nodeKey => kinds[Number(nodeKey.slice(1)) - 1] };
 }
+
+/**
+ * A game night with the scene types that work differently on the server, in the app's own import format
+ * (docs/guides/importing-games.md): a round intro, a quiz, a poll, a number guess, an order question, a writing round
+ * and a vote on it, another writing round and Who wrote this? on it, Most likely to…, a team quiz where only the captains answer, a scoreboard and a
+ * quiz with points by speed. `labelOf(prompt)`: the scene type a screen's question belongs to, for the report.
+ */
+export function mixedGame({ title = 'Load test game night', seconds = 60 } = {}) {
+  const scenes = [
+    { id: 'intro', type: 'round', name: 'Round 1', title: 'Load test round' },
+    { id: 'quiz', type: 'quiz', question: 'Mixed quiz: which planet is largest?', answers: ['Jupiter', 'Mars', 'Venus', 'Earth'], correct: 'Jupiter', seconds },
+    { id: 'poll', type: 'poll', question: 'Mixed poll: pizza or pasta?', answers: ['Pizza', 'Pasta', 'Both'], seconds },
+    { id: 'number', type: 'number', question: 'Mixed number: in which year did people land on the moon?', answer: 1969, min: 1900, max: 2025, seconds },
+    { id: 'order', type: 'order', question: 'Mixed order: smallest to largest', items: ['Mouse', 'Cat', 'Horse', 'Whale'], seconds },
+    { id: 'excuse', type: 'writing', question: 'Mixed writing: your best excuse for being late', seconds },
+    { id: 'vote', type: 'vote', question: 'Mixed vote: the best excuse', votesOn: 'excuse', pointsPerVote: 5, seconds },
+    { id: 'holiday', type: 'writing', question: 'Mixed writing: your dream holiday', seconds },
+    { id: 'who', type: 'who-wrote-this', from: ['holiday'], seconds },
+    { id: 'likely', type: 'most-likely-to', statements: ['Mixed likely: forget their keys', 'Mixed likely: win this game'], seconds },
+    { id: 'teams', type: 'pick-teams', title: 'Mixed teams', teams: 2, captains: true, follow: true },
+    { id: 'team-quiz', type: 'quiz', question: 'Mixed team quiz: which is the longest river?', answers: ['Nile', 'Amazon', 'Danube'], correct: 'Nile', seconds },
+    { id: 'alone', type: 'end-teams' },
+    { id: 'scores', type: 'scoreboard', title: 'Mixed scores', show: 'players' },
+    { id: 'speed', type: 'quiz', question: 'Mixed speed quiz: 7 × 8?', answers: ['56', '54', '64'], correct: '56', places: [10, 6, 3], seconds },
+  ];
+  const labels = [['Mixed quiz', 'quiz'], ['Mixed poll', 'poll'], ['Mixed number', 'number'], ['Mixed order', 'order'], ['Mixed writing', 'writing'],
+    ['Mixed vote', 'vote'], ['Mixed likely', 'most likely'], ['Mixed team quiz', 'team quiz (captains)'], ['Mixed speed quiz', 'speed quiz']];
+  const labelOf = prompt => labels.find(([start]) => typeof prompt === 'string' && prompt.startsWith(start))?.[1] ?? null;
+  return { text: JSON.stringify({ title, scenes }), labelOf };
+}
