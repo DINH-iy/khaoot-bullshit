@@ -45,6 +45,18 @@ describe('a person’s best ever per minigame', () => {
     expect((await readSessionView(prisma, r.as(0), r.f.sessionId)).ownBest).toBe(151);
   });
 
+  it('keeps the bests of everyone signed in from one round at once, each only when better', async () => {
+    const r = await room('tap-race', 1, 'LIVE');
+    const name = `Other ${randomUUID().slice(0, 8)}`;
+    const other = await prisma.person.create({ data: { name, nameKey: name.toLowerCase(), linkHash: randomUUID().replaceAll('-', '').padEnd(64, '2') } });
+    await prisma.sessionPlayer.update({ where: { id: r.f.players[1]!.id }, data: { personId: other.id } });
+    await prisma.minigameBest.create({ data: { personId: other.id, game: 'tap-race', bestKey: -300, value: 300, achievedAt: new Date(0) } });
+    const stageRunId = (await hostCommand(r.f, 'session.start')).stageRunId!;
+    await r.play(0, stageRunId, 120); await r.play(1, stageRunId, 200); await r.finish(stageRunId);
+    expect(await r.best()).toMatchObject({ value: 120, bestKey: -120 });
+    expect(await prisma.minigameBest.findUnique({ where: { personId_game: { personId: other.id, game: 'tap-race' } } })).toMatchObject({ value: 300, achievedAt: new Date(0) });
+  });
+
   it('lower is better in a reaction duel', async () => {
     const r = await room('reaction', 2, 'LIVE');
     let stageRunId = (await hostCommand(r.f, 'session.start')).stageRunId!;

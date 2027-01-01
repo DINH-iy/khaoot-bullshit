@@ -19,17 +19,23 @@ export async function recordBests(tx: Transaction, stage: Pick<StageRun, 'id' | 
   if ((settings as MinigameSettings<'speed-run'>).maze || (settings as MinigameSettings<'clap-beat'>).pace) return;
   const submissions = await tx.submission.findMany({ where: { stageRunId: stage.id, slotKey: 'answer', player: { personId: { not: null } } },
     select: { value: true, player: { select: { personId: true } } } });
+  // Each person's best of this round (a person in two seats counts once), then one statement for all of them.
+  const best = new Map<string, { bestKey: number; value: number }>();
   for (const submission of submissions) {
     const parsed = MinigameValueSchema.safeParse(submission.value); const personId = submission.player?.personId;
     if (!parsed.success || !personId) continue;
     const bestKey = rankValue(game, settings, parsed.data);
     if (bestKey === null) continue;
-    // Only a better result replaces the stored one (an equal one keeps the first time it was reached).
-    await tx.$executeRaw`
-      INSERT INTO minigame_bests ("personId", game, "bestKey", value, "achievedAt") VALUES (${personId}::uuid, ${game}, ${bestKey}, ${parsed.data.value}, ${now})
-      ON CONFLICT ("personId", game) DO UPDATE SET "bestKey" = EXCLUDED."bestKey", value = EXCLUDED.value, "achievedAt" = EXCLUDED."achievedAt"
-      WHERE minigame_bests."bestKey" > EXCLUDED."bestKey"`;
+    const known = best.get(personId); if (!known || bestKey < known.bestKey) best.set(personId, { bestKey, value: parsed.data.value });
   }
+  if (!best.size) return;
+  const people = [...best.keys()]; const keys = people.map(id => best.get(id)!.bestKey); const values = people.map(id => best.get(id)!.value);
+  // Only a better result replaces the stored one (an equal one keeps the first time it was reached).
+  await tx.$executeRaw`
+    INSERT INTO minigame_bests ("personId", game, "bestKey", value, "achievedAt")
+    SELECT person, ${game}, key, result, ${now} FROM unnest(${people}::uuid[], ${keys}::int[], ${values}::int[]) AS round(person, key, result)
+    ON CONFLICT ("personId", game) DO UPDATE SET "bestKey" = EXCLUDED."bestKey", value = EXCLUDED.value, "achievedAt" = EXCLUDED."achievedAt"
+    WHERE minigame_bests."bestKey" > EXCLUDED."bestKey"`;
 }
 
 /** A player's best ever in this game, or null (a guest, or never played it in a live room). */
