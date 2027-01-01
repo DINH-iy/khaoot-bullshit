@@ -1,4 +1,5 @@
 import { secretScores } from '../game/teams/team-views.js';
+import { forgetRoom, shared } from '../game/read-share.js';
 import { Server } from 'socket.io';
 import { registerMediaControl } from './media-control.js';
 import { registerGettingReady } from './getting-ready.js';
@@ -110,7 +111,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     const key = `${id}:${playerId}`; lostAt.set(key, Date.now());
     setTimeout(() => {
       if (Date.now() - (lostAt.get(key) ?? 0) >= PRESENCE_GRACE_MS) lostAt.delete(key);
-      if (!connectedPlayers(id).has(playerId)) io.to(`session:${id}`).emit('presence.changed');
+      if (!connectedPlayers(id).has(playerId)) { forgetRoom(id); io.to(`session:${id}`).emit('presence.changed'); }
     }, PRESENCE_GRACE_MS + 50).unref();
   };
   // Whether a shared screen of this room is connected to this process: it plays the videos and songs.
@@ -144,11 +145,14 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
   const snapshot = async (principal: Principal) => {
     const selfId = principal.actor.role === 'player' ? principal.actor.playerId : null;
     const screen = screenConnected(principal.sessionId);
-    const [view, players, session, arcade] = await Promise.all([
+    const [view, arcade] = await Promise.all([
       readSessionView(client, principal.actor, principal.sessionId, undefined, { pictureOnPhone: principal.role === 'player' && !screen, checked: false }),
-      client.sessionPlayer.findMany({ where: { sessionId: principal.sessionId, leftAt: null }, select: { id: true, displayName: true, look: true, personId: true }, orderBy: { joinedAt: 'asc' } }),
-      client.gameSession.findUniqueOrThrow({ where: { id: principal.sessionId }, select: { roomCode: true, state: true, status: true } }),
       arcadeLink(client, principal.sessionId, selfId),
+    ]);
+    // The players and the room's settings are alike for every screen: read once per revision (game/read-share.ts).
+    const [players, session] = await Promise.all([
+      shared(principal.sessionId, view.revision, 'players', () => client.sessionPlayer.findMany({ where: { sessionId: principal.sessionId, leftAt: null }, select: { id: true, displayName: true, look: true, personId: true }, orderBy: { joinedAt: 'asc' } })),
+      shared(principal.sessionId, view.revision, 'room', () => client.gameSession.findUniqueOrThrow({ where: { id: principal.sessionId }, select: { roomCode: true, state: true, status: true } })),
     ]);
     const connected = shownPlayers(principal.sessionId); const state = readRoomState(session.state);
     const hostPhone = isHostPhone(state, principal.actor);
@@ -692,8 +696,8 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
         return { nonce: parsed.data.nonce, serverTime: new Date().toISOString(), ...(revision === undefined ? {} : { revision }) }; })()
         .then(data => ack({ ok: true, data })).catch(error => { ack(failure(error, socketPlace('room.heartbeat'))); if (error instanceof RoomError && ['UNAUTHORIZED', 'CREDENTIAL_EXPIRED'].includes(error.code)) socket.disconnect(true); }).finally(() => { heartbeating = false; });
     });
-    io.to(`session:${id}`).emit('presence.changed'); app.log.info({ event: 'room_connected', role: original.role }, 'Room connected');
-    socket.on('disconnect', reason => { clearTimeout(expiry); stopMinigames(); if (original.actor.role === 'player') { markAway(id, original.actor.playerId); if (!connectedPlayers(id).has(original.actor.playerId)) playerLost(id, original.actor.playerId); } else io.to(`session:${id}`).emit('presence.changed'); app.log.info({ event: 'room_disconnected', reason }, 'Room disconnected'); });
+    forgetRoom(id); io.to(`session:${id}`).emit('presence.changed'); app.log.info({ event: 'room_connected', role: original.role }, 'Room connected');
+    socket.on('disconnect', reason => { clearTimeout(expiry); stopMinigames(); if (original.actor.role === 'player') { markAway(id, original.actor.playerId); if (!connectedPlayers(id).has(original.actor.playerId)) playerLost(id, original.actor.playerId); } else { forgetRoom(id); io.to(`session:${id}`).emit('presence.changed'); } app.log.info({ event: 'room_disconnected', reason }, 'Room disconnected'); });
   });
 
   const connectedRoomIds = () => [...new Set([...io.sockets.sockets.values()].map(socket => (socket.data['principal'] as Principal).sessionId))];

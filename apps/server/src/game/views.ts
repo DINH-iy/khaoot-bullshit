@@ -19,6 +19,7 @@ import { readCardMarks, roomCards, winnerPending } from './result-cards.js';
 import { closingView, hostFlips, isClosing } from './closing.js';
 import { currentJudgments } from './scoring/judgments.js';
 import { isVoteSource, resultCardsMode, judging, minigameRules, stageCriteria, stagePlaces, type GameDefinition, type StageDefinition, gameDefinition } from './definition.js';
+import { shared } from './read-share.js';
 import { duelView } from './duel.js';
 import { readMinigameRun } from '../minigames/shared/rules.js';
 import { readGraphPlayback } from '../minigames/draw-the-graph/playback.js';
@@ -129,24 +130,26 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       requireGame(session, 'NOT_FOUND');
       await authorize(tx, session, actor.data);
       const definition = await gameDefinition(tx, session.gameVersionId);
-      const current = session.status === 'LOBBY' || session.status === 'FINISHED' ? null : await tx.stageRun.findFirst({ where: { sessionId: session.id }, orderBy: { number: 'desc' } });
+      // What every screen reads alike is read once per revision (read-share.ts); each reader's own part below is its own.
+      const alike = <T>(name: string, load: () => Promise<T>) => shared(session.id, session.revision, name, load);
+      const current = session.status === 'LOBBY' || session.status === 'FINISHED' ? null : await alike('current', () => tx.stageRun.findFirst({ where: { sessionId: session.id }, orderBy: { number: 'desc' } }));
       const entry = current ? locateRunStage(definition, current) : null;
       requireGame(!current || entry, 'INVALID_STATE');
-      const context = current ? await teamContext(tx, current) : null;
+      const context = current ? await alike(`teams:${current.id}`, () => teamContext(tx, current)) : null;
       const viewer = actor.data.role === 'player' ? actor.data.playerId : null;
       // A scene of players' photos (page 42): phones add theirs in the lobby.
       const photos = session.status === 'LOBBY' ? photosScene(definition) : null;
       const own = current && viewer ? await tx.submission.findUnique({ where: { stageRunId_actorKey_slotKey: { stageRunId: current.id, actorKey: answerKeyFor(context, viewer, actorKey(actor.data)), slotKey: 'answer' } } }) : null;
-      const totals = await tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { sessionId: session.id, ...visiblePoints }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } });
+      const totals = await alike('totals', () => tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { sessionId: session.id, ...visiblePoints }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } }));
       const stageEntry = entry?.stage;
-      const round = current ? await roundOf(tx, session.id, definition, current.number) : null;
+      const round = current ? await alike(`round:${current.number}`, () => roundOf(tx, session.id, definition, current.number)) : null;
       const cardUntil = current && entry && !current.revealedAt ? roundCardUntil(entry.stage, current) : null;
       const eligible = current ? EligibilitySchema.safeParse(current.eligibility) : null;
       // Only answers count; the turns of a relay drawing are parts, not answers.
       // The last revealed round that gave players points: what a scoreboard shows as each player's gain and move.
-      const lastScored = await tx.stageRun.findFirst({ where: { sessionId: session.id, revealedAt: { not: null }, scores: { some: { recipientPlayerId: { not: null } } } }, orderBy: { revealedAt: 'desc' }, select: { id: true } });
-      const lastAwards = lastScored ? await tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { stageRunId: lastScored.id, recipientPlayerId: { not: null } }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } }) : [];
-      const submissions = current ? await tx.submission.findMany({ where: { stageRunId: current.id, slotKey: 'answer' }, select: { id: true, value: true, playerId: true, teamId: true }, orderBy: { receivedAt: 'asc' } }) : [];
+      const lastScored = await alike('lastScored', () => tx.stageRun.findFirst({ where: { sessionId: session.id, revealedAt: { not: null }, scores: { some: { recipientPlayerId: { not: null } } } }, orderBy: { revealedAt: 'desc' }, select: { id: true } }));
+      const lastAwards = lastScored ? await alike(`lastAwards:${lastScored.id}`, () => tx.scoreEntry.groupBy({ by: ['recipientPlayerId'], where: { stageRunId: lastScored.id, recipientPlayerId: { not: null } }, _sum: { amountMilli: true }, orderBy: { recipientPlayerId: 'asc' } })) : [];
+      const submissions = current ? await alike(`answers:${current.id}`, () => tx.submission.findMany({ where: { stageRunId: current.id, slotKey: 'answer' }, select: { id: true, value: true, playerId: true, teamId: true }, orderBy: { receivedAt: 'asc' } })) : [];
       // Who is “in”: a map pin that is only dropped still counts at the end, but is not locked in yet (page 48).
       const inRows = submissions.filter(row => answerIsIn(row.value));
       const autoReveal = (session.state as { autoRevealSeconds?: number | null } | null)?.autoRevealSeconds;
