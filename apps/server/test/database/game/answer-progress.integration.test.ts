@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
+import type { SessionOwnProgress } from '@party/contracts';
 import { readSessionView } from '../../../src/game/views.js';
 import { parseDefinition } from '../../../src/game/definition.js';
 import { preparedGame } from '../../../src/game/prepared-game.js';
@@ -37,6 +38,37 @@ describe('an answer only the count changed for', () => {
     const next = await service.execute({ role: 'player', playerId: second!.id }, answer(f.sessionId, stageRunId, 'sydney'));
     const [again] = await notices(f.sessionId, next.revision);
     expect(again).toMatchObject({ type: 'session.progress', payload: { submittedCount: 2, answeredIds: [first!.id, second!.id] } });
+  });
+
+  it('tells the answering phone its own answer with the count: its old view with that put in is its whole new view', async () => {
+    const f = await fixture(3);
+    const stageRunId = await start(f);
+    const me = { role: 'player' as const, playerId: f.players[0]!.id };
+    const before = await readSessionView(prisma, me, f.sessionId);
+    let told: SessionOwnProgress | undefined;
+    const command = answer(f.sessionId, stageRunId);
+    const receipt = await service.execute(me, command, { ownProgress: progress => { told = progress; } });
+    const after = await readSessionView(prisma, me, f.sessionId);
+    expect(told).toMatchObject({ type: 'session.progress', revision: receipt.revision, stageRunId, submittedCount: 1 });
+    // What use-room.ts does with it (room.own-progress).
+    const patched = { ...before, revision: told!.revision, ownSubmission: told!.ownSubmission,
+      stage: { ...before.stage!, submittedCount: told!.submittedCount, ...((before.stage as { answeredIds?: string[] }).answeredIds ? { answeredIds: told!.answeredIds } : {}) } };
+    expect({ ...patched, serverTime: '' }).toEqual({ ...after, serverTime: '' });
+    // A repeat of the same command is its first receipt: nothing is told again.
+    told = undefined;
+    await service.execute(me, command, { ownProgress: progress => { told = progress; } });
+    expect(told).toBeUndefined();
+  });
+
+  it('tells the answering phone nothing when its answer changed more than the count (the last one in)', async () => {
+    const f = await fixture(1);
+    const stageRunId = await start(f);
+    const me = { role: 'player' as const, playerId: f.players[0]!.id };
+    let told: SessionOwnProgress | undefined;
+    const receipt = await service.execute(me, answer(f.sessionId, stageRunId), { ownProgress: progress => { told = progress; } });
+    const [notice] = await notices(f.sessionId, receipt.revision);
+    if (notice!.type === 'session.changed') expect(told).toBeUndefined();
+    else expect(told).toBeDefined();
   });
 
   it('sends the full notice whenever the answer changed more than the count (the last one in, a round that closes)', async () => {

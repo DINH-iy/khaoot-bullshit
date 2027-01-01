@@ -1,4 +1,4 @@
-import { answerIsIn } from '@party/contracts';
+import { answerIsIn, SubmissionValueSchema, type SubmissionValue } from '@party/contracts';
 import type { GameDefinition } from './definition.js';
 import { locateRunStage } from './graph.js';
 import { teamContext } from './teams/team-views.js';
@@ -15,6 +15,8 @@ import type { Transaction } from './model.js';
  * sends the full notice. What a phone's view of such a question shows is checked by test/database/game/answer-progress.
  */
 export type AnswerProgress = { stageRunId: string; submittedCount: number; answeredIds: string[] };
+/** The answering phone's own part: its answer as its view shows it (views.ts ownSubmission), told with the count. */
+export type OwnAnswer = { id: string; value: SubmissionValue };
 export type ClockChange = { stageRunId: string; deadlineAt: string | null; pausedRemainingMs: number | null };
 
 /**
@@ -54,7 +56,7 @@ type RunRow = Record<string, unknown> & { id: string; status: string; revealedAt
 export const progressRunBefore = (tx: Transaction, stageRunId: string) => tx.stageRun.findUnique({ where: { id: stageRunId } });
 
 export async function answerProgress(tx: Transaction, definition: GameDefinition, before: RunRow | null,
-  sessionBefore: { state: unknown; status: string }, sessionId: string): Promise<AnswerProgress | null> {
+  sessionBefore: { state: unknown; status: string }, sessionId: string, submissionId: string | null): Promise<(AnswerProgress & { own: OwnAnswer | null }) | null> {
   if (!before || before.status !== 'ACTIVE' || before.revealedAt || before.closedAt) return null;
   const entry = locateRunStage(definition, before);
   if (entry?.stage.kind !== 'collect') return null;
@@ -65,8 +67,10 @@ export async function answerProgress(tx: Transaction, definition: GameDefinition
   if (JSON.stringify(after) !== JSON.stringify(before) || session.status !== sessionBefore.status
     || JSON.stringify(session.state) !== JSON.stringify(sessionBefore.state)) return null;
   if (await teamContext(tx, after)) return null;
-  const submissions = await tx.submission.findMany({ where: { stageRunId: before.id, slotKey: 'answer' }, select: { value: true, playerId: true, teamId: true }, orderBy: { receivedAt: 'asc' } });
+  const submissions = await tx.submission.findMany({ where: { stageRunId: before.id, slotKey: 'answer' }, select: { id: true, value: true, playerId: true, teamId: true }, orderBy: { receivedAt: 'asc' } });
   const inRows = submissions.filter(row => answerIsIn(row.value));
   if (!inRows.every(row => row.playerId && !row.teamId)) return null;
-  return { stageRunId: before.id, submittedCount: inRows.length, answeredIds: inRows.map(row => row.playerId!) };
+  const mine = submissionId ? submissions.find(row => row.id === submissionId) : undefined;
+  const value = mine ? SubmissionValueSchema.safeParse(mine.value) : null;
+  return { stageRunId: before.id, submittedCount: inRows.length, answeredIds: inRows.map(row => row.playerId!), own: mine && value?.success ? { id: mine.id, value: value.data } : null };
 }

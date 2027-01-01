@@ -109,6 +109,13 @@ function screen(name, role, socket, sessionId) {
     self.view = { ...self.view, revision: input.revision, stage: { ...self.view.stage, submittedCount: input.submittedCount, ...(self.view.stage.answeredIds ? { answeredIds: input.answeredIds } : {}) } };
     for (const waiter of [...waiters]) waiter();
   });
+  // As use-room.ts: this phone's own answer, told just before its confirmation: no room read after it.
+  socket.on('room.own-progress', input => {
+    if (typeof input?.revision !== 'number' || !self.view || input.revision !== self.view.revision + 1 || self.view.stage?.id !== input.stageRunId) return;
+    if (measuring) stats.ownProgress = (stats.ownProgress ?? 0) + 1;
+    self.view = { ...self.view, revision: input.revision, ownSubmission: input.ownSubmission, stage: { ...self.view.stage, submittedCount: input.submittedCount, ...(self.view.stage.answeredIds ? { answeredIds: input.answeredIds } : {}) } };
+    for (const waiter of [...waiters]) waiter();
+  });
   // As use-room.ts: more time on an open question, the new end put into the view.
   socket.on('room.clock', input => {
     if (typeof input?.revision !== 'number' || !self.view || input.revision <= self.view.revision) return;
@@ -141,7 +148,7 @@ function screen(name, role, socket, sessionId) {
 async function command(device, body, { host = false } = {}) {
   let input = { formatVersion: 1, sessionId: device.view.sessionId, commandId: randomUUID(), ...body, ...(host ? { expectedRevision: device.view.revision } : {}) };
   for (let attempt = 0, conflicts = 0; ; attempt++) {
-    try { const { reply } = await emitReply(device.socket, 'room.command', input); void device.sync(); return reply.data; }
+    try { const { reply } = await emitReply(device.socket, 'room.command', input); if (reply.data.revision > (device.view?.revision ?? -1)) void device.sync(); return reply.data; }
     catch (error) {
       if (error.message === 'REVISION_CONFLICT' && host && conflicts++ < 3) { stats.conflicts++; await device.fresh(); input = { ...input, commandId: randomUUID(), expectedRevision: device.view.revision }; continue; }
       if ((error.message === 'TIMEOUT' || error.message === 'RATE_LIMITED') && attempt < 4) { await sleep(Math.min(5000, 1000 * 2 ** attempt)); continue; }
@@ -301,7 +308,7 @@ const result = {
   hostCommandMs: spread(stats.hostCommand), hostDuringAnswersMs: spread(stats.hostDuringBurst), hostFailures: stats.hostCodes, revisionConflictsRetried: stats.conflicts,
   sceneChange: { nextToPhoneMs: spread(stats.nextToShown), nextToAllPhonesMs: spread(stats.nextToAllShown), noticeToSyncedMs: spread(stats.noticeToShown), phonesThatMissedIt: stats.sceneMissing },
   syncMs: Object.fromEntries(Object.entries(stats.sync).map(([role, values]) => [role, spread(values)])),
-  syncKb: Object.fromEntries(Object.entries(stats.syncBytes).map(([role, values]) => [role, spread(values, value => Math.round(value / 102.4) / 10)])), syncFailures: stats.syncCodes, progressNotices: stats.progress ?? 0,
+  syncKb: Object.fromEntries(Object.entries(stats.syncBytes).map(([role, values]) => [role, spread(values, value => Math.round(value / 102.4) / 10)])), syncFailures: stats.syncCodes, progressNotices: stats.progress ?? 0, ownProgressNotices: stats.ownProgress ?? 0,
   heartbeatMs: spread(stats.heartbeat),
   reconnect: { dropped: dropCount, connectedMs: spread(stats.reconnect), syncedMs: spread(stats.reconnectSynced), failed: stats.reconnectFailed },
   otherErrors: stats.errors,
@@ -326,6 +333,7 @@ else {
   for (const role of ['player', 'host', 'display']) row(`room.sync ${role} ms`, ms(result.syncMs[role]), `size KB ${kb(result.syncKb[role])}`);
   row('room.sync failures', codes(result.syncFailures));
   row('Answers told as a count only', String(result.progressNotices), 'phones that put somebody else\'s answer into their view without reading the room');
+  row('Own answers told back', String(result.ownProgressNotices), 'phones that put their own answer into their view without reading the room');
   row('Heartbeat ms', ms(result.heartbeatMs));
   row(`Reconnect (${dropCount} dropped): connected ms`, ms(result.reconnect.connectedMs), `${result.reconnect.failed} did not come back`);
   row('Reconnect: room read ms', ms(result.reconnect.syncedMs), 'includes the 0.25–0.75 s reconnect wait');

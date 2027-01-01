@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import { AWARD_SECONDS, CommandReceiptSchema, GameCommandSchema, OPEN_INVITES_DEFAULT, hostPhoneMay, PLAYER_COMMANDS, SessionChangedSchema, SessionProgressSchema, SessionClockSchema, type CommandReceipt, type GameErrorCode } from '@party/contracts';
+import { AWARD_SECONDS, CommandReceiptSchema, GameCommandSchema, OPEN_INVITES_DEFAULT, hostPhoneMay, PLAYER_COMMANDS, SessionChangedSchema, SessionProgressSchema, SessionClockSchema, SessionOwnProgressSchema, type CommandReceipt, type SessionOwnProgress, type GameErrorCode } from '@party/contracts';
 import { answerProgress, clockChange, onlyAnswersSince, progressRunBefore } from './answer-progress.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { applyCommand } from './commands.js';
@@ -23,7 +23,8 @@ export interface CommandObservation { type: string; outcome: 'COMMITTED' | 'REPL
 export interface AfterCommit { whoWroteDone?: (sessionId: string, runId: string) => void }
 export function createGameService(client: PrismaClient, observe?: (event: CommandObservation) => void, clock: Clock = () => new Date(), live?: LiveSignals, afterCommit?: AfterCommit) {
   return {
-    async execute(trustedActor: TrustedActor, input: unknown): Promise<CommandReceipt> {
+    /** `told.ownProgress`: an answer that changed nothing but the count, with the answer as the answering phone's view shows it (answer-progress.ts); called once it is committed. */
+    async execute(trustedActor: TrustedActor, input: unknown, told?: { ownProgress?: (progress: SessionOwnProgress) => void }): Promise<CommandReceipt> {
       const start = performance.now();
       // Receipt time decides deadlines; lock or database delay never makes an on-time answer late.
       const receivedAt = clock();
@@ -96,7 +97,8 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
           // Audit stores references, not jokes, answers or correct-choice data.
           await tx.auditEvent.create({ data: { sessionId: session.id, commandId: saved.id, revision, kind: type, details: { stageRunId: effect.stageRunId, submissionId: effect.submissionId, ...(effect.decision ? { routeDecision: { optionKey: effect.decision.voteSnapshot.optionKey, reason: effect.decision.reason } } : {}) } } });
           const changed = SessionChangedSchema.parse({ formatVersion: 1, type: 'session.changed', sessionId: session.id, revision });
-          const progress = runBefore && actor.data.role === 'player' ? await answerProgress(tx, definition, runBefore, sessionBefore, session.id) : null;
+          const found = runBefore && actor.data.role === 'player' ? await answerProgress(tx, definition, runBefore, sessionBefore, session.id, effect.submissionId ?? null) : null;
+          const progress = found ? { stageRunId: found.stageRunId, submittedCount: found.submittedCount, answeredIds: found.answeredIds } : null;
           const clock = runBefore && command.type === 'stage.timer' ? await clockChange(tx, definition, runBefore, sessionBefore, session.id) : null;
           // The other phones hear only the new count; the one that answered reads its room (audienceKey names it).
           // More time on an open question: the phones hear only the new end.
@@ -109,11 +111,15 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
             { sessionId: session.id, revision, eventIndex: 1, audience: 'DISPLAY', audienceKey: 'display', type: changed.type, payload: changed },
             { sessionId: session.id, revision, eventIndex: 2, audience: 'PLAYER', ...players },
           ] });
-          return { receipt: result, replayed: false, whoWroteDone: effect.whoWroteDone };
+          const ownProgress = progress && found?.own ? SessionOwnProgressSchema.parse({ ...changed, type: 'session.progress', ...progress, ownSubmission: found.own }) : undefined;
+          return { receipt: result, replayed: false, whoWroteDone: effect.whoWroteDone, ownProgress };
         }, { isolationLevel: 'ReadCommitted', maxWait: 2000, timeout: 5000 }));
         outcome = committed.replayed ? 'REPLAYED' : 'COMMITTED';
         if (!committed.replayed && 'whoWroteDone' in committed && committed.whoWroteDone) {
           try { afterCommit?.whoWroteDone?.(committed.receipt.sessionId, committed.whoWroteDone); } catch { /* isolated follow-up */ }
+        }
+        if (!committed.replayed && 'ownProgress' in committed && committed.ownProgress) {
+          try { told?.ownProgress?.(committed.ownProgress); } catch { /* the phone reads its room instead */ }
         }
         return committed.receipt;
       } catch (error) {

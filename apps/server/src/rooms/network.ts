@@ -662,7 +662,10 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
       void (async () => { const principal = await current(); roomAssert(input && typeof input === 'object' && (input as { sessionId?: string }).sessionId === id, 'FORBIDDEN');
         const { type, move, action } = input as { type?: string; move?: { game?: string }; action?: unknown };
         const delegated = principal.role === 'player' && hostPhoneMay({ type, action });
-        const receipt = await service.execute(delegated ? await hostPhoneActor(principal) : principal.actor, input);
+        // An answer that changed nothing but the count: this phone gets the count and its own answer just before the
+        // confirmation (same connection, so in that order) and need not read its room (game/answer-progress.ts).
+        const receipt = await service.execute(delegated ? await hostPhoneActor(principal) : principal.actor, input,
+          { ownProgress: progress => { if (principal.role === 'player') socket.emit('room.own-progress', progress); } });
         // The outbox remains the durable fallback. Watching clients can fetch this committed shot immediately.
         if (type === 'duel.move' && move?.game === 'eight-ball') {
           socket.to(`session:${id}`).emit('room.pool-shot', { formatVersion: 1, type: 'session.changed', sessionId: id, revision: receipt.revision });

@@ -22,7 +22,7 @@ const SCREEN_GAP_MS = 150;
 const SLOW_SYNC_MS = 60_000;
 import { MapTurnSchema, type MapTurn } from '../minigames/where-in-the-world/host-turn.js';
 import { StreetLookSchema, type StreetLook } from '../minigames/where-in-the-world/street-look.js';
-import { QuizBoardPushSchema, SessionProgressSchema, SessionClockSchema, type QuizBoardPush, MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, type MediaReady, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, GameErrorCodeSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
+import { QuizBoardPushSchema, SessionProgressSchema, SessionOwnProgressSchema, SessionClockSchema, type QuizBoardPush, MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, type MediaReady, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, GameErrorCodeSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
 
 /** How long an action may wait for the server before it shows as “Not confirmed yet”. */
 const LATE_MS = 2500;
@@ -150,7 +150,9 @@ export function useRoom(sessionId: string | undefined, display = false) {
         retries = 0; clearTimeout(retryTimer);
         // Buttons stay disabled until the screen shows the result, so a quick next press is based on the new state.
         // A confirmed action needs no message; its timing goes to the connection details.
-        remember(); setMessage(''); setConfirmMs(Math.round(performance.now() - start)); setSavedAt(Date.now()); return sync();
+        // The screen already shows the room as it was after this action (the answer's own notice): nothing to read.
+        remember(); setMessage(''); setConfirmMs(Math.round(performance.now() - start)); setSavedAt(Date.now());
+        return receipt.revision > (latestRef.current?.view.revision ?? -1) ? sync() : undefined;
       }).catch(error => {
         if (!mounted) return;
         // Every saved answer advances the room revision, so a host action often
@@ -283,6 +285,17 @@ export function useRoom(sessionId: string | undefined, display = false) {
       if (event.data.revision !== current.view.revision + 1 || !stage || stage.id !== event.data.stageRunId) { requestSync(); return; }
       const counted: typeof stage = Object.assign({}, stage, { submittedCount: event.data.submittedCount }, stage.answeredIds ? { answeredIds: event.data.answeredIds } : {});
       const next: typeof current = { ...current, view: { ...current.view, revision: event.data.revision, stage: counted } };
+      latestRef.current = next; setSnapshot(next);
+    });
+    // This phone's own answer to an open question, when it changed nothing but the count (server game/answer-progress.ts):
+    // sent just before its confirmation, with the answer as the view shows it, so the phone does not read the room.
+    socket.on('room.own-progress', (input: unknown) => {
+      const event = SessionOwnProgressSchema.safeParse(input); const current = latestRef.current;
+      if (!mounted || !event.success || event.data.sessionId !== sessionId || !current || event.data.revision <= current.view.revision) return;
+      const stage = current.view.stage;
+      if (event.data.revision !== current.view.revision + 1 || !stage || stage.id !== event.data.stageRunId) return; // the confirmation reads the room
+      const counted: typeof stage = Object.assign({}, stage, { submittedCount: event.data.submittedCount }, stage.answeredIds ? { answeredIds: event.data.answeredIds } : {});
+      const next: typeof current = { ...current, view: { ...current.view, revision: event.data.revision, stage: counted, ownSubmission: event.data.ownSubmission } };
       latestRef.current = next; setSnapshot(next);
     });
     // The host gave an open question more time and nothing else changed (server game/answer-progress.ts): the new end.
