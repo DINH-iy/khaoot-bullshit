@@ -53,6 +53,61 @@ The simulated phones run on the Pi too and use some of its CPU (shown as `genera
 - Pictures, videos and drawings: upload and media traffic, where the Pi serves the files.
 - Minigames with live taps, multi-hour soak and reconnect storms.
 
+## Game night on a running server (`npm run load:room`)
+
+`npm run load:room` plays one realistic evening against a server that is already running: the Pi with its own database and settings, or this machine. It changes nothing on that server except one imported quiz and one practice room, which it removes at the end. The tool shares its client code with `npm run load` ([scripts/load/client.mjs](../../scripts/load/client.mjs)).
+
+It needs owner access, because it opens a practice room the way the editor's Game preview does. The server must run with `LOCAL_OWNER_TOKEN` and without `NODE_ENV=production`. The token comes from `--owner-token`, `LOAD_OWNER_TOKEN`, or the `.env` of the checkout it runs from.
+
+What it does:
+
+- Signs in as the owner and imports a quiz of `--questions` (default 3) choice questions, each with a 60-second clock.
+- Opens a practice room of the quiz, then opens the shared screen with the host's link.
+- Lets `--phones` phones (default 40) join four at a time, each with its own cookies. Every screen behaves like the web app ([use-room.ts](../../apps/web/src/room/use-room.ts)):
+  - it connects with polling first, then upgrades to WebSocket (`--websocket`: WebSocket only);
+  - it sends the app's origin and `x-party-request` headers;
+  - it reads the room after each change notice, with the app's own wait: phones wait the random delay from use-room.ts, read from the source, and the host and screen wait 150 ms;
+  - it sends a heartbeat and re-reads the room every 10 s, and reconnects the way the app does;
+  - it re-sends a command that got no answer with the same ID, and re-sends a host command that was one revision late (as the app does).
+- For each question:
+  - every phone answers within `--burst-ms` (default 1500);
+  - halfway through the answers, the host adds 10 s to the clock, which is a host command while answers arrive;
+  - the host then presses Close, Reveal and Next.
+- Before the last Next, `--drop` phones (default 10) lose their connection at once, then reconnect and read the room.
+- Closes the room and removes the imported quiz, also after an error or Ctrl+C.
+
+It prints a table, or with `--json` a JSON object (progress goes to stderr):
+
+| Row | Meaning |
+| --- | --- |
+| Answer confirmed | Time from sending an answer until the server confirms it, with failures by error code |
+| Host command (all / during answers) | Time from the host's press until it is confirmed, including re-sends after a revision conflict |
+| Next → a phone / every phone shows it | From the host pressing Next (or Start) until the phone's room read shows the new question |
+| Change notice → synced | From a phone's `room.changed` notice until its read shows the new question. It includes the phone's own wait |
+| room.sync per role | Read time and reply size (KB of JSON) for phones, host and shared screen |
+| Reconnect | From the drop until the phone is connected, and until it has read the room again. It includes Socket.IO's random 0.25–0.75 s first reconnect wait |
+
+### Running it on the Pi
+
+On the Pi, in the app's checkout (its `.env` has the owner token), with the app running:
+
+```sh
+npm run load:room -- --url http://127.0.0.1:<PORT> --origin <PUBLIC_ORIGIN>
+npm run load:room -- --url http://127.0.0.1:<PORT> --origin <PUBLIC_ORIGIN> --phones 20 --json > .local/room-load.json
+```
+
+`<PORT>` and `<PUBLIC_ORIGIN>` are the values in the Pi's `.env`. `--origin` is needed whenever `--url` is not the public address itself, because the server accepts requests only from its public origin. From another machine on the network, point `--url` at the Pi (`http://<pi-address>:<PORT>`, if it listens there) or at the public address, and pass `--owner-token`. Those numbers then include the network between the two.
+
+Run it when nobody is playing: it adds a full room's load.
+
+### Limits of this simulation
+
+- All phones come from one machine and one address. On a server that trusts Cloudflare's visitor header (`TRUST_CLOUDFLARE_LOCAL=true`, test run on the Pi itself), each phone gets its own address. Otherwise they share the per-address HTTP limits (240 requests and 120 joins a minute), so more than about 100 phones, or repeated runs within a minute, can be refused as rate-limited. This is a limit of the test, not of real phones.
+- The simulated phones are Node processes, not browsers. They do not load the app's pages, pictures, fonts or videos. They do not render anything. Their clocks and networks are not those of real phones.
+- The drop closes the connection cleanly, so the server notices it at once. A phone whose Wi-Fi really drops is only noticed after the ping timeout (about 18 s).
+- One room only; for how many rooms fit at once, use `npm run load` on the device.
+- Run on the Pi itself, the test competes with the server for the Pi's CPU, so the figures are slightly worse than they would be with real phones.
+
 ## Limits found in the code
 
 - The server admits at most 511 connections in total: phones, host and shared screens together ([network.ts](../../apps/server/src/rooms/network.ts)). That is about 23 rooms of 20.

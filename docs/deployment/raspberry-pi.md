@@ -61,6 +61,7 @@ With cloudflared running on the same machine as the backend, every visitor reach
 - Auth/provider reachability and private versus public access configuration.
 - Performance budgets from APP_PLAN.md, measured on the actual home hardware.
 - How many rooms can play at once: run the [capacity load test](../testing/load-test.md) (`npm run load`) on the device.
+- One full game night against the running Pi (40 phones, answer bursts, Next, reconnects): run the [game-night load test](../testing/load-test.md#game-night-on-a-running-server-npm-run-loadroom) (`npm run load:room`).
 
 ## References
 

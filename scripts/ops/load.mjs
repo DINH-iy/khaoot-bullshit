@@ -10,9 +10,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import { parseArgs } from 'node:util';
-import { io } from 'socket.io-client';
 import { loadLocalEnvironment, projectRoot } from '../database/environment.mjs';
 import { projectProcesses } from './processes.mjs';
+import { connectRoom, emit, percentile, quizDefinition, request, sleep } from '../load/client.mjs';
 
 const { values: options } = parseArgs({ options: {
   rooms: { type: 'string', default: '1,2,4,6,8,10,12,15,20' },
@@ -46,21 +46,12 @@ const { closeRoom } = await import('../../apps/server/dist/rooms/close.js');
 const { parseDefinition } = await import('../../apps/server/dist/game/definition.js');
 
 // The game every room plays: a quiz of choice questions with every third one a written answer.
-const kinds = Array.from({ length: questions }, (_, i) => (i % 3 === 2 ? 'text' : 'choice'));
-const definition = parseDefinition({
-  formatVersion: 1, title: 'Load test quiz', startNodeKey: 'q1',
-  nodes: kinds.map((kind, i) => ({ key: `q${i + 1}`, stages: [kind === 'choice'
-    ? { key: 'answer', kind: 'collect', prompt: `Load test question ${i + 1}`, durationMs: null,
-      input: { kind: 'choice', options: ['a', 'b', 'c', 'd'].map(key => ({ key, label: `Option ${key.toUpperCase()}` })) },
-      scoring: { kind: 'correct-choice', correctChoiceKey: 'a', awardMilli: '10000' } }
-    : { key: 'answer', kind: 'collect', prompt: `Load test excuse ${i + 1}`, durationMs: null, input: { kind: 'text', maxLength: 240 }, scoring: { kind: 'none' } }] })),
-  edges: kinds.slice(1).map((_, i) => ({ key: `e${i + 1}`, from: `q${i + 1}`, to: `q${i + 2}` })),
-});
-const kindOf = nodeKey => kinds[Number(nodeKey.slice(1)) - 1];
+const quiz = quizDefinition({ questions, textEvery: 3 });
+const definition = parseDefinition(quiz.definition);
+const { kindOf } = quiz;
 
 const db = createDatabase(database, 2);
 const origin = `http://127.0.0.1:${port}`;
-const sleep = ms => new Promise(done => setTimeout(done, ms));
 let aborted = false; let server; let serverError = '';
 process.once('SIGINT', () => { aborted = true; console.log('\nStopping after cleanup…'); });
 
@@ -105,32 +96,12 @@ function startSampler() {
 }
 
 // ---------- Talking to the server like the web app does ----------
-const percentile = (values, p) => { if (!values.length) return null; const sorted = [...values].sort((a, b) => a - b); return sorted[Math.min(sorted.length - 1, Math.ceil(p / 100 * sorted.length) - 1)]; };
 function newStats() { return { answer: [], screen: [], sync: [], heartbeat: [], hostCommand: [], errors: {}, joined: 0, answers: 0 }; }
 const fail = (stats, code) => { stats.errors[code] = (stats.errors[code] ?? 0) + 1; };
 
 // Every simulated phone gets its own visitor address (as real phones behind the tunnel do), so per-address limits apply per phone.
-async function api(path, body, address, retries = 8) {
-  for (let attempt = 0; ; attempt++) {
-    const response = await fetch(origin + path, { method: 'POST', headers: { origin, 'x-party-request': '1', 'content-type': 'application/json', 'cf-connecting-ip': address }, body: JSON.stringify(body), signal: AbortSignal.timeout(10000) });
-    const reply = await response.json();
-    if (reply.ok) return { data: reply.data, cookie: response.headers.getSetCookie().map(value => value.split(';')[0]).join('; ') };
-    if (reply.error.code !== 'RATE_LIMITED' || attempt >= retries) throw new Error(reply.error.code);
-    await sleep(Math.min(8000, 500 * 2 ** attempt));
-  }
-}
-async function connect(sessionId, cookie, address) {
-  for (let attempt = 0; ; attempt++) {
-    const socket = io(origin, { autoConnect: false, forceNew: true, auth: { sessionId }, extraHeaders: { Origin: origin, Cookie: cookie, 'cf-connecting-ip': address }, transports: ['websocket'], timeout: 8000, reconnection: false });
-    try { await new Promise((resolve, reject) => { socket.once('connect', resolve); socket.once('connect_error', reject); socket.connect(); }); return socket; }
-    catch (error) { socket.disconnect(); if (error.data?.code !== 'RATE_LIMITED' || attempt >= 6) throw new Error(error.data?.code ?? 'CONNECT_FAILED'); await sleep(Math.min(8000, 500 * 2 ** attempt)); }
-  }
-}
-function emit(socket, event, data) {
-  return new Promise((resolve, reject) => socket.timeout(5000).emit(event, data, (error, reply) => {
-    if (error) reject(new Error('TIMEOUT')); else if (!reply.ok) reject(new Error(reply.error.code)); else resolve(reply.data);
-  }));
-}
+const api = (path, body, address) => request(origin, path, { body, address });
+const connect = (sessionId, cookie, address) => connectRoom(origin, sessionId, { cookie, address, transports: ['websocket'] });
 
 // A phone: syncs on every change (debounced, one at a time, like use-room.ts) and every 10 s with a heartbeat.
 function phone(socket, sessionId, stats) {
@@ -300,7 +271,7 @@ try {
   while (!up && Date.now() < ready && server.exitCode === null) { up = await fetch(`${origin}/api/health/live`, { signal: AbortSignal.timeout(1000) }).then(response => response.ok, () => false); if (!up) await sleep(250); }
   if (!up) throw new Error(`The test server did not start.${serverError ? `\n${serverError}` : ''}`);
   const cores = os.cpus().length;
-  console.log(`Load test on ${os.hostname()} (${os.arch()}, ${cores} cores, ${Math.round(os.totalmem() / 1073741824)} GB RAM, Node ${process.version}), pool ${process.env.DATABASE_POOL_MAX ?? 5}`);
+  console.log(`Load test on ${os.hostname()} (${os.arch()}, ${cores} cores, ${Math.round(os.totalmem() / 1073741824)} GB RAM, Node ${process.version}), pool ${process.env.DATABASE_POOL_MAX ?? 12}`);
   console.log(`${players} phones per room, ${questions} questions, think 0–${think} s, rooms start ${spread ? `within ${spread} s` : 'all at once'}. CPU % is of one core (${cores * 100}% = all).\n`);
   console.log(' rooms  phones   answer ms p50/95/max  screen ms p50/95/max  server cpu  srv RAM  pg cpu  mem free   temp  result');
   for (const roomCount of levels) {
@@ -321,5 +292,5 @@ console.log(best ? `\nMost rooms that passed: ${best.rooms} (${best.players} pho
 const machine = { hostname: os.hostname(), arch: os.arch(), cores: os.cpus().length, cpu: os.cpus()[0]?.model, totalMemMb: Math.round(os.totalmem() / 1048576), node: process.version, platform: process.platform };
 await mkdir(new URL('../../.local/load-results/', import.meta.url), { recursive: true });
 const file = new URL(`../../.local/load-results/load-${new Date().toISOString().replace(/[:.]/g, '-')}.json`, import.meta.url);
-await writeFile(file, JSON.stringify({ checkedAt: new Date().toISOString(), machine, options: { players, questions, think, spread, limits, poolMax: Number(process.env.DATABASE_POOL_MAX ?? 5) }, results }, null, 2), { mode: 0o600 });
+await writeFile(file, JSON.stringify({ checkedAt: new Date().toISOString(), machine, options: { players, questions, think, spread, limits, poolMax: Number(process.env.DATABASE_POOL_MAX ?? 12) }, results }, null, 2), { mode: 0o600 });
 console.log(`Saved: ${file.pathname}`);
