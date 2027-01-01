@@ -319,7 +319,8 @@ export const StepSideViewSchema = z.object({
   captainId: z.string().uuid().nullable(), voteEndsAt: z.string().datetime().nullable(),
   votes: z.array(z.object({ option: z.string(), count: z.number().int().min(0) }).strict()), voters: z.array(z.string().uuid()),
   view: z.unknown(),
-  // What only the side's own phones get (Galgje: its letters); absent for everyone else, the host and the shared screen.
+  // What only the side's own phones get (Galgje: its letters); absent for everyone else, the host and the shared screen
+  // until the round is revealed (then every screen gets every side's, for the arcade's result page).
   own: z.unknown().optional(),
 }).strict();
 export type StepSideView = z.infer<typeof StepSideViewSchema>;

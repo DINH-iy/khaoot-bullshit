@@ -211,7 +211,10 @@ test('Arcade publishes the full game catalog and plays a pool duel and a TV-only
     await expect(friend.getByRole('img', { name: 'Pool table' })).toBeVisible();
     await friend.getByRole('button', { name: 'Give up', exact: true }).click();
     await friend.getByRole('dialog', { name: 'Give up?' }).getByRole('button', { name: 'Give up', exact: true }).click();
-    await leader.getByRole('button', { name: 'Back to the lobby' }).click();
+    // The duel's end shows first, then the result page with both players and the winner.
+    await expect(friend.getByRole('heading', { name: 'You came 2nd' })).toBeVisible({ timeout: 15_000 });
+    await expect(leader.getByRole('heading', { name: 'You won!' })).toBeVisible();
+    await leader.getByRole('button', { name: 'Back to the lobby' }).last().click();
     // Wait for the lobby: the round page has the phone dock's own Scores button until then.
     await expect(leader.getByRole('region', { name: 'Rounds played' })).toBeVisible();
     await expect((await openScores(leader)).getByRole('region', { name: 'Round 1: 8-ball pool' })).toContainText(/1\. Alex/);
@@ -338,7 +341,12 @@ test('Galgje and Undercover play in an arcade lobby of three phones, run by the 
     await ann.getByRole('button', { name: 'End now and count the results' }).click();
     await ann.getByRole('button', { name: 'Show the results' }).click();
     await expect(cy.getByText('The word was').first()).toBeVisible();
-    await ann.getByRole('button', { name: 'Back to the lobby' }).click();
+    // A few seconds later every phone lists what everyone did: each player's letters.
+    const hangmanResults = cy.getByRole('region', { name: 'Round results' });
+    await expect(hangmanResults).toBeVisible({ timeout: 15_000 });
+    await expect(hangmanResults.getByText(/tried E/)).toHaveCount(3);
+    if (process.env['ARCADE_SHOTS']) await cy.screenshot({ path: `${process.env['ARCADE_SHOTS']}/hangman-result.png` });
+    await ann.getByRole('button', { name: 'Back to the lobby' }).last().click();
 
     // Undercover: each phone its own word; clues in turn; everyone votes; with three players one vote decides.
     await expect(ann.getByRole('button', { name: /Change$/ })).toBeVisible({ timeout: 15_000 });
@@ -358,6 +366,12 @@ test('Galgje and Undercover play in an arcade lobby of three phones, run by the 
     // The round closes by itself once decided; the leader shows the results with both words.
     await ann.getByRole('button', { name: 'Show the results' }).click({ timeout: 15_000 });
     await expect(bo.getByText(/The words: /)).toBeVisible();
+    // Then everyone's role, word and last vote.
+    const undercoverResults = bo.getByRole('region', { name: 'Round results' });
+    await expect(undercoverResults).toBeVisible({ timeout: 15_000 });
+    await expect(undercoverResults.getByRole('listitem').filter({ has: bo.getByText('Cy', { exact: true }) })).toContainText('voted Bo');
+    await expect(undercoverResults.getByRole('listitem').filter({ has: bo.getByText('Bo (you)', { exact: true }) })).toContainText(/(Civilian|Undercover) · “[^”]+” · voted Ann/);
+    if (process.env['ARCADE_SHOTS']) await bo.screenshot({ path: `${process.env['ARCADE_SHOTS']}/undercover-result.png` });
   } finally { await Promise.all([ann, bo, cy].map(page => page.context().close())); }
 });
 
@@ -424,4 +438,40 @@ test('a round on a laptop is one column in the middle, and the leader menu opens
       await expect(menu).toHaveCount(0);
     }
   } finally { await context.close(); }
+});
+
+test("after a game's own reveal every phone gets the result page with everyone's answer", async ({ browser, baseURL }) => {
+  test.skip(test.info().project.name !== 'desktop-chrome', 'Two phone contexts are created for this round.');
+  test.setTimeout(90_000);
+  const phone = async () => { const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); return { context, page: await context.newPage() }; };
+  const [ann, bo] = await Promise.all([phone(), phone()]);
+  try {
+    await ann.page.goto('/?arcade');
+    await ann.page.getByRole('button', { name: 'Open a lobby' }).click(); await ann.page.getByLabel('Your name').fill('Ann');
+    await ann.page.getByRole('button', { name: 'Open the lobby' }).click();
+    await bo.page.goto(await inviteLink(ann.page));
+    await bo.page.getByLabel('Your name').fill('Bo');
+    await bo.page.getByRole('button', { name: 'Join the lobby' }).click();
+    await expect(ann.page.getByRole('button', { name: 'Players 2' })).toBeVisible();
+    await pickGame(ann.page, 'Heads or Tails');
+    await ann.page.getByRole('button', { name: 'Play Heads or Tails' }).click();
+    await Promise.all([ann.page, bo.page].map(page => page.getByRole('button', { name: /^(Got it!|Ready)$/ }).click()));
+    await ann.page.getByRole('button', { name: 'Start (2 of 2 ready)' }).click();
+    await ann.page.getByRole('button', { name: 'Heads', exact: true }).click();
+    await bo.page.getByRole('button', { name: 'Tails', exact: true }).click();
+    // The leader ends the round early from the leader menu: the coin is flipped at once.
+    await ann.page.getByRole('button', { name: 'Leader', exact: true }).click();
+    await ann.page.getByRole('button', { name: 'End now and count the results' }).click();
+    // The coin first, on its own…
+    await expect(bo.page.locator('.mg-personal-result')).toBeVisible();
+    await expect(bo.page.getByText('Round 1 · Heads or Tails')).toHaveCount(0);
+    // …then each phone lists what everyone picked (the arcade's result page).
+    for (const { page } of [ann, bo]) {
+      await expect(page.getByText('Round 1 · Heads or Tails')).toBeVisible({ timeout: 15_000 });
+      const results = page.getByRole('region', { name: 'Round results' });
+      await expect(results.getByRole('listitem').filter({ hasText: 'Ann' })).toContainText('Heads');
+      await expect(results.getByRole('listitem').filter({ hasText: 'Bo' })).toContainText('Tails');
+    }
+    await bo.page.screenshot({ path: test.info().outputPath('coin-result.png') });
+  } finally { await Promise.all([ann.context.close(), bo.context.close()]); }
 });

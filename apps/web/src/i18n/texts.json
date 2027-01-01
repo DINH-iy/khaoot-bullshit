@@ -2082,6 +2082,69 @@
     "answers-scene.whoWrote": {
       "en": "Who wrote this?"
     },
+    "arcade-answers.drawingOf": {
+      "en": "{name}'s drawing"
+    },
+    "arcade-answers.drew": {
+      "en": "Drew “{idea}”"
+    },
+    "arcade-answers.each": {
+      "en": "each"
+    },
+    "arcade-answers.graphOf": {
+      "en": "{name}'s line"
+    },
+    "arcade-answers.guessed": {
+      "en": "guessed “{guess}”"
+    },
+    "arcade-answers.letters": {
+      "en": "tried {letters}"
+    },
+    "arcade-answers.lost": {
+      "en": "Lost"
+    },
+    "arcade-answers.noPick": {
+      "en": "No pick"
+    },
+    "arcade-answers.outIn": {
+      "en": "out in round {round}"
+    },
+    "arcade-answers.pickRight": {
+      "en": "You picked the winner"
+    },
+    "arcade-answers.picked": {
+      "en": "Picked {name}"
+    },
+    "arcade-answers.picks": {
+      "en": "Who picked whom"
+    },
+    "arcade-answers.right": {
+      "en": "Right"
+    },
+    "arcade-answers.solved": {
+      "en": "Solved, {count} wrong"
+    },
+    "arcade-answers.teamCame": {
+      "en": "Your team came {place}"
+    },
+    "arcade-answers.tie": {
+      "en": "A tie"
+    },
+    "arcade-answers.unsolved": {
+      "en": "Not solved"
+    },
+    "arcade-answers.votedFor": {
+      "en": "voted {name}"
+    },
+    "arcade-answers.won": {
+      "en": "Won"
+    },
+    "arcade-answers.wrong": {
+      "en": "Wrong"
+    },
+    "arcade-answers.youWon": {
+      "en": "You won!"
+    },
     "arcade-home.aloneHint": {
       "en": "Any game, just you. Best results still count."
     },
@@ -2681,6 +2744,9 @@
     },
     "arcade-round.goNow": {
       "en": "Go now"
+    },
+    "arcade-round.guessed": {
+      "en": "Guessed {guess}"
     },
     "arcade-round.keepPlaying": {
       "en": "Keep playing"

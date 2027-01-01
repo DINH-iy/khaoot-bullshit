@@ -230,7 +230,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const showPattern = showsPicture && current?.status === 'ACTIVE' && session.status === 'RUNNING'
         && dotRun && clock().getTime() < Date.parse(dotRun.guessAt);
       // A step game: every side's progress (secrets never; a team's vote counts only for its own members and the host).
-      const steps = rules && isStepMinigame(rules.game) && current ? await stepView(tx, current, rules, context, eligible?.success ? eligible.data.playerIds : [], { playerId: viewer, host: actor.data.role === 'host' }) : null;
+      const steps = rules && isStepMinigame(rules.game) && current ? await stepView(tx, current, rules, context, eligible?.success ? eligible.data.playerIds : [], { playerId: viewer, host: actor.data.role === 'host', revealed }) : null;
       const relay = rules?.game === 'relay-drawing' && run && context && current ? await relayView(tx, current.id, relayPlan(context, rules.settings as MinigameSettings<'relay-drawing'>, run), context.teamOf, viewer, revealed) : null;
       // Undercover: the table everyone sees, and only this viewer's own word.
       const undercoverTable = rules?.game === 'undercover' && current ? readUndercover(current.presentation) : null;
@@ -323,7 +323,8 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         ...(geoSettings ? { geoAnswer: geoSettings.answer } : {}),
         ...(geoSettings?.secret?.code ? { geoCode: geoSettings.secret.code } : {}),
         ...(geoSettings?.secret?.number !== undefined ? { geoNumber: { value: geoSettings.secret.number, ...(geoSettings.secret.numberSource ? { source: geoSettings.secret.numberSource } : {}) } } : {}),
-        ...(undercoverTable ? { undercover: { words: undercoverTable.words, roles: Object.entries(undercoverTable.roles).map(([playerId, role]) => ({ playerId, role })), winner: undercoverTable.winner, ...(undercoverTable.guess ? { guess: undercoverTable.guess } : {}) } } : {}),
+        ...(undercoverTable ? { undercover: { words: undercoverTable.words, roles: Object.entries(undercoverTable.roles).map(([playerId, role]) => ({ playerId, role })), winner: undercoverTable.winner, ...(undercoverTable.guess ? { guess: undercoverTable.guess } : {}),
+          votes: Object.entries(undercoverTable.votes).filter(([voter, voted]) => undercoverTable.roles[voter] && undercoverTable.roles[voted]).map(([playerId, votedId]) => ({ playerId, votedId })) } } : {}),
         entries: minigameOutcome(rules, await tx.submission.findMany({ where: { stageRunId: current!.id, slotKey: 'answer' }, select: { playerId: true, teamId: true, value: true, receivedAt: true }, orderBy: { receivedAt: 'asc' } }), context, current!.id, run).entries.map(result => {
           const hue = result.playerId ? graphColors?.get(result.playerId) : undefined;
           return hue === undefined ? result : { ...result, graphHue: hue };

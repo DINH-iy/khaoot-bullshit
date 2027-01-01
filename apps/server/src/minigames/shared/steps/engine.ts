@@ -144,7 +144,7 @@ export async function stepDecide(play: Play, sideKey: string, step: number, forc
 }
 
 /** Every side as screens see it. A team's vote counts only for its own members and the host; others see who has voted. */
-export async function stepView(tx: Transaction, stage: StageRun, rules: StepRules, context: TeamContext | null, playerIds: string[], viewer: { playerId: string | null; host: boolean }): Promise<{ decides: TeamDecides; sides: StepSideView[] }> {
+export async function stepView(tx: Transaction, stage: StageRun, rules: StepRules, context: TeamContext | null, playerIds: string[], viewer: { playerId: string | null; host: boolean; revealed?: boolean }): Promise<{ decides: TeamDecides; sides: StepSideView[] }> {
   const run = readMinigameRun(stage.presentation); const game = gameOf(rules); const sides = sidesOf(context, playerIds);
   const rows = await tx.submission.findMany({ where: { stageRunId: stage.id, OR: [{ slotKey: { startsWith: 'vote-' } }, { slotKey: 'answer' }] }, select: { playerId: true, teamId: true, slotKey: true, value: true } });
   const teamNames = new Map((await tx.sessionTeam.findMany({ where: { id: { in: sides.flatMap(side => side.teamId ? [side.teamId] : []) } }, select: { id: true, name: true } })).map(team => [team.id, team.name]));
@@ -164,7 +164,8 @@ export async function stepView(tx: Transaction, stage: StageRun, rules: StepRule
     const member = viewer.playerId !== null && side.members.includes(viewer.playerId);
     const seesCounts = viewer.host || member;
     // A game with private letters (Galgje): only the side's members get them, and its options (which letters are left).
-    const own = game.ownView && member && run ? { own: game.ownView(state, rules.settings, run) } : {};
+    // Once revealed (the word is public then) every screen gets every side's letters, for the arcade's result page.
+    const own = game.ownView && (member || viewer.revealed) && run ? { own: game.ownView(state, rules.settings, run) } : {};
     const shownOptions = options && game.ownView && !member ? [] : options;
     const counts = new Map<string, number>(); for (const vote of votes) { const option = (vote.value as { choiceKey: string }).choiceKey; counts.set(option, (counts.get(option) ?? 0) + 1); }
     return { teamId: side.teamId, playerId: side.playerId, name: side.teamId ? teamNames.get(side.teamId) ?? 'Team' : playerNames.get(side.playerId!) ?? 'Player', step,

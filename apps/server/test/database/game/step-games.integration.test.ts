@@ -68,9 +68,15 @@ describe('step games: one engine for games played move by move', () => {
     await expect(move(w, f, 1, stageRunId, 3, 'd')).rejects.toMatchObject({ code: 'ALREADY_SUBMITTED' });
     expect((await viewOf(f, 1)).stage!.minigame!.steps!.sides.find(side => side.playerId === f.players[1]!.id)).toMatchObject({ options: null, view: { hanged: true } });
     await guess(2, 'fiets'); // found with none wrong
-    await host(w, f, 'stage.close', { stageRunId }); await host(w, f, 'stage.reveal', { stageRunId });
+    await host(w, f, 'stage.close', { stageRunId });
+    // Closed but not revealed: still nobody else's letters.
+    expect((await viewOf(f, 1)).stage!.minigame!.steps!.sides.find(side => side.playerId === f.players[0]!.id)!.own).toBeUndefined();
+    await host(w, f, 'stage.reveal', { stageRunId });
     const reveal = (await viewOf(f, 1)).stage!.reveal!.answer as { word?: string; entries: { playerId: string | null; value: number | null; place: number | null }[] };
     expect(reveal.word).toBe('fiets');
+    // Revealed, the word is public: every phone now gets every side's letters (the arcade's result page lists them).
+    const after = (await viewOf(f, 1)).stage!.minigame!.steps!.sides.find(side => side.playerId === f.players[0]!.id)!;
+    expect(after.own).toMatchObject({ pattern: 'fiets', guessed: ['f', 'x', 'i', 'e', 't', 's'] });
     expect(reveal.entries.map(entry => [entry.playerId, entry.value, entry.place])).toEqual([[f.players[2]!.id, 0, 1], [f.players[0]!.id, 1, 2], [f.players[1]!.id, null, null]]);
   });
 

@@ -93,7 +93,7 @@ import { useMe } from '../people/use-me.js';
 import { JoinScreen, type JoinProblems } from './join-screen.js';
 import { hostMenuHref, useHostAccess } from '../owner/use-host-access.js';
 import { ArcadeLeaderMenu, ArcadeLeaderNext, useArcadeRound } from '../arcade/arcade-round.js';
-import { ArcadeResult, arcadeResultShown, useArcadeMapDone } from '../arcade/arcade-result.js';
+import { ArcadeResult, arcadeResultShown, useArcadeRevealDone } from '../arcade/arcade-result.js';
 import './room.css';
 import { useGameFonts } from '../presentation/theme-fonts.js';
 import { useWarmPictures } from './warm-pictures.js';
@@ -319,8 +319,8 @@ export function RoomScreen() {
   const remaining = heldTime(useRemaining(stage, room.clockOffset), nextScene, room.clockOffset); const timeUp = remaining === 0 && stage?.pausedRemainingMs === null;
   // A minigame in the game kit's frame (canvas page 22): its moment (How to play, 3-2-1, Play, Done, Result, Paused).
   const kitMoment = useMinigameMoment(state, stage, room.clockOffset);
-  // An arcade map round's last answer gives way to the result page a few seconds later (page 49).
-  const mapDone = useArcadeMapDone(state);
+  // An arcade round's own reveal (a map round's last answer, page 49) gives way to the result page a few seconds later.
+  const revealDone = useArcadeRevealDone(state);
   // A party choice that draws a minigame shows the same draw as a one-scene draw (step 5.2): the kit's frame, its Draw moment.
   const mgMoment = stage?.kind === 'route' && stage.route?.method === 'draw' && (state?.view.status === 'RUNNING' || state?.view.status === 'PAUSED') ? 'draw' as const : sceneStep ? null : kitMoment;
   // A map round in the game: the map (library, tile settings, country shapes) loads in the lobby already, or at the latest
@@ -1241,8 +1241,8 @@ export function RoomScreen() {
   const pickDialog = draw && picking === stage?.id && <DrawPickDialog options={draw.options} games={draw.games} onClose={() => setPicking(null)}
     onPick={index => { const [type, extra] = draw.pick(index); command(type, extra); }} />;
   if (hostLayout && state) return providers(<>{hostScreen(<>{roomBar}{roundHead}<div className="room-grid"><div className="room-main">{mainContent}</div></div>{stamp}{screenOverlays}</>)}{overlays}{settingsDialog}{inviteDialog}{playersDialog}{pickDialog}</>);
-  // An arcade round's result of a one-number game: the arcade's own result page (boards Arc_result, Arc_resultWait).
-  if (role === 'player' && state && arcadeResultShown(state, mapDone)) return providers(<><ArcadeResult state={state} disabled={disabled} className={`${connected ? '' : 'offline '}${lookClass}`} style={lookStyle} />{overlays}</>);
+  // An arcade round's result: the arcade's own result page with everyone (boards Arc_result, Arc_resultWait).
+  if (role === 'player' && state && arcadeResultShown(state, revealDone)) return providers(<><ArcadeResult state={state} disabled={disabled} className={`${connected ? '' : 'offline '}${lookClass}`} style={lookStyle} />{overlays}</>);
   const page = <main ref={roomRoot} className={`room room-${role}${state?.arcade ? ' in-arcade' : ''}${state?.view.status === 'LOBBY' ? ' in-lobby' : ''}${myTeamColor ? ' in-team' : ''}${quietHead || teamPhone || explainPhone || zoomPhone || mgPhone || stepPhone || cardPhone || duelPhone || showPhone ? ' q-phone' : ''}${cardPhone || duelPhone || showPhone ? ' w-plain' : ''}${cardPhone ? ' w-phone' : ''}${stepPhone ? ' t-phone' : ''}${mgPhone ? ` kit-phone${mgAsks ? ' mg-asks' : ''}` : ''}${how ? ' how-phone' : ''}${zoomPhone ? ' z-phone' : ''}${boardPhone ? ' q-phone qb-phone' : ''}${verdictPhone ? ' r-phone' : ''}${screenClasses}${role === 'player' && state && finaleShown(state) && !state.arcade ? ' f-phone' : ''}${scorePhone ? ' s-phone' : ''}${roundPhone ? ' g-phone' : ''}${connected ? '' : ' offline'} ${lookClass}`} style={myTeamColor ? { ...lookStyle, '--my-team': myTeamColor } as React.CSSProperties : lookStyle}>
     {roomBar}
     {state?.hostPhone && role === 'player' && state.view.status !== 'FINISHED' && <div className="host-phone-controls">

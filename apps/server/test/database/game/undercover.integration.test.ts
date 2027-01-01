@@ -45,12 +45,21 @@ describe('Undercover / Mr. White in a room', () => {
     expect(done).toMatchObject({ phase: 'done', winner: 'civilians' });
     const close = async (type: string) => { const current = await prisma.gameSession.findUniqueOrThrow({ where: { id: f.sessionId } });
       await service.execute(f.host, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, expectedRevision: current.revision, type, stageRunId }); };
-    await close('stage.close'); await close('stage.reveal');
+    // Who voted for whom stays secret until the reveal (the other phones only see that someone voted).
+    await close('stage.close');
+    const closed = (await view(1)).stage!;
+    expect(closed.reveal).toBeFalsy();
+    expect(JSON.stringify(closed.minigame!.undercover)).not.toContain('votedId');
+    expect((closed.minigame!.undercover!.own as { vote: string | null } | undefined)?.vote ?? null).toBe(null);
+    await close('stage.reveal');
     const scores = await prisma.scoreEntry.findMany({ where: { sessionId: f.sessionId }, select: { recipientPlayerId: true, amountMilli: true } });
     expect(scores.map(score => score.recipientPlayerId).sort()).toEqual([...civilians].sort());
     expect(scores.every(score => score.amountMilli === 10_000n)).toBe(true);
     const reveal = (await view(0)).stage!.reveal!.answer as { undercover?: { words: string[]; winner: string; roles: { playerId: string; role: string }[] } };
     expect(reveal.undercover).toMatchObject({ words: table.words, winner: 'civilians' });
     expect(reveal.undercover!.roles.find(entry => entry.playerId === undercover)!.role).toBe('undercover');
+    // Revealed: everyone's last vote, for the arcade's result page.
+    expect((reveal.undercover as { votes?: { playerId: string; votedId: string }[] }).votes!.sort((a, b) => a.playerId < b.playerId ? -1 : 1))
+      .toEqual([...civilians.map(id => ({ playerId: id, votedId: undercover })), { playerId: undercover, votedId: civilians[0]! }].sort((a, b) => a.playerId < b.playerId ? -1 : 1));
   });
 });

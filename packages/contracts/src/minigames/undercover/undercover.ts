@@ -76,7 +76,9 @@ export type UndercoverView = z.infer<typeof UndercoverViewSchema>;
 // What only one phone gets: its own word (null for Mr. White) and whom it voted for this round.
 export const UndercoverOwnSchema = z.object({ word: z.string().nullable(), vote: Id.nullable() }).strict();
 export type UndercoverOwn = z.infer<typeof UndercoverOwnSchema>;
-// After the reveal: both words, everyone's role, the winner and Mr. White's guess.
+// After the reveal: both words, everyone's role, the winner, Mr. White's guess and who voted for whom in the last vote
+// (secret while playing; absent in older views).
 export const UndercoverRevealSchema = z.object({ words: z.tuple([z.string(), z.string()]), roles: z.array(z.object({ playerId: Id, role: z.enum(UNDERCOVER_ROLES) }).strict()),
-  winner: z.enum(['civilians', 'impostors', 'white']).nullable(), guess: z.string().max(60).optional() }).strict();
+  winner: z.enum(['civilians', 'impostors', 'white']).nullable(), guess: z.string().max(60).optional(),
+  votes: z.array(z.object({ playerId: Id, votedId: Id }).strict()).optional() }).strict();
 export type UndercoverReveal = z.infer<typeof UndercoverRevealSchema>;
