@@ -1,6 +1,7 @@
 import { performance } from 'node:perf_hooks';
 import { AWARD_SECONDS, CommandReceiptSchema, GameCommandSchema, OPEN_INVITES_DEFAULT, hostPhoneMay, PLAYER_COMMANDS, SessionChangedSchema, SessionProgressSchema, SessionClockSchema, SessionOwnProgressSchema, type CommandReceipt, type SessionOwnProgress, type GameErrorCode } from '@party/contracts';
-import { answerProgress, clockChange, onlyAnswersSince, progressRunBefore } from './answer-progress.js';
+import { answerProgress, clockChange, onlyAnswersSince } from './answer-progress.js';
+import { authorizeRead, readForCommand } from './command-read.js';
 import type { Prisma, PrismaClient, SessionStatus } from '../generated/prisma/client.js';
 import { applyCommand } from './commands.js';
 import { closeSoonWhenAllIn, type AllInRead } from './auto-close.js';
@@ -9,7 +10,7 @@ import { assertExecutable, contentHash, parseDefinition, gameDefinition } from '
 import { startingRoomSettings } from './room-settings.js';
 import { GameError, requireGame } from './errors.js';
 import type { Clock } from './timing.js';
-import { actorKey, authorize, checkRevision, requireHost, TrustedActorSchema, type TrustedActor } from './model.js';
+import { actorKey, checkRevision, requireHost, TrustedActorSchema, type TrustedActor } from './model.js';
 import { payGameChips } from '../side-games/earnings.js';
 import { freshAwardKeys } from './undo.js';
 import { roomQueue, RoomQueueFull } from './room-queue.js';
@@ -45,7 +46,9 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
           // a session row exists (hash collisions only serialize unrelated rooms): one trip to the database, not three.
           // set_config(…, true) is SET LOCAL; the limits are set before the lock is waited for (left to right).
           await tx.$queryRaw`SELECT set_config('lock_timeout', '1500ms', true), set_config('statement_timeout', '2500ms', true), pg_advisory_xact_lock(hashtextextended(${command.sessionId}, 0))::text AS locked`;
-          let session = await tx.gameSession.findUnique({ where: { id: command.sessionId } });
+          // The room, its latest round and a player's sign-in, in one trip after the lock (command-read.ts).
+          const read = await readForCommand(tx, command.sessionId, actor.data, new Date());
+          let session = read.session;
           const creating = !session;
           if (!session) {
             requireGame(command.type === 'session.create', 'NOT_FOUND');
@@ -60,7 +63,7 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
             // The game's own room settings (scores, reactions, break votes, closing a round) are its starting values.
             session = await tx.gameSession.create({ data: { id: command.sessionId, gameVersionId: version.id, hostId: actor.data.creatorId, mode: command.mode, state: { sideGames: definition.sideGames ?? true, chips: definition.chips ?? false, openInvites: definition.openInvites ?? OPEN_INVITES_DEFAULT, quickTimeSeconds: definition.quickTimeSeconds ?? 30, getReadySeconds: definition.getReadySeconds ?? 0, idleCloseMinutes: definition.idleCloseMinutes ?? 0, keepOpen: false, autoRevealSeconds: definition.autoRevealSeconds ?? null, birthdayVote: definition.birthdayVote ?? false, awardAuto: definition.finale?.auto ?? true, awardSeconds: definition.finale?.seconds ?? AWARD_SECONDS.standard, ...startingRoomSettings(definition) } }, include: { gameVersion: true } });
           }
-          await authorize(tx, session, actor.data);
+          await authorizeRead(tx, session, actor.data, read);
           if (!PLAYER_COMMANDS.includes(command.type)) requireHost(actor.data);
           if (actor.data.role === 'host' && actor.data.actingPlayerId) requireGame(hostPhoneMay(command), 'FORBIDDEN');
           if ((command.type === 'stage.autoReveal' || command.type === 'stage.cardFailed')) requireGame(actor.data.role === 'host' && !actor.data.credentialProof && !actor.data.actingPlayerId, 'FORBIDDEN');
@@ -77,11 +80,11 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
           const definition = await gameDefinition(tx, session.gameVersionId);
           assertExecutable(definition);
           // A player's answer: the round as it was, to tell whether the answer changed anything but the count (answer-progress.ts).
-          const runBefore = (actor.data.role === 'player' && command.type === 'submission.submit') || (actor.data.role === 'host' && command.type === 'stage.timer') ? await progressRunBefore(tx, session.id) : undefined;
+          const runBefore = (actor.data.role === 'player' && command.type === 'submission.submit') || (actor.data.role === 'host' && command.type === 'stage.timer') ? read.run : undefined;
           const sessionBefore = { state: session.state, status: session.status };
           // The run just read is the one the command checks (a copy: the command may change its own).
           let allIn: AllInRead | null = null;
-          const effect = await applyCommand(tx, session, definition, actor.data, command, receivedAt, live, runBefore === undefined ? undefined : structuredClone(runBefore));
+          const effect = await applyCommand(tx, session, definition, actor.data, command, receivedAt, live, structuredClone(read.run));
           if ((command.type === 'submission.submit' || command.type === 'minigame.move' || command.type === 'minigame.decide' || command.type === 'undercover.act') && effect.stageRunId) allIn = await closeSoonWhenAllIn(tx, session, definition, effect.stageRunId, receivedAt);
           const revision = session.revision + 1;
           const result = CommandReceiptSchema.parse({ formatVersion: 1, commandId: command.commandId, sessionId: session.id, revision, type: command.type, stageRunId: effect.stageRunId, submissionId: effect.submissionId });

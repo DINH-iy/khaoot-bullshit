@@ -70,10 +70,6 @@ export async function clockChange(tx: Transaction, definition: GameDefinition, b
 
 type RunRow = Record<string, unknown> & { id: string; status: string; revealedAt: Date | null; closedAt: Date | null; nodeKey: string; stageKey: string; presentation: unknown; lineupId: string | null };
 
-/** The room's latest run, the only one that takes commands (commands.ts): read once, for the command too (applyCommand's latestRun). */
-
-
-export const progressRunBefore = (tx: Transaction, sessionId: string) => tx.stageRun.findFirst({ where: { sessionId }, orderBy: { number: 'desc' } });
 
 /** `known`: the round and its answers as auto-close.ts just read them after this answer, and the room as the command left it (service.ts): not read again. */
 export async function answerProgress(tx: Transaction, definition: GameDefinition, before: RunRow | null,
