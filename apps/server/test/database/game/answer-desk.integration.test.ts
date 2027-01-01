@@ -159,4 +159,19 @@ describe('the answer desk', () => {
     await answerDesk.settle(f.sessionId);
     expect(await prisma.submission.count({ where: { stageRunId } })).toBe(1);
   });
+
+  it('confirms a drawing from memory and makes its file the answer\'s when written; never another player\'s file', async () => {
+    const draw = parseDefinition({ formatVersion: 1, title: 'Draw', startNodeKey: 'draw', edges: [], nodes: [{ key: 'draw', stages: [{ key: 'pic', kind: 'collect', prompt: 'Draw a cat', durationMs: null,
+      input: { kind: 'drawing', maxStrokes: 100 }, scoring: { kind: 'none' } }] }] });
+    const f = await fixture(3, draw); const stageRunId = await start(f);
+    const file = (index: number) => prisma.asset.create({ data: { sessionId: f.sessionId, playerId: f.players[index]!.id, stageRunId, kind: 'DRAWING', purpose: 'ANSWER', contentType: 'application/json', byteSize: 20, sha256: '0'.repeat(64) } });
+    const mine = await file(0); const theirs = await file(1);
+    const drawing = (assetId: string) => ({ ...answer(f.sessionId, stageRunId), value: { kind: 'drawing', assetId } }) as never;
+    await expect(early(f, 0, drawing(theirs.id))).rejects.toMatchObject({ code: 'INVALID_SUBMISSION' });
+    const taken = await early(f, 0, drawing(mine.id));
+    expect(taken.own?.ownSubmission.value).toEqual({ kind: 'drawing', assetId: mine.id });
+    await answerDesk.settle(f.sessionId);
+    expect((await prisma.asset.findUniqueOrThrow({ where: { id: mine.id } })).submissionId).toBe(taken.receipt.submissionId);
+    expect((await prisma.asset.findUniqueOrThrow({ where: { id: theirs.id } })).submissionId).toBeNull();
+  });
 });

@@ -27,7 +27,8 @@ import { acceptsUntil, graceFor } from './timing.js';
  * transaction a few times a second. One by one, forty answers on a Raspberry Pi kept the room's queue busy for 8–13 s
  * (load test, 1 Jan 2027) and the last phone waited that long for its tick.
  *
- * Only what the desk can check entirely from memory: a question (collect) answered with a choice, number, text or order,
+ * Only what the desk can check entirely from memory: a question (collect) answered with a choice, number, text or order
+ * or an uploaded picture, video or drawing (its file read with it),
  * a vote, a guess at Who wrote this?, a pick in Quiz about a player, a vote in Most likely to… and a minigame's one
  * result whose round shows only who is done (DESK_MINIGAMES, judged as it comes in), by a player alone (no team round, no
  * vote on a team round's answers), the first answer of that player. Anything else goes the usual way (service.ts), and
@@ -44,7 +45,11 @@ const MAX_BATCH = 64;
 /** A host's command waits this long at most for the room's answers to be written; then it is refused as busy. */
 const SETTLE_MS = 5000;
 const ATTEMPTS = 5;
-const EARLY_VALUES: ReadonlySet<string> = new Set(['choice', 'number', 'text', 'order', 'vote', 'vote-list', 'author', 'pick', 'likely', 'minigame']);
+const EARLY_VALUES: ReadonlySet<string> = new Set(['choice', 'number', 'text', 'order', 'media', 'drawing', 'vote', 'vote-list', 'author', 'pick', 'likely', 'minigame']);
+/** The uploaded file an answer names (a picture, video or drawing), or null. */
+const storedId = (value: SubmissionValue) => value.kind === 'media' || value.kind === 'drawing' ? value.assetId : null;
+/** Files a round's answers may name: uploaded by that player for that round, not yet an answer's, not removed (commands.ts). */
+type Files = Map<string, { kind: string; playerId: string }>;
 /**
  * Minigames with one result per player that no later move replaces and that earns nothing until the reveal, whose running
  * view shows only who is done (answer-progress.ts COUNTED_MINIGAMES, without Heads or Tails and Where in the world?,
@@ -103,7 +108,7 @@ async function prepare(tx: Transaction, session: GameSession, run: StageRun | nu
  * Whether an answer stands against the room as read: null when it does, the refusal otherwise, 'other' when the desk
  * does not take this kind of answer or round. The same checks as the usual way (commands.ts, submission.submit).
  */
-function answerCheck(round: Round, playerId: string, command: Submit, receivedAt: Date): GameErrorCode | 'other' | null {
+function answerCheck(round: Round, playerId: string, command: Submit, receivedAt: Date, files: Files): GameErrorCode | 'other' | null {
   const { session, run, definition, extra } = round; const value = command.value;
   if (!EARLY_VALUES.has(value.kind)) return 'other';
   if (session.status !== 'RUNNING' || !run || run.id !== command.stageRunId || run.nodeKey !== session.currentNodeKey) return 'INVALID_STATE';
@@ -130,7 +135,20 @@ function answerCheck(round: Round, playerId: string, command: Submit, receivedAt
     return chosen.some(answer => answer.playerId === playerId) ? 'INVALID_SUBMISSION' : null;
   }
   try { validateValue(value, entry.stage); } catch (error) { return error instanceof GameError ? error.code : 'INVALID_SUBMISSION'; }
+  // An upload answers only the round it was made for, by the player who made it, once, and of a kind the round takes.
+  const stored = storedId(value);
+  if (stored) {
+    const file = files.get(stored); const input = entry.stage.kind === 'collect' ? entry.stage.input : null;
+    if (!file || file.playerId !== playerId || !input) return 'INVALID_SUBMISSION';
+    if (value.kind === 'media' && (file.kind === 'DRAWING' || input.kind !== 'media' || !input.accept.includes(file.kind.toLowerCase() as never))) return 'INVALID_SUBMISSION';
+    if (value.kind === 'drawing' && (file.kind !== 'DRAWING' || input.kind !== 'drawing')) return 'INVALID_SUBMISSION';
+  }
   return null;
+}
+async function readFiles(tx: Transaction, sessionId: string, stageRunId: string | null, ids: string[]): Promise<Files> {
+  if (!ids.length || !stageRunId) return new Map();
+  const rows = await tx.asset.findMany({ where: { id: { in: ids }, sessionId, stageRunId, submissionId: null, purpose: 'ANSWER', removedAt: null }, select: { id: true, kind: true, playerId: true } });
+  return new Map(rows.map(row => [row.id, { kind: row.kind, playerId: row.playerId }]));
 }
 
 /** The answers a vote is for, in its order, when it is a vote this scene takes (commands.ts, vote); null otherwise. */
@@ -178,6 +196,10 @@ export const answerDesk = {
     const again = () => { const same = waiting(room).find(item => item.actorKey === key && item.command.commandId === command.commandId);
       if (same && same.requestHash !== requestHash) throw new GameError('COMMAND_KEY_REUSED'); return same; };
     const first = again(); if (first) return first;
+    // Its uploaded file, read before the room's checks so nothing waits between them and taking the answer.
+    const stored = storedId(command.value);
+    const files = stored ? await readFiles(writer.client, command.sessionId, command.stageRunId, [stored]).catch(() => null) : new Map() as Files;
+    if (!files) return null;
     // Another command of the room is waiting or running (the host's +10 s during the answers): the answer waits for it, as
     // it would in the room's queue, and then the room is read again. Sent the usual way instead, a burst of answers on a
     // Raspberry Pi went one by one again for as long as the host's command took (load test, 1 Jan 2027).
@@ -203,7 +225,7 @@ export const answerDesk = {
     const gate = room.gate; const repeat = again(); if (repeat) return repeat;
     if (!gate) return null;
     if (gate.answered.has(key) || waiting(room).some(item => item.actorKey === key && item.command.stageRunId === command.stageRunId)
-      || answerCheck(gate, actor.playerId, command, receivedAt) !== null) return null;
+      || answerCheck(gate, actor.playerId, command, receivedAt, files) !== null) return null;
     const value = judged(writer, gate, actor.playerId, command, receivedAt); if (!value) return null;
     const submissionId = randomUUID();
     const receipt = CommandReceiptSchema.parse({ formatVersion: 1, commandId: command.commandId, sessionId: command.sessionId, revision: gate.session.revision, type: command.type, stageRunId: command.stageRunId, submissionId });
@@ -322,11 +344,12 @@ async function writeBatch(writer: DeskWriter, sessionId: string, room: Room, bat
         ARRAY(SELECT id::text FROM session_players WHERE "sessionId" = ${sessionId}::uuid AND id = ANY(${players}::uuid[]) AND "leftAt" IS NULL) AS seated,
         ARRAY(SELECT "actorKey" FROM submissions WHERE "stageRunId" = ${run?.id ?? null}::uuid AND "slotKey" = 'answer' AND "actorKey" = ANY(${keys}::text[])) AS answered,
         ARRAY(SELECT "actorKey" || ' ' || "commandKey"::text FROM game_commands WHERE "sessionId" = ${sessionId}::uuid AND "commandKey" = ANY(${commands}::uuid[])) AS done`;
+    const files = await readFiles(tx, sessionId, run?.id ?? null, batch.flatMap(item => storedId(item.command.value) ?? []));
     const seated = new Set(facts!.seated); const answered = new Set(facts!.answered); const done = new Set(facts!.done);
     const saved: Taken[] = []; const refused: { item: Taken; code: GameErrorCode }[] = [];
     for (const item of batch) {
       if (done.has(`${item.actorKey} ${item.command.commandId}`)) continue; // written before (a retry after a lost commit)
-      const check = !seated.has(item.playerId) ? 'FORBIDDEN' : answered.has(item.actorKey) ? 'ALREADY_SUBMITTED' : answerCheck(round, item.playerId, item.command, item.receivedAt);
+      const check = !seated.has(item.playerId) ? 'FORBIDDEN' : answered.has(item.actorKey) ? 'ALREADY_SUBMITTED' : answerCheck(round, item.playerId, item.command, item.receivedAt, files);
       if (check) refused.push({ item, code: check === 'other' ? 'INVALID_STATE' : check });
       else { saved.push(item); answered.add(item.actorKey); }
     }
@@ -335,6 +358,9 @@ async function writeBatch(writer: DeskWriter, sessionId: string, room: Room, bat
     const receipts = new Map(saved.map(item => [item.command.commandId, { ...item.receipt, revision }]));
     // Each answer keeps the moment it came in: speed places go by it.
     await tx.submission.createMany({ data: saved.map(item => ({ id: item.submissionId, sessionId, stageRunId: run.id, actorKey: item.actorKey, playerId: item.playerId, value: item.value as Prisma.InputJsonValue, receivedAt: item.receivedAt })) });
+    // Each upload becomes its answer's file.
+    const linked = saved.flatMap(item => { const stored = storedId(item.command.value); return stored ? [[stored, item.submissionId] as const] : []; });
+    if (linked.length) await tx.$executeRaw`UPDATE assets a SET "submissionId" = v.sub FROM unnest(${linked.map(pair => pair[0])}::uuid[], ${linked.map(pair => pair[1])}::uuid[]) AS v(asset, sub) WHERE a.id = v.asset`;
     const rows = await tx.gameCommand.createManyAndReturn({ data: saved.map(item => ({ sessionId, commandKey: item.command.commandId, actorKey: item.actorKey, type: item.command.type, requestHash: item.requestHash, result: receipts.get(item.command.commandId)! as Prisma.InputJsonValue })), select: { id: true, commandKey: true } });
     const commandOf = new Map(rows.map(row => [row.commandKey, row.id]));
     await tx.auditEvent.createMany({ data: saved.map((item, eventIndex) => ({ sessionId, commandId: commandOf.get(item.command.commandId)!, revision, eventIndex, kind: item.command.type, details: { stageRunId: run.id, submissionId: item.submissionId } })) });
