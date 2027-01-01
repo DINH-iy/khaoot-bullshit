@@ -22,16 +22,18 @@ const { values: options } = parseArgs({ options: {
   game: { type: 'string', default: 'mix' },
   'burst-ms': { type: 'string', default: '1500' },
   drop: { type: 'string', default: '10' },
+  'upload-mbps': { type: 'string', default: '4' }, // A phone's upload speed on Wi-Fi through the tunnel; 0: as fast as this machine can.
+  'one-address': { type: 'boolean', default: false }, // Every phone from one address, as at a party on one Wi-Fi router behind Cloudflare.
   polling: { type: 'boolean', default: false }, // Start with polling and upgrade (the web app before 1 Jan 2027); the app now starts on a WebSocket.
   json: { type: 'boolean', default: false },
   help: { type: 'boolean', default: false },
 } });
 if (options.help) {
-  console.log('npm run load:room -- [--url http://127.0.0.1:4173] [--origin https://party.example] [--owner-token …] [--phones 40] [--questions 3] [--burst-ms 1500] [--game mix|quiz] [--drop 10] [--polling] [--json]');
+  console.log('npm run load:room -- [--url http://127.0.0.1:4173] [--origin https://party.example] [--owner-token …] [--phones 40] [--questions 3] [--burst-ms 1500] [--game mix|quiz] [--drop 10] [--upload-mbps 4] [--one-address] [--polling] [--json]');
   process.exit(0);
 }
 const num = (name, min, max) => { const value = Number(options[name]); if (!Number.isInteger(value) || value < min || value > max) throw new Error(`--${name} must be a whole number from ${min} to ${max}.`); return value; };
-const phoneCount = num('phones', 1, 500); const questions = num('questions', 1, 50); const burstMs = num('burst-ms', 0, 60000); const dropCount = Math.min(num('drop', 0, 500), phoneCount);
+const uploadMbps = num('upload-mbps', 0, 1000); const phoneCount = num('phones', 1, 500); const questions = num('questions', 1, 50); const burstMs = num('burst-ms', 0, 60000); const dropCount = Math.min(num('drop', 0, 500), phoneCount);
 if (!['mix', 'quiz'].includes(options.game)) throw new Error('--game must be mix (a game night with every kind of scene) or quiz (--questions choice questions).');
 const mix = options.game === 'mix';
 const base = options.url.replace(/\/+$/, ''); const origin = options.origin ?? new URL(base).origin;
@@ -59,6 +61,8 @@ const stats = {
   heartbeat: [], reconnect: [], reconnectSynced: [], reconnectFailed: 0, errors: {},
   // --game mix: each kind of scene on its own (answers, how long Next took to reach every phone).
   scenes: new Map(),
+  // Pictures and drawings: sending them (as the app does; a refusal as busy is tried again by hand, as a player would) and loading them.
+  upload: [], uploadCodes: {}, uploadRetries: 0, pictures: [], pictureBytes: 0, pictureCodes: {},
 };
 const sceneStats = label => { if (!stats.scenes.has(label)) stats.scenes.set(label, { answer: [], codes: {}, next: [], scenes: 0 }); return stats.scenes.get(label); };
 const count = (table, code) => { table[code] = (table[code] ?? 0) + 1; };
@@ -80,7 +84,7 @@ function screen(name, role, socket, sessionId) {
       const stageId = self.view.stage?.id; if (stageId && !self.shown.has(stageId)) self.shown.set(stageId, performance.now());
       for (const waiter of [...waiters]) waiter();
     } catch (error) {
-      if (!self.stopped) { count(stats.syncCodes, error.message); clearTimeout(retry); retry = setTimeout(request, Math.min(3000, 500 * 2 ** Math.min(failures++, 3))); }
+      if (!self.stopped) { count(stats.syncCodes, `${role} ${error.message}`); clearTimeout(retry); retry = setTimeout(request, Math.min(3000, 500 * 2 ** Math.min(failures++, 3))); }
     } finally { syncing = false; if (again) { again = false; request(); } }
   };
   // As use-room.ts requestSync: a phone after a random wait, never later than 1 s after the first change it heard of;
@@ -176,7 +180,7 @@ async function http(path, body, { jar, address, method } = {}) {
     throw error;
   } finally { httpTimes.push(performance.now() - start); }
 }
-const phoneAddress = index => `10.77.${Math.floor(index / 250)}.${(index % 250) + 1}`;
+const phoneAddress = index => options['one-address'] ? '10.77.0.1' : `10.77.${Math.floor(index / 250)}.${(index % 250) + 1}`;
 
 async function run() {
   log(`Game-night load test against ${base} (origin ${origin}) from ${os.hostname()} (${os.arch()}, ${os.cpus().length} cores)`);
@@ -197,7 +201,7 @@ async function run() {
   const transports = options.polling ? undefined : ['websocket', 'polling'];
   const open = async (name, role, jar, address) => {
     const socket = await connectRoom(base, sessionId, { cookie: jar.header(), display: role === 'display', origin, address, transports, reconnect: true });
-    const device = screen(name, role, socket, sessionId); cleanup.screens.push(device); return device;
+    const device = screen(name, role, socket, sessionId); device.jar = jar; device.address = address; cleanup.screens.push(device); return device;
   };
   const host = await open('host', 'host', owner); const display = await open('display', 'display', tv);
   log(`Room ${roomCode} open; phones joining…`);
@@ -225,7 +229,7 @@ async function run() {
     for (let press = 0; press < 8; press++) {
       pressedAt = performance.now();
       // A refusal is not the end: the room may have moved on by itself (a Who wrote this? card, a timer); the host looks again.
-      await hostPress(type === 'session.start' && press > 0 ? 'stage.advance' : type, type === 'session.start' && press === 0 ? {} : { stageRunId: host.view.stage.id }).catch(() => undefined);
+      await hostPress(type === 'session.start' && press > 0 ? 'stage.advance' : type, type === 'session.start' && press === 0 ? {} : { stageRunId: host.view.stage.id }).catch(error => { if (process.env.LOAD_DEBUG) log(`  press ${press} ${error.message} at r${host.view.revision} ${host.view.stage?.kind} ${host.view.stage?.status} step ${JSON.stringify(host.view.stage?.step ?? null)}`); });
       await host.fresh();
       if (host.view.status === 'FINISHED' || (host.view.stage && host.view.stage.id !== fromStageId && !isBefore(host.view))) break;
       if (host.view.stage && isBefore(host.view)) { await hostPress('stage.skipSteps', { stageRunId: host.view.stage.id }).catch(() => undefined); await host.fresh(); if (!isBefore(host.view)) break; }
@@ -252,7 +256,7 @@ async function run() {
   }
 
   let stageId = await changeScene('session.start', null);
-  if (mix) { await playMixed(stageId, { host, phones, changeScene, hostPress, setBurst: open => { burstOpen = open; } }); return { roomCode, phones: phones.length }; }
+  if (mix) { await playMixed(stageId, { host, display, phones, changeScene, hostPress, setBurst: open => { burstOpen = open; } }); return { roomCode, phones: phones.length }; }
   for (let question = 1; question <= questions && stageId && !stopping; question++) {
     log(`Question ${question}: every phone shows it; answering…`);
     // Everyone answers within the burst; halfway through, the host adds 10 s to the clock (a host command while answers arrive).
@@ -291,15 +295,63 @@ function answerFor(device) {
   if (stage.kind === 'whowrote') { const card = stage.whoWrote; const names = (card?.candidates ?? []).filter(id => id !== me); return card && !card.own && names.length ? { kind: 'author', playerId: pick(names) } : null; }
   if (stage.kind === 'aboutplayer') { const card = stage.aboutPlayer; return card && !card.own ? { kind: 'pick', index: Math.floor(Math.random() * card.options.length) } : null; }
   const input = stage.kind === 'collect' ? stage.input : null;
+  if (input?.kind === 'media') return { kind: 'media', upload: true };
+  if (input?.kind === 'drawing') return { kind: 'drawing', upload: true };
   if (input?.kind === 'choice') return { kind: 'choice', choiceKey: pick(input.options).key };
   if (input?.kind === 'number') { const step = input.step ?? 1; return { kind: 'number', value: input.min + step * Math.floor(Math.random() * (Math.floor((input.max - input.min) / step) + 1)) }; }
   if (input?.kind === 'text') return { kind: 'text', text: `Load test answer from ${device.name}` };
   if (input?.kind === 'order' && input.items?.length) return { kind: 'order', keys: input.items.map(item => item.key).sort(() => Math.random() - 0.5) };
   return null;
 }
-async function playMixed(firstStageId, { host, phones, changeScene, hostPress, setBurst }) {
+// A photo as the app sends it (redrawn on the phone at 1600 px, JPEG quality 0.85: about 350 KB), and a drawing of
+// 30 strokes. Only the first bytes of a picture are checked by the server, so the rest can be any bytes.
+const PHOTO = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]), Buffer.from(Array.from({ length: 350 * 1024 }, () => Math.floor(Math.random() * 256))), Buffer.from([0xff, 0xd9])]);
+const DRAWING = { v: 1, strokes: Array.from({ length: 30 }, (_, index) => ({ c: index % 10, w: 6, p: Array.from({ length: 80 }, (_, at) => (at * 7 + index * 13) % 1000) })) };
+// A photo sent at a phone's speed: the server holds its upload slot until the last byte is in.
+const paced = bytes => {
+  if (!uploadMbps) return { body: bytes };
+  const chunk = 16 * 1024; const chunkMs = chunk * 8 / (uploadMbps * 1000); let at = 0;
+  return { duplex: 'half', body: new ReadableStream({ async pull(controller) {
+    if (at >= bytes.length) { controller.close(); return; }
+    await sleep(chunkMs); controller.enqueue(bytes.subarray(at, at + chunk)); at += chunk;
+  } }) };
+};
+async function sendFile(device, kind) {
+  const sessionId = device.view.sessionId;
+  for (let attempt = 0; ; attempt++) {
+    const start = performance.now();
+    const headers = { origin, 'x-party-request': '1', cookie: device.jar.header(), ...(device.address ? { 'cf-connecting-ip': device.address } : {}), 'content-type': kind === 'media' ? 'image/jpeg' : 'application/json' };
+    const response = await fetch(`${base}/api/rooms/${sessionId}/${kind === 'media' ? 'assets' : 'drawings'}`, { method: 'POST', headers, ...(kind === 'media' ? paced(PHOTO) : { body: JSON.stringify({ purpose: 'answer', drawing: DRAWING }) }), signal: AbortSignal.timeout(115_000) });
+    const reply = await response.json().catch(() => ({ ok: false, error: { code: `HTTP_${response.status}` } }));
+    if (reply.ok) { stats.upload.push(performance.now() - start); count(stats.uploadCodes, 'ok'); return reply.data.assetId; }
+    const code = reply.error?.code ?? 'INVALID_REPLY'; count(stats.uploadCodes, code);
+    // The app shows "busy" and the player taps again a moment later.
+    if (code === 'RATE_LIMITED' && attempt < 5) { stats.uploadRetries++; await sleep(1500 + Math.random() * 1500); continue; }
+    throw new Error(code);
+  }
+}
+// Loading the pictures of a vote as the screens do: every entry on the host's and the shared screen, the first six on a phone (the rest load as it scrolls).
+async function lookAtPictures(host, phones, screens) {
+  const ballot = (await host.until(view => Boolean(view.stage), 5000).catch(() => null))?.stage?.ballot ?? [];
+  const files = ballot.filter(entry => entry.content.kind !== 'text').map(entry => entry.content.assetId);
+  if (!files.length) return;
+  const load = async (device, assetId) => {
+    const start = performance.now();
+    try {
+      const response = await fetch(`${base}/api/rooms/${device.view.sessionId}/assets/${assetId}`, { headers: { origin, cookie: device.jar.header(), ...(device.address ? { 'cf-connecting-ip': device.address } : {}) }, signal: AbortSignal.timeout(30_000) });
+      const bytes = (await response.arrayBuffer()).byteLength;
+      if (!response.ok) { count(stats.pictureCodes, `HTTP_${response.status}`); return; }
+      stats.pictures.push(performance.now() - start); stats.pictureBytes += bytes; count(stats.pictureCodes, 'ok');
+    } catch (error) { count(stats.pictureCodes, error.name === 'TimeoutError' ? 'TIMEOUT' : `${error.message}${error.cause?.code ? ` ${error.cause.code}` : ''}`); }
+  };
+  // A browser loads six at a time from one server.
+  const browse = async (device, list) => { for (let at = 0; at < list.length; at += 6) await Promise.all(list.slice(at, at + 6).map(assetId => load(device, assetId))); };
+  await Promise.all([...screens.map(device => browse(device, files)), ...phones.map(device => browse(device, files.slice(0, 6)))]);
+}
+async function playMixed(firstStageId, { host, display, phones, changeScene, hostPress, setBurst }) {
+  const screens = [host, display];
   let stageId = firstStageId; let dropped = false;
-  for (let scene = 1; stageId && !stopping && scene <= 40; scene++) {
+  for (let scene = 1; stageId && !stopping && scene <= 200; scene++) {
     const label = labelFor(host.view); const table = sceneStats(label); table.scenes++;
     if (scene > 1 && stats.nextToAllShown.length) table.next.push(stats.nextToAllShown.at(-1));
     log(`Scene ${scene}: ${label}`);
@@ -313,16 +365,22 @@ async function playMixed(firstStageId, { host, phones, changeScene, hostPress, s
     const answering = label.includes('captains') ? phones.filter(device => captains.has(device.snapshot?.selfPlayerId)) : phones;
     await Promise.all(answering.map(device => device.until(view => view.stage?.id === stageId, 5000).catch(() => undefined)));
     const values = answering.map(device => [device, answerFor(device)]).filter(([, value]) => value);
+    // A vote on pictures or drawings: the shared screen and the host load every entry, each phone the first screenful.
+    const looking = lookAtPictures(host, phones, screens);
     if (values.length) {
       setBurst(true);
       const addTime = host.view.stage?.deadlineAt ? sleep(burstMs / 2).then(() => hostPress('stage.timer', { stageRunId: stageId, change: { kind: 'add', ms: 10_000 } }).catch(() => undefined)) : Promise.resolve();
-      await Promise.all(values.map(async ([device, value]) => {
-        await sleep(Math.random() * burstMs); const start = performance.now();
+      await Promise.all(values.map(async ([device, chosen]) => { let value = chosen;
+        await sleep(Math.random() * burstMs);
+        // A picture or a drawing is sent first, as the app does; the answer then names it.
+        if (value.upload) { const assetId = await sendFile(device, value.kind).catch(error => { count(table.codes, `upload ${error.message}`); return null; }); if (!assetId) return; value = value.kind === 'media' ? { kind: 'media', assetId } : { kind: 'drawing', assetId }; }
+        const start = performance.now();
         try { await command(device, { type: 'submission.submit', stageRunId: stageId, value }); const ms = performance.now() - start; stats.answer.push(ms); table.answer.push(ms); count(stats.answerCodes, 'ok'); count(table.codes, 'ok'); }
         catch (error) { count(stats.answerCodes, error.message); count(table.codes, error.message); }
       }));
       await addTime; setBurst(false);
     }
+    await looking;
     await sleep(300);
     await host.fresh();
     if (host.view.stage?.id === stageId && host.view.stage.status === 'ACTIVE' && values.length) await hostPress('stage.close', { stageRunId: stageId }).catch(() => undefined);
@@ -369,7 +427,7 @@ finally { await clean(); }
 const answerErrors = Object.entries(stats.answerCodes).filter(([code]) => code !== 'ok');
 const result = {
   checkedAt: startedAt.toISOString(), target: base, origin, client: { hostname: os.hostname(), arch: os.arch(), cores: os.cpus().length, node: process.version },
-  options: { game: options.game, phones: phoneCount, questions, burstMs, drop: dropCount, transports: options.polling ? 'polling+websocket' : 'websocket+polling', phoneReadDelayMs: [phoneDelay.min, phoneDelay.min + phoneDelay.range] },
+  options: { game: options.game, phones: phoneCount, questions, burstMs, drop: dropCount, oneAddress: options['one-address'], uploadMbps, transports: options.polling ? 'polling+websocket' : 'websocket+polling', phoneReadDelayMs: [phoneDelay.min, phoneDelay.min + phoneDelay.range] },
   room: outcome?.roomCode ?? null, joined: outcome?.phones ?? stats.join.length, failure,
   joinMs: spread(stats.join),
   answerMs: spread(stats.answer), answerFailures: Object.fromEntries(answerErrors),
@@ -380,6 +438,8 @@ const result = {
   heartbeatMs: spread(stats.heartbeat),
   reconnect: { dropped: dropCount, connectedMs: spread(stats.reconnect), syncedMs: spread(stats.reconnectSynced), failed: stats.reconnectFailed },
   otherErrors: stats.errors,
+  uploadMs: spread(stats.upload), uploadCodes: stats.uploadCodes, uploadRetries: stats.uploadRetries,
+  pictureMs: spread(stats.pictures), pictureMb: Math.round(stats.pictureBytes / 1024 / 102.4) / 10, pictureCodes: stats.pictureCodes,
   game: options.game,
   byScene: Object.fromEntries([...stats.scenes].map(([label, table]) => [label, { scenes: table.scenes, answerMs: spread(table.answer), answerCodes: table.codes, nextToAllPhonesMs: spread(table.next) }])),
 };
@@ -407,6 +467,8 @@ else {
   row('Heartbeat ms', ms(result.heartbeatMs));
   row(`Reconnect (${dropCount} dropped): connected ms`, ms(result.reconnect.connectedMs), `${result.reconnect.failed} did not come back`);
   row('Reconnect: room read ms', ms(result.reconnect.syncedMs), 'includes the 0.25–0.75 s reconnect wait');
+  if (result.uploadMs.count || Object.keys(result.uploadCodes).length) row('Picture or drawing sent ms', ms(result.uploadMs), `${codes(result.uploadCodes)}; ${result.uploadRetries} tried again after "busy"`);
+  if (result.pictureMs.count || Object.keys(result.pictureCodes).length) row('Picture loaded ms', ms(result.pictureMs), `${result.pictureMb} MB; ${codes(result.pictureCodes)}`);
   if (Object.keys(result.otherErrors).length) row('Other errors', codes(result.otherErrors));
   if (mix) {
     console.log(`\n${'By scene'.padEnd(38)} ${'answer p50 / p95 / max'.padEnd(22)} Next → every phone p50 / max; answers`);

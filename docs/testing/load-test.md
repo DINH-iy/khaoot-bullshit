@@ -50,7 +50,7 @@ The simulated phones run on the Pi too and use some of its CPU (shown as `genera
 ## What it does not cover
 
 - Real phones, Wi-Fi/5G and the Cloudflare tunnel. Those are in the [open points](../design/redesign/OPEN_POINTS.md#5-checks-on-real-devices-and-loose-ends-from-before-the-redesign).
-- Pictures, videos and drawings: upload and media traffic, where the Pi serves the files.
+- Videos and songs: only photos and drawings are sent and loaded (see below).
 - Minigames with live taps, multi-hour soak and reconnect storms.
 
 ## Game night on a running server (`npm run load:room`)
@@ -62,7 +62,7 @@ It needs owner access, because it opens a practice room the way the editor's Gam
 What it does:
 
 - Signs in as the owner and imports a game (60-second clocks):
-  - `--game mix` (the default): a game night with the scene types that work differently on the server, in the app's import format ([client.mjs](../../scripts/load/client.mjs) `mixedGame`): a round intro, a quiz, a poll, a number guess, an order question, a writing round and a vote on it, a second writing round and Who wrote this? on it, Most likely to… with two statements, Pick teams with captains, a team quiz only the captains answer, End teams, a scoreboard and a quiz with points by speed;
+  - `--game mix` (the default): a game night with the scene types that work differently on the server, in the app's import format ([client.mjs](../../scripts/load/client.mjs) `mixedGame`): a round intro, a quiz, a poll, a number guess, an order question, a writing round and a vote on it, a photo upload round and a vote on it, a drawing round and a vote on it, a second writing round and Who wrote this? on it, Most likely to… with two statements, Pick teams with captains, a team quiz only the captains answer, End teams, a scoreboard and a quiz with points by speed;
   - `--game quiz`: `--questions` (default 3) choice questions, the test used before 1 Jan 2027, to compare with older figures.
 - Opens a practice room of the quiz, then opens the shared screen with the host's link.
 - Lets `--phones` phones (default 40) join four at a time, each with its own cookies. Every screen behaves like the web app ([use-room.ts](../../apps/web/src/room/use-room.ts)):
@@ -72,15 +72,16 @@ What it does:
   - it sends a heartbeat and re-reads the room every 10 s, and reconnects the way the app does;
   - it re-sends a command that got no answer with the same ID, and re-sends a host command that was one revision late (as the app does).
 - For each scene:
-  - every phone that can answer answers within `--burst-ms` (default 1500), what a player would: a random choice, number or order, a text, a vote for someone else's entry, a player for Most likely to or Who wrote this?; in the team quiz only the captains;
+  - every phone that can answer answers within `--burst-ms` (default 1500), what a player would: a random choice, number or order, a text, a photo (a 350 KB JPEG, the size the app sends after shrinking, sent at `--upload-mbps`, default 4 Mbit/s, a phone's upload speed; 0 sends it at once) or a drawing (30 strokes) sent first as the app does, a vote for someone else's entry, a player for Most likely to or Who wrote this?; in the team quiz only the captains;
   - on Pick teams the host presses Shuffle and Confirm;
+  - on a vote on photos or drawings, the host and the shared screen load every entry, and each phone the first six, six at a time like a browser;
   - halfway through the answers, the host adds 10 s to the clock, which is a host command while answers arrive;
   - the host then presses Close, Reveal and Next (pressed again when the room moved on by itself, such as a Who wrote this? card).
 - On the scoreboard (`--game quiz`: before the last Next), `--drop` phones (default 10) lose their connection at once, then reconnect and read the room.
 - With `--game mix` the table ends with a row for each scene type: its answers, and how long Next took to reach every phone.
 - Closes the room and removes the imported quiz, also after an error or Ctrl+C.
 
-It prints a table, or with `--json` a JSON object (progress goes to stderr):
+It prints a table, or with `--json` a JSON object (progress goes to stderr). With `LOAD_DEBUG=1` it also logs each refused Next (code, revision, scene and step).
 
 | Row | Meaning |
 | --- | --- |
@@ -89,6 +90,8 @@ It prints a table, or with `--json` a JSON object (progress goes to stderr):
 | Next → a phone / every phone shows it | From the host pressing Next (or Start) until the phone's room read shows the new question |
 | Change notice → synced | From a phone's `room.changed` notice until its read shows the new question. It includes the phone's own wait |
 | room.sync per role | Read time and reply size (KB of JSON) for phones, host and shared screen |
+| Picture or drawing sent | Time to send an upload, and how often the server said it was busy and it was tried again |
+| Picture loaded | Time to load one entry of a vote on photos or drawings, total MB, and failures |
 | Reconnect | From the drop until the phone is connected, and until it has read the room again. It includes Socket.IO's random 0.25–0.75 s first reconnect wait |
 
 ### Running it on the Pi
@@ -106,8 +109,10 @@ Run it when nobody is playing: it adds a full room's load.
 
 ### Limits of this simulation
 
-- All phones come from one machine and one address. On a server that trusts Cloudflare's visitor header (`TRUST_CLOUDFLARE_LOCAL=true`, test run on the Pi itself), each phone gets its own address. Otherwise they share the per-address HTTP limits (240 requests and 120 joins a minute), so more than about 100 phones, or repeated runs within a minute, can be refused as rate-limited. This is a limit of the test, not of real phones.
-- The simulated phones are Node processes, not browsers. They do not load the app's pages, pictures, fonts or videos. They do not render anything. Their clocks and networks are not those of real phones.
+- All phones come from one machine and one address. On a server that trusts Cloudflare's visitor header (`TRUST_CLOUDFLARE_LOCAL=true`, test run on the Pi itself), each phone gets its own address. Otherwise they share the per-address HTTP limits (240 requests and 120 joins a minute), so more than about 100 phones, or repeated runs within a minute, can be refused as rate-limited.
+- At a party, the phones on the host's Wi-Fi reach Cloudflare from one address too. `--one-address` gives every phone the same visitor address, to check that a room of phones on one router is not refused.
+- On a Mac, the system queues at most 128 new connections (`kern.ipc.somaxconn`), so a burst of picture loads from 40 phones can show `fetch failed ECONNRESET`. Linux queues 4096; a run on the Pi does not have this limit.
+- The simulated phones are Node processes, not browsers. They do not load the app's pages, fonts or videos, and of the pictures only the entries of a vote. They do not render anything. Their clocks and networks are not those of real phones.
 - The drop closes the connection cleanly, so the server notices it at once. A phone whose Wi-Fi really drops is only noticed after the ping timeout (about 18 s).
 - One room only; for how many rooms fit at once, use `npm run load` on the device.
 - Run on the Pi itself, the test competes with the server for the Pi's CPU, so the figures are slightly worse than they would be with real phones.

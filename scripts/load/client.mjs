@@ -88,7 +88,7 @@ export function quizDefinition({ questions, textEvery = 0, durationMs = null, ti
 /**
  * A game night with the scene types that work differently on the server, in the app's own import format
  * (docs/guides/importing-games.md): a round intro, a quiz, a poll, a number guess, an order question, a writing round
- * and a vote on it, another writing round and Who wrote this? on it, Most likely to…, a team quiz where only the captains answer, a scoreboard and a
+ * and a vote on it, a photo upload and a drawing round with a vote on each, another writing round and Who wrote this? on it, Most likely to…, a team quiz where only the captains answer, a scoreboard and a
  * quiz with points by speed. `labelOf(prompt)`: the scene type a screen's question belongs to, for the report.
  */
 export function mixedGame({ title = 'Load test game night', seconds = 60 } = {}) {
@@ -100,6 +100,10 @@ export function mixedGame({ title = 'Load test game night', seconds = 60 } = {})
     { id: 'order', type: 'order', question: 'Mixed order: smallest to largest', items: ['Mouse', 'Cat', 'Horse', 'Whale'], seconds },
     { id: 'excuse', type: 'writing', question: 'Mixed writing: your best excuse for being late', seconds },
     { id: 'vote', type: 'vote', question: 'Mixed vote: the best excuse', votesOn: 'excuse', pointsPerVote: 5, seconds },
+    { id: 'photo', type: 'upload', question: 'Mixed upload: your best photo', accept: ['pictures'], seconds },
+    { id: 'photo-vote', type: 'vote', question: 'Mixed photo vote: the best photo', votesOn: 'photo', pointsPerVote: 5, seconds },
+    { id: 'doodle', type: 'drawing', question: 'Mixed drawing: draw a cat', seconds },
+    { id: 'doodle-vote', type: 'vote', question: 'Mixed drawing vote: the best cat', votesOn: 'doodle', pointsPerVote: 5, seconds },
     { id: 'holiday', type: 'writing', question: 'Mixed writing: your dream holiday', seconds },
     { id: 'who', type: 'who-wrote-this', from: ['holiday'], seconds },
     { id: 'likely', type: 'most-likely-to', statements: ['Mixed likely: forget their keys', 'Mixed likely: win this game'], seconds },
@@ -110,7 +114,7 @@ export function mixedGame({ title = 'Load test game night', seconds = 60 } = {})
     { id: 'speed', type: 'quiz', question: 'Mixed speed quiz: 7 × 8?', answers: ['56', '54', '64'], correct: '56', places: [10, 6, 3], seconds },
   ];
   const labels = [['Mixed quiz', 'quiz'], ['Mixed poll', 'poll'], ['Mixed number', 'number'], ['Mixed order', 'order'], ['Mixed writing', 'writing'],
-    ['Mixed vote', 'vote'], ['Mixed likely', 'most likely'], ['Mixed team quiz', 'team quiz (captains)'], ['Mixed speed quiz', 'speed quiz']];
+    ['Mixed upload', 'photo upload'], ['Mixed photo vote', 'photo vote'], ['Mixed drawing vote', 'drawing vote'], ['Mixed drawing', 'drawing'], ['Mixed vote', 'vote'], ['Mixed likely', 'most likely'], ['Mixed team quiz', 'team quiz (captains)'], ['Mixed speed quiz', 'speed quiz']];
   const labelOf = prompt => labels.find(([start]) => typeof prompt === 'string' && prompt.startsWith(start))?.[1] ?? null;
   return { text: JSON.stringify({ title, scenes }), labelOf };
 }
