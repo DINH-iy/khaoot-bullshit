@@ -105,6 +105,8 @@ describe('uploaded pictures, GIFs and videos as answers', () => {
     const replacement = again.json().data.assetId as string;
     expect((await r.submit(0, replacement) as { submissionId: string }).submissionId).toBe(receipt.submissionId);
     expect((await prisma.asset.findUniqueOrThrow({ where: { id: assetId } })).removedAt).not.toBeNull();
+    // Loaded moments ago (read once for the room, picture-reads.ts), the retired picture is gone at once.
+    expect((await download(r.sessionId, assetId, ada.cookie)).statusCode).toBe(404);
     expect((await prisma.asset.findUniqueOrThrow({ where: { id: replacement } })).submissionId).toBe(receipt.submissionId);
     expect(await prisma.submission.count({ where: { stageRunId: r.stageRunId } })).toBe(1);
     assetId = replacement;

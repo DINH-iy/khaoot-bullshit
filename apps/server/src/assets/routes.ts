@@ -12,7 +12,7 @@ import { readSessionView } from '../game/views.js';
 import { VotePresentationSchema } from '../game/model.js';
 import { AnswersStateSchema } from '../game/show/answers.js';
 import { readWhoWrote } from '../game/show/who-wrote.js';
-import { createRoomGateway, type Principal } from '../rooms/gateway.js';
+import { createRoomGateway } from '../rooms/gateway.js';
 import { allowedOrigin, RateLimiter, RoomError, roomAssert } from '../rooms/security.js';
 import { cleanUpMedia } from './cleanup.js';
 import { keepAsset, mayOpenDrawing } from './drawings.js';
@@ -24,12 +24,14 @@ import { recordProblem } from '../diagnostics/problems.js';
 import { inGallery } from '../gallery/collect.js';
 import { readGeoPlace } from '../minigames/where-in-the-world/places.js';
 import { createUploadSlots } from './upload-slots.js';
+import { createPictureReads, PICTURE_CHECKS_AT_ONCE } from './picture-reads.js';
+import { createSyncLimit } from '../rooms/sync-limit.js';
 
 
 export function registerAssetRoutes(app: FastifyInstance, client: PrismaClient, config: Config) {
   const directory = config.MEDIA_DIR ?? defaultMediaDirectory;
   const gateway = createRoomGateway(client, config); const limiter = new RateLimiter(2048);
-  const slots = createUploadSlots();
+  const slots = createUploadSlots(); const pictures = createPictureReads(client, gateway); const checks = createSyncLimit(PICTURE_CHECKS_AT_ONCE);
   const status: Partial<Record<string, number>> = { UNAUTHORIZED: 401, CREDENTIAL_EXPIRED: 401, FORBIDDEN: 403, INELIGIBLE: 403, ORIGIN_REJECTED: 403, NOT_FOUND: 404, FILE_TOO_LARGE: 413, UNSUPPORTED_MEDIA: 415, RATE_LIMITED: 429, STORAGE_FULL: 507, INVALID_STATE: 409, ALREADY_SUBMITTED: 409 };
   const fail = (reply: FastifyReply, error: unknown) => {
     const code = error instanceof UploadTooLarge ? 'FILE_TOO_LARGE' : error instanceof RoomError || error instanceof GameError ? error.code : 'GAME_UNAVAILABLE';
@@ -214,32 +216,37 @@ export function registerAssetRoutes(app: FastifyInstance, client: PrismaClient, 
     try {
       const { sessionId, assetId } = ids(request);
       roomAssert(allowedOrigin(request.headers, config), 'ORIGIN_REJECTED');
-      let principal: Principal;
-      try { principal = await gateway.authenticate(sessionId, request.headers.cookie); }
-      catch { principal = await gateway.authenticate(sessionId, request.headers.cookie, true); }
+      // Who asks, the picture and the round on show are read once for the room, not once per download (picture-reads.ts),
+      // and only a few downloads read the database at once (the host's and the shared screen's first): 40 phones loading a
+      // vote's photos took every connection of the pool and the votes themselves timed out (Pi load test, 1 Jan 2027).
+      const principal = await checks.run(false, () => pictures.reader(sessionId, request.headers.cookie));
       roomAssert(limiter.allow(`download:${principal.id}`, 600), 'RATE_LIMITED');
-      const asset = await client.asset.findFirst({ where: { id: assetId, sessionId }, include: { stage: { select: { revealedAt: true, presentation: true, nodeKey: true, stageKey: true } }, submission: { select: { slotKey: true } } } });
-      roomAssert(asset && !asset.removedAt, 'NOT_FOUND');
-      // Pictures of players, teams' own sounds and the turns of a relay drawing are for the whole room, straight away.
-      const open = asset.purpose === 'AVATAR' || asset.purpose === 'SOUND' || Boolean(asset.submission?.slotKey.startsWith('part-'));
-      // A part of Draw together: its own team while it draws, everyone from the moment it is guessed (never the idea with it).
-      const together = asset.submission?.slotKey.startsWith('draw-') && !asset.stage?.revealedAt ? await mayOpenDrawing(client, asset, principal) : false;
-      // Before the reveal only the uploader and the host can look; afterwards the whole room can.
-      const own = principal.actor.role === 'player' && principal.actor.playerId === asset.playerId;
-      // During a vote on that round, the room sees the uploads without names.
-      const latest = open || own || together || principal.role === 'host' || asset.stage?.revealedAt ? null : await client.stageRun.findFirst({ where: { sessionId }, orderBy: { number: 'desc' }, select: { presentation: true } });
-      const ballot = latest ? VotePresentationSchema.safeParse(latest.presentation) : null;
-      // During a Show answers scene, the room sees the answers of the rounds it shows (its view decides whose names show).
-      const shown = latest ? AnswersStateSchema.safeParse(latest.presentation) : null;
-      // During Who wrote this?, the room sees the card on show (without its name).
-      const card = latest ? readWhoWrote(latest.presentation) : null;
-      const during = open || own || together || principal.role === 'host' || asset.stage?.revealedAt || (ballot?.success && ballot.data.sourceStageRunId === asset.stageRunId && asset.submissionId)
-        || (shown?.success && asset.stageRunId && shown.data.answerSources.includes(asset.stageRunId) && asset.submissionId)
-        || (card && asset.submissionId && card.cards[card.index] === asset.submissionId)
-        // A player's photo from the lobby (page 42): the room sees it once a scene plays it (its id is sent only then).
-        || (asset.purpose === 'PHOTO' && latest && Boolean(readGeoPlace(latest.presentation)?.plan?.photos?.some(photo => photo.id === asset.id)));
-      // Once the game is over, everything in its gallery is for everyone who was in the room (owner, 20 Dec 2026), the room's chat photos included.
-      roomAssert(during || (inGallery(asset) && (await client.gameSession.findUnique({ where: { id: sessionId }, select: { status: true } }))?.status === 'FINISHED'), 'FORBIDDEN');
+      const { asset, open } = await checks.run(principal.role !== 'player', async () => {
+        const revision = await pictures.revision(sessionId);
+        const asset = await pictures.picture(sessionId, revision, assetId);
+        roomAssert(asset && !asset.removedAt, 'NOT_FOUND');
+        // Pictures of players, teams' own sounds and the turns of a relay drawing are for the whole room, straight away.
+        const open = asset.purpose === 'AVATAR' || asset.purpose === 'SOUND' || Boolean(asset.submission?.slotKey.startsWith('part-'));
+        // A part of Draw together: its own team while it draws, everyone from the moment it is guessed (never the idea with it).
+        const together = asset.submission?.slotKey.startsWith('draw-') && !asset.stage?.revealedAt ? await mayOpenDrawing(client, asset, principal) : false;
+        // Before the reveal only the uploader and the host can look; afterwards the whole room can.
+        const own = principal.actor.role === 'player' && principal.actor.playerId === asset.playerId;
+        // During a vote on that round, the room sees the uploads without names.
+        const latest = open || own || together || principal.role === 'host' || asset.stage?.revealedAt ? null : await pictures.latestRound(sessionId, revision);
+        const ballot = latest ? VotePresentationSchema.safeParse(latest.presentation) : null;
+        // During a Show answers scene, the room sees the answers of the rounds it shows (its view decides whose names show).
+        const shown = latest ? AnswersStateSchema.safeParse(latest.presentation) : null;
+        // During Who wrote this?, the room sees the card on show (without its name).
+        const card = latest ? readWhoWrote(latest.presentation) : null;
+        const during = open || own || together || principal.role === 'host' || asset.stage?.revealedAt || (ballot?.success && ballot.data.sourceStageRunId === asset.stageRunId && asset.submissionId)
+          || (shown?.success && asset.stageRunId && shown.data.answerSources.includes(asset.stageRunId) && asset.submissionId)
+          || (card && asset.submissionId && card.cards[card.index] === asset.submissionId)
+          // A player's photo from the lobby (page 42): the room sees it once a scene plays it (its id is sent only then).
+          || (asset.purpose === 'PHOTO' && latest && Boolean(readGeoPlace(latest.presentation)?.plan?.photos?.some(photo => photo.id === asset.id)));
+        // Once the game is over, everything in its gallery is for everyone who was in the room (owner, 20 Dec 2026), the room's chat photos included.
+        roomAssert(during || (inGallery(asset) && (await client.gameSession.findUnique({ where: { id: sessionId }, select: { status: true } }))?.status === 'FINISHED'), 'FORBIDDEN');
+        return { asset, open };
+      });
       const path = assetPath(directory, sessionId, assetId);
       const size = await stat(path).then(file => file.size, () => -1); roomAssert(size === asset.byteSize, 'NOT_FOUND');
       return sendStored(request, reply, path, size, asset.contentType, open ? 'private, max-age=86400, immutable' : 'private, no-store');
