@@ -6,6 +6,7 @@ import { parseDefinition } from '../../../src/game/definition.js';
 import { preparedGame } from '../../../src/game/prepared-game.js';
 import { builtInGames } from '../../../src/game/templates.js';
 import { forgetRoom } from '../../../src/game/read-share.js';
+import { importDefinition } from '../../../src/authoring/import.js';
 import { answer, db, fixture, hostCommand, prisma, service, start } from '../game-fixture.js';
 
 afterAll(async () => { await db.close(); });
@@ -20,7 +21,31 @@ const apart = (view: Awaited<ReturnType<typeof readSessionView>>) => {
 const notices = (sessionId: string, revision: number) => prisma.outboxEvent.findMany({ where: { sessionId, revision, audience: 'PLAYER' } });
 
 // Games that open with a question players answer alone.
-const QUIZZES = new Set(['timed-quiz', 'first-reliable-game', 'friday-night-chaos']);
+// What a player answers on the scene their phone shows: a choice, order, text or number, a vote for someone else's
+// entry, a guess at who wrote the card or whom the card is about, a player who is most likely to.
+async function answerFor(playerId: string, sessionId: string, everyone: string[]) {
+  const stage = (await readSessionView(prisma, { role: 'player', playerId }, sessionId)).stage;
+  if (!stage || stage.status !== 'ACTIVE') return null;
+  const others = everyone.filter(id => id !== playerId);
+  if (stage.kind === 'vote') { const entry = (stage.ballot ?? []).find(item => !item.own); return entry ? { kind: 'vote', submissionId: entry.submissionId } : null; }
+  if (stage.kind === 'mostlikely') return { kind: 'likely', playerId: others[0]! };
+  if (stage.kind === 'whowrote') { const card = stage.whoWrote; const name = card?.candidates.find(id => id !== playerId); return card && !card.own && name ? { kind: 'author', playerId: name } : null; }
+  if (stage.kind === 'aboutplayer') return stage.aboutPlayer && !stage.aboutPlayer.own ? { kind: 'pick', index: 0 } : null;
+  const input = stage.kind === 'collect' ? stage.input as { kind?: string; options?: { key: string }[]; items?: { key: string }[] } | null : null;
+  return input?.options?.length ? { kind: 'choice', choiceKey: input.options[0]!.key } : input?.kind === 'order' && input.items ? { kind: 'order', keys: input.items.map(item => item.key) }
+    : input?.kind === 'text' ? { kind: 'text', text: `Canberra from ${playerId.slice(0, 4)}` } : input?.kind === 'number' ? { kind: 'number', value: 3 } : null;
+}
+// The scenes players answer by picking among each other's answers or each other: a vote, Who wrote this?, Quiz about a player, Most likely to.
+const VOTES_AND_GUESSES = parseDefinition(importDefinition(JSON.stringify({ title: 'Votes and guesses', scenes: [
+  { id: 'excuse', type: 'writing', question: 'Your best excuse', seconds: 60 },
+  { id: 'vote', type: 'vote', question: 'The best excuse', votesOn: 'excuse', pointsPerVote: 5, seconds: 60 },
+  { id: 'holiday', type: 'writing', question: 'Your dream holiday', seconds: 60 },
+  { id: 'who', type: 'who-wrote-this', from: ['holiday'], seconds: 60 },
+  { id: 'food', type: 'writing', question: 'Your favourite food', seconds: 60 },
+  { id: 'about', type: 'quiz-about-players', from: ['food'], seconds: 60 },
+  { id: 'likely', type: 'most-likely-to', statements: ['Forget their keys', 'Win this game'], seconds: 60 },
+] })));
+const QUIZZES = new Set(['timed-quiz', 'first-reliable-game', 'friday-night-chaos', 'votes and guesses']);
 describe('an answer only the count changed for', () => {
   it('tells the other phones the count and faces, exactly what their whole view gained, and the answering phone to read', async () => {
     const f = await fixture(4);
@@ -153,7 +178,7 @@ describe('an answer only the count changed for', () => {
 
   // Every built-in game, through its first scenes: whenever an answer was told as the count only, every screen that did
   // not answer (host, shared screen, the other phones) gained exactly that, and the answering phone its count and answer.
-  it.each(builtInGames.map(game => [game.key, game.definition] as const))('tells every screen only what its whole view gained: %s', async (_key, definition) => {
+  it.each([...builtInGames.map(game => [game.key, game.definition] as const), ['votes and guesses', VOTES_AND_GUESSES] as const])('tells every screen only what its whole view gained: %s', async (_key, definition) => {
     const f = await fixture(4, definition);
     type Reader = Parameters<typeof readSessionView>[1];
     const players = f.players.map(player => ({ role: 'player' as const, playerId: player.id }));
@@ -163,16 +188,16 @@ describe('an answer only the count changed for', () => {
       const session = await prisma.gameSession.findUniqueOrThrow({ where: { id: f.sessionId } });
       return service.execute(f.host, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, expectedRevision: session.revision, type, ...extra }).then(() => true, () => false);
     };
-    let told = 0;
+    let told = 0; const toldIn = new Set<string>();
     await step('session.start');
-    for (let scene = 0; scene < 8; scene++) {
+    for (let scene = 0; scene < 16; scene++) {
       const run = await prisma.stageRun.findFirst({ where: { sessionId: f.sessionId }, orderBy: { number: 'desc' } });
       if (!run) break;
       const view = await readSessionView(prisma, players[0]!, f.sessionId);
-      const input = view.stage?.input as { kind?: string; options?: { key: string }[]; items?: { key: string }[] } | null | undefined;
-      const value = input?.options?.length ? { kind: 'choice', choiceKey: input.options[0]!.key } : input?.kind === 'order' && input.items ? { kind: 'order', keys: input.items.map(item => item.key) } : input?.kind === 'text' ? { kind: 'text', text: 'Canberra' } : input?.kind === 'number' ? { kind: 'number', value: 3 } : null;
-      // Three of the four answer one by one (the last one in closes the round: the full notice).
-      for (const [index, player] of (value ? players.slice(0, 3) : []).entries()) {
+      // Three of the four answer one by one (the last one in closes the round: the full notice), each what a player would.
+      for (const [index, player] of players.slice(0, 3).entries()) {
+        const value = await answerFor(player.playerId, f.sessionId, players.map(other => other.playerId));
+        if (!value) continue;
         const before = await read();
         let own: SessionOwnProgress | undefined;
         const receipt = await service.execute(player, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, type: 'submission.submit', stageRunId: run.id, value }, { ownProgress: progress => { own = progress; } }).catch(() => null);
@@ -181,7 +206,7 @@ describe('an answer only the count changed for', () => {
         const rows = await prisma.outboxEvent.findMany({ where: { sessionId: f.sessionId, revision: receipt.revision }, orderBy: { eventIndex: 'asc' } });
         const progress = rows.find(row => row.type === 'session.progress');
         if (!progress) { expect(own).toBeUndefined(); continue; }
-        told++;
+        told++; toldIn.add(view.stage!.kind);
         // The host and the shared screen are told the count too, the same as the phones.
         expect(rows.map(row => row.type)).toEqual(['session.progress', 'session.progress', 'session.progress']);
         for (const [at, reader] of readers.entries()) {
@@ -200,5 +225,6 @@ describe('an answer only the count changed for', () => {
     }
     // Not every game opens with a question players answer alone; the quiz games do.
     if (QUIZZES.has(_key)) expect(told).toBeGreaterThan(0);
+    if (definition === VOTES_AND_GUESSES) expect([...toldIn].sort()).toEqual(['aboutplayer', 'collect', 'mostlikely', 'vote', 'whowrote']);
   }, 180_000);
 });

@@ -10,10 +10,16 @@ import type { Transaction } from './model.js';
  * answer made every phone read the whole room, and a burst of answers kept a Raspberry Pi's one busy core full for
  * seconds (load test, 1 Jan 2027).
  *
- * Only for an ordinary question (collect) that players answer alone, open (not closing or revealed), where the answer left
+ * Only for a question, vote or guess (COUNTED_KINDS) that players answer alone, open (not closing or revealed), where the answer left
  * the round and the room as they were: not the last answer that starts the closing, not a team's answer. Everything else
  * sends the full notice. What a phone's view of such a question shows is checked by test/database/game/answer-progress.
  */
+/**
+ * Scenes whose answers show nothing but the count (and who is in) until the reveal: a question (collect), a vote, a
+ * guess at Who wrote this?, Quiz about a player and Most likely to…. Not a party choice (it can show live counts), a
+ * minigame, a duel or a challenge. Checked for every built-in game by test/database/game/answer-progress.
+ */
+const COUNTED_KINDS: ReadonlySet<string> = new Set(['collect', 'vote', 'whowrote', 'aboutplayer', 'mostlikely']);
 export type AnswerProgress = { stageRunId: string; submittedCount: number; answeredIds: string[] };
 /** The answering phone's own part: its answer as its view shows it (views.ts ownSubmission), told with the count. */
 export type OwnAnswer = { id: string; value: SubmissionValue };
@@ -43,7 +49,7 @@ export async function onlyAnswersSince(tx: Transaction, session: { id: string; r
 export async function clockChange(tx: Transaction, definition: GameDefinition, before: RunRow | null,
   sessionBefore: { state: unknown; status: string }, sessionId: string): Promise<ClockChange | null> {
   if (!before || before.status !== 'ACTIVE' || before.revealedAt || before.closedAt || sessionBefore.status !== 'RUNNING') return null;
-  if (locateRunStage(definition, before)?.stage.kind !== 'collect') return null;
+  const kind = locateRunStage(definition, before)?.stage.kind; if (!kind || !COUNTED_KINDS.has(kind)) return null;
   const read = await tx.stageRun.findUnique({ where: { id: before.id }, include: { session: { select: { id: true, state: true, status: true } } } });
   if (!read || read.session.id !== sessionId) return null;
   const { session, ...after } = read;
@@ -56,13 +62,15 @@ export async function clockChange(tx: Transaction, definition: GameDefinition, b
 type RunRow = Record<string, unknown> & { id: string; status: string; revealedAt: Date | null; closedAt: Date | null; nodeKey: string; stageKey: string; presentation: unknown; lineupId: string | null };
 
 /** The room's latest run, the only one that takes commands (commands.ts): read once, for the command too (applyCommand's latestRun). */
+
+
 export const progressRunBefore = (tx: Transaction, sessionId: string) => tx.stageRun.findFirst({ where: { sessionId }, orderBy: { number: 'desc' } });
 
 export async function answerProgress(tx: Transaction, definition: GameDefinition, before: RunRow | null,
   sessionBefore: { state: unknown; status: string }, sessionId: string, submissionId: string | null): Promise<(AnswerProgress & { own: OwnAnswer | null }) | null> {
   if (!before || before.status !== 'ACTIVE' || before.revealedAt || before.closedAt) return null;
   const entry = locateRunStage(definition, before);
-  if (entry?.stage.kind !== 'collect') return null;
+  if (!entry || !COUNTED_KINDS.has(entry.stage.kind)) return null;
   const read = await tx.stageRun.findUnique({ where: { id: before.id }, include: { session: { select: { id: true, state: true, status: true } } } });
   if (!read || read.session.id !== sessionId) return null;
   const { session, ...after } = read;
