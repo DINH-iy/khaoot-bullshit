@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
 import { answerDesk, type AnswerRefusal, type OwnAnswer } from '../../../src/game/answer-desk.js';
+import { parseDefinition } from '../../../src/game/definition.js';
 import { createGameService } from '../../../src/game/service.js';
 import { answer, db, fixture, hostCommand, prisma, start } from '../game-fixture.js';
 
@@ -88,5 +89,38 @@ describe('the answer desk', () => {
     await expect(early(f, 1, { ...answer(f.sessionId, stageRunId), value: { kind: 'choice', choiceKey: 'nowhere' } })).rejects.toMatchObject({ code: 'INVALID_SUBMISSION' });
     await expect(early(f, 1, { ...answer(f.sessionId, randomUUID()) })).rejects.toMatchObject({ code: 'INVALID_STATE' });
     expect(answerDesk.waiting(f.sessionId)).toBe(0);
+  });
+
+  it('confirms votes from memory and pays the answers voted for when they are written; never a vote for your own answer', async () => {
+    const jokes = parseDefinition({ formatVersion: 1, title: 'Jokes', startNodeKey: 'write', edges: [{ key: 'on', from: 'write', to: 'vote' }], nodes: [
+      { key: 'write', stages: [{ key: 'joke', kind: 'collect', prompt: 'Write a joke', durationMs: null, input: { kind: 'text', maxLength: 200 }, scoring: { kind: 'none' } }] },
+      { key: 'vote', stages: [{ key: 'pick', kind: 'vote', prompt: 'Vote for the best joke', durationMs: null, source: { nodeKey: 'write', stageKey: 'joke' }, awardPerVoteMilli: '5000' }] }] });
+    const f = await fixture(4, jokes); const write = await start(f);
+    const written = await Promise.all([0, 1].map(index => early(f, index, { ...answer(f.sessionId, write), value: { kind: 'text', text: `Joke ${index}` } } as never)));
+    await hostCommand(f, 'stage.close', { stageRunId: write });
+    const vote = (await hostCommand(f, 'stage.advance', { stageRunId: write })).stageRunId!;
+    const ballot = (index: number, submissionId: string) => ({ ...answer(f.sessionId, vote), value: { kind: 'vote', submissionId } }) as never;
+    const votes = await Promise.all([early(f, 2, ballot(2, written[0]!.receipt.submissionId!)), early(f, 3, ballot(3, written[0]!.receipt.submissionId!))]);
+    expect(votes.every(taken => taken.own)).toBe(true);
+    // Your own answer: not taken from memory, refused the usual way.
+    await expect(early(f, 0, ballot(0, written[0]!.receipt.submissionId!))).rejects.toMatchObject({ code: 'INVALID_SUBMISSION' });
+    await answerDesk.settle(f.sessionId);
+    const points = await prisma.scoreEntry.findMany({ where: { stageRunId: vote } });
+    expect(points.map(row => [row.recipientPlayerId, row.amountMilli])).toEqual([[f.players[0]!.id, 5000n], [f.players[0]!.id, 5000n]]);
+    expect(points.map(row => row.awardKey).sort()).toEqual(votes.map(taken => `vote:${taken.receipt.submissionId}:${written[0]!.receipt.submissionId}`).sort());
+  });
+
+  it('confirms a Most likely to… vote for a player in the room, and refuses one for a player who left when it is written', async () => {
+    const likely = parseDefinition({ formatVersion: 1, title: 'Likely', startNodeKey: 'n', edges: [], nodes: [{ key: 'n', stages: [{ key: 'm', kind: 'mostlikely', prompt: 'Most likely to…', durationMs: 20000, statements: ['forget their keys', 'win the lottery'], sources: [], awardMilli: '3000' }] }] });
+    const f = await fixture(3, likely); const stageRunId = await start(f);
+    const vote = (index: number, playerId: string) => early(f, index, { ...answer(f.sessionId, stageRunId), value: { kind: 'likely', playerId } } as never);
+    expect((await vote(0, f.players[1]!.id)).own).toBeDefined();
+    const taken = await vote(2, f.players[1]!.id);
+    await prisma.sessionPlayer.update({ where: { id: f.players[1]!.id }, data: { leftAt: new Date() } });
+    await answerDesk.settle(f.sessionId);
+    // Both were for a player who left by the time they were written: refused after all.
+    expect(refusals.filter(entry => entry.refusal.stageRunId === stageRunId).map(entry => entry.refusal.code)).toEqual(['INVALID_SUBMISSION', 'INVALID_SUBMISSION']);
+    expect(refusals.some(entry => entry.refusal.submissionId === taken.receipt.submissionId)).toBe(true);
+    expect(await prisma.submission.count({ where: { stageRunId } })).toBe(0);
   });
 });

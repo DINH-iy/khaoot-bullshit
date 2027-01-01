@@ -1,18 +1,21 @@
 import { randomUUID } from 'node:crypto';
-import { CommandReceiptSchema, SessionChangedSchema, SessionProgressSchema, type CommandReceipt, type GameCommand, type GameErrorCode, type SubmissionValue } from '@party/contracts';
+import { CommandReceiptSchema, SessionChangedSchema, SessionProgressSchema, voteChoices, type CommandReceipt, type GameCommand, type GameErrorCode, type SubmissionValue } from '@party/contracts';
 import type { GameSession, PrismaClient, Prisma, StageRun } from '../generated/prisma/client.js';
 import { answerProgress } from './answer-progress.js';
 import { closeSoonWhenAllIn } from './auto-close.js';
 import { readForCommand } from './command-read.js';
 import { drawingStartsAt, validateValue } from './commands.js';
-import { gameDefinition, type GameDefinition } from './definition.js';
+import { gameDefinition, type GameDefinition, type StageDefinition } from './definition.js';
 import { GameError } from './errors.js';
 import { readExplain } from './explain.js';
 import { locateRunStage } from './graph.js';
-import { EligibilitySchema, type TrustedActor } from './model.js';
+import { EligibilitySchema, VotePresentationSchema, type Transaction, type TrustedActor } from './model.js';
 import { roomQueue } from './room-queue.js';
 import { earned } from './scoring/place-awards.js';
-import { readForming, readStagePlay, route } from './teams/teams.js';
+import { checkPick } from './show/about-player.js';
+import { mostLikelyView } from './show/most-likely.js';
+import { guessAuthors } from './show/who-wrote.js';
+import { readForming, readStagePlay, route, teamContext, type Award } from './teams/teams.js';
 import { acceptsUntil, graceFor } from './timing.js';
 
 /**
@@ -22,7 +25,8 @@ import { acceptsUntil, graceFor } from './timing.js';
  * (load test, 1 Jan 2027) and the last phone waited that long for its tick.
  *
  * Only what the desk can check entirely from memory: a question (collect) answered with a choice, number, text or order,
- * by a player alone (no team round), the first answer of that player. Anything else goes the usual way (service.ts), and
+ * a vote, a guess at Who wrote this?, a pick in Quiz about a player and a vote in Most likely to…, by a player alone (no
+ * team round, no vote on a team round's answers), the first answer of that player. Anything else goes the usual way (service.ts), and
  * so does every answer while another command of the room is waiting or running. Every other command first waits for the
  * room's answers still in memory (settle), so a close, reveal, timeout or next never overtakes an answer confirmed
  * before it. The writer checks every answer again under the room's lock; one it must refuse after all (the player left,
@@ -36,7 +40,7 @@ const MAX_BATCH = 64;
 /** A host's command waits this long at most for the room's answers to be written; then it is refused as busy. */
 const SETTLE_MS = 5000;
 const ATTEMPTS = 5;
-const EARLY_VALUES: ReadonlySet<string> = new Set(['choice', 'number', 'text', 'order']);
+const EARLY_VALUES: ReadonlySet<string> = new Set(['choice', 'number', 'text', 'order', 'vote', 'vote-list', 'author', 'pick', 'likely']);
 
 type Submit = Extract<GameCommand, { type: 'submission.submit' }>;
 type Player = Extract<TrustedActor, { role: 'player' }>;
@@ -50,8 +54,15 @@ export interface DeskWriter {
   failed?: (sessionId: string, error: unknown) => void;
 }
 interface Taken { command: Submit; actorKey: string; playerId: string; requestHash: string; receivedAt: Date; submissionId: string; receipt: CommandReceipt; own: OwnAnswer; attempts: number }
-/** The room as the desk checks answers against: read in one statement, with its version (room_versions). */
-interface Gate { epoch: number; version: bigint | null; session: GameSession; run: StageRun | null; definition: GameDefinition; answered: Set<string> }
+/**
+ * What a round's answers are checked against beyond the round itself: a vote the answers it is on (null when they were a
+ * team round's), a guess the scene's authors, Most likely to… who is in the room. Null: the desk does not take this round.
+ */
+type Extra = { kind: 'collect' | 'aboutplayer' } | { kind: 'vote'; answers: Map<string, { playerId: string | null; teamId: string | null }> }
+  | { kind: 'whowrote'; authors: Set<string> } | { kind: 'mostlikely'; seated: Set<string> };
+interface Round { session: GameSession; run: StageRun | null; definition: GameDefinition; extra: Extra | null }
+/** The room as the desk checks answers against: read in one transaction, with its version (room_versions). */
+interface Gate extends Round { epoch: number; version: bigint | null; answered: Set<string> }
 interface Room { hold: number; epoch: number; pending: Taken[]; inflight: Taken[]; gate?: Gate | undefined; building?: Promise<Gate | null> | undefined; timer?: ReturnType<typeof setTimeout> | undefined; flushing?: Promise<void> | undefined; writer?: DeskWriter; idle: (() => void)[] }
 
 const rooms = new Map<string, Room>();
@@ -60,17 +71,33 @@ const quiet = (room: Room) => !room.pending.length && !room.inflight.length && !
 const forget = (sessionId: string, room: Room) => { if (quiet(room) && !room.hold && !room.gate && !room.building && rooms.get(sessionId) === room) rooms.delete(sessionId); };
 const waiting = (room: Room) => [...room.inflight, ...room.pending];
 
+/** A round's extra facts (Extra), read with the room: null when the desk does not take it. */
+async function prepare(tx: Transaction, session: GameSession, run: StageRun | null, definition: GameDefinition): Promise<Extra | null> {
+  if (!run || run.status !== 'ACTIVE' || (run.lineupId && readStagePlay(run.presentation))) return null;
+  const stage = locateRunStage(definition, run)?.stage;
+  if (stage?.kind === 'collect' || stage?.kind === 'aboutplayer') return { kind: stage.kind };
+  if (stage?.kind === 'whowrote') { const authors = await guessAuthors(tx, run); return authors ? { kind: 'whowrote', authors: new Set(authors) } : null; }
+  if (stage?.kind === 'mostlikely') return { kind: 'mostlikely', seated: new Set((await tx.sessionPlayer.findMany({ where: { sessionId: session.id, leftAt: null }, select: { id: true } })).map(player => player.id)) };
+  if (stage?.kind !== 'vote') return null;
+  const ballot = VotePresentationSchema.safeParse(run.presentation); if (!ballot.success) return null;
+  const source = await tx.stageRun.findUnique({ where: { id: ballot.data.sourceStageRunId } });
+  if (!source || source.sessionId !== session.id || await teamContext(tx, source)) return null;
+  const rows = await tx.submission.findMany({ where: { sessionId: session.id, stageRunId: source.id, slotKey: 'answer' }, select: { id: true, playerId: true, teamId: true } });
+  return { kind: 'vote', answers: new Map(rows.map(row => [row.id, { playerId: row.playerId, teamId: row.teamId }])) };
+}
+
 /**
  * Whether an answer stands against the room as read: null when it does, the refusal otherwise, 'other' when the desk
  * does not take this kind of answer or round. The same checks as the usual way (commands.ts, submission.submit).
  */
-function answerCheck(session: GameSession, run: StageRun | null, definition: GameDefinition, playerId: string, command: Submit, receivedAt: Date): GameErrorCode | 'other' | null {
-  if (!EARLY_VALUES.has(command.value.kind)) return 'other';
+function answerCheck(round: Round, playerId: string, command: Submit, receivedAt: Date): GameErrorCode | 'other' | null {
+  const { session, run, definition, extra } = round; const value = command.value;
+  if (!EARLY_VALUES.has(value.kind)) return 'other';
   if (session.status !== 'RUNNING' || !run || run.id !== command.stageRunId || run.nodeKey !== session.currentNodeKey) return 'INVALID_STATE';
   const entry = locateRunStage(definition, run);
   if (!entry) return 'INVALID_STATE';
-  if (entry.stage.kind !== 'collect' || (run.lineupId && readStagePlay(run.presentation))) return 'other';
   if (run.status !== 'ACTIVE') return 'INVALID_STATE';
+  if (!extra || extra.kind !== entry.stage.kind) return 'other';
   if (run.deadlineAt && receivedAt.getTime() > acceptsUntil(run.deadlineAt, graceFor(entry.stage))) return 'TOO_LATE';
   if (readForming(run.presentation) || readExplain(run.presentation)) return 'INVALID_STATE';
   const eligible = EligibilitySchema.safeParse(run.eligibility);
@@ -78,8 +105,38 @@ function answerCheck(session: GameSession, run: StageRun | null, definition: Gam
   if (!eligible.data.playerIds.includes(playerId)) return 'INELIGIBLE';
   const startsAt = drawingStartsAt(run.presentation);
   if (startsAt && receivedAt.getTime() < Date.parse(startsAt)) return 'INVALID_STATE';
-  try { validateValue(command.value, entry.stage); } catch (error) { return error instanceof GameError ? error.code : 'INVALID_SUBMISSION'; }
+  if (extra.kind === 'whowrote') return value.kind === 'author' && value.playerId !== playerId && extra.authors.has(value.playerId) ? null : 'INVALID_SUBMISSION';
+  if (extra.kind === 'aboutplayer') return value.kind === 'pick' && checkPick(run, value.index) ? null : 'INVALID_SUBMISSION';
+  if (extra.kind === 'mostlikely') return value.kind === 'likely' && value.playerId !== playerId && mostLikelyView(run) && extra.seated.has(value.playerId) ? null : 'INVALID_SUBMISSION';
+  if (extra.kind === 'vote') {
+    const chosen = votedOn(entry.stage, extra, value);
+    if (!chosen) return 'INVALID_SUBMISSION';
+    // Answers a team gave (no player) are paid the usual way; a vote is never for your own answer.
+    if (chosen.some(answer => !answer.playerId)) return 'other';
+    return chosen.some(answer => answer.playerId === playerId) ? 'INVALID_SUBMISSION' : null;
+  }
+  try { validateValue(value, entry.stage); } catch (error) { return error instanceof GameError ? error.code : 'INVALID_SUBMISSION'; }
   return null;
+}
+
+/** The answers a vote is for, in its order, when it is a vote this scene takes (commands.ts, vote); null otherwise. */
+function votedOn(stage: StageDefinition, extra: Extract<Extra, { kind: 'vote' }>, value: SubmissionValue) {
+  if (stage.kind !== 'vote') return null;
+  const ids = voteChoices(value); const mode = stage.voteMode ?? 'single'; const limit = mode === 'single' ? 1 : stage.voteLimit ?? 3;
+  if (!ids.length || ids.length > limit || new Set(ids).size !== ids.length || (mode === 'single' ? value.kind !== 'vote' : value.kind !== 'vote-list')) return null;
+  const chosen = ids.map(id => { const answer = extra.answers.get(id); return answer ? { id, ...answer } : null; });
+  return chosen.every(answer => answer !== null) ? chosen as { id: string; playerId: string | null; teamId: string | null }[] : null;
+}
+
+/** The points an answer earns as it comes in: a right choice or order, or the votes' points to the answers voted for. */
+function answerAwards(stage: StageDefinition, extra: Extra | null, runId: string, item: Taken): Award[] {
+  if (extra?.kind === 'vote' && stage.kind === 'vote') {
+    const chosen = votedOn(stage, extra, item.command.value) ?? []; const mode = stage.voteMode ?? 'single'; const limit = mode === 'single' ? 1 : stage.voteLimit ?? 3;
+    return chosen.flatMap((answer, index) => route({ amountMilli: BigInt(stage.awardPerVoteMilli) * BigInt(mode === 'ranked' ? limit - index : 1), stageRunId: runId,
+      awardKey: `vote:${item.submissionId}:${answer.id}`, reason: 'Vote received' }, { playerId: answer.playerId, teamId: answer.teamId }, null));
+  }
+  const result = earned(stage, item.command.value);
+  return result ? route({ ...result, stageRunId: runId, awardKey: `answer:${item.submissionId}` }, { playerId: item.playerId }, null) : [];
 }
 
 const HOST: TrustedActor = { role: 'host', creatorId: '00000000-0000-4000-8000-000000000000' };
@@ -91,7 +148,8 @@ async function readGate(client: PrismaClient, sessionId: string, epoch: number):
     const [facts] = await tx.$queryRaw<{ version: bigint | null; answered: string[] }[]>`
       SELECT (SELECT version FROM room_versions WHERE "sessionId" = ${sessionId}::uuid) AS version,
         ARRAY(SELECT "actorKey" FROM submissions WHERE "stageRunId" = ${read.run?.id ?? null}::uuid AND "slotKey" = 'answer') AS answered`;
-    return { epoch, version: facts?.version ?? null, session: read.session, run: read.run, definition: await gameDefinition(tx, read.session.gameVersionId), answered: new Set(facts?.answered ?? []) };
+    const definition = await gameDefinition(tx, read.session.gameVersionId);
+    return { epoch, version: facts?.version ?? null, session: read.session, run: read.run, definition, extra: await prepare(tx, read.session, read.run, definition), answered: new Set(facts?.answered ?? []) };
   }, { isolationLevel: 'RepeatableRead', maxWait: 2000, timeout: 5000 });
 }
 
@@ -116,7 +174,7 @@ export const answerDesk = {
     const gate = room.gate; const repeat = again(); if (repeat) return repeat;
     if (!gate || room.hold || gate.epoch !== room.epoch) { forget(command.sessionId, room); return null; }
     if (gate.answered.has(key) || waiting(room).some(item => item.actorKey === key && item.command.stageRunId === command.stageRunId)
-      || answerCheck(gate.session, gate.run, gate.definition, actor.playerId, command, receivedAt) !== null) return null;
+      || answerCheck(gate, actor.playerId, command, receivedAt) !== null) return null;
     const submissionId = randomUUID();
     const receipt = CommandReceiptSchema.parse({ formatVersion: 1, commandId: command.commandId, sessionId: command.sessionId, revision: gate.session.revision, type: command.type, stageRunId: command.stageRunId, submissionId });
     const taken: Taken = { command, actorKey: key, playerId: actor.playerId, requestHash, receivedAt, submissionId, receipt, own: { stageRunId: command.stageRunId, ownSubmission: { id: submissionId, value: command.value } }, attempts: 0 };
@@ -207,6 +265,7 @@ async function writeBatch(writer: DeskWriter, sessionId: string, room: Room, bat
     const session = read.session; const run = read.run;
     if (!session) return { refused: batch.map(item => ({ item, code: 'NOT_FOUND' as GameErrorCode })), saved: [] as Taken[], before: null, after: null, progress: false };
     const definition = await gameDefinition(tx, session.gameVersionId);
+    const round: Round = { session, run, definition, extra: await prepare(tx, session, run, definition) };
     const players = batch.map(item => item.playerId); const keys = batch.map(item => item.actorKey); const commands = batch.map(item => item.command.commandId);
     const [facts] = await tx.$queryRaw<{ version: bigint | null; seated: string[]; answered: string[]; done: string[] }[]>`
       SELECT (SELECT version FROM room_versions WHERE "sessionId" = ${sessionId}::uuid) AS version,
@@ -217,7 +276,7 @@ async function writeBatch(writer: DeskWriter, sessionId: string, room: Room, bat
     const saved: Taken[] = []; const refused: { item: Taken; code: GameErrorCode }[] = [];
     for (const item of batch) {
       if (done.has(`${item.actorKey} ${item.command.commandId}`)) continue; // written before (a retry after a lost commit)
-      const check = !seated.has(item.playerId) ? 'FORBIDDEN' : answered.has(item.actorKey) ? 'ALREADY_SUBMITTED' : answerCheck(session, run, definition, item.playerId, item.command, item.receivedAt);
+      const check = !seated.has(item.playerId) ? 'FORBIDDEN' : answered.has(item.actorKey) ? 'ALREADY_SUBMITTED' : answerCheck(round, item.playerId, item.command, item.receivedAt);
       if (check) refused.push({ item, code: check === 'other' ? 'INVALID_STATE' : check });
       else { saved.push(item); answered.add(item.actorKey); }
     }
@@ -229,9 +288,8 @@ async function writeBatch(writer: DeskWriter, sessionId: string, room: Room, bat
     const rows = await tx.gameCommand.createManyAndReturn({ data: saved.map(item => ({ sessionId, commandKey: item.command.commandId, actorKey: item.actorKey, type: item.command.type, requestHash: item.requestHash, result: receipts.get(item.command.commandId)! as Prisma.InputJsonValue })), select: { id: true, commandKey: true } });
     const commandOf = new Map(rows.map(row => [row.commandKey, row.id]));
     await tx.auditEvent.createMany({ data: saved.map((item, eventIndex) => ({ sessionId, commandId: commandOf.get(item.command.commandId)!, revision, eventIndex, kind: item.command.type, details: { stageRunId: run.id, submissionId: item.submissionId } })) });
-    const awards = saved.flatMap(item => { const result = earned(entry.stage, item.command.value);
-      return result ? route({ ...result, stageRunId: run.id, awardKey: `answer:${item.submissionId}` }, { playerId: item.playerId }, null).map(award => ({ award, commandId: commandOf.get(item.command.commandId)! })) : []; });
-    if (awards.length) await tx.scoreEntry.createMany({ data: awards.map(({ award, commandId }) => ({ sessionId, commandId, recipientPlayerId: award.playerId ?? null, stageRunId: award.stageRunId, amountMilli: award.amountMilli, awardKey: award.awardKey, reason: award.reason, kind: award.kind ?? 'AWARD' })) });
+    const awards = saved.flatMap(item => answerAwards(entry.stage, round.extra, run.id, item).map(award => ({ award, commandId: commandOf.get(item.command.commandId)! })));
+    if (awards.length) await tx.scoreEntry.createMany({ data: awards.map(({ award, commandId }) => ({ sessionId, commandId, recipientPlayerId: award.playerId ?? null, recipientTeamId: award.teamId ?? null, lineupId: award.lineupId ?? null, stageRunId: award.stageRunId, amountMilli: award.amountMilli, awardKey: award.awardKey, reason: award.reason, kind: award.kind ?? 'AWARD' })) });
     const allIn = await closeSoonWhenAllIn(tx, session, definition, run.id, saved[saved.length - 1]!.receivedAt);
     const [written] = await tx.$queryRaw<{ id: string; state: Prisma.JsonValue; status: string }[]>`
       UPDATE game_sessions SET revision = ${revision}, "updatedAt" = ${new Date()} WHERE id = ${sessionId}::uuid RETURNING id, state, status::text AS status`;

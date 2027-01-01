@@ -128,9 +128,12 @@ export async function whoWroteEligible(tx: Transaction, sessionId: string, state
 
 /** A guess: one of the scene's authors, not the guesser themselves. */
 export async function checkGuess(tx: Transaction, run: StageRun, guesserId: string, guessId: string): Promise<boolean> {
+  return guessId !== guesserId && Boolean((await guessAuthors(tx, run))?.includes(guessId));
+}
+/** Whom a guess may name: the scene's authors (null: no cards). Read once for many guesses (game/answer-desk.ts). */
+export async function guessAuthors(tx: Transaction, run: StageRun): Promise<string[] | null> {
   const state = readWhoWrote(run.presentation);
-  if (!state || guessId === guesserId) return false;
-  return authorsOf(await cardsOf(tx, run.sessionId, state)).includes(guessId);
+  return state ? authorsOf(await cardsOf(tx, run.sessionId, state)) : null;
 }
 
 /** What one screen sees of the card on show: the author only once revealed, or to the author themselves. */
