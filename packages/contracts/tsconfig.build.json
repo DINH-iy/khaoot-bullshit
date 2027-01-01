@@ -6,7 +6,8 @@
     "declaration": true,
     "incremental": true,
     "tsBuildInfoFile": "dist/.tsbuildinfo",
-    "noEmitOnError": true
+    "noEmitOnError": true,
+    "types": []
   },
   "include": [
     "src/**/*.ts"

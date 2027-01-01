@@ -10,8 +10,8 @@
     "./data/countries.topo.json": "./data/countries.topo.json"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc --noEmit"
+    "build": "node ../../node_modules/typescript-native/bin/tsc -p tsconfig.build.json",
+    "typecheck": "node ../../node_modules/typescript-native/bin/tsc --noEmit"
   },
   "dependencies": {
     "zod": "^4.1.0"
