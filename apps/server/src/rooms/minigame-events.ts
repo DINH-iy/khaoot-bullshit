@@ -14,6 +14,7 @@ import { freezeLive, liveNeed } from '../minigames/where-in-the-world/live.js';
 import type { Transaction } from '../game/model.js';
 import type { Live } from '../minigames/tap-race/live.js';
 import type { Principal } from './gateway.js';
+import { announcedRevision } from '../game/read-share.js';
 
 const TapsSchema = z.object({ stageRunId: GameIdSchema, count: z.number().int().min(0).max(600_000) }).strict();
 // A stroke being drawn in Pass the pencil, sent while it grows. `count`: how many strokes the drawer has now (undo makes it smaller).
@@ -37,10 +38,19 @@ interface Running { live: ReturnType<typeof liveNeed>; hot: { answer: GeoAnswer;
  * and the moment of GO in a reaction duel, announced only when it happens.
  */
 export function registerMinigameEvents(io: Server, client: PrismaClient, live: Live, log: { warn: (data: object, message: string) => void }) {
-  // What is running per room, read at most once a second per room.
-  const cache = new Map<string, { at: number; running: Running | null }>();
-  const running = async (sessionId: string, fresh = false): Promise<Running | null> => {
-    const hit = cache.get(sessionId); if (!fresh && hit && Date.now() - hit.at < 1000) return hit.running;
+  // What is running per room, read at most once a second per room, and once per revision when asked fresh. A read on its
+  // way is shared: taps, probes and strokes that came while it was read each started their own (20–40 a second in a room).
+  const cache = new Map<string, { at: number; revision: number | undefined; running: Promise<Running | null> }>();
+  const running = (sessionId: string, fresh = false): Promise<Running | null> => {
+    const hit = cache.get(sessionId); const revision = announcedRevision(sessionId);
+    if (hit && Date.now() - hit.at < 1000 && (!fresh || (revision !== undefined && hit.revision === revision))) return hit.running;
+    const read = readRunning(sessionId);
+    cache.set(sessionId, { at: Date.now(), revision, running: read }); if (cache.size > 1024) cache.delete(cache.keys().next().value!);
+    // A failed read is not kept.
+    read.catch(() => { if (cache.get(sessionId)?.running === read) cache.delete(sessionId); });
+    return read;
+  };
+  const readRunning = async (sessionId: string): Promise<Running | null> => {
     const stage = await client.stageRun.findFirst({ where: { sessionId, status: 'ACTIVE', session: { status: 'RUNNING' } }, orderBy: { number: 'desc' }, include: { session: { select: { gameVersionId: true } } } });
     let result: Running | null = null;
     const run = stage ? readMinigameRun(stage.presentation) : null;
@@ -56,7 +66,6 @@ export function registerMinigameEvents(io: Server, client: PrismaClient, live: L
           together: rules.game === 'draw-together' && run.together ? { table: run.together, settings: rules.settings as MinigameSettings<'draw-together'> } : null };
       }
     }
-    cache.set(sessionId, { at: Date.now(), running: result }); if (cache.size > 1024) cache.delete(cache.keys().next().value!);
     return result;
   };
 
