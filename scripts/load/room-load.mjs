@@ -127,6 +127,19 @@ function screen(name, role, socket, sessionId) {
     self.view = { ...self.view, revision: input.revision, ownSubmission: input.ownSubmission, stage: { ...self.view.stage, submittedCount: input.submittedCount, ...(self.view.stage.answeredIds ? { answeredIds: input.answeredIds } : {}) } };
     for (const waiter of [...waiters]) waiter();
   });
+  // As use-room.ts: this phone's answer confirmed from the room in memory (server game/answer-desk.ts), before it is written.
+  socket.on('room.own-answer', input => {
+    if (!self.view || self.view.stage?.id !== input?.stageRunId) return;
+    if (measuring) stats.ownAnswers = (stats.ownAnswers ?? 0) + 1;
+    self.view = { ...self.view, ownSubmission: input.ownSubmission };
+    for (const waiter of [...waiters]) waiter();
+  });
+  // As use-room.ts: such an answer refused after all when it was written.
+  socket.on('room.answer-refused', input => {
+    if (measuring) count(stats.errors, `answer refused after it was confirmed ${input?.code}`);
+    if (self.view?.ownSubmission?.id === input?.submissionId) self.view = { ...self.view, ownSubmission: null };
+    request();
+  });
   // As use-room.ts: more time on an open question, the new end put into the view.
   socket.on('room.clock', input => {
     if (typeof input?.revision !== 'number' || !self.view || input.revision <= self.view.revision) return;
@@ -490,7 +503,7 @@ const result = {
   hostCommandMs: spread(stats.hostCommand), hostDuringAnswersMs: spread(stats.hostDuringBurst), hostFailures: stats.hostCodes, revisionConflictsRetried: stats.conflicts,
   sceneChange: { nextToPhoneMs: spread(stats.nextToShown), nextToAllPhonesMs: spread(stats.nextToAllShown), noticeToSyncedMs: spread(stats.noticeToShown), phonesThatMissedIt: stats.sceneMissing },
   syncMs: Object.fromEntries(Object.entries(stats.sync).map(([role, values]) => [role, spread(values)])),
-  syncKb: Object.fromEntries(Object.entries(stats.syncBytes).map(([role, values]) => [role, spread(values, value => Math.round(value / 102.4) / 10)])), syncFailures: stats.syncCodes, progressNotices: stats.progress ?? 0, ownProgressNotices: stats.ownProgress ?? 0,
+  syncKb: Object.fromEntries(Object.entries(stats.syncBytes).map(([role, values]) => [role, spread(values, value => Math.round(value / 102.4) / 10)])), syncFailures: stats.syncCodes, progressNotices: stats.progress ?? 0, ownProgressNotices: stats.ownProgress ?? 0, ownAnswers: stats.ownAnswers ?? 0,
   heartbeatMs: spread(stats.heartbeat),
   reconnect: { dropped: dropCount, connectedMs: spread(stats.reconnect), syncedMs: spread(stats.reconnectSynced), failed: stats.reconnectFailed },
   otherErrors: stats.errors,
@@ -521,6 +534,7 @@ else {
   row('room.sync failures', codes(result.syncFailures));
   row('Answers told as a count only', String(result.progressNotices), 'phones that put somebody else\'s answer into their view without reading the room');
   row('Own answers told back', String(result.ownProgressNotices), 'phones that put their own answer into their view without reading the room');
+  row('Answers confirmed from memory', String(result.ownAnswers), 'written behind them, with the room\'s other answers (server game/answer-desk.ts)');
   row('Heartbeat ms', ms(result.heartbeatMs));
   row(`Reconnect (${dropCount} dropped): connected ms`, ms(result.reconnect.connectedMs), `${result.reconnect.failed} did not come back`);
   row('Reconnect: room read ms', ms(result.reconnect.syncedMs), 'includes the 0.25–0.75 s reconnect wait');
