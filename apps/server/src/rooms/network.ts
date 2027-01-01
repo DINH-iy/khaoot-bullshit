@@ -618,8 +618,12 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     // hears why (SEAT_TAKEN, UNAUTHORIZED) on its next try.
     let verified = { principal: original, at: Date.now() };
     // Syncs and heartbeats count in their own bucket: a screen catching up can no longer use up the room for its commands.
+    // The host's and the shared screen's reads are limited above what they ask for: each reads the room on every change,
+    // at most every 150 ms (up to 400 a minute), plus a heartbeat every 10 s. 180 refused a host that was moving
+    // quickly through Who wrote this? cards, so its screen fell behind. A phone waits longer between reads.
+    const perMinute = original.role === 'player' ? 180 : 480;
     const current = async (fresh = true) => {
-      roomAssert(limiter.allow(`${fresh ? 'events' : 'reads'}:${original.id}`, 180), 'RATE_LIMITED');
+      roomAssert(limiter.allow(`${fresh ? 'events' : 'reads'}:${original.id}`, perMinute), 'RATE_LIMITED');
       roomAssert(verified.principal.expiresAt.getTime() > Date.now(), 'CREDENTIAL_EXPIRED');
       if (!fresh && Date.now() - verified.at < VERIFY_MS) return verified.principal;
       verified = { ...verified, at: 0 };
