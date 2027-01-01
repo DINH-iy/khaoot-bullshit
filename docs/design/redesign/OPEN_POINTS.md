@@ -10,7 +10,8 @@ None open (the last six were answered on 23 Dec 2026; the kept differences are i
 
 - **Keys:** add a KLIPY key (Admin → GIFs) and a Mapillary token (Admin → Keys), then check the GIF picker and a street view round.
 - **Hosted database:** run `migrate deploy` with the next upgrade (`20261211120000_studio_boards_look`, `20261221120000_server_runs`), then publish the Studio games of 8–9 December (they show *unpublished changes* until then).
-- **Pi settings:** in `/etc/party/party.env` on the Pi, set `DATABASE_POOL_MAX=12` (it says 5; the code's default is now 12), then restart.
+- **Pi power:** `vcgencmd get_throttled` said `0xf0000` (1 Jan 2027): since the last boot the Pi has been short of power (under-voltage) and has slowed itself down for heat. A good 5 V / 3 A supply; check again after a game night.
+- **Pi runs as development:** `/etc/party/party.env` has `NODE_ENV=development` on the Pi that is on the internet, with the local owner token. The rule is production with creator sign-in; switching needs sign-in set up first. Your call when.
 - **Place search:** a full Overture import once (docs/guides/where-in-the-world-places.md).
 - **Boards to design:** the music screens (prompt in [prompts/music-screens.md](prompts/music-screens.md)); results without a board: shared screen — challenge, ordering, writing, vote without cards, duel result, guess the number, nobody uploaded or drew, a minigame's list; phone — challenge, ordering, writing, drawing, vote, poll, guess the number, duel, upload.
 

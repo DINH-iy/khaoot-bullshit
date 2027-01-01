@@ -1,0 +1,54 @@
+# A stand-in for the owner's Raspberry Pi 4 on a developer machine: the built server and PostgreSQL in 64-bit ARM Linux
+# containers, with the Pi's versions and settings as read on it (1 Jan 2027: Pi 4 Model B, 4 × Cortex-A72 at 1.5 GHz, 4 GB,
+# Debian 13, Node 24.22.3, PostgreSQL 18.6 with shared_buffers 64MB and max_connections 30), held to about its speed with
+# a CPU cap. How to use and calibrate it: docs/testing/load-test.md
+# ("A Pi twin on your own machine"). A stand-in only: confirm on the real Pi before claiming capacity.
+name: party-pi-twin
+services:
+  db:
+    image: postgres:18.6-bookworm
+    environment:
+      POSTGRES_DB: party_twin
+      POSTGRES_USER: party_twin
+      POSTGRES_PASSWORD: party_twin
+    ports:
+      - "127.0.0.1:55434:5432"
+    volumes:
+      - twin_data:/var/lib/postgresql
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30"]
+    cpus: ${PI_TWIN_DB_CPUS:-0.4}
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U party_twin -d party_twin"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  server:
+    image: node:24.22.3-bookworm-slim
+    depends_on:
+      db: { condition: service_healthy }
+    working_dir: /app
+    # The checkout as built on this machine (npm run build), read-only: the server's packages are plain JavaScript.
+    volumes:
+      - ../..:/app:ro
+    env_file:
+      - ../../.env
+    environment:
+      NODE_ENV: development
+      HOST: 0.0.0.0
+      PORT: "4193"
+      PUBLIC_ORIGIN: http://127.0.0.1:4193
+      DATABASE_URL: postgresql://party_twin:party_twin@db:5432/party_twin
+      DATABASE_POOL_MAX: ${PI_TWIN_POOL:-12}
+      MEDIA_DIR: /tmp/media
+      LOG_LEVEL: info
+      SERVE_WEB: "true"
+      TRUST_CLOUDFLARE_LOCAL: "true"
+    command: ["node", "apps/server/dist/index.js"]
+    ports:
+      - "127.0.0.1:4193:4193"
+    # The Pi's one busy core, scaled to this machine (calibrated against a run on the real Pi).
+    cpus: ${PI_TWIN_CPUS:-0.15}
+    mem_limit: 1500m
+volumes:
+  twin_data:

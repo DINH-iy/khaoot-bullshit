@@ -40,12 +40,12 @@ export async function request(base, path, { method = 'POST', body, origin = new 
 
 /**
  * A room connection. `reconnect: true` is the web app's own setup (use-room.ts: automatic reconnection, 0.5–5 s
- * apart, 8 s connect timeout, polling first and then WebSocket unless `transports` says otherwise).
+ * apart, 8 s connect timeout, polling first and then WebSocket unless `transports` says otherwise; with `transports`, the next is tried when one fails).
  */
 export async function connectRoom(base, sessionId, { cookie, display = false, origin = new URL(base).origin, address, transports, reconnect = false, retries = 6 } = {}) {
   for (let attempt = 0; ; attempt++) {
     const socket = io(base, { autoConnect: false, forceNew: true, auth: { sessionId, ...(display ? { display: true } : {}) },
-      extraHeaders: { Origin: origin, ...(cookie ? { Cookie: cookie } : {}), ...(address ? { 'cf-connecting-ip': address } : {}) }, ...(transports ? { transports } : {}), timeout: 8000,
+      extraHeaders: { Origin: origin, ...(cookie ? { Cookie: cookie } : {}), ...(address ? { 'cf-connecting-ip': address } : {}) }, ...(transports ? { transports, tryAllTransports: true } : {}), timeout: 8000,
       ...(reconnect ? { reconnectionAttempts: Infinity, reconnectionDelay: 500, reconnectionDelayMax: 5000 } : { reconnection: false }) });
     try { await new Promise((resolve, reject) => { socket.once('connect', resolve); socket.once('connect_error', reject); socket.connect(); }); socket.off('connect_error'); return socket; }
     catch (error) { socket.disconnect(); if (error.data?.code !== 'RATE_LIMITED' || attempt >= retries) throw new Error(error.data?.code ?? 'CONNECT_FAILED'); await sleep(Math.min(8000, 500 * 2 ** attempt)); }

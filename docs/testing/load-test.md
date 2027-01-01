@@ -64,7 +64,7 @@ What it does:
 - Signs in as the owner and imports a quiz of `--questions` (default 3) choice questions, each with a 60-second clock.
 - Opens a practice room of the quiz, then opens the shared screen with the host's link.
 - Lets `--phones` phones (default 40) join four at a time, each with its own cookies. Every screen behaves like the web app ([use-room.ts](../../apps/web/src/room/use-room.ts)):
-  - it connects with polling first, then upgrades to WebSocket (`--websocket`: WebSocket only);
+  - it connects like the app: a WebSocket first, polling if that fails (`--polling`: polling first, then an upgrade, as the app did before 1 Jan 2027);
   - it sends the app's origin and `x-party-request` headers;
   - it reads the room after each change notice, with the app's own wait: phones wait the random delay from use-room.ts, read from the source, and the host and screen wait 150 ms;
   - it sends a heartbeat and re-reads the room every 10 s, and reconnects the way the app does;
@@ -107,6 +107,19 @@ Run it when nobody is playing: it adds a full room's load.
 - The drop closes the connection cleanly, so the server notices it at once. A phone whose Wi-Fi really drops is only noticed after the ping timeout (about 18 s).
 - One room only; for how many rooms fit at once, use `npm run load` on the device.
 - Run on the Pi itself, the test competes with the server for the Pi's CPU, so the figures are slightly worse than they would be with real phones.
+
+## A Pi twin on your own machine
+
+`scripts/load/pi-twin.sh` runs the built server and PostgreSQL in 64-bit ARM Linux containers ([infra/pi-twin/compose.yaml](../../infra/pi-twin/compose.yaml)), with the owner's Pi's versions and settings as read on it on 1 Jan 2027: Pi 4 Model B (4 × Cortex-A72 at 1.5 GHz, 4 GB), Debian 13, Node 24.22.3, PostgreSQL 18.6 with `shared_buffers=64MB` and `max_connections=30`, `LOG_LEVEL=info`, `SERVE_WEB=true`, pool 12. A CPU cap holds the server to about the Pi's speed:
+
+```sh
+npm run build
+scripts/load/pi-twin.sh                      # server cap 0.16, database 0.6 (PI_TWIN_CPUS, PI_TWIN_DB_CPUS)
+npm run load:room -- --url http://127.0.0.1:4193 --origin http://127.0.0.1:4193 --phones 40
+docker compose -f infra/pi-twin/compose.yaml down -v
+```
+
+How the cap was found, on an Apple M4 Max: the same small JSON benchmark took 560 ms at best (796 ms median) on the Pi and 507/795 ms in a container capped at 0.2 of a core. A 40-phone run with the Pi's own load on it (the test itself, Jellyfin and other services) matched between 0.14 and 0.2: at 0.14 answers took 12.6 s at the median (the Pi: 13.5 s), and the room fell apart (the slowest answer 17 minutes, as retries added to the load). 0.16 is the default. It is a stand-in: a CPU cap hands out time in slices, the files are read through Docker, and the other services on the Pi are not there. Confirm on the Pi itself before claiming capacity.
 
 ## Limits found in the code
 

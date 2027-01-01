@@ -21,12 +21,12 @@ const { values: options } = parseArgs({ options: {
   questions: { type: 'string', default: '3' },
   'burst-ms': { type: 'string', default: '1500' },
   drop: { type: 'string', default: '10' },
-  websocket: { type: 'boolean', default: false }, // WebSocket only; the web app starts with polling and upgrades.
+  polling: { type: 'boolean', default: false }, // Start with polling and upgrade (the web app before 1 Jan 2027); the app now starts on a WebSocket.
   json: { type: 'boolean', default: false },
   help: { type: 'boolean', default: false },
 } });
 if (options.help) {
-  console.log('npm run load:room -- [--url http://127.0.0.1:4173] [--origin https://party.example] [--owner-token …] [--phones 40] [--questions 3] [--burst-ms 1500] [--drop 10] [--websocket] [--json]');
+  console.log('npm run load:room -- [--url http://127.0.0.1:4173] [--origin https://party.example] [--owner-token …] [--phones 40] [--questions 3] [--burst-ms 1500] [--drop 10] [--polling] [--json]');
   process.exit(0);
 }
 const num = (name, min, max) => { const value = Number(options[name]); if (!Number.isInteger(value) || value < min || value > max) throw new Error(`--${name} must be a whole number from ${min} to ${max}.`); return value; };
@@ -62,13 +62,13 @@ let measuring = false; // Lobby traffic (joining) is not part of the room-read f
 function screen(name, role, socket, sessionId) {
   const self = { name, role, socket, view: null, snapshot: null, noticesAt: [], shown: new Map(), stopped: false, connectedAt: performance.now(), syncedAt: 0 };
   let syncing = false; let again = false; let debounce; let retry; let failures = 0; const waiters = new Set();
-  const delay = () => role === 'player' ? phoneDelay.min + Math.floor(Math.random() * phoneDelay.range) : 150;
+  let firstAsk; let lastScreenSync = 0; let lastSynced = 0;
   const sync = async () => {
     if (self.stopped || !socket.connected) return; if (syncing) { again = true; return; } syncing = true;
     try {
       const { reply, ms } = await emitReply(socket, 'room.sync', { sessionId });
       if (measuring) { stats.sync[role].push(ms); stats.syncBytes[role].push(Buffer.byteLength(JSON.stringify(reply))); }
-      failures = 0; clearTimeout(retry); self.syncedAt = performance.now();
+      failures = 0; clearTimeout(retry); self.syncedAt = performance.now(); lastSynced = Date.now();
       // Like the app: a read never takes the screen back to an older revision.
       if (!self.snapshot || reply.data.view.revision >= self.snapshot.view.revision) { self.snapshot = reply.data; self.view = reply.data.view; }
       const stageId = self.view.stage?.id; if (stageId && !self.shown.has(stageId)) self.shown.set(stageId, performance.now());
@@ -77,10 +77,22 @@ function screen(name, role, socket, sessionId) {
       if (!self.stopped) { count(stats.syncCodes, error.message); clearTimeout(retry); retry = setTimeout(request, Math.min(3000, 500 * 2 ** Math.min(failures++, 3))); }
     } finally { syncing = false; if (again) { again = false; request(); } }
   };
-  function request() { clearTimeout(debounce); debounce = setTimeout(() => void sync(), delay()); }
+  // As use-room.ts requestSync: a phone after a random wait, never later than 1 s after the first change it heard of;
+  // the host and the shared screen at once, then at most every 150 ms.
+  function request() {
+    const now = Date.now();
+    if (role === 'player') {
+      firstAsk ??= now; clearTimeout(debounce);
+      const wait = Math.min(phoneDelay.min + Math.floor(Math.random() * phoneDelay.range), Math.max(0, firstAsk + 1000 - now));
+      debounce = setTimeout(() => { debounce = undefined; firstAsk = undefined; void sync(); }, wait); return;
+    }
+    if (debounce) return;
+    const go = () => { debounce = undefined; lastScreenSync = Date.now(); void sync(); };
+    const wait = Math.max(0, lastScreenSync + 150 - now); if (wait === 0) go(); else debounce = setTimeout(go, wait);
+  }
   const heartbeat = async () => {
     if (!socket.connected) return;
-    try { const { ms } = await emitReply(socket, 'room.heartbeat', { nonce: String(Date.now()) }); if (measuring) stats.heartbeat.push(ms); }
+    try { const { reply, ms } = await emitReply(socket, 'room.heartbeat', { nonce: String(Date.now()), revision: true }); if (measuring) stats.heartbeat.push(ms); return reply.data.revision; }
     catch (error) { if (!self.stopped) count(stats.errors, `heartbeat ${error.message}`); }
   };
   socket.on('connect', () => { self.connectedAt = performance.now(); void sync(); void heartbeat(); });
@@ -89,9 +101,20 @@ function screen(name, role, socket, sessionId) {
     self.noticesAt.push(performance.now()); if (self.noticesAt.length > 50) self.noticesAt.shift();
     request();
   });
+  // As use-room.ts: somebody else's answer to an open question, put into the view this screen has.
+  socket.on('room.progress', input => {
+    if (typeof input?.revision !== 'number' || !self.view || input.revision <= self.view.revision) return;
+    if (input.revision !== self.view.revision + 1 || self.view.stage?.id !== input.stageRunId) { request(); return; }
+    if (measuring) stats.progress = (stats.progress ?? 0) + 1;
+    self.view = { ...self.view, revision: input.revision, stage: { ...self.view.stage, submittedCount: input.submittedCount, ...(self.view.stage.answeredIds ? { answeredIds: input.answeredIds } : {}) } };
+    for (const waiter of [...waiters]) waiter();
+  });
   socket.on('presence.changed', request);
   socket.on('room.ping', (_input, ack) => { if (typeof ack === 'function') ack(); });
-  const interval = setInterval(() => { void heartbeat(); request(); }, 10000);
+  // As use-room.ts: read the room only when the heartbeat says this screen is behind, or once a minute.
+  const interval = setInterval(() => { void heartbeat().then(revision => {
+    if (revision === undefined || revision > (self.view?.revision ?? -1) || Date.now() - lastSynced >= 60_000) request();
+  }); }, 10000);
   void sync(); void heartbeat();
   self.until = (check, ms = 30000) => new Promise((resolve, reject) => {
     if (self.view && check(self.view)) { resolve(self.view); return; }
@@ -137,7 +160,7 @@ const phoneAddress = index => `10.77.${Math.floor(index / 250)}.${(index % 250) 
 
 async function run() {
   log(`Game-night load test against ${base} (origin ${origin}) from ${os.hostname()} (${os.arch()}, ${os.cpus().length} cores)`);
-  log(`${phoneCount} phones, ${questions} questions, answers within ${burstMs} ms, ${dropCount} phones dropped, ${options.websocket ? 'WebSocket only' : 'polling then WebSocket (like the app)'}, phones read ${phoneDelay.min}–${phoneDelay.min + phoneDelay.range} ms after a change`);
+  log(`${phoneCount} phones, ${questions} questions, answers within ${burstMs} ms, ${dropCount} phones dropped, ${options.polling ? 'polling then WebSocket (the older app)' : 'WebSocket first, polling if blocked (like the app)'}, phones read ${phoneDelay.min}–${phoneDelay.min + phoneDelay.range} ms after a change`);
   // The owner signs in, imports the quiz and opens a practice room of it (the editor's Game preview).
   await http('/api/host/claim', { token: ownerToken }, { jar: owner });
   const gameId = randomUUID(); const { definition } = quizDefinition({ questions, durationMs: 60_000, title: `Load test ${new Date().toISOString().slice(0, 16)}` });
@@ -149,7 +172,7 @@ async function run() {
   // The shared screen: the host hands out its link, the TV claims it.
   const { token } = await http(`/api/rooms/${sessionId}/display`, {}, { jar: owner });
   const tv = cookieJar(); await http(`/api/rooms/${sessionId}/claim`, { token }, { jar: tv });
-  const transports = options.websocket ? ['websocket'] : undefined;
+  const transports = options.polling ? undefined : ['websocket', 'polling'];
   const open = async (name, role, jar, address) => {
     const socket = await connectRoom(base, sessionId, { cookie: jar.header(), display: role === 'display', origin, address, transports, reconnect: true });
     const device = screen(name, role, socket, sessionId); cleanup.screens.push(device); return device;
@@ -264,14 +287,14 @@ finally { await clean(); }
 const answerErrors = Object.entries(stats.answerCodes).filter(([code]) => code !== 'ok');
 const result = {
   checkedAt: startedAt.toISOString(), target: base, origin, client: { hostname: os.hostname(), arch: os.arch(), cores: os.cpus().length, node: process.version },
-  options: { phones: phoneCount, questions, burstMs, drop: dropCount, transports: options.websocket ? 'websocket' : 'polling+websocket', phoneReadDelayMs: [phoneDelay.min, phoneDelay.min + phoneDelay.range] },
+  options: { phones: phoneCount, questions, burstMs, drop: dropCount, transports: options.polling ? 'polling+websocket' : 'websocket+polling', phoneReadDelayMs: [phoneDelay.min, phoneDelay.min + phoneDelay.range] },
   room: outcome?.roomCode ?? null, joined: outcome?.phones ?? stats.join.length, failure,
   joinMs: spread(stats.join),
   answerMs: spread(stats.answer), answerFailures: Object.fromEntries(answerErrors),
   hostCommandMs: spread(stats.hostCommand), hostDuringAnswersMs: spread(stats.hostDuringBurst), hostFailures: stats.hostCodes, revisionConflictsRetried: stats.conflicts,
   sceneChange: { nextToPhoneMs: spread(stats.nextToShown), nextToAllPhonesMs: spread(stats.nextToAllShown), noticeToSyncedMs: spread(stats.noticeToShown), phonesThatMissedIt: stats.sceneMissing },
   syncMs: Object.fromEntries(Object.entries(stats.sync).map(([role, values]) => [role, spread(values)])),
-  syncKb: Object.fromEntries(Object.entries(stats.syncBytes).map(([role, values]) => [role, spread(values, value => Math.round(value / 102.4) / 10)])), syncFailures: stats.syncCodes,
+  syncKb: Object.fromEntries(Object.entries(stats.syncBytes).map(([role, values]) => [role, spread(values, value => Math.round(value / 102.4) / 10)])), syncFailures: stats.syncCodes, progressNotices: stats.progress ?? 0,
   heartbeatMs: spread(stats.heartbeat),
   reconnect: { dropped: dropCount, connectedMs: spread(stats.reconnect), syncedMs: spread(stats.reconnectSynced), failed: stats.reconnectFailed },
   otherErrors: stats.errors,
@@ -295,6 +318,7 @@ else {
   row('Change notice → synced ms', ms(result.sceneChange.noticeToSyncedMs), `includes the phone's ${phoneDelay.min}–${phoneDelay.min + phoneDelay.range} ms wait`);
   for (const role of ['player', 'host', 'display']) row(`room.sync ${role} ms`, ms(result.syncMs[role]), `size KB ${kb(result.syncKb[role])}`);
   row('room.sync failures', codes(result.syncFailures));
+  row('Answers told as a count only', String(result.progressNotices), 'phones that put somebody else\'s answer into their view without reading the room');
   row('Heartbeat ms', ms(result.heartbeatMs));
   row(`Reconnect (${dropCount} dropped): connected ms`, ms(result.reconnect.connectedMs), `${result.reconnect.failed} did not come back`);
   row('Reconnect: room read ms', ms(result.reconnect.syncedMs), 'includes the 0.25–0.75 s reconnect wait');
