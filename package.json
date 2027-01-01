@@ -64,5 +64,9 @@
     "typescript": "~5.9.3",
     "typescript-native": "npm:typescript@~7.1.2",
     "vitest": "^4.0.0"
+  },
+  "overrides": {
+    "effect": "3.22.6",
+    "mysql2": "3.25.0"
   }
 }
