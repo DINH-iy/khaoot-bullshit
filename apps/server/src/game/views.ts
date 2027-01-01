@@ -98,9 +98,10 @@ const writtenAnswers = (rows: (AnswerRow & { id: string })[]) => rows.flatMap(ro
   return [{ submissionId: row.id, playerId: row.playerId, teamId: row.teamId, text: text.length > SHOWN_TEXT_LENGTH ? `${text.slice(0, SHOWN_TEXT_LENGTH - 1).trimEnd()}…` : text }]; });
 
 /** Pass the pencil as screens see it: the turns, each team's drawers in turn order and the parts drawn so far. */
-async function relayView(tx: Transaction, stageRunId: string, plan: ReturnType<typeof relayPlan>, teamOf: Map<string, string>, viewer: string | null, revealed: boolean) {
-  const names = new Map((await tx.sessionTeam.findMany({ where: { id: { in: plan.teams.map(team => team.teamId) } }, select: { id: true, name: true } })).map(team => [team.id, team.name]));
-  const parts = await tx.submission.findMany({ where: { stageRunId, slotKey: { startsWith: 'part-' } }, select: { playerId: true, slotKey: true, value: true }, orderBy: { receivedAt: 'asc' } });
+/** `alike`: the reads every screen makes the same, shared per revision (the animation word is each viewer's own). */
+async function relayView(tx: Transaction, stageRunId: string, plan: ReturnType<typeof relayPlan>, teamOf: Map<string, string>, viewer: string | null, revealed: boolean, alike: <T>(name: string, load: () => Promise<T>) => Promise<T>) {
+  const names = new Map((await alike(`relayTeams:${stageRunId}`, () => tx.sessionTeam.findMany({ where: { id: { in: plan.teams.map(team => team.teamId) } }, select: { id: true, name: true } }))).map(team => [team.id, team.name]));
+  const parts = await alike(`relayParts:${stageRunId}`, () => tx.submission.findMany({ where: { stageRunId, slotKey: { startsWith: 'part-' } }, select: { playerId: true, slotKey: true, value: true }, orderBy: { receivedAt: 'asc' } }));
   const animation = viewer ? plan.animation(teamOf.get(viewer) ?? '') : undefined;
   return { ...(animation ? { animation } : {}), ...(plan.teams.some(team => plan.animation(team.teamId)) ? { guessUntil: new Date(plan.guessUntil).toISOString() } : {}), turns: plan.turns, voteAt: new Date(plan.voteAt).toISOString(), teams: plan.teams.map(team => {
     const word = revealed ? plan.animation(team.teamId)?.prompt : undefined;
@@ -235,7 +236,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         && dotRun && clock().getTime() < Date.parse(dotRun.guessAt);
       // A step game: every side's progress (secrets never; a team's vote counts only for its own members and the host).
       const steps = rules && isStepMinigame(rules.game) && current ? await stepView(tx, current, rules, context, eligible?.success ? eligible.data.playerIds : [], { playerId: viewer, host: actor.data.role === 'host', revealed }) : null;
-      const relay = rules?.game === 'relay-drawing' && run && context && current ? await relayView(tx, current.id, relayPlan(context, rules.settings as MinigameSettings<'relay-drawing'>, run), context.teamOf, viewer, revealed) : null;
+      const relay = rules?.game === 'relay-drawing' && run && context && current ? await relayView(tx, current.id, relayPlan(context, rules.settings as MinigameSettings<'relay-drawing'>, run), context.teamOf, viewer, revealed, alike) : null;
       // Undercover: the table everyone sees, and only this viewer's own word.
       const undercoverTable = rules?.game === 'undercover' && current ? readUndercover(current.presentation) : null;
       // Draw together: only what this screen may see of the round now. Its own ideas list never goes to anyone (one of them is played).
@@ -262,7 +263,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
       const geoJoined = geoIds && viewer && !geoIds.has(viewer) && viewer !== geoPhoto?.playerId && current?.status === 'ACTIVE'
         ? await tx.sessionPlayer.findFirst({ where: { id: viewer, sessionId: session.id }, select: { joinedAt: true } }) : null;
       const geoJoin = geoJoined ? joinPlays(geoJoined.joinedAt, current!) ? 'in' as const : 'wait' as const : null;
-      const geoLate = geoIds ? (await tx.sessionPlayer.findMany({ where: { sessionId: session.id, leftAt: null }, select: { id: true }, orderBy: { joinedAt: 'asc' } })).flatMap(player => geoIds.has(player.id) || player.id === geoPhoto?.playerId ? [] : [player.id]) : [];
+      const geoLate = geoIds ? (await alike('present', () => tx.sessionPlayer.findMany({ where: { sessionId: session.id, leftAt: null }, select: { id: true }, orderBy: { joinedAt: 'asc' } }))).flatMap(player => geoIds.has(player.id) || player.id === geoPhoto?.playerId ? [] : [player.id]) : [];
       // A team round where everyone plays: the teammates' pins, only to the team's own members (page 48, board 08).
       const ownTeam = geoSettings && viewer && context?.answers === 'everyone' && current?.status === 'ACTIVE' ? context.teamOf.get(viewer) : undefined;
       const geoTeam = ownTeam ? submissions.flatMap(row => {
@@ -321,15 +322,16 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         ...(run?.coin ? { coin: run.coin } : {}),
         ...(run?.roulette === undefined ? {} : { roulette: run.roulette }),
         // Roulette's last numbers (board MgTv_roulette): the pockets of this game's earlier spins, newest first.
-        ...(run?.roulette === undefined ? {} : { recentPockets: (await tx.stageRun.findMany({ where: { sessionId: session.id, number: { lt: current!.number }, revealedAt: { not: null } },
-          orderBy: { number: 'desc' }, take: 40, select: { presentation: true } })).flatMap(row => { const pocket = readMinigameRun(row.presentation)?.roulette; return pocket === undefined ? [] : [pocket]; }).slice(0, 7) }),
+        ...(run?.roulette === undefined ? {} : { recentPockets: (await alike(`pockets:${current!.number}`, () => tx.stageRun.findMany({ where: { sessionId: session.id, number: { lt: current!.number }, revealedAt: { not: null } },
+          orderBy: { number: 'desc' }, take: 40, select: { presentation: true } }))).flatMap(row => { const pocket = readMinigameRun(row.presentation)?.roulette; return pocket === undefined ? [] : [pocket]; }).slice(0, 7) }),
         ...(run?.hangmanWord ? { word: run.hangmanWord } : {}),
         ...(geoSettings ? { geoAnswer: geoSettings.answer } : {}),
         ...(geoSettings?.secret?.code ? { geoCode: geoSettings.secret.code } : {}),
         ...(geoSettings?.secret?.number !== undefined ? { geoNumber: { value: geoSettings.secret.number, ...(geoSettings.secret.numberSource ? { source: geoSettings.secret.numberSource } : {}) } } : {}),
         ...(undercoverTable ? { undercover: { words: undercoverTable.words, roles: Object.entries(undercoverTable.roles).map(([playerId, role]) => ({ playerId, role })), winner: undercoverTable.winner, ...(undercoverTable.guess ? { guess: undercoverTable.guess } : {}),
           votes: Object.entries(undercoverTable.votes).filter(([voter, voted]) => undercoverTable.roles[voter] && undercoverTable.roles[voted]).map(([playerId, votedId]) => ({ playerId, votedId })) } } : {}),
-        entries: minigameOutcome(rules, await tx.submission.findMany({ where: { stageRunId: current!.id, slotKey: 'answer' }, select: { playerId: true, teamId: true, value: true, receivedAt: true }, orderBy: { receivedAt: 'asc' } }), context, current!.id, run).entries.map(result => {
+        // The same for every screen: worked out once per revision.
+        entries: (await alike(`outcome:${current!.id}`, async () => minigameOutcome(rules, await tx.submission.findMany({ where: { stageRunId: current!.id, slotKey: 'answer' }, select: { playerId: true, teamId: true, value: true, receivedAt: true }, orderBy: { receivedAt: 'asc' } }), context, current!.id, run))).entries.map(result => {
           const hue = result.playerId ? graphColors?.get(result.playerId) : undefined;
           return hue === undefined ? result : { ...result, graphHue: hue };
         }) } : null;
