@@ -57,13 +57,14 @@ const CardFailedSchema = z.object({ stageRunId: GameIdSchema, cardId: GameIdSche
 
 export function registerRoomNetworking(app: FastifyInstance, client: PrismaClient, config: Config, verifier?: TokenVerifier) {
   const gateway = createRoomGateway(client, config); const limiter = new RateLimiter();
-  let shuttingDown = false; let publishing = false;
+  let shuttingDown = false; let publishing = false; let publishAgain = false;
   // A phone whose Wi-Fi dropped is noticed within about 18 s (was 40 s), and its seat shows away sooner.
   const io = new Server(app.server, { serveClient: false, connectTimeout: 5000, maxHttpBufferSize: 16 * 1024, pingInterval: 10000, pingTimeout: 8000,
     perMessageDeflate: false, allowRequest: (request, callback) => callback(null, !shuttingDown && io.engine.clientsCount < 512 && allowedOrigin(request.headers, config)),
   });
   const live = createLiveSignals();
-  const service = createGameService(client, event => app.log.info({ event: 'game_command', ...event }, 'Game command completed'), undefined, live.signals,
+  // A committed command is announced at once (nudgePublish), not at the next 250 ms round: the round stays as the fallback.
+  const service = createGameService(client, event => { app.log.info({ event: 'game_command', ...event }, 'Game command completed'); if (event.outcome === 'COMMITTED') nudgePublish(); }, undefined, live.signals,
     keepWhoWroteResults(client, config.MEDIA_DIR ?? defaultMediaDirectory, app.log));
   const minigames = registerMinigameEvents(io, client, live, app.log);
   const poolAim = registerPoolAim();
@@ -609,8 +610,9 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     // revoked seat or key is disconnected where it is revoked. A sync that fails asks the full check next time, so a phone
     // hears why (SEAT_TAKEN, UNAUTHORIZED) on its next try.
     let verified = { principal: original, at: Date.now() };
+    // Syncs and heartbeats count in their own bucket: a screen catching up can no longer use up the room for its commands.
     const current = async (fresh = true) => {
-      roomAssert(limiter.allow(`events:${original.id}`, 180), 'RATE_LIMITED');
+      roomAssert(limiter.allow(`${fresh ? 'events' : 'reads'}:${original.id}`, 180), 'RATE_LIMITED');
       roomAssert(verified.principal.expiresAt.getTime() > Date.now(), 'CREDENTIAL_EXPIRED');
       if (!fresh && Date.now() - verified.at < VERIFY_MS) return verified.principal;
       verified = { ...verified, at: 0 };
@@ -693,7 +695,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
 
   const connectedRoomIds = () => [...new Set([...io.sockets.sockets.values()].map(socket => (socket.data['principal'] as Principal).sessionId))];
   const publish = async () => {
-    if (publishing || shuttingDown) return; publishing = true;
+    if (shuttingDown) return; if (publishing) { publishAgain = true; return; } publishing = true; publishAgain = false;
     try {
       const sessions = connectedRoomIds();
       if (!sessions.length) return;
@@ -716,9 +718,14 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
       }
       if (sent.length) await client.outboxEvent.updateMany({ where: { id: { in: sent } }, data: { publishedAt: new Date() } });
     } catch { app.log.warn({ event: 'outbox_unavailable' }, 'Notification storage unavailable'); }
-    finally { publishing = false; }
+    finally {
+      publishing = false;
+      // A command committed while this round ran: one more round picks it up (however many came in meanwhile).
+      if (publishAgain && !shuttingDown) publishTask = publish();
+    }
   };
   let publishTask: Promise<void> | undefined;
+  function nudgePublish() { if (publishing) publishAgain = true; else publishTask = publish(); }
   const ticker = setInterval(() => { if (!publishing) publishTask = publish(); }, 250); ticker.unref();
   // Deadlines are durable rows, so automatic closing needs no per-room timer
   // and continues for rooms with nobody connected.

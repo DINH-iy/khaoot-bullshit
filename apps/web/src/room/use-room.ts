@@ -14,6 +14,10 @@ import { deviceLog, note, sendGameOver, setLogRoom } from '../diagnostics/record
 const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
 /** How often an action the server was too busy for goes again by itself (1, 2, 4, then every 5 s: about half a minute). */
 const BUSY_RETRIES = 8;
+/** A phone loads a change after a random 100–300 ms, and never later than 1 s after the first change it heard of. */
+const PHONE_SPREAD_MS = [100, 300] as const; const PHONE_MAX_WAIT_MS = 1000;
+/** The host and the shared screen load a change at once, then at most this often while changes keep coming. */
+const SCREEN_GAP_MS = 150;
 import { MapTurnSchema, type MapTurn } from '../minigames/where-in-the-world/host-turn.js';
 import { StreetLookSchema, type StreetLook } from '../minigames/where-in-the-world/street-look.js';
 import { QuizBoardPushSchema, type QuizBoardPush, MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, type MediaReady, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, GameErrorCodeSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
@@ -83,7 +87,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
     setDeniedSession(undefined); setSeatTaken(false);
     if (!sessionId) return;
     try { const saved = localStorage.getItem(storageKey); if (saved && saved.length < 6000) { const parsed = GameCommandSchema.safeParse(JSON.parse(saved)); if (parsed.success && parsed.data.sessionId === sessionId) { pendingRef.current = parsed.data; setPending(parsed.data); setLate(true); } } } catch { /* Online submission remains available. */ }
-    let mounted = true; let syncing = false; let syncAgain = false; let reconciled = false; let connections = 0; let debounce: ReturnType<typeof setTimeout> | undefined;
+    let mounted = true; let syncing = false; let syncAgain = false; let reconciled = false; let connections = 0; let debounce: ReturnType<typeof setTimeout> | undefined; let firstAsk: number | undefined; let lastScreenSync = 0;
     // A failed sync tries again by itself (0.5 s, then up to 3 s apart): otherwise a screen whose sync failed (a busy server
     // as every screen loads the end of the game) keeps the old screen until something else changes, which may be never.
     let syncRetry: ReturnType<typeof setTimeout> | undefined; let syncFailures = 0; let syncMessage = '';
@@ -202,12 +206,22 @@ export function useRoom(sessionId: string | undefined, display = false) {
       }
       finally { syncing = false; if (syncAgain) { syncAgain = false; requestSync(); } }
     };
-    // The host and the shared screen load a change first; phones follow a moment later, spread out (owner, 16 Dec 2026), so
-    // the screen everyone watches is never queued behind every phone, and the phones find the server's shared parts ready.
+    // The host and the shared screen load a change at once, then at most every SCREEN_GAP_MS while changes keep coming.
+    // Phones follow a moment later, spread out (owner, 16 Dec 2026; shorter since 1 Jan 2027), so the screen everyone
+    // watches is never queued behind every phone; a phone's wait is never pushed back past PHONE_MAX_WAIT_MS.
     function requestSync() {
-      if (debounce) clearTimeout(debounce);
-      const phone = latestRef.current?.role === 'player';
-      debounce = setTimeout(() => { void sync(); }, phone ? 350 + Math.floor(Math.random() * 300) : 150);
+      const now = Date.now();
+      if (latestRef.current?.role === 'player') {
+        firstAsk ??= now;
+        if (debounce) clearTimeout(debounce);
+        const wait = Math.min(PHONE_SPREAD_MS[0] + Math.floor(Math.random() * (PHONE_SPREAD_MS[1] - PHONE_SPREAD_MS[0])), Math.max(0, firstAsk + PHONE_MAX_WAIT_MS - now));
+        debounce = setTimeout(() => { debounce = undefined; firstAsk = undefined; void sync(); }, wait);
+        return;
+      }
+      if (debounce) return; // a sync is already on its way
+      const wait = Math.max(0, lastScreenSync + SCREEN_GAP_MS - now);
+      const go = () => { debounce = undefined; lastScreenSync = Date.now(); void sync(); };
+      if (wait === 0) go(); else debounce = setTimeout(go, wait);
     }
     // Two heartbeats in a row with no answer: the connection only seems open (a phone's Wi-Fi changed). It is made again
     // at once, and the room loads, instead of waiting for the server's ping to notice.
@@ -253,7 +267,7 @@ export function useRoom(sessionId: string | undefined, display = false) {
       if (event.success && event.data.sessionId === sessionId && event.data.revision > (latestRef.current?.view.revision ?? -1)) run();
     };
     socket.on('room.changed', input => syncIfNew(input, requestSync));
-    socket.on('room.pool-shot', input => syncIfNew(input, () => { clearTimeout(debounce); void sync(); }));
+    socket.on('room.pool-shot', input => syncIfNew(input, () => { clearTimeout(debounce); debounce = undefined; firstAsk = undefined; void sync(); }));
     socket.on('quiz-board.now', (input: unknown) => { const parsed = QuizBoardPushSchema.safeParse(input); if (mounted && parsed.success) setBoardNow(parsed.data); });
     socket.on('presence.changed', requestSync);
     // The server measures its round trip to this phone; answering at once keeps minigame results fair.
