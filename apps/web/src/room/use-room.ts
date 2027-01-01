@@ -12,6 +12,8 @@ import { estimateClockOffset, type ClockSample } from './clock-offset.js';
 import { isUnavailablePageError } from '../navigation.js';
 import { deviceLog, note, sendGameOver, setLogRoom } from '../diagnostics/recorder.js';
 const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
+/** How often an action the server was too busy for goes again by itself (1, 2, 4, then every 5 s: about half a minute). */
+const BUSY_RETRIES = 8;
 import { MapTurnSchema, type MapTurn } from '../minigames/where-in-the-world/host-turn.js';
 import { StreetLookSchema, type StreetLook } from '../minigames/where-in-the-world/street-look.js';
 import { QuizBoardPushSchema, type QuizBoardPush, MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, type MediaReady, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, GameErrorCodeSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
@@ -157,8 +159,11 @@ export function useRoom(sessionId: string | undefined, display = false) {
           }).catch(() => { if (mounted) { remember(); setMessage(r('notConfirmedCheck')); requestSync(); } });
           return;
         }
-        // No answer in time: the action stays and goes again by itself (same id).
-        if ((error as { timedOut?: boolean }).timedOut) { markLate(command, true); retryLater(command); } else { retries = 0; clearTimeout(retryTimer); }
+        // No answer in time, or the server was too busy for it (its queue full, no database connection in time): the action
+        // stays and goes again by itself, with the same id, so it never counts twice (owner, 1 Jan 2027: nothing gets lost).
+        const busy = error instanceof Error && (error.message === 'GAME_UNAVAILABLE' || error.message === 'RATE_LIMITED') && retries < BUSY_RETRIES;
+        if ((error as { timedOut?: boolean }).timedOut || busy) { markLate(command, true); retryLater(command); } else { retries = 0; clearTimeout(retryTimer); }
+        if (busy) { setMessage(r('busyRetrying')); return; }
         setMessage(quietRefusal(command.type, error) ? '' : refusalText(error, 'notConfirmed'));
         // A refusal from the server (any of its codes but a failure of its own) ends the action: it is not kept, so the screen never waits on it.
         if (error instanceof Error && error.message !== 'GAME_UNAVAILABLE' && GameErrorCodeSchema.safeParse(error.message).success) { remember(); requestSync(); }

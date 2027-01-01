@@ -8079,6 +8079,7 @@ export interface TextKeys {
     | "behind"
     | "blind"
     | "blindRound"
+    | "busyRetrying"
     | "canChange"
     | "captain"
     | "captainIs"

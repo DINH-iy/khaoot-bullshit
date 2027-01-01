@@ -11,6 +11,7 @@ import type { Clock } from './timing.js';
 import { actorKey, authorize, checkRevision, requireHost, TrustedActorSchema, type TrustedActor } from './model.js';
 import { payGameChips } from '../side-games/earnings.js';
 import { freshAwardKeys } from './undo.js';
+import { roomQueue, RoomQueueFull } from './room-queue.js';
 
 export interface CommandObservation { type: string; outcome: 'COMMITTED' | 'REPLAYED' | GameErrorCode; durationMs: number }
 
@@ -36,7 +37,8 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
         type = command.type;
         const key = actorKey(actor.data);
         const requestHash = contentHash(command);
-        const committed = await client.$transaction(async tx => {
+        // Its room's turn first (room-queue.ts): waiting here holds no database connection; the host's commands go first.
+        const committed = await roomQueue.run(command.sessionId, actor.data.role === 'host', () => client.$transaction(async tx => {
           await tx.$executeRaw`SET LOCAL lock_timeout = '1500ms'`;
           await tx.$executeRaw`SET LOCAL statement_timeout = '2500ms'`;
           // One DB-owned lock for every command writer, including creation before
@@ -96,14 +98,14 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
             ...(actor.data.role === 'player' ? [{ sessionId: session.id, revision, eventIndex: 3, audience: 'PLAYER' as const, audienceKey: key, type: 'submission.saved', payload: result }] : []),
           ] });
           return { receipt: result, replayed: false, whoWroteDone: effect.whoWroteDone };
-        }, { isolationLevel: 'ReadCommitted', maxWait: 2000, timeout: 5000 });
+        }, { isolationLevel: 'ReadCommitted', maxWait: 2000, timeout: 5000 }));
         outcome = committed.replayed ? 'REPLAYED' : 'COMMITTED';
         if (!committed.replayed && 'whoWroteDone' in committed && committed.whoWroteDone) {
           try { afterCommit?.whoWroteDone?.(committed.receipt.sessionId, committed.whoWroteDone); } catch { /* isolated follow-up */ }
         }
         return committed.receipt;
       } catch (error) {
-        const safe = error instanceof GameError ? error : new GameError('GAME_UNAVAILABLE', { cause: error });
+        const safe = error instanceof GameError ? error : new GameError('GAME_UNAVAILABLE', { cause: error instanceof RoomQueueFull ? 'room queue full' : error });
         outcome = safe.code;
         throw safe;
       } finally {

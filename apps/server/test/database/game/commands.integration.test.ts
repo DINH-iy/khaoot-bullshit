@@ -40,6 +40,18 @@ describe('durable game commands', () => {
     expect(await prisma.submission.count({ where: { stageRunId: stage } })).toBe(20);
     expect((await prisma.scoreEntry.aggregate({ where: { sessionId: f.sessionId }, _sum: { amountMilli: true } }))._sum.amountMilli).toBe(200000n);
   });
+  it('takes forty answers in the same moment on five connections, none lost, and lets a host action in between them', async () => {
+    const f = await fixture(40);
+    const stage = await start(f);
+    // Each waits its room's turn without a connection (room-queue.ts): the pool of five is never all taken by waiting answers.
+    const answers = f.players.map(player => service.execute({ role: 'player', playerId: player.id }, answer(f.sessionId, stage)));
+    const host = service.execute(f.host, { formatVersion: 1, type: 'session.pause', sessionId: f.sessionId, commandId: randomUUID(), expectedRevision: (await prisma.gameSession.findUniqueOrThrow({ where: { id: f.sessionId } })).revision });
+    const settled = await Promise.allSettled([...answers, host]);
+    const refused = settled.filter(result => result.status === 'rejected').map(result => (result as PromiseRejectedResult).reason?.code);
+    // The host's action went ahead of the answers still waiting; it only fails on the revision it was sent for.
+    expect(refused.filter(code => code !== 'REVISION_CONFLICT' && code !== 'INVALID_STATE')).toEqual([]);
+    expect(await prisma.submission.count({ where: { stageRunId: stage } })).toBe(40 - refused.filter(code => code === 'INVALID_STATE').length);
+  });
   it('prevents cross-room actions, host impersonation, stale revisions and invalid inputs', async () => {
     const f = await fixture(); const other = await fixture();
     const stageRunId = await start(f);

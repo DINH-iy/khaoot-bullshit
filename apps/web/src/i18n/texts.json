@@ -42518,6 +42518,9 @@
       "de": "Blinde Runde: Du siehst deine Zeichnung erst, wenn sie geschickt ist.",
       "ro": "Rundă oarbă: îți vezi desenul abia după ce e trimis."
     },
+    "room.busyRetrying": {
+      "en": "Busy for a moment — sending it again…"
+    },
     "room.canChange": {
       "en": "you can still change it",
       "nl": "you can still change it",

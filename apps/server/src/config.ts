@@ -22,7 +22,7 @@ const EnvironmentSchema = z.object({
   // but only for connections from loopback. Off by default; never turn it on without such a tunnel.
   TRUST_CLOUDFLARE_LOCAL: z.enum(['true', 'false']).default('false').transform(value => value === 'true'),
   DATABASE_URL: z.url().refine(value => ['postgresql:', 'postgres:'].includes(new URL(value).protocol), 'PostgreSQL URL is required').optional(),
-  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(20).default(5),
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(20).default(12),
   AUTH_ISSUER: httpsUrl.optional(),
   AUTH_AUDIENCE: z.string().min(1).optional(),
   AUTH_JWKS_URL: httpsUrl.optional(),

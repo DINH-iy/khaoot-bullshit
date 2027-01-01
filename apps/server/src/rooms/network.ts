@@ -2,6 +2,7 @@ import { secretScores } from '../game/teams/team-views.js';
 import { Server } from 'socket.io';
 import { registerMediaControl } from './media-control.js';
 import { registerGettingReady } from './getting-ready.js';
+import { createSyncLimit } from './sync-limit.js';
 import { z } from 'zod';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { prepareBorders } from '../minigames/where-in-the-world/modes.js';
@@ -67,6 +68,8 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
   const minigames = registerMinigameEvents(io, client, live, app.log);
   const poolAim = registerPoolAim();
   const mediaControl = registerMediaControl(io); const gettingReady = registerGettingReady(io);
+  // Room reloads a few at a time, the host's and the shared screen's first (sync-limit.ts).
+  const syncLimit = createSyncLimit();
   const reactions = registerReactions(io, client); const chat = createRoomChat(client, chatPhotoKeeper(client, config.MEDIA_DIR ?? defaultMediaDirectory, () => app.log.warn({ event: 'chat_photo_not_kept' }, 'Chat photo not kept for the gallery'))); const breaks = createBreaks(client, service);
   /** `from`: the HTTP request, or for a socket event its name, the room and who sent it (for the owner's logs). */
   const failure = (error: unknown, from?: FastifyRequest | { where: string; sessionId: string | null; actor: string }): RoomReply<never> => {
@@ -639,7 +642,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     socket.on('room.sync', (input: unknown, ack: unknown) => {
       if (typeof ack !== 'function') return;
       if (!ConnectRoomSchema.safeParse(input).success || (input as { sessionId: string }).sessionId !== id) { ack(failure(new RoomError('FORBIDDEN'), socketPlace('room.sync'))); return; }
-      const read = (): Promise<RoomReply<RoomSnapshot>> => syncing = current(false).then(principal => snapshot(principal)).then(data => ({ ok: true as const, data }), error => { verified = { ...verified, at: 0 }; return failure(error, socketPlace('room.sync')); }).finally(() => { syncing = undefined; });
+      const read = (): Promise<RoomReply<RoomSnapshot>> => syncing = current(false).then(principal => syncLimit.run(principal.role !== 'player', () => snapshot(principal))).then(data => ({ ok: true as const, data }), error => { verified = { ...verified, at: 0 }; return failure(error, socketPlace('room.sync')); }).finally(() => { syncing = undefined; });
       // Asked again while the last answer is still being made (a slow moment: the screen gave up waiting): everyone who
       // asks meanwhile gets the one after it, fresh. Refusing them left that screen behind the others for seconds.
       const answer = !syncing ? read() : nextSync ??= syncing.then(() => { nextSync = undefined; return read(); });
