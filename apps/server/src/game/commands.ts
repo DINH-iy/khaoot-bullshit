@@ -53,6 +53,9 @@ export interface Effect {
   stageRunId: string | null;
   submissionId: string | null;
   awards?: Award[];
+  // Every award key names the answer this command just created (`answer:<its id>…`): no earlier entry can have it, so
+  // the look for taken-back keys is skipped (undo.ts freshAwardKeys).
+  keysAreNew?: true;
   // `replacesId`: a changed judgment names the one it replaces (page 40).
   judgments?: { playerId: string; amountMilli: bigint; stageRunId: string; replacesId?: string }[];
   decision?: RouteDecisionEffect | null;
@@ -402,7 +405,8 @@ function validateValue(value: SubmissionValue, stage: StageDefinition): void {
 const judgeLimit = (stage: StageDefinition) => { const rules = judging(stage); if (!rules) return null; const top = stagePlaces(stage)?.[0]; const max = BigInt(rules.maxAwardMilli); return top && BigInt(top) > max ? BigInt(top) : max; };
 
 // `now` is the server receipt time, taken before waiting for the room lock.
-export async function applyCommand(tx: Transaction, session: GameSession, definition: GameDefinition, actor: TrustedActor, command: GameCommand, now: Date, live?: LiveSignals): Promise<Effect> {
+/** `latestRun`: the room's latest run when the caller has just read it in this transaction (service.ts), so it is not read twice. */
+export async function applyCommand(tx: Transaction, session: GameSession, definition: GameDefinition, actor: TrustedActor, command: GameCommand, now: Date, live?: LiveSignals, latestRun?: StageRun | null): Promise<Effect> {
   const empty: Effect = { stageRunId: null, submissionId: null };
   if (command.type === 'session.create') return empty;
   if (!PLAYER_COMMANDS.includes(command.type)) requireHost(actor);
@@ -595,11 +599,11 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
   if (command.type === 'nextScene.skip') return { ...empty, stageRunId: await skipNextScene(tx, session, definition, now) };
   if (command.type === 'nextScene.another') return { ...empty, stageRunId: await anotherNextScene(tx, session.id, command.stageRunId) };
   requireGame(session.status === 'RUNNING' || (command.type === 'stage.timer' && session.status === 'PAUSED'), 'INVALID_STATE');
-  const found = await tx.stageRun.findFirst({ where: { sessionId: session.id, id: command.stageRunId } });
-  requireGame(found && found.nodeKey === session.currentNodeKey, 'INVALID_STATE');
+  // Only the room's latest run takes commands: that one read, and it must be the one named (one trip, not two).
+  const found = latestRun !== undefined ? latestRun : await tx.stageRun.findFirst({ where: { sessionId: session.id }, orderBy: { number: 'desc' } });
+  requireGame(found && found.id === command.stageRunId && found.nodeKey === session.currentNodeKey, 'INVALID_STATE');
   let stage: StageRun = found;
-  const latest = await tx.stageRun.findFirst({ where: { sessionId: session.id }, orderBy: { number: 'desc' }, select: { id: true } });
-  requireGame(latest?.id === stage.id, 'INVALID_STATE');
+  const latest = { id: found.id };
   // The run names its node and stage; the definition (immutable for the session) supplies the rules.
   const entry = locateRunStage(definition, stage);
   requireGame(entry, 'INVALID_STATE');
@@ -1476,7 +1480,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
     const submission = await tx.submission.create({ data: { id: randomUUID(), sessionId: session.id, stageRunId: stage.id, actorKey: by.actorKey, playerId: by.playerId, teamId: by.teamId, value: command.value } });
     if (asset) await tx.asset.update({ where: { id: asset.id }, data: { submissionId: submission.id } });
     const result = earned(entry.stage, command.value);
-    return { stageRunId: stage.id, submissionId: submission.id,
+    return { stageRunId: stage.id, submissionId: submission.id, keysAreNew: true,
       awards: result ? route({ ...result, stageRunId: stage.id, awardKey: `answer:${submission.id}` }, { playerId: by.playerId ?? actor.playerId, teamId: by.teamId }, context) : [] };
   }
   throw new GameError('INVALID_COMMAND');

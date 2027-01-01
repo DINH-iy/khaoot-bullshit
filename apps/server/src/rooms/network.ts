@@ -721,6 +721,12 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
             io.to(`${audience}:${event.sessionId}`).emit('room.changed', data);
             if (data.revision > (announced.get(event.sessionId) ?? -1)) announced.set(event.sessionId, data.revision);
             if (audience === 'host') minigames.roomChanged(event.sessionId);
+          } else if (event.type === 'session.progress' && (event.audience === 'HOST' || event.audience === 'DISPLAY')) {
+            // The same answer for the host's screen and the shared screen: the count and the faces.
+            const data = SessionProgressSchema.parse(event.payload); roomAssert(data.sessionId === event.sessionId, 'INVALID_STATE');
+            io.to(`${event.audience === 'HOST' ? 'host' : 'display'}:${event.sessionId}`).emit('room.progress', data);
+            if (data.revision > (announced.get(event.sessionId) ?? -1)) announced.set(event.sessionId, data.revision);
+            if (event.audience === 'HOST') minigames.roomChanged(event.sessionId);
           } else if (event.type === 'session.progress' && event.audience === 'PLAYER' && /^progress:[0-9a-f-]{36}$/.test(event.audienceKey)) {
             // A player's answer that changed nothing else (game/answer-progress.ts): that phone reads its room, the others take the count.
             const data = SessionProgressSchema.parse(event.payload); roomAssert(data.sessionId === event.sessionId, 'INVALID_STATE');

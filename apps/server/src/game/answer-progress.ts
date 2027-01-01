@@ -53,7 +53,8 @@ export async function clockChange(tx: Transaction, definition: GameDefinition, b
 
 type RunRow = Record<string, unknown> & { id: string; status: string; revealedAt: Date | null; closedAt: Date | null; nodeKey: string; stageKey: string; presentation: unknown; lineupId: string | null };
 
-export const progressRunBefore = (tx: Transaction, stageRunId: string) => tx.stageRun.findUnique({ where: { id: stageRunId } });
+/** The room's latest run, the only one that takes commands (commands.ts): read once, for the command too (applyCommand's latestRun). */
+export const progressRunBefore = (tx: Transaction, sessionId: string) => tx.stageRun.findFirst({ where: { sessionId }, orderBy: { number: 'desc' } });
 
 export async function answerProgress(tx: Transaction, definition: GameDefinition, before: RunRow | null,
   sessionBefore: { state: unknown; status: string }, sessionId: string, submissionId: string | null): Promise<(AnswerProgress & { own: OwnAnswer | null }) | null> {

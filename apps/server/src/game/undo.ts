@@ -89,10 +89,10 @@ export async function undoStep(tx: Transaction, session: GameSession, actor: Tru
  * Award keys a stage gives again after its earlier award was taken back by an undo (Reveal, undo, Reveal) get a new
  * key; any other repeat still hits the database's one-award-per-key rule.
  */
-export async function freshAwardKeys(tx: Transaction, sessionId: string, given: Award[], commandId: string): Promise<Award[]> {
+export async function freshAwardKeys(tx: Transaction, sessionId: string, given: Award[], commandId: string, keysAreNew = false): Promise<Award[]> {
   const awards = given.map(award => award.awardKey.length > MAX_AWARD_KEY ? { ...award, awardKey: fitAwardKey(award.awardKey) } : award);
   const keys = awards.filter(award => award.kind !== 'REVERSAL').map(award => award.awardKey);
-  if (!keys.length) return awards;
+  if (!keys.length || keysAreNew) return awards;
   const reversed = new Set((await tx.scoreEntry.findMany({ where: { sessionId, awardKey: { in: keys }, corrections: { some: { kind: 'REVERSAL' } } }, select: { awardKey: true } })).map(entry => entry.awardKey));
   return reversed.size ? awards.map(award => reversed.has(award.awardKey) ? { ...award, awardKey: fitAwardKey(`${award.awardKey}:again:${commandId}`) } : award) : awards;
 }

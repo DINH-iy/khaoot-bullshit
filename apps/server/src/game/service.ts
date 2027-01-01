@@ -77,9 +77,10 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
           const definition = await gameDefinition(tx, session.gameVersionId);
           assertExecutable(definition);
           // A player's answer: the round as it was, to tell whether the answer changed anything but the count (answer-progress.ts).
-          const runBefore = (actor.data.role === 'player' && command.type === 'submission.submit') || (actor.data.role === 'host' && command.type === 'stage.timer') ? await progressRunBefore(tx, command.stageRunId) : null;
+          const runBefore = (actor.data.role === 'player' && command.type === 'submission.submit') || (actor.data.role === 'host' && command.type === 'stage.timer') ? await progressRunBefore(tx, session.id) : undefined;
           const sessionBefore = { state: session.state, status: session.status };
-          const effect = await applyCommand(tx, session, definition, actor.data, command, receivedAt, live);
+          // The run just read is the one the command checks (a copy: the command may change its own).
+          const effect = await applyCommand(tx, session, definition, actor.data, command, receivedAt, live, runBefore === undefined ? undefined : structuredClone(runBefore));
           if ((command.type === 'submission.submit' || command.type === 'minigame.move' || command.type === 'minigame.decide' || command.type === 'undercover.act') && effect.stageRunId) await closeSoonWhenAllIn(tx, session, definition, effect.stageRunId, receivedAt);
           const revision = session.revision + 1;
           const result = CommandReceiptSchema.parse({ formatVersion: 1, commandId: command.commandId, sessionId: session.id, revision, type: command.type, stageRunId: effect.stageRunId, submissionId: effect.submissionId });
@@ -88,7 +89,7 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
           if (effect.judgments?.length) await tx.stageJudgment.createMany({ data: effect.judgments.map(judgment => ({ ...judgment, sessionId: session.id, commandId: saved.id })) });
           // The route outcome references this command; the database allows exactly one per route run.
           if (effect.decision) await tx.routeDecision.create({ data: { ...effect.decision, voteSnapshot: effect.decision.voteSnapshot, sessionId: session.id, commandId: saved.id } });
-          if (effect.awards?.length) await tx.scoreEntry.createMany({ data: (await freshAwardKeys(tx, session.id, effect.awards, command.commandId)).map(award => ({ sessionId: session.id, commandId: saved.id,
+          if (effect.awards?.length) await tx.scoreEntry.createMany({ data: (await freshAwardKeys(tx, session.id, effect.awards, command.commandId, effect.keysAreNew)).map(award => ({ sessionId: session.id, commandId: saved.id,
             recipientPlayerId: award.playerId ?? null, recipientTeamId: award.teamId ?? null, lineupId: award.lineupId ?? null,
             stageRunId: award.stageRunId, amountMilli: award.amountMilli, awardKey: award.awardKey, reason: award.reason, kind: award.kind ?? 'AWARD', reversesEntryId: award.reversesEntryId ?? null })) });
           // The game just ended: players earn their chips (rooms with chips on), now that the last points are saved.
@@ -106,9 +107,12 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
             ? { audienceKey: `progress:${actor.data.playerId}`, type: 'session.progress', payload: SessionProgressSchema.parse({ ...changed, type: 'session.progress', ...progress }) }
             : clock ? { audienceKey: 'players', type: 'session.clock', payload: SessionClockSchema.parse({ ...changed, type: 'session.clock', ...clock }) }
             : { audienceKey: 'players', type: changed.type, payload: changed };
+          // The host's screen and the shared screen gain only the count too (checked for every built-in game by
+          // test/database/game/answer-progress): told as much, they do not read the room after every answer either.
+          const screens = progress ? { type: 'session.progress', payload: SessionProgressSchema.parse({ ...changed, type: 'session.progress', ...progress }) } : { type: changed.type, payload: changed };
           await tx.outboxEvent.createMany({ data: [
-            { sessionId: session.id, revision, eventIndex: 0, audience: 'HOST', audienceKey: 'host', type: changed.type, payload: changed },
-            { sessionId: session.id, revision, eventIndex: 1, audience: 'DISPLAY', audienceKey: 'display', type: changed.type, payload: changed },
+            { sessionId: session.id, revision, eventIndex: 0, audience: 'HOST', audienceKey: 'host', ...screens },
+            { sessionId: session.id, revision, eventIndex: 1, audience: 'DISPLAY', audienceKey: 'display', ...screens },
             { sessionId: session.id, revision, eventIndex: 2, audience: 'PLAYER', ...players },
           ] });
           const ownProgress = progress && found?.own ? SessionOwnProgressSchema.parse({ ...changed, type: 'session.progress', ...progress, ownSubmission: found.own }) : undefined;

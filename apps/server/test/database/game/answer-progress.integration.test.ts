@@ -4,6 +4,8 @@ import type { SessionOwnProgress } from '@party/contracts';
 import { readSessionView } from '../../../src/game/views.js';
 import { parseDefinition } from '../../../src/game/definition.js';
 import { preparedGame } from '../../../src/game/prepared-game.js';
+import { builtInGames } from '../../../src/game/templates.js';
+import { forgetRoom } from '../../../src/game/read-share.js';
 import { answer, db, fixture, hostCommand, prisma, service, start } from '../game-fixture.js';
 
 afterAll(async () => { await db.close(); });
@@ -17,6 +19,8 @@ const apart = (view: Awaited<ReturnType<typeof readSessionView>>) => {
 };
 const notices = (sessionId: string, revision: number) => prisma.outboxEvent.findMany({ where: { sessionId, revision, audience: 'PLAYER' } });
 
+// Games that open with a question players answer alone.
+const QUIZZES = new Set(['timed-quiz', 'first-reliable-game', 'friday-night-chaos']);
 describe('an answer only the count changed for', () => {
   it('tells the other phones the count and faces, exactly what their whole view gained, and the answering phone to read', async () => {
     const f = await fixture(4);
@@ -133,4 +137,55 @@ describe('an answer only the count changed for', () => {
     await expect(service.execute(f.host, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, expectedRevision: now, type: 'session.pause' }))
       .rejects.toMatchObject({ code: 'REVISION_CONFLICT' });
   });
+
+  // Every built-in game, through its first scenes: whenever an answer was told as the count only, every screen that did
+  // not answer (host, shared screen, the other phones) gained exactly that, and the answering phone its count and answer.
+  it.each(builtInGames.map(game => [game.key, game.definition] as const))('tells every screen only what its whole view gained: %s', async (_key, definition) => {
+    const f = await fixture(4, definition);
+    type Reader = Parameters<typeof readSessionView>[1];
+    const players = f.players.map(player => ({ role: 'player' as const, playerId: player.id }));
+    const readers: Reader[] = [f.host, { role: 'display', sessionId: f.sessionId }, ...players];
+    const read = async () => { forgetRoom(f.sessionId); const views = []; for (const reader of readers) views.push(await readSessionView(prisma, reader, f.sessionId)); return views; };
+    const step = async (type: string, extra: Record<string, unknown> = {}) => {
+      const session = await prisma.gameSession.findUniqueOrThrow({ where: { id: f.sessionId } });
+      return service.execute(f.host, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, expectedRevision: session.revision, type, ...extra }).then(() => true, () => false);
+    };
+    let told = 0;
+    await step('session.start');
+    for (let scene = 0; scene < 8; scene++) {
+      const run = await prisma.stageRun.findFirst({ where: { sessionId: f.sessionId }, orderBy: { number: 'desc' } });
+      if (!run) break;
+      const view = await readSessionView(prisma, players[0]!, f.sessionId);
+      const input = view.stage?.input as { kind?: string; options?: { key: string }[]; items?: { key: string }[] } | null | undefined;
+      const value = input?.options?.length ? { kind: 'choice', choiceKey: input.options[0]!.key } : input?.kind === 'order' && input.items ? { kind: 'order', keys: input.items.map(item => item.key) } : input?.kind === 'text' ? { kind: 'text', text: 'Canberra' } : input?.kind === 'number' ? { kind: 'number', value: 3 } : null;
+      // Three of the four answer one by one (the last one in closes the round: the full notice).
+      for (const [index, player] of (value ? players.slice(0, 3) : []).entries()) {
+        const before = await read();
+        let own: SessionOwnProgress | undefined;
+        const receipt = await service.execute(player, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, type: 'submission.submit', stageRunId: run.id, value }, { ownProgress: progress => { own = progress; } }).catch(() => null);
+        if (!receipt) break;
+        const after = await read();
+        const rows = await prisma.outboxEvent.findMany({ where: { sessionId: f.sessionId, revision: receipt.revision }, orderBy: { eventIndex: 'asc' } });
+        const progress = rows.find(row => row.type === 'session.progress');
+        if (!progress) { expect(own).toBeUndefined(); continue; }
+        told++;
+        // The host and the shared screen are told the count too, the same as the phones.
+        expect(rows.map(row => row.type)).toEqual(['session.progress', 'session.progress', 'session.progress']);
+        for (const [at, reader] of readers.entries()) {
+          if (reader.role === 'player' && reader.playerId === player.playerId) {
+            const was = before[at]!;
+            const patched = { ...was, revision: own!.revision, ownSubmission: own!.ownSubmission,
+              stage: { ...was.stage!, submittedCount: own!.submittedCount, ...((was.stage as { answeredIds?: string[] }).answeredIds ? { answeredIds: own!.answeredIds } : {}) } };
+            expect({ ...patched, serverTime: '' }, `answering phone ${index}`).toEqual({ ...after[at]!, serverTime: '' });
+          } else expect(apart(after[at]!), `${reader.role} after answer ${index}`).toEqual(apart(before[at]!));
+        }
+      }
+      if (view.stage?.kind === 'teams') await step('teams.confirm', { stageRunId: run.id });
+      await step('stage.close', { stageRunId: run.id });
+      await step('stage.reveal', { stageRunId: run.id });
+      if (!await step('stage.advance', { stageRunId: run.id })) break;
+    }
+    // Not every game opens with a question players answer alone; the quiz games do.
+    if (QUIZZES.has(_key)) expect(told).toBeGreaterThan(0);
+  }, 180_000);
 });
