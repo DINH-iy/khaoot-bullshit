@@ -1,6 +1,6 @@
 import { performance } from 'node:perf_hooks';
-import { AWARD_SECONDS, CommandReceiptSchema, GameCommandSchema, OPEN_INVITES_DEFAULT, hostPhoneMay, PLAYER_COMMANDS, SessionChangedSchema, SessionProgressSchema, type CommandReceipt, type GameErrorCode } from '@party/contracts';
-import { answerProgress, progressRunBefore } from './answer-progress.js';
+import { AWARD_SECONDS, CommandReceiptSchema, GameCommandSchema, OPEN_INVITES_DEFAULT, hostPhoneMay, PLAYER_COMMANDS, SessionChangedSchema, SessionProgressSchema, SessionClockSchema, type CommandReceipt, type GameErrorCode } from '@party/contracts';
+import { answerProgress, clockChange, onlyAnswersSince, progressRunBefore } from './answer-progress.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { applyCommand } from './commands.js';
 import { closeSoonWhenAllIn } from './auto-close.js';
@@ -69,12 +69,14 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
             return { receipt: CommandReceiptSchema.parse(previous.result), replayed: true };
           }
           requireGame(command.type !== 'session.create' || creating, 'INVALID_STATE');
-          checkRevision(session, command);
+          // The host's round commands are taken when only answers came in after what the host saw (answer-progress.ts).
+          if ('expectedRevision' in command && command.expectedRevision !== session.revision && await onlyAnswersSince(tx, session, command)) checkRevision(session, { ...command, expectedRevision: session.revision } as typeof command);
+          else checkRevision(session, command);
           // Fetched and checked (format, content hash) once per saved version: gameDefinition in definition.ts.
           const definition = await gameDefinition(tx, session.gameVersionId);
           assertExecutable(definition);
           // A player's answer: the round as it was, to tell whether the answer changed anything but the count (answer-progress.ts).
-          const runBefore = actor.data.role === 'player' && command.type === 'submission.submit' ? await progressRunBefore(tx, command.stageRunId) : null;
+          const runBefore = (actor.data.role === 'player' && command.type === 'submission.submit') || (actor.data.role === 'host' && command.type === 'stage.timer') ? await progressRunBefore(tx, command.stageRunId) : null;
           const sessionBefore = { state: session.state, status: session.status };
           const effect = await applyCommand(tx, session, definition, actor.data, command, receivedAt, live);
           if ((command.type === 'submission.submit' || command.type === 'minigame.move' || command.type === 'minigame.decide' || command.type === 'undercover.act') && effect.stageRunId) await closeSoonWhenAllIn(tx, session, definition, effect.stageRunId, receivedAt);
@@ -95,9 +97,12 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
           await tx.auditEvent.create({ data: { sessionId: session.id, commandId: saved.id, revision, kind: type, details: { stageRunId: effect.stageRunId, submissionId: effect.submissionId, ...(effect.decision ? { routeDecision: { optionKey: effect.decision.voteSnapshot.optionKey, reason: effect.decision.reason } } : {}) } } });
           const changed = SessionChangedSchema.parse({ formatVersion: 1, type: 'session.changed', sessionId: session.id, revision });
           const progress = runBefore && actor.data.role === 'player' ? await answerProgress(tx, definition, runBefore, sessionBefore, session.id) : null;
+          const clock = runBefore && command.type === 'stage.timer' ? await clockChange(tx, definition, runBefore, sessionBefore, session.id) : null;
           // The other phones hear only the new count; the one that answered reads its room (audienceKey names it).
+          // More time on an open question: the phones hear only the new end.
           const players = progress && actor.data.role === 'player'
             ? { audienceKey: `progress:${actor.data.playerId}`, type: 'session.progress', payload: SessionProgressSchema.parse({ ...changed, type: 'session.progress', ...progress }) }
+            : clock ? { audienceKey: 'players', type: 'session.clock', payload: SessionClockSchema.parse({ ...changed, type: 'session.clock', ...clock }) }
             : { audienceKey: 'players', type: changed.type, payload: changed };
           await tx.outboxEvent.createMany({ data: [
             { sessionId: session.id, revision, eventIndex: 0, audience: 'HOST', audienceKey: 'host', type: changed.type, payload: changed },

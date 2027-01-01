@@ -7,7 +7,7 @@ import { createSyncLimit } from './sync-limit.js';
 import { z } from 'zod';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { prepareBorders } from '../minigames/where-in-the-world/modes.js';
-import { BeforeAnswersUploadSchema, RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, ChatGifSendSchema, hostPhoneMay, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, MediaStatusSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, paperTone, RoomSnapshotSchema, SessionChangedSchema, SessionProgressSchema, type RoomReply, type RoomSnapshot, PlayerLookSchema, defaultLook } from '@party/contracts';
+import { BeforeAnswersUploadSchema, RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, ChatGifSendSchema, hostPhoneMay, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, MediaStatusSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, paperTone, RoomSnapshotSchema, SessionChangedSchema, SessionProgressSchema, SessionClockSchema, type RoomReply, type RoomSnapshot, PlayerLookSchema, defaultLook } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import type { TokenVerifier } from '../auth/auth.js';
@@ -724,6 +724,11 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
             const own = `player:${event.sessionId}:${event.audienceKey.slice(9)}`;
             io.to(own).emit('room.changed', SessionChangedSchema.parse({ formatVersion: 1, type: 'session.changed', sessionId: data.sessionId, revision: data.revision }));
             io.to(`player:${event.sessionId}`).except(own).emit('room.progress', data);
+            if (data.revision > (announced.get(event.sessionId) ?? -1)) announced.set(event.sessionId, data.revision);
+          } else if (event.type === 'session.clock' && event.audience === 'PLAYER') {
+            // More time on an open question (game/answer-progress.ts): the phones take the new end.
+            const data = SessionClockSchema.parse(event.payload); roomAssert(data.sessionId === event.sessionId, 'INVALID_STATE');
+            io.to(`player:${event.sessionId}`).emit('room.clock', data);
             if (data.revision > (announced.get(event.sessionId) ?? -1)) announced.set(event.sessionId, data.revision);
           } else if (event.type !== 'submission.saved') throw new RoomError('INVALID_STATE');
           // (submission.saved: no longer written, nobody listened to it; a row from before an update is just marked sent.)

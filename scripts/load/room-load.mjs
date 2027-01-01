@@ -109,6 +109,13 @@ function screen(name, role, socket, sessionId) {
     self.view = { ...self.view, revision: input.revision, stage: { ...self.view.stage, submittedCount: input.submittedCount, ...(self.view.stage.answeredIds ? { answeredIds: input.answeredIds } : {}) } };
     for (const waiter of [...waiters]) waiter();
   });
+  // As use-room.ts: more time on an open question, the new end put into the view.
+  socket.on('room.clock', input => {
+    if (typeof input?.revision !== 'number' || !self.view || input.revision <= self.view.revision) return;
+    if (input.revision !== self.view.revision + 1 || self.view.stage?.id !== input.stageRunId) { request(); return; }
+    self.view = { ...self.view, revision: input.revision, stage: { ...self.view.stage, deadlineAt: input.deadlineAt, pausedRemainingMs: input.pausedRemainingMs } };
+    for (const waiter of [...waiters]) waiter();
+  });
   socket.on('presence.changed', request);
   socket.on('room.ping', (_input, ack) => { if (typeof ack === 'function') ack(); });
   // As use-room.ts: read the room only when the heartbeat says this screen is behind, or once a minute.

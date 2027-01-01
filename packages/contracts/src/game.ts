@@ -987,5 +987,11 @@ export const SessionProgressSchema = z.object({
   stageRunId: GameIdSchema, submittedCount: z.number().int().nonnegative(), answeredIds: z.array(GameIdSchema).max(500),
 }).strict();
 export type SessionProgress = z.infer<typeof SessionProgressSchema>;
+// The host gave an open question more (or less) time and nothing else changed (server game/answer-progress.ts): the
+// new end, to put into the view the phone has. A phone whose view is not the one just before reads the room.
+export const SessionClockSchema = z.object({
+  formatVersion: z.literal(1), type: z.literal('session.clock'), sessionId: GameIdSchema, revision: RevisionSchema,
+  stageRunId: GameIdSchema, deadlineAt: z.string().datetime().nullable(), pausedRemainingMs: z.number().int().nonnegative().nullable(),
+}).strict();
 
 export { PresentationSchema };

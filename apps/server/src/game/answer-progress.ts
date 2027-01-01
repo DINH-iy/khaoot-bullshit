@@ -15,6 +15,39 @@ import type { Transaction } from './model.js';
  * sends the full notice. What a phone's view of such a question shows is checked by test/database/game/answer-progress.
  */
 export type AnswerProgress = { stageRunId: string; submittedCount: number; answeredIds: string[] };
+export type ClockChange = { stageRunId: string; deadlineAt: string | null; pausedRemainingMs: number | null };
+
+/**
+ * The host's round commands (more time, close, reveal, next) mean the same when only players' answers came in after the
+ * revision the host saw: they are taken, not refused. Before, every answer raised the revision, so during an answer
+ * burst the host's +10 s was refused again and again (load test, 1 Jan 2027). Anything else in between still refuses.
+ * Every command leaves one audit row with its revision (service.ts); a revision raised without one counts as other.
+ */
+const ANSWERS_DO_NOT_MATTER = new Set(['stage.timer', 'stage.close', 'stage.reveal', 'stage.advance']);
+const MAX_ANSWERS_BETWEEN = 500;
+export async function onlyAnswersSince(tx: Transaction, session: { id: string; revision: number }, command: { type: string; expectedRevision?: number }) {
+  const seen = command.expectedRevision;
+  if (!ANSWERS_DO_NOT_MATTER.has(command.type) || seen === undefined || seen >= session.revision || session.revision - seen > MAX_ANSWERS_BETWEEN) return false;
+  const between = await tx.auditEvent.findMany({ where: { sessionId: session.id, revision: { gt: seen } }, select: { revision: true, kind: true } });
+  return new Set(between.map(row => row.revision)).size === session.revision - seen && between.every(row => row.kind === 'submission.submit');
+}
+
+/**
+ * The host's more (or less) time on an open question: the other screens' phones take the new end, the rest of their view
+ * stays (checked by test/database/game/answer-progress). Only for a running room and a round that changed nothing else.
+ */
+export async function clockChange(tx: Transaction, definition: GameDefinition, before: RunRow | null,
+  sessionBefore: { state: unknown; status: string }, sessionId: string): Promise<ClockChange | null> {
+  if (!before || before.status !== 'ACTIVE' || before.revealedAt || before.closedAt || sessionBefore.status !== 'RUNNING') return null;
+  if (locateRunStage(definition, before)?.stage.kind !== 'collect') return null;
+  const read = await tx.stageRun.findUnique({ where: { id: before.id }, include: { session: { select: { id: true, state: true, status: true } } } });
+  if (!read || read.session.id !== sessionId) return null;
+  const { session, ...after } = read;
+  const rest = (run: Record<string, unknown>) => { const { deadlineAt: _d, pausedRemainingMs: _p, ...others } = run; return JSON.stringify(others); };
+  if (rest(after) !== rest(before) || session.status !== sessionBefore.status || JSON.stringify(session.state) !== JSON.stringify(sessionBefore.state)) return null;
+  if (!after.deadlineAt || (before.deadlineAt === null) !== (after.deadlineAt === null)) return null;
+  return { stageRunId: before.id, deadlineAt: after.deadlineAt.toISOString(), pausedRemainingMs: after.pausedRemainingMs };
+}
 
 type RunRow = Record<string, unknown> & { id: string; status: string; revealedAt: Date | null; closedAt: Date | null; nodeKey: string; stageKey: string; presentation: unknown; lineupId: string | null };
 

@@ -1,6 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import { randomUUID } from 'node:crypto';
 import { readSessionView } from '../../../src/game/views.js';
-import { answer, db, fixture, prisma, service, start } from '../game-fixture.js';
+import { parseDefinition } from '../../../src/game/definition.js';
+import { preparedGame } from '../../../src/game/prepared-game.js';
+import { answer, db, fixture, hostCommand, prisma, service, start } from '../game-fixture.js';
 
 afterAll(async () => { await db.close(); });
 
@@ -61,5 +64,41 @@ describe('an answer only the count changed for', () => {
     const rows = await prisma.outboxEvent.findMany({ where: { sessionId: f.sessionId, audience: 'PLAYER' } });
     expect(rows.every(row => row.type === 'session.changed')).toBe(true);
     expect(stageRunId).toBeTruthy();
+  });
+
+  it('takes the host\'s more time although answers came in meanwhile, and tells the phones only the new end', async () => {
+    const timed = JSON.parse(JSON.stringify(preparedGame)) as { nodes: { stages: { durationMs: number | null }[] }[] };
+    timed.nodes[0]!.stages[0]!.durationMs = 60_000;
+    const f = await fixture(3, parseDefinition(timed));
+    const stageRunId = await start(f);
+    const seen = (await prisma.gameSession.findUniqueOrThrow({ where: { id: f.sessionId } })).revision;
+    for (const player of f.players.slice(0, 2)) await service.execute({ role: 'player', playerId: player.id }, answer(f.sessionId, stageRunId));
+    const watcher = { role: 'player' as const, playerId: f.players[2]!.id };
+    const before = await readSessionView(prisma, watcher, f.sessionId);
+    // Two answers since the revision the host saw: the +10 s is taken, not refused.
+    const receipt = await service.execute(f.host, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, expectedRevision: seen, type: 'stage.timer', stageRunId, change: { kind: 'add', ms: 10_000 } });
+    const after = await readSessionView(prisma, watcher, f.sessionId);
+    const { deadlineAt: _was, pausedRemainingMs: _p1, ...stageBefore } = before.stage as Record<string, unknown>;
+    const { deadlineAt, pausedRemainingMs: _p2, ...stageAfter } = after.stage as Record<string, unknown>;
+    expect({ ...apart({ ...after, stage: stageAfter as never }) }).toEqual(apart({ ...before, stage: stageBefore as never }));
+    expect(Date.parse(String(deadlineAt)) - Date.parse(String(before.stage!.deadlineAt))).toBeGreaterThanOrEqual(9_000);
+    const [notice] = await notices(f.sessionId, receipt.revision);
+    expect(notice).toMatchObject({ type: 'session.clock', audienceKey: 'players', payload: { stageRunId, deadlineAt, revision: receipt.revision } });
+  });
+
+  it('still refuses the host\'s command when something other than answers came in meanwhile', async () => {
+    const timed = JSON.parse(JSON.stringify(preparedGame)) as { nodes: { stages: { durationMs: number | null }[] }[] };
+    timed.nodes[0]!.stages[0]!.durationMs = 60_000;
+    const f = await fixture(2, parseDefinition(timed));
+    const stageRunId = await start(f);
+    const seen = (await prisma.gameSession.findUniqueOrThrow({ where: { id: f.sessionId } })).revision;
+    await hostCommand(f, 'stage.timer', { stageRunId, change: { kind: 'add', ms: 5_000 } });
+    await expect(service.execute(f.host, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, expectedRevision: seen, type: 'stage.close', stageRunId }))
+      .rejects.toMatchObject({ code: 'REVISION_CONFLICT' });
+    // And a command the rule does not cover stays strict even after only answers.
+    const now = (await prisma.gameSession.findUniqueOrThrow({ where: { id: f.sessionId } })).revision;
+    await service.execute({ role: 'player', playerId: f.players[0]!.id }, answer(f.sessionId, stageRunId));
+    await expect(service.execute(f.host, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, expectedRevision: now, type: 'session.pause' }))
+      .rejects.toMatchObject({ code: 'REVISION_CONFLICT' });
   });
 });
