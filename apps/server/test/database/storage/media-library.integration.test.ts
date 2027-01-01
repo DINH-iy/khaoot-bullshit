@@ -65,6 +65,28 @@ describe('the media library', () => {
     expect((await json('GET', '/api/host/geo/flags/..%2F..%2Fpackage')).statusCode).toBe(404);
   });
 
+  it('puts a smaller copy of a picture in its place under the same id, and only a smaller still picture', async () => {
+    const big = Buffer.concat([png.subarray(0, 8), randomBytes(4000)]);
+    const id = (await upload(big, 'big.png')).json().data.id as string;
+    const smaller = (bytes: Buffer, target = id, cookie?: string) => app.inject({ method: 'POST', url: `/api/host/media/${target}/smaller`, payload: bytes,
+      headers: { ...headers(), cookie: cookie ?? '', 'content-type': 'application/octet-stream' } });
+    const cookie = await ownerCookie();
+    expect((await smaller(Buffer.concat([png.subarray(0, 8), Buffer.alloc(100)]), id, '')).statusCode).toBe(401);
+    // Not smaller, or no picture: refused, and the file stays as it was.
+    expect((await smaller(Buffer.concat([png.subarray(0, 8), randomBytes(5000)]), id, cookie)).json().error.code).toBe('INVALID_COMMAND');
+    expect((await smaller(mp3, id, cookie)).json().error.code).toBe('UNSUPPORTED_MEDIA');
+    const song = (await upload(Buffer.concat([mp3, randomBytes(4000)]), 'song.mp3')).json().data.id as string;
+    expect((await smaller(Buffer.concat([png.subarray(0, 8), Buffer.alloc(100)]), song, cookie)).json().error.code).toBe('NOT_FOUND');
+    const webp = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(4), Buffer.from('WEBP'), randomBytes(300)]);
+    const done = await smaller(webp, id, cookie);
+    expect(done.json().data).toMatchObject({ id, kind: 'image', contentType: 'image/webp', byteSize: webp.length });
+    const served = await app.inject({ method: 'GET', url: `/api/media/${id}`, headers: headers() });
+    expect(served.statusCode).toBe(200); expect(served.headers['content-type']).toContain('image/webp'); expect(served.rawPayload.equals(webp)).toBe(true);
+    // No spare copy is left behind.
+    expect((await readdir(join(mediaDir, 'game-media'))).filter(name => name.includes('.smaller-'))).toEqual([]);
+    for (const target of [id, song]) expect((await json('POST', `/api/host/media/${target}/remove`)).statusCode).toBe(200);
+  });
+
   it('takes uploads from the owner only (or editors), refuses other files, and lists them', async () => {
     expect((await upload(png, 'x.png', '')).statusCode).toBe(401);
     const refused = await upload(Buffer.from('<html><script>alert(1)</script></html>'), 'song.mp3');

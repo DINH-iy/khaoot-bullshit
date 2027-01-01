@@ -1,4 +1,4 @@
-import { GAME_LOCKED_SETTINGS, paperTone, withPaperTone, type PaperTone, type Theme, type MinigameKey, type MinigameSettings, type WordGame } from '@party/contracts';
+import { GAME_LOCKED_SETTINGS, sceneMediaUrl, type GameMediaFile, paperTone, withPaperTone, type PaperTone, type Theme, type MinigameKey, type MinigameSettings, type WordGame } from '@party/contracts';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { GameDefinitionSchema, type GameDefinition } from './definition.js';
 import { allStages } from './graph.js';
@@ -47,14 +47,44 @@ export function gameFontsOf(definition: GameDefinition): string[] {
   for (const { stage } of allStages(definition)) fontsIn(stage.presentation?.theme);
   return [...ids].slice(0, 40);
 }
-// A room's game version never changes, so what it uses (its word games, a map round, Paper, its fonts) is read once per room.
-interface GameUses { wordGames: WordGame[]; mapRound: boolean; paper: PaperTone | null; fonts: string[] }
+/** At most this many of a game's library files are named for the screens to load ahead. */
+export const MAX_GAME_MEDIA = 600;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/**
+ * Every id in a game that may be a library file: its scenes' pictures, videos and songs, its look's background and logo,
+ * its sounds. A quiz board is left out: its files go by their round and their own ids are never told (quiz-board/media.ts).
+ * Which of these are library files the database says (gameMediaOf).
+ */
+export function gameMediaIds(definition: GameDefinition): string[] {
+  const ids = new Set<string>();
+  const walk = (value: unknown, depth: number) => {
+    if (depth > 24 || ids.size >= MAX_GAME_MEDIA * 4) return;
+    if (typeof value === 'string') { if (UUID.test(value)) ids.add(value.toLowerCase()); return; }
+    if (!value || typeof value !== 'object') return;
+    if (Array.isArray(value)) { for (const item of value) walk(item, depth + 1); return; }
+    if ((value as { kind?: unknown }).kind === 'quizboard') return;
+    for (const item of Object.values(value)) walk(item, depth + 1);
+  };
+  walk(definition, 0);
+  return [...ids];
+}
+/** The game's library files for the host's screen and the shared screen to load in the lobby: pictures first, then sounds, then videos. */
+async function gameMediaOf(client: PrismaClient, definition: GameDefinition): Promise<GameMediaFile[]> {
+  const ids = gameMediaIds(definition); if (!ids.length) return [];
+  const rows = await client.gameMedia.findMany({ where: { id: { in: ids }, removedAt: null, kind: { in: ['IMAGE', 'AUDIO', 'VIDEO'] } }, select: { id: true, kind: true, byteSize: true } });
+  const order = { IMAGE: 0, AUDIO: 1, VIDEO: 2 } as const;
+  return rows.sort((a, b) => order[a.kind as keyof typeof order] - order[b.kind as keyof typeof order] || a.id.localeCompare(b.id)).slice(0, MAX_GAME_MEDIA)
+    .map(row => ({ url: sceneMediaUrl(row.id), kind: row.kind === 'IMAGE' ? 'image' as const : row.kind === 'AUDIO' ? 'audio' as const : 'video' as const, bytes: row.byteSize }));
+}
+// A room's game version never changes, so what it uses (its word games, a map round, Paper, its fonts, its files) is read once per room.
+interface GameUses { wordGames: WordGame[]; mapRound: boolean; paper: PaperTone | null; fonts: string[]; media: GameMediaFile[] }
 const usesBySession = new Map<string, GameUses>();
 export async function readGameUses(client: PrismaClient, sessionId: string): Promise<GameUses> {
   const known = usesBySession.get(sessionId); if (known) return known;
   const session = await client.gameSession.findUnique({ where: { id: sessionId }, select: { gameVersion: { select: { definition: true } } } });
   const parsed = session ? GameDefinitionSchema.safeParse(session.gameVersion.definition) : null;
-  const uses = parsed?.success ? { wordGames: wordGamesOf(parsed.data), mapRound: hasMapRound(parsed.data), paper: paperTone(parsed.data.presentation?.theme), fonts: gameFontsOf(parsed.data) } : { wordGames: [], mapRound: false, paper: null, fonts: [] };
+  const uses = parsed?.success ? { wordGames: wordGamesOf(parsed.data), mapRound: hasMapRound(parsed.data), paper: paperTone(parsed.data.presentation?.theme), fonts: gameFontsOf(parsed.data),
+    media: await gameMediaOf(client, parsed.data) } : { wordGames: [], mapRound: false, paper: null, fonts: [], media: [] };
   if (usesBySession.size >= 1000) usesBySession.clear();
   usesBySession.set(sessionId, uses);
   return uses;

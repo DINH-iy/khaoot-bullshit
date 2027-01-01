@@ -97,6 +97,7 @@ import { ArcadeResult, arcadeResultShown, useArcadeRevealDone } from '../arcade/
 import './room.css';
 import { useGameFonts } from '../presentation/theme-fonts.js';
 import { useWarmPictures } from './warm-pictures.js';
+import { useGameMediaLoad } from './load-game-media.js';
 import { LookContext, themeClass, useThemeStyle, useBuiltLook, useLook, useMoment, type LookInput } from '../presentation/look.js';
 import { useSiteThemeState } from '../presentation/site-look.js';
 import { LeaveRoom } from '../room-extras/leave-room.js';
@@ -397,6 +398,12 @@ export function RoomScreen() {
   const lookStyle = useThemeStyle(look.theme); const lookClass = themeClass(look.theme);
   // Every font the game's looks use, from the lobby on; the host's screen and the shared screen also ready the pictures of the scene Next brings.
   useGameFonts(state?.fonts); useWarmPictures(state?.nextPictures);
+  // The whole game's files (pictures, songs, videos) load into the cache from the lobby on, on the shared screen, and on the
+  // host's screen when it is the room's only screen (pictures only beside a shared screen); one at a time once a game plays.
+  const screenLoads = state?.role === 'display' ? state.gameMedia : state?.role === 'host' && !state.hostPhone ? (state.displayConnected ? state.gameMedia?.filter(file => file.kind === 'image') : state.gameMedia) : undefined;
+  const mediaReady = useGameMediaLoad(screenLoads, state?.view.status !== 'LOBBY');
+  const mediaKey = mediaReady ? `${mediaReady.done}/${mediaReady.total}/${mediaReady.failed}` : '';
+  useEffect(() => { if (state?.role === 'display' && mediaReady && room.connection === 'Connected') room.sendMediaReady(mediaReady); }, [state?.role, mediaKey, room.connection]); // eslint-disable-line react-hooks/exhaustive-deps -- told again on each change and reconnect
   // Animation moments.
   const stageRef = useRef<HTMLElement>(null); const answersRef = useRef<HTMLDivElement>(null); const savedRef = useRef<HTMLParagraphElement & HTMLDivElement>(null);
   const timerRef = useRef<HTMLDivElement>(null); const resultsRef = useRef<HTMLDivElement>(null); const scoresRef = useRef<HTMLDivElement>(null); const playersRef = useRef<HTMLUListElement>(null);
@@ -823,7 +830,7 @@ export function RoomScreen() {
           <p className="host-lobby-hint">{hl('hint')}</p>
           <ExpectedPeople state={state} sessionId={state.view.sessionId} onError={setError} />
         </div>
-        : role === 'display' && !onBench ? <TvLobby state={state} signal={readySignal} listRef={playersRef} />
+        : role === 'display' && !onBench ? <TvLobby state={state} signal={readySignal} media={mediaReady} listRef={playersRef} />
         : <>{/* Like a party game's lobby: how to join across the top, then a stage of seats that fill up as people join. */}
           {/* On the test bench the phones are added with its + and the room code is in its bar: no join strip there. */}
           {!onBench && <div className="lobby-band">

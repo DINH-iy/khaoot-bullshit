@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { recordAction } from '../admin/actions.js';
 import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { rename, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
@@ -22,7 +22,7 @@ import { readGoogleStreetKey, readMapillaryToken } from '../site/mapillary-key.j
 import { findGoogleStreet, googleStill } from '../geo/google-street.js';
 import { addSheet, answerSheets, answersWithIds } from './sheets.js';
 import { boardFile } from '../game/quiz-board/media.js';
-import { defaultMediaDirectory, removeStored, sendStored, sniffMedia, storeUpload, UploadTooLarge, type UploadRules } from './media.js';
+import { defaultMediaDirectory, removeStored, sendStored, sniffMedia, storeBytes, storeUpload, UploadTooLarge, type UploadRules } from './media.js';
 
 // The media library (contracts/media.ts): the owner and editors upload pictures, videos and songs,
 // and scenes use them. Files go to <media folder>/game-media/<id>; the rooms' clean-up never touches them.
@@ -194,6 +194,40 @@ export function registerMediaLibrary(app: FastifyInstance, client: PrismaClient,
       } finally { if (counted) active--; }
     });
     scope.post('/api/host/fonts', (request, reply) => upload(request, reply, true));
+    // A smaller copy of a library picture (made in the editor's browser: at most 2560 px, WebP; owner, 1 Jan 2027) takes
+    // the place of the file under the same id, so every game that uses it keeps it. Only a still picture, only smaller.
+    scope.post('/api/host/media/:id/smaller', async (request, reply) => {
+      let counted = false;
+      try {
+        const editor = await owner.requirePermission(request, 'media.manage', 'edit'); const id = idParam(request);
+        roomAssert(limiter.allow(`library:${editor.personId ?? 'owner'}`, 30), 'RATE_LIMITED');
+        const declared = Number(request.headers['content-length']);
+        if (Number.isFinite(declared) && declared > LIBRARY_LIMITS.image) throw new UploadTooLarge();
+        roomAssert(active < MAX_ACTIVE_UPLOADS, 'RATE_LIMITED'); active++; counted = true;
+        const chunks: Buffer[] = []; let size = 0;
+        for await (const chunk of request.body as Readable) { size += (chunk as Buffer).length; if (size > LIBRARY_LIMITS.image) throw new UploadTooLarge(); chunks.push(chunk as Buffer); }
+        const bytes = Buffer.concat(chunks); const type = sniffMedia(bytes.subarray(0, 64));
+        roomAssert(type?.kind === 'IMAGE', 'UNSUPPORTED_MEDIA');
+        const row = await client.gameMedia.findFirst({ where: { id, removedAt: null, kind: 'IMAGE' }, select: { byteSize: true, contentType: true, name: true } });
+        roomAssert(row && row.contentType !== 'image/gif', 'NOT_FOUND');
+        roomAssert(bytes.length < row.byteSize, 'INVALID_COMMAND');
+        const spare = `${id}.smaller-${randomUUID()}`;
+        const stored = await storeBytes(bytes, directory, LIBRARY_FOLDER, spare);
+        try {
+          // The row and the file change together: the row only if it is still the file that was read, the file just before the commit.
+          await client.$transaction(async tx => {
+            const changed = await tx.gameMedia.updateMany({ where: { id, removedAt: null, byteSize: row.byteSize }, data: { byteSize: stored.byteSize, sha256: stored.sha256, contentType: type.contentType } });
+            roomAssert(changed.count === 1, 'REVISION_CONFLICT');
+            await rename(join(directory, LIBRARY_FOLDER, spare), join(directory, LIBRARY_FOLDER, id));
+          });
+        } finally { await rm(join(directory, LIBRARY_FOLDER, spare), { force: true }); }
+        await recordAction(client, editor, 'media.smaller', row.name, { from: row.byteSize, to: stored.byteSize });
+        return { ok: true, data: item(await client.gameMedia.findUniqueOrThrow({ where: { id }, omit: { answers: true } })) };
+      } catch (error) {
+        reply.header('connection', 'close');
+        return owner.fail(reply, error instanceof UploadTooLarge ? new RoomError('FILE_TOO_LARGE') : error);
+      } finally { if (counted) active--; }
+    });
   });
 
   app.post('/api/host/fonts/google', async (request, reply) => {

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { smoothShape } from './smooth-shape.js';
 import './geo.css';
 import './geo-play.css';
 import { COUNTRIES, geoNoBorders, MinigameValueSchema, type CountryShape, type GeoPlayValue, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
@@ -77,7 +78,7 @@ export function ClueFlag({ src }: { src: string }) {
     {big && <button type="button" className="geo-picture-big" aria-label={g('closePicture')} onClick={() => setBig(false)}><img src={src} alt="" /></button>}
   </>;
 }
-export const ClueShape = ({ path }: { path: string }) => <span className="geo-clue-picture geo-clue-shape" aria-hidden="true"><svg viewBox="0 0 1000 1000"><path d={path} /></svg></span>;
+export const ClueShape = ({ path }: { path: string }) => <span className="geo-clue-picture geo-clue-shape" aria-hidden="true"><svg viewBox="0 0 1000 1000"><path d={smoothShape(path)} /></svg></span>;
 
 /** Locked in (step 10.9): a way back while the round runs, over page 53's answer row (who has locked in, the title and what is waited for read out). */
 export function LockedSheet({ state, stage, title, text, change, onChange }: { state: RoomSnapshot; stage: Stage; title: string; text: string; change?: string | undefined; onChange?: (() => void) | undefined }) {

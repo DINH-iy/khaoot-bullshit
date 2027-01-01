@@ -238,6 +238,27 @@ describe('verified HTTP admission and actual Socket.IO networking', () => {
     const shown = await sync(display, f.sessionId); expect(shown.nextPictures).toEqual([`/api/media/${picture}`]); expect(shown.runningOrder).toBeUndefined();
     const own = await sync(phone, f.sessionId); expect(own.nextPictures).toBeUndefined(); expect(JSON.stringify(own)).not.toContain(picture);
   });
+  it('names every library file of the game for the host and the shared screen to load in the lobby, never for phones, and tells the host how far the screen is', async () => {
+    const [picture, video, song] = [randomUUID(), randomUUID(), randomUUID()];
+    for (const [id, kind, contentType] of [[picture, 'IMAGE', 'image/webp'], [video, 'VIDEO', 'video/mp4'], [song, 'AUDIO', 'audio/mpeg']] as const)
+      await prisma.gameMedia.create({ data: { id, kind, contentType, byteSize: 10, sha256: '0'.repeat(64), name: kind } });
+    // One file per scene, later scenes too: pictures first, then songs, then videos.
+    const files = { quiz: { id: picture, kind: 'image' as const }, challenge: { id: song, kind: 'audio' as const }, joke: { id: video, kind: 'video' as const } };
+    const media = { ...preparedGame, nodes: preparedGame.nodes.map(node => ({ ...node, stages: node.stages.map((stage, index) => index ? stage : { ...stage, media: files[node.key as keyof typeof files] }) })) } as GameDefinition;
+    const f = await room(media);
+    const grant = await api(`/api/rooms/${f.sessionId}/display`, {}, f.cookie); const claim = await api(`/api/rooms/${f.sessionId}/claim`, { token: grant.json().data.token as string });
+    const display = await socketFor(f.sessionId, extractCookie(claim), { display: true }); const host = await socketFor(f.sessionId, f.cookie);
+    const p = await player(f); const phone = await socketFor(f.sessionId, p.cookie);
+    const named = [{ url: `/api/media/${picture}`, kind: 'image', bytes: 10 }, { url: `/api/media/${song}`, kind: 'audio', bytes: 10 }, { url: `/api/media/${video}`, kind: 'video', bytes: 10 }];
+    expect((await sync(host, f.sessionId)).gameMedia).toEqual(named);
+    expect((await sync(display, f.sessionId)).gameMedia).toEqual(named);
+    const own = await sync(phone, f.sessionId); expect(own.gameMedia).toBeUndefined(); expect(JSON.stringify(own)).not.toContain(video);
+    // The screen's progress reaches the host's screens only; a phone cannot send it.
+    const heard = new Promise<{ screenMedia?: unknown }>(resolve => host.on('room.files', (data: { screenMedia?: unknown }) => { if (data.screenMedia) resolve(data); }));
+    phone.emit('room.media-ready', { done: 3, total: 3, failed: 0 });
+    display.emit('room.media-ready', { done: 1, total: 3, failed: 0 });
+    expect((await heard).screenMedia).toEqual({ done: 1, total: 3, failed: 0 });
+  });
   it('makes the host\'s phone a second host screen without a seat, which only the owner\'s screen hands out and can stop', async () => {
     const f = await room(); const path = `/api/rooms/${f.sessionId}`; const ada = await player(f, 'Ada');
     const phone = await socketFor(f.sessionId, ada.cookie);

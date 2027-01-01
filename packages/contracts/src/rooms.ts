@@ -5,6 +5,7 @@ import { DrawIdeaSchema } from './minigames/draw-together/draw-together.js';
 import { z } from 'zod';
 import { GameIdSchema, GameErrorCodeSchema, GameKeySchema, SessionViewSchema, UNDO_STEPS } from './game.js';
 import { PlayerLookSchema } from './players.js';
+import { GameMediaFileSchema, MediaReadySchema } from './media.js';
 import { ArcadeLinkSchema } from './arcade.js';
 import { NextUpSchema } from './next-scene.js';
 import { PAPER_TONES, TranslatedTextsSchema } from './presentation.js';
@@ -163,6 +164,9 @@ export const RoomSnapshotSchema = z.object({
   fonts: z.array(GameIdSchema).max(40).optional(),
   // Host and shared screen only: the addresses of the pictures of the scene Next brings, to have them decoded in time (never to phones).
   nextPictures: z.array(z.string().regex(/^\/api\/media\/[0-9a-f-]{36}$/)).max(12).optional(),
+  // Every library file of the game (pictures, then sounds, then videos), for the host's screen and the shared screen to
+  // load in the lobby (owner, 1 Jan 2027: everything, videos too); never sent to phones. A quiz board's files are not in it.
+  gameMedia: z.array(GameMediaFileSchema).max(600).optional(),
   // Host only, when the game plays answers given before the game (Who wrote this?): what the host uploaded, without the answers.
   // `file`: the spreadsheet they came from; `fromGame`: the one the game's scene comes with (the room has none of its own).
   beforeAnswers: z.object({ count: z.number().int().min(0), names: z.array(z.string()).max(300), questions: z.array(z.string()).max(300),
@@ -190,7 +194,9 @@ export const RoomSnapshotSchema = z.object({
 export const FilesStateSchema = z.object({ state: z.enum(['loading', 'slow', 'ready', 'simple']), quarter: z.number().int().min(0).max(3) }).strict();
 export type FilesState = z.infer<typeof FilesStateSchema>;
 /** What only the host's screens hear: every phone that told something, and the shared screen. */
-export const RoomFilesSchema = z.object({ players: z.record(GameIdSchema, FilesStateSchema), screen: FilesStateSchema.nullable() }).strict();
+export const RoomFilesSchema = z.object({ players: z.record(GameIdSchema, FilesStateSchema), screen: FilesStateSchema.nullable(),
+  // The game's files on the shared screen (loaded in the lobby), once it has said.
+  screenMedia: MediaReadySchema.nullable().optional() }).strict();
 export type RoomFiles = z.infer<typeof RoomFilesSchema>;
 // Seat takeover from a new phone. The request ID is created by that phone and
 // kept while it waits; repeating the request checks on it.

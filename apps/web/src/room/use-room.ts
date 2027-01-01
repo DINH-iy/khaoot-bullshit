@@ -14,7 +14,7 @@ import { deviceLog, note, sendGameOver, setLogRoom } from '../diagnostics/record
 const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => translate('room', key, values);
 import { MapTurnSchema, type MapTurn } from '../minigames/where-in-the-world/host-turn.js';
 import { StreetLookSchema, type StreetLook } from '../minigames/where-in-the-world/street-look.js';
-import { QuizBoardPushSchema, type QuizBoardPush, MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, GameErrorCodeSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
+import { QuizBoardPushSchema, type QuizBoardPush, MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, type MediaReady, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, GameErrorCodeSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
 
 /** How long an action may wait for the server before it shows as “Not confirmed yet”. */
 const LATE_MS = 2500;
@@ -345,6 +345,8 @@ export function useRoom(sessionId: string | undefined, display = false) {
     roomFiles,
     /** How far this phone or shared screen is with the game's big files (page 56). */
     sendFiles(state: FilesState) { if (socketRef.current?.connected) socketRef.current.emit('room.files', state); },
+    /** How far the shared screen is with loading the game's files in the lobby (load-game-media.ts), for the host's lobby. */
+    sendMediaReady(ready: MediaReady) { if (socketRef.current?.connected) socketRef.current.emit('room.media-ready', ready); },
     /** An emoji or sticker for the shared screen; fire-and-forget (the server limits the pace). */
     sendReaction(reaction: number) { socketRef.current?.volatile.emit('room.react', { reaction }); },
     /** A stroke of a Pass the pencil turn while it is drawn (others see it grow); `stroke: null` with a smaller `count` is an undo. */

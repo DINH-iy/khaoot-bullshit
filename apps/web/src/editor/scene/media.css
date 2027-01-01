@@ -59,6 +59,8 @@
 .editor .media-library .media-drop-upload, .editor .media-library .media-drop-more { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 28px; padding: 0 10px; border-radius: 8px; background: var(--ui-accent-soft); color: var(--ui-accent-text); font-size: .8125rem; font-weight: 700; }
 .editor .media-library .media-drop-more { background: var(--ui-panel); box-shadow: inset 0 0 0 1px var(--ui-border); color: var(--ui-text); font-weight: 600; }
 .editor .media-library :is(.media-drop-upload, .media-drop-more):hover:not(:disabled) { background: var(--ui-hover); }
+.editor .media-library .media-smaller { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--ui-soft); font-size: .8125rem; color: var(--ui-muted); }
+.editor .media-library .media-smaller > span { flex: 1; min-width: 0; }
 .editor .media-library .media-drop-kinds { margin: -6px 0 0; font-size: .75rem; color: var(--ui-muted); }
 .editor .media-library .media-free { display: flex; align-items: center; gap: 10px; width: max-content; max-width: 100%; font-size: .8125rem; font-weight: 500; cursor: pointer; }
 .editor .media-library .media-free input { appearance: none; position: relative; flex: none; width: 30px; height: 18px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 999px; background: var(--ui-border); cursor: pointer; transition: background-color var(--ui-dur-switch, 150ms) ease-out; }

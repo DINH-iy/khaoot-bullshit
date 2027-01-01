@@ -1,4 +1,5 @@
 import { mapNames } from './map-view.js';
+import { smoothShape } from './smooth-shape.js';
 import { useEffect, useState } from 'react';
 import './geo.css';
 import { COUNTRIES, geoNoBorders, geoRule, type MinigameSettings, type RoomSnapshot } from '@party/contracts';
@@ -62,7 +63,7 @@ export function GeoPlayScreen({ state, stage, live }: { state: RoomSnapshot; sta
       <p className="geo-screen-title">{title}</p>
       <p className="geo-screen-how">{how}</p>
       {play === 'flag' && stage.minigame?.geoFlag && <img className="geo-play-flag" src={stage.minigame.geoFlag} alt="" />}
-      {play === 'shape' && stage.minigame?.geoShape && <svg className="geo-play-shape" viewBox="0 0 1000 1000" aria-hidden="true"><path d={stage.minigame.geoShape} /></svg>}
+      {play === 'shape' && stage.minigame?.geoShape && <svg className="geo-play-shape" viewBox="0 0 1000 1000" aria-hidden="true"><path d={smoothShape(stage.minigame.geoShape)} /></svg>}
     </div>
     {play === 'hot-cold' && <ol className="geo-ranks geo-hot-ranks">
       {hotRows.slice(0, 9).map(({ player, tap }, index) => <li key={player.id} className={tap?.found ? 'is-found' : undefined}>

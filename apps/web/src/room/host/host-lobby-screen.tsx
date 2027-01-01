@@ -159,10 +159,14 @@ function LobbyChecks({ files, onPlayers, state, music, onScreen, onError, onBefo
   const s = state.settings; const gr = useTexts('getting-ready');
   // The shared screen's own download: a line under it, only for the host.
   const screen = state.displayConnected && files.screen && files.screen.state !== 'ready' ? gr(files.screen.state === 'simple' ? 'simplerMap' : files.screen.state === 'slow' ? 'hostSlow' : 'gettingMap') : null;
+  // The game's files on the shared screen (load-game-media.ts): a signal only, Start never waits for it (owner, 1 Jan 2027).
+  const media = state.displayConnected ? files.screenMedia : null;
+  const loading = !media ? null : media.done + media.failed < media.total ? t('screenLoading', { done: media.done, total: media.total })
+    : media.failed ? t('screenLoadedSome', { done: media.done, total: media.total }) : t('screenLoaded', { total: media.total });
   return <ul className="hl-card hl-checks" aria-label={t('checks')}>
     <ReadyCheck players={state.players} files={files} onOpen={onPlayers} />
     {state.players.length === 0 && <Check ok={false} title={t('nobody')} sub={t('nobodySub')} />}
-    <Check ok={state.displayConnected === true} title={t(state.displayConnected ? 'screenOn' : 'screenOff')} sub={screen ?? t(state.displayConnected ? 'screenName' : 'screenOffSub')}
+    <Check ok={state.displayConnected === true} title={t(state.displayConnected ? 'screenOn' : 'screenOff')} sub={screen ?? loading ?? t(state.displayConnected ? 'screenName' : 'screenOffSub')}
       action={state.displayConnected ? undefined : <button type="button" className="hl-act" onClick={onScreen}>{t('openScreen')}</button>} />
     {state.view.music && <Check ok={s.music !== false} title={t(s.music !== false ? 'musicOn' : 'musicOff')}
       sub={s.music !== false ? (track ? t('musicLine', { track, volume: s.musicVolume }) : `${s.musicVolume}%`) : t('musicLineOff')}

@@ -18410,6 +18410,24 @@
       "de": "Du bist nicht mehr als Inhaber oder Editor angemeldet.",
       "ro": "Nu mai ești conectat ca proprietar sau editor."
     },
+    "editor-media.smallerAction": {
+      "en": "Make them smaller"
+    },
+    "editor-media.smallerBusy": {
+      "en": "Making pictures smaller: {done} of {total}"
+    },
+    "editor-media.smallerDone": {
+      "en": "Pictures made smaller: {saved} saved"
+    },
+    "editor-media.smallerMany": {
+      "en": "{count} pictures are larger than 1 MB. Smaller copies load faster on phones and the TV."
+    },
+    "editor-media.smallerOne": {
+      "en": "1 picture is larger than 1 MB. A smaller copy loads faster on phones and the TV."
+    },
+    "editor-media.smallerSome": {
+      "en": "{failed} pictures could not be made smaller; {saved} saved"
+    },
     "editor-media.song": {
       "en": "Song",
       "nl": "Song",
@@ -27232,6 +27250,15 @@
       "nl": "1 request",
       "de": "1 request",
       "ro": "1 request"
+    },
+    "host-lobby.screenLoaded": {
+      "en": "The whole game is loaded on the TV ({total} files)"
+    },
+    "host-lobby.screenLoadedSome": {
+      "en": "{done} of {total} files loaded; the rest load when their scene comes"
+    },
+    "host-lobby.screenLoading": {
+      "en": "Loading the game on the TV: {done} of {total} files"
     },
     "host-lobby.screenName": {
       "en": "The TV shows the game",

@@ -1,4 +1,5 @@
 import { COUNTRIES, geoCreditLine, geoNoBorders, type RoomSnapshot, type MinigameSettings } from '@party/contracts';
+import { smoothShape } from '../minigames/where-in-the-world/smooth-shape.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Label, Pic } from '../before-results/parts.js';
 import { asGameLanguage } from '../i18n/game-language.js';
@@ -63,7 +64,7 @@ function CountryTag({ code, flag }: { code: string; flag: string | undefined }) 
 }
 function Shape({ path }: { path: string }) {
   const box = useMemo(() => shapeBox(path), [path]);
-  return <svg className="play-shape" viewBox={box ? `${box.west} ${box.south} ${box.east - box.west} ${box.north - box.south}` : '0 0 1000 1000'} aria-hidden="true"><path d={path} /></svg>;
+  return <svg className="play-shape" viewBox={box ? `${box.west} ${box.south} ${box.east - box.west} ${box.north - box.south}` : '0 0 1000 1000'} aria-hidden="true"><path d={smoothShape(path)} /></svg>;
 }
 
 const labelOf = (code: string) => COUNTRIES.find(country => country.code === code)?.label ?? null;

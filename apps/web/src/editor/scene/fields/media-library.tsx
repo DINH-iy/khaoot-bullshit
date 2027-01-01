@@ -7,7 +7,7 @@ import { LIBRARY_ACCEPT, LIBRARY_FOLDER_MAX, LIBRARY_LIMITS, LIBRARY_TAG_MAX, LI
 import { ANSWERS_ACCEPT, isAnswersFile, readAnswersFile, sheetFile } from '../../../room-extras/before-answers-file.js';
 import { RoomApiError, roomApi } from '../../../room/api.js';
 import { AudioPlayerButton } from '../../../presentation/audio-player.js';
-import { uploadLibraryFile } from '../../../presentation/library-upload.js';
+import { LARGE_PICTURE_BYTES, makeLibraryPictureSmaller, uploadLibraryFile } from '../../../presentation/library-upload.js';
 import { songClock, useSongLengths } from '../../../presentation/song-length.js';
 import { Icon } from '../../controls/icons.js';
 import { ContextMenu, type MenuAction } from '../../controls/action-menu.js';
@@ -235,6 +235,22 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
       if (input.current) input.current.value = '';
     });
   };
+  // Pictures uploaded before they were made smaller on upload (owner, 1 Jan 2027): a smaller copy in their place, one by one.
+  const large = library?.items.filter(item => item.kind === 'image' && item.contentType !== 'image/gif' && item.byteSize > LARGE_PICTURE_BYTES) ?? [];
+  const [shrinking, setShrinking] = useState<{ done: number; total: number } | null>(null);
+  const shrinkAll = () => {
+    if (busy || !large.length) return;
+    setBusy(true); setError(''); const list = [...large]; let saved = 0; let failed = 0;
+    void (async () => {
+      for (const [index, item] of list.entries()) {
+        setShrinking({ done: index, total: list.length });
+        try { const smaller = await makeLibraryPictureSmaller(item.id); if (smaller) saved += item.byteSize - smaller.byteSize; } catch { failed++; }
+      }
+      setShrinking(null);
+      toasts.show({ id: 'media-smaller', tone: failed ? 'warn' : 'ok', text: failed ? mediaText('smallerSome', { failed, saved: size(saved) }) : mediaText('smallerDone', { saved: size(saved) }) });
+      await load();
+    })().finally(() => setBusy(false));
+  };
   // One file field: the camera button asks the phone for its camera, Upload for its files.
   const pick = (fromCamera: boolean) => {
     const field = input.current; if (!field) return;
@@ -358,6 +374,9 @@ export function MediaLibraryDialog({ current, only, title, context, onPick, scen
             {scene && !freePicture && (!only || only === 'video') && <button type="button" className="media-drop-more" disabled={busy} onClick={() => setYouTube(true)}><Icon name="youtube" size={14} />{yt('add')}</button>}
           </div>}
           {only === 'sheet' && !readOnly && <p className="media-drop-kinds">{mediaText('dropSheets')}</p>}
+          {!readOnly && !canUse && (large.length > 0 || shrinking) && <div className="media-smaller" role="status">
+            <Icon name="image" size={15} /><span>{shrinking ? mediaText('smallerBusy', { done: shrinking.done + 1, total: shrinking.total }) : mediaText(large.length === 1 ? 'smallerOne' : 'smallerMany', { count: large.length })}</span>
+            <button type="button" className="media-drop-upload" disabled={busy} onClick={shrinkAll}>{mediaText('smallerAction')}</button></div>}
           {onSlideImage && !readOnly && <label className="media-free"><input type="checkbox" role="switch" checked={freePicture}
             disabled={busy} onChange={event => setFreePicture(event.currentTarget.checked)} /><span>{pictures('free')}</span></label>}
           {error && <p role="alert" className="error">{error}</p>}

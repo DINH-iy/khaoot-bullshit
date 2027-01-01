@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { COMPASS_ARROW_AWAY, decodeCountries, geoBearing, geoScaleOf, shapePath, shapeTurn, isMapGameName, type CountryTopology, type GeoSettings } from '@party/contracts';
+import { COMPASS_ARROW_AWAY, decodeCountries, type GeoOutline, geoBearing, geoScaleOf, shapePath, shapeTurn, isMapGameName, type CountryTopology, type GeoSettings } from '@party/contracts';
 import topology from '@party/contracts/data/countries.topo.json' with { type: 'json' };
 import { askedAreaName } from '../../geo/packs.js';
 import { flagExists } from './flags.js';
@@ -11,6 +11,31 @@ import { flagExists } from './flags.js';
  * of Where & how many is asked (never the number).
  */
 const lo = decodeCountries((topology as unknown as { lo: CountryTopology }).lo);
+const hi = decodeCountries((topology as unknown as { hi: CountryTopology }).hi);
+
+type Ring = [number, number][];
+const polygonsOf = (outline: GeoOutline) => (outline.type === 'Polygon' ? [outline.coordinates] : outline.coordinates) as Ring[][];
+/** A box around an outline, its longitudes kept next to its first point (a country across the date line stays one box). */
+function boxOf(polygons: Ring[][]) {
+  const first = polygons[0]?.[0]?.[0]?.[0] ?? 0; let west = Infinity, east = -Infinity, south = Infinity, north = -Infinity;
+  for (const polygon of polygons) for (const [lon, lat] of polygon[0] ?? []) { const x = lon - 360 * Math.round((lon - first) / 360); west = Math.min(west, x); east = Math.max(east, x); south = Math.min(south, lat); north = Math.max(north, lat); }
+  return { first, west, east, south, north };
+}
+/**
+ * Whose shape?'s outline (owner, 1 Jan 2027: sharp enough to recognise): the detailed one, but only its parts where the
+ * simple one is. The detailed outlines also hold far-off islands and overseas parts (France's, the Netherlands' Caribbean
+ * islands, Alaska's Aleutians across the date line) that would shrink the country itself to a speck; the simple one as it is otherwise.
+ */
+export function shapeOutline(code: string): GeoOutline | null {
+  const simple = lo.find(country => country.code === code)?.outline; const detailed = hi.find(country => country.code === code)?.outline;
+  if (!detailed) return simple ?? null; if (!simple) return detailed;
+  const box = boxOf(polygonsOf(simple)); const marginX = (box.east - box.west) * .15 + .5; const marginY = (box.north - box.south) * .15 + .5;
+  const kept = polygonsOf(detailed).filter(polygon => {
+    const own = boxOf([polygon]); const middle = (own.west + own.east) / 2; const lon = middle - 360 * Math.round((middle - box.first) / 360); const lat = (own.south + own.north) / 2;
+    return lon >= box.west - marginX && lon <= box.east + marginX && lat >= box.south - marginY && lat <= box.north + marginY;
+  });
+  return kept.length ? { type: 'MultiPolygon', coordinates: kept } as GeoOutline : simple;
+}
 const shapes = new Map<string, string>();
 
 /**
@@ -33,8 +58,9 @@ export function playView(settings: GeoSettings, stageRunId: string) {
     const key = `${stageRunId}:${code}`;
     let path = shapes.get(key);
     if (path === undefined) {
-      const outline = lo.find(country => country.code === code)?.outline ?? (settings.answer.kind !== 'spot' ? settings.answer.outline : null);
-      path = outline ? shapePath(outline, settings.rules?.turn ? shapeTurn(stageRunId) : 0) : '';
+      const outline = shapeOutline(code) ?? (settings.answer.kind !== 'spot' ? settings.answer.outline : null);
+      const turn = settings.rules?.turn ? shapeTurn(stageRunId) : 0; const simple = lo.find(country => country.code === code)?.outline;
+      path = (outline ? shapePath(outline, turn) : '') || (simple ? shapePath(simple, turn) : '');
       shapes.set(key, path); if (shapes.size > 256) shapes.delete(shapes.keys().next().value!);
     }
     if (path) shape = { geoShape: path };

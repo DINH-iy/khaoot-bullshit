@@ -76,6 +76,12 @@ export function youtubeWatchUrl(videoId: string, startSeconds?: number): string 
 export const PublicSceneMediaSchema = SceneMediaSchema.extend({ url: z.string().regex(/^\/api\/((media|rooms\/[0-9a-f-]{36}\/assets)\/[0-9a-f-]{36}|geo\/street\/[0-9a-f-]{36}\/[0-3]|rooms\/[0-9a-f-]{36}\/board\/[0-9a-f-]{36}\/\d{1,6})$/) });
 export type PublicSceneMedia = z.infer<typeof PublicSceneMediaSchema>;
 export const sceneMediaUrl = (id: string) => `/api/media/${id}`;
+/** One library file a game uses, for the host's screen and the shared screen to load ahead (the room's `gameMedia`). */
+export const GameMediaFileSchema = z.object({ url: z.string().regex(/^\/api\/media\/[0-9a-f-]{36}$/), kind: z.enum(['image', 'audio', 'video']), bytes: z.number().int().min(0) }).strict();
+export type GameMediaFile = z.infer<typeof GameMediaFileSchema>;
+/** How far the shared screen is with loading the game's files (the host's lobby shows it); a signal only, nothing waits for it. */
+export const MediaReadySchema = z.object({ done: z.number().int().min(0).max(600), total: z.number().int().min(0).max(600), failed: z.number().int().min(0).max(600) }).strict();
+export type MediaReady = z.infer<typeof MediaReadySchema>;
 
 /** Upload limits per kind, and for the whole library (the Pi's disk). Regular uploads are served as uploaded. */
 export const LIBRARY_LIMITS = { image: 10 * 1024 * 1024, video: 80 * 1024 * 1024, audio: 25 * 1024 * 1024, sheet: 2 * 1024 * 1024, total: 4 * 1024 * 1024 * 1024 } as const;
