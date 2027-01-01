@@ -454,7 +454,7 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
         ...(ownBest !== null ? { ownBest } : {}),
         standings: totals.filter(row => row.recipientPlayerId !== null).map(row => ({ playerId: row.recipientPlayerId!, amountMilli: (row._sum.amountMilli ?? 0n).toString() })),
         ...(lastAwards.length ? { lastAwards: lastAwards.map(row => ({ playerId: row.recipientPlayerId!, amountMilli: (row._sum.amountMilli ?? 0n).toString() })) } : {}),
-        teamStandings: await teamStandings(tx, session.id, playerTotals),
+        teamStandings: await alike('teamStandings', () => teamStandings(tx, session.id, playerTotals)),
         presentation: viewPresentation(definition.presentation, entry?.stage.presentation),
         ...(shownNextScene ? { nextScene: shownNextScene } : {}),
         wheel: await wheelView(tx, session.id, definition, current, actor.data.role === 'host'),
@@ -479,7 +479,8 @@ export async function readSessionView(client: PrismaClient, trustedActor: Truste
             ...(definition.finale.picture ? { picture: definition.finale.picture } : {}), ...(definition.finale.dip === false ? { dip: false as const } : {}) } } : {}),
       });
       // Placeholders ({player}, {team}, {me}…) filled in, as picked when the scene opened.
-      return current ? filledView(view, await viewFill(tx, current, view, viewer)) : view;
+      const names = () => alike('names', () => tx.sessionPlayer.findMany({ where: { sessionId: session.id }, select: { id: true, displayName: true } }));
+      return current ? filledView(view, await viewFill(tx, current, view, viewer, async playerId => (await names()).find(row => row.id === playerId)?.displayName)) : view;
     }, { isolationLevel: 'RepeatableRead', maxWait: 2000, timeout: 5000 });
   } catch (error) { throw error instanceof GameError ? error : new GameError('GAME_UNAVAILABLE', { cause: error }); }
 }

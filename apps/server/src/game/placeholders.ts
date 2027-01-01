@@ -174,14 +174,16 @@ export async function pickPlaceholders(tx: Transaction, sessionId: string, defin
 }
 
 /** The values for one view: the scene's picks, the round, and the viewer's own name and team (players only). */
-export async function viewFill(tx: Transaction, run: { presentation: unknown }, view: SessionView, viewerId: string | null): Promise<Fill> {
+export async function viewFill(tx: Transaction, run: { presentation: unknown }, view: SessionView, viewerId: string | null,
+  // The viewer's name from the room's names, read once for every screen (views.ts), instead of a read per phone.
+  nameOf: (playerId: string) => Promise<string | undefined> = async playerId => (await tx.sessionPlayer.findUnique({ where: { id: playerId }, select: { displayName: true } }))?.displayName): Promise<Fill> {
   const stored = (run.presentation as { fill?: unknown } | null)?.fill;
   const fill: Fill = stored && typeof stored === 'object' ? { ...(stored as Fill) } : {};
   const round = view.stage?.round;
   if (round) { fill['{round}'] = String(round.number); if (round.name) fill['{roundName}'] = round.name; }
   if (viewerId) {
-    const me = await tx.sessionPlayer.findUnique({ where: { id: viewerId }, select: { displayName: true } });
-    if (me) fill['{me}'] = me.displayName;
+    const me = await nameOf(viewerId);
+    if (me !== undefined) fill['{me}'] = me;
     // This round's team, else the game's team (a round played alone in a team game).
     const team = view.stage?.teams?.teams.find(entry => entry.memberIds.includes(viewerId))?.name
       ?? view.teamStandings.find(entry => entry.memberIds.includes(viewerId))?.name;
