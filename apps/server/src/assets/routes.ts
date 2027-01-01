@@ -23,13 +23,13 @@ import { assetPath, cleanPicture, sendStored, defaultMediaDirectory, MAX_PICTURE
 import { recordProblem } from '../diagnostics/problems.js';
 import { inGallery } from '../gallery/collect.js';
 import { readGeoPlace } from '../minigames/where-in-the-world/places.js';
+import { createUploadSlots } from './upload-slots.js';
 
-const MAX_ACTIVE_UPLOADS = 4;
 
 export function registerAssetRoutes(app: FastifyInstance, client: PrismaClient, config: Config) {
   const directory = config.MEDIA_DIR ?? defaultMediaDirectory;
   const gateway = createRoomGateway(client, config); const limiter = new RateLimiter(2048);
-  let active = 0;
+  const slots = createUploadSlots();
   const status: Partial<Record<string, number>> = { UNAUTHORIZED: 401, CREDENTIAL_EXPIRED: 401, FORBIDDEN: 403, INELIGIBLE: 403, ORIGIN_REJECTED: 403, NOT_FOUND: 404, FILE_TOO_LARGE: 413, UNSUPPORTED_MEDIA: 415, RATE_LIMITED: 429, STORAGE_FULL: 507, INVALID_STATE: 409, ALREADY_SUBMITTED: 409 };
   const fail = (reply: FastifyReply, error: unknown) => {
     const code = error instanceof UploadTooLarge ? 'FILE_TOO_LARGE' : error instanceof RoomError || error instanceof GameError ? error.code : 'GAME_UNAVAILABLE';
@@ -70,8 +70,7 @@ export function registerAssetRoutes(app: FastifyInstance, client: PrismaClient, 
         roomAssert(!teams || teams.answers === 'everyone' || teams.teams.find(team => team.index === teams.ownTeamIndex)?.captainId === playerId, 'INELIGIBLE');
         const used = await client.asset.aggregate({ where: { sessionId, removedAt: null }, _sum: { byteSize: true } });
         roomAssert((used._sum.byteSize ?? 0) < SESSION_MEDIA_BYTES, 'STORAGE_FULL');
-        roomAssert(active < MAX_ACTIVE_UPLOADS, 'RATE_LIMITED');
-        active++;
+        const release = await slots.take();
         try {
           const assetId = randomUUID();
           const media = await storeUpload(request.body as Readable, directory, sessionId, assetId);
@@ -89,7 +88,7 @@ export function registerAssetRoutes(app: FastifyInstance, client: PrismaClient, 
           await Promise.all(replaced.map(asset => removeStored(directory, sessionId, asset.id).catch(() => undefined)));
           app.log.info({ event: 'asset_stored', kind: media.kind, byteSize: media.byteSize }, 'Upload stored');
           return { ok: true, data: { assetId, mediaKind } };
-        } finally { active--; }
+        } finally { release(); }
       } catch (error) {
         if (stored) await removeStored(directory, sessionId, stored.assetId).catch(() => undefined);
         return fail(reply, error);
@@ -121,8 +120,7 @@ export function registerAssetRoutes(app: FastifyInstance, client: PrismaClient, 
         roomAssert(teams?.forming && teams.ownTeamIndex !== null, 'INVALID_STATE');
         const used = await client.asset.aggregate({ where: { sessionId, removedAt: null }, _sum: { byteSize: true } });
         roomAssert((used._sum.byteSize ?? 0) < SESSION_MEDIA_BYTES, 'STORAGE_FULL');
-        roomAssert(active < MAX_ACTIVE_UPLOADS, 'RATE_LIMITED');
-        active++;
+        const release = await slots.take();
         try {
           const assetId = randomUUID();
           const sound = await storeUpload(request.body as Readable, directory, sessionId, assetId, SOUND_RULES);
@@ -131,7 +129,7 @@ export function registerAssetRoutes(app: FastifyInstance, client: PrismaClient, 
           stored = undefined;
           app.log.info({ event: 'asset_stored', kind: 'AUDIO', byteSize: sound.byteSize }, 'Team sound stored');
           return { ok: true, data: { assetId } };
-        } finally { active--; }
+        } finally { release(); }
       } catch (error) {
         if (stored) await removeStored(directory, sessionId, stored).catch(() => undefined);
         return fail(reply, error);
