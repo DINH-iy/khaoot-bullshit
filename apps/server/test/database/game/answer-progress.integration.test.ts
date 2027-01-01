@@ -6,6 +6,7 @@ import { parseDefinition } from '../../../src/game/definition.js';
 import { preparedGame } from '../../../src/game/prepared-game.js';
 import { builtInGames } from '../../../src/game/templates.js';
 import { forgetRoom } from '../../../src/game/read-share.js';
+import { createGameService } from '../../../src/game/service.js';
 import { importDefinition } from '../../../src/authoring/import.js';
 import { answer, db, fixture, hostCommand, prisma, service, start } from '../game-fixture.js';
 
@@ -227,4 +228,45 @@ describe('an answer only the count changed for', () => {
     if (QUIZZES.has(_key)) expect(told).toBeGreaterThan(0);
     if (definition === VOTES_AND_GUESSES) expect([...toldIn].sort()).toEqual(['aboutplayer', 'collect', 'mostlikely', 'vote', 'whowrote']);
   }, 180_000);
+});
+
+describe('a minigame result only the count changed for', () => {
+  const ring = Array.from({ length: 100 }, (_, index) => { const angle = index / 99 * 2 * Math.PI; return [Math.round(500 + 300 * Math.cos(angle)), Math.round(500 + 300 * Math.sin(angle))]; }).flat();
+  // Each game on the list (COUNTED_MINIGAMES), with a result it takes and how long after the start it comes.
+  const cases: { game: string; settings?: Record<string, unknown>; after: number; value: Record<string, unknown> }[] = [
+    { game: 'tap-race', settings: { seconds: 10 }, after: 13_000, value: { value: 50 } },
+    { game: 'stop-clock', after: 9_000, value: { value: 5_000 } },
+    { game: 'heads-or-tails', after: 4_000, value: { value: 1 } },
+    { game: 'count-the-dots', settings: { viewSeconds: 5, count: { mode: 'exact', value: 50 } }, after: 5_000, value: { value: 48 } },
+    { game: 'match-the-angle', after: 5_000, value: { value: 450 } },
+    { game: 'cut-the-line', after: 6_500, value: { value: 50 } },
+    { game: 'reaction', settings: { minWaitMs: 1000, maxWaitMs: 1000 }, after: 4_500, value: { value: 250 } },
+    { game: 'perfect-circle', settings: { seconds: 10 }, after: 5_000, value: { value: 3, stroke: ring } },
+    { game: 'where-in-the-world', settings: { answer: { kind: 'spot', at: { lat: 52.37, lon: 4.9 }, name: 'Amsterdam' } }, after: 5_000, value: { value: 0, pin: { lat: 52, lon: 5 } } },
+  ];
+  it('covers every game on the list', async () => {
+    const { COUNTED_MINIGAMES } = await import('../../../src/game/answer-progress.js');
+    expect(new Set(cases.map(item => item.game))).toEqual(COUNTED_MINIGAMES);
+  });
+  for (const item of cases) it(`${item.game}: tells the other phones and the screens the count and faces, exactly what their whole view gained`, async () => {
+    let now = Date.now(); const clock = () => new Date(now); const run = createGameService(prisma, undefined, clock);
+    const definition = parseDefinition({ formatVersion: 2, title: 'Minigame', startNodeKey: 'mini', edges: [],
+      nodes: [{ key: 'mini', stages: [{ key: 'main', kind: 'minigame', prompt: 'Go!', durationMs: 30_000, ready: false, game: item.game, ...(item.settings ? { settings: item.settings } : {}) }] }] });
+    const f = await fixture(3, definition);
+    const revision = async () => (await prisma.gameSession.findUniqueOrThrow({ where: { id: f.sessionId } })).revision;
+    const stageRunId = (await run.execute(f.host, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, expectedRevision: await revision(), type: 'session.start' })).stageRunId!;
+    now += item.after;
+    const watchers = [{ role: 'player' as const, playerId: f.players[2]!.id }, f.host, { role: 'display' as const, sessionId: f.sessionId }];
+    const before = await Promise.all(watchers.map(actor => readSessionView(prisma, actor, f.sessionId, clock)));
+    let own = false;
+    const receipt = await run.execute({ role: 'player', playerId: f.players[0]!.id }, { formatVersion: 1, commandId: randomUUID(), sessionId: f.sessionId, type: 'submission.submit', stageRunId, value: { kind: 'minigame', ...item.value } },
+      { ownProgress: () => { own = true; } });
+    forgetRoom(f.sessionId);
+    const after = await Promise.all(watchers.map(actor => readSessionView(prisma, actor, f.sessionId, clock)));
+    for (const [index, view] of after.entries()) { expect(apart(view)).toEqual(apart(before[index]!)); expect(view.stage!.submittedCount).toBe(1); }
+    const [notice] = await notices(f.sessionId, receipt.revision);
+    expect(notice).toMatchObject({ type: 'session.progress', payload: { submittedCount: 1, answeredIds: [f.players[0]!.id] } });
+    // The answering phone reads its own result: before the reveal some games show it changed (count the dots, the map).
+    expect(own).toBe(false);
+  });
 });

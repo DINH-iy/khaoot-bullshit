@@ -21,6 +21,14 @@ import type { AllInRead } from './auto-close.js';
  * minigame, a duel or a challenge. Checked for every built-in game by test/database/game/answer-progress.
  */
 const COUNTED_KINDS: ReadonlySet<string> = new Set(['collect', 'vote', 'whowrote', 'aboutplayer', 'mostlikely']);
+/**
+ * Minigames whose running view shows nobody else's result, only who is done: a tap race's 40 results at the same moment
+ * were 40 full notices. Not the games whose view shows others' results or shares (a team's pins, roulette's bets, lucky
+ * doors' points), nor step and team games. The answering phone still reads its own result (the view changes it before
+ * the reveal in some games). Checked one by one by test/database/game/answer-progress.
+ */
+export const COUNTED_MINIGAMES: ReadonlySet<string> = new Set(['tap-race', 'stop-clock', 'heads-or-tails', 'count-the-dots', 'match-the-angle', 'cut-the-line', 'reaction', 'perfect-circle', 'where-in-the-world']);
+const counted = (stage: { kind: string; game?: string }) => COUNTED_KINDS.has(stage.kind) || (stage.kind === 'minigame' && COUNTED_MINIGAMES.has(stage.game ?? ''));
 export type AnswerProgress = { stageRunId: string; submittedCount: number; answeredIds: string[] };
 /** The answering phone's own part: its answer as its view shows it (views.ts ownSubmission), told with the count. */
 export type OwnAnswer = { id: string; value: SubmissionValue };
@@ -72,7 +80,7 @@ export async function answerProgress(tx: Transaction, definition: GameDefinition
   sessionBefore: { state: unknown; status: string }, sessionId: string, submissionId: string | null, known?: (AllInRead & { session: { id: string; state: unknown; status: string } }) | null): Promise<(AnswerProgress & { own: OwnAnswer | null }) | null> {
   if (!before || before.status !== 'ACTIVE' || before.revealedAt || before.closedAt) return null;
   const entry = locateRunStage(definition, before);
-  if (!entry || !COUNTED_KINDS.has(entry.stage.kind)) return null;
+  if (!entry || !counted(entry.stage)) return null;
   const reuse = known && known.stage.id === before.id ? known : null;
   const read = reuse
     ? { ...reuse.stage, session: reuse.session }
@@ -88,5 +96,5 @@ export async function answerProgress(tx: Transaction, definition: GameDefinition
   if (!inRows.every(row => row.playerId && !row.teamId)) return null;
   const mine = submissionId ? submissions.find(row => row.id === submissionId) : undefined;
   const value = mine ? SubmissionValueSchema.safeParse(mine.value) : null;
-  return { stageRunId: before.id, submittedCount: inRows.length, answeredIds: inRows.map(row => row.playerId!), own: mine && value?.success ? { id: mine.id, value: value.data } : null };
+  return { stageRunId: before.id, submittedCount: inRows.length, answeredIds: inRows.map(row => row.playerId!), own: mine && value?.success && entry.stage.kind !== 'minigame' ? { id: mine.id, value: value.data } : null };
 }
