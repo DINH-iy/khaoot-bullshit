@@ -28,7 +28,7 @@ describe('Draw together notices', () => {
       const before = new Map(await Promise.all(ids.map(async id => [id, await full(id)] as const)));
       const result = await move();
       const [notice] = await prisma.outboxEvent.findMany({ where: { sessionId: f.sessionId, audience: 'PLAYER' }, orderBy: { revision: 'desc' }, take: 1 });
-      if (notice?.type !== 'session.together') { read++; return result; }
+      if (notice?.type !== 'session.play' || (notice.payload as { part: string }).part !== 'together') { read++; return result; }
       told++; const payload = notice.payload as { revision: number; stageRunId: string };
       const views = (await togetherViews(prisma, payload.stageRunId, ids))!;
       for (const id of ids) {

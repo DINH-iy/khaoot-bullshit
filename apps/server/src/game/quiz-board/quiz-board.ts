@@ -200,14 +200,16 @@ function changeable(state: QuizBoardState, lucky: boolean): NonNullable<QuizBoar
  * The board as one viewer sees it. A question is here only once its square is open, and an answer only once the host
  * shows it, except in `host`, which only the host's own screens get (never a player's phone that holds the host controls).
  */
-export async function quizBoardView(tx: Transaction, run: StageRun, stage: QuizBoardStage, viewer: { playerId: string | null; fullHost: boolean }, context: TeamContext | null): Promise<QuizBoardView | null> {
+/** What every viewer's board reads from the database, read at most once when one `reads` is shared by many viewers (quiz-board/notice.ts). */
+export interface BoardReads { present?: Promise<string[]>; totals?: Promise<(seat: string) => bigint> }
+export async function quizBoardView(tx: Transaction, run: StageRun, stage: QuizBoardStage, viewer: { playerId: string | null; fullHost: boolean }, context: TeamContext | null, reads: BoardReads = {}): Promise<QuizBoardView | null> {
   const state = readQuizBoard(run.presentation); if (!state) return null;
   const { board } = stage; const { question, last } = state;
   const power = question ? powerAt(board, state, question.place) : null;
   // All in: the question waits for the bet. Lucky: there is none, whatever is written in the square.
   const square = question && state.phase !== 'stake' && power?.kind !== 'lucky' ? squareAt(board, question.place) : null; const answerOut = state.phase === 'shown' || state.phase === 'choose';
   const judged = question && last?.turn === state.turn ? last : null;
-  const seats = question ? seatsOf(await presentIds(tx, run.sessionId), context) : [];
+  const seats = question ? seatsOf(await (reads.present ??= presentIds(tx, run.sessionId)), context) : [];
   const locked = question && viewer.playerId ? lockedUntil(question, viewer.playerId) : null;
   const finale = state.final && state.phase !== 'end' ? lastQuestion(board) : null; const seat = viewer.playerId ? seatOf(viewer.playerId, context) : null;
   const everybody = everybodyAnswers(board); const answers = question?.answers; const { order } = question ?? {}; const choices = squareChoices(square);
@@ -239,7 +241,7 @@ export async function quizBoardView(tx: Transaction, run: StageRun, stage: QuizB
     ...(viewer.playerId ? { mine: { seat, early: Boolean(question?.early.includes(viewer.playerId)), ...(locked ? { lockedUntil: locked.toISOString() } : {}),
       ...(own ? own.choice === undefined ? { text: own.text } : { choice: own.choice } : ownLast?.text === undefined ? {} : { text: ownLast.text }),
       ...(ownLast?.bet === undefined ? {} : { bet: ownLast.bet }),
-      ...(seat && (state.phase === 'bet' || state.phase === 'stake' && seat === state.picker) ? { most: (state.phase === 'bet' ? mostBet : mostStake)(board, (await totalsOf(tx, run.sessionId, context))(seat)) } : {}) } } : {}),
+      ...(seat && (state.phase === 'bet' || state.phase === 'stake' && seat === state.picker) ? { most: (state.phase === 'bet' ? mostBet : mostStake)(board, (await (reads.totals ??= totalsOf(tx, run.sessionId, context)))(seat)) } : {}) } } : {}),
     ...(viewer.fullHost ? { host: { answer: (finale ?? square)?.answer || null, change: changeable(state, Boolean(last && powerAt(board, state, last.place)?.kind === 'lucky')),
       ...(state.phase === 'check' && answers ? { answers: answers.map(({ playerId, seat: from, text, right }) => ({ playerId, seat: from, text, right })) } : {}),
       ...(state.phase === 'reveal' && finale ? { answers: state.final!.seats.map(entry => ({ playerId: entry.playerId, seat: entry.seat, text: entry.text ?? null, bet: entry.bet ?? 0,

@@ -57,7 +57,7 @@ const phoneDelay = (() => {
 
 // ---------- Measurements ----------
 const stats = {
-  join: [], answer: [], answerCodes: {}, hostCommand: [], hostDuringBurst: [], hostCodes: {}, conflicts: 0,
+  join: [], answer: [], answerCodes: {}, hostCommand: [], hostDuringBurst: [], hostCodes: {}, conflicts: 0, play: {},
   noticeToShown: [], nextToAllShown: [], nextToShown: [], sceneMissing: 0,
   sync: { player: [], host: [], display: [] }, syncBytes: { player: [], host: [], display: [] }, syncCodes: {},
   heartbeat: [], reconnect: [], reconnectSynced: [], reconnectFailed: 0, errors: {},
@@ -152,20 +152,13 @@ function screen(name, role, socket, sessionId) {
     self.view = { ...self.view, revision: input.revision, stage: { ...self.view.stage, deadlineAt: input.deadlineAt, pausedRemainingMs: input.pausedRemainingMs } };
     for (const waiter of [...waiters]) waiter();
   });
-  // As use-room.ts: a Draw together move that changed only the round's table, this phone's own part of it.
-  socket.on('room.together', input => {
+  // As use-room.ts: a move that changed only one part of its round's play (Draw together, a step game, a quiz board).
+  socket.on('room.play', input => {
     if (typeof input?.revision !== 'number' || !self.view || input.revision <= self.view.revision) return;
-    if (input.revision !== self.view.revision + 1 || self.view.stage?.id !== input.stageRunId || !self.view.stage.minigame) { request(); return; }
-    if (measuring) stats.together = (stats.together ?? 0) + 1;
-    self.view = { ...self.view, revision: input.revision, stage: { ...self.view.stage, minigame: { ...self.view.stage.minigame, together: input.together } } };
-    for (const waiter of [...waiters]) waiter();
-  });
-  // As use-room.ts: a step game's move that changed only the sides, this phone's view of them.
-  socket.on('room.steps', input => {
-    if (typeof input?.revision !== 'number' || !self.view || input.revision <= self.view.revision) return;
-    if (input.revision !== self.view.revision + 1 || self.view.stage?.id !== input.stageRunId || !self.view.stage.minigame) { request(); return; }
-    if (measuring) stats.steps = (stats.steps ?? 0) + 1;
-    self.view = { ...self.view, revision: input.revision, stage: { ...self.view.stage, minigame: { ...self.view.stage.minigame, steps: input.steps } } };
+    const stage = self.view.stage;
+    if (input.revision !== self.view.revision + 1 || stage?.id !== input.stageRunId || (input.part !== 'quizBoard' && !stage.minigame)) { request(); return; }
+    if (measuring) stats.play[input.part] = (stats.play[input.part] ?? 0) + 1;
+    self.view = { ...self.view, revision: input.revision, stage: input.part === 'quizBoard' ? { ...stage, quizBoard: input.quizBoard } : { ...stage, minigame: { ...stage.minigame, [input.part]: input[input.part] } } };
     for (const waiter of [...waiters]) waiter();
   });
   // A tap race's bars (every screen, at most four a second).
@@ -529,7 +522,7 @@ const result = {
   hostCommandMs: spread(stats.hostCommand), hostDuringAnswersMs: spread(stats.hostDuringBurst), hostFailures: stats.hostCodes, revisionConflictsRetried: stats.conflicts,
   sceneChange: { nextToPhoneMs: spread(stats.nextToShown), nextToAllPhonesMs: spread(stats.nextToAllShown), noticeToSyncedMs: spread(stats.noticeToShown), phonesThatMissedIt: stats.sceneMissing },
   syncMs: Object.fromEntries(Object.entries(stats.sync).map(([role, values]) => [role, spread(values)])),
-  syncKb: Object.fromEntries(Object.entries(stats.syncBytes).map(([role, values]) => [role, spread(values, value => Math.round(value / 102.4) / 10)])), syncFailures: stats.syncCodes, progressNotices: stats.progress ?? 0, ownProgressNotices: stats.ownProgress ?? 0, ownAnswers: stats.ownAnswers ?? 0, togetherNotices: stats.together ?? 0, stepsNotices: stats.steps ?? 0,
+  syncKb: Object.fromEntries(Object.entries(stats.syncBytes).map(([role, values]) => [role, spread(values, value => Math.round(value / 102.4) / 10)])), syncFailures: stats.syncCodes, progressNotices: stats.progress ?? 0, ownProgressNotices: stats.ownProgress ?? 0, ownAnswers: stats.ownAnswers ?? 0, playNotices: stats.play,
   heartbeatMs: spread(stats.heartbeat),
   reconnect: { dropped: dropCount, connectedMs: spread(stats.reconnect), syncedMs: spread(stats.reconnectSynced), failed: stats.reconnectFailed },
   otherErrors: stats.errors,
@@ -562,8 +555,7 @@ else {
   row('Answers told as a count only', String(result.progressNotices), 'phones that put somebody else\'s answer into their view without reading the room');
   row('Own answers told back', String(result.ownProgressNotices), 'phones that put their own answer into their view without reading the room');
   row('Answers confirmed from memory', String(result.ownAnswers), 'written behind them, with the room\'s other answers (server game/answer-desk.ts)');
-  row('Draw together notices', String(result.togetherNotices), 'a phone\'s own part of the round, no room read (server minigames/draw-together/notice.ts)');
-  row('Step game notices', String(result.stepsNotices), 'a phone\'s own view of the sides, no room read (server minigames/shared/steps/notice.ts)');
+  row('Play notices', `Draw together ${result.playNotices.together ?? 0} · step games ${result.playNotices.steps ?? 0} · quiz board ${result.playNotices.quizBoard ?? 0}`, 'a phone\'s own part of the round, no room read (server minigames/shared/notice.ts)');
   row('Heartbeat ms', ms(result.heartbeatMs));
   row(`Reconnect (${dropCount} dropped): connected ms`, ms(result.reconnect.connectedMs), `${result.reconnect.failed} did not come back`);
   row('Reconnect: room read ms', ms(result.reconnect.syncedMs), 'includes the 0.25–0.75 s reconnect wait');

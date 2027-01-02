@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import { AWARD_SECONDS, CommandReceiptSchema, GameCommandSchema, OPEN_INVITES_DEFAULT, hostPhoneMay, PLAYER_COMMANDS, SessionChangedSchema, SessionProgressSchema, SessionClockSchema, SessionOwnProgressSchema, SessionTogetherSchema, SessionStepsSchema, type CommandReceipt, type SessionOwnProgress, type GameErrorCode } from '@party/contracts';
+import { AWARD_SECONDS, CommandReceiptSchema, GameCommandSchema, OPEN_INVITES_DEFAULT, hostPhoneMay, PLAYER_COMMANDS, SessionChangedSchema, SessionProgressSchema, SessionClockSchema, SessionOwnProgressSchema, SessionPlaySchema, type CommandReceipt, type SessionOwnProgress, type GameErrorCode } from '@party/contracts';
 import { answerProgress, clockChange, onlyAnswersSince } from './answer-progress.js';
 import { authorizeRead, readForCommand } from './command-read.js';
 import type { Prisma, PrismaClient, SessionStatus } from '../generated/prisma/client.js';
@@ -15,7 +15,7 @@ import { payGameChips } from '../side-games/earnings.js';
 import { freshAwardKeys } from './undo.js';
 import { roomQueue, RoomQueueFull } from './room-queue.js';
 import { answerDesk, type AnswerRefusal, type DeskWriter, type OwnAnswer } from './answer-desk.js';
-import { onlyMinigamePartChanged } from '../minigames/shared/notice.js';
+import { onlyPlayChanged } from '../minigames/shared/notice.js';
 
 /** ACCEPTED: an answer confirmed from memory, written behind it (answer-desk.ts); a refusal after that comes as `answerRefused`. */
 export interface CommandObservation { type: string; outcome: 'COMMITTED' | 'REPLAYED' | 'ACCEPTED' | GameErrorCode; durationMs: number }
@@ -142,22 +142,21 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
           const found = runBefore && actor.data.role === 'player' ? await answerProgress(tx, definition, runBefore, sessionBefore, session.id, effect.submissionId ?? null, allIn && { ...allIn, session: sessionAfter }) : null;
           const progress = found ? { stageRunId: found.stageRunId, submittedCount: found.submittedCount, answeredIds: found.answeredIds } : null;
           const clock = runBefore && command.type === 'stage.timer' ? await clockChange(tx, definition, runBefore, sessionBefore, session.id) : null;
-          // A Draw together move that changed nothing but the round's table, or a step game's move that changed nothing but the
-          // sides' progress (no side finished): each phone is sent its own part of it (draw-together/notice.ts, steps/notice.ts).
-          const part = command.type === 'together.act' ? 'together' as const : stepsBefore !== null ? 'steps' as const : null;
+          // A move that changed nothing but one part of its round's play (Draw together's table; a step game's sides, no side
+          // finished; a player's move on a quiz board): each phone is sent that part as its own view shows it (shared/notice.ts).
+          const part = command.type === 'together.act' ? 'together' as const : stepsBefore !== null ? 'steps' as const
+            : command.type.startsWith('quizBoard.') && actor.data.role === 'player' ? 'quizBoard' as const : null;
           const partOnly = part && effect.stageRunId && !effect.awards?.length && !effect.verdict && !effect.judgments?.length && !effect.decision
             && sessionAfter.status === sessionBefore.status && JSON.stringify(sessionAfter.state) === JSON.stringify(sessionBefore.state)
             && (part !== 'steps' || stepsBefore === await stepAnswers(tx, effect.stageRunId))
-            && onlyMinigamePartChanged(read.run, await tx.stageRun.findUnique({ where: { id: effect.stageRunId } }), part);
-          const together = partOnly && part === 'together' ? SessionTogetherSchema.parse({ ...changed, type: 'session.together', stageRunId: effect.stageRunId }) : null;
-          const steps = partOnly && part === 'steps' ? SessionStepsSchema.parse({ ...changed, type: 'session.steps', stageRunId: effect.stageRunId }) : null;
+            && onlyPlayChanged(read.run, await tx.stageRun.findUnique({ where: { id: effect.stageRunId } }), part);
+          const play = partOnly ? SessionPlaySchema.parse({ ...changed, type: 'session.play', stageRunId: effect.stageRunId, part }) : null;
           // The other phones hear only the new count; the one that answered reads its room (audienceKey names it).
           // More time on an open question: the phones hear only the new end.
           const players = progress && actor.data.role === 'player'
             ? { audienceKey: `progress:${actor.data.playerId}`, type: 'session.progress', payload: SessionProgressSchema.parse({ ...changed, type: 'session.progress', ...progress }) }
             : clock ? { audienceKey: 'players', type: 'session.clock', payload: SessionClockSchema.parse({ ...changed, type: 'session.clock', ...clock }) }
-            : together ? { audienceKey: 'players', type: 'session.together', payload: together }
-            : steps ? { audienceKey: 'players', type: 'session.steps', payload: steps }
+            : play ? { audienceKey: 'players', type: 'session.play', payload: play }
             : { audienceKey: 'players', type: changed.type, payload: changed };
           // The host's screen and the shared screen gain only the count too (checked for every built-in game by
           // test/database/game/answer-progress): told as much, they do not read the room after every answer either.

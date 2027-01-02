@@ -22,7 +22,7 @@ const SCREEN_GAP_MS = 150;
 const SLOW_SYNC_MS = 60_000;
 import { MapTurnSchema, type MapTurn } from '../minigames/where-in-the-world/host-turn.js';
 import { StreetLookSchema, type StreetLook } from '../minigames/where-in-the-world/street-look.js';
-import { QuizBoardPushSchema, SessionProgressSchema, SessionOwnProgressSchema, SessionOwnAnswerSchema, SessionAnswerRefusedSchema, SessionClockSchema, SessionTogetherViewSchema, SessionStepsViewSchema, type QuizBoardPush, MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, type MediaReady, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, GameErrorCodeSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
+import { QuizBoardPushSchema, SessionProgressSchema, SessionOwnProgressSchema, SessionOwnAnswerSchema, SessionAnswerRefusedSchema, SessionClockSchema, SessionPlayViewSchema, type QuizBoardPush, MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, type MediaReady, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, GameErrorCodeSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
 
 /** How long an action may wait for the server before it shows as “Not confirmed yet”. */
 const LATE_MS = 2500;
@@ -323,25 +323,16 @@ export function useRoom(sessionId: string | undefined, display = false) {
       const next: typeof current = { ...current, view: { ...current.view, revision: event.data.revision, stage: timed } };
       latestRef.current = next; setSnapshot(next);
     });
-    // A Draw together move that changed only the round's table (server minigames/draw-together/notice.ts): this phone's
-    // own part of it, as a full read would give it.
-    socket.on('room.together', (input: unknown) => {
-      const event = SessionTogetherViewSchema.safeParse(input); const current = latestRef.current;
+    // A move that changed only one part of its round's play (server minigames/shared/notice.ts): Draw together's table,
+    // a step game's sides or a quiz board, as this phone's own view shows it (what a full read would give it).
+    socket.on('room.play', (input: unknown) => {
+      const event = SessionPlayViewSchema.safeParse(input); const current = latestRef.current;
       if (!mounted || !event.success || event.data.sessionId !== sessionId || !current || event.data.revision <= current.view.revision) return;
-      const stage = current.view.stage;
-      if (event.data.revision !== current.view.revision + 1 || !stage?.minigame || stage.id !== event.data.stageRunId) { requestSync(); return; }
-      const played: typeof stage = { ...stage, minigame: { ...stage.minigame, together: event.data.together } };
-      const next: typeof current = { ...current, view: { ...current.view, revision: event.data.revision, stage: played } };
-      latestRef.current = next; setSnapshot(next);
-    });
-    // The same for a step game (server minigames/shared/steps/notice.ts): this phone's view of the sides.
-    socket.on('room.steps', (input: unknown) => {
-      const event = SessionStepsViewSchema.safeParse(input); const current = latestRef.current;
-      if (!mounted || !event.success || event.data.sessionId !== sessionId || !current || event.data.revision <= current.view.revision) return;
-      const stage = current.view.stage;
-      if (event.data.revision !== current.view.revision + 1 || !stage?.minigame || stage.id !== event.data.stageRunId) { requestSync(); return; }
-      const played: typeof stage = { ...stage, minigame: { ...stage.minigame, steps: event.data.steps } };
-      const next: typeof current = { ...current, view: { ...current.view, revision: event.data.revision, stage: played } };
+      const stage = current.view.stage; const data = event.data;
+      if (data.revision !== current.view.revision + 1 || !stage || stage.id !== data.stageRunId || (data.part !== 'quizBoard' && !stage.minigame)) { requestSync(); return; }
+      const played: typeof stage = data.part === 'quizBoard' ? { ...stage, quizBoard: data.quizBoard }
+        : { ...stage, minigame: { ...stage.minigame!, ...(data.part === 'together' ? { together: data.together } : { steps: data.steps }) } };
+      const next: typeof current = { ...current, view: { ...current.view, revision: data.revision, stage: played } };
       latestRef.current = next; setSnapshot(next);
     });
     socket.on('room.pool-shot', input => syncIfNew(input, () => { clearTimeout(debounce); debounce = undefined; firstAsk = undefined; void sync(); }));

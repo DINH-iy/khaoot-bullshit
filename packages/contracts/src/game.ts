@@ -1013,20 +1013,20 @@ export const SessionClockSchema = z.object({
   stageRunId: GameIdSchema, deadlineAt: z.string().datetime().nullable(), pausedRemainingMs: z.number().int().nonnegative().nullable(),
 }).strict();
 
-// A Draw together move that changed nothing but the round's table (server minigames/draw-together/notice.ts): the
-// outbox row names the round; each phone is sent its own part of it as its view shows it (`together`), to put into the
-// view it has. A phone whose view is not the one just before reads the room.
-export const SessionTogetherSchema = z.object({
-  formatVersion: z.literal(1), type: z.literal('session.together'), sessionId: GameIdSchema, revision: RevisionSchema, stageRunId: GameIdSchema,
+// A move that changed nothing but one part of its round's play (server minigames/shared/notice.ts): Draw together's
+// table, a step game's sides (Hangman, Speed run, Lucky doors, Left or right…) or a quiz board. The outbox row names
+// the round and the part; each phone is sent that part as its own view shows it, to put into the view it has
+// (`stage.minigame.together`, `stage.minigame.steps`, `stage.quizBoard`). A phone whose view is not the one just before
+// reads the room.
+export const PLAY_PARTS = ['together', 'steps', 'quizBoard'] as const;
+export const SessionPlaySchema = z.object({
+  formatVersion: z.literal(1), type: z.literal('session.play'), sessionId: GameIdSchema, revision: RevisionSchema, stageRunId: GameIdSchema, part: z.enum(PLAY_PARTS),
 }).strict();
-export const SessionTogetherViewSchema = SessionTogetherSchema.extend({ together: DrawTogetherViewSchema }).strict();
-export type SessionTogetherView = z.infer<typeof SessionTogetherViewSchema>;
-// The same for a step game (Hangman, Speed run, Lucky doors, Left or right…, server minigames/shared/steps/notice.ts): a
-// move or a team vote that changed only the sides' progress, no answer and no points; each phone gets its `steps`.
-export const SessionStepsSchema = z.object({
-  formatVersion: z.literal(1), type: z.literal('session.steps'), sessionId: GameIdSchema, revision: RevisionSchema, stageRunId: GameIdSchema,
-}).strict();
-export const SessionStepsViewSchema = SessionStepsSchema.extend({ steps: StepsViewSchema }).strict();
-export type SessionStepsView = z.infer<typeof SessionStepsViewSchema>;
+export const SessionPlayViewSchema = z.discriminatedUnion('part', [
+  SessionPlaySchema.extend({ part: z.literal('together'), together: DrawTogetherViewSchema }).strict(),
+  SessionPlaySchema.extend({ part: z.literal('steps'), steps: StepsViewSchema }).strict(),
+  SessionPlaySchema.extend({ part: z.literal('quizBoard'), quizBoard: QuizBoardViewSchema }).strict(),
+]);
+export type SessionPlayView = z.infer<typeof SessionPlayViewSchema>;
 
 export { PresentationSchema };
