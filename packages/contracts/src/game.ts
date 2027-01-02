@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { NextSceneViewSchema } from './next-scene.js';
 import { DrawAnswerSchema, HeadToHeadKeySchema, HeadToHeadMoveSchema, HeadToHeadViewSchema } from './head-to-head.js';
 import { TimerStyleSchema, ColorSchema, GAME_LANGUAGES, PresentationSchema, ThemeSchema, AnimationChoiceSchema, TranslatedTextsSchema } from './presentation.js';
-import { MINIGAME_KEYS, MinigameRevealSchema, MinigameValueSchema, PublicMinigameSchema, type MinigameKey } from './minigames/shared/catalog.js';
+import { MINIGAME_KEYS, MinigameRevealSchema, MinigameValueSchema, PublicMinigameSchema, StepsViewSchema, type MinigameKey } from './minigames/shared/catalog.js';
 import { GraphPlaybackActionSchema, GraphPlaybackSchema } from './minigames/draw-the-graph/graph.js';
 import { GeoLobbyPhotosSchema, GeoRevealActionSchema, GeoRevealSchema } from './minigames/where-in-the-world/geo.js';
 import { BattleValueSchema, TerritoryStepSchema, TerritoryViewSchema, type TerritoryStep } from './geo/territory.js';
@@ -1021,5 +1021,12 @@ export const SessionTogetherSchema = z.object({
 }).strict();
 export const SessionTogetherViewSchema = SessionTogetherSchema.extend({ together: DrawTogetherViewSchema }).strict();
 export type SessionTogetherView = z.infer<typeof SessionTogetherViewSchema>;
+// The same for a step game (Hangman, Speed run, Lucky doors, Left or right…, server minigames/shared/steps/notice.ts): a
+// move or a team vote that changed only the sides' progress, no answer and no points; each phone gets its `steps`.
+export const SessionStepsSchema = z.object({
+  formatVersion: z.literal(1), type: z.literal('session.steps'), sessionId: GameIdSchema, revision: RevisionSchema, stageRunId: GameIdSchema,
+}).strict();
+export const SessionStepsViewSchema = SessionStepsSchema.extend({ steps: StepsViewSchema }).strict();
+export type SessionStepsView = z.infer<typeof SessionStepsViewSchema>;
 
 export { PresentationSchema };

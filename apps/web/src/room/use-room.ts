@@ -22,7 +22,7 @@ const SCREEN_GAP_MS = 150;
 const SLOW_SYNC_MS = 60_000;
 import { MapTurnSchema, type MapTurn } from '../minigames/where-in-the-world/host-turn.js';
 import { StreetLookSchema, type StreetLook } from '../minigames/where-in-the-world/street-look.js';
-import { QuizBoardPushSchema, SessionProgressSchema, SessionOwnProgressSchema, SessionOwnAnswerSchema, SessionAnswerRefusedSchema, SessionClockSchema, SessionTogetherViewSchema, type QuizBoardPush, MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, type MediaReady, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, GameErrorCodeSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
+import { QuizBoardPushSchema, SessionProgressSchema, SessionOwnProgressSchema, SessionOwnAnswerSchema, SessionAnswerRefusedSchema, SessionClockSchema, SessionTogetherViewSchema, SessionStepsViewSchema, type QuizBoardPush, MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, type MediaReady, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, GameErrorCodeSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
 
 /** How long an action may wait for the server before it shows as “Not confirmed yet”. */
 const LATE_MS = 2500;
@@ -331,6 +331,16 @@ export function useRoom(sessionId: string | undefined, display = false) {
       const stage = current.view.stage;
       if (event.data.revision !== current.view.revision + 1 || !stage?.minigame || stage.id !== event.data.stageRunId) { requestSync(); return; }
       const played: typeof stage = { ...stage, minigame: { ...stage.minigame, together: event.data.together } };
+      const next: typeof current = { ...current, view: { ...current.view, revision: event.data.revision, stage: played } };
+      latestRef.current = next; setSnapshot(next);
+    });
+    // The same for a step game (server minigames/shared/steps/notice.ts): this phone's view of the sides.
+    socket.on('room.steps', (input: unknown) => {
+      const event = SessionStepsViewSchema.safeParse(input); const current = latestRef.current;
+      if (!mounted || !event.success || event.data.sessionId !== sessionId || !current || event.data.revision <= current.view.revision) return;
+      const stage = current.view.stage;
+      if (event.data.revision !== current.view.revision + 1 || !stage?.minigame || stage.id !== event.data.stageRunId) { requestSync(); return; }
+      const played: typeof stage = { ...stage, minigame: { ...stage.minigame, steps: event.data.steps } };
       const next: typeof current = { ...current, view: { ...current.view, revision: event.data.revision, stage: played } };
       latestRef.current = next; setSnapshot(next);
     });

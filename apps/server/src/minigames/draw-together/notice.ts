@@ -1,8 +1,7 @@
 import type { DrawTogetherSettings, DrawTogetherView } from '@party/contracts';
-import type { PrismaClient, StageRun } from '../../generated/prisma/client.js';
+import type { PrismaClient } from '../../generated/prisma/client.js';
 import { gameDefinition, minigameRules } from '../../game/definition.js';
 import { locateRunStage } from '../../game/graph.js';
-import { readMinigameRun } from '../shared/rules.js';
 import { tableNow } from './play.js';
 import { togetherView } from './view.js';
 
@@ -11,19 +10,10 @@ import { togetherView } from './view.js';
  * reading the whole room: a guess, a vote, a bet or a verdict changes only the round's table, and with 40 phones every
  * one of them made 40 reads (Pi load test, 2 Jan 2027: most of the room reads that timed out). Only when nothing but
  * the table changed (the round's other columns and the room as they were, no points); the host's screen and the shared
- * screen read the room as before. Checked move by move by test/database/game/draw-together-notice.
+ * screen read the room as before (the check: shared/notice.ts). Checked move by move by test/database/game/draw-together-notice.
+ *
+ * Each player's part of the round as their view shows it (views.ts), read once for all of them; null if it is not Draw together.
  */
-export function onlyTableChanged(before: StageRun | null, after: StageRun | null): boolean {
-  if (!before || !after || before.id !== after.id || !readMinigameRun(before.presentation)?.together) return false;
-  const rest = (run: StageRun) => {
-    const presentation = (run.presentation ?? {}) as { minigame?: Record<string, unknown> };
-    const { together: _table, ...minigame } = presentation.minigame ?? {};
-    return JSON.stringify({ ...run, presentation: { ...presentation, minigame } });
-  };
-  return rest(before) === rest(after);
-}
-
-/** Each player's part of the round as their view shows it (views.ts), read once for all of them; null if it is not Draw together. */
 export async function togetherViews(client: PrismaClient, stageRunId: string, playerIds: readonly string[]): Promise<Map<string, DrawTogetherView> | null> {
   const run = await client.stageRun.findUnique({ where: { id: stageRunId }, include: { session: { select: { gameVersionId: true } } } });
   if (!run) return null;

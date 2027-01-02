@@ -324,6 +324,9 @@ export const StepSideViewSchema = z.object({
   own: z.unknown().optional(),
 }).strict();
 export type StepSideView = z.infer<typeof StepSideViewSchema>;
+/** A step game's progress as one screen sees it: how teams decide, and every side. */
+export const StepsViewSchema = z.object({ decides: z.enum(TEAM_DECIDES), sides: z.array(StepSideViewSchema) }).strict();
+export type StepsView = z.infer<typeof StepsViewSchema>;
 // What Lucky doors shows of a side: the door it picked (the points behind the doors stay secret until the reveal).
 export const DoorsViewSchema = z.object({ picked: z.number().int().min(0).nullable() }).strict();
 
@@ -419,7 +422,7 @@ export const PublicMinigameSchema = z.object({
   dots: z.object({ guessAt: z.string().datetime(), pattern: DotPatternSchema.optional() }).strict().optional(),
   // Pass the pencil: the turns, who draws when, each team's parts so far (everyone may watch), and when voting starts.
   // A team step game (Drive the bus…): how teams decide, and every team's progress.
-  steps: z.object({ decides: z.enum(TEAM_DECIDES), sides: z.array(StepSideViewSchema) }).strict().nullable().optional(),
+  steps: StepsViewSchema.nullable().optional(),
   // Undercover: the table everyone sees, and this phone's own word (never another's).
   undercover: z.object({ view: UndercoverViewSchema, own: UndercoverOwnSchema.optional() }).strict().optional(),
   // Draw together: what this screen may see of the round now (the server leaves out what is still secret).

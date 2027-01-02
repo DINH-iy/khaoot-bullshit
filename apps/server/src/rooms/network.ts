@@ -8,7 +8,8 @@ import { z } from 'zod';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { prepareBorders } from '../minigames/where-in-the-world/modes.js';
 import { togetherViews } from '../minigames/draw-together/notice.js';
-import { BeforeAnswersUploadSchema, RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, ChatGifSendSchema, hostPhoneMay, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, MediaStatusSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, paperTone, RoomSnapshotSchema, SessionChangedSchema, SessionProgressSchema, SessionClockSchema, SessionTogetherSchema, SessionTogetherViewSchema, SessionOwnAnswerSchema, SessionAnswerRefusedSchema, type RoomReply, type RoomSnapshot, PlayerLookSchema, defaultLook } from '@party/contracts';
+import { stepsViews } from '../minigames/shared/steps/notice.js';
+import { BeforeAnswersUploadSchema, RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, ChatGifSendSchema, hostPhoneMay, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, MediaStatusSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, paperTone, RoomSnapshotSchema, SessionChangedSchema, SessionProgressSchema, SessionClockSchema, SessionTogetherSchema, SessionTogetherViewSchema, SessionStepsSchema, SessionStepsViewSchema, SessionOwnAnswerSchema, SessionAnswerRefusedSchema, type RoomReply, type RoomSnapshot, PlayerLookSchema, defaultLook } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import type { TokenVerifier } from '../auth/auth.js';
@@ -780,16 +781,19 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
             const data = SessionClockSchema.parse(event.payload); roomAssert(data.sessionId === event.sessionId, 'INVALID_STATE');
             io.to(`player:${event.sessionId}`).emit('room.clock', data);
             announce(event.sessionId, data.revision);
-          } else if (event.type === 'session.together' && event.audience === 'PLAYER') {
-            // A Draw together move that changed only the round's table (minigames/draw-together/notice.ts): each phone its
-            // own part of it, worked out once for all of them; a phone that is not a player's own reads its room.
-            const data = SessionTogetherSchema.parse(event.payload); roomAssert(data.sessionId === event.sessionId, 'INVALID_STATE');
+          } else if ((event.type === 'session.together' || event.type === 'session.steps') && event.audience === 'PLAYER') {
+            // A Draw together move that changed only the round's table, or a step game's move that changed only the sides
+            // (minigames/draw-together/notice.ts, minigames/shared/steps/notice.ts): each phone its own part of it, worked out
+            // once for all of them; a phone that is not a player's own (the host's phone) reads its room.
+            const together = event.type === 'session.together';
+            const data = together ? SessionTogetherSchema.parse(event.payload) : SessionStepsSchema.parse(event.payload); roomAssert(data.sessionId === event.sessionId, 'INVALID_STATE');
             const phones = [...io.sockets.sockets.values()].filter(socket => { const peer = socket.data['principal'] as Principal | undefined; return peer?.sessionId === event.sessionId && peer.role === 'player'; });
             const players = [...new Set(phones.flatMap(socket => { const actor = (socket.data['principal'] as Principal).actor; return actor.role === 'player' ? [actor.playerId] : []; }))];
-            const views = await togetherViews(client, data.stageRunId, players);
+            const views: Map<string, unknown> | null = together ? await togetherViews(client, data.stageRunId, players) : await stepsViews(client, data.stageRunId, players);
             for (const socket of phones) {
-              const actor = (socket.data['principal'] as Principal).actor; const together = actor.role === 'player' ? views?.get(actor.playerId) : undefined;
-              if (together) socket.emit('room.together', SessionTogetherViewSchema.parse({ ...data, together }));
+              const actor = (socket.data['principal'] as Principal).actor; const part = actor.role === 'player' ? views?.get(actor.playerId) : undefined;
+              if (part && together) socket.emit('room.together', SessionTogetherViewSchema.parse({ ...data, together: part }));
+              else if (part) socket.emit('room.steps', SessionStepsViewSchema.parse({ ...data, steps: part }));
               else socket.emit('room.changed', SessionChangedSchema.parse({ formatVersion: 1, type: 'session.changed', sessionId: data.sessionId, revision: data.revision }));
             }
             announce(event.sessionId, data.revision);

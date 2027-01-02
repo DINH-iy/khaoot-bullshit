@@ -143,8 +143,8 @@ export async function stepDecide(play: Play, sideKey: string, step: number, forc
   return applyOption(play, run!, side, record!, voteWinner(options!, await votesFor(play, side, step), record!.captainId, play.random ?? randomInt));
 }
 
-/** Every side as screens see it. A team's vote counts only for its own members and the host; others see who has voted. */
-export async function stepView(tx: Transaction, stage: StageRun, rules: StepRules, context: TeamContext | null, playerIds: string[], viewer: { playerId: string | null; host: boolean; revealed?: boolean }): Promise<{ decides: TeamDecides; sides: StepSideView[] }> {
+/** What every screen's view of the sides is made from: read once, then shaped for each viewer (stepsFor). */
+export async function readSteps(tx: Transaction, stage: StageRun, rules: StepRules, context: TeamContext | null, playerIds: string[]) {
   const run = readMinigameRun(stage.presentation); const game = gameOf(rules); const sides = sidesOf(context, playerIds);
   const rows = await tx.submission.findMany({ where: { stageRunId: stage.id, OR: [{ slotKey: { startsWith: 'vote-' } }, { slotKey: 'answer' }] }, select: { playerId: true, teamId: true, slotKey: true, value: true } });
   const teamNames = new Map((await tx.sessionTeam.findMany({ where: { id: { in: sides.flatMap(side => side.teamId ? [side.teamId] : []) } }, select: { id: true, name: true } })).map(team => [team.id, team.name]));
@@ -156,6 +156,16 @@ export async function stepView(tx: Transaction, stage: StageRun, rules: StepRule
   const open = openSteps(game, rules, run, sides);
   const allDone = !run || states.every(state => game.options(state, rules.settings, run) === null);
   const extras = game.extras?.(states.map(state => ({ state, done: run ? game.options(state, rules.settings, run) === null : false })), rules.settings) ?? sides.map(() => 0);
+  return { stage, rules, context, run, game, sides, rows, teamNames, playerNames, states, open, allDone, extras };
+}
+export type StepsRead = Awaited<ReturnType<typeof readSteps>>;
+
+/** Every side as screens see it. A team's vote counts only for its own members and the host; others see who has voted. */
+export async function stepView(tx: Transaction, stage: StageRun, rules: StepRules, context: TeamContext | null, playerIds: string[], viewer: { playerId: string | null; host: boolean; revealed?: boolean }): Promise<{ decides: TeamDecides; sides: StepSideView[] }> {
+  return stepsFor(await readSteps(tx, stage, rules, context, playerIds), viewer);
+}
+
+export function stepsFor({ stage, rules, context, run, game, sides, rows, teamNames, playerNames, states, open, allDone, extras }: StepsRead, viewer: { playerId: string | null; host: boolean; revealed?: boolean }): { decides: TeamDecides; sides: StepSideView[] } {
   return { decides: rules.decide, sides: sides.map((side, at) => {
     const record = run?.steps?.[side.key] ?? null; const state = states[at]; const extra = extras[at] ?? 0;
     const options = run ? game.options(state, rules.settings, run) : null; const step = record?.step ?? 0;

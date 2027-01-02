@@ -160,6 +160,14 @@ function screen(name, role, socket, sessionId) {
     self.view = { ...self.view, revision: input.revision, stage: { ...self.view.stage, minigame: { ...self.view.stage.minigame, together: input.together } } };
     for (const waiter of [...waiters]) waiter();
   });
+  // As use-room.ts: a step game's move that changed only the sides, this phone's view of them.
+  socket.on('room.steps', input => {
+    if (typeof input?.revision !== 'number' || !self.view || input.revision <= self.view.revision) return;
+    if (input.revision !== self.view.revision + 1 || self.view.stage?.id !== input.stageRunId || !self.view.stage.minigame) { request(); return; }
+    if (measuring) stats.steps = (stats.steps ?? 0) + 1;
+    self.view = { ...self.view, revision: input.revision, stage: { ...self.view.stage, minigame: { ...self.view.stage.minigame, steps: input.steps } } };
+    for (const waiter of [...waiters]) waiter();
+  });
   // A tap race's bars (every screen, at most four a second).
   socket.on('minigame.progress', () => { if (measuring) stats.raceBars++; });
   socket.on('presence.changed', request);
@@ -521,7 +529,7 @@ const result = {
   hostCommandMs: spread(stats.hostCommand), hostDuringAnswersMs: spread(stats.hostDuringBurst), hostFailures: stats.hostCodes, revisionConflictsRetried: stats.conflicts,
   sceneChange: { nextToPhoneMs: spread(stats.nextToShown), nextToAllPhonesMs: spread(stats.nextToAllShown), noticeToSyncedMs: spread(stats.noticeToShown), phonesThatMissedIt: stats.sceneMissing },
   syncMs: Object.fromEntries(Object.entries(stats.sync).map(([role, values]) => [role, spread(values)])),
-  syncKb: Object.fromEntries(Object.entries(stats.syncBytes).map(([role, values]) => [role, spread(values, value => Math.round(value / 102.4) / 10)])), syncFailures: stats.syncCodes, progressNotices: stats.progress ?? 0, ownProgressNotices: stats.ownProgress ?? 0, ownAnswers: stats.ownAnswers ?? 0, togetherNotices: stats.together ?? 0,
+  syncKb: Object.fromEntries(Object.entries(stats.syncBytes).map(([role, values]) => [role, spread(values, value => Math.round(value / 102.4) / 10)])), syncFailures: stats.syncCodes, progressNotices: stats.progress ?? 0, ownProgressNotices: stats.ownProgress ?? 0, ownAnswers: stats.ownAnswers ?? 0, togetherNotices: stats.together ?? 0, stepsNotices: stats.steps ?? 0,
   heartbeatMs: spread(stats.heartbeat),
   reconnect: { dropped: dropCount, connectedMs: spread(stats.reconnect), syncedMs: spread(stats.reconnectSynced), failed: stats.reconnectFailed },
   otherErrors: stats.errors,
@@ -555,6 +563,7 @@ else {
   row('Own answers told back', String(result.ownProgressNotices), 'phones that put their own answer into their view without reading the room');
   row('Answers confirmed from memory', String(result.ownAnswers), 'written behind them, with the room\'s other answers (server game/answer-desk.ts)');
   row('Draw together notices', String(result.togetherNotices), 'a phone\'s own part of the round, no room read (server minigames/draw-together/notice.ts)');
+  row('Step game notices', String(result.stepsNotices), 'a phone\'s own view of the sides, no room read (server minigames/shared/steps/notice.ts)');
   row('Heartbeat ms', ms(result.heartbeatMs));
   row(`Reconnect (${dropCount} dropped): connected ms`, ms(result.reconnect.connectedMs), `${result.reconnect.failed} did not come back`);
   row('Reconnect: room read ms', ms(result.reconnect.syncedMs), 'includes the 0.25–0.75 s reconnect wait');
