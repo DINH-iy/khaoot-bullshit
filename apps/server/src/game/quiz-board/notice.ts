@@ -3,7 +3,7 @@ import type { PrismaClient } from '../../generated/prisma/client.js';
 import { gameDefinition } from '../definition.js';
 import { locateRunStage } from '../graph.js';
 import { teamContext } from '../teams/team-views.js';
-import { quizBoardView, type BoardReads } from './quiz-board.js';
+import { playerBoards } from './quiz-board.js';
 
 /**
  * A quiz board's player moves (a buzz, an answer when everybody answers, a bet, a pick) told to the phones as their own
@@ -19,7 +19,5 @@ export async function boardViews(client: PrismaClient, stageRunId: string, playe
   if (!run) return null;
   const entry = locateRunStage(await gameDefinition(client, run.session.gameVersionId), run);
   if (entry?.stage.kind !== 'quizboard') return null;
-  const context = await teamContext(client as never, run); const reads: BoardReads = {}; const views = new Map<string, QuizBoardView>();
-  for (const playerId of playerIds) { const view = await quizBoardView(client as never, run, entry.stage, { playerId, fullHost: false }, context, reads); if (!view) return null; views.set(playerId, view); }
-  return views;
+  return playerBoards(client as never, run, entry.stage, playerIds, await teamContext(client as never, run));
 }
