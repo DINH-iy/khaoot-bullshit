@@ -156,7 +156,7 @@ function screen(name, role, socket, sessionId) {
   socket.on('room.play', input => {
     if (typeof input?.revision !== 'number' || !self.view || input.revision <= self.view.revision) return;
     const stage = self.view.stage;
-    if (input.revision !== self.view.revision + 1 || stage?.id !== input.stageRunId || (input.part !== 'quizBoard' && !stage.minigame)) { request(); return; }
+    if (self.view.revision < (input.from ?? input.revision) - 1 || stage?.id !== input.stageRunId || (input.part !== 'quizBoard' && !stage.minigame)) { request(); return; }
     if (measuring) stats.play[input.part] = (stats.play[input.part] ?? 0) + 1;
     self.view = { ...self.view, revision: input.revision, stage: input.part === 'quizBoard' ? { ...stage, quizBoard: input.quizBoard } : { ...stage, minigame: { ...stage.minigame, [input.part]: input[input.part] } } };
     for (const waiter of [...waiters]) waiter();

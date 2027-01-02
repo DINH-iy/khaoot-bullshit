@@ -10,6 +10,7 @@ import { prepareBorders } from '../minigames/where-in-the-world/modes.js';
 import { togetherViews } from '../minigames/draw-together/notice.js';
 import { stepsViews } from '../minigames/shared/steps/notice.js';
 import { boardViews } from '../game/quiz-board/notice.js';
+import { playRuns } from './play-runs.js';
 import { BeforeAnswersUploadSchema, RoomWordsSchema, CHAT_PICTURE_MAX_BYTES, ChatModerationSchema, ChatSendSchema, ChatGifSendSchema, hostPhoneMay, ClaimRoomSchema, CommandReceiptSchema, ConnectRoomSchema, RoomCodeSchema, RoomLookSchema, RoomSettingsSchema, MusicProgressSchema, MediaStatusSchema, SeatDecisionSchema, SeatListSchema, ExpectedPeopleSchema, GameIdSchema, HeartbeatSchema, paperTone, RoomSnapshotSchema, SessionChangedSchema, SessionProgressSchema, SessionClockSchema, SessionPlaySchema, SessionPlayViewSchema, SessionOwnAnswerSchema, SessionAnswerRefusedSchema, type RoomReply, type RoomSnapshot, PlayerLookSchema, defaultLook } from '@party/contracts';
 import type { Config } from '../config.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
@@ -749,8 +750,9 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
       if (!sessions.length) return;
       const events = await client.outboxEvent.findMany({ where: { sessionId: { in: sessions }, publishedAt: null, attempts: { lt: 5 }, availableAt: { lte: new Date() } }, orderBy: [{ createdAt: 'asc' }, { revision: 'asc' }, { eventIndex: 'asc' }], take: 100 });
       // Sent in order; then marked sent together (one write for the lot, not one per notice).
-      const sent: string[] = [];
+      const sent: string[] = []; const runs = playRuns(events);
       for (const event of events) {
+        if (runs.skip.has(event.id)) { sent.push(event.id); continue; } // a later play notice of the same run covers it
         try {
           if (event.type === 'session.changed') {
             const data = SessionChangedSchema.parse(event.payload); roomAssert(data.sessionId === event.sessionId, 'INVALID_STATE');
@@ -793,7 +795,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
               : data.part === 'steps' ? await stepsViews(client, data.stageRunId, players) : await boardViews(client, data.stageRunId, players);
             for (const socket of phones) {
               const actor = (socket.data['principal'] as Principal).actor; const part = actor.role === 'player' ? views?.get(actor.playerId) : undefined;
-              if (part) socket.emit('room.play', SessionPlayViewSchema.parse({ ...data, [data.part]: part }));
+              if (part) socket.emit('room.play', SessionPlayViewSchema.parse({ ...data, ...(runs.from.has(event.id) ? { from: runs.from.get(event.id) } : {}), [data.part]: part }));
               else socket.emit('room.changed', SessionChangedSchema.parse({ formatVersion: 1, type: 'session.changed', sessionId: data.sessionId, revision: data.revision }));
             }
             announce(event.sessionId, data.revision);

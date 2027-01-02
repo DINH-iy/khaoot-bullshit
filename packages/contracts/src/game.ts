@@ -1021,6 +1021,8 @@ export const SessionClockSchema = z.object({
 export const PLAY_PARTS = ['together', 'steps', 'quizBoard'] as const;
 export const SessionPlaySchema = z.object({
   formatVersion: z.literal(1), type: z.literal('session.play'), sessionId: GameIdSchema, revision: RevisionSchema, stageRunId: GameIdSchema, part: z.enum(PLAY_PARTS),
+  // Sent for a run of such notices (server rooms/play-runs.ts): a view at any revision from `from` - 1 on takes it.
+  from: RevisionSchema.optional(),
 }).strict();
 export const SessionPlayViewSchema = z.discriminatedUnion('part', [
   SessionPlaySchema.extend({ part: z.literal('together'), together: DrawTogetherViewSchema }).strict(),
