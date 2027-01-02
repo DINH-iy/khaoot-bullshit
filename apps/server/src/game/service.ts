@@ -36,13 +36,15 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
     desk: { pending: answerDesk.pending, receipt: answerDesk.receipt, settleAll: answerDesk.settleAll },
     /**
      * `told.ownProgress`: an answer that changed nothing but the count, with the answer as the answering phone's view shows it (answer-progress.ts); called once it is committed.
+     * `told.receivedAt`: when the command reached the server, if that was before now.
      * `told.early`: a player's answer may be confirmed from memory and written behind (answer-desk.ts); it is called with
      * the answer as the phone's view shows it, before the receipt comes back. Without it every command is saved first.
      */
-    async execute(trustedActor: TrustedActor, input: unknown, told?: { ownProgress?: (progress: SessionOwnProgress) => void; early?: (own: OwnAnswer) => void }): Promise<CommandReceipt> {
+    async execute(trustedActor: TrustedActor, input: unknown, told?: { ownProgress?: (progress: SessionOwnProgress) => void; early?: (own: OwnAnswer) => void; receivedAt?: Date }): Promise<CommandReceipt> {
       const start = performance.now();
-      // Receipt time decides deadlines; lock or database delay never makes an on-time answer late.
-      const receivedAt = clock();
+      // Receipt time decides deadlines (and a buzz's early lock); lock or database delay never makes an on-time answer
+      // late. `told.receivedAt`: when the command reached the server (network.ts), before its sign-in was checked.
+      const receivedAt = told?.receivedAt ?? clock();
       let type = 'invalid';
       let outcome: CommandObservation['outcome'] = 'GAME_UNAVAILABLE';
       try {

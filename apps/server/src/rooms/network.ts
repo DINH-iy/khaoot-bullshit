@@ -24,6 +24,7 @@ import { readBenchQuestions } from '../game/bench-jump.js';
 import { QUESTION_KINDS, readHostOrder, readQuestionNumber, readSceneNumber } from '../game/running-order.js';
 import { nextUpFor } from '../game/next-scene/play.js';
 import { quizBoardPush } from '../game/quiz-board/push.js';
+import { createArrivalOrder } from './arrival-order.js';
 import { librarySheet, playsBeforeAnswers } from '../game/show/who-wrote.js';
 import { addSheet, answerSheets, answersWithIds, keepWhoWroteResults } from '../assets/sheets.js';
 import { defaultMediaDirectory } from '../assets/media.js';
@@ -609,6 +610,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     // Oldest first (insertion order): bounded, so a busy night never grows it without end.
     for (const [key, at] of lastSeen) { if (lastSeen.size <= 20_000 && now - at < 3_600_000) break; lastSeen.delete(key); }
   };
+  const buzzTurn = createArrivalOrder();
   io.on('connection', socket => {
     const original = socket.data['principal'] as Principal; const id = original.sessionId;
     noteConnect(original.id);
@@ -674,20 +676,26 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
     });
     socket.on('room.command', (input: unknown, ack: unknown) => {
       if (typeof ack !== 'function') return;
+      // The moment it came in: deadlines and a buzz's early lock go by it, not by when its sign-in check was done.
+      const arrivedAt = new Date();
       // The same command again while it is still being done (the phone had no confirmation within 5 s and sent it again, with
       // the same id): it gets that result the moment it is ready. Refused as busy, the phone waited 1, 2, 4… s more to try
       // again (Pi load test, 1 Jan 2027). Another command meanwhile is still refused: one at a time per connection.
       const commandId = (input as { commandId?: unknown } | null)?.commandId;
       if (commanding) { if (typeof commandId === 'string' && commanding.commandId === commandId) void commanding.reply.then(reply => ack(reply)); else ack({ ok: false, error: { code: 'RATE_LIMITED' } }); return; }
-      const reply: Promise<RoomReply<unknown>> = (async () => { const principal = await current(); roomAssert(input && typeof input === 'object' && (input as { sessionId?: string }).sessionId === id, 'FORBIDDEN');
+      // Buzzers go into the game in the order they came in (quiz board: the first buzz answers). Each one's sign-in is
+      // checked meanwhile, as for any command, but one whose check took longer can no longer overtake an earlier buzz.
+      const turn = (input as { type?: unknown } | null)?.type === 'quizBoard.buzz' ? buzzTurn(id) : null;
+      const reply: Promise<RoomReply<unknown>> = (async () => { const principal = await current().catch(error => { turn?.done(); throw error; }); roomAssert(input && typeof input === 'object' && (input as { sessionId?: string }).sessionId === id, 'FORBIDDEN');
         const { type, move, action } = input as { type?: string; move?: { game?: string }; action?: unknown };
+        if (turn) await turn.ready;
         const delegated = principal.role === 'player' && hostPhoneMay({ type, action });
         // An answer that changed nothing but the count: this phone gets the count and its own answer just before the
         // confirmation (same connection, so in that order) and need not read its room (game/answer-progress.ts).
         // An answer the room can confirm from memory (game/answer-desk.ts): this phone gets its answer just before the
         // confirmation, and the count when the answers are written.
         const receipt = await service.execute(delegated ? await hostPhoneActor(principal) : principal.actor, input,
-          { ownProgress: progress => { if (principal.role === 'player') socket.emit('room.own-progress', progress); },
+          { receivedAt: arrivedAt, ownProgress: progress => { if (principal.role === 'player') socket.emit('room.own-progress', progress); },
             ...(principal.role === 'player' && !delegated ? { early: (own: { stageRunId: string; ownSubmission: unknown }) => { socket.emit('room.own-answer', SessionOwnAnswerSchema.parse({ formatVersion: 1, type: 'session.own-answer', sessionId: id, ...own })); } } : {}) });
         // The outbox remains the durable fallback. Watching clients can fetch this committed shot immediately.
         if (type === 'duel.move' && move?.game === 'eight-ball') {
@@ -698,7 +706,7 @@ export function registerRoomNetworking(app: FastifyInstance, client: PrismaClien
           const now = await quizBoardPush(client, (input as { stageRunId: string }).stageRunId, receipt.revision).catch(() => null);
           if (now) io.to(`session:${id}`).emit('quiz-board.now', now);
         }
-        return receipt; })()
+        return receipt; })().finally(() => turn?.done())
         .then(data => ({ ok: true as const, data }), error => failure(error, socketPlace(`room.command ${typeof (input as { type?: unknown } | null)?.type === 'string' ? String((input as { type: string }).type).slice(0, 40) : '?'}`))).finally(() => { commanding = undefined; });
       commanding = { commandId, reply }; void reply.then(answer => ack(answer));
     });
