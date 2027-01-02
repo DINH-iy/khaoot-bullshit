@@ -149,7 +149,8 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
           const partOnly = part && effect.stageRunId && !effect.awards?.length && !effect.verdict && !effect.judgments?.length && !effect.decision
             && sessionAfter.status === sessionBefore.status && JSON.stringify(sessionAfter.state) === JSON.stringify(sessionBefore.state)
             && (part !== 'steps' || stepsBefore === await stepAnswers(tx, effect.stageRunId))
-            && onlyPlayChanged(read.run, await tx.stageRun.findUnique({ where: { id: effect.stageRunId } }), part);
+            // A quiz board's command says so itself (it writes only the board unless the board ended): no read inside the room's lock.
+            && (part === 'quizBoard' ? effect.boardOnly === true : onlyPlayChanged(read.run, await tx.stageRun.findUnique({ where: { id: effect.stageRunId } }), part));
           const play = partOnly ? SessionPlaySchema.parse({ ...changed, type: 'session.play', stageRunId: effect.stageRunId, part }) : null;
           // The other phones hear only the new count; the one that answered reads its room (audienceKey names it).
           // More time on an open question: the phones hear only the new end.

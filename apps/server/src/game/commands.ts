@@ -65,6 +65,8 @@ export interface Effect {
   undo?: StepUndo | undefined;
   // Next after a Who wrote this? round's last card: that run, for the round's results spreadsheet (written after commit).
   whoWroteDone?: string;
+  // A quiz board move that wrote nothing but the board (and its kept answers): the phones are told their board (shared/notice.ts).
+  boardOnly?: true;
 }
 
 // `number` counts runs in this session (1, 2, 3…); on a branching game it is not a position in the definition.
@@ -694,7 +696,7 @@ export async function applyCommand(tx: Transaction, session: GameSession, defini
       await tx.stageRun.update({ where: { id: stage.id }, data: { status: 'CLOSED', closedAt: now, ...timerColumns(null, false, now) } });
       await reveal(tx, stage, now, { definition, mode: session.mode });
     }
-    return { ...empty, stageRunId: stage.id, awards: played.awards };
+    return { ...empty, stageRunId: stage.id, awards: played.awards, ...(played.ended ? {} : { boardOnly: true as const }) };
   }
   if (command.type === 'stage.close' && entry.stage.kind === 'quizboard') {
     // The host ends the board early, whatever is on it: the points given so far stay, and the scene shows its result.
