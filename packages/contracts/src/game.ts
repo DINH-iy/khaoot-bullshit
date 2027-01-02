@@ -15,7 +15,7 @@ import { PlayerLookSchema } from './players.js';
 import { DrawingSchema } from './drawing.js';
 import { SlideImagesSchema, type SlideImage } from './slide-images.js';
 import { GameKeySchema } from './game-key.js';
-import { DRAW_FRAMES_MAX, DRAW_PHASES, DRAW_VERDICTS, DrawGuessSchema } from './minigames/draw-together/draw-together.js';
+import { DRAW_FRAMES_MAX, DRAW_PHASES, DRAW_VERDICTS, DrawGuessSchema, DrawTogetherViewSchema } from './minigames/draw-together/draw-together.js';
 import { RoundPartsSchema, ScenePrimaryTextPlacementSchema, SceneTextBoxPlacementSchema, SceneTextMarksSchema, ScenePromptSchema, SceneTextBoxesSchema, SceneTextStyleSchema, SceneTitleSchema, type SceneTextBox } from './scene-text.js';
 import { MediaLayoutSchema, PublicMusicSchema, PublicSceneMediaSchema, YouTubeClipSchema } from './media.js';
 
@@ -1012,5 +1012,14 @@ export const SessionClockSchema = z.object({
   formatVersion: z.literal(1), type: z.literal('session.clock'), sessionId: GameIdSchema, revision: RevisionSchema,
   stageRunId: GameIdSchema, deadlineAt: z.string().datetime().nullable(), pausedRemainingMs: z.number().int().nonnegative().nullable(),
 }).strict();
+
+// A Draw together move that changed nothing but the round's table (server minigames/draw-together/notice.ts): the
+// outbox row names the round; each phone is sent its own part of it as its view shows it (`together`), to put into the
+// view it has. A phone whose view is not the one just before reads the room.
+export const SessionTogetherSchema = z.object({
+  formatVersion: z.literal(1), type: z.literal('session.together'), sessionId: GameIdSchema, revision: RevisionSchema, stageRunId: GameIdSchema,
+}).strict();
+export const SessionTogetherViewSchema = SessionTogetherSchema.extend({ together: DrawTogetherViewSchema }).strict();
+export type SessionTogetherView = z.infer<typeof SessionTogetherViewSchema>;
 
 export { PresentationSchema };

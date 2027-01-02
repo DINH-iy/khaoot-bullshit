@@ -22,7 +22,7 @@ const SCREEN_GAP_MS = 150;
 const SLOW_SYNC_MS = 60_000;
 import { MapTurnSchema, type MapTurn } from '../minigames/where-in-the-world/host-turn.js';
 import { StreetLookSchema, type StreetLook } from '../minigames/where-in-the-world/street-look.js';
-import { QuizBoardPushSchema, SessionProgressSchema, SessionOwnProgressSchema, SessionOwnAnswerSchema, SessionAnswerRefusedSchema, SessionClockSchema, type QuizBoardPush, MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, type MediaReady, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, GameErrorCodeSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
+import { QuizBoardPushSchema, SessionProgressSchema, SessionOwnProgressSchema, SessionOwnAnswerSchema, SessionAnswerRefusedSchema, SessionClockSchema, SessionTogetherViewSchema, type QuizBoardPush, MediaControlSchema, MediaStatusSchema, type MediaControl, type MediaStatus, type MediaReady, MusicProgressSchema, type MusicProgress, CommandReceiptSchema, GameCommandSchema, GameErrorCodeSchema, type TogetherStroke, HeartbeatReplySchema, RoomFilesSchema, type FilesState, type RoomFiles, RoomSnapshotSchema, SessionChangedSchema, type GameCommand, type PoolAim, type RoomReply, type RoomSnapshot, type HotWord } from '@party/contracts';
 
 /** How long an action may wait for the server before it shows as “Not confirmed yet”. */
 const LATE_MS = 2500;
@@ -321,6 +321,17 @@ export function useRoom(sessionId: string | undefined, display = false) {
       if (event.data.revision !== current.view.revision + 1 || !stage || stage.id !== event.data.stageRunId) { requestSync(); return; }
       const timed: typeof stage = Object.assign({}, stage, { deadlineAt: event.data.deadlineAt, pausedRemainingMs: event.data.pausedRemainingMs });
       const next: typeof current = { ...current, view: { ...current.view, revision: event.data.revision, stage: timed } };
+      latestRef.current = next; setSnapshot(next);
+    });
+    // A Draw together move that changed only the round's table (server minigames/draw-together/notice.ts): this phone's
+    // own part of it, as a full read would give it.
+    socket.on('room.together', (input: unknown) => {
+      const event = SessionTogetherViewSchema.safeParse(input); const current = latestRef.current;
+      if (!mounted || !event.success || event.data.sessionId !== sessionId || !current || event.data.revision <= current.view.revision) return;
+      const stage = current.view.stage;
+      if (event.data.revision !== current.view.revision + 1 || !stage?.minigame || stage.id !== event.data.stageRunId) { requestSync(); return; }
+      const played: typeof stage = { ...stage, minigame: { ...stage.minigame, together: event.data.together } };
+      const next: typeof current = { ...current, view: { ...current.view, revision: event.data.revision, stage: played } };
       latestRef.current = next; setSnapshot(next);
     });
     socket.on('room.pool-shot', input => syncIfNew(input, () => { clearTimeout(debounce); debounce = undefined; firstAsk = undefined; void sync(); }));
