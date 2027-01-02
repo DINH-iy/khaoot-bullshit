@@ -13,6 +13,7 @@ import { parseArgs } from 'node:util';
 import { loadLocalEnvironment } from '../database/environment.mjs';
 import { connectRoom, cookieJar, emitReply, mixedGame, quizDefinition, request, sleep, spread } from './client.mjs';
 import { driveHost, minigameLabels, minigameScenes, playMinigame as playGame } from './minigames.mjs';
+import { boardLabels, boardScenes, playBoard } from './quiz-board.mjs';
 
 const { values: options } = parseArgs({ options: {
   url: { type: 'string', default: 'http://127.0.0.1:4173' },
@@ -35,7 +36,7 @@ if (options.help) {
 }
 const num = (name, min, max) => { const value = Number(options[name]); if (!Number.isInteger(value) || value < min || value > max) throw new Error(`--${name} must be a whole number from ${min} to ${max}.`); return value; };
 const uploadMbps = num('upload-mbps', 0, 1000); const phoneCount = num('phones', 1, 500); const questions = num('questions', 1, 50); const burstMs = num('burst-ms', 0, 60000); const dropCount = Math.min(num('drop', 0, 500), phoneCount);
-if (!['mix', 'minigames', 'all', 'quiz'].includes(options.game)) throw new Error('--game must be mix (a game night with every kind of scene), minigames (every minigame), all (both) or quiz (--questions choice questions).');
+if (!['mix', 'minigames', 'all', 'quiz', 'board'].includes(options.game)) throw new Error('--game must be mix (a game night with every kind of scene), minigames (every minigame), all (both), board (Jeopardy: buzzers and everybody answers) or quiz (--questions choice questions).');
 const mix = options.game !== 'quiz';
 const base = options.url.replace(/\/+$/, ''); const origin = options.origin ?? new URL(base).origin;
 loadLocalEnvironment();
@@ -63,6 +64,8 @@ const stats = {
   // --game mix: each kind of scene on its own (answers, how long Next took to reach every phone).
   scenes: new Map(),
   // Pictures and drawings: sending them (as the app does; a refusal as busy is tried again by hand, as a player would) and loading them.
+  // Jeopardy: a buzz's confirmation, from Open to a phone seeing the buzzers open, and whether the first tap answered.
+  board: { buzz: [], answer: [], seenOpen: [], questions: 0, firstWon: 0, overtaken: [] },
   upload: [], uploadCodes: {}, uploadRetries: 0, liveTaps: 0, raceBars: 0, gameNotes: {}, pictures: [], pictureBytes: 0, pictureCodes: {},
 };
 const sceneStats = label => { if (!stats.scenes.has(label)) stats.scenes.set(label, { answer: [], codes: {}, next: [], scenes: 0, sync: [], syncFailed: 0 }); return stats.scenes.get(label); };
@@ -140,6 +143,8 @@ function screen(name, role, socket, sessionId) {
     if (self.view?.ownSubmission?.id === input?.submissionId) self.view = { ...self.view, ownSubmission: null };
     request();
   });
+  // As quiz-board/live.ts: the buzzers open, or who was first, told before the room is read.
+  socket.on('quiz-board.now', input => { self.boardNow = input; for (const waiter of [...waiters]) waiter(); });
   // As use-room.ts: more time on an open question, the new end put into the view.
   socket.on('room.clock', input => {
     if (typeof input?.revision !== 'number' || !self.view || input.revision <= self.view.revision) return;
@@ -302,13 +307,16 @@ async function run() {
 let labelOf = () => null;
 // The game night: the mixed game, every minigame (minigames.mjs), or the one after the other.
 function gameNight(title) {
-  const mixed = mixedGame({ title, seconds: 60 }); if (options.game === 'mix') return mixed;
-  const night = JSON.parse(mixed.text); const games = minigameScenes(60, { phones: phoneCount, ...(options.game === 'minigames' ? { skip: [] } : {}) });
-  night.scenes = options.game === 'all' ? [...night.scenes, ...games] : games;
-  return { text: JSON.stringify(night), labelOf: prompt => minigameLabels.find(([start]) => typeof prompt === 'string' && prompt.startsWith(start))?.[1] ?? mixed.labelOf(prompt) };
+  const mixed = mixedGame({ title, seconds: 60 }); const night = JSON.parse(mixed.text);
+  const labels = [...minigameLabels, ...boardLabels];
+  const labelOf = prompt => labels.find(([start]) => typeof prompt === 'string' && prompt.startsWith(start))?.[1] ?? mixed.labelOf(prompt);
+  if (options.game === 'mix') night.scenes = [...night.scenes, ...boardScenes()];
+  else if (options.game === 'board') night.scenes = boardScenes();
+  else { const games = minigameScenes(60, { phones: phoneCount, ...(options.game === 'minigames' ? { skip: [] } : {}) }); night.scenes = options.game === 'all' ? [...night.scenes, ...boardScenes(), ...games] : games; }
+  return { text: JSON.stringify(night), labelOf };
 }
 // What minigames.mjs needs to play a round as the app does.
-const gameHelpers = { command: (device, body) => command(device, body), sleep, base, origin, note: (label, code) => { if (measuring) count(stats.gameNotes, `${label} ${code}`); } };
+const gameHelpers = { command: (device, body, extra) => command(device, body, extra), sleep, base, origin, note: (label, code) => { if (measuring) count(stats.gameNotes, `${label} ${code}`); } };
 const labelFor = view => view?.stage ? labelOf(view.stage.prompt) ?? view.stage.kind : 'end';
 const pick = list => list[Math.floor(Math.random() * list.length)];
 // What a phone answers on the scene it shows, as a player would (null: nothing for this phone to answer there).
@@ -420,6 +428,8 @@ async function playMixed(firstStageId, { host, display, phones, changeScene, hos
     // A team round with captains: only the captains answer, for their team.
     const captains = new Set([...(host.view.teamStandings ?? []), ...(host.view.stage?.teams?.teams ?? [])].map(team => team.captainId).filter(Boolean));
     const answering = label.includes('captains') ? phones.filter(device => captains.has(device.snapshot?.selfPlayerId)) : phones;
+    // Jeopardy: the host plays the board through with the phones, and it ends by itself.
+    if (host.view.stage?.kind === 'quizboard') { setBurst(true); await playBoard(host, phones, stageId, gameHelpers, stats).catch(error => count(table.codes, `board ${error.message}`)); setBurst(false); }
     // A minigame is answered once it plays (after its countdown has a start time).
     const playing = view => view.stage?.id === stageId && (view.stage.kind !== 'minigame' || Boolean(view.stage.minigame?.startsAt));
     await Promise.all(answering.map(device => device.until(playing, 20000).catch(() => undefined)));
@@ -509,6 +519,7 @@ const result = {
   otherErrors: stats.errors,
   uploadMs: spread(stats.upload), uploadCodes: stats.uploadCodes, uploadRetries: stats.uploadRetries,
   liveTaps: stats.liveTaps, raceBars: stats.raceBars, gameNotes: stats.gameNotes,
+  board: { buzzMs: spread(stats.board.buzz), answerMs: spread(stats.board.answer), seenOpenMs: spread(stats.board.seenOpen), questions: stats.board.questions, firstWon: stats.board.firstWon, overtakenByMs: stats.board.overtaken },
   pictureMs: spread(stats.pictures), pictureMb: Math.round(stats.pictureBytes / 1024 / 102.4) / 10, pictureCodes: stats.pictureCodes,
   game: options.game,
   byScene: Object.fromEntries([...stats.scenes].map(([label, table]) => [label, { scenes: table.scenes, answerMs: spread(table.answer), answerCodes: table.codes, nextToAllPhonesMs: spread(table.next), phoneSyncMs: spread(table.sync), phoneSyncFailed: table.syncFailed }])),
@@ -540,6 +551,11 @@ else {
   row('Reconnect: room read ms', ms(result.reconnect.syncedMs), 'includes the 0.25–0.75 s reconnect wait');
   if (result.uploadMs.count || Object.keys(result.uploadCodes).length) row('Picture or drawing sent ms', ms(result.uploadMs), `${codes(result.uploadCodes)}; ${result.uploadRetries} tried again after "busy"`);
   if (result.pictureMs.count || Object.keys(result.pictureCodes).length) row('Picture loaded ms', ms(result.pictureMs), `${result.pictureMb} MB; ${codes(result.pictureCodes)}`);
+  if (result.board.buzzMs.count || result.board.answerMs.count) {
+    row('Jeopardy: Open → phone sees it ms', ms(result.board.seenOpenMs), 'until a phone may buzz or answer');
+    row('Jeopardy: buzz confirmed ms', ms(result.board.buzzMs), `${result.board.firstWon} of ${result.board.questions} times the first tap answered${result.board.overtakenByMs.length ? `; otherwise it came ${result.board.overtakenByMs.join(', ')} ms after the first` : ''}`);
+    if (result.board.answerMs.count) row('Jeopardy: everybody\'s answer confirmed ms', ms(result.board.answerMs), '');
+  }
   if (result.liveTaps) row('Tap race: live counts sent', String(result.liveTaps), `${result.raceBars} race-bar updates received on all screens`);
   if (Object.keys(result.gameNotes).length) row('Minigames: moves, live events', Object.values(result.gameNotes).reduce((a, b) => a + b, 0).toString(), Object.entries(result.gameNotes).map(([key, n]) => `${key} ×${n}`).join(', '));
   if (Object.keys(result.otherErrors).length) row('Other errors', codes(result.otherErrors));
