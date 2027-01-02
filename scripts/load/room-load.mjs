@@ -185,10 +185,23 @@ function screen(name, role, socket, sessionId) {
 
 // A command as use-room.ts sends it: not answered in time, sent again with the same id (the server answers a repeat
 // with its first receipt); a host command one revision late (answers move the revision on) goes again against the new one.
+const untilRevision = (device, revision, ms) => new Promise(resolve => {
+  const start = Date.now();
+  const check = () => { if ((device.view?.revision ?? -1) >= revision) resolve(true); else if (Date.now() - start >= ms) resolve(false); else setTimeout(check, 50); };
+  check();
+});
 async function command(device, body, { host = false } = {}) {
   let input = { formatVersion: 1, sessionId: device.view.sessionId, commandId: randomUUID(), ...body, ...(host ? { expectedRevision: device.view.revision } : {}) };
   for (let attempt = 0, conflicts = 0; ; attempt++) {
-    try { const { reply } = await emitReply(device.socket, 'room.command', input); if (reply.data.revision > (device.view?.revision ?? -1)) void device.sync(); return reply.data; }
+    try {
+      const { reply } = await emitReply(device.socket, 'room.command', input);
+      // As use-room.ts: a phone's own play move waits up to 800 ms for its notice (room.play) before it reads the room.
+      if (reply.data.revision > (device.view?.revision ?? -1)) {
+        if (device.snapshot?.role === 'player' && (body.type === 'together.act' || body.type === 'minigame.move' || body.type.startsWith('quizBoard.'))) void untilRevision(device, reply.data.revision, 800).then(shown => { if (!shown) void device.sync(); });
+        else void device.sync();
+      }
+      return reply.data;
+    }
     catch (error) {
       if (error.message === 'REVISION_CONFLICT' && host && conflicts++ < 3) { stats.conflicts++; await device.fresh(); input = { ...input, commandId: randomUUID(), expectedRevision: device.view.revision }; continue; }
       if ((error.message === 'TIMEOUT' || error.message === 'RATE_LIMITED') && attempt < 4) { await sleep(Math.min(5000, 1000 * 2 ** attempt)); continue; }

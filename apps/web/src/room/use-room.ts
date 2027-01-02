@@ -16,6 +16,10 @@ const r = (key: TextKeyOf<'room'>, values?: Record<string, string | number>) => 
 const BUSY_RETRIES = 8;
 /** A phone loads a change after a random 100–300 ms, and never later than 1 s after the first change it heard of. */
 const PHONE_SPREAD_MS = [100, 300] as const; const PHONE_MAX_WAIT_MS = 1000;
+// A phone's own move whose change the server tells as a play notice when it changed only that part of the round (at most
+// 300 ms held, then the next publishing round): how long the phone waits for it before it reads the room.
+const PLAY_NOTICE_WAIT_MS = 800;
+const playNoticeFollows = (command: GameCommand) => command.type === 'together.act' || command.type === 'minigame.move' || command.type.startsWith('quizBoard.');
 /** The host and the shared screen load a change at once, then at most this often while changes keep coming. */
 const SCREEN_GAP_MS = 150;
 /** With heartbeats saying the room has not moved, it is still read this often: a few things change without a new revision. */
@@ -152,7 +156,11 @@ export function useRoom(sessionId: string | undefined, display = false) {
         // A confirmed action needs no message; its timing goes to the connection details.
         // The screen already shows the room as it was after this action (the answer's own notice): nothing to read.
         remember(); setMessage(''); setConfirmMs(Math.round(performance.now() - start)); setSavedAt(Date.now());
-        return receipt.revision > (latestRef.current?.view.revision ?? -1) ? sync() : undefined;
+        if (receipt.revision <= (latestRef.current?.view.revision ?? -1)) return undefined;
+        // A phone's own move in Draw together, a step game or on a quiz board: its notice (room.play, server
+        // minigames/shared/notice.ts) follows the confirmation a moment later with the new view; the room is read only
+        // if it does not come.
+        return latestRef.current?.role === 'player' && playNoticeFollows(command) ? untilRevision(receipt.revision).then(shown => shown ? undefined : sync()) : sync();
       }).catch(error => {
         if (!mounted) return;
         // Every saved answer advances the room revision, so a host action often
@@ -189,6 +197,12 @@ export function useRoom(sessionId: string | undefined, display = false) {
       else if ('expectedRevision' in command && command.type !== 'session.create') transmit(command);
       else setMessage(r('previous'));
     };
+    // Whether the view reaches this revision within PLAY_NOTICE_WAIT_MS (checked every 50 ms).
+    const untilRevision = (revision: number) => new Promise<boolean>(resolve => {
+      const start = Date.now();
+      const check = () => { if (!mounted || (latestRef.current?.view.revision ?? -1) >= revision) resolve(true); else if (Date.now() - start >= PLAY_NOTICE_WAIT_MS) resolve(false); else setTimeout(check, 50); };
+      check();
+    });
     const sync = async () => {
       if (!mounted || !socket.connected) return; if (syncing) { syncAgain = true; return; } syncing = true;
       try {
