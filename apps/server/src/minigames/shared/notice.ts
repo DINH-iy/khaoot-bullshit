@@ -11,7 +11,9 @@ export function onlyPlayChanged(before: StageRun | null, after: StageRun | null,
   const rest = (run: StageRun) => {
     const presentation = (run.presentation ?? {}) as { minigame?: Record<string, unknown> };
     const { [part]: _part, ...minigame } = presentation.minigame ?? {};
-    return JSON.stringify({ ...run, presentation: { ...presentation, minigame } });
+    // The round's time may change too (a step that goes on sets a new one): the notice carries it (`clock`).
+    const { deadlineAt: _deadline, pausedRemainingMs: _paused, ...columns } = run;
+    return JSON.stringify({ ...columns, presentation: { ...presentation, minigame } });
   };
   const has = (run: StageRun) => Boolean((run.presentation as { minigame?: object } | null)?.minigame);
   return has(before) && has(after) && rest(before) === rest(after);

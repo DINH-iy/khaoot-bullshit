@@ -22,11 +22,11 @@ async function checkedRoom(players: number, stage: Record<string, unknown>) {
     const result = await run();
     const [notice] = await prisma.outboxEvent.findMany({ where: { sessionId: f.sessionId, audience: 'PLAYER' }, orderBy: { revision: 'desc' }, take: 1 });
     if (notice?.type !== 'session.play' || (notice.payload as { part: string }).part !== 'steps') { counts.read++; return result; }
-    counts.told++; const payload = notice.payload as { revision: number; stageRunId: string };
+    counts.told++; const payload = notice.payload as { revision: number; stageRunId: string; clock?: { deadlineAt: string | null; pausedRemainingMs: number | null } };
     const views = (await stepsViews(prisma, payload.stageRunId, ids))!;
     for (const id of ids) {
       const had = before.get(id)!; expect(payload.revision).toBe(had.revision + 1);
-      expect({ ...had, revision: payload.revision, stage: { ...had.stage!, minigame: { ...had.stage!.minigame!, steps: views.get(id) } } }).toEqual(await full(id));
+      expect({ ...had, revision: payload.revision, stage: { ...had.stage!, ...payload.clock, minigame: { ...had.stage!.minigame!, steps: views.get(id) } } }).toEqual(await full(id));
     }
     return result;
   };

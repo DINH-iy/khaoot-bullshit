@@ -144,14 +144,16 @@ export function createGameService(client: PrismaClient, observe?: (event: Comman
           const clock = runBefore && command.type === 'stage.timer' ? await clockChange(tx, definition, runBefore, sessionBefore, session.id) : null;
           // A move that changed nothing but one part of its round's play (Draw together's table; a step game's sides, no side
           // finished; a player's move on a quiz board): each phone is sent that part as its own view shows it (shared/notice.ts).
+          let runAfter: Awaited<ReturnType<typeof tx.stageRun.findUnique>> = null;
           const part = command.type === 'together.act' ? 'together' as const : stepsBefore !== null ? 'steps' as const
             : command.type.startsWith('quizBoard.') && actor.data.role === 'player' ? 'quizBoard' as const : null;
           const partOnly = part && effect.stageRunId && !effect.awards?.length && !effect.verdict && !effect.judgments?.length && !effect.decision
             && sessionAfter.status === sessionBefore.status && JSON.stringify(sessionAfter.state) === JSON.stringify(sessionBefore.state)
             && (part !== 'steps' || stepsBefore === await stepAnswers(tx, effect.stageRunId))
             // A quiz board's command says so itself (it writes only the board unless the board ended): no read inside the room's lock.
-            && (part === 'quizBoard' ? effect.boardOnly === true : onlyPlayChanged(read.run, await tx.stageRun.findUnique({ where: { id: effect.stageRunId } }), part));
-          const play = partOnly ? SessionPlaySchema.parse({ ...changed, type: 'session.play', stageRunId: effect.stageRunId, part }) : null;
+            && (part === 'quizBoard' ? effect.boardOnly === true : onlyPlayChanged(read.run, runAfter = await tx.stageRun.findUnique({ where: { id: effect.stageRunId } }), part));
+          const play = partOnly ? SessionPlaySchema.parse({ ...changed, type: 'session.play', stageRunId: effect.stageRunId, part,
+            ...(runAfter ? { clock: { deadlineAt: runAfter.deadlineAt?.toISOString() ?? null, pausedRemainingMs: runAfter.pausedRemainingMs } } : {}) }) : null;
           // The other phones hear only the new count; the one that answered reads its room (audienceKey names it).
           // More time on an open question: the phones hear only the new end.
           const players = progress && actor.data.role === 'player'

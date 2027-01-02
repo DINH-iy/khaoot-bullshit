@@ -158,7 +158,8 @@ function screen(name, role, socket, sessionId) {
     const stage = self.view.stage;
     if (self.view.revision < (input.from ?? input.revision) - 1 || stage?.id !== input.stageRunId || (input.part !== 'quizBoard' && !stage.minigame)) { request(); return; }
     if (measuring) stats.play[input.part] = (stats.play[input.part] ?? 0) + 1;
-    self.view = { ...self.view, revision: input.revision, stage: input.part === 'quizBoard' ? { ...stage, quizBoard: input.quizBoard } : { ...stage, minigame: { ...stage.minigame, [input.part]: input[input.part] } } };
+    const timed = input.clock ? { ...stage, deadlineAt: input.clock.deadlineAt, pausedRemainingMs: input.clock.pausedRemainingMs } : stage;
+    self.view = { ...self.view, revision: input.revision, stage: input.part === 'quizBoard' ? { ...timed, quizBoard: input.quizBoard } : { ...timed, minigame: { ...stage.minigame, [input.part]: input[input.part] } } };
     for (const waiter of [...waiters]) waiter();
   });
   // A tap race's bars (every screen, at most four a second).

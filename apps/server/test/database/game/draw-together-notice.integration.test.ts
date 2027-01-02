@@ -22,18 +22,18 @@ describe('Draw together notices', () => {
     for (const [index, teamIndex] of [[0, 0], [1, 0], [2, 1], [3, 1]] as const) await host('teams.assign', { stageRunId, playerId: ids[index], teamIndex });
     await host('teams.confirm', { stageRunId });
     const full = (id: string) => readSessionView(prisma, { role: 'player', playerId: id }, f.sessionId, clock);
-    let told = 0; let read = 0;
+    let told = 0; let read = 0; let timed = 0;
     // Every move: the views the phones had before, with the notice put in as use-room.ts does, are the views read after.
     const checked = async <T>(move: () => Promise<T>): Promise<T> => {
       const before = new Map(await Promise.all(ids.map(async id => [id, await full(id)] as const)));
       const result = await move();
       const [notice] = await prisma.outboxEvent.findMany({ where: { sessionId: f.sessionId, audience: 'PLAYER' }, orderBy: { revision: 'desc' }, take: 1 });
       if (notice?.type !== 'session.play' || (notice.payload as { part: string }).part !== 'together') { read++; return result; }
-      told++; const payload = notice.payload as { revision: number; stageRunId: string };
+      told++; const payload = notice.payload as { revision: number; stageRunId: string; clock?: { deadlineAt: string | null; pausedRemainingMs: number | null } };
       const views = (await togetherViews(prisma, payload.stageRunId, ids))!;
       for (const id of ids) {
-        const had = before.get(id)!; expect(payload.revision).toBe(had.revision + 1);
-        expect({ ...had, revision: payload.revision, stage: { ...had.stage!, minigame: { ...had.stage!.minigame!, together: views.get(id) } } }).toEqual(await full(id));
+        const had = before.get(id)!; expect(payload.revision).toBe(had.revision + 1); if (id === ids[0] && payload.clock && payload.clock.deadlineAt !== had.stage!.deadlineAt) timed++;
+        expect({ ...had, revision: payload.revision, stage: { ...had.stage!, ...payload.clock, minigame: { ...had.stage!.minigame!, together: views.get(id) } } }).toEqual(await full(id));
       }
       return result;
     };
@@ -56,5 +56,7 @@ describe('Draw together notices', () => {
     await decide({ action: 'answer', show: 0 });
     // Most moves were told as a notice; the ones that changed more (a step going on, points) still read the room.
     expect(told).toBeGreaterThanOrEqual(8); expect(read).toBeGreaterThan(0);
+    // Some of them started a step with its own time: the notice carried it.
+    expect(timed).toBeGreaterThan(0);
   }, 60_000);
 });

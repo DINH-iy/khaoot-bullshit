@@ -345,8 +345,9 @@ export function useRoom(sessionId: string | undefined, display = false) {
       const stage = current.view.stage; const data = event.data;
       // A run of such changes comes as its last one (server rooms/play-runs.ts): a view anywhere in it takes it.
       if (current.view.revision < (data.from ?? data.revision) - 1 || !stage || stage.id !== data.stageRunId || (data.part !== 'quizBoard' && !stage.minigame)) { requestSync(); return; }
-      const played: typeof stage = data.part === 'quizBoard' ? { ...stage, quizBoard: data.quizBoard }
-        : { ...stage, minigame: { ...stage.minigame!, ...(data.part === 'together' ? { together: data.together } : { steps: data.steps }) } };
+      const timed: typeof stage = data.clock ? { ...stage, deadlineAt: data.clock.deadlineAt, pausedRemainingMs: data.clock.pausedRemainingMs } : stage;
+      const played: typeof stage = data.part === 'quizBoard' ? { ...timed, quizBoard: data.quizBoard }
+        : { ...timed, minigame: { ...stage.minigame!, ...(data.part === 'together' ? { together: data.together } : { steps: data.steps }) } };
       const next: typeof current = { ...current, view: { ...current.view, revision: data.revision, stage: played } };
       latestRef.current = next; setSnapshot(next);
     });

@@ -1023,6 +1023,8 @@ export const SessionPlaySchema = z.object({
   formatVersion: z.literal(1), type: z.literal('session.play'), sessionId: GameIdSchema, revision: RevisionSchema, stageRunId: GameIdSchema, part: z.enum(PLAY_PARTS),
   // Sent for a run of such notices (server rooms/play-runs.ts): a view at any revision from `from` - 1 on takes it.
   from: RevisionSchema.optional(),
+  // Draw together and step games: the round's time now (a step that goes on sets a new one), put into the stage.
+  clock: z.object({ deadlineAt: z.string().datetime().nullable(), pausedRemainingMs: z.number().int().nonnegative().nullable() }).strict().optional(),
 }).strict();
 export const SessionPlayViewSchema = z.discriminatedUnion('part', [
   SessionPlaySchema.extend({ part: z.literal('together'), together: DrawTogetherViewSchema }).strict(),
